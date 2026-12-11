@@ -185,7 +185,10 @@ check('...with a reason it is rejected', q("SELECT status FROM {p}ews_attendance
 
 # ---------------------------------------------------------------- leave, approvals off
 php("$wpdb->query(\"UPDATE {$p}ews_approval_workflows SET approval_mode='NONE',active=0 WHERE workflow_key='vacation'\");")
-lid = leave(emp, d(20), d(21))
+a = 20
+while d(a)[:4] != d(a + 1)[:4]:   # two days in one year (from December 11, 20..21 days on crossed into January and the leave was refused)
+    a += 1
+lid = leave(emp, d(a), d(a + 1))
 page = setty.req(APV)[1]
 key = 'legacy-leave-%d' % lid
 check('a leave request with leave approvals off: Manage Settings sees it', lid and card_of(page, key) and 'No approval workflow' in card_of(page, key), lid)
