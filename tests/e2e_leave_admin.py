@@ -131,7 +131,9 @@ check('...the request records the balance it was charged to', int(r['balance_id'
 check('...it is audited', int(q("SELECT COUNT(*) c FROM {p}ews_audit_log WHERE action='admin_leave_record'")[0]['c']) == 1)
 check('...an apostrophe in the reason is stored as typed (no backslash)', q("SELECT reason FROM {p}ews_leave_requests WHERE id=%d" % int(r['id']))[0]['reason'] == "admin's note", q("SELECT reason FROM {p}ews_leave_requests WHERE id=%d" % int(r['id'])))
 
-qs = record(f'{NEXT}-01-10', f'{NEXT}-01-11')
+# Next year's days never on the employee's own request 30 days ahead (in December that is in January: year-end fix).
+nm = '02' if d(30)[:7] == f'{NEXT}-01' else '01'
+qs = record(f'{NEXT}-{nm}-10', f'{NEXT}-{nm}-11')
 r = last_leave()
 check('a next-year leave is charged to next year', 'leave_recorded' in qs and bal(NEXT)['used'] == 2.0 and int(r['balance_id'] or 0) == int(bal(NEXT)['id']), (qs, r, bal(NEXT)))
 n_cancel = emp.nonce('ews_leave_cancel')
