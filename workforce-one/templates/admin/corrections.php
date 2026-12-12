@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Attendance Corrections (3.31.74): the requests (filters, decide), the report, the
  * settings and a direct correction by HR. Styles: assets/css/admin-corrections.css.

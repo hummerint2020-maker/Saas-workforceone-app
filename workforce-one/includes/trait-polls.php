@@ -290,6 +290,7 @@ trait EWS_Polls_Trait {
     public function poll_export(){
         if(!$this->can('ews_manage_settings'))wp_die('Access denied.');$id=absint($_GET['poll_id']??0);check_admin_referer('ews_poll_export_'.$id,'ews_poll_nonce');
         global $wpdb;$t=$this->polls_table_names();$poll=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$t['polls'],$id));if(!$poll)wp_die('Poll not found.');
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         $f=fopen('php://temp','w+');
         fputcsv($f,\WorkforceOne\Support\Csv::row([(string)$poll->question]));
         fputcsv($f,['Choice','Votes','Percentage']);

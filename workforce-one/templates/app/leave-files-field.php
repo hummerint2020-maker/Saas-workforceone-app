@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Leave attachments (3.31.174, docs/tasks/leave-attachments.md; mockup docs/mockups/leave-attachments/sheet): the files field of
  * the leave forms (New request sheet, the Leave page). Only rendered while the feature is on and some type takes files; shown for

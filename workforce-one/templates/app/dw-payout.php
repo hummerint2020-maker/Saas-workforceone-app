@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Daily workers → Payout (3.31.76): what each worker of a site is owed for a period, advances
  * deducted; print the sheet (PDF), record an advance, then mark the period paid with a photo of the

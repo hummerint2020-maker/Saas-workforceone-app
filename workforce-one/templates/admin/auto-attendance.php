@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Auto Attendance: add / edit a rule, the list of rules, and bulk Sign Out.
  * Script: assets/js/admin-organization.js (confirms Delete and bulk Sign Out).

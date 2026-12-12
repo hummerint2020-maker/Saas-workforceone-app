@@ -36,7 +36,7 @@ trait EWS_Attendance_Trait {
      */
     private function attendance_day($eid,$at=null){
             // $at (3.31.183, offline mode): a site-local timestamp to decide for instead of now; null keeps today's behaviour exactly.
-            $eid=(int)$eid;$today=$at===null?current_time('Y-m-d'):date('Y-m-d',(int)$at);$hm=$at===null?current_time('H:i'):date('H:i',(int)$at);
+            $eid=(int)$eid;$today=$at===null?current_time('Y-m-d'):gmdate('Y-m-d',(int)$at);$hm=$at===null?current_time('H:i'):gmdate('H:i',(int)$at);
             static $cache=[];
             $key=$eid.'|'.$today.'|'.$hm;
             if(isset($cache[$key]))return $cache[$key];
@@ -417,13 +417,16 @@ trait EWS_Attendance_Trait {
             $max_bytes=2*1024*1024; $max_rows=5000;
             if(!is_readable($path))return ['error'=>'The uploaded file could not be read.'];
             if(filesize($path)>$max_bytes)return ['error'=>'The CSV file is larger than 2 MB. Please split it into smaller files.'];
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- reads the uploaded CSV line by line with fgetcsv(); WP_Filesystem has no line reader
             $fh=fopen($path,'r'); if(!$fh)return ['error'=>'The uploaded file could not be read.'];
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- reads the uploaded CSV line by line with fgetcsv(); WP_Filesystem has no line reader
             $first=fgets($fh); if($first===false){fclose($fh);return ['error'=>'The CSV file is empty.'];}
             $first=preg_replace('/^\xEF\xBB\xBF/','',$first);
             // Excel in many locales (including Arabic) saves CSV with ";" as the separator.
             $delim=substr_count($first,';')>substr_count($first,',')?';':',';
             $header=array_map(function($h){return strtolower(trim((string)$h));},str_getcsv($first,$delim));
             $cols=['domain_name'=>array_search('domain_name',$header,true),'work_date'=>array_search('work_date',$header,true),'status'=>array_search('status',$header,true),'note'=>array_search('note',$header,true)];
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- reads the uploaded CSV line by line with fgetcsv(); WP_Filesystem has no line reader
             foreach(['domain_name','work_date','status'] as $req)if($cols[$req]===false){fclose($fh);return ['error'=>'Missing required column "'.$req.'". Download the sample CSV for the expected format.'];}
             global $wpdb;
             $employees=[];
@@ -433,6 +436,7 @@ trait EWS_Attendance_Trait {
             while(($r=fgetcsv($fh,0,$delim))!==false){
                 $line++;
                 if($r===[null]||count(array_filter(array_map('trim',array_map('strval',$r)),'strlen'))===0)continue;
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- reads the uploaded CSV line by line with fgetcsv(); WP_Filesystem has no line reader
                 if(count($rows)>=$max_rows){fclose($fh);return ['error'=>'The CSV file has more than '.$max_rows.' rows. Please split it into smaller files.'];}
                 $get=function($k)use($r,$cols){return $cols[$k]===false?'':trim((string)($r[$cols[$k]]??''));};
                 $domain=sanitize_text_field($get('domain_name')); $raw_date=sanitize_text_field($get('work_date'));
@@ -449,6 +453,7 @@ trait EWS_Attendance_Trait {
                 if(!$error)$seen[$emp->id.'|'.$date]=$line;
                 $rows[]=['line'=>$line,'domain'=>$domain,'employee'=>$emp?$emp->name:'','eid'=>$emp?(int)$emp->id:0,'date'=>$raw_date,'normalized_date'=>$date,'status'=>$status?:$raw_status,'note'=>$note,'valid'=>$error==='','error'=>$error];
             }
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- reads the uploaded CSV line by line with fgetcsv(); WP_Filesystem has no line reader
             fclose($fh);
             if(!$rows)return ['error'=>'The CSV file has no data rows.'];
             // Leave return (3.31.161): one read for every row's employee and days; an approved leave day is not imported.
@@ -479,6 +484,7 @@ trait EWS_Attendance_Trait {
             $lock=$this->week_lock_refusal($r['normalized_date']);if($lock==='locked'){$bad++;$locked++;continue;}$was=$lock==='override'?$this->schedule_for_employee_date((int)$r['eid'],$r['normalized_date']):null;
             $this->save_att($r['eid'],$r['normalized_date'],$r['status'],$r['note']);$ok++;if($lock==='override'&&(!$was||(string)$was->status!==(string)$r['status']))$this->week_lock_audit_edit((int)$r['eid'],$r['normalized_date'],'import',$was?(string)$was->status:'',(string)$r['status']);}delete_transient('ews31_preview_'.$t.'_'.get_current_user_id());$this->audit('attendance_bulk_import','schedule',0,'Imported '.$ok.'; Rejected '.$bad);$this->week_lock_audit_refused($locked,'import');$this->leave_held_audit('import',$on_leave);$this->redirect(['ews_view'=>'attendance','imported'=>$ok,'rejected'=>$bad]+($on_leave?['grid_leave'=>count($on_leave)]:[]));}
 
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
     public function att_sample(){if(!$this->can('ews_manage_attendance'))wp_die('Access denied');check_admin_referer('ews31_att_sample');nocache_headers();header('Content-Type:text/csv; charset=utf-8');header('Content-Disposition:attachment; filename=attendance_import_sample.csv');echo "\xEF\xBB\xBF";$o=fopen('php://output','w');fputcsv($o,['domain_name','work_date','status','note']);fputcsv($o,['employee.domain','2026-08-09','Office','Normal attendance']);fputcsv($o,['employee.domain','2026-08-10','WFH','Working from home']);fputcsv($o,['employee02','2026-08-11','Vacation','Annual leave']);fclose($o);exit;}
 
 }

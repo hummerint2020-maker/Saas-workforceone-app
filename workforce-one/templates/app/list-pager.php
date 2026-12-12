@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Page links under a long people list (Ui\ListPage, 3.31.71): "51–100 of 3,000" and Previous / Next.
  * Links keep the week, search and team (add_query_arg on the current address).

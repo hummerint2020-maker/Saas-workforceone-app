@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Schedule planner on the Attendance page (3.31.170, docs/tasks/schedule-planner.md; mockups docs/mockups/schedule-planner).
  * The bar ("Plan the week") or the draft: its numbers, what it could not meet, Apply / Plan again / Discard and the Gemini box.

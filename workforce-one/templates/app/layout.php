@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app frame: the menu rail (desktop), the header with the notification bell and the
  * profile menu, the page body, and on phones the bottom bar (Sign In / Out in the middle) with the

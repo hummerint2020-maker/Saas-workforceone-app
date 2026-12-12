@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * My Profile: "My preferred days" (schedule planner, 3.31.170). Shown only with the planner and preferred days on.
  * @var array{prefs:array<int,string>,days:int[],names:array<int,string>,office_days:int,post_url:string,saved:bool} $sp_prefs

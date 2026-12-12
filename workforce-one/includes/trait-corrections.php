@@ -969,9 +969,12 @@ trait EWS_Corrections_Trait {
             $rows[]=[(string)$c->employee_name,(string)$c->dept,(string)$c->work_date,$this->cx_type_label($c->type),$this->cx_change_text($c),(string)$c->reason,$this->cx_status_label($c->status),(string)$c->source,(string)$c->requested_at,(string)$c->decided_name,(string)$c->decided_at,(string)$c->decision_note,(string)$c->payroll_note];
         }
         $this->audit('report_export','report',0,'Attendance corrections CSV '.$month);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         $f=fopen('php://temp','w+');
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         fwrite($f,"\xEF\xBB\xBF");   // UTF-8 BOM: Excel shows Arabic names correctly
         foreach($rows as $r)fputcsv($f,\WorkforceOne\Support\Csv::row($r));
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         rewind($f);$csv=(string)stream_get_contents($f);fclose($f);
         Download::send($csv,'text/csv; charset=utf-8','attendance-corrections-'.$month.'.csv');
     }

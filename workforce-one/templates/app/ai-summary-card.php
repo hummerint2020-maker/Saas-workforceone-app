@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * AI on reports: last week in brief on the Dashboard (3.31.172, docs/tasks/ai-reports.md §6; mockup docs/mockups/ai-reports/summary).
  * The stat chips are the plugin's own numbers; Gemini's words are shown only when they passed the number check. All escaped here.

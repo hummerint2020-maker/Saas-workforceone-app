@@ -1,0 +1,52 @@
+=== Workforce One ===
+Tags: attendance, schedule, employees, hr, payroll
+Requires at least: 6.2
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 3.31.190
+License: Proprietary (commercial, see LICENSE.txt)
+
+Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
+
+== Description ==
+
+Workforce One runs a company's daily people operations inside WordPress.
+
+* Weekly schedules and shift planning, with office, work-from-home and leave days.
+* Sign in and out from the employee app, with work locations, QR kiosks and face sign in.
+* Leave, overtime, corrections, swaps and HR letters, each with its own approval steps.
+* Attendance, time and payroll reports, with CSV and Excel exports.
+* An installable employee app (PWA) with push notifications and an offline mode.
+* Arabic and English.
+
+Workforce One is commercial software. See LICENSE.txt for the terms.
+
+== Installation ==
+
+1. Upload the `workforce-one` folder to `/wp-content/plugins/`, or upload the zip from Plugins > Add New > Upload Plugin.
+2. Activate Workforce One from the Plugins screen.
+3. Open Workforce One in wp-admin and turn on the features you need.
+
+== Frequently Asked Questions ==
+
+= Does it need anything besides WordPress? =
+
+PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL extensions. Excel exports need the PHP Zip extension; without it, the employee and organization exports download as CSV.
+
+= Where are the changes listed? =
+
+In CHANGELOG.md, in the plugin folder.
+
+== Changelog ==
+
+= 3.31.190 =
+* Plugin Check, batch 4: the remaining errors. Nothing changes in what the plugin shows, counts or saves.
+
+= 3.31.189 =
+* Plugin Check, batch 3: escaping when printing, table names through %i, nonce checks in helpers. Requires WordPress 6.2.
+
+= 3.31.188 =
+* Plugin Check, batch 1: sanitized input, signed notes on the Time page.
+
+= 3.31.187 =
+* Plugin Check, batch 2.

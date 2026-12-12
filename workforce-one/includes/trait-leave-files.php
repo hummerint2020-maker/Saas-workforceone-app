@@ -364,7 +364,7 @@ trait EWS_Leave_Files_Trait {
             }
             $st=(string)$r->status;
             $state=$st==='Cancelled' && (string)$r->cancellation_status!=='Approved'?'withdrawn':strtolower($st);
-            $rows[]=['employee'=>$names[(int)$r->employee_id]??sprintf(__('Employee #%d','workforce-one'),(int)$r->employee_id),'type'=>(string)$r->type_name,
+            $rows[]=['employee'=>$names[(int)$r->employee_id]??sprintf(/* translators: %d: employee ID */ __('Employee #%d','workforce-one'),(int)$r->employee_id),'type'=>(string)$r->type_name,
                 'days'=>$this->leave_day_range($r->start_date,$r->end_date),'state'=>$state,'state_label'=>['withdrawn'=>__('Withdrawn','workforce-one'),'pending'=>__('Waiting','workforce-one'),'approved'=>__('Approved','workforce-one'),'rejected'=>__('Rejected','workforce-one'),'cancelled'=>__('Cancelled','workforce-one')][$state]??$st,
                 'files'=>$live,'gone'=>$gone];
         }

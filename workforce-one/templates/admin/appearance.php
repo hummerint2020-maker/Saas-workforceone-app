@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin "Appearance": brand, theme colours, header style, font and corners of the employee app,
  * with a live preview. Script: assets/js/admin-appearance.js (preview, theme cards).

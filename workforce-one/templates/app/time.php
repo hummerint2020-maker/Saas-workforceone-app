@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Sign In / Sign Out page. Rendered by EWS_Frontend_Trait::time_content().
  * Behaviour lives in assets/js/time.js (location gate, QR, break timer, live clock) and the Face
@@ -140,7 +141,7 @@ $pips = ['out' => 'clock', 'in' => 'check', 'break' => 'overtime', 'done' => 'lo
                 <?php elseif($break_data['remaining']>0): ?>
                     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="ews-break-form">
                         <?php wp_nonce_field('ews_break_start'); ?><input type="hidden" name="action" value="ews_break_start">
-                        <button class="ews-break-btn start" type="submit"><?php echo Icons::svg('overtime', 20); ?><span><?php esc_html_e('Start Break','workforce-one'); ?></span> <span class="wfo-btn-note"><?php echo esc_html(sprintf(__('%d min','workforce-one'),(int)$break_data['duration'])); ?></span></button>
+                        <button class="ews-break-btn start" type="submit"><?php echo Icons::svg('overtime', 20); ?><span><?php esc_html_e('Start Break','workforce-one'); ?></span> <span class="wfo-btn-note"><?php echo esc_html(sprintf(/* translators: %d: break length in minutes */ __('%d min','workforce-one'),(int)$break_data['duration'])); ?></span></button>
                     </form>
                 <?php else: ?>
                     <div class="ews-break-exhausted"><?php echo Icons::svg('check', 18, 2.4); ?><span><?php echo esc_html(sprintf(/* translators: %d: number of break sessions */__('You have used all %d break sessions available today.','workforce-one'),(int)$break_data['allowed'])); ?></span></div>

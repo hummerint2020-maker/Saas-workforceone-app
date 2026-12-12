@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Work Locations: add / edit a location, each employee's assigned location, and the
  * list of locations. Script: assets/js/admin-locations.js (confirms Archive).

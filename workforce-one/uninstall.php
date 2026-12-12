@@ -32,7 +32,8 @@ function ews_uninstall_site() {
     foreach ($private_bases as $private_base) foreach (['workforce-one-tasks', 'workforce-one-corrections', 'workforce-one-daily-workers', 'workforce-one-face-photos', 'workforce-one-letters', 'workforce-one-leave-files'] as $folder) {
         $task_dir = $private_base . $folder;
         if (is_dir($task_dir) && !is_link($task_dir)) {
-            foreach ((array) scandir($task_dir) as $name) if ($name !== '.' && $name !== '..' && is_file($task_dir . '/' . $name)) @unlink($task_dir . '/' . $name);
+            foreach ((array) scandir($task_dir) as $name) if ($name !== '.' && $name !== '..' && is_file($task_dir . '/' . $name)) wp_delete_file($task_dir . '/' . $name);
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- removes the plugin's own private folder once its files are deleted
             @rmdir($task_dir);
         }
     }
@@ -49,7 +50,7 @@ function ews_uninstall_site() {
         foreach ((array) $wpdb->get_col($wpdb->prepare("SELECT profile_image_url FROM %i WHERE profile_image_url IS NOT NULL AND profile_image_url<>''",$employees)) as $url) {
             if (strpos($url, $base) !== 0) continue;
             $path = wp_normalize_path($root . ltrim(substr($url, strlen($base)), '/'));
-            if (strpos($path, $root) === 0 && strpos($path, '..') === false && is_file($path)) @unlink($path);
+            if (strpos($path, $root) === 0 && strpos($path, '..') === false && is_file($path)) wp_delete_file($path);
         }
     }
 
