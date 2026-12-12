@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Report Center → Location Capacity: people planned at each location per day against its seats
  * (types that require the location, e.g. Office), and on past days how many of them signed in.

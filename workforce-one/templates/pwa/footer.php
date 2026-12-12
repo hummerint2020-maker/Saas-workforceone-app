@@ -167,5 +167,5 @@ if (!defined('ABSPATH')) exit;
             <?php if (!empty($offline_mode)) : ?>
             <!--wfo-offline-copy-->
             <script>window.WFO_OFFLINE=<?php echo wp_json_encode($offline_mode); ?>;</script>
-            <script src="<?php echo esc_url($offline_mode['script']); ?>" defer></script>
+            <?php wp_print_script_tag(['src' => esc_url($offline_mode['script']), 'defer' => true]); ?>
 <?php endif; ?>

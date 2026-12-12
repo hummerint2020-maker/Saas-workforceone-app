@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Employee Polls: create / edit a poll, and the list with state, audience, participation
  * and results. Style: assets/css/admin-polls.css; script: assets/js/admin-polls.js (choices, confirm).

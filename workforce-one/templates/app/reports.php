@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app: Report Center. Shared filters for every report, then the chosen report's body.
  * Styles: assets/css/app-reports.css (new look, 3.31.57) over the older .ews-report-* / .ews-rc-* rules

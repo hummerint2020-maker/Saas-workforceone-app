@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app: Dashboard (Home). Managers ($manager) see the workforce snapshot of the employees
  * they manage; employees see their own day. The greeting is in the frame's header (layout.php).

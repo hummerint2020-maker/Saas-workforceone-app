@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app: My Profile. Styles: assets/css/app-profile.css (new look, 3.31.54);
  * script: assets/js/my-profile.js (picture and password dialogs, avatar picker; it uses the ids

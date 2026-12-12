@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Payroll: Monthly Payroll (list, or one employee's breakdown), Salaries and Rules.
  * Styles: assets/css/admin-payroll.css. Confirmations: assets/js/admin-organization.js (data-ews-confirm).

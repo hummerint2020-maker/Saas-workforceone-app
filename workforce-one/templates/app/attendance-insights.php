@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app: Attendance Insights. Styles: assets/css/app-insights.css (new look, 3.31.58) over the
  * older .ews-fi-* rules in workforce-one.css; drawer: assets/js/app-attendance-insights.js (any

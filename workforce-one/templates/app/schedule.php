@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app: shared Team Schedule and the Schedule Swap panel. Styles: assets/css/app-schedule.css
  * (new look, 3.31.52); script: assets/js/schedule.js (swap form toggle, PDF print and WhatsApp share

@@ -1261,7 +1261,7 @@ trait EWS_Daily_Workers_Trait {
             'trade_label'=>function($t){return $this->dw_trade_label($t);},'money'=>function($v){return $this->dw_money($v);},
             'post_url'=>admin_url('admin-post.php'),'back_url'=>add_query_arg('ews_view','sites',$this->app_home_url()),
             'open'=>sanitize_key($_GET['dw_open']??''), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
-            'tomorrow'=>date('Y-m-d',strtotime($date.' +1 day')),'date'=>$date,
+            'tomorrow'=>gmdate('Y-m-d',strtotime($date.' +1 day')),'date'=>$date,
         ]);
     }
 
@@ -1623,6 +1623,7 @@ trait EWS_Daily_Workers_Trait {
             // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function
             $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT DATE_FORMAT(d.work_date,'%%Y-%%m') month,w.*,SUM(CASE d.mark WHEN 'in' THEN 1 WHEN 'half' THEN 0.5 ELSE 0 END) days,SUM(d.amount) amount FROM {$this->dw_t('days')} d JOIN {$this->dw_t('workers')} w ON w.id=d.worker_id WHERE d.work_date BETWEEN %s AND %s".$siteSql." AND d.mark<>'out' GROUP BY month,w.id ORDER BY month,w.name",$from,$to));
             // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
             $f=fopen('php://temp','w+');
             fputcsv($f,\WorkforceOne\Support\Csv::row(['Month','Worker','Code','National ID','Birth date','Trade','Days','Amount']));
             $key=$this->dw_key('nid-seal');
@@ -1630,6 +1631,7 @@ trait EWS_Daily_Workers_Trait {
                 $nid=$full&&$r->nid_enc?(string)NationalId::open((string)$r->nid_enc,$key):$this->dw_nid_masked($r);
                 fputcsv($f,\WorkforceOne\Support\Csv::row([$r->month,$r->name,$this->dw_code($r->id),$nid,(string)$r->birth_date,$this->dw_trade_label($r->trade),(float)$r->days,round((float)$r->amount,2)]));
             }
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
             rewind($f);$csv=(string)stream_get_contents($f);fclose($f);
             $this->audit('dw_insurance_export','daily_workers',0,'Insurance report '.$from.' – '.$to.($full?' with full national IDs':' with masked national IDs'));
             Download::send("\xEF\xBB\xBF".$csv,'text/csv; charset=utf-8','daily-workers-insurance-'.$from.'-'.$to.'.csv');

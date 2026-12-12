@@ -136,11 +136,11 @@ trait EWS_Schedule_View_Trait {
         wp_enqueue_style('workforce-one-schedule-page');
         return $this->render_template('app/schedule',[
             'emps'=>$emps,'list'=>$list,'list_keep'=>$this->list_keep_args('schedule'),'swap_people'=>$swap_people,'dates'=>$dates,'today'=>$today,'current_emp_id'=>$current_emp_id,'cells'=>$cells,'people'=>$people,'legend'=>$legend,
-            'range'=>$range,'week_start'=>date('Y-m-d',$sun),'week_lock'=>$this->week_lock_view(gmdate('Y-m-d',$sun)),
+            'range'=>$range,'week_start'=>gmdate('Y-m-d',$sun),'week_lock'=>$this->week_lock_view(gmdate('Y-m-d',$sun)),
             'week_label'=>TeamOrder::weekLabel(gmdate('Y-m-d',$sun),gmdate('Y-m-d',$this_week))??$range,
-            'prev_url'=>add_query_arg(['ews_view'=>'schedule','week'=>date('Y-m-d',strtotime('-7 days',$sun))]),
-            'next_url'=>add_query_arg(['ews_view'=>'schedule','week'=>date('Y-m-d',strtotime('+7 days',$sun))]),
-            'pdf_url'=>wp_nonce_url(add_query_arg(array_filter(['action'=>'ews_schedule_pdf','week'=>date('Y-m-d',$sun),'scope'=>$g['scope']==='department'?'department':null]),admin_url('admin-post.php')),'ews_schedule_pdf'),
+            'prev_url'=>add_query_arg(['ews_view'=>'schedule','week'=>gmdate('Y-m-d',strtotime('-7 days',$sun))]),
+            'next_url'=>add_query_arg(['ews_view'=>'schedule','week'=>gmdate('Y-m-d',strtotime('+7 days',$sun))]),
+            'pdf_url'=>wp_nonce_url(add_query_arg(array_filter(['action'=>'ews_schedule_pdf','week'=>gmdate('Y-m-d',$sun),'scope'=>$g['scope']==='department'?'department':null]),admin_url('admin-post.php')),'ews_schedule_pdf'),
             'scope'=>$g['scope'],'scope_urls'=>$g['scope']===''?[]:['team'=>remove_query_arg(['scope','pg','q']),'department'=>add_query_arg('scope','department',remove_query_arg(['pg','q']))],
             'pdf_name'=>'team-schedule-'.$dates[0].'.pdf',
             'email_url'=>$this->can('ews_view_reports')?wp_nonce_url(add_query_arg(['action'=>'ews31_report_email','start'=>$dates[0],'end'=>$week_end],admin_url('admin-post.php')),'ews31_report'):'',

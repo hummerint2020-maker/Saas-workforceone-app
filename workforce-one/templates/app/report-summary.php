@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Report Center → Attendance Summary. KPIs compared with the previous period of the same length;
  * every count links to the Daily Log days behind it. Sorting: assets/js/reports.js (data-ews-sortable).

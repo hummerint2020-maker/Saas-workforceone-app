@@ -135,7 +135,7 @@ trait EWS_Profile_Account_Trait {
                     $editor->resize(512,512,false);
                     $saved=$editor->save($uploaded['file']);
                     if(is_wp_error($saved)){
-                        @unlink($uploaded['file']);
+                        wp_delete_file($uploaded['file']);
                         $redirect=remove_query_arg(['profile_updated','profile_error'],wp_get_referer()?:$this->app_home_url());
                 wp_safe_redirect(add_query_arg(['ews_view'=>'profile','profile_error'=>'upload'],$redirect));exit;
                     }
@@ -164,7 +164,7 @@ trait EWS_Profile_Account_Trait {
             $path=wp_normalize_path(trailingslashit($uploads['basedir']).$relative);
             $root=wp_normalize_path(trailingslashit($uploads['basedir']));
             if(strpos($path,$root)!==0)return;
-            if(is_file($path))@unlink($path);
+            if(is_file($path))wp_delete_file($path);
         }
 
     private function employee_profile_defaults(){

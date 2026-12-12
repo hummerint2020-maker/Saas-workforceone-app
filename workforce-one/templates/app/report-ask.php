@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * AI on reports: "Ask about the reports" in the Report Center (3.31.172, docs/tasks/ai-reports.md; mockup docs/mockups/ai-reports/ask).
  * Every value is escaped here: the person's question, Gemini's words (already plain text) and the plugin's own numbers.
@@ -169,7 +170,7 @@ if (!empty($more['lock'])) $examples[] = __('What changed in this week after it 
                 if (!empty($r['scope']['employee'])) $parts[] = (string) $r['scope']['employee'];
                 /* translators: 1: rows shown, 2: rows in all */
                 if (in_array($r['kind'] ?? '', ['people', 'groups', 'list', 'trend'], true))
-                    $parts[] = sprintf(__('%1$d of %2$d', 'workforce-one'), count($r['rows']), (int) $r['rows_total']);
+                    $parts[] = sprintf(/* translators: 1: rows shown, 2: all rows */ __('%1$d of %2$d', 'workforce-one'), count($r['rows']), (int) $r['rows_total']);
                 echo esc_html(implode(' · ', $parts));
             ?></span>
             <?php if ((string) $c['link'] !== ''): ?><a class="ews-btn" href="<?php echo esc_url((string) $c['link']); ?>"><?php echo esc_html(!$more_report ? __('Open in Reports', 'workforce-one') : ($r['report'] === 'Requests' ? __('Open Requests', 'workforce-one') : __('Open the week in Attendance', 'workforce-one'))); ?> <?php echo Icons::svg('arrow', 14, 2); ?></a><?php endif; ?></div>

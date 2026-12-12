@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Settings → System messages (3.31.166, docs/tasks/system-messages.md; mockup /mnt/project-files/system-messages/mockup.html).
  * Only with the feature on. Prints what it is given; the edit panel opens with &edit=<hash>.

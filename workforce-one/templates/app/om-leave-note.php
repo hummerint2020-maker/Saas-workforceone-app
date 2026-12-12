@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * The office minimum warning on a leave waiting for a decision (3.31.77, managers 3.31.153): on the Leave page and, with
  * Leave in My requests on (3.31.158), on the leave card in My approvals. Moved here unchanged from templates/app/leave.php.

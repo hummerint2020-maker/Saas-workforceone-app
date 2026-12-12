@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Employees → Update details from a file (HR letters HL2): download the file, fill it, upload it; then the preview of what will
  * change and of every row that cannot be used, and Apply. Mockup: docs/mockups/employee-fields/ (import, import-preview).

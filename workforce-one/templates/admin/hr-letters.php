@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → HR letters (HL3; mockups docs/mockups/hr-letter/admin-list, admin-types, admin-letterhead, admin-new, admin-ready).
  * Styles: assets/css/admin-hr-letters.css; script: assets/js/admin-hr-letters.js (the placeholder chips).

@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * The installed app's offline screen (3.31.93): kept on the phone by the service worker and shown when
  * an app page cannot be loaded. The same for everyone (no employee data in it): the schedule and a Sign

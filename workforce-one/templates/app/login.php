@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app login (look C: a white card on the brand colour, a colour or a picture). Settings:
  * wp-admin → Appearance → Login screen. Styles: assets/css/app-login.css; the eye button:

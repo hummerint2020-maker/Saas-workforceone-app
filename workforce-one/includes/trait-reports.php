@@ -613,8 +613,11 @@ trait EWS_Reports_Trait {
         $f=fopen('php://temp/maxmemory:2097152','w+');
         if($f===false)return false;
         // A row is never 0 bytes: 0 (a temporary file that could not be created) is a failure as much as false.
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- the export's own php://temp stream or tmpfile(), removed after use; WP_Filesystem has no streams
         if(!fputcsv($f,\WorkforceOne\Support\Csv::row($table['headers']))){fclose($f);return false;}
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- the export's own php://temp stream or tmpfile(), removed after use; WP_Filesystem has no streams
         try{foreach($table['rows'] as $r)if(!fputcsv($f,\WorkforceOne\Support\Csv::row($r))){fclose($f);return false;}}
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- the export's own php://temp stream or tmpfile(), removed after use; WP_Filesystem has no streams
         catch(\RuntimeException $x){fclose($f);return false;}
         rewind($f);return $f;
     }
@@ -658,6 +661,7 @@ trait EWS_Reports_Trait {
 
     /** fwrite() that fails loudly: a short write (disk full) ends the export rather than send a broken file (3.31.149). @param resource $f */
     private function report_xlsx_write($f,$xml){
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- the export's own php://temp stream or tmpfile(), removed after use; WP_Filesystem has no streams
         if($xml!==''&&fwrite($f,$xml)!==strlen($xml))throw new \RuntimeException('xlsx: could not write the sheet');
     }
 
@@ -666,7 +670,8 @@ trait EWS_Reports_Trait {
         $temps=[];
         try{return $this->report_xlsx_build_parts($type,$start,$end,$temps);}
         catch(\RuntimeException $x){return new WP_Error('xlsx_write',__('The export could not be completed. Please try again.','workforce-one'));}
-        finally{foreach($temps as $t){if($t['h'])@fclose($t['h']);@unlink($t['path']);}}
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- the export's own php://temp stream or tmpfile(), removed after use; WP_Filesystem has no streams
+        finally{foreach($temps as $t){if($t['h'])@fclose($t['h']);wp_delete_file($t['path']);}}
     }
 
     /** report_xlsx_build()'s workbook; every temporary file is listed in $temps. @param array<string,array{path:string,h:resource|null}> $temps */
@@ -685,7 +690,8 @@ trait EWS_Reports_Trait {
         $temps=[];
         try{return $this->report_xlsx_workbook($name,$start,$end,$table,$temps);}
         catch(\RuntimeException $x){return new WP_Error('xlsx_write',__('The export could not be completed. Please try again.','workforce-one'));}
-        finally{foreach($temps as $t){if($t['h'])@fclose($t['h']);@unlink($t['path']);}}
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- the export's own php://temp stream or tmpfile(), removed after use; WP_Filesystem has no streams
+        finally{foreach($temps as $t){if($t['h'])@fclose($t['h']);wp_delete_file($t['path']);}}
     }
 
     /** The workbook of one table (report_xlsx_build_parts()'s body before 3.31.159, unchanged for the Report Center's tables). */
@@ -829,7 +835,7 @@ $styles.='<xf numFmtId="0" fontId="5" fillId="14" borderId="2" applyAlignment="1
         $zip->addFromString('xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'.$rels.'</Relationships>');
         $zip->addFromString('xl/styles.xml',$styles);
         if(!$zip->close())throw new \RuntimeException('xlsx: could not write the workbook');
-        $data=file_get_contents($tmp); @unlink($tmp); return $data;
+        $data=file_get_contents($tmp); wp_delete_file($tmp); return $data;
     }
 
     /**
@@ -839,7 +845,7 @@ $styles.='<xf numFmtId="0" fontId="5" fillId="14" borderId="2" applyAlignment="1
     private function report_xlsx_temp(array &$temps,$name){
         $f=tmpfile();
         $path=$f!==false?(string)(stream_get_meta_data($f)['uri']??''):'';
-        if($f===false||$path===''){if($f!==false)fclose($f);throw new \RuntimeException('xlsx: no temporary file for '.$name);} // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- caught by the export, which shows its own message
+        if($f===false||$path===''){if($f!==false)fclose($f);throw new \RuntimeException('xlsx: no temporary file for '.$name);} // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped,WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- caught by the export, which shows its own message; the export's own php://temp stream or tmpfile(), removed after use; WP_Filesystem has no streams
         $temps['h'.(int)$f]=['path'=>$path,'h'=>$f];
         return $f;
     }
@@ -866,6 +872,7 @@ $styles.='<xf numFmtId="0" fontId="5" fillId="14" borderId="2" applyAlignment="1
         $csv=$this->report_detailed_csv($s,$e,$type);
         if($csv===false)wp_die(esc_html__('The export could not be completed. Please try again.','workforce-one'));
         $this->report_export_audit($type,'CSV',$s,$e);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- the export's own php://temp stream or tmpfile(), removed after use; WP_Filesystem has no streams
         nocache_headers();header('Content-Type:text/csv; charset=utf-8');header('Content-Disposition:attachment; filename='.$type.'_report_'.$s.'_to_'.$e.'.csv');echo "\xEF\xBB\xBF";fpassthru($csv);fclose($csv);exit;
     }
 

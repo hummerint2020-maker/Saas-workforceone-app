@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app → Polls: the open polls to answer, then past polls with their results.
  * Styles: assets/css/app-polls.css (new look, 3.31.53).

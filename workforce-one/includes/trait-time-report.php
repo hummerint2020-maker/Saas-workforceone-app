@@ -220,12 +220,14 @@ trait EWS_Time_Report_Trait {
             unset($rows);
             if(count($windows)>1){$this->working_hours_forget();\WorkforceOne\Support\ExportTime::extend();}
         }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         if(!$ok){if($f!==false)fclose($f);wp_die(esc_html__('The export could not be completed. Please try again.','workforce-one'));}
         nocache_headers();
         header('Content-Type:text/csv; charset=utf-8');
         header('Content-Disposition:attachment; filename=sign_in_out_'.$start.'_to_'.$end.'.csv');
         rewind($f);
         fpassthru($f);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         fclose($f);
         exit;
     }

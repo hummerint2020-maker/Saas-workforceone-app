@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Office minimum by department (3.31.154, docs/tasks/office-minimum-departments.md): above the day counters, whose minimum the
  * page shows (a department with its own settings, or the whole company) and, for an administrator, the choice of department.

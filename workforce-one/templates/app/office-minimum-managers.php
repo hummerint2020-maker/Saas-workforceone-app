@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Office minimum with the managers' minimum on (3.31.153, docs/tasks/manager-office-minimum.md, mockups
  * docs/mockups/manager-office-minimum/): one card listing the days below either minimum (people, managers or both), the teams

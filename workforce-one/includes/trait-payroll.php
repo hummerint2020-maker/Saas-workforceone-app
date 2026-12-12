@@ -410,7 +410,7 @@ trait EWS_Payroll_Trait {
         $previous=gmdate('Y-m',strtotime('first day of last month',current_time('timestamp')));
         wp_enqueue_style('workforce-one-pay');
         return $this->render_template('app/pay',[
-            'month'=>$month,'month_label'=>date('F Y',strtotime($month.'-01')),'slip'=>$slip,'final'=>$final,'closed_at'=>$closed_at,'currency'=>$currency,'rules'=>$used_rules,
+            'month'=>$month,'month_label'=>gmdate('F Y',strtotime($month.'-01')),'slip'=>$slip,'final'=>$final,'closed_at'=>$closed_at,'currency'=>$currency,'rules'=>$used_rules,
             'older_url'=>$i!==false&&isset($months[$i+1])?add_query_arg(['ews_view'=>'pay','month'=>$months[$i+1]],$this->app_home_url()):'',
             'newer_url'=>$i!==false&&$i>0?add_query_arg(['ews_view'=>'pay','month'=>$months[$i-1]],$this->app_home_url()):'',
             'preparing'=>$month===$current&&!isset($closed[$previous])?gmdate('F Y',strtotime($previous.'-01')):'',
@@ -432,7 +432,7 @@ trait EWS_Payroll_Trait {
         [$d,$closed_at]=$slip;
         $font=\WorkforceOne\Pdf\TrueTypeFont::fromFile(dirname(__DIR__).'/assets/vendor/dejavu/DejaVuSans.ttf');
         $pdf=\WorkforceOne\Payroll\PayslipPdf::render($font,[
-            'company'=>wp_specialchars_decode((string)get_bloginfo('name'),ENT_QUOTES),'employee'=>(string)($d['employee']['name']??''),'month_label'=>date('F Y',strtotime($month.'-01')),
+            'company'=>wp_specialchars_decode((string)get_bloginfo('name'),ENT_QUOTES),'employee'=>(string)($d['employee']['name']??''),'month_label'=>gmdate('F Y',strtotime($month.'-01')),
             'closed_at'=>$closed_at,'currency'=>(string)($d['currency']??$this->payroll_rules()['currency']),'rules'=>(array)($d['rules']??[])+$this->payroll_rules(),'pay'=>$d['pay'],'generated'=>current_time('j M Y H:i'),
         ]);
         $name=sanitize_file_name('payslip-'.$month.'-'.remove_accents((string)($d['employee']['name']??'employee')));
@@ -580,7 +580,7 @@ trait EWS_Payroll_Trait {
         $zip->addFromString('xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'.$rels.'</Relationships>');
         $zip->addFromString('xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF2FF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
         $zip->close();
-        $data=(string)file_get_contents($tmp);@unlink($tmp);
+        $data=(string)file_get_contents($tmp);wp_delete_file($tmp);
         return $data;
     }
 }

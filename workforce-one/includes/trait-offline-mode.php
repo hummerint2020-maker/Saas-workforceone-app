@@ -277,7 +277,7 @@ trait EWS_Offline_Mode_Trait {
         $unix=(int)floor($t['ms']/1000);$local=$unix+$this->offline_local_offset($unix);
         $num=function($k)use($pl){return isset($pl[$k])&&is_numeric($pl[$k])?(float)$pl[$k]:null;};
         $id=$retake?(int)$known->id:$store->claim(['user_id'=>$uid,'employee_id'=>(int)$emp->id,'device_id'=>(int)$dev->id,'press_uuid'=>$uuid,'event_type'=>$type,
-            'press_at'=>date('Y-m-d H:i:s',$local),'press_unix'=>$unix,'received_at'=>current_time('mysql'),'delay_s'=>(int)floor($t['delay_ms']/1000),'time_sure'=>$t['sure']?1:0,
+            'press_at'=>gmdate('Y-m-d H:i:s',$local),'press_unix'=>$unix,'received_at'=>current_time('mysql'),'delay_s'=>(int)floor($t['delay_ms']/1000),'time_sure'=>$t['sure']?1:0,
             'anchor_server_ms'=>(int)$a['server_ms'],'anchor_doc'=>substr((string)($a['doc']??''),0,36),'press_doc'=>substr((string)($pl['press_doc']??''),0,36),
             'mono_ms'=>(int)($pl['mono_ms']??0),'wall_ms'=>(int)($pl['wall_ms']??0),'phone_press_ms'=>(int)($pl['phone_press_ms']??0),'phone_upload_ms'=>$uploadMs,
             'latitude'=>$num('lat'),'longitude'=>$num('lng'),'accuracy'=>$num('acc'),'location_ts'=>isset($pl['loc_ts'])&&is_numeric($pl['loc_ts'])?(int)$pl['loc_ts']:null,

@@ -730,9 +730,12 @@ trait EWS_Notifications_Trait {
         $job=$this->push_prepare($row,$payload);
         if(isset($job['result']))return $job['result'];
         $t0=microtime(true);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_exec -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
         curl_exec($job['handle']);
         $this->health_external(microtime(true)-$t0,1);   // System health (3.31.150)
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_errno -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
         $out=$this->push_finish($job['handle'],curl_errno($job['handle']));
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_close -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
         curl_close($job['handle']);
         return $out;
     }
@@ -751,20 +754,28 @@ trait EWS_Notifications_Trait {
         if(!$queue)return $out;
         $t0=microtime(true);   // System health (3.31.150): the time spent waiting for the push services
         if(count($queue)===1||!function_exists('curl_multi_init')){
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_exec,WordPress.WP.AlternativeFunctions.curl_curl_errno,WordPress.WP.AlternativeFunctions.curl_curl_close -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
             foreach($queue as $k=>$ch){curl_exec($ch);$out[$k]=$this->push_finish($ch,curl_errno($ch));curl_close($ch);}
             $this->health_external(microtime(true)-$t0,count($queue));
             return $out;
         }
         foreach(array_chunk($queue,20,true) as $chunk){
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_multi_init -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
             $mh=curl_multi_init();
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_multi_add_handle -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
             foreach($chunk as $ch)curl_multi_add_handle($mh,$ch);
             $errno=[];
             do{
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_multi_exec -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
                 $status=curl_multi_exec($mh,$running);
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_multi_info_read -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
                 while($info=curl_multi_info_read($mh))foreach($chunk as $k=>$ch)if($ch===$info['handle'])$errno[$k]=(int)$info['result'];
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_multi_select -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
                 if($running&&curl_multi_select($mh,1.0)===-1)usleep(10000);
             }while($running&&$status===CURLM_OK);
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_errno,WordPress.WP.AlternativeFunctions.curl_curl_multi_remove_handle,WordPress.WP.AlternativeFunctions.curl_curl_close -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
             foreach($chunk as $k=>$ch){$out[$k]=$this->push_finish($ch,$errno[$k]??curl_errno($ch));curl_multi_remove_handle($mh,$ch);curl_close($ch);}
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_multi_close -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
             curl_multi_close($mh);
         }
         $this->health_external(microtime(true)-$t0,count($queue));
@@ -790,7 +801,9 @@ trait EWS_Notifications_Trait {
         if(!$jwt)return ['result'=>['ok'=>false,'error'=>'Unable to create VAPID token. Check OpenSSL and VAPID settings.']];
         $enc=$this->encrypt_webpush_payload($row,$payload);
         if(!$enc['ok']){ $this->push_debug('Encryption failed',['error'=>$enc['error']??'unknown']); return ['result'=>$enc]; }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_init -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
         $ch=curl_init($row->endpoint);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt_array -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
         curl_setopt_array($ch,[
             CURLOPT_POST=>true,
             CURLOPT_POSTFIELDS=>$enc['body'],
@@ -820,6 +833,7 @@ trait EWS_Notifications_Trait {
 
     /** The outcome of a finished push request. @return array<string,mixed> */
     private function push_finish($ch,$errno){
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_error,WordPress.WP.AlternativeFunctions.curl_curl_strerror,WordPress.WP.AlternativeFunctions.curl_curl_getinfo -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
         $error=$errno?(curl_error($ch)?:curl_strerror($errno)):'';$code=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
         if($errno){ $this->push_debug('cURL failed',['error'=>$error]); return ['ok'=>false,'error'=>'cURL error: '.$error]; }
         if($code>=200&&$code<300){ $this->push_debug('Push accepted',['code'=>$code]); return ['ok'=>true,'code'=>$code]; }

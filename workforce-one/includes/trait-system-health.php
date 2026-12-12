@@ -704,6 +704,7 @@ trait EWS_System_Health_Trait {
         $named=['app:default'=>__('App: Dashboard','workforce-one'),'rest:other'=>__('API: WordPress and other plugins','workforce-one'),'post:other'=>__('Actions: WordPress and other plugins','workforce-one'),
             'cron:other'=>__('Jobs: WordPress and other plugins','workforce-one'),'other:admin'=>__('Other wp-admin pages','workforce-one'),'other:front'=>__('Other pages of the site','workforce-one')];
         if(isset($named[$route]))return $named[$route];
+        // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- Navigation::DEFAULTS' labels, in the .po
         if(strpos($route,'app:')===0){$v=substr($route,4);$d=\WorkforceOne\Settings\Navigation::DEFAULTS[$v]['label']??null;return $d?sprintf(/* translators: %s: a page of the employee app */__('App: %s','workforce-one'),__($d,'workforce-one')):__('App: other page','workforce-one');}
         if(strpos($route,'cron:')===0)return sprintf(/* translators: %s: a scheduled job */__('Job: %s','workforce-one'),substr($route,5));
         return $route;

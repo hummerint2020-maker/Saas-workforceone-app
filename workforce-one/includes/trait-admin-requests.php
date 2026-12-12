@@ -243,9 +243,9 @@ trait EWS_Admin_Requests_Trait {
         if($missing){cache_users($missing);foreach($missing as $u){$wu=get_userdata($u);$by_user[$u]=$wu?(string)$wu->display_name:'';}}
         $depts=$export?$this->people_department_names():[];
         $emp_name=function($id)use($people){
-            $id=(int)$id;if(!$id||!isset($people[$id]))return $id?sprintf(__('Employee #%d','workforce-one'),$id):'—';
+            $id=(int)$id;if(!$id||!isset($people[$id]))return $id?sprintf(/* translators: %d: employee ID */ __('Employee #%d','workforce-one'),$id):'—';
             $n=(string)$people[$id]->name;
-            return (int)$people[$id]->active?$n:sprintf(__('%s (archived)','workforce-one'),$n);
+            return (int)$people[$id]->active?$n:sprintf(/* translators: %s: employee name */ __('%s (archived)','workforce-one'),$n);
         };
         $user_name=function($u)use($by_user){$u=(int)$u;return $u&&($by_user[$u]??'')!==''?$by_user[$u]:'';};
         $time=function($at){$at=(string)$at;return $at===''||strpos($at,'0000')===0?'':substr($at,0,16);};
@@ -280,8 +280,8 @@ trait EWS_Admin_Requests_Trait {
             $final=$ar?strtoupper((string)$ar->status):'';
             if($o['decision']!==''&&(!$ar||$final===$o['decision'])){
                 $by=$user_name($o['by']);
-                if($by!==''&&$o['for']&&$user_name($o['for'])!=='')$by=sprintf(__('%1$s for %2$s','workforce-one'),$by,$user_name($o['for']));
-                if($by!==''&&$o['levels']>1)$by.=' '.sprintf(__('(level %d)','workforce-one'),$o['level']);
+                if($by!==''&&$o['for']&&$user_name($o['for'])!=='')$by=sprintf(/* translators: 1: who acted, 2: the approver they acted for */ __('%1$s for %2$s','workforce-one'),$by,$user_name($o['for']));
+                if($by!==''&&$o['levels']>1)$by.=' '.sprintf(/* translators: %d: approval level */ __('(level %d)','workforce-one'),$o['level']);
                 $at=$time($o['at']);
                 if($o['decision']==='REJECTED'&&$o['comment']!=='')$note=$o['comment'];
                 return true;
@@ -291,7 +291,7 @@ trait EWS_Admin_Requests_Trait {
         };
         $level=function()use($o,$ar){
             if(!$ar||!$o['levels'])return '';
-            return $o['current']?sprintf(__('Level %1$d of %2$d','workforce-one'),$o['current'],$o['levels']):'';
+            return $o['current']?sprintf(/* translators: 1: current approval level, 2: number of levels */ __('Level %1$d of %2$d','workforce-one'),$o['current'],$o['levels']):'';
         };
         $direct=function($u,$when)use($user_name,$time,&$by,&$at){$by=$user_name($u);$at=$time($when);};
         $employee=$emp_name($r->employee_id??$r->requester_employee_id??0);
@@ -299,21 +299,21 @@ trait EWS_Admin_Requests_Trait {
         switch($type){
             case 'leave':
             case 'legacy_vacation':
-                $title=$type==='leave'?sprintf(__('Leave / %s','workforce-one'),(string)($r->type_name??'')):__('Leave (old)','workforce-one');
-                $detail=Hub::details($r->start_date.' → '.$r->end_date,sprintf(__('%s day(s)','workforce-one'),(float)$r->requested_days));
+                $title=$type==='leave'?sprintf(/* translators: %s: leave type */ __('Leave / %s','workforce-one'),(string)($r->type_name??'')):__('Leave (old)','workforce-one');
+                $detail=Hub::details($r->start_date.' → '.$r->end_date,sprintf(/* translators: %s: number of days */ __('%s day(s)','workforce-one'),(float)$r->requested_days));
                 if($status===$R::WITHDRAWN){$direct($r->cancelled_by??0,$r->cancelled_at??'');$note=__('Withdrawn by the employee','workforce-one');break;}
                 if($status!==$R::WAITING&&!$engine())$direct($r->reviewed_by??0,$r->reviewed_at??'');
                 if($status===$R::WAITING)$note=$level();
                 if($status===$R::CANCELLED&&$type==='leave')$note=__('Cancelled at the employee\'s request','workforce-one');
                 if($status===$R::APPROVED&&$type==='leave'){
                     $cs=(string)($r->cancellation_status??'');
-                    if($cs==='Approved'&&!empty($r->cancel_from))$note=sprintf(__('Shortened: now ends on %s','workforce-one'),$r->end_date);
+                    if($cs==='Approved'&&!empty($r->cancel_from))$note=sprintf(/* translators: %s: new last day */ __('Shortened: now ends on %s','workforce-one'),$r->end_date);
                     elseif($cs==='Pending')$note=__('A cancellation is waiting','workforce-one');
                 }
                 break;
             case 'leave_cancellation':
-                $title=sprintf(__('Leave cancellation / %s','workforce-one'),(string)($r->type_name??''));
-                $detail=Hub::details(!empty($r->cancel_from)&&(string)$r->cancel_from>(string)$r->start_date?sprintf(__('From %s','workforce-one'),$r->cancel_from):__('All of it','workforce-one'),$r->start_date.' → '.$r->end_date);
+                $title=sprintf(/* translators: %s: leave type */ __('Leave cancellation / %s','workforce-one'),(string)($r->type_name??''));
+                $detail=Hub::details(!empty($r->cancel_from)&&(string)$r->cancel_from>(string)$r->start_date?sprintf(/* translators: %s: first cancelled day */ __('From %s','workforce-one'),$r->cancel_from):__('All of it','workforce-one'),$r->start_date.' → '.$r->end_date);
                 $cs=(string)$r->cancellation_status;
                 if($status===$R::WAITING)$note=$level();
                 elseif($status===$R::WITHDRAWN){$by=$employee;$at=$time($ar->completed_at??'');$note=__('Withdrawn by the employee','workforce-one');}
@@ -333,7 +333,7 @@ trait EWS_Admin_Requests_Trait {
                 break;
             case 'shift_swap':
                 $title=__('Shift swap','workforce-one');
-                $detail=Hub::details((string)$r->work_date,$r->requester_status.' ↔ '.$r->target_status,sprintf(__('with %s','workforce-one'),$emp_name($r->target_employee_id)));
+                $detail=Hub::details((string)$r->work_date,$r->requester_status.' ↔ '.$r->target_status,sprintf(/* translators: %s: the colleague in the swap */ __('with %s','workforce-one'),$emp_name($r->target_employee_id)));
                 $st=(string)$r->status;
                 if($status===$R::WAITING)$note=$st==='Pending'?__('Waiting for the colleague','workforce-one'):$level();
                 elseif($status===$R::WITHDRAWN){$direct($r->responded_by??0,$r->responded_at??'');if($by==='')$by=$employee;$note=__('Withdrawn by the employee','workforce-one');}
@@ -354,15 +354,15 @@ trait EWS_Admin_Requests_Trait {
                 break;
             case 'hr_letter':
                 $title=__('HR letter','workforce-one');
-                $detail=Hub::details((string)$r->type_label.((string)$r->type_key==='other'?': '.(string)$r->other_text:''),(string)$r->language==='ar'?__('Arabic','workforce-one'):__('English','workforce-one'),sprintf(__('to %s','workforce-one'),(string)$r->addressee));
+                $detail=Hub::details((string)$r->type_label.((string)$r->type_key==='other'?': '.(string)$r->other_text:''),(string)$r->language==='ar'?__('Arabic','workforce-one'):__('English','workforce-one'),sprintf(/* translators: %s: who the letter is addressed to */ __('to %s','workforce-one'),(string)$r->addressee));
                 $st=(string)$r->status;
                 if($status===$R::WAITING){$note=$level();break;}
                 if($status===$R::WITHDRAWN){$by=$employee;$at=$time($r->decided_at??'');$note=__('Withdrawn by the employee','workforce-one');break;}
                 if(!$engine())$at=$time($r->decided_at??'');
                 if($st==='approved')$note=__('Approved, not issued yet','workforce-one');
-                elseif($st==='issued')$note=sprintf(__('Issued %s','workforce-one'),$time($r->issued_at??''));
+                elseif($st==='issued')$note=sprintf(/* translators: %s: when the letter was issued */ __('Issued %s','workforce-one'),$time($r->issued_at??''));
                 elseif($st==='ready')$note=__('Ready to collect','workforce-one');
-                elseif($st==='cancelled')$note=trim((string)$r->decision_note)!==''?sprintf(__('Cancelled by HR: %s','workforce-one'),trim((string)$r->decision_note)):__('Cancelled by HR','workforce-one');
+                elseif($st==='cancelled')$note=trim((string)$r->decision_note)!==''?sprintf(/* translators: %s: HR note */ __('Cancelled by HR: %s','workforce-one'),trim((string)$r->decision_note)):__('Cancelled by HR','workforce-one');
                 elseif($st==='rejected'&&trim((string)$r->decision_note)!=='')$note=trim((string)$r->decision_note);
                 break;
             default: // face_reset
@@ -432,6 +432,7 @@ trait EWS_Admin_Requests_Trait {
         foreach($spool as $r)if(!fputcsv($out,\WorkforceOne\Support\Csv::row($r)))wp_die(esc_html__('The export could not be completed. Please try again.','workforce-one'));
         rewind($out);
         $audit();
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         nocache_headers();header('Content-Type:text/csv; charset=utf-8');header('Content-Disposition:attachment; filename='.$name.'.csv');echo "\xEF\xBB\xBF";fpassthru($out);fclose($out);exit;
     }
 

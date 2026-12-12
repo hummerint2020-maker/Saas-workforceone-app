@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee Branches (3.31.72): each employee's main branch and other branches. Shown on Work Locations
  * and, for a manager with "Manage Employee Branches", on its own page (their department only). 50 a

@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * The attendance correction request form, in the app's bottom sheet (3.31.74). Opened by a day's
  * button in "My recent days", by "Request correction" on the Corrections page, or by the end-of-day
