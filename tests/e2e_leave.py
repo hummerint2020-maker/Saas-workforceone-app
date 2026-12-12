@@ -145,7 +145,9 @@ def run(mode_approval):
     check(tag + 'cancellation rejected: leave stays approved', leave(lid3)['status'] == 'Approved' and leave(lid3)['cancellation_status'] == 'Rejected', leave(lid3))
     st, qs, body = emp.post('ews_leave_cancel', _wpnonce=n_cancel, request_id=lid3)
     check(tag + 'a rejected cancellation cannot be requested again', 'already rejected' in body, body[:200])
-    check(tag + '...and the day is still Vacation with 1 day used', (schedule(d(20)) or {}).get('status') == 'Vacation' and balance()['used'] == 1.0, (schedule(d(20)), balance()))
+    # The day's own year (in late December d(20) is next January, charged to next year's balance).
+    check(tag + '...and the day is still Vacation with 1 day used', (schedule(d(20)) or {}).get('status') == 'Vacation' and (balance(int(d(20)[:4])) or {}).get('used') == 1.0,
+          (schedule(d(20)), balance(int(d(20)[:4]))))
 
     # non-deducting type
     before = balance()
@@ -157,15 +159,17 @@ def run(mode_approval):
     # leave is charged to the balance of the year it falls in
     ny = today.year + 1
     this_year = balance()
+    # What next year's balance holds already (in late December the leaves above, d(20) and on, fall in next year).
+    ny0 = balance(ny) or {'entitlement': 21.0, 'used': 0.0, 'pending': 0.0}
     _, qs, _ = create('%d-01-10' % ny, '%d-01-11' % ny)
     lid5 = last_leave_id()
-    check(tag + 'next-year leave reserves days on next year\'s balance', qs.get('leave_sent') == '2' and (balance(ny) or {}).get('pending') == 2.0, (qs, balance(ny)))
+    check(tag + 'next-year leave reserves days on next year\'s balance', qs.get('leave_sent') == '2' and (balance(ny) or {}).get('pending') == ny0['pending'] + 2.0, (qs, balance(ny), ny0))
     check(tag + '...and leaves this year\'s balance untouched', balance() == this_year, (balance(), this_year))
     adm.post('ews_vacation_request_respond', _wpnonce=n_respond, request_id=lid5, decision='approve')
-    check(tag + '...approval moves them to next year\'s used days', balance(ny) == {'entitlement': 21.0, 'used': 2.0, 'pending': 0.0} and balance() == this_year, (balance(ny), balance()))
+    check(tag + '...approval moves them to next year\'s used days', balance(ny) == dict(ny0, used=ny0['used'] + 2.0) and balance() == this_year, (balance(ny), ny0, balance()))
     emp.post('ews_leave_cancel', _wpnonce=emp.nonce('ews_leave_cancel'), request_id=lid5)
     adm.post('ews_leave_cancel_respond', _wpnonce=adm.nonce('ews_leave_cancel_respond'), request_id=lid5, decision='approve')
-    check(tag + '...cancellation returns them to next year\'s balance', balance(ny) == {'entitlement': 21.0, 'used': 0.0, 'pending': 0.0} and balance() == this_year, (balance(ny), balance()))
+    check(tag + '...cancellation returns them to next year\'s balance', balance(ny) == ny0 and balance() == this_year, (balance(ny), ny0, balance()))
     _, qs, _ = create('%d-12-30' % ny, '%d-01-02' % (ny + 1))
     check(tag + 'a leave spanning two years is refused', qs.get('leave_error') == 'cross_year', qs)
 
