@@ -128,3 +128,23 @@ translations, eval `--dry`; Golden: AI off ⇒ identical.
 - **A:** the eval set and harness first (baseline on today's instructions), then (1)(3)(6)(9), (2), (4), (5); UI: the Ramadan note
   mockup only.
 - **B:** (7) suggestion and (8) clarify (new chat entry types, the choice flow, the name list; mockups for those screens).
+
+## 10. The owner's answers (cards, 2026-12-12) — binding
+- **One release** (not split).
+- **Part of the existing AI switches** (no new switch): any site with AI on gets it; AI off changes nothing.
+- **Egyptian Arabic** in Arabic answers ("محدش اتأخر الأسبوع ده"); the weekly summary too.
+- **Arabic-Indic digits** (١٢) in Arabic labels and answers (English answers keep Western digits).
+- **Durations in words** in Arabic: "ساعتين و١٥ دقيقة", "٣ ساعات", "نص ساعة"; English "2 h 15 min".
+- **Name clarify: buttons** with the matching names (in the manager's scope only, at most 5, each with the department); more than 5
+  ⇒ "write the full name".
+- **No period in the question ⇒ this month** (or the period of the earlier question), and the answer says so.
+- **A suggestion fills the question box**; it is sent only when the manager sends it.
+- **A name choice does not count** toward the daily limit (one AI call only).
+- **A Ramadan note under the table** too (shown even when the AI words are withheld).
+- **Weekly summary "notable":** attendance rate changed by 2 points or more, or absence/lateness changed by at least max(2, 20%).
+  It mentions Ramadan days in the week; department names stay.
+- **Eval on both providers** (Gemini and Groq, chosen per run); a **separate eval key** the owner puts in the repository's GitHub
+  Actions secrets himself; pass threshold as proposed (routes ≥ 45/50, language ≥ 48/50, false clarifies ≤ 2, ≤ 2 items worse than
+  the baseline).
+- **The results table shows durations written too** ("ساعتين و١٥ دقيقة" / "2 h 15 min") instead of raw minutes (beyond the
+  architect's proposal: the CSV and other reports keep minutes).
