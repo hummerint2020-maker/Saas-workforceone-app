@@ -47,14 +47,19 @@ def requests(where="1=1"):
 
 
 # ---------------------------------------------------------------- leave
-A1, A2 = d(10), d(11)
+# All of this part's leaves in one year: a balance is per year, so in late December d(20) would fall on a new year's fresh balance.
+def ld(n):
+    return d(n) if d(21)[:4] == d(10)[:4] else d(n + 30)
+
+
+A1, A2 = ld(10), ld(11)
 first = leave_insert(A1, A2, 2)
 check('leave: the first request is saved and reserves its 2 days', isinstance(first, int) and balance().get('pending') == 2, (first, balance()))
 second = leave_insert(A1, A1, 1)
 check('leave: a second request for the same days, sent at the same moment, is refused (overlap)', second == 'overlap' and len(requests()) == 1 and balance().get('pending') == 2, (second, requests(), balance()))
-third = leave_insert(d(20), d(21), 2)
+third = leave_insert(ld(20), ld(21), 2)
 check('leave: a request that would use days already reserved by the first is refused (balance, 3 days a year)', third == 'balance' and len(requests()) == 1 and balance().get('pending') == 2, (third, requests(), balance()))
-fourth = leave_insert(d(20), d(20), 1)
+fourth = leave_insert(ld(20), ld(20), 1)
 check('leave: the one day left can still be requested', isinstance(fourth, int) and balance().get('pending') == 3, (fourth, balance()))
 
 emp = Session('emp1', 'emp1pass')
