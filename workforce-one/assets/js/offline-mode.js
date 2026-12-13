@@ -174,10 +174,31 @@
         return Promise.all(files.map(function (u) { return caches.match(u, { ignoreSearch: true }); })).then(function (r) { return r.every(Boolean); }).catch(function () { return false; });
     }
 
-    var passing = false;
+    var passing = false, kept = 0;
+    // The button shows it is working while offline mode decides (owner, 3.31.193): the same spinner as a press being sent.
+    function busy(f, on) {
+        if (on) { var mark = String(Date.now()); f.dataset.wfoBusy = mark; setTimeout(function () { if (f.dataset.wfoBusy === mark) busy(f, false); }, 30000); }   // never a spinner for ever
+        else delete f.dataset.wfoBusy;
+        Array.prototype.forEach.call(f.querySelectorAll('button:not([type]),button[type=submit]'), function (b) {
+            b.disabled = !!on; b.classList.toggle('ews-submit-loading', !!on);
+            if (on) { b.setAttribute('aria-busy', 'true'); if (!b.querySelector('.ews-btn-spinner')) { var sp = document.createElement('span'); sp.className = 'ews-btn-spinner'; sp.setAttribute('aria-hidden', 'true'); b.insertBefore(sp, b.firstChild); } }
+            else { b.removeAttribute('aria-busy'); var x = b.querySelector('.ews-btn-spinner'); if (x) x.remove(); }
+        });
+    }
+    function unbusyAll() { Array.prototype.forEach.call(document.querySelectorAll('form[data-wfo-busy]'), function (f) { busy(f, false); }); }
+    // Presses kept on the phone go first (owner, 3.31.193): a new press waits until they are sent (at most 10 s), so the server
+    // never gets a Sign Out before the Sign In it follows.
+    function waitKept(ms) {
+        flush();
+        var end = Date.now() + ms;
+        return new Promise(function (ok) {
+            (function tick() { queue().then(function (q) { kept = q.length; if (!q.length || Date.now() >= end) ok(); else setTimeout(tick, 500); }); })();
+        });
+    }
     // Sent again with its submit event, so the face check and the location gate run (f.submit() fires none: Safari before 16).
     // Never from inside the press it replaces: a form being sent ignores a second send (3.31.193).
     function again(f) {
+        busy(f, false);   // a disabled button cannot be pressed again (Safari before 16 sends by a click)
         passing = true;
         try { if (f.requestSubmit) f.requestSubmit(); else { var b = f.querySelector('button:not([type=button])'); if (b) b.click(); else f.submit(); } } finally { passing = false; }
     }
@@ -195,10 +216,12 @@
         // The server answered this page less than 15 s ago: the press goes on as it is, with no extra check (performance review).
         // It used to be stopped and sent again from inside this same press, which browsers ignore: nothing was sent, kept or said
         // (3.31.193, found by the owner). Sent again later (after the check below), it goes through.
-        if (!COPY && navigator.onLine && performance.now() - lastOk < 15000) return;
+        if (!COPY && navigator.onLine && performance.now() - lastOk < 15000 && !kept) return;
         e.preventDefault(); e.stopImmediatePropagation();
+        if (f.dataset.wfoBusy) return;   // a second tap while deciding
+        busy(f, true);
         if (COPY) { offlineGo(f); return; }
-        reachable(3000).then(function (ok) { if (ok) again(f); else offlineGo(f); });
+        (kept && navigator.onLine ? waitKept(10000) : Promise.resolve()).then(function () { return reachable(3000); }).then(function (ok) { if (ok) again(f); else offlineGo(f); });
     }, true);
 
     /* ---------------------------------------------------------------- what the employee sees */
@@ -225,6 +248,7 @@
     function style() { if (document.getElementById('wfo-om-css')) return; var s = document.createElement('style'); s.id = 'wfo-om-css'; s.textContent = css; document.head.appendChild(s); }
     function main() { return document.querySelector('.wfo-main') || document.querySelector('main') || document.querySelector('.wfo-app') || document.body; }
     function sheet(text, kind) {
+        unbusyAll();   // every answer of offline mode ends the wait
         style();
         var old = document.getElementById('wfo-om-toast'); if (old) old.remove();
         var t = document.createElement('div'); t.id = 'wfo-om-toast'; t.className = 'wfo-om-toast is-' + (kind || 'ok'); t.setAttribute('role', 'status'); t.textContent = text;
@@ -233,6 +257,7 @@
     }
     function paint() {
         return queue().then(function (q) {
+            kept = q.length;
             var chip = document.getElementById('wfo-om-chip'), actions = document.querySelector('.ews-time-actions');
             if (actions) {
                 if (!q.length) { if (chip) chip.remove(); }

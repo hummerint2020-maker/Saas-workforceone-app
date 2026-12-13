@@ -97,10 +97,11 @@ const B = 'http://127.0.0.1:8080';
   // 3.31.193: offline mode held every press on the installed app, and when the server had answered less than 15 s before it sent
   // the press again from inside that same press, which the browser ignores: nothing was sent, kept or said.
   reset();
-  const omWas = php("echo wp_json_encode([get_option('ews_offline_screen',null),get_option('ews_offline_mode',null)]);");
-  php("update_option('ews_offline_screen',['enabled'=>1],false); update_option('ews_offline_mode',['enabled'=>1,'max_delay_hours'=>12,'monthly_cap'=>8],false);"
+  const omWas = php("echo wp_json_encode([get_option('ews_offline_screen',null),get_option('ews_offline_mode',null),get_option('ews_feature_corrections',null)]);");
+  // Offline mode needs the Offline Screen and Attendance Corrections on.
+  php("update_option('ews_offline_screen',['enabled'=>1],false); update_option('ews_offline_mode',['enabled'=>1,'max_delay_hours'=>12,'monthly_cap'=>8],false); update_option('ews_feature_corrections',1,false);"
     + " $m=new EWS_Manager_V31_1(); $r=new ReflectionMethod($m,'ensure_offline_mode_schema'); $r->setAccessible(true); $r->invoke($m);");
-  const omRestore = () => php("$w=json_decode('" + omWas.replace(/'/g, "\\'") + "',true); foreach(['ews_offline_screen','ews_offline_mode'] as $i=>$k){ if($w[$i]===null) delete_option($k); else update_option($k,$w[$i],false); }");
+  const omRestore = () => php("$w=json_decode('" + omWas.replace(/'/g, "\\'") + "',true); foreach(['ews_offline_screen','ews_offline_mode','ews_feature_corrections'] as $i=>$k){ if($w[$i]===null) delete_option($k); else update_option($k,$w[$i],false); }");
   try {
   ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['geolocation'], geolocation: { latitude: 30.0444, longitude: 31.2357, accuracy: 20 } });
   await ctx.addInitScript(() => { const mm = window.matchMedia.bind(window); window.matchMedia = q => /display-mode:\s*standalone/.test(q) ? { matches: true, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } : mm(q); });
@@ -109,11 +110,13 @@ const B = 'http://127.0.0.1:8080';
   await page.goto(B + '/app/?ews_view=time', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#ews-location-gate', { state: 'detached', timeout: 10000 }).catch(() => {});
   const om = page.locator('form:not([hidden]) button.ews-time-btn.sign-in').first();
+  check('offline mode on (installed app): its script runs', await page.evaluate(() => !!window.WFO_OFFLINE));
   check('offline mode on (installed app): the page is less than 15 s old when pressed', await page.evaluate(() => performance.now() < 15000), await page.evaluate(() => performance.now()));
   await Promise.all([page.waitForURL(u => /time_success|ews_note_sig/.test(u.toString()), { timeout: 15000 }).catch(() => {}), om.click({ noWaitAfter: true })]);
   await page.waitForTimeout(1500);
   check('...Sign In pressed online is sent and recorded at once', signedIn() === 1, { signed: signedIn(), url: page.url() });
   await ctx.close();
+
   } finally { omRestore(); }   // offline mode is put back even when a step throws (review 3.31.193)
 
   check('no script errors', errors.length === 0, errors);

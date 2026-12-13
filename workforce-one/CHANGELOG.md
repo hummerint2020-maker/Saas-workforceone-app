@@ -14,8 +14,13 @@ offline mode on. Nothing changes on the server or in what is recorded.
   Introduced in 3.31.183's performance pass (offline mode, 2026-12-10).
 - **Now** a press in that case goes on as it is, with the lock, the spinner and the 25-second message of 3.31.192. The other path
   (check the server first, then send or keep) is unchanged: it sends again after the check, which works.
-- **Test:** `tests/signin_stuck_browser.js` presses Sign In on the installed app with offline mode on, right after the page opens:
-  not recorded on 3.31.192, recorded now.
+- **The button shows it is working** (owner) while offline mode decides: the same spinner as a press being sent, from the press
+  until it is sent, kept on the phone or answered (at most 30 seconds).
+- **Presses kept on the phone go first** (owner): a press made online while some are still kept waits until they are sent (at
+  most 10 seconds), so the server never gets a Sign Out before the Sign In it follows.
+- **Tests:** `tests/signin_stuck_browser.js` presses Sign In on the installed app with offline mode on, right after the page opens:
+  not recorded on 3.31.192, recorded now. `tests/offline_mode_browser.js`: back online with a kept Sign In, Sign Out pressed at
+  once shows the spinner and reaches the server after the kept Sign In.
 
 ## 3.31.192
 ### Sign In buttons that did nothing until the phone restarted (owner, 2026-12-13)

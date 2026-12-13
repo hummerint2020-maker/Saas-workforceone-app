@@ -88,7 +88,17 @@ const SHOTS = process.env.OFFLINE_SHOTS || '';
   check('...and nothing reached the server', logs().length === 0);
   await shot(page, 'om-time-saved');
   await offline(false);
-  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  // Back online and Sign Out pressed at once (owner, 3.31.193): the button shows it is working, and the kept Sign In reaches the
+  // server first. The Sign Out is then removed so the rest runs as before.
+  const outBtn = page.locator('form:not([hidden]) button.ews-time-btn.out').first();
+  // The spinner is noted in the page the moment it shows (the press may finish and the page change within a few milliseconds).
+  await outBtn.evaluate(b => { sessionStorage.removeItem('t-busy'); new MutationObserver(() => { if (b.classList.contains('ews-submit-loading') && b.disabled) sessionStorage.setItem('t-busy', '1'); }).observe(b, { attributes: true }); });
+  await outBtn.click({ noWaitAfter: true });
+  const both = await waitFor(() => { const l = logs(); return l.length >= 2 ? l : null; }, 25000);
+  check('...the kept Sign In reaches the server first, then the Sign Out', both && both[0].event_type === 'sign_in' && both[0].source === 'offline' && both[1].event_type === 'sign_out', both || logs());
+  await page.waitForLoadState('domcontentloaded').catch(() => {});
+  check('...and the button showed it was working', await page.evaluate(() => sessionStorage.getItem('t-busy')).catch(() => null) === '1');
+  php("global $wpdb; $wpdb->query($wpdb->prepare(\"DELETE FROM {$wpdb->prefix}ews_time_logs WHERE employee_id=%d AND event_type='sign_out'\"," + EID + "));");
   const rec = await waitFor(() => { const l = logs(); return l.length ? l : null; }, 20000);
   check('back online: recorded automatically with Source "offline" (the same page: its time is proven)', rec && rec.length === 1 && rec[0].source === 'offline', rec);
   check('...and removed from the phone', (await waitFor(async () => { const q = await idb('queue'); return q && q.length === 0 ? 1 : 0; })) === 1);
