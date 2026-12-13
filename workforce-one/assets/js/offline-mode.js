@@ -176,6 +176,7 @@
 
     var passing = false;
     // Sent again with its submit event, so the face check and the location gate run (f.submit() fires none: Safari before 16).
+    // Never from inside the press it replaces: a form being sent ignores a second send (3.31.193).
     function again(f) {
         passing = true;
         try { if (f.requestSubmit) f.requestSubmit(); else { var b = f.querySelector('button:not([type=button])'); if (b) b.click(); else f.submit(); } } finally { passing = false; }
@@ -191,10 +192,12 @@
         var f = e.target;
         if (passing || !installed || !isTimeForm(f)) return;
         f.removeAttribute('data-wfo-offline');
+        // The server answered this page less than 15 s ago: the press goes on as it is, with no extra check (performance review).
+        // It used to be stopped and sent again from inside this same press, which browsers ignore: nothing was sent, kept or said
+        // (3.31.193, found by the owner). Sent again later (after the check below), it goes through.
+        if (!COPY && navigator.onLine && performance.now() - lastOk < 15000) return;
         e.preventDefault(); e.stopImmediatePropagation();
         if (COPY) { offlineGo(f); return; }
-        // The server answered this page less than 15 s ago: no extra check before an online Sign In (performance review).
-        if (navigator.onLine && performance.now() - lastOk < 15000) { again(f); return; }
         reachable(3000).then(function (ok) { if (ok) again(f); else offlineGo(f); });
     }, true);
 

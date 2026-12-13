@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.31.193
+### Offline mode: a Sign In pressed online that went nowhere (owner, 2026-12-13)
+Found by the owner (with a second review) after 3.31.192: the main cause of "I press Sign In and nothing happens" on sites with
+offline mode on. Nothing changes on the server or in what is recorded.
+
+- **The cause.** On the installed app, offline mode holds every Sign In / Sign Out press to decide: send it now, or keep it on the
+  phone. When the server had answered the page less than 15 seconds before (right after opening the app, or after the half-hourly
+  refresh), it decided "send now", but it stopped the press and sent it again from inside that same press. A browser ignores a
+  second send of a form while the first is still being handled, so nothing was sent, nothing was kept and nothing was said; and
+  because the press was stopped before the 3.31.192 lock ran, no spinner and no 25-second message either. Pressing again after
+  15 seconds took the other path and worked, which is why it looked random and why turning offline mode off "fixed" it.
+  Introduced in 3.31.183's performance pass (offline mode, 2026-12-10).
+- **Now** a press in that case goes on as it is, with the lock, the spinner and the 25-second message of 3.31.192. The other path
+  (check the server first, then send or keep) is unchanged: it sends again after the check, which works.
+- **Test:** `tests/signin_stuck_browser.js` presses Sign In on the installed app with offline mode on, right after the page opens:
+  not recorded on 3.31.192, recorded now.
+
 ## 3.31.192
 ### Sign In buttons that did nothing until the phone restarted (owner, 2026-12-13)
 Many employees on iPhone and Android pressed Sign In and nothing happened; a phone restart fixed it. Nothing changes in what is
