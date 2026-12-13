@@ -43,9 +43,11 @@
         if (dbp) return dbp;
         dbp = new Promise(function (ok, no) {
             var r = indexedDB.open('wfo-offline', 1);
+            // The phone's storage can stop answering until the browser restarts (3.31.192): give up after 5 s instead of waiting.
+            var t = setTimeout(function () { dbp = null; no(new Error('idb')); }, 5000);
             r.onupgradeneeded = function () { var d = r.result; ['keys', 'anchor', 'queue', 'session'].forEach(function (n) { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); };
-            r.onsuccess = function () { var d = r.result; d.onversionchange = function () { d.close(); dbp = null; }; ok(d); };
-            r.onerror = function () { dbp = null; no(r.error); };
+            r.onsuccess = function () { clearTimeout(t); var d = r.result; d.onversionchange = function () { d.close(); dbp = null; }; ok(d); };
+            r.onerror = function () { clearTimeout(t); dbp = null; no(r.error); };
         });
         return dbp;
     }

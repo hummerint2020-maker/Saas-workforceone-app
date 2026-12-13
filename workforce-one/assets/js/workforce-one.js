@@ -15,6 +15,7 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
         }
         form.dataset.ewsSubmitGuard="1";
         form.dataset.ewsSubmitting="1";
+        if(ewsIsTimeForm(form))ewsWatchSubmit(form);
         // A disabled button is left out of the posted data, so the clicked one's name=value
         // (e.g. decision=approve) is carried in a hidden field before the buttons are disabled.
         var sub=e.submitter;
@@ -23,7 +24,7 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
             if(!carry){carry=document.createElement("input");carry.type="hidden";carry.setAttribute("data-ews-submitter","1");form.appendChild(carry);}
             carry.name=sub.name;carry.value=sub.value;
         }
-        var submitters=form.querySelectorAll("button[type=submit],input[type=submit]");
+        var submitters=ewsSubmitters(form);
         submitters.forEach(function(btn){
             if(btn.dataset.ewsOriginalHtml===undefined) btn.dataset.ewsOriginalHtml=btn.innerHTML||btn.value||"";
             btn.disabled=true;
@@ -42,6 +43,53 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
             btn.setAttribute("aria-busy","true");
         });
     }
+    // Sign In / Sign Out (3.31.192): a request with no answer (a weak or switching network, a busy server, a stuck connection)
+    // left the buttons locked until the page was opened again: on an installed app, a phone restart. After EWS_STUCK_MS the
+    // buttons work again and the employee is told to check the connection; the server already refuses a second Sign In.
+    var EWS_STUCK_MS=25000,ewsLeaving=false;
+    function ewsIsTimeForm(f){var a=f.querySelector('input[name="action"]');return !!(a&&(a.value==="ews31_time_event"||a.value==="ews_presence_qr_signin"));}
+    // The Sign In / Sign Out buttons have no type (a button in a form sends it): the guard looked only at type=submit, so a press
+    // showed nothing and every later press was ignored without a word (3.31.192). Their forms count those buttons too.
+    function ewsSubmitters(form){return form.querySelectorAll(ewsIsTimeForm(form)?"button:not([type]),button[type=submit],input[type=submit]":"button[type=submit],input[type=submit]");}
+    function ewsUnlock(form){
+        form.dataset.ewsSubmitting="";
+        ewsSubmitters(form).forEach(function(btn){
+            btn.disabled=false;btn.classList.remove("ews-submit-loading");btn.removeAttribute("aria-busy");
+            var sp=btn.querySelector(".ews-btn-spinner");if(sp)sp.remove();
+        });
+    }
+    function ewsStuckNotice(){
+        var old=document.getElementById("ews-stuck-modal");if(old)old.remove();
+        var m=document.createElement("div");m.id="ews-stuck-modal";m.className="ews-ux-modal";m.setAttribute("data-type","warning");m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
+        m.innerHTML='<div class="ews-ux-modal-card"><button type="button" class="ews-ux-close">×</button><div class="ews-ux-icon">!</div><h3></h3><p></p><div class="ews-ux-actions"><button type="button" class="ews-ux-ok"></button></div></div>';
+        m.querySelector(".ews-ux-close").setAttribute("aria-label",__("Close","workforce-one"));
+        m.querySelector("h3").textContent=__("No answer from the server yet","workforce-one");
+        m.querySelector("p").textContent=__("Check your internet connection, then press again. If your Sign In was already recorded, the page will say so.","workforce-one");
+        m.querySelector(".ews-ux-ok").textContent=__("OK","workforce-one");
+        document.body.appendChild(m);
+        m.querySelector(".ews-ux-ok").focus();
+    }
+    function ewsStuck(form,at){
+        if(ewsLeaving||form.dataset.ewsSubmitting!=="1"||form.dataset.ewsSubmitAt!==String(at))return;
+        ewsUnlock(form);
+        ewsStuckNotice();
+    }
+    function ewsWatchSubmit(form){
+        var at=Date.now();
+        form.dataset.ewsSubmitAt=String(at);
+        setTimeout(function(){if(document.visibilityState!=="hidden")ewsStuck(form,at);},EWS_STUCK_MS);
+    }
+    window.addEventListener("pagehide",function(){ewsLeaving=true;});
+    window.addEventListener("pageshow",function(){ewsLeaving=false;});
+    // Timers sleep while the app is in the background: coming back checks again.
+    document.addEventListener("visibilitychange",function(){
+        if(document.visibilityState!=="visible")return;
+        ewsLeaving=false;
+        document.querySelectorAll('form[data-ews-submitting="1"][data-ews-submit-at]').forEach(function(f){
+            var at=Number(f.dataset.ewsSubmitAt||0);
+            if(at&&Date.now()-at>=EWS_STUCK_MS)ewsStuck(f,at);
+        });
+    });
     function initEwsSubmitGuard(){
         if(window.ewsSubmitGuardOn)return;
         window.ewsSubmitGuardOn=true;
@@ -125,7 +173,7 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
     }
     if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initEwsSubmitGuard);
     else initEwsSubmitGuard();
-    window.addEventListener("pageshow",function(){document.querySelectorAll("form[data-ews-submit-guard]").forEach(function(form){form.dataset.ewsSubmitting="";form.dataset.ewsConfirmPending="";form.dataset.ewsConfirmApproved="";form.querySelectorAll("button[type=submit],input[type=submit]").forEach(function(btn){btn.disabled=false;btn.classList.remove("ews-submit-loading");btn.removeAttribute("aria-busy")})});initEwsSubmitGuard();initEwsConfirmations();});
+    window.addEventListener("pageshow",function(){document.querySelectorAll("form[data-ews-submit-guard]").forEach(function(form){form.dataset.ewsSubmitting="";form.dataset.ewsConfirmPending="";form.dataset.ewsConfirmApproved="";ewsSubmitters(form).forEach(function(btn){btn.disabled=false;btn.classList.remove("ews-submit-loading");btn.removeAttribute("aria-busy")})});initEwsSubmitGuard();initEwsConfirmations();});
 })();
 
 (function(){

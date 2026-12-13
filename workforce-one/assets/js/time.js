@@ -57,7 +57,12 @@
             retry.hidden = false;
             message.textContent = text;
         }
+        var asked = 0;
         function requestLocation() {
+            // A phone whose location service is stuck answers neither way, whatever the timeout (3.31.192): after 20 s the
+            // employee gets the timeout message and Try again instead of a screen that waits until the phone restarts.
+            var mine = ++asked;
+            setTimeout(function () { if (!ready && mine === asked && spinner.style.display !== 'none') fail(__('Location request timed out. Turn on Location Services/GPS and try again.', 'workforce-one')); }, 20000);
             retry.hidden = true;
             spinner.style.display = 'block';
             message.textContent = __('Please allow location access when your browser asks. Your location is required to record Sign In / Sign Out.', 'workforce-one');
