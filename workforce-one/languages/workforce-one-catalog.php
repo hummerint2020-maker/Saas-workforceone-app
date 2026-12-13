@@ -775,7 +775,7 @@ return [
 'Check before saving: %s'=>['m'=>'people','r'=>['templates/admin/org-chart.php'],'n'=>1,'c'=>'translators: %s: file name','p'=>0,'j'=>0,'k'=>'ui'],
 'Check swipe-reply (records for 1 hour, no text kept)'=>['m'=>'platform','r'=>['templates/admin/features-whatsapp.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Check the file'=>['m'=>'people','r'=>['templates/admin/org-chart.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
-'Check your internet connection, then press again. If your Sign In was already recorded, the page will say so.'=>['m'=>'app','r'=>['assets/js/workforce-one.js'],'n'=>1,'c'=>'','p'=>0,'j'=>1,'k'=>'ui'],
+'Check your internet connection, then press again. If it was already recorded, the page will say so.'=>['m'=>'app','r'=>['assets/js/workforce-one.js'],'n'=>1,'c'=>'','p'=>0,'j'=>1,'k'=>'ui'],
 'Checking swipe-reply: in WhatsApp, swipe any message from the company number and reply with anything. Results appear here within a minute or two.'=>['m'=>'platform','r'=>['templates/admin/features-whatsapp.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Checking your position…'=>['m'=>'daily_workers','r'=>['templates/app/dw-day.php','templates/app/dw-worker.php'],'n'=>2,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Checklist'=>['m'=>'tasks','r'=>['templates/admin/tasks.php','templates/app/tasks.php'],'n'=>3,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],

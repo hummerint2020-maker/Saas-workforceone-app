@@ -10,11 +10,12 @@ recorded, counted or checked on the server: only how long the phone waits before
   request waited (a weak or switching network, a busy server, a connection the phone kept open) every later press was ignored
   without a word. On the installed app there is no reload, so only a restart opened the page again.
 - **Now** those buttons show the spinner and are greyed out while the press is sent (pageshow still clears them).
-- **The press with no answer.** 25 seconds after the press, if the page is still there, the buttons work again and a message says to check the connection and press again ("if your Sign In was already
-  recorded, the page will say so": the server already refuses a second Sign In). Coming back to the app after 25 seconds checks too
+- **The press with no answer.** 25 seconds after the press, if the page is still there, the buttons work again and a message says to check the connection and press again ("if it was already recorded,
+  the page will say so": the server already refuses a second Sign In or Sign Out). Coming back to the app after 25 seconds checks too
   (timers sleep in the background).
 - **The location screen.** A phone whose location service is stuck answers neither "allowed" nor "failed", whatever the timeout
-  asked; the screen waited forever. After 20 seconds it now shows the timeout message and Try again.
+  asked; the screen waited forever. After 20 seconds it now shows the timeout message and Try again (not while the browser's
+  own "Allow location?" question is still open). A late answer from an earlier request never locks the buttons again.
 - **Offline mode** (when on): the phone's storage can stop answering until the browser restarts; opening it now gives up after
   5 seconds, and the press gets the existing "this phone is not ready" message instead of nothing.
 

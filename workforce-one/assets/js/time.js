@@ -61,14 +61,24 @@
         function requestLocation() {
             // A phone whose location service is stuck answers neither way, whatever the timeout (3.31.192): after 20 s the
             // employee gets the timeout message and Try again instead of a screen that waits until the phone restarts.
+            // Not while the browser's own "Allow location?" question is still open (review 3.31.192, 6): then wait again.
             var mine = ++asked;
-            setTimeout(function () { if (!ready && mine === asked && spinner.style.display !== 'none') fail(__('Location request timed out. Turn on Location Services/GPS and try again.', 'workforce-one')); }, 20000);
+            var watch = function () {
+                if (ready || mine !== asked || spinner.style.display === 'none') return;
+                var timedOut = function () { fail(__('Location request timed out. Turn on Location Services/GPS and try again.', 'workforce-one')); };
+                if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (p) { if (ready || mine !== asked) return; if (p.state === 'prompt') setTimeout(watch, 20000); else timedOut(); }, timedOut);
+                else timedOut();
+            };
+            setTimeout(watch, 20000);
             retry.hidden = true;
             spinner.style.display = 'block';
             message.textContent = __('Please allow location access when your browser asks. Your location is required to record Sign In / Sign Out.', 'workforce-one');
             if (!window.isSecureContext) { fail(__('Location access requires HTTPS. Please open Workforce One using a secure connection.', 'workforce-one')); return; }
             if (!navigator.geolocation) { fail(__('Location Services are not supported by this browser. Please use a modern browser.', 'workforce-one')); return; }
             navigator.geolocation.getCurrentPosition(finish, function (err) {
+                // A position already in hand wins, and only the latest request may report (review 3.31.192, 1): an older request
+                // failing late must never lock the buttons again after the gate is gone.
+                if (ready || mine !== asked) return;
                 if (err && err.code === 1) fail(__('Location permission was denied. Please allow Location Services for this site, then try again.', 'workforce-one'));
                 else if (err && err.code === 2) fail(__('Your location could not be determined. Turn on Location Services/GPS and try again.', 'workforce-one'));
                 else if (err && err.code === 3) fail(__('Location request timed out. Turn on Location Services/GPS and try again.', 'workforce-one'));

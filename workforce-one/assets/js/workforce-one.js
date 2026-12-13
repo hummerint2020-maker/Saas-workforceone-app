@@ -64,7 +64,7 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
         m.innerHTML='<div class="ews-ux-modal-card"><button type="button" class="ews-ux-close">×</button><div class="ews-ux-icon">!</div><h3></h3><p></p><div class="ews-ux-actions"><button type="button" class="ews-ux-ok"></button></div></div>';
         m.querySelector(".ews-ux-close").setAttribute("aria-label",__("Close","workforce-one"));
         m.querySelector("h3").textContent=__("No answer from the server yet","workforce-one");
-        m.querySelector("p").textContent=__("Check your internet connection, then press again. If your Sign In was already recorded, the page will say so.","workforce-one");
+        m.querySelector("p").textContent=__("Check your internet connection, then press again. If it was already recorded, the page will say so.","workforce-one");
         m.querySelector(".ews-ux-ok").textContent=__("OK","workforce-one");
         document.body.appendChild(m);
         m.querySelector(".ews-ux-ok").focus();

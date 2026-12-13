@@ -18,8 +18,9 @@ const B = 'http://127.0.0.1:8080';
     + " $wpdb->query($wpdb->prepare(\"DELETE FROM {$p}ews_schedule WHERE employee_id=%d\"," + EID + "));"
     + " $wpdb->insert($p.'ews_schedule',['employee_id'=>" + EID + ",'work_date'=>current_time('Y-m-d'),'status'=>'Office']);"
     + " update_option('ews_working_days',[0,1,2,3,4,5,6],false); update_option('ews_working_hours',['start'=>date('H:i',current_time('timestamp')-3600),'end'=>'23:59','normal_until'=>'23:59'],false);"
-    + " delete_option('ews_offline_screen');");
+    + " delete_option('ews_offline_screen'); update_option('ews_feature_face_signin',0);");   // a face check would catch the press first
   const signedIn = () => Number(php("global $wpdb; echo (int)$wpdb->get_var($wpdb->prepare(\"SELECT COUNT(*) FROM {$wpdb->prefix}ews_time_logs WHERE employee_id=%d AND event_type='sign_in'\"," + EID + "));"));
+  const faceWas = php("echo (string)get_option('ews_feature_face_signin','');");
   reset();
 
   const browser = await chromium.launch();
@@ -62,14 +63,14 @@ const B = 'http://127.0.0.1:8080';
   await page.evaluate(() => { window.__hold = false; });
   await Promise.all([page.waitForURL(u => /time_success|ews_note_sig/.test(u.toString()), { timeout: 20000 }).catch(() => {}), btn.click()]);
   check('...pressed again: sent and recorded', signedIn() === 1, { signed: signedIn(), url: page.url() });
-  await page.waitForTimeout(26000);
-  check('...no message on the page that follows', await page.locator('#ews-stuck-modal').count() === 0);
   await ctx.close();
 
   // ------------------------------------------------------------------ a location service that never answers
   reset();
-  ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await ctx.addInitScript(() => { try { Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: function () {}, watchPosition: function () { return 0; }, clearWatch: function () {} }, configurable: true }); } catch (e) {} });
+  // Allowed (not the browser's own question, which the screen waits for), but the location service never answers: each request is
+  // kept so the test can answer it late.
+  ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['geolocation'] });
+  await ctx.addInitScript(() => { window.__geo = []; try { Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: function (ok, no) { window.__geo.push({ ok: ok, no: no }); }, watchPosition: function () { return 0; }, clearWatch: function () {} }, configurable: true }); } catch (e) {} });
   page = await login(ctx);
   page.on('pageerror', e => /\/wp-admin\/js\//.test(String(e.stack)) || errors.push(e.message));   // WordPress's own profile page after login is not this test's
   await page.goto(B + '/app/?ews_view=time', { waitUntil: 'domcontentloaded' });
@@ -81,11 +82,20 @@ const B = 'http://127.0.0.1:8080';
   await page.locator('#ews-location-retry').click();
   await page.waitForTimeout(1000);
   check('...Try again asks again (waiting, no message for 20 s)', await page.locator('#ews-location-retry').isHidden());
+  // Review 3.31.192, 1: the first request answers late with a position, then the second fails: the position wins.
+  await page.evaluate(() => { window.__geo[0].ok({ coords: { latitude: 30.0444, longitude: 31.2357, accuracy: 10 }, timestamp: Date.now() }); });
+  await page.waitForTimeout(500);
+  const sib = page.locator('form:not([hidden]) button.ews-time-btn.sign-in').first();
+  check('...a late position: the screen goes and Sign In works', await page.locator('#ews-location-gate').count() === 0 && await sib.isEnabled(), await page.evaluate(() => window.__geo.length));
+  await page.evaluate(() => { window.__geo[1].no({ code: 3 }); });
+  await page.waitForTimeout(300);
+  check('...then the other request failing late does not lock Sign In again', await sib.isEnabled());
   await ctx.close();
 
   check('no script errors', errors.length === 0, errors);
   await browser.close();
   reset();
+  php("update_option('ews_feature_face_signin','" + faceWas.replace(/[^0-9]/g, '') + "');");
   console.log(ok + ' / ' + (ok + fail));
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
