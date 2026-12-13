@@ -21,7 +21,9 @@ final class AiReports2Test extends TestCase
     public function testOffChangesNothingSent(): void
     {
         $off = $this->ctx(['requests' => false, 'schedule' => false, 'lock' => true]);
-        $this->assertSame(Q::INSTRUCTION, Q::instruction($off));
+        // 3.31.190: the Egyptian examples are added to the instruction (docs/tasks/ai-prompts.md); with the sub-switches off, those of 3.31.172's queries only.
+        $this->assertSame(Q::instruction(['admin' => true]), Q::instruction($off));
+        $this->assertStringNotContainsString('requests_overdue', Q::instruction($off));
         $this->assertSame(Q::schema(), Q::schema($off));
         $this->assertSame(Q::catalogue(), Q::catalogue($off));
         $this->assertSame(['attendance_totals', 'attendance_people', 'attendance_trend', 'leave_totals', 'leave_people', 'none'], array_keys(Q::catalogue($off)));
