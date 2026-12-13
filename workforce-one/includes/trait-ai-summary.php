@@ -66,8 +66,8 @@ trait EWS_Ai_Summary_Trait {
         $a=(array)$stats['attendance'];
         $out=WeeklySummary::headline((array)$a['change'])+['week_label'=>Wording::period((string)$stats['week']['start'],(string)$stats['week']['end'],$lang),
             'late_minutes_text'=>['cur'=>Wording::duration((int)($a['cur']['late_minutes']??0),$lang),'prev'=>Wording::duration((int)($a['prev']['late_minutes']??0),$lang)]];
-        $years=$this->ramadan_state()['years'];
-        $n=$years?ReportAnswer::ramadanDays($years,array_map('intval',(array)$this->working_days()),(string)$stats['week']['start'],(string)$stats['week']['end']):0;
+        $rs=$this->ramadan_state();
+        $n=$rs['years']?ReportAnswer::ramadanDays($rs['years'],array_map('intval',(array)$this->working_days()),(string)$stats['week']['start'],(string)$stats['week']['end'],$rs['times']):0;
         if($n>0)$out['ramadan_days']=$n;
         return $out;
     }

@@ -148,7 +148,9 @@ if (!empty($more['lock'])) $examples[] = __('What changed in this week after it 
         <?php else: $pending = $ci === count($chat) - 1; ?>
         <div class="wfo-ai-a wfo-ai-clarify"><p class="wfo-ai-text"><?php
             /* translators: 1: how many people, 2: the name as typed */
-            echo esc_html(sprintf(__('%1$d employees in your reports match "%2$s". Which one?', 'workforce-one'), count((array) $c['ids']), (string) ($c['who'] ?? ''))); ?></p>
+            if ((string) ($c['who'] ?? '') !== '') echo esc_html(sprintf(__('%1$d employees in your reports match "%2$s". Which one?', 'workforce-one'), count((array) $c['ids']), (string) $c['who']));
+            /* translators: %d: how many people */
+            else echo esc_html(sprintf(__('%d employees in your reports match that name. Which one?', 'workforce-one'), count((array) $c['ids']))); ?></p>
             <?php if ($pending): ?><div class="wfo-ai-choices"><?php foreach ((array) $c['names'] as $i => $nm): ?><form method="post" action="<?php echo esc_url($post_url); ?>" data-ai-choice><input type="hidden" name="action" value="ews_ai_ask"><input type="hidden" name="_wpnonce" value="<?php echo esc_attr($nonce); ?>"><input type="hidden" name="choice" value="<?php echo (int) $i; ?>"><button type="submit"><?php echo esc_html((string) $nm[0]); ?><?php if ((string) $nm[1] !== ''): ?> <span>· <?php echo esc_html((string) $nm[1]); ?></span><?php endif; ?></button></form><?php endforeach; ?></div>
             <p class="wfo-ai-label"><?php esc_html_e('This does not count as a new question.', 'workforce-one'); ?></p><?php endif; ?></div>
         <?php endif; continue; endif;

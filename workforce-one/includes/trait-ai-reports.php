@@ -262,7 +262,9 @@ trait EWS_Ai_Reports_Trait {
             if(isset($r['hours'])&&is_numeric($r['hours']))$r['hours_text']=Wording::workingHours((int)$r['hours'],$lang);
             $d['rows'][$i]=$r;
         }
-        if(in_array($kind,['people','groups','list'],true))$d['headline']=['what'=>'matching','value'=>(int)($d['rows_total']??0)];
+        // The main number (review 3.31.191, 3): the people matching a condition, or a list's size; a ranking or a group table has none
+        // (its first row is the answer, not how many rows there are).
+        if(($kind==='people'&&!empty($d['filter']))||$kind==='list')$d['headline']=['what'=>'matching','value'=>(int)($d['rows_total']??0)];
         elseif($kind==='totals'&&is_array($d['totals']??null)&&isset($d['totals'][$d['metric']])){
             $m=(string)$d['metric'];
             $d['headline']=['metric'=>$m,'value'=>$d['totals'][$m]]+(isset($d['totals'][$m.'_text'])?['text'=>$d['totals'][$m.'_text']]:[]);
@@ -277,8 +279,9 @@ trait EWS_Ai_Reports_Trait {
      */
     private function air_ramadan(array $res,array $plan){
         if(!in_array((string)($plan['family']??''),['attendance','trend','vs'],true))return null;
-        $years=$this->ramadan_state()['years'];
-        if(!$years)return null;
+        $rs=$this->ramadan_state();
+        $years=$rs['years'];
+        if(!$years||!$rs['times'])return null;   // no Ramadan times entered: nothing is counted differently (review 3.31.191, 2)
         $s=(string)($res['period']['start']??'');$e=(string)($res['period']['end']??'');
         if($s===''||$e<$s)return null;
         $working=array_map('intval',(array)$this->working_days());
@@ -288,10 +291,11 @@ trait EWS_Ai_Reports_Trait {
         if($eid){
             $n=0;$t=strtotime($s.' 12:00:00 UTC');
             for($i=0;$t!==false&&$t<=$end&&$i<400;$i++,$t+=86400){
-                if(!in_array((int)gmdate('w',$t),$working,true))continue;
-                if(!empty($this->working_hours($eid,gmdate('Y-m-d',$t))['ramadan']))$n++;
+                $d=gmdate('Y-m-d',$t);
+                if(!in_array((int)gmdate('w',$t),$working,true)||!\WorkforceOne\Schedule\RamadanRules::isRamadanDay($years,$d))continue;   // review 3.31.191, 10
+                if(!empty($this->working_hours($eid,$d)['ramadan']))$n++;
             }
-        }else $n=ReportAnswer::ramadanDays($years,$working,$s,$e);
+        }else $n=ReportAnswer::ramadanDays($years,$working,$s,$e,$rs['times']);
         return $n>0?['days'=>$n,'working_days'=>$all]:null;
     }
 
@@ -304,7 +308,9 @@ trait EWS_Ai_Reports_Trait {
         $uid=get_current_user_id();
         // A name choice (owner: not a new question): only call 2 runs, for the person behind that button in the server's own copy.
         if(isset($_POST['choice'])){
-            $choice=absint(wp_unslash($_POST['choice']));
+            $raw=sanitize_text_field(wp_unslash($_POST['choice']));
+            if(!ctype_digit($raw)||strlen($raw)>2)$this->air_done('ai_choice',$json,409);   // review 3.31.191, 8: never "the first one" for a malformed value
+            $choice=(int)$raw;
             $code=$this->ews_with_lock('ai_ask_'.$uid,function()use($choice){return $this->air_choose($choice);},'ai_busy',0);
             $this->air_done($code,$json,in_array($code,['ai_ok','ai_table'],true)?200:409);
         }
@@ -341,7 +347,7 @@ trait EWS_Ai_Reports_Trait {
                 $chat=$this->air_chat();
                 $last=$chat?end($chat):null;
                 $fu=ReportQueries::followUp($pick,$plan,$lang,$text,is_array($last)&&($last['type']??'')==='clarify',ReportAnswer::allowed($data),
-                    is_array($pick)&&(($pick['clarify']??'')!==''||($pick['suggestion']??'')!=='')?$this->air_outside_names($scope):[]);
+                    is_array($pick)&&(($pick['clarify']??'')!==''||($pick['suggestion']??'')!=='')?$this->air_new_names($text,$data):[]);
                 if($fu['type']!==''){
                     $chat[]=['type'=>$fu['type'],'q'=>$text,'text'=>$fu['text'],'msg'=>$code,'lang'=>$lang,'plan'=>[],'scope'=>$this->air_history_scope([]),'at'=>current_time('mysql')];
                     set_transient($this->air_chat_key(),array_slice($chat,-AiSettings::MEMORY),2*HOUR_IN_SECONDS);
@@ -360,7 +366,9 @@ trait EWS_Ai_Reports_Trait {
                 foreach($scope['emps'] as $e)if(in_array((int)$e->id,$res['_choose'],true))$offer[(int)$e->id]=[(string)$e->name,(string)($names[(int)($e->department_id??0)]??'')];
                 $ids=array_keys($offer);
                 $chat=$this->air_chat();
-                $chat[]=['type'=>'choose','q'=>$text,'who'=>(string)$plan['employee_name'],'ids'=>$ids,'names'=>array_values($offer),'lang'=>$lang,'plan'=>$plan,'scope'=>$this->air_history_scope($plan),'at'=>current_time('mysql')];
+                $who=(string)$plan['employee_name'];
+                if($who!==''&&mb_strpos(ReportQueries::normaliseName($text),ReportQueries::normaliseName($who))===false)$who='';   // the model's words are shown only when the person wrote them (review 3.31.191, 9)
+                $chat[]=['type'=>'choose','q'=>$text,'who'=>$who,'ids'=>$ids,'names'=>array_values($offer),'lang'=>$lang,'plan'=>$plan,'scope'=>$this->air_history_scope($plan),'at'=>current_time('mysql')];
                 set_transient($this->air_chat_key(),array_slice($chat,-AiSettings::MEMORY),2*HOUR_IN_SECONDS);
                 $this->audit('ai_report_ask','reports',0,$base.' | clarify_person ('.count($ids).') | '.$params.' | '.$text);
                 return 'ai_choose';
@@ -419,12 +427,16 @@ trait EWS_Ai_Reports_Trait {
         return $this->air_answer($plan,$res,(string)$last['q'],(string)($last['lang']??''),time()+100,'choice',$at);
     }
 
-    /** Normalised names of active employees outside the person's scope: a clarifying question naming one is withheld (§2). @param array<string,mixed> $scope @return list<string> */
-    private function air_outside_names(array $scope){
-        $in=[];foreach($scope['emps'] as $e)$in[(int)$e->id]=true;
+    /**
+     * Normalised full names of active employees that the question and the earlier conversation do not already have: a clarifying
+     * question or a suggestion naming one is withheld. The same rule for everyone, in the person's scope or not, so whether it is
+     * shown never tells who exists elsewhere (review 3.31.191, 1). @param array<string,mixed> $data call 1's data @return list<string>
+     */
+    private function air_new_names($text,array $data){
+        $known=ReportQueries::normaliseName((string)$text.' '.wp_json_encode($data['earlier']??[],JSON_UNESCAPED_UNICODE));
         $out=[];
-        foreach((array)$this->emps() as $e)if(!isset($in[(int)$e->id]))$out[]=ReportQueries::normaliseName((string)$e->name);
-        return array_values(array_filter(array_unique($out)));
+        foreach((array)$this->emps() as $e){$n=ReportQueries::normaliseName((string)$e->name);if($n!==''&&mb_strpos($known,$n)===false)$out[]=$n;}
+        return array_values(array_unique($out));
     }
 
     /** Clear the conversation (owner, like the planner): the questions and answers go; nothing else changes. */
@@ -432,7 +444,9 @@ trait EWS_Ai_Reports_Trait {
         $json=!empty($_POST['ajax']);
         if(!is_user_logged_in()||!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce']??'')),'ews_ai_ask'))$this->air_done('ai_nonce',$json,403);
         if(!$this->air_can())$this->air_done('ai_off',$json,404);
-        if($this->air_chat()){delete_transient($this->air_chat_key());$this->audit('ai_report_chat_cleared','reports',0,'');}
+        // Under the person's own lock, so a question or a choice being answered never writes into a conversation just cleared (review 3.31.191, 7).
+        $busy=$this->ews_with_lock('ai_ask_'.get_current_user_id(),function(){if($this->air_chat()){delete_transient($this->air_chat_key());$this->audit('ai_report_chat_cleared','reports',0,'');}return '';},'ai_busy',5);
+        if($busy==='ai_busy')$this->air_done('ai_busy',$json,409);
         $this->air_done('chat_cleared',$json);
     }
 
@@ -512,7 +526,7 @@ trait EWS_Ai_Reports_Trait {
         }
         $msg=$code!==null?$this->air_message($code):(isset($_GET['ai_msg'])?$this->air_message(sanitize_key(wp_unslash($_GET['ai_msg']))):null);
         $more=['requests'=>(bool)$cfg['requests'],'schedule'=>(bool)$cfg['schedule'],'lock'=>$cfg['schedule']&&$this->week_lock_enabled()];
-        return $this->render_template('app/report-ask',['ui_lang'=>is_rtl()||strpos((string)get_locale(),'ar')===0?'ar':'en','groq'=>$this->ai_report_provider()==='groq','chat'=>$chat,'left'=>$left,'nonce'=>wp_create_nonce('ews_ai_ask'),'post_url'=>admin_url('admin-post.php'),'message'=>$msg,'more'=>$more]);
+        return $this->render_template('app/report-ask',['ui_lang'=>strpos((string)determine_locale(),'ar')===0?'ar':'en','groq'=>$this->ai_report_provider()==='groq','chat'=>$chat,'left'=>$left,'nonce'=>wp_create_nonce('ews_ai_ask'),'post_url'=>admin_url('admin-post.php'),'message'=>$msg,'more'=>$more]);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 

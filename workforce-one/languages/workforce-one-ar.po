@@ -13740,6 +13740,9 @@ msgstr "جرّب:"
 msgid "%1$d employees in your reports match \"%2$s\". Which one?"
 msgstr "فيه %1$d موظفين في تقاريرك اسمهم «%2$s». تقصد مين؟"
 
+msgid "%d employees in your reports match that name. Which one?"
+msgstr "فيه %d موظفين في تقاريرك بنفس الاسم ده. تقصد مين؟"
+
 msgid "This does not count as a new question."
 msgstr "مش هيتحسب سؤال جديد."
 

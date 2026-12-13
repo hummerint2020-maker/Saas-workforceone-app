@@ -133,6 +133,7 @@ return [
 '%d earned'=>['m'=>'people','r'=>['templates/app/employee.php','templates/app/my-profile.php'],'n'=>2,'c'=>'translators: %d: number of achievements','p'=>1,'j'=>0,'k'=>'ui'],
 '%d employee whose manager was archived'=>['m'=>'people','r'=>['templates/admin/org-chart.php'],'n'=>1,'c'=>'translators: %d: number of employees','p'=>1,'j'=>0,'k'=>'ui'],
 '%d employee without a manager'=>['m'=>'people','r'=>['templates/admin/org-chart.php'],'n'=>1,'c'=>'translators: %d: number of employees','p'=>1,'j'=>0,'k'=>'ui'],
+'%d employees in your reports match that name. Which one?'=>['m'=>'reports','r'=>['templates/app/report-ask.php'],'n'=>1,'c'=>'translators: %d: how many people','p'=>0,'j'=>0,'k'=>'ui'],
 '%d file'=>['m'=>'approvals','r'=>['includes/trait-admin-requests.php'],'n'=>1,'c'=>'translators: %d: number of files','p'=>1,'j'=>0,'k'=>'ui'],
 '%d file attached'=>['m'=>'whatsapp','r'=>['includes/trait-whatsapp-approvals.php'],'n'=>1,'c'=>'translators: %d: files','p'=>1,'j'=>0,'k'=>'ui'],
 '%d file attached (administrators and HR can open it)'=>['m'=>'approvals','r'=>['templates/admin/requests.php'],'n'=>1,'c'=>'translators: %d: number of files','p'=>1,'j'=>0,'k'=>'ui'],

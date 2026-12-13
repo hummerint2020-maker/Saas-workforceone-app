@@ -157,6 +157,11 @@ d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
 check('no Ramadan stored: nothing about Ramadan is sent or shown', 'ramadan' not in d2 and 'Ramadan' not in instr(sent()[1]) and 'wfo-ai-rm-note' not in j.get('html', ''))
 check('...a totals headline carries the duration written', d2.get('headline', {}).get('text') == '50 min', d2.get('headline'))
 php("update_option('ews_ramadan',['v'=>1,'years'=>[1447=>['calc_first'=>'%(d)s','calc_last'=>'%(d)s','calendar'=>'umalqura','first'=>'%(d)s','last'=>'%(d)s','on'=>[['%(d)s',null]]]],'except'=>[]],true);" % {'d': DAY})
+queue(reply(TOT), reply({'answer': 'Lateness was 50 min.'}))
+st, j = ask(adm, 'how much lateness?')
+d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
+check('a Ramadan day but no Ramadan times entered: nothing about Ramadan (review 3.31.191, 2)', 'ramadan' not in d2 and 'wfo-ai-rm-note' not in j.get('html', ''), d2.get('ramadan'))
+php("update_option('ews_ramadan_times',[0=>[['from'=>'%(d)s','start'=>'09:00','end'=>'15:00']]],true);" % {'d': DAY})
 queue(reply(TOT), reply({'answer': 'Lateness was 50 min. The period has 1 Ramadan working day.'}))
 st, j = ask(adm, 'how much lateness?')
 log = sent()
@@ -164,7 +169,7 @@ d2 = data_of(log[1]) if len(log) == 2 else {}
 check('a Ramadan day in the period: the count is sent', d2.get('ramadan') == {'days': 1, 'working_days': 1}, d2.get('ramadan'))
 check('...the instruction asks for the Ramadan sentence', len(log) == 2 and 'Ramadan working hours' in instr(log[1]))
 check('...and the plugin writes the note under the table', 'wfo-ai-rm-note' in j.get('html', '') and 'Ramadan working day' in j.get('html', ''))
-php("delete_option('ews_ramadan');")
+php("delete_option('ews_ramadan'); delete_option('ews_ramadan_times');")
 
 # ------------------------------------------------------------------ a clarifying question
 clear(adm)
@@ -217,12 +222,19 @@ queue(reply(PERSON))
 ask(emp, 'How is Ahmed doing?')
 st, j = choose(emp, 7)
 check('a tampered choice: refused', j.get('code') == 'ai_choice', j.get('code'))
+queue()   # an empty queue and log: a request now would show (and fail)
+st, j = choose(emp, '0abc')
+check('a malformed choice: refused, never "the first one" (review 3.31.191, 8)', j.get('code') == 'ai_choice' and len(sent()) == 0, (j.get('code'), len(sent())))
 clear(emp)
 st, j = choose(emp, 0)
 check('a choice after Clear: refused', j.get('code') == 'ai_choice', j.get('code'))
 queue(reply({'query': 'none', 'reason': 'unclear', 'clarify': 'Do you mean Ahmed Outsider from Sales?', 'language': 'en'}))
 st, j = ask(emp, 'is he late?')
 check('a clarifying question naming someone outside the scope: withheld', j.get('code') == 'ai_unclear' and 'Outsider' not in j.get('html', ''), j.get('code'))
+queue(reply({'query': 'none', 'reason': 'unclear', 'clarify': 'Do you mean Ahmed Samy from Sales?', 'language': 'en'}))
+st, j = ask(emp, 'is he late?')
+check('...and one naming someone in the scope the person did not name: withheld the same way (no oracle; review 3.31.191, 1)',
+      j.get('code') == 'ai_unclear' and 'Ahmed Samy' not in j.get('html', ''), j.get('code'))
 php("$u=new WP_User(%s); $u->remove_cap('ews_ai_reports_ask'); $u->remove_cap('ews_view_reports');" % uid)
 
 # ------------------------------------------------------------------ the weekly summary

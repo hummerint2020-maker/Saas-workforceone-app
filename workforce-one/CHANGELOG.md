@@ -8,7 +8,7 @@ Part of the existing AI switches (owner): a site with the AI off sees no change;
   number**; a zero result is one plain sentence ("محدش اتأخر النهارده").
 - **Dates and durations are written by the plugin** ("١–١٢ ديسمبر ٢٠٢٦", "ساعتين و١٥ دقيقة") and the AI copies them: it never
   writes a date or converts minutes. The results table shows lateness and early leave in words too ("Time late": "2 h 15 min").
-- **Ramadan:** a period with Ramadan working days says so in the answer, and the plugin writes a note under the table (shown even
+- **Ramadan:** a period with Ramadan working days (with Ramadan times entered) says so in the answer, and the plugin writes a note under the table (shown even
   when the AI's words are withheld). The weekly summary mentions the week's Ramadan days.
 - **Franco-Arabic** ("meen et2akhar ennaharda?") is answered in Arabic: the AI decides the language, the letters only when it does not.
 - **Examples of Egyptian questions** in the instruction, each a query the plugin accepts.
@@ -21,11 +21,13 @@ Part of the existing AI switches (owner): a site with the AI off sees no change;
 - **The weekly summary** starts with the biggest change from the week before (attendance rate ±2 points, or absence/lateness by
   max(2, 20%)), then absence, then lateness; "no notable change" in one sentence when nothing moved.
 - **The AI's own text is checked** before it is shown: at most 150 characters, one line, no link or address, no number the plugin
-  did not send, in the answer's language, never the name of someone outside the person's scope. The Audit Log keeps the question,
+  did not send, in the answer's language, never a person's full name the question did not already have (the same rule for
+  everyone, so it never tells who exists outside the person's scope). The Audit Log keeps the question,
   never the clarifying question or the suggestion.
 - **An evaluation set** of 50 synthetic questions (Egyptian, standard Arabic, Franco-Arabic, English, typos): `tests/ai_eval/`.
   CI checks that it builds; a real run is the manual "AI evaluation" workflow, with a separate key the owner adds as a repository
-  secret (AI_EVAL_GEMINI_KEY / AI_EVAL_GROQ_KEY).
+  secret (AI_EVAL_GEMINI_KEY / AI_EVAL_GROQ_KEY). A run is PASS or FAIL only against a recorded baseline; the first run records
+  it ("save_baseline: yes") and says "partial".
 
 ## 3.31.190
 ### Plugin Check, batch 4: the remaining errors and a readme.txt (owner, 2026-12-12)

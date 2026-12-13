@@ -6,7 +6,8 @@
  * database, no site.
  *
  *   php tests/ai_eval/run.php --dry                      no network: every request builds and every expected plan validates
- *   php tests/ai_eval/run.php --provider=gemini|groq [--model=…] [--only=eg-] [--delay=4]
+ *   php tests/ai_eval/run.php --provider=gemini|groq [--model=…] [--only=eg-] [--delay=4] [--save-baseline]
+ *   A run is PASS or FAIL only with a baseline.json for that provider; without one it is "partial" (--save-baseline records this run's routes).
  *
  * The key is read from the environment only (AI_EVAL_GEMINI_KEY / AI_EVAL_GROQ_KEY), sent only in its header, never printed or
  * written. Results: tests/ai_eval/results/ (not committed) and, in GitHub Actions, the step summary.
@@ -122,8 +123,16 @@ if (is_array($base) && isset($base[$provider])) foreach ($rows as $id => $r) if 
 sort($ms);
 $p = function ($q) use ($ms) { return $ms ? $ms[(int) floor((count($ms) - 1) * $q)] : 0; };
 $total = count($rows);
-$pass = $total === 50 ? ($route >= 45 && $lang >= 48 && $fc <= 2 && count($worse) <= 2) : null;
-$md = "### AI evaluation ($provider, $model)\n\n| | |\n|---|---|\n| Route | $route / $total |\n| Language | $lang / $total |\n| False clarifying questions | $fc |\n| Worse than the baseline | " . (count($worse) ? implode(', ', $worse) : 'none') . " |\n| Latency p50 / p95 | {$p(0.5)} / {$p(0.95)} ms |\n| Result | " . ($pass === null ? 'partial run' : ($pass ? 'PASS' : 'FAIL')) . " |\n";
+$hasBase = is_array($base) && isset($base[$provider]);
+// No baseline for this provider: "worse than the baseline" cannot be judged, so the run is partial, never PASS (review 3.31.191, 4).
+$pass = $total === 50 && $hasBase ? ($route >= 45 && $lang >= 48 && $fc <= 2 && count($worse) <= 2) : null;
+if ($total === 50 && in_array('--save-baseline', $argv, true)) {
+    $b = is_array($base) ? $base : [];
+    $b[$provider] = array_map(function ($r) { return (bool) $r['route']; }, $rows);
+    file_put_contents(__DIR__ . '/baseline.json', json_encode($b, JSON_PRETTY_PRINT) . "\n");
+    echo "baseline.json saved for $provider\n";
+}
+$md = "### AI evaluation ($provider, $model)\n\n| | |\n|---|---|\n| Route | $route / $total |\n| Language | $lang / $total |\n| False clarifying questions | $fc |\n| Worse than the baseline | " . (!$hasBase ? 'no baseline yet' : (count($worse) ? implode(', ', $worse) : 'none')) . " |\n| Latency p50 / p95 | {$p(0.5)} / {$p(0.95)} ms |\n| Result | " . ($pass === null ? ($hasBase ? 'partial run' : 'partial run (no baseline)') : ($pass ? 'PASS' : 'FAIL')) . " |\n";
 @mkdir(__DIR__ . '/results');
 file_put_contents(__DIR__ . '/results/' . $provider . '-' . gmdate('Ymd-His') . '.json', json_encode(['provider' => $provider, 'model' => $model, 'rows' => $rows], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 echo "\n" . $md;

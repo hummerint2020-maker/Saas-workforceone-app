@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.190
+Stable tag: 3.31.191
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.191 =
+* AI reports: clearer answers in Egyptian Arabic, durations in words, a question back when a name or a period is unclear, a suggestion when a question is out of scope, a Ramadan note, a sharper weekly summary, and an evaluation set. Part of the existing AI switches; nothing changes when they are off.
 
 = 3.31.190 =
 * Plugin Check, batch 4: the remaining errors. Nothing changes in what the plugin shows, counts or saves.

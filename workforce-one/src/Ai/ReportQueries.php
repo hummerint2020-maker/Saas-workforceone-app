@@ -200,10 +200,11 @@ final class ReportQueries
 
     /**
      * After a refused pick: a clarifying question, a suggestion, or nothing (docs/tasks/ai-prompts.md §2). Model text is untrusted:
-     * one line, at most MAX_FOLLOW, no address, no number the plugin did not send, in the answer language, never the full name of
-     * someone outside the person's scope, never a second clarifying question in a row.
+     * one line, at most MAX_FOLLOW, no address or web domain, no number the plugin did not send, in the answer language, never a
+     * person's full name the question and the earlier conversation did not already have (the same rule for every employee, in the
+     * person's scope or not, so it tells nothing about who exists: review 3.31.191), never a second clarifying question in a row.
      * @param array<string,mixed>|null $pick @param array<string,mixed> $plan validate()'s result @param array<string,true> $allowed
-     * @param list<string> $forbidden normalised names of active employees outside the person's scope
+     * @param list<string> $forbidden normalised full names of active employees not already in the question or the earlier conversation
      * @return array{type:string,text:string} type: '' | clarify | suggest
      */
     public static function followUp(?array $pick, array $plan, string $lang, string $question, bool $lastWasClarify, array $allowed, array $forbidden = []): array
@@ -215,13 +216,13 @@ final class ReportQueries
             if (!is_string($t)) return '';
             $t = trim((string) preg_replace('/\s+/u', ' ', Gemini::cleanText($t, self::MAX_FOLLOW)));
             if ($t === '' || mb_strlen($t) < 4) return '';
-            if (strpos($t, '@') !== false || stripos($t, 'www.') !== false) return '';
+            if (strpos($t, '@') !== false || stripos($t, 'www.') !== false || preg_match('/\b[a-z0-9-]+\.(?:com|net|org|io|me|eg|sa|ae|ly|co|info|biz|app|xyz)\b/i', $t)) return '';
             if (!ReportAnswer::numbersOk($t, $allowed)) return '';
             $arabic = (bool) preg_match('/[\x{0600}-\x{06FF}]/u', $t);
             if (($lang === 'ar') !== $arabic) return '';
             $n = self::normaliseName($t);
             if ($n === self::normaliseName($question)) return '';
-            foreach ($forbidden as $f) if (mb_strlen($f) >= 3 && mb_strpos($n, $f) !== false) return '';
+            foreach ($forbidden as $f) if (mb_strpos($f, ' ') !== false && mb_strpos($n, $f) !== false) return '';   // full names only ("Ali" alone would match words)
             return $t;
         };
         if ($reason === 'unclear' && !$lastWasClarify) {

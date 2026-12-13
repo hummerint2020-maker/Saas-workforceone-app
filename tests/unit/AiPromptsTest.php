@@ -108,6 +108,7 @@ final class AiPromptsTest extends TestCase
         $this->assertSame('', $f(['clarify' => 'كلمني على 01001234567 تقصد ايه؟'])['type'], 'a number the plugin did not send');
         $this->assertSame('', $f(['clarify' => 'ابعت ايميل لـ a@b.co تقصد ايه؟'])['type']);
         $this->assertSame('', $f(['clarify' => 'شوف www.example.com تقصد ايه'])['type']);
+        $this->assertSame('', $f(['clarify' => 'ادخل example.com وقولي تقصد ايه'])['type'], 'a bare domain (review 3.31.191, 9)');
         $this->assertSame('', $f(['clarify' => 'تقصد أحمد سامي من المبيعات؟'], null, 'ar', false, [Q::normaliseName('أحمد سامي')])['type'], 'a name outside the scope');
         $this->assertSame('', $f(['clarify' => 'مين غاب يوم الخميس؟'])['type'], 'the question itself');
         $long = $f(['clarify' => str_repeat('تقصد ايه بالظبط ', 30)]);
@@ -134,6 +135,11 @@ final class AiPromptsTest extends TestCase
         $this->assertSame(21, A::ramadanDays($years, $work, '2027-02-01', '2027-03-31'), 'the whole of Ramadan');
         $off = [1448 => ['first' => '2027-02-08', 'last' => '2027-03-08', 'on' => [['2027-02-08', '2027-02-10']]]];
         $this->assertSame(3, A::ramadanDays($off, $work, '2027-02-01', '2027-02-28'), 'switched off after the 10th');
+        // Review 3.31.191, 2: with the times passed, a day counts only while a Ramadan times version is in force.
+        $this->assertSame(0, A::ramadanDays($years, $work, '2027-02-01', '2027-02-28', []), 'no Ramadan times entered: nothing counted differently');
+        $times = [0 => [['from' => '2027-02-15', 'start' => '09:00', 'end' => '15:00']]];
+        $this->assertSame(10, A::ramadanDays($years, $work, '2027-02-01', '2027-02-28', $times), 'from the 15th only: 15–28 February, 10 working days');
+        $this->assertSame(0, A::ramadanDays($years, $work, '2027-02-01', '2027-02-28', [0 => [['from' => '2027-02-01', 'start' => '', 'end' => '']]]), 'times cleared');
     }
 
     public function testWeeklyHeadline(): void

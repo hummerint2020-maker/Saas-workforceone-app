@@ -41,18 +41,27 @@ final class ReportAnswer
     }
 
     /**
-     * Ramadan working days in a period: working weekdays (0 = Sunday) that are Ramadan days (src/Schedule/RamadanRules.php).
-     * @param array<int|string,array<string,mixed>> $years @param list<int> $working
+     * Ramadan working days in a period: working weekdays (0 = Sunday) that are Ramadan days (src/Schedule/RamadanRules.php) on which
+     * at least one shift (or the company hours) has Ramadan times in force; with $times null, every Ramadan day (review 3.31.191: no
+     * times entered means nothing is counted differently, so nothing is said).
+     * @param array<int|string,array<string,mixed>> $years @param list<int> $working @param array<int|string,mixed>|null $times
      */
-    public static function ramadanDays(array $years, array $working, string $s, string $e): int
+    public static function ramadanDays(array $years, array $working, string $s, string $e, ?array $times = null): int
     {
+        if ($times !== null && !$times) return 0;
         if (!$years || $s === '' || $e < $s) return 0;
         $n = 0;
         $t = strtotime($s . ' 12:00:00 UTC');
         $end = strtotime($e . ' 12:00:00 UTC');
         for ($i = 0; $t !== false && $t <= $end && $i < 400; $i++, $t += 86400) {
             $d = gmdate('Y-m-d', $t);
-            if (in_array((int) gmdate('w', $t), $working, true) && \WorkforceOne\Schedule\RamadanRules::isRamadanDay($years, $d)) $n++;
+            if (!in_array((int) gmdate('w', $t), $working, true) || !\WorkforceOne\Schedule\RamadanRules::isRamadanDay($years, $d)) continue;
+            if ($times !== null) {
+                $any = false;
+                foreach ($times as $v) if (\WorkforceOne\Schedule\RamadanRules::timesOn((array) $v, $d) !== null) { $any = true; break; }
+                if (!$any) continue;
+            }
+            $n++;
         }
         return $n;
     }

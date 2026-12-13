@@ -16,6 +16,9 @@ on:
       delay:
         description: 'Seconds between questions (free tiers limit requests per minute)'
         default: '5'
+      save_baseline:
+        description: 'Record this run as the baseline (yes/no). The file is in the results artifact; commit it as tests/ai_eval/baseline.json.'
+        default: 'no'
 
 permissions:
   contents: read
@@ -40,11 +43,14 @@ jobs:
           PROVIDER: ${{ github.event.inputs.provider }}
           MODEL: ${{ github.event.inputs.model }}
           DELAY: ${{ github.event.inputs.delay }}
+          SAVE_BASELINE: ${{ github.event.inputs.save_baseline }}
         run: |
           case "$PROVIDER" in gemini|groq) ;; *) echo "provider must be gemini or groq"; exit 2;; esac
           args="--provider=$PROVIDER --delay=${DELAY:-5}"
           if [ -n "$MODEL" ]; then args="$args --model=$MODEL"; fi
+          if [ "$SAVE_BASELINE" = "yes" ]; then args="$args --save-baseline"; fi
           php tests/ai_eval/run.php $args
+          if [ -f tests/ai_eval/baseline.json ]; then mkdir -p tests/ai_eval/results && cp tests/ai_eval/baseline.json tests/ai_eval/results/; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
