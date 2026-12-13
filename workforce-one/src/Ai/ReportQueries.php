@@ -31,7 +31,12 @@ final class ReportQueries
     public const MAX_ROWS = 20;
     /** The most rows a list answer shows and keeps in the conversation: five answers stay well under an object cache's 1 MB item (review 3.31.176, 7). */
     public const MAX_SHOWN = 200;
-    private const FIELDS = ['query', 'period', 'start', 'end', 'compare', 'department', 'team', 'employee_name', 'metric', 'op', 'value', 'group_by', 'sort', 'limit', 'reason'];
+    private const FIELDS = ['query', 'period', 'start', 'end', 'compare', 'department', 'team', 'employee_name', 'metric', 'op', 'value', 'group_by', 'sort', 'limit', 'reason',
+        'language', 'clarify', 'suggestion'];   // the last three: docs/tasks/ai-prompts.md (3.31.191)
+    /** A clarifying question or a suggestion, at most (characters). */
+    public const MAX_FOLLOW = 150;
+    /** At most this many people are offered when a name matches several (owner, 2026-12-12). */
+    public const MAX_CHOICES = 5;
 
     // ---- 3.31.175: requests and the schedule
     public const REQUEST_QUERIES = ['requests_totals', 'requests_people', 'requests_overdue'];
@@ -68,8 +73,39 @@ final class ReportQueries
     public static function instruction(array $ctx = []): string
     {
         [$r, $sc] = self::on($ctx);
-        if (!$r && !$sc) return self::INSTRUCTION;
-        return str_replace('If the question is not about attendance or leave numbers', self::INSTRUCTION_MORE . 'If the question is not about attendance, leave, request or schedule numbers', self::INSTRUCTION);
+        $base = (!$r && !$sc) ? self::INSTRUCTION : str_replace('If the question is not about attendance or leave numbers', self::INSTRUCTION_MORE . 'If the question is not about attendance, leave, request or schedule numbers', self::INSTRUCTION);
+        // Examples of Egyptian (and Franco-Arabic) questions (3.31.191): only those whose query this person may use.
+        return str_replace(self::ANSWER_ONLY, self::examplesText($ctx) . self::ANSWER_ONLY, $base);
+    }
+
+    private const ANSWER_ONLY = 'Answer only with JSON matching the schema.';
+
+    /**
+     * Examples for call 1 (owner 2026-12-12: Egyptian questions with the right query). [question, pick, needs: ''|admin|requests|schedule].
+     * Every pick validates (tests/unit/AiPromptsTest.php). No real names.
+     */
+    public const EXAMPLES = [
+        ['مين اتأخر أكتر من ٣ مرات الشهر ده؟', ['query' => 'attendance_people', 'period' => 'this_month', 'metric' => 'late', 'op' => 'gt', 'value' => 3, 'language' => 'ar'], ''],
+        ['مين غاب الأسبوع اللي فات؟', ['query' => 'attendance_people', 'period' => 'last_week', 'metric' => 'absent', 'op' => 'gt', 'value' => 0, 'language' => 'ar'], ''],
+        ['نسبة الحضور الشهر ده مقارنة بالشهر اللي فات', ['query' => 'attendance_totals', 'period' => 'this_month', 'metric' => 'attendance_rate', 'compare' => 'previous_month', 'language' => 'ar'], ''],
+        ['مين مسجلش انصراف امبارح؟', ['query' => 'attendance_people', 'period' => 'yesterday', 'metric' => 'missing_sign_out', 'op' => 'gt', 'value' => 0, 'language' => 'ar'], ''],
+        ['مين عنده إجازات لسه متوافقش عليها؟', ['query' => 'leave_people', 'metric' => 'pending_requests', 'op' => 'gt', 'value' => 0, 'language' => 'ar'], ''],
+        ['meen et2akhar ennaharda?', ['query' => 'attendance_people', 'period' => 'today', 'metric' => 'late', 'op' => 'gt', 'value' => 0, 'language' => 'ar'], ''],
+        ['أنهي قسم غيابه أكتر الشهر ده؟', ['query' => 'attendance_totals', 'period' => 'this_month', 'metric' => 'absent', 'group_by' => 'department', 'language' => 'ar'], 'admin'],
+        ['طلبات متأخرة عند مين؟', ['query' => 'requests_overdue', 'metric' => 'overdue', 'language' => 'ar'], 'requests'],
+        ['مين في المكتب يوم الأحد؟', ['query' => 'schedule_day', 'period' => 'this_week', 'weekday' => 'sunday', 'metric' => 'office', 'language' => 'ar'], 'schedule'],
+    ];
+
+    /** The examples as one sentence, for the instruction. @param array<string,mixed> $ctx */
+    public static function examplesText(array $ctx = []): string
+    {
+        [$r, $sc] = self::on($ctx);
+        $parts = [];
+        foreach (self::EXAMPLES as [$q, $pick, $need]) {
+            if (($need === 'admin' && empty($ctx['admin'])) || ($need === 'requests' && !$r) || ($need === 'schedule' && !$sc)) continue;
+            $parts[] = '"' . $q . '" → ' . json_encode($pick, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+        return 'Examples (question → the fields that matter): ' . implode('; ', $parts) . '. ';
     }
 
     public const INSTRUCTION = 'You route a question about a company\'s attendance and leave reports to one of the queries listed in the user JSON. '
@@ -83,7 +119,11 @@ final class ReportQueries
         . 'Ranking all employees by lateness includes zeros. Put an explicit top N in limit. '
         . 'For who arrived on time use attendance_people with present gt 0. For punctuality on every attended day use punctuality_rate eq 100. Who was absent means absent gt 0; who missed a sign-out means missing_sign_out gt 0. Days, minutes and percentages are different units. Use rows of people for a count of distinct employees; attendance_totals gives counts of employee-days. Omit limit for an unrestricted list. '
         . 'employee_name: copy one person\'s name exactly as written in the question, only when the question is about one person. '
+        . 'A question with no period means this month, unless the earlier conversation set one. '
         . 'If the question is not about attendance or leave numbers, or cannot be answered by these queries, choose "none" with a reason. '
+        . 'When you choose "none" because the queries cannot answer the question, write in "suggestion" one close question they can answer, at most 150 characters (for "why is Sales always late?": "Who in Sales was late more than 3 times this month?"); never put names of people in it unless the user wrote them. '
+        . 'If the question can be read in two or more ways that give different answers (for example "Thursday" when it may be last Thursday or today), choose "none" with reason "unclear" and write one short clarifying question in "clarify", at most 150 characters. Do not ask when a sensible reading exists, never ask twice in a row, and never name an employee in "clarify". If a name may match several people, copy it as written in employee_name: the plugin asks which one. '
+        . 'Set "language" to the language the answer must be written in: "ar" when the question is Arabic, whether in Arabic letters or in Latin letters and digits (Franco-Arabic, for example "meen et2akhar el shahr da" or "3ayez a3raf el ghiab"); "en" when it is English. English report words or names inside an Arabic question do not make it English, and digits alone do not make a question Franco-Arabic. Write "clarify" and "suggestion" in that language; Arabic in Egyptian Arabic with Arabic-Indic digits. '
         . 'Answer only with JSON matching the schema.';
 
     /** What Gemini is told it may pick. @param array<string,mixed> $ctx @return array<string,mixed> */
@@ -129,7 +169,8 @@ final class ReportQueries
                 'reason' => $enum(array_merge(self::REASONS, ['future']))];
             if ($r) { $props['kind'] = $enum(array_values(array_intersect(self::KINDS, (array) ($ctx['kinds'] ?? [])) ?: ['leave'])); $props['status'] = $enum(array_slice(self::REQUESTS, 1)); }
             if ($sc) { $props['category'] = $enum(self::CATEGORIES); $props['date'] = ['type' => 'STRING']; $props['weekday'] = $enum(self::WEEKDAYS); }
-            return ['type' => 'OBJECT', 'properties' => $props, 'required' => ['query']];
+            $props += self::followProps();
+            return ['type' => 'OBJECT', 'properties' => $props, 'required' => ['query', 'language']];
         }
         return ['type' => 'OBJECT', 'properties' => [
             'query' => $enum(self::QUERIES),
@@ -141,7 +182,74 @@ final class ReportQueries
             'op' => $enum(self::OPS), 'value' => ['type' => 'INTEGER'],
             'group_by' => $enum(self::GROUP), 'sort' => $enum(['desc', 'asc']), 'limit' => ['type' => 'INTEGER'],
             'reason' => $enum(self::REASONS),
-        ], 'required' => ['query']];
+        ] + self::followProps(), 'required' => ['query', 'language']];
+    }
+
+    /** The answer's language, a clarifying question and a suggestion (3.31.191): flat strings, for Groq too. @return array<string,mixed> */
+    private static function followProps(): array
+    {
+        return ['language' => ['type' => 'STRING', 'enum' => ['ar', 'en']], 'clarify' => ['type' => 'STRING'], 'suggestion' => ['type' => 'STRING']];
+    }
+
+    /** The language the answer is written in: the pick's when valid (Franco-Arabic is "ar"), else from the letters. @param array<string,mixed>|null $pick */
+    public static function answerLanguage(?array $pick, string $text): string
+    {
+        $l = is_array($pick) ? ($pick['language'] ?? null) : null;
+        return in_array($l, ['ar', 'en'], true) ? (string) $l : self::language($text);
+    }
+
+    /**
+     * After a refused pick: a clarifying question, a suggestion, or nothing (docs/tasks/ai-prompts.md §2). Model text is untrusted:
+     * one line, at most MAX_FOLLOW, no address or web domain, no number the plugin did not send, in the answer language, never a
+     * person's full name the question and the earlier conversation did not already have (the same rule for every employee, in the
+     * person's scope or not, so it tells nothing about who exists: review 3.31.191), never a second clarifying question in a row.
+     * @param array<string,mixed>|null $pick @param array<string,mixed> $plan validate()'s result @param array<string,true> $allowed
+     * @param list<string> $forbidden normalised full names of active employees not already in the question or the earlier conversation
+     * @return array{type:string,text:string} type: '' | clarify | suggest
+     */
+    public static function followUp(?array $pick, array $plan, string $lang, string $question, bool $lastWasClarify, array $allowed, array $forbidden = []): array
+    {
+        $none = ['type' => '', 'text' => ''];
+        if (!empty($plan['ok']) || !is_array($pick)) return $none;
+        $reason = (string) ($plan['reason'] ?? '');
+        $clean = function ($t) use ($lang, $question, $allowed, $forbidden): string {
+            if (!is_string($t)) return '';
+            $t = trim((string) preg_replace('/\s+/u', ' ', Gemini::cleanText($t, self::MAX_FOLLOW)));
+            if ($t === '' || mb_strlen($t) < 4) return '';
+            if (strpos($t, '@') !== false || stripos($t, 'www.') !== false || preg_match('/\b[a-z0-9-]+\.(?:com|net|org|io|me|eg|sa|ae|ly|co|info|biz|app|xyz)\b/i', $t)) return '';
+            if (!ReportAnswer::numbersOk($t, $allowed)) return '';
+            $arabic = (bool) preg_match('/[\x{0600}-\x{06FF}]/u', $t);
+            if (($lang === 'ar') !== $arabic) return '';
+            $n = self::normaliseName($t);
+            if ($n === self::normaliseName($question)) return '';
+            foreach ($forbidden as $f) if (mb_strpos($f, ' ') !== false && mb_strpos($n, $f) !== false) return '';   // full names only ("Ali" alone would match words)
+            return $t;
+        };
+        if ($reason === 'unclear' && !$lastWasClarify) {
+            $c = $clean($pick['clarify'] ?? null);
+            if ($c !== '') return ['type' => 'clarify', 'text' => $c];
+        }
+        if (in_array($reason, ['unclear', 'out_of_scope', 'not_a_report_question', 'future'], true)) {
+            $s = $clean($pick['suggestion'] ?? null);
+            if ($s !== '') return ['type' => 'suggest', 'text' => $s];
+        }
+        return $none;
+    }
+
+    /**
+     * Call 1's data (docs/tasks/ai-reports.md §5), pure so the evaluation set (tests/ai_eval) sends what production sends.
+     * @param array<string,mixed> $ctx validate()'s ctx @param list<int> $working @param list<array{ref:string,name:string}> $departments
+     * @param list<array{ref:string,name:string}> $teams @param list<array<string,mixed>> $earlier @return array<string,mixed>
+     */
+    public static function pickData(array $ctx, array $working, array $departments, array $teams, array $earlier, string $question): array
+    {
+        $days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        $periods = [];
+        foreach ((array) $ctx['ranges'] as $k => $r) $periods[$k] = ['start' => $r[0], 'end' => $r[1]];
+        if (!empty($ctx['schedule'])) foreach ((array) ($ctx['weeks'] ?? []) as $k => $r) $periods['schedule_' . $k] = ['start' => $r[0], 'end' => $r[1]];
+        return ['today' => $ctx['today'], 'weekday' => $days[(int) gmdate('w', (int) strtotime($ctx['today'] . ' 12:00'))],
+            'working_days' => array_values(array_map(function ($w) use ($days) { return $days[(int) $w] ?? ''; }, $working)),
+            'periods' => $periods, 'departments' => $departments, 'teams' => $teams, 'queries' => self::catalogue($ctx), 'earlier' => $earlier, 'question' => $question];
     }
 
     /**

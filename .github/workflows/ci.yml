@@ -42,6 +42,8 @@ jobs:
         run: vendor/bin/phpcs --standard=phpcs.xml.dist
       - name: Unit tests
         run: vendor/bin/phpunit
+      - name: AI evaluation set builds and its expected plans validate (no network; docs/tasks/ai-prompts.md)
+        run: php tests/ai_eval/run.php --dry
       - name: Translations complete
         run: python3 tests/check_translations.py
       - name: Module boundaries do not grow (docs/architecture/modules.md)
@@ -210,6 +212,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_reports_2.py "$S"
       - name: AI on reports with Groq (Gemini stays the default; Groq needs a sealed key; the key only in its header; whole lists shown, 20 rows explained; Groq's refusals)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_groq.py "$S"
+      - name: AI on reports, better instructions (language, labels, Ramadan, clarifying question, suggestion, name choice)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_prompts.py "$S"
       - name: WhatsApp notifications (off by default; a sealed key and a connected number; linking by START code from the typed number; neutral texts; summary, quiet hours; retries without duplicates; STOP)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_whatsapp.py "$S"
       - name: WhatsApp W2, approving leave by swipe-reply (off by default; opt-in; one prompt instead of the short line; approve, reject with a reason, no swipe, decided in the app first; limits; quiet hours; STOP and off close prompts)
