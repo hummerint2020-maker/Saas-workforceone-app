@@ -16,6 +16,10 @@ offline mode on. Nothing changes on the server or in what is recorded.
   (check the server first, then send or keep) is unchanged: it sends again after the check, which works.
 - **The button shows it is working** (owner) while offline mode decides: the same spinner as a press being sent, from the press
   until it is sent, kept on the phone or answered (at most 30 seconds).
+- **A line under the buttons says what is happening** (owner; mockup `docs/mockups/signin-status/`): "Recording your Sign
+  In…" (or Sign Out) while it is sent; with offline mode, "Checking the connection…" and "Sending the presses saved on this
+  phone first…"; after 8 seconds, in amber, "The connection is slow. Still trying, please don't close the app." At 25 seconds the
+  3.31.192 message replaces it and the button works again. Arabic included.
 - **Presses kept on the phone go first** (owner): a press made online while some are still kept waits until they are sent (at
   most 10 seconds), so the server never gets a Sign Out before the Sign In it follows.
 - **Tests:** `tests/signin_stuck_browser.js` presses Sign In on the installed app with offline mode on, right after the page opens:

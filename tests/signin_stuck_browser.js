@@ -53,12 +53,17 @@ const B = 'http://127.0.0.1:8080';
   check('...pressed: sent once, the button locked (no second send)', await sent() === 1 && !(await btn.isEnabled()), await sent());
   await page.evaluate(() => { const b = document.querySelector('form:not([hidden]) button.ews-time-btn.sign-in'); const was = b.disabled; b.disabled = false; b.click(); b.disabled = was; });   // a tap that reaches the form anyway
   check('...a second tap while waiting sends nothing', await sent() === 1, await sent());
+  const status = () => page.evaluate(() => { const n = document.querySelector('.ews-sign-status'); return n ? (n.classList.contains('is-slow') ? 'slow:' : '') + n.textContent : ''; });
+  check('...the line under the button says what is happening', await status() === 'Recording your Sign In…', await status());
+  await page.waitForTimeout(Math.max(0, 9000 - (Date.now() - t0)));
+  check('...after 8 s: the connection is slow, still trying', /^slow:The connection is slow\. Still trying/.test(await status()), await status());
   await page.waitForSelector('#ews-stuck-modal', { timeout: 30000 }).catch(() => {});
   const waited = Date.now() - t0;
   check('...no answer: after about 25 s the message', await page.locator('#ews-stuck-modal').count() === 1 && waited >= 24000 && waited < 30000, waited);
   check('...it says what to do', /No answer from the server yet/.test(await page.locator('#ews-stuck-modal h3').innerText().catch(() => ''))
     && /internet connection/.test(await page.locator('#ews-stuck-modal p').innerText().catch(() => '')));
   check('...and the button works again', await btn.isEnabled() && await btn.getAttribute('aria-busy') === null);
+  check('...and the line under it is gone', await status() === '', await status());
   await page.locator('#ews-stuck-modal .ews-ux-ok').click();
   check('...OK closes the message', await page.locator('#ews-stuck-modal').count() === 0);
   await page.evaluate(() => { window.__hold = false; });

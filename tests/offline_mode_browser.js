@@ -92,12 +92,19 @@ const SHOTS = process.env.OFFLINE_SHOTS || '';
   // server first. The Sign Out is then removed so the rest runs as before.
   const outBtn = page.locator('form:not([hidden]) button.ews-time-btn.out').first();
   // The spinner is noted in the page the moment it shows (the press may finish and the page change within a few milliseconds).
-  await outBtn.evaluate(b => { sessionStorage.removeItem('t-busy'); new MutationObserver(() => { if (b.classList.contains('ews-submit-loading') && b.disabled) sessionStorage.setItem('t-busy', '1'); }).observe(b, { attributes: true }); });
+  await outBtn.evaluate(b => {
+    sessionStorage.removeItem('t-busy'); sessionStorage.removeItem('t-said');
+    new MutationObserver(() => { if (b.classList.contains('ews-submit-loading') && b.disabled) sessionStorage.setItem('t-busy', '1'); }).observe(b, { attributes: true });
+    // What the line under the buttons said, in order (owner, 3.31.193).
+    new MutationObserver(() => { const n = document.querySelector('.ews-sign-status'); if (n && n.textContent) { const a = JSON.parse(sessionStorage.getItem('t-said') || '[]'); if (a[a.length - 1] !== n.textContent) { a.push(n.textContent); sessionStorage.setItem('t-said', JSON.stringify(a)); } } }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
   await outBtn.click({ noWaitAfter: true });
   const both = await waitFor(() => { const l = logs(); return l.length >= 2 ? l : null; }, 25000);
   check('...the kept Sign In reaches the server first, then the Sign Out', both && both[0].event_type === 'sign_in' && both[0].source === 'offline' && both[1].event_type === 'sign_out', both || logs());
   await page.waitForLoadState('domcontentloaded').catch(() => {});
   check('...and the button showed it was working', await page.evaluate(() => sessionStorage.getItem('t-busy')).catch(() => null) === '1');
+  const said = JSON.parse(await page.evaluate(() => sessionStorage.getItem('t-said')).catch(() => '[]') || '[]');
+  check('...and the line under it said what was happening', said.length >= 1 && said.every(t => /Sending the presses saved|Checking the connection|Recording your Sign Out/.test(t)) && said.some(t => /Recording your Sign Out|Sending the presses saved|Checking the connection/.test(t)), said);
   php("global $wpdb; $wpdb->query($wpdb->prepare(\"DELETE FROM {$wpdb->prefix}ews_time_logs WHERE employee_id=%d AND event_type='sign_out'\"," + EID + "));");
   const rec = await waitFor(() => { const l = logs(); return l.length ? l : null; }, 20000);
   check('back online: recorded automatically with Source "offline" (the same page: its time is proven)', rec && rec.length === 1 && rec[0].source === 'offline', rec);

@@ -72,11 +72,33 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
     function ewsStuck(form,at){
         if(ewsLeaving||form.dataset.ewsSubmitting!=="1"||form.dataset.ewsSubmitAt!==String(at))return;
         ewsUnlock(form);
+        ewsSignStatus(form,null);
         ewsStuckNotice();
+    }
+    // A line under the buttons says what is happening (owner, 3.31.193; docs/mockups: signin-status): what is being done now, and
+    // after 8 s that the connection is slow. Offline mode uses it too (window.ewsSignStatus).
+    function ewsStatusNode(form){
+        var anchor=form.closest(".ews-time-actions")||form,n=anchor.nextElementSibling;
+        if(n&&n.classList.contains("ews-sign-status"))return n;
+        n=document.createElement("p");n.className="ews-sign-status";n.setAttribute("role","status");n.setAttribute("aria-live","polite");n.dir="auto";
+        anchor.parentNode.insertBefore(n,anchor.nextSibling);return n;
+    }
+    function ewsSignStatus(form,text){
+        clearTimeout(form._ewsSlow);
+        var anchor=form.closest(".ews-time-actions")||form,n=anchor.nextElementSibling&&anchor.nextElementSibling.classList.contains("ews-sign-status")?anchor.nextElementSibling:null;
+        if(!text){if(n)n.remove();return;}
+        n=ewsStatusNode(form);n.textContent=text;n.classList.remove("is-slow");
+        form._ewsSlow=setTimeout(function(){if(n.parentNode){n.textContent=__("The connection is slow. Still trying, please don't close the app.","workforce-one");n.classList.add("is-slow");}},8000);
+    }
+    window.ewsSignStatus=ewsSignStatus;
+    function ewsPressText(form){
+        var t=form.querySelector('input[name="event_type"]');
+        return t&&t.value==="sign_out"?__("Recording your Sign Out…","workforce-one"):__("Recording your Sign In…","workforce-one");
     }
     function ewsWatchSubmit(form){
         var at=Date.now();
         form.dataset.ewsSubmitAt=String(at);
+        ewsSignStatus(form,ewsPressText(form));
         setTimeout(function(){if(document.visibilityState!=="hidden")ewsStuck(form,at);},EWS_STUCK_MS);
     }
     window.addEventListener("pagehide",function(){ewsLeaving=true;});
@@ -173,7 +195,7 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
     }
     if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initEwsSubmitGuard);
     else initEwsSubmitGuard();
-    window.addEventListener("pageshow",function(){document.querySelectorAll("form[data-ews-submit-guard]").forEach(function(form){form.dataset.ewsSubmitting="";form.dataset.ewsConfirmPending="";form.dataset.ewsConfirmApproved="";ewsSubmitters(form).forEach(function(btn){btn.disabled=false;btn.classList.remove("ews-submit-loading");btn.removeAttribute("aria-busy")})});initEwsSubmitGuard();initEwsConfirmations();});
+    window.addEventListener("pageshow",function(){document.querySelectorAll("form[data-ews-submit-guard]").forEach(function(form){form.dataset.ewsSubmitting="";form.dataset.ewsConfirmPending="";form.dataset.ewsConfirmApproved="";ewsSubmitters(form).forEach(function(btn){btn.disabled=false;btn.classList.remove("ews-submit-loading");btn.removeAttribute("aria-busy")});if(ewsIsTimeForm(form))ewsSignStatus(form,null)});initEwsSubmitGuard();initEwsConfirmations();});
 })();
 
 (function(){

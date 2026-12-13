@@ -40,7 +40,7 @@ In CHANGELOG.md, in the plugin folder.
 == Changelog ==
 
 = 3.31.193 =
-* Offline mode on the installed app: Sign In / Sign Out pressed online within 15 seconds of opening the page did nothing (not sent, not kept, no message). It is sent at once now.
+* Offline mode on the installed app: Sign In / Sign Out pressed online within 15 seconds of opening the page did nothing (not sent, not kept, no message). It is sent at once now. A line under the buttons now says what a press is doing (sending, checking the connection, sending saved presses first, slow connection), and presses kept on the phone are sent first.
 
 = 3.31.192 =
 * Sign In: the buttons now show they are working; a press with no answer (weak network, stuck location or storage on the phone) no longer leaves them dead until the phone restarts. After 25 seconds the buttons work again with a clear message; the location screen gives up after 20 seconds with Try again.

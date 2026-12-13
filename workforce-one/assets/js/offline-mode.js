@@ -176,7 +176,9 @@
 
     var passing = false, kept = 0;
     // The button shows it is working while offline mode decides (owner, 3.31.193): the same spinner as a press being sent.
+    function say(f, text) { if (window.ewsSignStatus) window.ewsSignStatus(f, text || null); }
     function busy(f, on) {
+        if (!on) say(f, null);
         if (on) { var mark = String(Date.now()); f.dataset.wfoBusy = mark; setTimeout(function () { if (f.dataset.wfoBusy === mark) busy(f, false); }, 30000); }   // never a spinner for ever
         else delete f.dataset.wfoBusy;
         Array.prototype.forEach.call(f.querySelectorAll('button:not([type]),button[type=submit]'), function (b) {
@@ -221,7 +223,9 @@
         if (f.dataset.wfoBusy) return;   // a second tap while deciding
         busy(f, true);
         if (COPY) { offlineGo(f); return; }
-        (kept && navigator.onLine ? waitKept(10000) : Promise.resolve()).then(function () { return reachable(3000); }).then(function (ok) { if (ok) again(f); else offlineGo(f); });
+        var first = kept && navigator.onLine;
+        say(f, first ? T.kept_first : T.checking);
+        (first ? waitKept(10000) : Promise.resolve()).then(function () { if (first) say(f, T.checking); return reachable(3000); }).then(function (ok) { if (ok) again(f); else offlineGo(f); });
     }, true);
 
     /* ---------------------------------------------------------------- what the employee sees */
