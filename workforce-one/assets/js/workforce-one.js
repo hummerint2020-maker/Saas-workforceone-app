@@ -77,18 +77,27 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
     }
     // A line under the buttons says what is happening (owner, 3.31.193; docs/mockups: signin-status): what is being done now, and
     // after 8 s that the connection is slow. Offline mode uses it too (window.ewsSignStatus).
+    // Found among the siblings, not only right after the buttons (offline mode's chip may come between: review 3.31.193, 4).
+    function ewsStatusFind(form){
+        var anchor=form.closest(".ews-time-actions")||form,kids=anchor.parentNode?anchor.parentNode.children:[];
+        for(var i=0;i<kids.length;i++)if(kids[i].classList.contains("ews-sign-status"))return kids[i];
+        return null;
+    }
     function ewsStatusNode(form){
-        var anchor=form.closest(".ews-time-actions")||form,n=anchor.nextElementSibling;
-        if(n&&n.classList.contains("ews-sign-status"))return n;
+        var n=ewsStatusFind(form),anchor=form.closest(".ews-time-actions")||form;
+        if(n)return n;
         n=document.createElement("p");n.className="ews-sign-status";n.setAttribute("role","status");n.setAttribute("aria-live","polite");n.dir="auto";
         anchor.parentNode.insertBefore(n,anchor.nextSibling);return n;
     }
     function ewsSignStatus(form,text){
         clearTimeout(form._ewsSlow);
-        var anchor=form.closest(".ews-time-actions")||form,n=anchor.nextElementSibling&&anchor.nextElementSibling.classList.contains("ews-sign-status")?anchor.nextElementSibling:null;
-        if(!text){if(n)n.remove();return;}
-        n=ewsStatusNode(form);n.textContent=text;n.classList.remove("is-slow");
-        form._ewsSlow=setTimeout(function(){if(n.parentNode){n.textContent=__("The connection is slow. Still trying, please don't close the app.","workforce-one");n.classList.add("is-slow");}},8000);
+        var n=ewsStatusFind(form);
+        if(!text){if(n)n.textContent="";if(n)n.classList.remove("is-slow");if(n)n.hidden=true;return;}
+        n=ewsStatusNode(form);n.hidden=false;n.classList.remove("is-slow");
+        // Kept in the page and filled on the next frame, so screen readers announce it (review 3.31.193).
+        var put=function(t){n.textContent=t;};
+        if(window.requestAnimationFrame)window.requestAnimationFrame(function(){put(text);});else put(text);
+        form._ewsSlow=setTimeout(function(){if(!n.hidden){put(__("The connection is slow. Still trying, please don't close the app.","workforce-one"));n.classList.add("is-slow");}},8000);
     }
     window.ewsSignStatus=ewsSignStatus;
     function ewsPressText(form){

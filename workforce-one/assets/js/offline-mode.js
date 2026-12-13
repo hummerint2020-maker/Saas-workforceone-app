@@ -131,13 +131,15 @@
                 function () { ok(have); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
         });
     }
-    function keep(f, face) {
+    function keep(f, face, tok) {
         var type = (f.querySelector('input[name="event_type"]') || {}).value === 'sign_out' ? 'sign_out' : 'sign_in';
         var pressMs = Date.now(), pressPerf = performance.now();
+        var end = function (text, kind) { release(f, tok); sheet(text, kind); };
         return Promise.all([get('keys', 'k'), get('anchor', 'a'), queue(), freshFix(f)]).then(function (r) {
+            if (stale(f, tok)) return;   // a newer press of this button took over (review 3.31.193, 2)
             var k = r[0], a = r[1], q = r[2], loc = r[3];
-            if (!k || !k.sign || !a || k.user !== C.user) { sheet(T.no_device, 'no'); return; }
-            if (q.length >= MAX) { sheet(T.full, 'no'); return; }
+            if (!k || !k.sign || !a || k.user !== C.user) { end(T.no_device, 'no'); return; }
+            if (q.length >= MAX) { end(T.full, 'no'); return; }
             var same = a.doc === doc && anchorAt;
             var p = {
                 uuid: uuid(), type: type, anchor: a.a, anchor_phone_ms: Math.round(a.wall), press_doc: doc,
@@ -151,11 +153,12 @@
                 });
             }).then(function () {
                 var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+                release(f, tok);
                 sheet(fmt(T.saved, type === 'sign_out' ? T.sign_out : T.sign_in, hm(pressMs)) + (ios ? ' ' + T.saved_ios : ''), 'mgr');
                 sw({ type: 'noop' }).then(function (reg) { if (reg && reg.sync) reg.sync.register('wfo-presses').catch(function () {}); });
                 return paint();
             });
-        }).catch(function () { sheet(T.no_device, 'no'); });
+        }).catch(function () { end(T.no_device, 'no'); });
     }
 
     // Is the server there? The offline screen's own check (3.31.182), with a short limit.
@@ -177,38 +180,49 @@
     var passing = false, kept = 0;
     // The button shows it is working while offline mode decides (owner, 3.31.193): the same spinner as a press being sent.
     function say(f, text) { if (window.ewsSignStatus) window.ewsSignStatus(f, text || null); }
+    // Each press of a button has its own token: only that press's chain ends the wait, and a chain whose token is gone (the 45 s cap,
+    // then a new press) stops without sending or keeping anything (review 3.31.193, 1-2).
     function busy(f, on) {
+        var mark = '';
         if (!on) say(f, null);
-        if (on) { var mark = String(Date.now()); f.dataset.wfoBusy = mark; setTimeout(function () { if (f.dataset.wfoBusy === mark) busy(f, false); }, 30000); }   // never a spinner for ever
+        if (on) { mark = String(Date.now()) + Math.random(); f.dataset.wfoBusy = mark; setTimeout(function () { if (f.dataset.wfoBusy === mark) busy(f, false); }, 45000); }   // never a spinner for ever
         else delete f.dataset.wfoBusy;
         Array.prototype.forEach.call(f.querySelectorAll('button:not([type]),button[type=submit]'), function (b) {
             b.disabled = !!on; b.classList.toggle('ews-submit-loading', !!on);
             if (on) { b.setAttribute('aria-busy', 'true'); if (!b.querySelector('.ews-btn-spinner')) { var sp = document.createElement('span'); sp.className = 'ews-btn-spinner'; sp.setAttribute('aria-hidden', 'true'); b.insertBefore(sp, b.firstChild); } }
             else { b.removeAttribute('aria-busy'); var x = b.querySelector('.ews-btn-spinner'); if (x) x.remove(); }
         });
+        return mark;
     }
-    function unbusyAll() { Array.prototype.forEach.call(document.querySelectorAll('form[data-wfo-busy]'), function (f) { busy(f, false); }); }
+    function stale(f, tok) { return !!tok && f.dataset.wfoBusy !== tok; }
+    function release(f, tok) { if (!tok || f.dataset.wfoBusy === tok) busy(f, false); }
     // Presses kept on the phone go first (owner, 3.31.193): a new press waits until they are sent (at most 10 s), so the server
     // never gets a Sign Out before the Sign In it follows.
+    // Presses the server cannot take yet (it is busy, refuses this phone, or the phone cannot read them) stay kept: after one wait
+    // that moved nothing, presses go straight on for 5 minutes instead of waiting 10 s each time (review 3.31.193, 3).
+    var keptStuckUntil = 0;
     function waitKept(ms) {
         flush();
-        var end = Date.now() + ms;
+        var end = Date.now() + ms, from = kept;
         return new Promise(function (ok) {
-            (function tick() { queue().then(function (q) { kept = q.length; if (!q.length || Date.now() >= end) ok(); else setTimeout(tick, 500); }); })();
+            (function tick() { queue().then(function (q) { kept = q.length; if (!q.length) ok(); else if (Date.now() >= end) { if (q.length >= from) keptStuckUntil = Date.now() + 300000; ok(); } else setTimeout(tick, 500); }); })();
         });
     }
+    function keptFirst() { return kept > 0 && Date.now() >= keptStuckUntil; }
     // Sent again with its submit event, so the face check and the location gate run (f.submit() fires none: Safari before 16).
     // Never from inside the press it replaces: a form being sent ignores a second send (3.31.193).
-    function again(f) {
+    function again(f, tok) {
+        if (stale(f, tok)) return;
         busy(f, false);   // a disabled button cannot be pressed again (Safari before 16 sends by a click)
         passing = true;
         try { if (f.requestSubmit) f.requestSubmit(); else { var b = f.querySelector('button:not([type=button])'); if (b) b.click(); else f.submit(); } } finally { passing = false; }
     }
-    function offlineGo(f) {
-        if (!supported) { sheet(T.no_device, 'no'); return; }
-        if (!faceNeeded(f)) { keep(f, null); return; }
+    function offlineGo(f, tok) {
+        if (stale(f, tok)) return;
+        if (!supported) { release(f, tok); sheet(T.no_device, 'no'); return; }
+        if (!faceNeeded(f)) { keep(f, null, tok); return; }
         // Face Sign In: the camera check runs on the phone (assets/js/workforce-one.js hands the face here); no models kept → the manager decides.
-        faceKept().then(function (yes) { if (!yes) { keep(f, null); return; } f.setAttribute('data-wfo-offline', '1'); again(f); });
+        faceKept().then(function (yes) { if (!yes) { keep(f, null, tok); return; } if (stale(f, tok)) return; f.setAttribute('data-wfo-offline', '1'); again(f, tok); });
     }
     window.wfoOfflineFace = function (f, descriptor) { keep(f, descriptor); };
     document.addEventListener('submit', function (e) {
@@ -218,14 +232,14 @@
         // The server answered this page less than 15 s ago: the press goes on as it is, with no extra check (performance review).
         // It used to be stopped and sent again from inside this same press, which browsers ignore: nothing was sent, kept or said
         // (3.31.193, found by the owner). Sent again later (after the check below), it goes through.
-        if (!COPY && navigator.onLine && performance.now() - lastOk < 15000 && !kept) return;
+        if (f.dataset.wfoBusy) { e.preventDefault(); e.stopImmediatePropagation(); return; }   // a second tap while deciding
+        if (!COPY && navigator.onLine && performance.now() - lastOk < 15000 && !keptFirst()) return;
         e.preventDefault(); e.stopImmediatePropagation();
-        if (f.dataset.wfoBusy) return;   // a second tap while deciding
-        busy(f, true);
-        if (COPY) { offlineGo(f); return; }
-        var first = kept && navigator.onLine;
+        var tok = busy(f, true);
+        if (COPY) { offlineGo(f, tok); return; }
+        var first = navigator.onLine && keptFirst();
         say(f, first ? T.kept_first : T.checking);
-        (first ? waitKept(10000) : Promise.resolve()).then(function () { if (first) say(f, T.checking); return reachable(3000); }).then(function (ok) { if (ok) again(f); else offlineGo(f); });
+        (first ? waitKept(10000) : Promise.resolve()).then(function () { if (first && !stale(f, tok)) say(f, T.checking); return reachable(3000); }).then(function (ok) { if (ok) again(f, tok); else offlineGo(f, tok); });
     }, true);
 
     /* ---------------------------------------------------------------- what the employee sees */
@@ -252,7 +266,6 @@
     function style() { if (document.getElementById('wfo-om-css')) return; var s = document.createElement('style'); s.id = 'wfo-om-css'; s.textContent = css; document.head.appendChild(s); }
     function main() { return document.querySelector('.wfo-main') || document.querySelector('main') || document.querySelector('.wfo-app') || document.body; }
     function sheet(text, kind) {
-        unbusyAll();   // every answer of offline mode ends the wait
         style();
         var old = document.getElementById('wfo-om-toast'); if (old) old.remove();
         var t = document.createElement('div'); t.id = 'wfo-om-toast'; t.className = 'wfo-om-toast is-' + (kind || 'ok'); t.setAttribute('role', 'status'); t.textContent = text;
@@ -275,7 +288,7 @@
                         var t = (f.querySelector('input[name="event_type"]') || {}).value, b = f.querySelector('button');
                         if (t !== 'sign_in' && t !== 'sign_out') return;
                         f.hidden = last === 'sign_in' ? t !== 'sign_out' : t !== 'sign_in';
-                        if (!f.hidden && b) b.disabled = false;   // the page's own state is older than the press (the server decides)
+                        if (!f.hidden && b && !f.dataset.wfoBusy) b.disabled = false;   // never while that press is still deciding   // the page's own state is older than the press (the server decides)
                     });
                 }
             }
