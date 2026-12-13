@@ -46,7 +46,7 @@ $hows = ['edit' => __('Edited', 'workforce-one'), 'branch' => __('Branch changed
     'swap' => __('Shift swap', 'workforce-one'), 'schedule_change' => __('Schedule change request', 'workforce-one')];
 $pct = ['attendance_rate', 'punctuality_rate', 'rate', 'office_share'];
 // 3.31.191 (owner): durations in words ("2 h 15 min" / "ساعتين و15 دقيقة"), in the digits of the rest of the table.
-$fmt = function ($k, $v) use ($pct, $ui_lang) { if ($v === null) return '–'; if (in_array($k, ['late_minutes', 'early_minutes'], true) && is_numeric($v)) return \WorkforceOne\Ai\Wording::duration((int) $v, (string) ($ui_lang ?? 'en'), false); return is_numeric($v) ? number_format_i18n((float) $v, is_float($v) && floor((float) $v) !== (float) $v ? 1 : 0) . (in_array($k, $pct, true) ? '%' : '') : (string) $v; };
+$fmt = function ($k, $v) use ($pct, $ui_lang) { if ($v === null) return '–'; if (in_array($k, ['late_minutes', 'early_minutes'], true) && is_numeric($v)) return \WorkforceOne\Ai\Wording::duration((int) $v, (string) $ui_lang, false); return is_numeric($v) ? number_format_i18n((float) $v, is_float($v) && floor((float) $v) !== (float) $v ? 1 : 0) . (in_array($k, $pct, true) ? '%' : '') : (string) $v; };
 $label = function ($k) use ($labels) { return $labels[$k] ?? $k; };
 // A list answer (3.31.175): one row per request, person or day; each cell carries its column's name for the phone layout (one card a row).
 $list = function (array $r, array $cols) use ($label, $kinds, $hows) {
