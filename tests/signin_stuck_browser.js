@@ -100,6 +100,8 @@ const B = 'http://127.0.0.1:8080';
   const omWas = php("echo wp_json_encode([get_option('ews_offline_screen',null),get_option('ews_offline_mode',null)]);");
   php("update_option('ews_offline_screen',['enabled'=>1],false); update_option('ews_offline_mode',['enabled'=>1,'max_delay_hours'=>12,'monthly_cap'=>8],false);"
     + " $m=new EWS_Manager_V31_1(); $r=new ReflectionMethod($m,'ensure_offline_mode_schema'); $r->setAccessible(true); $r->invoke($m);");
+  const omRestore = () => php("$w=json_decode('" + omWas.replace(/'/g, "\\'") + "',true); foreach(['ews_offline_screen','ews_offline_mode'] as $i=>$k){ if($w[$i]===null) delete_option($k); else update_option($k,$w[$i],false); }");
+  try {
   ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['geolocation'], geolocation: { latitude: 30.0444, longitude: 31.2357, accuracy: 20 } });
   await ctx.addInitScript(() => { const mm = window.matchMedia.bind(window); window.matchMedia = q => /display-mode:\s*standalone/.test(q) ? { matches: true, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } : mm(q); });
   page = await login(ctx);
@@ -112,7 +114,7 @@ const B = 'http://127.0.0.1:8080';
   await page.waitForTimeout(1500);
   check('...Sign In pressed online is sent and recorded at once', signedIn() === 1, { signed: signedIn(), url: page.url() });
   await ctx.close();
-  php("$w=json_decode('" + omWas.replace(/'/g, "\\'") + "',true); foreach(['ews_offline_screen','ews_offline_mode'] as $i=>$k){ if($w[$i]===null) delete_option($k); else update_option($k,$w[$i],false); }");
+  } finally { omRestore(); }   // offline mode is put back even when a step throws (review 3.31.193)
 
   check('no script errors', errors.length === 0, errors);
   await browser.close();
