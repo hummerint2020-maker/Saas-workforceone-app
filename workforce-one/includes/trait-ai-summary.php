@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) exit;
 use WorkforceOne\Ai\Gemini;
 use WorkforceOne\Ai\ReportAnswer;
 use WorkforceOne\Ai\WeeklySummary;
+use WorkforceOne\Ai\Wording;
 use WorkforceOne\Reports\EmployeeSummary;
 use WorkforceOne\Reports\LeaveReport;
 use WorkforceOne\Settings\AiSettings;
@@ -57,6 +58,20 @@ trait EWS_Ai_Summary_Trait {
         return $out;
     }
 
+    /**
+     * 3.31.191 (docs/tasks/ai-prompts.md item 9, owner): what stands out (biggest_change, notable), the week and lateness written for
+     * the reader, and the Ramadan working days of the week. @param array<string,mixed> $stats @return array<string,mixed>
+     */
+    private function ais_extra(array $stats,$lang){
+        $a=(array)$stats['attendance'];
+        $out=WeeklySummary::headline((array)$a['change'])+['week_label'=>Wording::period((string)$stats['week']['start'],(string)$stats['week']['end'],$lang),
+            'late_minutes_text'=>['cur'=>Wording::duration((int)($a['cur']['late_minutes']??0),$lang),'prev'=>Wording::duration((int)($a['prev']['late_minutes']??0),$lang)]];
+        $rs=$this->ramadan_state();
+        $n=$rs['years']?ReportAnswer::ramadanDays($rs['years'],array_map('intval',(array)$this->working_days()),(string)$stats['week']['start'],(string)$stats['week']['end'],$rs['times']):0;
+        if($n>0)$out['ramadan_days']=$n;
+        return $out;
+    }
+
     /** The hourly tick: writes what is due (company first, then the departments), at most 30 scopes and 3 tries each a week. */
     public function ais_tick($only=''){
         $only=is_string($only)&&preg_match('/^(company|d\d+)$/',$only)?$only:'';   // 'now' from the Dashboard's single event = a normal run
@@ -81,7 +96,7 @@ trait EWS_Ai_Summary_Trait {
                 if(!$company&&count($list)<AiSettings::MIN_GROUP)continue;
                 $stats=$this->ais_stats($list,$byDept,$company);
                 $label=$company?'company':(string)($names[(int)substr($scope,1)]??'');
-                $sent=['language'=>$lang,'scope'=>$label]+$stats;
+                $sent=['language'=>$lang,'scope'=>$label]+$stats+$this->ais_extra($stats,$lang);
                 $r=$this->ai_gemini_ask(function($m)use($sent){return Gemini::body(WeeklySummary::INSTRUCTION,$sent,ReportAnswer::schema('summary'),(string)$m,1024);},60,$stop+60);
                 $read=$r['fail']?['text'=>'','status'=>'failed']:ReportAnswer::read(Gemini::json($r['body']),$sent,'summary',ReportAnswer::MAX_SUMMARY);
                 $prev=(array)($all[$s][$scope]??[]);

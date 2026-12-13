@@ -62,3 +62,15 @@
 .wfo-ai-table.is-list td:not([data-label])::before{display:none}
 .wfo-ai-table.is-list td:first-child{font-weight:600}
 }
+
+/* 3.31.191 (docs/tasks/ai-prompts.md; mockups docs/mockups/ai-prompts/): a clarifying question, the name buttons, a suggestion, the Ramadan note */
+.wfo-ai-rm-note{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#fffaf0;border:1px solid #f5d9a8;color:#7a2e0e;font-size:12.5px;line-height:1.6}
+.wfo-ai-clarify{background:#f4f6fb;border-color:#dfe4f0}
+.wfo-ai-clarify .wfo-ai-text{font-weight:600}
+.wfo-ai-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wfo-ai-choices form{margin:0}
+.wfo-ai-choices button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;border:1px solid #c9d2e6;background:#fff;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.wfo-ai-choices button span{color:#667085;font-size:12px}
+.wfo-ai-choices button:disabled{opacity:.6;cursor:default}
+.wfo-ai-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#475467}
+.wfo-ai-try .wfo-ai-chip{border-style:dashed}

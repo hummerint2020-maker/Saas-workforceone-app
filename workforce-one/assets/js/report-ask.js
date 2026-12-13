@@ -79,6 +79,18 @@
                 say(form.getAttribute('data-failed'));
             }).then(function () { busy = false; });
         });
+        // 3.31.191: "Which one?" — a name button sends only its index; the server takes the person from its own copy.
+        b.querySelectorAll('[data-ai-choice]').forEach(function (f) {
+            f.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (busy) return;
+                busy = true;
+                b.querySelectorAll('[data-ai-choice] button').forEach(function (x) { x.disabled = true; });
+                b.setAttribute('aria-busy', 'true');
+                status(form ? form.getAttribute('data-thinking') : '');
+                send(f, '').catch(function () { status(''); b.removeAttribute('aria-busy'); say(form ? form.getAttribute('data-failed') : ''); }).then(function () { busy = false; });
+            });
+        });
         var reset = b.querySelector('[data-ai-reset]');
         if (reset) reset.addEventListener('submit', function (e) {
             e.preventDefault();

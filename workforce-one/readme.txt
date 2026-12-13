@@ -42,6 +42,9 @@ In CHANGELOG.md, in the plugin folder.
 = 3.31.192 =
 * Sign In: the buttons now show they are working; a press with no answer (weak network, stuck location or storage on the phone) no longer leaves them dead until the phone restarts. After 25 seconds the buttons work again with a clear message; the location screen gives up after 20 seconds with Try again.
 
+= 3.31.191 =
+* AI reports: clearer answers in Egyptian Arabic, durations in words, a question back when a name or a period is unclear, a suggestion when a question is out of scope, a Ramadan note, a sharper weekly summary, and an evaluation set. Part of the existing AI switches; nothing changes when they are off.
+
 = 3.31.190 =
 * Plugin Check, batch 4: the remaining errors. Nothing changes in what the plugin shows, counts or saves.
 

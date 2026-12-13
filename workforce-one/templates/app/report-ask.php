@@ -9,6 +9,7 @@
  * @var string                    $nonce
  * @var string                    $post_url
  * @var array{type:string,text:string}|null $message
+ * @var string                  $ui_lang  ar|en: the page's language, for durations written in words (3.31.191)
  * @var array{requests:bool,schedule:bool}  $more    3.31.175 (docs/tasks/ai-reports-2.md; mockups docs/mockups/ai-reports-2/): the sub-switches;
  *                                                   both off, the box is as in 3.31.172
  */
@@ -19,8 +20,8 @@ use WorkforceOne\Ui\Icons;
 
 $labels = [
     'attendance_rate' => __('Attendance rate', 'workforce-one'), 'punctuality_rate' => __('Punctuality', 'workforce-one'), 'present' => __('Present', 'workforce-one'),
-    'late' => __('Late', 'workforce-one'), 'absent' => __('Absent', 'workforce-one'), 'late_minutes' => __('Late (min)', 'workforce-one'),
-    'early_minutes' => __('Early Leave (min)', 'workforce-one'), 'missing_sign_out' => __('Missing Sign-out', 'workforce-one'),
+    'late' => __('Late', 'workforce-one'), 'absent' => __('Absent', 'workforce-one'), 'late_minutes' => __('Time late', 'workforce-one'),
+    'early_minutes' => __('Early leave time', 'workforce-one'), 'missing_sign_out' => __('Missing Sign-out', 'workforce-one'),
     'leave_days' => __('Leave days', 'workforce-one'), 'approved_requests' => __('Approved requests', 'workforce-one'), 'pending_requests' => __('Pending requests', 'workforce-one'),
     'on_leave' => __('On leave', 'workforce-one'), 'rate' => __('Attendance rate', 'workforce-one'),
 ];
@@ -44,7 +45,8 @@ $hows = ['edit' => __('Edited', 'workforce-one'), 'branch' => __('Branch changed
     'leave_cancel' => __('Leave cancelled', 'workforce-one'), 'leave_restore' => __('Leave restored', 'workforce-one'), 'leave_holiday_refund' => __('Holiday given back', 'workforce-one'),
     'swap' => __('Shift swap', 'workforce-one'), 'schedule_change' => __('Schedule change request', 'workforce-one')];
 $pct = ['attendance_rate', 'punctuality_rate', 'rate', 'office_share'];
-$fmt = function ($k, $v) use ($pct) { if ($v === null) return '–'; return is_numeric($v) ? number_format_i18n((float) $v, is_float($v) && floor((float) $v) !== (float) $v ? 1 : 0) . (in_array($k, $pct, true) ? '%' : '') : (string) $v; };
+// 3.31.191 (owner): durations in words ("2 h 15 min" / "ساعتين و15 دقيقة"), in the digits of the rest of the table.
+$fmt = function ($k, $v) use ($pct, $ui_lang) { if ($v === null) return '–'; if (in_array($k, ['late_minutes', 'early_minutes'], true) && is_numeric($v)) return \WorkforceOne\Ai\Wording::duration((int) $v, (string) $ui_lang, false); return is_numeric($v) ? number_format_i18n((float) $v, is_float($v) && floor((float) $v) !== (float) $v ? 1 : 0) . (in_array($k, $pct, true) ? '%' : '') : (string) $v; };
 $label = function ($k) use ($labels) { return $labels[$k] ?? $k; };
 // A list answer (3.31.175): one row per request, person or day; each cell carries its column's name for the phone layout (one card a row).
 $list = function (array $r, array $cols) use ($label, $kinds, $hows) {
@@ -133,7 +135,26 @@ if (!empty($more['lock'])) $examples[] = __('What changed in this week after it 
     </div>
     <?php if ($message && $message['text'] !== ''): ?><div class="ews-notice wfo-ai-msg is-<?php echo esc_attr($message['type']); ?>" role="<?php echo $message['type'] === 'error' ? 'alert' : 'status'; ?>"><?php echo esc_html($message['text']); ?></div><?php endif; ?>
     <?php if ($chat): ?><div class="wfo-ai-chat" aria-live="polite" data-ai-chat>
-        <?php foreach ($chat as $c): $r = (array) $c['result']; $ok = ($c['status'] ?? '') === 'ok'; ?>
+        <?php foreach ($chat as $ci => $c):
+            // 3.31.191 (docs/tasks/ai-prompts.md; mockups docs/mockups/ai-prompts/): a clarifying question, a suggestion, a name choice.
+            $type = (string) ($c['type'] ?? '');
+            if ($type === 'clarify' || $type === 'suggest' || $type === 'choose'): ?>
+        <p class="wfo-ai-me"><?php echo esc_html((string) $c['q']); ?></p>
+        <?php if ($type === 'clarify'): ?>
+        <div class="wfo-ai-a wfo-ai-clarify"><p class="wfo-ai-text"><?php echo esc_html((string) $c['text']); ?></p><p class="wfo-ai-label"><?php esc_html_e('Reply in the box below.', 'workforce-one'); ?></p></div>
+        <?php elseif ($type === 'suggest'): ?>
+        <div class="wfo-ai-a is-refused"><?php if (!empty($c['why']['text'])): ?><p class="wfo-ai-text"><?php echo esc_html((string) $c['why']['text']); ?></p><?php endif; ?>
+            <div class="wfo-ai-try"><?php esc_html_e('Try:', 'workforce-one'); ?> <button type="button" class="wfo-ai-chip" data-ai-example><?php echo esc_html((string) $c['text']); ?></button></div></div>
+        <?php else: $pending = $ci === count($chat) - 1; ?>
+        <div class="wfo-ai-a wfo-ai-clarify"><p class="wfo-ai-text"><?php
+            /* translators: 1: how many people, 2: the name as typed */
+            if ((string) ($c['who'] ?? '') !== '') echo esc_html(sprintf(__('%1$d employees in your reports match "%2$s". Which one?', 'workforce-one'), count((array) $c['ids']), (string) $c['who']));
+            /* translators: %d: how many people */
+            else echo esc_html(sprintf(__('%d employees in your reports match that name. Which one?', 'workforce-one'), count((array) $c['ids']))); ?></p>
+            <?php if ($pending): ?><div class="wfo-ai-choices"><?php foreach ((array) $c['names'] as $i => $nm): ?><form method="post" action="<?php echo esc_url($post_url); ?>" data-ai-choice><input type="hidden" name="action" value="ews_ai_ask"><input type="hidden" name="_wpnonce" value="<?php echo esc_attr($nonce); ?>"><input type="hidden" name="choice" value="<?php echo (int) $i; ?>"><button type="submit"><?php echo esc_html((string) $nm[0]); ?><?php if ((string) $nm[1] !== ''): ?> <span>· <?php echo esc_html((string) $nm[1]); ?></span><?php endif; ?></button></form><?php endforeach; ?></div>
+            <p class="wfo-ai-label"><?php esc_html_e('This does not count as a new question.', 'workforce-one'); ?></p><?php endif; ?></div>
+        <?php endif; continue; endif;
+            $r = (array) $c['result']; $ok = ($c['status'] ?? '') === 'ok'; ?>
         <p class="wfo-ai-me"><?php echo esc_html((string) $c['q']); ?></p>
         <div class="wfo-ai-a<?php echo $ok ? '' : ' is-withheld'; ?>">
             <?php if ($ok): ?><p class="wfo-ai-text"><?php echo esc_html((string) $c['text']); ?></p>
@@ -141,6 +162,11 @@ if (!empty($more['lock'])) $examples[] = __('What changed in this week after it 
             <?php elseif (($c['status'] ?? '') === 'withheld'): ?><p class="wfo-ai-label"><?php echo Icons::svg('alert', 14, 2); ?><?php esc_html_e('The explanation was withheld: it had a number that is not in the report. The numbers below are the plugin\'s own.', 'workforce-one'); ?></p>
             <?php else: ?><p class="wfo-ai-label"><?php echo Icons::svg('alert', 14, 2); ?><?php if (!empty($groq)) esc_html_e('Groq did not return a verified explanation. The table shows the report figures.', 'workforce-one'); else esc_html_e('Google did not explain these numbers this time. The numbers below are the plugin\'s own.', 'workforce-one'); ?></p><?php endif; ?>
             <?php $table($r);
+            if (!empty($r['ramadan']['days'])) {
+                // 3.31.191 (owner): written by the plugin, so it shows even when the words are withheld.
+                /* translators: %d: Ramadan working days in the period */
+                echo '<p class="wfo-ai-rm-note">' . Icons::svg('sun', 14, 2) . ' ' . esc_html(sprintf(_n('The period has %d Ramadan working day: lateness and early leave on it are counted from the Ramadan hours, where they apply.', 'The period has %d Ramadan working days: lateness and early leave on them are counted from the Ramadan hours, where they apply.', (int) $r['ramadan']['days'], 'workforce-one'), (int) $r['ramadan']['days'])) . '</p>';
+            }
             $more_report = in_array($r['report'] ?? '', ['Requests', 'Schedule'], true);
             if ($more_report) {
                 // 3.31.175: what the numbers mean, under the table (mockups ai-reports-2).
