@@ -1,5 +1,32 @@
 # Changelog
 
+## 3.31.190
+### AI on reports: better instructions (owner, 2026-12-12; docs/tasks/ai-prompts.md, mockups docs/mockups/ai-prompts/)
+Part of the existing AI switches (owner): a site with the AI off sees no change; one with it on gets all of this.
+
+- **Answers in Egyptian Arabic with Arabic-Indic digits** (English answers stay English); **the first sentence gives the main
+  number**; a zero result is one plain sentence ("محدش اتأخر النهارده").
+- **Dates and durations are written by the plugin** ("١–١٢ ديسمبر ٢٠٢٦", "ساعتين و١٥ دقيقة") and the AI copies them: it never
+  writes a date or converts minutes. The results table shows lateness and early leave in words too ("Time late": "2 h 15 min").
+- **Ramadan:** a period with Ramadan working days says so in the answer, and the plugin writes a note under the table (shown even
+  when the AI's words are withheld). The weekly summary mentions the week's Ramadan days.
+- **Franco-Arabic** ("meen et2akhar ennaharda?") is answered in Arabic: the AI decides the language, the letters only when it does not.
+- **Examples of Egyptian questions** in the instruction, each a query the plugin accepts.
+- **One clarifying question** when a question can be read two ways ("which Thursday?"); never two in a row; never a name.
+- **Several people with the same name:** buttons with their names and departments, from the person's own scope only, at most 5
+  (more: "write the full name"). The names are never sent to the AI; the choice is checked on the server and is not counted as a
+  question.
+- **A question the reports cannot answer** gets a close question they can, which fills the question box when tapped.
+- **A question with no period** is answered for this month (or the earlier question's period).
+- **The weekly summary** starts with the biggest change from the week before (attendance rate ±2 points, or absence/lateness by
+  max(2, 20%)), then absence, then lateness; "no notable change" in one sentence when nothing moved.
+- **The AI's own text is checked** before it is shown: at most 150 characters, one line, no link or address, no number the plugin
+  did not send, in the answer's language, never the name of someone outside the person's scope. The Audit Log keeps the question,
+  never the clarifying question or the suggestion.
+- **An evaluation set** of 50 synthetic questions (Egyptian, standard Arabic, Franco-Arabic, English, typos): `tests/ai_eval/`.
+  CI checks that it builds; a real run is the manual "AI evaluation" workflow, with a separate key the owner adds as a repository
+  secret (AI_EVAL_GEMINI_KEY / AI_EVAL_GROQ_KEY).
+
 ## 3.31.189
 ### Plugin Check, batch 3: escaping when printing, table names through `%i`, nonce checks in helpers (owner, 2026-12-12; Plugin Check report items 5, 6, 7, 9, 11, 14)
 **Nothing changes in what the plugin shows, counts or saves** (Golden compares every page and write with 3.31.188; the only
