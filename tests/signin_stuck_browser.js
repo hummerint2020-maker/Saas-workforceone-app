@@ -48,7 +48,7 @@ const B = 'http://127.0.0.1:8080';
   await page.evaluate(() => { window.__hold = true; window.__sent = 0; window.addEventListener('submit', e => { if (e.defaultPrevented) return; window.__sent++; if (window.__hold) e.preventDefault(); }); });
   const sent = () => page.evaluate(() => window.__sent);
   // A face check already used (as after the face window): the watchdog must make the next press check the face again.
-  await page.evaluate(() => { const f = document.querySelector('form:not([hidden]).ews-face-signin-form'); f.querySelector('input[name="face_verified"]').value = '1'; let t = f.querySelector('input[name="face_token"]'); if (!t) { t = document.createElement('input'); t.type = 'hidden'; t.name = 'face_token'; f.appendChild(t); } t.value = 'used-token'; });
+  await btn.evaluate(b => { const f = b.form; f.querySelector('input[name="face_verified"]').value = '1'; let t = f.querySelector('input[name="face_token"]'); if (!t) { t = document.createElement('input'); t.type = 'hidden'; t.name = 'face_token'; f.appendChild(t); } t.value = 'used-token'; });
   const t0 = Date.now();
   await btn.click();
   await page.waitForTimeout(1500);
@@ -66,14 +66,15 @@ const B = 'http://127.0.0.1:8080';
     && /internet connection/.test(await page.locator('#ews-stuck-modal p').innerText().catch(() => '')));
   check('...and the button works again', await btn.isEnabled() && await btn.getAttribute('aria-busy') === null);
   check('...and the line under it is gone', await status() === '', await status());
-  check('...and a face check already used is asked again', await page.evaluate(() => { const f = document.querySelector('form:not([hidden]).ews-face-signin-form'); return f.querySelector('input[name="face_verified"]').value === '0' && f.querySelector('input[name="face_token"]').value === ''; }));
+  check('...and a face check already used is asked again', await btn.evaluate(b => { const f = b.form; return f.querySelector('input[name="face_verified"]').value === '0' && f.querySelector('input[name="face_token"]').value === ''; }));
   await page.locator('#ews-stuck-modal .ews-ux-ok').click();
   check('...OK closes the message', await page.locator('#ews-stuck-modal').count() === 0);
   // Sent by script after the face check (f.submit() fires no submit event): the same spinner and line (owner, 3.31.193).
-  await page.evaluate(() => { const f = document.querySelector('form:not([hidden]).ews-face-signin-form'); f.dataset.ewsSubmitting = ''; window.ewsMarkSending(f); });
+  await btn.evaluate(b => { const f = b.form; f.dataset.ewsSubmitting = ''; window.ewsMarkSending(f); });   // the very form of the button checked
   await page.waitForFunction(() => /Recording/.test((document.querySelector('.ews-sign-status') || {}).textContent || ''), null, { timeout: 2000 }).catch(() => {});   // the text is set on the next frame
-  check('a face-checked send: the button shows it is working, with the line', await btn.evaluate(b => b.disabled && b.classList.contains('ews-submit-loading')) && /Recording your Sign In/.test(await status()), await status());
-  await page.evaluate(() => { const f = document.querySelector('form:not([hidden]).ews-face-signin-form'); f.dataset.ewsSubmitting = ''; f.dataset.ewsSubmitAt = ''; window.ewsSignStatus(f, null); f.querySelectorAll('button').forEach(b => { b.disabled = false; b.classList.remove('ews-submit-loading'); const x = b.querySelector('.ews-btn-spinner'); if (x) x.remove(); }); });
+  const fs = await btn.evaluate(b => ({ dis: b.disabled, loading: b.classList.contains('ews-submit-loading'), action: (b.form.querySelector('input[name="action"]') || {}).value, sending: b.form.dataset.ewsSubmitting }));
+  check('a face-checked send: the button shows it is working, with the line', fs.dis && fs.loading && /Recording your Sign In/.test(await status()), { fs, line: await status() });
+  await btn.evaluate(b0 => { const f = b0.form; f.dataset.ewsSubmitting = ''; f.dataset.ewsSubmitAt = ''; window.ewsSignStatus(f, null); f.querySelectorAll('button').forEach(b => { b.disabled = false; b.classList.remove('ews-submit-loading'); const x = b.querySelector('.ews-btn-spinner'); if (x) x.remove(); }); });
   // QR Sign In: the press inside the QR window shows the spinner and the line there (dark text on the white card).
   const qr = await page.evaluate(() => {
     const f = document.getElementById('wfo-qr-form'); if (!f) return null;
