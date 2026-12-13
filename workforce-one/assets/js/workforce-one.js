@@ -217,7 +217,7 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
     }
     if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initEwsSubmitGuard);
     else initEwsSubmitGuard();
-    window.addEventListener("pageshow",function(){document.querySelectorAll("form[data-ews-submit-guard]").forEach(function(form){form.dataset.ewsSubmitting="";form.dataset.ewsConfirmPending="";form.dataset.ewsConfirmApproved="";ewsSubmitters(form).forEach(function(btn){btn.disabled=false;btn.classList.remove("ews-submit-loading");btn.removeAttribute("aria-busy")});if(ewsIsTimeForm(form))ewsSignStatus(form,null)});initEwsSubmitGuard();initEwsConfirmations();});
+    window.addEventListener("pageshow",function(){document.querySelectorAll("form[data-ews-submit-guard]").forEach(function(form){form.dataset.ewsSubmitting="";form.dataset.ewsConfirmPending="";form.dataset.ewsConfirmApproved="";ewsSubmitters(form).forEach(function(btn){btn.disabled=false;btn.classList.remove("ews-submit-loading");btn.removeAttribute("aria-busy")});if(ewsIsTimeForm(form)){ewsSignStatus(form,null);var fv=form.querySelector('input[name="face_verified"]'),ft=form.querySelector('input[name="face_token"]');if(fv)fv.value="0";if(ft)ft.value="";}});initEwsSubmitGuard();initEwsConfirmations();});
 })();
 
 (function(){

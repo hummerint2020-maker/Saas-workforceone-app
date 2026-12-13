@@ -288,7 +288,7 @@
                         var t = (f.querySelector('input[name="event_type"]') || {}).value, b = f.querySelector('button');
                         if (t !== 'sign_in' && t !== 'sign_out') return;
                         f.hidden = last === 'sign_in' ? t !== 'sign_out' : t !== 'sign_in';
-                        if (!f.hidden && b && !f.dataset.wfoBusy) b.disabled = false;   // never while that press is still deciding   // the page's own state is older than the press (the server decides)
+                        if (!f.hidden && b && !f.dataset.wfoBusy && f.dataset.ewsSubmitting !== '1') b.disabled = false;   // never while that press is still deciding   // the page's own state is older than the press (the server decides)
                     });
                 }
             }

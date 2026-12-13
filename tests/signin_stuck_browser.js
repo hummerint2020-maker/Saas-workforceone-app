@@ -19,7 +19,7 @@ const B = 'http://127.0.0.1:8080';
     + " $wpdb->query($wpdb->prepare(\"DELETE FROM {$p}ews_schedule WHERE employee_id=%d\"," + EID + "));"
     + " $wpdb->insert($p.'ews_schedule',['employee_id'=>" + EID + ",'work_date'=>current_time('Y-m-d'),'status'=>'Office']);"
     + " update_option('ews_working_days',[0,1,2,3,4,5,6],false); update_option('ews_working_hours',['start'=>date('H:i',current_time('timestamp')-3600),'end'=>'23:59','normal_until'=>'23:59'],false);"
-    + " delete_option('ews_offline_screen'); update_option('ews_feature_face_signin',0); update_option('ews_presence_qr_signin',1);");   // the QR window is on the page   // a face check would catch the press first
+    + " delete_option('ews_offline_screen'); update_option('ews_feature_face_signin',0); update_option('ews_presence_qr_signin',1);");   // face off (it would catch the press first); the QR window on the page   // a face check would catch the press first
   const signedIn = () => Number(php("global $wpdb; echo (int)$wpdb->get_var($wpdb->prepare(\"SELECT COUNT(*) FROM {$wpdb->prefix}ews_time_logs WHERE employee_id=%d AND event_type='sign_in'\"," + EID + "));"));
   const faceWas = php("echo (string)get_option('ews_feature_face_signin','');"), qrWas = php("echo (string)get_option('ews_presence_qr_signin','');");
   reset();
@@ -47,6 +47,8 @@ const B = 'http://127.0.0.1:8080';
   // stops the browser's test protocol until the answer, so the page could not be read meanwhile.)
   await page.evaluate(() => { window.__hold = true; window.__sent = 0; window.addEventListener('submit', e => { if (e.defaultPrevented) return; window.__sent++; if (window.__hold) e.preventDefault(); }); });
   const sent = () => page.evaluate(() => window.__sent);
+  // A face check already used (as after the face window): the watchdog must make the next press check the face again.
+  await page.evaluate(() => { const f = document.querySelector('form:not([hidden]).ews-face-signin-form'); f.querySelector('input[name="face_verified"]').value = '1'; let t = f.querySelector('input[name="face_token"]'); if (!t) { t = document.createElement('input'); t.type = 'hidden'; t.name = 'face_token'; f.appendChild(t); } t.value = 'used-token'; });
   const t0 = Date.now();
   await btn.click();
   await page.waitForTimeout(1500);
@@ -64,10 +66,12 @@ const B = 'http://127.0.0.1:8080';
     && /internet connection/.test(await page.locator('#ews-stuck-modal p').innerText().catch(() => '')));
   check('...and the button works again', await btn.isEnabled() && await btn.getAttribute('aria-busy') === null);
   check('...and the line under it is gone', await status() === '', await status());
+  check('...and a face check already used is asked again', await page.evaluate(() => { const f = document.querySelector('form:not([hidden]).ews-face-signin-form'); return f.querySelector('input[name="face_verified"]').value === '0' && f.querySelector('input[name="face_token"]').value === ''; }));
   await page.locator('#ews-stuck-modal .ews-ux-ok').click();
   check('...OK closes the message', await page.locator('#ews-stuck-modal').count() === 0);
   // Sent by script after the face check (f.submit() fires no submit event): the same spinner and line (owner, 3.31.193).
   await page.evaluate(() => { const f = document.querySelector('form:not([hidden]).ews-face-signin-form'); f.dataset.ewsSubmitting = ''; window.ewsMarkSending(f); });
+  await page.waitForFunction(() => /Recording/.test((document.querySelector('.ews-sign-status') || {}).textContent || ''), null, { timeout: 2000 }).catch(() => {});   // the text is set on the next frame
   check('a face-checked send: the button shows it is working, with the line', await btn.evaluate(b => b.disabled && b.classList.contains('ews-submit-loading')) && /Recording your Sign In/.test(await status()), await status());
   await page.evaluate(() => { const f = document.querySelector('form:not([hidden]).ews-face-signin-form'); f.dataset.ewsSubmitting = ''; f.dataset.ewsSubmitAt = ''; window.ewsSignStatus(f, null); f.querySelectorAll('button').forEach(b => { b.disabled = false; b.classList.remove('ews-submit-loading'); const x = b.querySelector('.ews-btn-spinner'); if (x) x.remove(); }); });
   // QR Sign In: the press inside the QR window shows the spinner and the line there (dark text on the white card).
