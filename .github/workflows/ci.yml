@@ -379,6 +379,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" node tests/push_sync_browser.js
       - name: Offline screen in Chromium (no internet, Sign In pressed, server down, back online)
         run: WP_CLI="wp --path=$WP" node tests/offline_browser.js
+      - name: Sign In buttons never stay dead (3.31.192)
+        run: WP_CLI="wp --path=$WP" node tests/signin_stuck_browser.js
       - name: Offline mode in Chromium (kept pages, Sign In pressed offline and sent later, network lost, Log out guard)
         run: WP_CLI="wp --path=$WP" OFFLINE_SHOTS="$S" node tests/offline_mode_browser.js
       - name: Organization chart in Chromium (branches drawn when opened, panel, search, zoom, Arabic, phone width, My team)

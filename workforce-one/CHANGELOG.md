@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.31.192
+### Sign In buttons that did nothing until the phone restarted (owner, 2026-12-13)
+Many employees on iPhone and Android pressed Sign In and nothing happened; a phone restart fixed it. Nothing changes in what is
+recorded, counted or checked on the server: only how long the phone waits before giving the buttons back.
+
+- **The cause.** Pressing locks the form (so a second tap cannot send it twice) until the next page opens. The lock greys out
+  buttons marked `type=submit`; the Sign In / Sign Out buttons carry no type, so a press showed nothing at all, and while the
+  request waited (a weak or switching network, a busy server, a connection the phone kept open) every later press was ignored
+  without a word. On the installed app there is no reload, so only a restart opened the page again.
+- **Now** those buttons show the spinner and are greyed out while the press is sent (pageshow still clears them).
+- **The press with no answer.** 25 seconds after the press, if the page is still there, the buttons work again and a message says to check the connection and press again ("if it was already recorded,
+  the page will say so": the server already refuses a second Sign In or Sign Out). Coming back to the app after 25 seconds checks too
+  (timers sleep in the background).
+- **The location screen.** A phone whose location service is stuck answers neither "allowed" nor "failed", whatever the timeout
+  asked; the screen waited forever. After 20 seconds it now shows the timeout message and Try again (not while the browser's
+  own "Allow location?" question is still open). A late answer from an earlier request never locks the buttons again.
+- **Offline mode** (when on): the phone's storage can stop answering until the browser restarts; opening it now gives up after
+  5 seconds, and the press gets the existing "this phone is not ready" message instead of nothing.
+
 ## 3.31.191
 ### AI on reports: better instructions (owner, 2026-12-12; docs/tasks/ai-prompts.md, mockups docs/mockups/ai-prompts/)
 Part of the existing AI switches (owner): a site with the AI off sees no change; one with it on gets all of this.
