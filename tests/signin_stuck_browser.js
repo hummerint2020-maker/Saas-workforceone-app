@@ -19,9 +19,9 @@ const B = 'http://127.0.0.1:8080';
     + " $wpdb->query($wpdb->prepare(\"DELETE FROM {$p}ews_schedule WHERE employee_id=%d\"," + EID + "));"
     + " $wpdb->insert($p.'ews_schedule',['employee_id'=>" + EID + ",'work_date'=>current_time('Y-m-d'),'status'=>'Office']);"
     + " update_option('ews_working_days',[0,1,2,3,4,5,6],false); update_option('ews_working_hours',['start'=>date('H:i',current_time('timestamp')-3600),'end'=>'23:59','normal_until'=>'23:59'],false);"
-    + " delete_option('ews_offline_screen'); update_option('ews_feature_face_signin',0);");   // a face check would catch the press first
+    + " delete_option('ews_offline_screen'); update_option('ews_feature_face_signin',0); update_option('ews_presence_qr_signin',1);");   // the QR window is on the page   // a face check would catch the press first
   const signedIn = () => Number(php("global $wpdb; echo (int)$wpdb->get_var($wpdb->prepare(\"SELECT COUNT(*) FROM {$wpdb->prefix}ews_time_logs WHERE employee_id=%d AND event_type='sign_in'\"," + EID + "));"));
-  const faceWas = php("echo (string)get_option('ews_feature_face_signin','');");
+  const faceWas = php("echo (string)get_option('ews_feature_face_signin','');"), qrWas = php("echo (string)get_option('ews_presence_qr_signin','');");
   reset();
 
   const browser = await chromium.launch();
@@ -66,6 +66,22 @@ const B = 'http://127.0.0.1:8080';
   check('...and the line under it is gone', await status() === '', await status());
   await page.locator('#ews-stuck-modal .ews-ux-ok').click();
   check('...OK closes the message', await page.locator('#ews-stuck-modal').count() === 0);
+  // Sent by script after the face check (f.submit() fires no submit event): the same spinner and line (owner, 3.31.193).
+  await page.evaluate(() => { const f = document.querySelector('form:not([hidden]).ews-face-signin-form'); f.dataset.ewsSubmitting = ''; window.ewsMarkSending(f); });
+  check('a face-checked send: the button shows it is working, with the line', await btn.evaluate(b => b.disabled && b.classList.contains('ews-submit-loading')) && /Recording your Sign In/.test(await status()), await status());
+  await page.evaluate(() => { const f = document.querySelector('form:not([hidden]).ews-face-signin-form'); f.dataset.ewsSubmitting = ''; f.dataset.ewsSubmitAt = ''; window.ewsSignStatus(f, null); f.querySelectorAll('button').forEach(b => { b.disabled = false; b.classList.remove('ews-submit-loading'); const x = b.querySelector('.ews-btn-spinner'); if (x) x.remove(); }); });
+  // QR Sign In: the press inside the QR window shows the spinner and the line there (dark text on the white card).
+  const qr = await page.evaluate(() => {
+    const f = document.getElementById('wfo-qr-form'); if (!f) return null;
+    document.getElementById('wfo-qr-modal').classList.add('is-open');
+    const b = document.getElementById('wfo-qr-submit'); b.disabled = false; f.requestSubmit(b);
+    const n = f.parentNode.querySelector(':scope > .ews-sign-status');
+    return { busy: b.disabled && b.classList.contains('ews-submit-loading'), line: !!n };
+  });
+  await page.waitForTimeout(300);
+  const qrLine = await page.evaluate(() => { const n = document.querySelector('#wfo-qr-form ~ .ews-sign-status'); return n ? [n.textContent, getComputedStyle(n).color] : null; });
+  check('QR Sign In: the button shows it is working, with the line in the QR window', qr !== null && (qr.busy && qrLine && /Recording your Sign In/.test(qrLine[0]) && qrLine[1] !== 'rgba(255, 255, 255, 0.9)'), { qr, qrLine });
+  await page.evaluate(() => { const f = document.getElementById('wfo-qr-form'); if (f) { f.dataset.ewsSubmitting = ''; window.ewsSignStatus(f, null); } document.getElementById('wfo-qr-modal') && document.getElementById('wfo-qr-modal').classList.remove('is-open'); });
   await page.evaluate(() => { window.__hold = false; });
   await Promise.all([page.waitForURL(u => /time_success|ews_note_sig/.test(u.toString()), { timeout: 20000 }).catch(() => {}), btn.click()]);
   check('...pressed again: sent and recorded', signedIn() === 1, { signed: signedIn(), url: page.url() });
@@ -127,7 +143,7 @@ const B = 'http://127.0.0.1:8080';
   check('no script errors', errors.length === 0, errors);
   await browser.close();
   reset();
-  php("update_option('ews_feature_face_signin','" + faceWas.replace(/[^0-9]/g, '') + "');");
+  php("update_option('ews_feature_face_signin','" + faceWas.replace(/[^0-9]/g, '') + "'); update_option('ews_presence_qr_signin','" + qrWas.replace(/[^0-9]/g, '') + "');");
   console.log(ok + ' / ' + (ok + fail));
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -21,6 +21,9 @@ offline mode on. Nothing changes on the server or in what is recorded.
   In…" (or Sign Out) while it is sent; with offline mode, "Checking the connection…" and "Sending the presses saved on this
   phone first…"; after 8 seconds, in amber, "The connection is slow. Still trying, please don't close the app." At 25 seconds the
   3.31.192 message replaces it and the button works again. Arabic included.
+- **Face Sign In and QR Sign In too** (owner): after the face check the camera closes and the button shows it is sending, with
+  the line (it was sent by script, which no lock saw); if no answer comes in 25 seconds, the next press checks the face again
+  (each face check is used once). QR Sign In shows the spinner and the line inside the QR window.
 - **Presses kept on the phone go first** (owner): a press made online while some are still kept waits until they are sent (at
   most 10 seconds), so the server gets the kept Sign In before the Sign Out that follows it (unless sending it takes longer). A
   queue that does not move (the server busy or refusing this phone) stops making presses wait for 5 minutes.
