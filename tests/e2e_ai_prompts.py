@@ -1,4 +1,4 @@
-"""AI on reports: better instructions (3.31.190, docs/tasks/ai-prompts.md), over HTTP with a fake Google (tests/e2e_ai_reports_mu.php).
+"""AI on reports: better instructions (3.31.191, docs/tasks/ai-prompts.md), over HTTP with a fake Google (tests/e2e_ai_reports_mu.php).
 
 Pins:
 - call 1 carries the Egyptian examples and asks for the language; a Franco-Arabic question is answered in Arabic, and without a

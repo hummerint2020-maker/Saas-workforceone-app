@@ -87,7 +87,7 @@ trait EWS_Ai_Reports_Trait {
     private function air_pick_data(array $scope,array $ctx,$text){
         $earlier=[];
         foreach($this->air_chat() as $c){
-            // 3.31.190: a clarifying question, a suggestion or a name choice is remembered by what it said (never the names offered).
+            // 3.31.191: a clarifying question, a suggestion or a name choice is remembered by what it said (never the names offered).
             $type=(string)($c['type']??'');
             if($type==='clarify'||$type==='suggest'){$earlier[]=['question'=>(string)$c['q'],'answer'=>($type==='clarify'?'Asked: ':'Suggested: ').(string)$c['text']];continue;}
             if($type==='choose'){$earlier[]=['question'=>(string)$c['q'],'answer'=>'Several employees matched; the user was asked to choose.'];continue;}
@@ -114,7 +114,7 @@ trait EWS_Ai_Reports_Trait {
         if($plan['team']!=='')$emps=array_values(array_filter($emps,function($e)use($plan){return in_array($plan['team'],(array)($e->_report_teams??[]),true);}));
         $person=null;
         if(!empty($plan['employee_id'])){
-            // 3.31.190: the person chosen from the buttons, by id, inside the person's scope as it is now.
+            // 3.31.191: the person chosen from the buttons, by id, inside the person's scope as it is now.
             $hits=array_values(array_filter($emps,function($e)use($plan){return (int)$e->id===(int)$plan['employee_id'];}));
             if(count($hits)!==1)return 'ai_person';
             $emps=$hits;$person=$hits[0];
@@ -122,7 +122,7 @@ trait EWS_Ai_Reports_Trait {
             $want=ReportQueries::normaliseName($plan['employee_name']);
             $hits=array_values(array_filter($emps,function($e)use($want){return ReportQueries::normaliseName((string)$e->name)===$want;}));
             if(!$hits)$hits=array_values(array_filter($emps,function($e)use($want){return $want!==''&&mb_strpos(ReportQueries::normaliseName((string)$e->name),$want)!==false;}));
-            // 3.31.190 (owner): 2 to 5 people in scope with that name: the person chooses; more: the full name.
+            // 3.31.191 (owner): 2 to 5 people in scope with that name: the person chooses; more: the full name.
             if(count($hits)>=2&&count($hits)<=ReportQueries::MAX_CHOICES)return ['_choose'=>array_map(function($e){return (int)$e->id;},$hits)];
             if(count($hits)>ReportQueries::MAX_CHOICES)return 'ai_person_many';
             if(count($hits)!==1)return 'ai_person';
@@ -238,7 +238,7 @@ trait EWS_Ai_Reports_Trait {
     }
 
     /**
-     * 3.31.190 (docs/tasks/ai-prompts.md items 1–2): the main number first ("headline"), and every date and duration written for the
+     * 3.31.191 (docs/tasks/ai-prompts.md items 1–2): the main number first ("headline"), and every date and duration written for the
      * reader in the answer's language (the AI copies them and never writes one). @param array<string,mixed> $d @return array<string,mixed>
      */
     private function air_labels(array $d,$kind,$lang){
@@ -271,7 +271,7 @@ trait EWS_Ai_Reports_Trait {
     }
 
     /**
-     * 3.31.190 (item 4): the Ramadan working days in the answer's period (attendance, the trend and the plan against attendance only):
+     * 3.31.191 (item 4): the Ramadan working days in the answer's period (attendance, the trend and the plan against attendance only):
      * for one person their own days (exceptions, shifts without Ramadan times), else the company's. Read from loaded options: no query
      * unless a year was ever stored. @param array<string,mixed> $res @param array<string,mixed> $plan @return array{days:int,working_days:int}|null
      */
@@ -295,7 +295,7 @@ trait EWS_Ai_Reports_Trait {
         return $n>0?['days'=>$n,'working_days'=>$all]:null;
     }
 
-    /** One question from the Report Center (always the person's own scope); 3.31.190: or the person chosen from the name buttons. */
+    /** One question from the Report Center (always the person's own scope); 3.31.191: or the person chosen from the name buttons. */
     public function air_ask_handler(){
         $json=!empty($_POST['ajax']);
         $back=function($code,$status=200)use($json){$this->air_done($code,$json,$status);};
@@ -333,11 +333,11 @@ trait EWS_Ai_Reports_Trait {
             $base=$r1['model'].' | HTTP '.$r1['status'].(count($r1['tries'])>1?' | tried '.implode(', ',$r1['tries']):'');
             if($r1['fail']){$why=Gemini::errorText($r1['body'])?:$r1['err'];$this->audit('ai_report_ask','reports',0,$base.' | '.$r1['fail']['error'].($why!==''?' ('.$why.')':'').' | '.$text);return $r1['fail']['error']==='busy'?'ai_busy503':'ai_'.$r1['fail']['error'];}
             $pick=$r1['json'];
-            $lang=ReportQueries::answerLanguage($pick,$text);   // 3.31.190: Franco-Arabic is answered in Arabic
+            $lang=ReportQueries::answerLanguage($pick,$text);   // 3.31.191: Franco-Arabic is answered in Arabic
             $plan=$pick===null?['ok'=>false,'reason'=>'unclear']:ReportQueries::validate($pick,$ctx,$text);
             if(!$plan['ok']){
                 $code=['unclear'=>'ai_unclear','out_of_scope'=>'ai_scope','future'=>'ai_future','no_working_day'=>'ai_no_working_day','no_lock'=>'ai_no_lock'][$plan['reason']]??'ai_not_report';
-                // 3.31.190: one clarifying question, or a close question the reports can answer (checked: docs/tasks/ai-prompts.md §2).
+                // 3.31.191: one clarifying question, or a close question the reports can answer (checked: docs/tasks/ai-prompts.md §2).
                 $chat=$this->air_chat();
                 $last=$chat?end($chat):null;
                 $fu=ReportQueries::followUp($pick,$plan,$lang,$text,is_array($last)&&($last['type']??'')==='clarify',ReportAnswer::allowed($data),
@@ -377,7 +377,7 @@ trait EWS_Ai_Reports_Trait {
      */
     private function air_answer(array $plan,array $res,$text,$lang,$deadline,$audit,$replace=null){
         $provider=$this->ai_report_provider();
-        // 3.31.190 (item 4): the Ramadan working days in the period, for the words and the note under the table.
+        // 3.31.191 (item 4): the Ramadan working days in the period, for the words and the note under the table.
         $rm=$this->air_ramadan($res,$plan);
         if($rm)$res['ramadan']=$rm;
         // Call 2: the words. If Google cannot answer now, the plugin's table is still shown.
@@ -400,7 +400,7 @@ trait EWS_Ai_Reports_Trait {
     }
 
     /**
-     * 3.31.190: a button of "Which one?" (the last entry of the person's own conversation). The id is taken from the server's copy by
+     * 3.31.191: a button of "Which one?" (the last entry of the person's own conversation). The id is taken from the server's copy by
      * index, never from the page, and must still be in the person's scope as it is now; no question is used (owner).
      */
     private function air_choose($i){
@@ -458,7 +458,7 @@ trait EWS_Ai_Reports_Trait {
             'ai_busy'=>['error',__('Your previous question is still being answered. Try again in a moment.','workforce-one')],
             'ai_empty'=>['info',__('There is nothing in your reports for this: no employees in your scope.','workforce-one')],
             'ai_person'=>['info',__('No single employee in your reports matches that name. Choose the employee in the Reports filter.','workforce-one')],
-            // 3.31.190 (docs/tasks/ai-prompts.md): the answer is in the conversation itself.
+            // 3.31.191 (docs/tasks/ai-prompts.md): the answer is in the conversation itself.
             'ai_clarify'=>['success',''],'ai_suggest'=>['success',''],'ai_choose'=>['success',''],
             'ai_person_many'=>['info',__('More than 5 employees in your reports match that name. Write the full name.','workforce-one')],
             'ai_choice'=>['info',__('That choice is no longer available. Ask the question again.','workforce-one')],
@@ -502,7 +502,7 @@ trait EWS_Ai_Reports_Trait {
         $left=min(Usage::left(get_user_option('ews_ai_uses',get_current_user_id()),$today,$cfg['per_user_day']),Usage::left(get_option('ews_ai_usage',[]),$today,$cfg['site_day']));
         $chat=$this->air_chat();
         foreach($chat as $i=>$c){
-            if(!isset($c['result'])){$chat[$i]['link']='';if(($c['type']??'')==='suggest')$chat[$i]['why']=(array)$this->air_message((string)($c['msg']??''));continue;}   // 3.31.190: a clarifying question, a suggestion, a choice
+            if(!isset($c['result'])){$chat[$i]['link']='';if(($c['type']??'')==='suggest')$chat[$i]['why']=(array)$this->air_message((string)($c['msg']??''));continue;}   // 3.31.191: a clarifying question, a suggestion, a choice
             $r=(array)$c['result'];
             // 3.31.175: requests → the Requests Hub's Reports tab (administrators); the schedule → its week on the Attendance page.
             if(($r['report']??'')==='Requests'){$chat[$i]['link']=current_user_can('manage_options')&&$this->hub_reports_enabled()?admin_url('admin.php?page=ews31-requests&tab=reports'):'';continue;}

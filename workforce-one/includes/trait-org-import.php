@@ -44,7 +44,9 @@ trait EWS_Org_Import_Trait {
         $this->audit('org_exported','settings',0,count($data).' employees');
         $date=current_time('Y-m-d');
         if(!Xlsx::available()){
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
             $csv=fopen('php://temp','w+');
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
             fwrite($csv,"\xEF\xBB\xBF");
             fputcsv($csv,$headers,',','"','\\');
             foreach($data as $r)fputcsv($csv,\WorkforceOne\Support\Csv::row($r),',','"','\\');

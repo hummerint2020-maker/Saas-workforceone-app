@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Office minimum on the Attendance page (3.31.77): the card listing the days below the minimum and,
  * for each, the teams sheet (each team's share, in the office, short / above, who could come in).

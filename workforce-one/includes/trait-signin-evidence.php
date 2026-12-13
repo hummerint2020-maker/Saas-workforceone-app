@@ -284,7 +284,7 @@ trait EWS_Signin_Evidence_Trait {
     /** "Record it manually": the add form with this employee, event and time filled in. */
     private function evidence_record_url($a,$range_url){
         $at=strtotime((string)$a->attempted_at);
-        return add_query_arg(['add_time'=>1,'prefill_employee'=>(int)$a->employee_id,'prefill_type'=>$a->event_type==='sign_out'?'sign_out':'sign_in','prefill_at'=>date('Y-m-d\TH:i',$at),'prefill_date'=>(string)$a->work_date],$range_url);
+        return add_query_arg(['add_time'=>1,'prefill_employee'=>(int)$a->employee_id,'prefill_type'=>$a->event_type==='sign_out'?'sign_out':'sign_in','prefill_at'=>gmdate('Y-m-d\TH:i',$at),'prefill_date'=>(string)$a->work_date],$range_url);
     }
 
     /** One employee's day, everything in order: records, refusals, face checks. @return array<string,mixed>|null */

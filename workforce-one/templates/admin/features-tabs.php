@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Feature Configuration, the new layout (3.31.185, off by default; docs/tasks/features-page-ui.md): tabs, search, a summary and a
  * form with its own Save per card. The cards are the classic page's own (templates/admin/features.php, cut at its markers), so the

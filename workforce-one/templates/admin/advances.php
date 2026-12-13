@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Pay → Advances (3.31.109, mockup docs/mockups/new-types/): approved advances waiting to be
  * paid (record the day and how), the ones being paid back with their instalments (one can move to

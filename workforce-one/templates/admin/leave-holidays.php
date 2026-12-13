@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin "Leaves" → "Company holidays" (3.31.162, docs/tasks/leave-holidays.md; mockup docs/mockups/leave-holidays/).
  * Only with "Company holidays are not leave days" on.

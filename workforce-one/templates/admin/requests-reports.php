@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * The Requests Hub's Reports tab (3.31.159, docs/tasks/hub-reports.md): every request in every status, view only.
  *
@@ -37,7 +38,7 @@ $tile_labels = ['all' => __('requests', 'workforce-one'), 'approved' => __('appr
         <?php foreach ($statuses as $k => $l): ?><option value="<?php echo esc_attr($k); ?>" <?php selected($status_key, $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
     <label class="ews-hr-f"><span><?php esc_html_e('Employee or department', 'workforce-one'); ?></span><select name="who"><option value=""><?php esc_html_e('Everyone', 'workforce-one'); ?></option>
         <?php if ($departments): ?><optgroup label="<?php esc_attr_e('Departments', 'workforce-one'); ?>"><?php foreach ($departments as $id => $n): ?><option value="dept:<?php echo (int) $id; ?>" <?php selected($filter['who'], 'dept:' . (int) $id); ?>><?php echo esc_html($n); ?></option><?php endforeach; ?></optgroup><?php endif; ?>
-        <optgroup label="<?php esc_attr_e('Employees', 'workforce-one'); ?>"><?php foreach ($people as $p): ?><option value="emp:<?php echo (int) $p->id; ?>" <?php selected($filter['who'], 'emp:' . (int) $p->id); ?>><?php echo esc_html((int) $p->active ? (string) $p->name : sprintf(__('%s (archived)', 'workforce-one'), (string) $p->name)); ?></option><?php endforeach; ?></optgroup></select></label>
+        <optgroup label="<?php esc_attr_e('Employees', 'workforce-one'); ?>"><?php foreach ($people as $p): ?><option value="emp:<?php echo (int) $p->id; ?>" <?php selected($filter['who'], 'emp:' . (int) $p->id); ?>><?php echo esc_html((int) $p->active ? (string) $p->name : sprintf(/* translators: %s: employee name */ __('%s (archived)', 'workforce-one'), (string) $p->name)); ?></option><?php endforeach; ?></optgroup></select></label>
     <div class="ews-hr-go"><button class="button" type="submit"><?php esc_html_e('Show', 'workforce-one'); ?></button></div>
     <div class="ews-hr-export"><a class="button" href="<?php echo esc_url($export['csv']); ?>"><?php esc_html_e('Export CSV', 'workforce-one'); ?></a> <a class="button" href="<?php echo esc_url($export['xlsx']); ?>"><?php esc_html_e('Export Excel', 'workforce-one'); ?></a></div>
 </form>
@@ -65,10 +66,10 @@ $tile_labels = ['all' => __('requests', 'workforce-one'), 'approved' => __('appr
     <?php endforeach; ?>
     </tbody>
 </table></div>
-<div class="tablenav bottom"><div class="tablenav-pages"><span class="displaying-num"><?php echo esc_html(sprintf(_n('%s request', '%s requests', $total, 'workforce-one'), number_format_i18n($total))); ?></span>
+<div class="tablenav bottom"><div class="tablenav-pages"><span class="displaying-num"><?php echo esc_html(sprintf(/* translators: %s: number of requests */ _n('%s request', '%s requests', $total, 'workforce-one'), number_format_i18n($total))); ?></span>
 <?php if ($pages > 1): ?><span class="pagination-links">
     <?php if ($page > 1): ?><a class="button" href="<?php echo esc_url($page_url($page - 1)); ?>" aria-label="<?php esc_attr_e('Newer', 'workforce-one'); ?>">‹</a><?php else: ?><span class="button disabled" aria-hidden="true">‹</span><?php endif; ?>
-    <span class="paging-input"><?php echo esc_html(sprintf(__('%1$s of %2$s', 'workforce-one'), number_format_i18n($page), number_format_i18n($pages))); ?></span>
+    <span class="paging-input"><?php echo esc_html(sprintf(/* translators: 1: current page number, 2: number of pages */ __('%1$s of %2$s', 'workforce-one'), number_format_i18n($page), number_format_i18n($pages))); ?></span>
     <?php if ($page < $pages): ?><a class="button" href="<?php echo esc_url($page_url($page + 1)); ?>" aria-label="<?php esc_attr_e('Older', 'workforce-one'); ?>">›</a><?php else: ?><span class="button disabled" aria-hidden="true">›</span><?php endif; ?>
 </span><?php endif; ?></div></div>
 <?php endif; ?>

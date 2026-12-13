@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Report Center → Overtime: requests by status, approved hours, hours worked inside them and the
  * unapproved extra time, per employee. Days off and company holidays count (no shift on them).

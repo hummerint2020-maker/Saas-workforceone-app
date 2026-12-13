@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin "Attendance Insights". Styles: assets/css/admin-attendance-insights.css;
  * drill-down drawer: assets/js/admin-attendance-insights.js (any button with data-names).

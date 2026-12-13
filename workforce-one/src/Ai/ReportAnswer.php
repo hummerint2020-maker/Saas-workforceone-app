@@ -31,7 +31,7 @@ final class ReportAnswer
     public const INSTRUCTION_LISTS = ' For a list (rows of people, days or requests), name only people in the rows and say the total if rows_total is larger. '
         . 'Never guess a reason for a request, an absence or a change.';
 
-    /** Added only when the period has Ramadan working days (3.31.190, docs/tasks/ai-prompts.md item 4). */
+    /** Added only when the period has Ramadan working days (3.31.191, docs/tasks/ai-prompts.md item 4). */
     public const INSTRUCTION_RAMADAN = ' The period includes Ramadan working days ("ramadan"): add one short sentence saying that on those days lateness and early leave are counted from the Ramadan working hours, where they apply.';
 
     /** Call 2's instruction: 3.31.172's, plus the list rule for requests and the schedule, plus Ramadan when the data has it. */

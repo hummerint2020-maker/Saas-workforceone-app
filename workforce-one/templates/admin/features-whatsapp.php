@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Feature Configuration: WhatsApp notifications (3.31.178, docs/tasks/whatsapp.md, mockups docs/mockups/whatsapp/).
  * Included inside the Features form. "Test connection" and "Turn off" are links with their own nonce (no second form on the page).

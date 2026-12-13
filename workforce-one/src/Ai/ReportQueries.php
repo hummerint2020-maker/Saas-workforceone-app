@@ -32,7 +32,7 @@ final class ReportQueries
     /** The most rows a list answer shows and keeps in the conversation: five answers stay well under an object cache's 1 MB item (review 3.31.176, 7). */
     public const MAX_SHOWN = 200;
     private const FIELDS = ['query', 'period', 'start', 'end', 'compare', 'department', 'team', 'employee_name', 'metric', 'op', 'value', 'group_by', 'sort', 'limit', 'reason',
-        'language', 'clarify', 'suggestion'];   // the last three: docs/tasks/ai-prompts.md (3.31.190)
+        'language', 'clarify', 'suggestion'];   // the last three: docs/tasks/ai-prompts.md (3.31.191)
     /** A clarifying question or a suggestion, at most (characters). */
     public const MAX_FOLLOW = 150;
     /** At most this many people are offered when a name matches several (owner, 2026-12-12). */
@@ -74,7 +74,7 @@ final class ReportQueries
     {
         [$r, $sc] = self::on($ctx);
         $base = (!$r && !$sc) ? self::INSTRUCTION : str_replace('If the question is not about attendance or leave numbers', self::INSTRUCTION_MORE . 'If the question is not about attendance, leave, request or schedule numbers', self::INSTRUCTION);
-        // Examples of Egyptian (and Franco-Arabic) questions (3.31.190): only those whose query this person may use.
+        // Examples of Egyptian (and Franco-Arabic) questions (3.31.191): only those whose query this person may use.
         return str_replace(self::ANSWER_ONLY, self::examplesText($ctx) . self::ANSWER_ONLY, $base);
     }
 
@@ -185,7 +185,7 @@ final class ReportQueries
         ] + self::followProps(), 'required' => ['query', 'language']];
     }
 
-    /** The answer's language, a clarifying question and a suggestion (3.31.190): flat strings, for Groq too. @return array<string,mixed> */
+    /** The answer's language, a clarifying question and a suggestion (3.31.191): flat strings, for Groq too. @return array<string,mixed> */
     private static function followProps(): array
     {
         return ['language' => ['type' => 'STRING', 'enum' => ['ar', 'en']], 'clarify' => ['type' => 'STRING'], 'suggestion' => ['type' => 'STRING']];

@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * AI on reports: "Ask about the reports" in the Report Center (3.31.172, docs/tasks/ai-reports.md; mockup docs/mockups/ai-reports/ask).
  * Every value is escaped here: the person's question, Gemini's words (already plain text) and the plugin's own numbers.
@@ -8,7 +9,7 @@
  * @var string                    $nonce
  * @var string                    $post_url
  * @var array{type:string,text:string}|null $message
- * @var string                  $ui_lang  ar|en: the page's language, for durations written in words (3.31.190)
+ * @var string                  $ui_lang  ar|en: the page's language, for durations written in words (3.31.191)
  * @var array{requests:bool,schedule:bool}  $more    3.31.175 (docs/tasks/ai-reports-2.md; mockups docs/mockups/ai-reports-2/): the sub-switches;
  *                                                   both off, the box is as in 3.31.172
  */
@@ -44,7 +45,7 @@ $hows = ['edit' => __('Edited', 'workforce-one'), 'branch' => __('Branch changed
     'leave_cancel' => __('Leave cancelled', 'workforce-one'), 'leave_restore' => __('Leave restored', 'workforce-one'), 'leave_holiday_refund' => __('Holiday given back', 'workforce-one'),
     'swap' => __('Shift swap', 'workforce-one'), 'schedule_change' => __('Schedule change request', 'workforce-one')];
 $pct = ['attendance_rate', 'punctuality_rate', 'rate', 'office_share'];
-// 3.31.190 (owner): durations in words ("2 h 15 min" / "ساعتين و15 دقيقة"), in the digits of the rest of the table.
+// 3.31.191 (owner): durations in words ("2 h 15 min" / "ساعتين و15 دقيقة"), in the digits of the rest of the table.
 $fmt = function ($k, $v) use ($pct, $ui_lang) { if ($v === null) return '–'; if (in_array($k, ['late_minutes', 'early_minutes'], true) && is_numeric($v)) return \WorkforceOne\Ai\Wording::duration((int) $v, (string) ($ui_lang ?? 'en'), false); return is_numeric($v) ? number_format_i18n((float) $v, is_float($v) && floor((float) $v) !== (float) $v ? 1 : 0) . (in_array($k, $pct, true) ? '%' : '') : (string) $v; };
 $label = function ($k) use ($labels) { return $labels[$k] ?? $k; };
 // A list answer (3.31.175): one row per request, person or day; each cell carries its column's name for the phone layout (one card a row).
@@ -135,7 +136,7 @@ if (!empty($more['lock'])) $examples[] = __('What changed in this week after it 
     <?php if ($message && $message['text'] !== ''): ?><div class="ews-notice wfo-ai-msg is-<?php echo esc_attr($message['type']); ?>" role="<?php echo $message['type'] === 'error' ? 'alert' : 'status'; ?>"><?php echo esc_html($message['text']); ?></div><?php endif; ?>
     <?php if ($chat): ?><div class="wfo-ai-chat" aria-live="polite" data-ai-chat>
         <?php foreach ($chat as $ci => $c):
-            // 3.31.190 (docs/tasks/ai-prompts.md; mockups docs/mockups/ai-prompts/): a clarifying question, a suggestion, a name choice.
+            // 3.31.191 (docs/tasks/ai-prompts.md; mockups docs/mockups/ai-prompts/): a clarifying question, a suggestion, a name choice.
             $type = (string) ($c['type'] ?? '');
             if ($type === 'clarify' || $type === 'suggest' || $type === 'choose'): ?>
         <p class="wfo-ai-me"><?php echo esc_html((string) $c['q']); ?></p>
@@ -160,7 +161,7 @@ if (!empty($more['lock'])) $examples[] = __('What changed in this week after it 
             <?php else: ?><p class="wfo-ai-label"><?php echo Icons::svg('alert', 14, 2); ?><?php if (!empty($groq)) esc_html_e('Groq did not return a verified explanation. The table shows the report figures.', 'workforce-one'); else esc_html_e('Google did not explain these numbers this time. The numbers below are the plugin\'s own.', 'workforce-one'); ?></p><?php endif; ?>
             <?php $table($r);
             if (!empty($r['ramadan']['days'])) {
-                // 3.31.190 (owner): written by the plugin, so it shows even when the words are withheld.
+                // 3.31.191 (owner): written by the plugin, so it shows even when the words are withheld.
                 /* translators: %d: Ramadan working days in the period */
                 echo '<p class="wfo-ai-rm-note">' . Icons::svg('sun', 14, 2) . ' ' . esc_html(sprintf(_n('The period has %d Ramadan working day: lateness and early leave on it are counted from the Ramadan hours, where they apply.', 'The period has %d Ramadan working days: lateness and early leave on them are counted from the Ramadan hours, where they apply.', (int) $r['ramadan']['days'], 'workforce-one'), (int) $r['ramadan']['days'])) . '</p>';
             }
@@ -193,7 +194,7 @@ if (!empty($more['lock'])) $examples[] = __('What changed in this week after it 
                 if (!empty($r['scope']['employee'])) $parts[] = (string) $r['scope']['employee'];
                 /* translators: 1: rows shown, 2: rows in all */
                 if (in_array($r['kind'] ?? '', ['people', 'groups', 'list', 'trend'], true))
-                    $parts[] = sprintf(__('%1$d of %2$d', 'workforce-one'), count($r['rows']), (int) $r['rows_total']);
+                    $parts[] = sprintf(/* translators: 1: rows shown, 2: all rows */ __('%1$d of %2$d', 'workforce-one'), count($r['rows']), (int) $r['rows_total']);
                 echo esc_html(implode(' · ', $parts));
             ?></span>
             <?php if ((string) $c['link'] !== ''): ?><a class="ews-btn" href="<?php echo esc_url((string) $c['link']); ?>"><?php echo esc_html(!$more_report ? __('Open in Reports', 'workforce-one') : ($r['report'] === 'Requests' ? __('Open Requests', 'workforce-one') : __('Open the week in Attendance', 'workforce-one'))); ?> <?php echo Icons::svg('arrow', 14, 2); ?></a><?php endif; ?></div>

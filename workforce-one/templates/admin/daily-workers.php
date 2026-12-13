@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Daily Workers (3.31.76): the workers list (search by name, mobile or the full national
  * ID), a worker's profile (national ID masked; "Show" for "View national IDs", audited), add / edit,

@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Daily workers → My sites (3.31.76): the foreman's sites with today's state. A card opens the
  * site's day sheet (templates/app/dw-day.php). Styles: assets/css/app-daily-workers.css.

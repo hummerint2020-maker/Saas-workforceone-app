@@ -159,7 +159,7 @@ body1 = json.loads(log[0]['body']) if log else {}
 sys_text = json.dumps(body1.get('systemInstruction', body1.get('system_instruction', '')))
 check('off: answered as before', j.get('code') == 'ai_ok', j.get('code'))
 check('off: call 1 offers no new query, period or field', set(d1.get('queries', {})) == {'attendance_totals', 'attendance_people', 'attendance_trend', 'leave_totals', 'leave_people', 'none'}
-      and 'next_week' not in json.dumps(body1) and '"kind"' not in json.dumps(body1.get('generationConfig', {})) and 'requests_' not in sys_text.replace('pending_requests', '').replace('approved_requests', ''), list(d1.get('queries', {})))   # 3.31.190: the examples name leave's pending_requests
+      and 'next_week' not in json.dumps(body1) and '"kind"' not in json.dumps(body1.get('generationConfig', {})) and 'requests_' not in sys_text.replace('pending_requests', '').replace('approved_requests', ''), list(d1.get('queries', {})))   # 3.31.191: the examples name leave's pending_requests
 check('off: the box has the 3.31.172 chips and text', 'Which requests are overdue' not in j.get('html', '') and 'requests and the schedule' not in j.get('html', ''))
 queue(reply({'query': 'requests_overdue'}))
 st, j = ask(adm, 'Which requests are overdue?')

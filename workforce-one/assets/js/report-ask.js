@@ -79,7 +79,7 @@
                 say(form.getAttribute('data-failed'));
             }).then(function () { busy = false; });
         });
-        // 3.31.190: "Which one?" — a name button sends only its index; the server takes the person from its own copy.
+        // 3.31.191: "Which one?" — a name button sends only its index; the server takes the person from its own copy.
         b.querySelectorAll('[data-ai-choice]').forEach(function (f) {
             f.addEventListener('submit', function (e) {
                 e.preventDefault();

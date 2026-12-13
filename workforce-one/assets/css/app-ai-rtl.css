@@ -63,7 +63,7 @@
 .wfo-ai-table.is-list td:first-child{font-weight:600}
 }
 
-/* 3.31.190 (docs/tasks/ai-prompts.md; mockups docs/mockups/ai-prompts/): a clarifying question, the name buttons, a suggestion, the Ramadan note */
+/* 3.31.191 (docs/tasks/ai-prompts.md; mockups docs/mockups/ai-prompts/): a clarifying question, the name buttons, a suggestion, the Ramadan note */
 .wfo-ai-rm-note{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#fffaf0;border:1px solid #f5d9a8;color:#7a2e0e;font-size:12.5px;line-height:1.6}
 .wfo-ai-clarify{background:#f4f6fb;border-color:#dfe4f0}
 .wfo-ai-clarify .wfo-ai-text{font-weight:600}

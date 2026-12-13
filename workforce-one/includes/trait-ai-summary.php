@@ -59,7 +59,7 @@ trait EWS_Ai_Summary_Trait {
     }
 
     /**
-     * 3.31.190 (docs/tasks/ai-prompts.md item 9, owner): what stands out (biggest_change, notable), the week and lateness written for
+     * 3.31.191 (docs/tasks/ai-prompts.md item 9, owner): what stands out (biggest_change, notable), the week and lateness written for
      * the reader, and the Ramadan working days of the week. @param array<string,mixed> $stats @return array<string,mixed>
      */
     private function ais_extra(array $stats,$lang){

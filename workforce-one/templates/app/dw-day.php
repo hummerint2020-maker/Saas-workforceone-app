@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Daily workers → one site's day sheet (3.31.76): each worker present / half day / absent and
  * extra hours, the group photo from the camera, the confirmation (GPS inside the site). Saved, the

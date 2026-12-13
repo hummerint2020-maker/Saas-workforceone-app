@@ -6,7 +6,7 @@ use WorkforceOne\Ai\ReportQueries as Q;
 use WorkforceOne\Ai\WeeklySummary as W;
 use WorkforceOne\Ai\Wording;
 
-/** AI reports: better instructions (3.31.190, docs/tasks/ai-prompts.md). */
+/** AI reports: better instructions (3.31.191, docs/tasks/ai-prompts.md). */
 final class AiPromptsTest extends TestCase
 {
     private function ctx(array $on = []): array

@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → People → Org chart (3.31.97, owner-approved mockup docs/mockups/org-chart/; 3.31.98: Move,
  * scheduled moves, the managers file in Excel, Needs attention).

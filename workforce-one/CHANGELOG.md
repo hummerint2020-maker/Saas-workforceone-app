@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.31.190
+## 3.31.191
 ### AI on reports: better instructions (owner, 2026-12-12; docs/tasks/ai-prompts.md, mockups docs/mockups/ai-prompts/)
 Part of the existing AI switches (owner): a site with the AI off sees no change; one with it on gets all of this.
 
@@ -26,6 +26,29 @@ Part of the existing AI switches (owner): a site with the AI off sees no change;
 - **An evaluation set** of 50 synthetic questions (Egyptian, standard Arabic, Franco-Arabic, English, typos): `tests/ai_eval/`.
   CI checks that it builds; a real run is the manual "AI evaluation" workflow, with a separate key the owner adds as a repository
   secret (AI_EVAL_GEMINI_KEY / AI_EVAL_GROQ_KEY).
+
+## 3.31.190
+### Plugin Check, batch 4: the remaining errors and a readme.txt (owner, 2026-12-12)
+**Nothing changes in what the plugin shows, counts or saves.** Plugin Check 2.2.0 on WordPress 7.2: 114 errors and 3,004
+warnings on 3.31.189, 2 errors and 1,688 warnings now. The 2 left are the license (Proprietary, in the header and the readme),
+kept until the owner decides.
+
+- **`date()` → `gmdate()`** (22 places): WordPress runs PHP in UTC, so the output is the same; the plugin keeps local time as
+  if it were UTC, so `wp_date()` would shift it.
+- **`@unlink()` → `wp_delete_file()`** (9 places): the same `@unlink()` behind WordPress's `wp_delete_file` filter. The unit
+  tests' bootstrap has a stand-in, as `src/` runs there without WordPress.
+- **Kiosk and offline-mode scripts**: the kiosk's stylesheets go through `wp_register_style()` + `wp_print_styles()`, and its two
+  scripts and the offline-mode script through `wp_print_script_tag()`; the same files, versions, order and `defer`. The tags are
+  now WordPress's own markup (an `id` on the stylesheets) and pass through its `style_loader_*` / `wp_script_attributes` filters.
+- **Translators comments** on the 21 texts with placeholders that had none (the System messages catalog is rebuilt with them).
+- **Streams and Web Push keep their PHP functions**, each line with a `phpcs:ignore` and the reason: CSV downloads written to
+  `php://temp` / `php://output`, uploaded CSVs read with `fgetcsv()`, the exports' temporary files, and Web Push, whose cURL
+  connection is pinned to the checked address and sends 20 at a time (the WordPress HTTP API offers neither). The uninstaller's
+  `rmdir()` of the plugin's own emptied folders, and the System health page's translation of the navigation's default labels
+  (in the .po), say why the same way.
+- **Templates** say once at the top that their variables are local to `render_template()` / `print_template()` (1,317
+  warnings that were not globals). `templates/app/page-fullscreen.php` is left out: WordPress includes it itself.
+- **readme.txt** added (requirements, description, installation, changelog). `Tested up to: 7.2`.
 
 ## 3.31.189
 ### Plugin Check, batch 3: escaping when printing, table names through `%i`, nonce checks in helpers (owner, 2026-12-12; Plugin Check report items 5, 6, 7, 9, 11, 14)

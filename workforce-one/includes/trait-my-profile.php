@@ -33,7 +33,7 @@ trait EWS_My_Profile_Trait {
             if(!$in)$status='No Sign In';
             elseif(!$sign_out)$status='Incomplete';
             else $status=ProfileSummary::todayResult('Office',$this->sign_in_classification($in->event_at,(int)$employee_id),$in->event_type==='late_sign_in');
-            $out[]=['date'=>date('F j, Y',strtotime($date)),'in'=>$in?date_i18n('g:i A',strtotime($in->event_at)):'','out'=>$sign_out?date_i18n('g:i A',strtotime($sign_out->event_at)):'','total'=>$total,'status'=>$status];
+            $out[]=['date'=>gmdate('F j, Y',strtotime($date)),'in'=>$in?date_i18n('g:i A',strtotime($in->event_at)):'','out'=>$sign_out?date_i18n('g:i A',strtotime($sign_out->event_at)):'','total'=>$total,'status'=>$status];
         }
         return $out;
     }
