@@ -5,6 +5,7 @@ use WorkforceOne\Ai\Gemini;
 use WorkforceOne\Ai\ReportAnswer;
 use WorkforceOne\Ai\ReportQueries;
 use WorkforceOne\Ai\Usage;
+use WorkforceOne\Ai\Wording;
 use WorkforceOne\Reports\Definitions;
 use WorkforceOne\Reports\EmployeeSummary;
 use WorkforceOne\Reports\LeaveReport;
@@ -84,12 +85,12 @@ trait EWS_Ai_Reports_Trait {
 
     /** Call 1's data (field by field: docs/tasks/ai-reports.md §5). @param array<string,mixed> $scope @param array<string,mixed> $ctx @return array<string,mixed> */
     private function air_pick_data(array $scope,array $ctx,$text){
-        $days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-        $periods=[];foreach($ctx['ranges'] as $k=>$r)$periods[$k]=['start'=>$r[0],'end'=>$r[1]];
-        // 3.31.175, with the Schedule on: the whole weeks the schedule uses, next week included.
-        if(!empty($ctx['schedule']))foreach((array)$ctx['weeks'] as $k=>$r)$periods['schedule_'.$k]=['start'=>$r[0],'end'=>$r[1]];
         $earlier=[];
         foreach($this->air_chat() as $c){
+            // 3.31.190: a clarifying question, a suggestion or a name choice is remembered by what it said (never the names offered).
+            $type=(string)($c['type']??'');
+            if($type==='clarify'||$type==='suggest'){$earlier[]=['question'=>(string)$c['q'],'answer'=>($type==='clarify'?'Asked: ':'Suggested: ').(string)$c['text']];continue;}
+            if($type==='choose'){$earlier[]=['question'=>(string)$c['q'],'answer'=>'Several employees matched; the user was asked to choose.'];continue;}
             $p=(array)($c['plan']??[]);
             $one=['question'=>(string)$c['q'],'answer'=>(string)($c['text']??''),'query'=>(string)($p['query']??''),'metric'=>(string)($p['metric']??''),
                 'period'=>['start'=>(string)($p['start']??''),'end'=>(string)($p['end']??'')],'department'=>(string)($c['result']['scope']['department']??''),'team'=>(string)($c['result']['scope']['team']??'')];
@@ -99,9 +100,7 @@ trait EWS_Ai_Reports_Trait {
         }
         $depts=[];foreach($scope['dref'] as $ref=>$id)$depts[]=['ref'=>$ref,'name'=>$scope['departments'][$id]];
         $teams=[];foreach($scope['tref'] as $ref=>$name)$teams[]=['ref'=>$ref,'name'=>$name];
-        return ['today'=>$ctx['today'],'weekday'=>$days[(int)gmdate('w',strtotime($ctx['today'].' 12:00'))],
-            'working_days'=>array_values(array_map(function($w)use($days){return $days[(int)$w]??'';},(array)$this->working_days())),
-            'periods'=>$periods,'departments'=>$depts,'teams'=>$teams,'queries'=>ReportQueries::catalogue($ctx),'earlier'=>$earlier,'question'=>(string)$text];
+        return ReportQueries::pickData($ctx,array_map('intval',(array)$this->working_days()),$depts,$teams,$earlier,(string)$text);
     }
 
     /**
@@ -114,10 +113,18 @@ trait EWS_Ai_Reports_Trait {
         if($plan['department'])$emps=array_values(array_filter($emps,function($e)use($plan){return (int)($e->department_id??0)===(int)$plan['department'];}));
         if($plan['team']!=='')$emps=array_values(array_filter($emps,function($e)use($plan){return in_array($plan['team'],(array)($e->_report_teams??[]),true);}));
         $person=null;
-        if($plan['employee_name']!==''){
+        if(!empty($plan['employee_id'])){
+            // 3.31.190: the person chosen from the buttons, by id, inside the person's scope as it is now.
+            $hits=array_values(array_filter($emps,function($e)use($plan){return (int)$e->id===(int)$plan['employee_id'];}));
+            if(count($hits)!==1)return 'ai_person';
+            $emps=$hits;$person=$hits[0];
+        }elseif($plan['employee_name']!==''){
             $want=ReportQueries::normaliseName($plan['employee_name']);
             $hits=array_values(array_filter($emps,function($e)use($want){return ReportQueries::normaliseName((string)$e->name)===$want;}));
             if(!$hits)$hits=array_values(array_filter($emps,function($e)use($want){return $want!==''&&mb_strpos(ReportQueries::normaliseName((string)$e->name),$want)!==false;}));
+            // 3.31.190 (owner): 2 to 5 people in scope with that name: the person chooses; more: the full name.
+            if(count($hits)>=2&&count($hits)<=ReportQueries::MAX_CHOICES)return ['_choose'=>array_map(function($e){return (int)$e->id;},$hits)];
+            if(count($hits)>ReportQueries::MAX_CHOICES)return 'ai_person_many';
             if(count($hits)!==1)return 'ai_person';
             $emps=$hits;$person=$hits[0];
         }
@@ -130,6 +137,7 @@ trait EWS_Ai_Reports_Trait {
         $out=['report'=>$plan['family']==='leave'?'Leave & Balances':'Attendance Summary','kind'=>'totals','period'=>['start'=>$s,'end'=>$e],
             'compare_period'=>$cmp?['start'=>$cmp[0],'end'=>$cmp[1]]:null,
             'scope'=>['department'=>$plan['department']?(string)($names[$plan['department']]??''):($scope['admin']?'all':(string)reset($scope['departments'])),'team'=>$plan['team'],'employee'=>$person?(string)$person->name:''],
+            '_person'=>$person?(int)$person->id:0,
             'filter'=>$plan['op']!==''?['metric'=>$plan['metric'],'op'=>$plan['op'],'value'=>$plan['value']]:null,
             'metric'=>$plan['metric'],'columns'=>[],'rows'=>[],'rows_total'=>0,'totals'=>null,'previous'=>null,'change'=>null];
         // 3.31.175: requests and the schedule (their sub-switch was checked by validate()).
@@ -216,27 +224,92 @@ trait EWS_Ai_Reports_Trait {
     }
 
     /** Call 2's data: the result as it is shown, the question, its language and what the metrics mean. @param array<string,mixed> $res @return array<string,mixed> */
-    private function air_explain_data(array $res,$text){
+    private function air_explain_data(array $res,$text,$lang=''){
+        $lang=$lang!==''?(string)$lang:ReportQueries::language((string)$text);
         $def=Definitions::all();
         $map=['attendance_rate'=>'Attendance rate','punctuality_rate'=>'Punctuality','present'=>'Present','late'=>'Late','absent'=>'Absent','late_minutes'=>'Late (min)',
             'early_minutes'=>'Early Leave (min)','missing_sign_out'=>'Missing Sign-out','leave_days'=>'Leave','approved_requests'=>'Leave requests','pending_requests'=>'Leave requests','rate'=>'Attendance rate'];
         $defs=[];foreach(array_unique(array_merge([$res['metric']],(array)$res['columns'])) as $k){$label=$map[$k]??'';if($label!==''&&isset($def[$label]))$defs[$k]=$def[$label];}
-        $data=$res;unset($data['kind']);
+        $data=$res;unset($data['kind'],$data['_person']);
         $data['displayed_rows']=count($res['rows']);
         // The explanation gets 20 rows: the first of a list, the latest days of a trend (review 3.31.176, 5).
         $data['rows']=($res['kind']??'')==='trend'?array_slice($res['rows'],-ReportQueries::MAX_ROWS):array_slice($res['rows'],0,ReportQueries::MAX_ROWS);
-        return ['question'=>(string)$text,'language'=>ReportQueries::language((string)$text),'definitions'=>$defs]+$data;
+        return ['question'=>(string)$text,'language'=>$lang,'definitions'=>$defs]+$this->air_labels($data,(string)($res['kind']??''),$lang);
     }
 
-    /** One question from the Report Center (always the person's own scope). */
+    /**
+     * 3.31.190 (docs/tasks/ai-prompts.md items 1–2): the main number first ("headline"), and every date and duration written for the
+     * reader in the answer's language (the AI copies them and never writes one). @param array<string,mixed> $d @return array<string,mixed>
+     */
+    private function air_labels(array $d,$kind,$lang){
+        $min=['late_minutes','early_minutes'];
+        $mins=function($a)use($min,$lang){
+            if(!is_array($a))return $a;
+            foreach($min as $k)if(isset($a[$k])&&is_numeric($a[$k]))$a[$k.'_text']=Wording::duration((int)$a[$k],$lang);
+            return $a;
+        };
+        if(!empty($d['period']['start']))$d['period_label']=Wording::period((string)$d['period']['start'],(string)$d['period']['end'],$lang);
+        if(!empty($d['compare_period']['start']))$d['compare_period_label']=Wording::period((string)$d['compare_period']['start'],(string)$d['compare_period']['end'],$lang);
+        $d['totals']=$mins($d['totals']??null);
+        $d['previous']=$mins($d['previous']??null);
+        if(is_array($d['change']??null))foreach($min as $k)if(isset($d['change'][$k]['diff']))$d['change'][$k]['diff_text']=Wording::duration((int)$d['change'][$k]['diff'],$lang);
+        foreach((array)$d['rows'] as $i=>$r){
+            if(!is_array($r))continue;
+            $r=$mins($r);
+            if(!empty($r['date'])&&is_string($r['date']))$r['date_label']=Wording::day($r['date'],$lang);
+            if(!empty($r['since'])&&is_string($r['since']))$r['since_label']=Wording::day(substr($r['since'],0,10),$lang);
+            if(!empty($r['at'])&&is_string($r['at']))$r['at_label']=Wording::dateTime($r['at'],$lang);
+            if(isset($r['hours'])&&is_numeric($r['hours']))$r['hours_text']=Wording::workingHours((int)$r['hours'],$lang);
+            $d['rows'][$i]=$r;
+        }
+        if(in_array($kind,['people','groups','list'],true))$d['headline']=['what'=>'matching','value'=>(int)($d['rows_total']??0)];
+        elseif($kind==='totals'&&is_array($d['totals']??null)&&isset($d['totals'][$d['metric']])){
+            $m=(string)$d['metric'];
+            $d['headline']=['metric'=>$m,'value'=>$d['totals'][$m]]+(isset($d['totals'][$m.'_text'])?['text'=>$d['totals'][$m.'_text']]:[]);
+        }
+        return $d;
+    }
+
+    /**
+     * 3.31.190 (item 4): the Ramadan working days in the answer's period (attendance, the trend and the plan against attendance only):
+     * for one person their own days (exceptions, shifts without Ramadan times), else the company's. Read from loaded options: no query
+     * unless a year was ever stored. @param array<string,mixed> $res @param array<string,mixed> $plan @return array{days:int,working_days:int}|null
+     */
+    private function air_ramadan(array $res,array $plan){
+        if(!in_array((string)($plan['family']??''),['attendance','trend','vs'],true))return null;
+        $years=$this->ramadan_state()['years'];
+        if(!$years)return null;
+        $s=(string)($res['period']['start']??'');$e=(string)($res['period']['end']??'');
+        if($s===''||$e<$s)return null;
+        $working=array_map('intval',(array)$this->working_days());
+        $all=0;$t=strtotime($s.' 12:00:00 UTC');$end=strtotime($e.' 12:00:00 UTC');
+        for($i=0;$t!==false&&$t<=$end&&$i<400;$i++,$t+=86400)if(in_array((int)gmdate('w',$t),$working,true))$all++;
+        $eid=(int)($res['_person']??0);
+        if($eid){
+            $n=0;$t=strtotime($s.' 12:00:00 UTC');
+            for($i=0;$t!==false&&$t<=$end&&$i<400;$i++,$t+=86400){
+                if(!in_array((int)gmdate('w',$t),$working,true))continue;
+                if(!empty($this->working_hours($eid,gmdate('Y-m-d',$t))['ramadan']))$n++;
+            }
+        }else $n=ReportAnswer::ramadanDays($years,$working,$s,$e);
+        return $n>0?['days'=>$n,'working_days'=>$all]:null;
+    }
+
+    /** One question from the Report Center (always the person's own scope); 3.31.190: or the person chosen from the name buttons. */
     public function air_ask_handler(){
         $json=!empty($_POST['ajax']);
         $back=function($code,$status=200)use($json){$this->air_done($code,$json,$status);};
         if(!is_user_logged_in()||!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce']??'')),'ews_ai_ask'))$back('ai_nonce',403);
         if(!$this->air_can())$back('ai_off',404);
+        $uid=get_current_user_id();
+        // A name choice (owner: not a new question): only call 2 runs, for the person behind that button in the server's own copy.
+        if(isset($_POST['choice'])){
+            $choice=absint(wp_unslash($_POST['choice']));
+            $code=$this->ews_with_lock('ai_ask_'.$uid,function()use($choice){return $this->air_choose($choice);},'ai_busy',0);
+            $this->air_done($code,$json,in_array($code,['ai_ok','ai_table'],true)?200:409);
+        }
         $text=trim(sanitize_textarea_field(wp_unslash($_POST['text']??'')));
         if($text===''||mb_strlen($text)>300)$back('ai_text',400);
-        $uid=get_current_user_id();
         $code=$this->ews_with_lock('ai_ask_'.$uid,function()use($uid,$text){
             $cfg=$this->ai_settings();$today=current_time('Y-m-d');
             // Counted before Google is asked: the person's and the site's limit for today.
@@ -260,29 +333,98 @@ trait EWS_Ai_Reports_Trait {
             $base=$r1['model'].' | HTTP '.$r1['status'].(count($r1['tries'])>1?' | tried '.implode(', ',$r1['tries']):'');
             if($r1['fail']){$why=Gemini::errorText($r1['body'])?:$r1['err'];$this->audit('ai_report_ask','reports',0,$base.' | '.$r1['fail']['error'].($why!==''?' ('.$why.')':'').' | '.$text);return $r1['fail']['error']==='busy'?'ai_busy503':'ai_'.$r1['fail']['error'];}
             $pick=$r1['json'];
+            $lang=ReportQueries::answerLanguage($pick,$text);   // 3.31.190: Franco-Arabic is answered in Arabic
             $plan=$pick===null?['ok'=>false,'reason'=>'unclear']:ReportQueries::validate($pick,$ctx,$text);
-            if(!$plan['ok']){$this->audit('ai_report_ask','reports',0,$base.' | '.$plan['reason'].' | '.$text);return ['unclear'=>'ai_unclear','out_of_scope'=>'ai_scope','future'=>'ai_future','no_working_day'=>'ai_no_working_day','no_lock'=>'ai_no_lock'][$plan['reason']]??'ai_not_report';}
+            if(!$plan['ok']){
+                $code=['unclear'=>'ai_unclear','out_of_scope'=>'ai_scope','future'=>'ai_future','no_working_day'=>'ai_no_working_day','no_lock'=>'ai_no_lock'][$plan['reason']]??'ai_not_report';
+                // 3.31.190: one clarifying question, or a close question the reports can answer (checked: docs/tasks/ai-prompts.md §2).
+                $chat=$this->air_chat();
+                $last=$chat?end($chat):null;
+                $fu=ReportQueries::followUp($pick,$plan,$lang,$text,is_array($last)&&($last['type']??'')==='clarify',ReportAnswer::allowed($data),
+                    is_array($pick)&&(($pick['clarify']??'')!==''||($pick['suggestion']??'')!=='')?$this->air_outside_names($scope):[]);
+                if($fu['type']!==''){
+                    $chat[]=['type'=>$fu['type'],'q'=>$text,'text'=>$fu['text'],'msg'=>$code,'lang'=>$lang,'plan'=>[],'scope'=>$this->air_history_scope([]),'at'=>current_time('mysql')];
+                    set_transient($this->air_chat_key(),array_slice($chat,-AiSettings::MEMORY),2*HOUR_IN_SECONDS);
+                    $this->audit('ai_report_ask','reports',0,$base.' | '.$plan['reason'].' | '.($fu['type']==='clarify'?'clarify':'suggested').' | '.$text);   // never the model's text
+                    return $fu['type']==='clarify'?'ai_clarify':'ai_suggest';
+                }
+                $this->audit('ai_report_ask','reports',0,$base.' | '.$plan['reason'].' | '.$text);
+                return $code;
+            }
             $res=$this->air_run($plan,$scope);
             $params=wp_json_encode(array_intersect_key($plan,array_flip(['query','start','end','compare','department','team','metric','op','value','group_by','sort','limit','kind','category'])));
-            if(is_string($res)){$this->audit('ai_report_ask','reports',0,$base.' | '.$res.' | '.$params.' | '.$text);return $res;}
-            // Call 2: the words. If Google cannot answer now, the plugin's table is still shown.
-            $sent=$this->air_explain_data($res,$text);
-            $explain=ReportAnswer::instruction(in_array($plan['family'],['requests','overdue','schedule','vs','changes'],true));
-            if($plan['query']==='attendance_people'){
-                $explain.=' State rows_total as the number of matching employees. Present, absent and late totals count employee-days.';
-                if(!empty($plan['all_expected_on_time']))$explain.=' Each matching employee arrived on time on every expected workday in the period.';
+            if(is_array($res)&&isset($res['_choose'])){
+                // Several people in scope with that name: the person chooses (the names stay here: never sent to the provider).
+                $names=$scope['departments']+$this->people_department_names();
+                $offer=[];
+                foreach($scope['emps'] as $e)if(in_array((int)$e->id,$res['_choose'],true))$offer[(int)$e->id]=[(string)$e->name,(string)($names[(int)($e->department_id??0)]??'')];
+                $ids=array_keys($offer);
+                $chat=$this->air_chat();
+                $chat[]=['type'=>'choose','q'=>$text,'who'=>(string)$plan['employee_name'],'ids'=>$ids,'names'=>array_values($offer),'lang'=>$lang,'plan'=>$plan,'scope'=>$this->air_history_scope($plan),'at'=>current_time('mysql')];
+                set_transient($this->air_chat_key(),array_slice($chat,-AiSettings::MEMORY),2*HOUR_IN_SECONDS);
+                $this->audit('ai_report_ask','reports',0,$base.' | clarify_person ('.count($ids).') | '.$params.' | '.$text);
+                return 'ai_choose';
             }
-            $r2=time()<$deadline-10?$this->ai_ask_report($provider,$explain,$sent,ReportAnswer::schema(),$deadline):null;
-            $read=$r2&&!$r2['fail']?ReportAnswer::read($r2['json'],$sent):['text'=>'','status'=>$r2&&$r2['fail']?'failed':'late'];
-            $chat=$this->air_chat();
-            // The result is kept as shown (at most MAX_SHOWN rows), so the page never computes a report again to show it.
-            $chat[]=['q'=>$text,'text'=>$read['text'],'status'=>$read['status'],'plan'=>array_intersect_key($plan,array_flip(['query','family','start','end','metric','op','value','department','team','employee_name','kind','category'])),
-                'scope'=>$this->air_history_scope($plan),'result'=>$res,'at'=>current_time('mysql')];
-            set_transient($this->air_chat_key(),array_slice($chat,-AiSettings::MEMORY),2*HOUR_IN_SECONDS);
-            $this->audit('ai_report_ask','reports',0,$base.' | '.($read['status']==='ok'?'answered':'table only: '.$read['status']).' | '.$params.' | '.$text);
-            return $read['status']==='ok'?'ai_ok':'ai_table';
+            if(is_string($res)){$this->audit('ai_report_ask','reports',0,$base.' | '.$res.' | '.$params.' | '.$text);return $res;}
+            return $this->air_answer($plan,$res,$text,$lang,$deadline,$base.' | '.$params);
         },'ai_busy',0);
-        $this->air_done($code,$json,in_array($code,['ai_ok','ai_table'],true)?200:409);
+        $this->air_done($code,$json,in_array($code,['ai_ok','ai_table','ai_clarify','ai_suggest','ai_choose'],true)?200:409);
+    }
+
+    /**
+     * Call 2 and the conversation (shared by a question and a name choice). @param array<string,mixed> $plan @param array<string,mixed> $res
+     * @param int|null $replace the chat entry this answer replaces (a name choice)
+     */
+    private function air_answer(array $plan,array $res,$text,$lang,$deadline,$audit,$replace=null){
+        $provider=$this->ai_report_provider();
+        // 3.31.190 (item 4): the Ramadan working days in the period, for the words and the note under the table.
+        $rm=$this->air_ramadan($res,$plan);
+        if($rm)$res['ramadan']=$rm;
+        // Call 2: the words. If Google cannot answer now, the plugin's table is still shown.
+        $sent=$this->air_explain_data($res,$text,$lang);
+        $explain=ReportAnswer::instruction(in_array($plan['family'],['requests','overdue','schedule','vs','changes'],true),(bool)$rm);
+        if($plan['query']==='attendance_people'){
+            $explain.=' State rows_total as the number of matching employees. Present, absent and late totals count employee-days.';
+            if(!empty($plan['all_expected_on_time']))$explain.=' Each matching employee arrived on time on every expected workday in the period.';
+        }
+        $r2=time()<$deadline-10?$this->ai_ask_report($provider,$explain,$sent,ReportAnswer::schema(),$deadline):null;
+        $read=$r2&&!$r2['fail']?ReportAnswer::read($r2['json'],$sent):['text'=>'','status'=>$r2&&$r2['fail']?'failed':'late'];
+        $chat=$this->air_chat();
+        // The result is kept as shown (at most MAX_SHOWN rows), so the page never computes a report again to show it.
+        $entry=['q'=>$text,'text'=>$read['text'],'status'=>$read['status'],'lang'=>$lang,'plan'=>array_intersect_key($plan,array_flip(['query','family','start','end','metric','op','value','department','team','employee_name','kind','category'])),
+            'scope'=>$this->air_history_scope($plan),'result'=>$res,'at'=>current_time('mysql')];
+        if($replace!==null&&isset($chat[$replace]))$chat[$replace]=$entry;else $chat[]=$entry;
+        set_transient($this->air_chat_key(),array_slice(array_values($chat),-AiSettings::MEMORY),2*HOUR_IN_SECONDS);
+        $this->audit('ai_report_ask','reports',0,$audit.' | '.($read['status']==='ok'?'answered':'table only: '.$read['status']).' | '.$text);
+        return $read['status']==='ok'?'ai_ok':'ai_table';
+    }
+
+    /**
+     * 3.31.190: a button of "Which one?" (the last entry of the person's own conversation). The id is taken from the server's copy by
+     * index, never from the page, and must still be in the person's scope as it is now; no question is used (owner).
+     */
+    private function air_choose($i){
+        $chat=$this->air_chat();
+        $at=count($chat)-1;
+        $last=$at>=0?$chat[$at]:null;
+        if(!is_array($last)||($last['type']??'')!=='choose'||!isset($last['ids'][$i])){$this->audit('ai_report_ask','reports',0,'ai_choice | refused');return 'ai_choice';}
+        $scope=$this->air_scope();
+        $plan=(array)$last['plan'];
+        $plan['employee_id']=(int)$last['ids'][$i];
+        $plan['employee_name']='';
+        $res=$this->air_run($plan,$scope);
+        if(!is_array($res)||isset($res['_choose'])){$this->audit('ai_report_ask','reports',0,'choice | '.(is_string($res)?$res:'ai_person').' | '.(string)$last['q']);return is_string($res)?$res:'ai_person';}
+        if(function_exists('set_time_limit'))@set_time_limit(240);
+        $plan['employee_name']=(string)$res['scope']['employee'];
+        return $this->air_answer($plan,$res,(string)$last['q'],(string)($last['lang']??''),time()+100,'choice',$at);
+    }
+
+    /** Normalised names of active employees outside the person's scope: a clarifying question naming one is withheld (§2). @param array<string,mixed> $scope @return list<string> */
+    private function air_outside_names(array $scope){
+        $in=[];foreach($scope['emps'] as $e)$in[(int)$e->id]=true;
+        $out=[];
+        foreach((array)$this->emps() as $e)if(!isset($in[(int)$e->id]))$out[]=ReportQueries::normaliseName((string)$e->name);
+        return array_values(array_filter(array_unique($out)));
     }
 
     /** Clear the conversation (owner, like the planner): the questions and answers go; nothing else changes. */
@@ -297,7 +439,7 @@ trait EWS_Ai_Reports_Trait {
     /** The answer: JSON with the box's new HTML for the page's script, else back to the Report Center with the result. */
     private function air_done($code,$json,$status=200){
         if($json){
-            $ok=in_array($code,['ai_ok','ai_table','chat_cleared'],true);
+            $ok=in_array($code,['ai_ok','ai_table','chat_cleared','ai_clarify','ai_suggest','ai_choose'],true);
             wp_send_json(['ok'=>$ok,'code'=>$code,'message'=>$this->air_message($code),'html'=>$this->air_can()?$this->air_box($code):''],$ok?200:$status);
         }
         $u=remove_query_arg(['ai_msg'],wp_get_referer()?:$this->app_view_url('reports'));
@@ -316,6 +458,10 @@ trait EWS_Ai_Reports_Trait {
             'ai_busy'=>['error',__('Your previous question is still being answered. Try again in a moment.','workforce-one')],
             'ai_empty'=>['info',__('There is nothing in your reports for this: no employees in your scope.','workforce-one')],
             'ai_person'=>['info',__('No single employee in your reports matches that name. Choose the employee in the Reports filter.','workforce-one')],
+            // 3.31.190 (docs/tasks/ai-prompts.md): the answer is in the conversation itself.
+            'ai_clarify'=>['success',''],'ai_suggest'=>['success',''],'ai_choose'=>['success',''],
+            'ai_person_many'=>['info',__('More than 5 employees in your reports match that name. Write the full name.','workforce-one')],
+            'ai_choice'=>['info',__('That choice is no longer available. Ask the question again.','workforce-one')],
             'ai_unclear'=>['info',__('Gemini could not tell what to look up. Try asking about attendance or leave, with a period, for example "Who was late more than 3 times this month?".','workforce-one')],
             'ai_scope'=>['info',__('That is outside the reports you can see.','workforce-one')],
             'ai_not_report'=>['info',$this->ai_settings()['requests']||$this->ai_settings()['schedule']?__('This box answers questions about attendance, leave, requests and the schedule only.','workforce-one'):__('This box answers questions about attendance and leave numbers only.','workforce-one')],
@@ -356,6 +502,7 @@ trait EWS_Ai_Reports_Trait {
         $left=min(Usage::left(get_user_option('ews_ai_uses',get_current_user_id()),$today,$cfg['per_user_day']),Usage::left(get_option('ews_ai_usage',[]),$today,$cfg['site_day']));
         $chat=$this->air_chat();
         foreach($chat as $i=>$c){
+            if(!isset($c['result'])){$chat[$i]['link']='';if(($c['type']??'')==='suggest')$chat[$i]['why']=(array)$this->air_message((string)($c['msg']??''));continue;}   // 3.31.190: a clarifying question, a suggestion, a choice
             $r=(array)$c['result'];
             // 3.31.175: requests → the Requests Hub's Reports tab (administrators); the schedule → its week on the Attendance page.
             if(($r['report']??'')==='Requests'){$chat[$i]['link']=current_user_can('manage_options')&&$this->hub_reports_enabled()?admin_url('admin.php?page=ews31-requests&tab=reports'):'';continue;}
@@ -365,7 +512,7 @@ trait EWS_Ai_Reports_Trait {
         }
         $msg=$code!==null?$this->air_message($code):(isset($_GET['ai_msg'])?$this->air_message(sanitize_key(wp_unslash($_GET['ai_msg']))):null);
         $more=['requests'=>(bool)$cfg['requests'],'schedule'=>(bool)$cfg['schedule'],'lock'=>$cfg['schedule']&&$this->week_lock_enabled()];
-        return $this->render_template('app/report-ask',['groq'=>$this->ai_report_provider()==='groq','chat'=>$chat,'left'=>$left,'nonce'=>wp_create_nonce('ews_ai_ask'),'post_url'=>admin_url('admin-post.php'),'message'=>$msg,'more'=>$more]);
+        return $this->render_template('app/report-ask',['ui_lang'=>is_rtl()||strpos((string)get_locale(),'ar')===0?'ar':'en','groq'=>$this->ai_report_provider()==='groq','chat'=>$chat,'left'=>$left,'nonce'=>wp_create_nonce('ews_ai_ask'),'post_url'=>admin_url('admin-post.php'),'message'=>$msg,'more'=>$more]);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 

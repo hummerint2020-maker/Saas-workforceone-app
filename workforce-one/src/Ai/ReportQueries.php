@@ -35,6 +35,8 @@ final class ReportQueries
         'language', 'clarify', 'suggestion'];   // the last three: docs/tasks/ai-prompts.md (3.31.190)
     /** A clarifying question or a suggestion, at most (characters). */
     public const MAX_FOLLOW = 150;
+    /** At most this many people are offered when a name matches several (owner, 2026-12-12). */
+    public const MAX_CHOICES = 5;
 
     // ---- 3.31.175: requests and the schedule
     public const REQUEST_QUERIES = ['requests_totals', 'requests_people', 'requests_overdue'];

@@ -13724,3 +13724,37 @@ msgstr[5] "يبدأ بعد %d يوم"
 
 msgid "Ramadan working hours were not saved: another save of them was running. Try again."
 msgstr "لم تُحفظ مواعيد رمضان: كان هناك حفظ آخر لها جارٍ. حاول مرة أخرى."
+
+msgid "Time late"
+msgstr "مدة التأخير"
+
+msgid "Early leave time"
+msgstr "مدة الانصراف المبكر"
+
+msgid "Reply in the box below."
+msgstr "رد في الخانة تحت."
+
+msgid "Try:"
+msgstr "جرّب:"
+
+msgid "%1$d employees in your reports match \"%2$s\". Which one?"
+msgstr "فيه %1$d موظفين في تقاريرك اسمهم «%2$s». تقصد مين؟"
+
+msgid "This does not count as a new question."
+msgstr "مش هيتحسب سؤال جديد."
+
+msgid "More than 5 employees in your reports match that name. Write the full name."
+msgstr "فيه أكتر من ٥ موظفين في تقاريرك بالاسم ده. اكتب الاسم كامل."
+
+msgid "That choice is no longer available. Ask the question again."
+msgstr "الاختيار ده مابقاش متاح. اسأل السؤال تاني."
+
+#. translators: %d: Ramadan working days in the period
+msgid "The period has %d Ramadan working day: lateness and early leave on it are counted from the Ramadan hours, where they apply."
+msgid_plural "The period has %d Ramadan working days: lateness and early leave on them are counted from the Ramadan hours, where they apply."
+msgstr[0] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
+msgstr[1] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
+msgstr[2] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
+msgstr[3] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
+msgstr[4] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
+msgstr[5] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."

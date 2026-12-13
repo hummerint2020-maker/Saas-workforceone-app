@@ -17253,3 +17253,33 @@ msgstr[1] ""
 
 msgid "Ramadan working hours were not saved: another save of them was running. Try again."
 msgstr ""
+
+msgid "Time late"
+msgstr ""
+
+msgid "Early leave time"
+msgstr ""
+
+msgid "Reply in the box below."
+msgstr ""
+
+msgid "Try:"
+msgstr ""
+
+msgid "%1$d employees in your reports match \"%2$s\". Which one?"
+msgstr ""
+
+msgid "This does not count as a new question."
+msgstr ""
+
+msgid "More than 5 employees in your reports match that name. Write the full name."
+msgstr ""
+
+msgid "That choice is no longer available. Ask the question again."
+msgstr ""
+
+#. translators: %d: Ramadan working days in the period
+msgid "The period has %d Ramadan working day: lateness and early leave on it are counted from the Ramadan hours, where they apply."
+msgid_plural "The period has %d Ramadan working days: lateness and early leave on them are counted from the Ramadan hours, where they apply."
+msgstr[0] ""
+msgstr[1] ""
