@@ -16705,6 +16705,12 @@ msgstr ""
 msgid "Open the app when you are back online."
 msgstr ""
 
+msgid "Checking the connection…"
+msgstr ""
+
+msgid "Sending the presses saved on this phone first…"
+msgstr ""
+
 #: workforce-one/includes/trait-offline-mode.php
 msgid "%d waiting to send"
 msgstr ""

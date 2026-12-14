@@ -72,11 +72,55 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
     function ewsStuck(form,at){
         if(ewsLeaving||form.dataset.ewsSubmitting!=="1"||form.dataset.ewsSubmitAt!==String(at))return;
         ewsUnlock(form);
+        // A face check already used: the next press checks the face again (the server takes each token once).
+        var fv=form.querySelector('input[name="face_verified"]'),ft=form.querySelector('input[name="face_token"]');if(fv)fv.value="0";if(ft)ft.value="";
+        ewsSignStatus(form,null);
         ewsStuckNotice();
+    }
+    // A line under the buttons says what is happening (owner, 3.31.193; docs/mockups: signin-status): what is being done now, and
+    // after 8 s that the connection is slow. Offline mode uses it too (window.ewsSignStatus).
+    // Found among the siblings, not only right after the buttons (offline mode's chip may come between: review 3.31.193, 4).
+    function ewsStatusFind(form){
+        var anchor=form.closest(".ews-time-actions")||form,kids=anchor.parentNode?anchor.parentNode.children:[];
+        for(var i=0;i<kids.length;i++)if(kids[i].classList.contains("ews-sign-status"))return kids[i];
+        return null;
+    }
+    function ewsStatusNode(form){
+        var n=ewsStatusFind(form),anchor=form.closest(".ews-time-actions")||form;
+        if(n)return n;
+        n=document.createElement("p");n.className="ews-sign-status";n.setAttribute("role","status");n.setAttribute("aria-live","polite");n.dir="auto";
+        anchor.parentNode.insertBefore(n,anchor.nextSibling);return n;
+    }
+    function ewsSignStatus(form,text){
+        clearTimeout(form._ewsSlow);
+        var n=ewsStatusFind(form);
+        if(!text){if(n)n.textContent="";if(n)n.classList.remove("is-slow");if(n)n.hidden=true;return;}
+        n=ewsStatusNode(form);n.hidden=false;n.classList.remove("is-slow");
+        // Kept in the page and filled on the next frame, so screen readers announce it (review 3.31.193).
+        var put=function(t){n.textContent=t;};
+        if(window.requestAnimationFrame)window.requestAnimationFrame(function(){put(text);});else put(text);
+        form._ewsSlow=setTimeout(function(){if(!n.hidden){put(__("The connection is slow. Still trying, please don't close the app.","workforce-one"));n.classList.add("is-slow");}},8000);
+    }
+    window.ewsSignStatus=ewsSignStatus;
+    // A form sent by script (f.submit() fires no submit event: the face check's send) is locked and shown as working like a press
+    // (owner, 3.31.193): the spinner, the line under the buttons, the 25 s watchdog.
+    window.ewsMarkSending=function(form){
+        if(!form||form.dataset.ewsSubmitting==="1")return;
+        form.dataset.ewsSubmitGuard="1";form.dataset.ewsSubmitting="1";
+        ewsSubmitters(form).forEach(function(btn){
+            btn.disabled=true;btn.classList.add("ews-submit-loading");btn.setAttribute("aria-busy","true");
+            if(btn.tagName==="BUTTON"&&!btn.querySelector(".ews-btn-spinner")){var sp=document.createElement("span");sp.className="ews-btn-spinner";sp.setAttribute("aria-hidden","true");btn.insertBefore(sp,btn.firstChild);}
+        });
+        if(ewsIsTimeForm(form))ewsWatchSubmit(form);
+    };
+    function ewsPressText(form){
+        var t=form.querySelector('input[name="event_type"]');
+        return t&&t.value==="sign_out"?__("Recording your Sign Out…","workforce-one"):__("Recording your Sign In…","workforce-one");
     }
     function ewsWatchSubmit(form){
         var at=Date.now();
         form.dataset.ewsSubmitAt=String(at);
+        ewsSignStatus(form,ewsPressText(form));
         setTimeout(function(){if(document.visibilityState!=="hidden")ewsStuck(form,at);},EWS_STUCK_MS);
     }
     window.addEventListener("pagehide",function(){ewsLeaving=true;});
@@ -173,7 +217,7 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
     }
     if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initEwsSubmitGuard);
     else initEwsSubmitGuard();
-    window.addEventListener("pageshow",function(){document.querySelectorAll("form[data-ews-submit-guard]").forEach(function(form){form.dataset.ewsSubmitting="";form.dataset.ewsConfirmPending="";form.dataset.ewsConfirmApproved="";ewsSubmitters(form).forEach(function(btn){btn.disabled=false;btn.classList.remove("ews-submit-loading");btn.removeAttribute("aria-busy")})});initEwsSubmitGuard();initEwsConfirmations();});
+    window.addEventListener("pageshow",function(){document.querySelectorAll("form[data-ews-submit-guard]").forEach(function(form){form.dataset.ewsSubmitting="";form.dataset.ewsConfirmPending="";form.dataset.ewsConfirmApproved="";ewsSubmitters(form).forEach(function(btn){btn.disabled=false;btn.classList.remove("ews-submit-loading");btn.removeAttribute("aria-busy")});if(ewsIsTimeForm(form)){ewsSignStatus(form,null);var fv=form.querySelector('input[name="face_verified"]'),ft=form.querySelector('input[name="face_token"]');if(fv)fv.value="0";if(ft)ft.value="";}});initEwsSubmitGuard();initEwsConfirmations();});
 })();
 
 (function(){
@@ -358,7 +402,8 @@ document.addEventListener("DOMContentLoaded",function(){if(document.querySelecto
                       var f=pendingForm;pendingForm=null;
                       // f.submit() fires no submit event: note the attempt here (templates/pwa/footer.php, 3.31.92).
                       if(window.ewsNoteAttempt)window.ewsNoteAttempt(f);
-                      setTimeout(function(){if(f&&f.submit)f.submit();},250);
+                      // The camera closes and the button shows it is sending, with the line under it (owner, 3.31.193).
+                      setTimeout(function(){closeModal();if(window.ewsMarkSending)window.ewsMarkSending(f);if(f&&f.submit)f.submit();},250);
                     }
                   }else{pendingForm=null;setStatus(__('✕ Face did not match. Please try again.','workforce-one'));}
                 }catch(e){setStatus(e.message||'Verification failed.');}

@@ -13181,6 +13181,12 @@ msgstr "تم حفظ %1$s على هذا الهاتف الساعة %2$s. سيُر�
 msgid "Open the app when you are back online."
 msgstr "افتح التطبيق عند عودة الاتصال."
 
+msgid "Checking the connection…"
+msgstr "جارٍ التحقق من الاتصال…"
+
+msgid "Sending the presses saved on this phone first…"
+msgstr "جارٍ إرسال الحضور المحفوظ على هذا الهاتف أولًا…"
+
 msgid "%d waiting to send"
 msgstr "%d بانتظار الإرسال"
 

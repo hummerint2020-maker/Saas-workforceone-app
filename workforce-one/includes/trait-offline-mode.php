@@ -589,6 +589,7 @@ trait EWS_Offline_Mode_Trait {
             't'=>[
                 'saved'=>/* translators: 1: Sign In / Sign Out, 2: time */__('%1$s saved on this phone at %2$s. It will be sent when you are back online. It is not recorded yet.','workforce-one'),
                 'saved_ios'=>__('Open the app when you are back online.','workforce-one'),
+                'checking'=>__('Checking the connection…','workforce-one'),'kept_first'=>__('Sending the presses saved on this phone first…','workforce-one'),   // 3.31.193
                 'waiting'=>/* translators: %d: number of presses */__('%d waiting to send','workforce-one'),
                 'sign_in'=>__('Sign In','workforce-one'),'sign_out'=>__('Sign Out','workforce-one'),
                 'no_device'=>__('Needs internet on this phone: open the app once online to set it up for offline Sign In.','workforce-one'),

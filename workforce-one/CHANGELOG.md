@@ -1,5 +1,36 @@
 # Changelog
 
+## 3.31.193
+### Offline mode: a Sign In pressed online that went nowhere (owner, 2026-12-13)
+Found by the owner (with a second review) after 3.31.192: the main cause of "I press Sign In and nothing happens" on sites with
+offline mode on. Nothing changes on the server or in what is recorded.
+
+- **The cause.** On the installed app, offline mode holds every Sign In / Sign Out press to decide: send it now, or keep it on the
+  phone. When the server had answered the page less than 15 seconds before (right after opening the app, or after the half-hourly
+  refresh), it decided "send now", but it stopped the press and sent it again from inside that same press. A browser ignores a
+  second send of a form while the first is still being handled, so nothing was sent, nothing was kept and nothing was said; and
+  because the press was stopped before the 3.31.192 lock ran, no spinner and no 25-second message either. Pressing again after
+  15 seconds took the other path and worked, which is why it looked random and why turning offline mode off "fixed" it.
+  Introduced in 3.31.183's performance pass (offline mode, 2026-12-10).
+- **Now** a press in that case goes on as it is, with the lock, the spinner and the 25-second message of 3.31.192. The other path
+  (check the server first, then send or keep) is unchanged: it sends again after the check, which works.
+- **The button shows it is working** (owner) while offline mode decides: the same spinner as a press being sent, from the press
+  until it is sent, kept on the phone or answered (at most 45 seconds). Each press has its own token: the answer for a kept press
+  never ends another press's wait, and an older press that lost its turn stops without sending or keeping anything.
+- **A line under the buttons says what is happening** (owner; mockup `docs/mockups/signin-status/`): "Recording your Sign
+  In…" (or Sign Out) while it is sent; with offline mode, "Checking the connection…" and "Sending the presses saved on this
+  phone first…"; after 8 seconds, in amber, "The connection is slow. Still trying, please don't close the app." At 25 seconds the
+  3.31.192 message replaces it and the button works again. Arabic included.
+- **Face Sign In and QR Sign In too** (owner): after the face check the camera closes and the button shows it is sending, with
+  the line (it was sent by script, which no lock saw); if no answer comes in 25 seconds, the next press checks the face again
+  (each face check is used once). QR Sign In shows the spinner and the line inside the QR window.
+- **Presses kept on the phone go first** (owner): a press made online while some are still kept waits until they are sent (at
+  most 10 seconds), so the server gets the kept Sign In before the Sign Out that follows it (unless sending it takes longer). A
+  queue that does not move (the server busy or refusing this phone) stops making presses wait for 5 minutes.
+- **Tests:** `tests/signin_stuck_browser.js` presses Sign In on the installed app with offline mode on, right after the page opens:
+  not recorded on 3.31.192, recorded now. `tests/offline_mode_browser.js`: back online with a kept Sign In, Sign Out pressed at
+  once shows the spinner and reaches the server after the kept Sign In.
+
 ## 3.31.192
 ### Sign In buttons that did nothing until the phone restarted (owner, 2026-12-13)
 Many employees on iPhone and Android pressed Sign In and nothing happened; a phone restart fixed it. Nothing changes in what is
