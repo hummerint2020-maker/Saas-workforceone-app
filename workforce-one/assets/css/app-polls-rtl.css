@@ -23,7 +23,7 @@
 .wfo-app .wfo-poll-flash{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border:0;border-radius:var(--wfo-r-ctl);font-size:13px;font-weight:600}
 .wfo-app .ews-poll-success.wfo-poll-flash{background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F6B43)}
 .wfo-app .ews-poll-error.wfo-poll-flash{background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#A51D3E)}
-.wfo-app .wfo-poll .wfo-poll-voted,.wfo-app .wfo-poll .wfo-poll-note{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border:0;border-radius:var(--wfo-r-ctl);background:var(--wfo-pri-soft);color:var(--wfo-pri);font-size:13px;font-weight:600}
+.wfo-app .wfo-poll .wfo-poll-voted,.wfo-app .wfo-poll .wfo-poll-note{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border:0;border-radius:var(--wfo-r-ctl);background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));font-size:13px;font-weight:600}
 
 /* questions and choices typed by admins keep their own direction, but line up with the page */
 .wfo-app .wfo-poll [dir=auto]{text-align:right}
@@ -34,7 +34,7 @@
 .wfo-app .wfo-poll .ews-poll-result.is-mine{border-color:var(--wfo-pri);background:color-mix(in srgb,var(--wfo-pri-soft) 55%,var(--wfo-surface))}
 .wfo-app .wfo-poll .ews-poll-result-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--wfo-ink)}
 .wfo-app .wfo-poll .wfo-poll-choice{min-width:0;overflow-wrap:anywhere}
-.wfo-app .wfo-poll .ews-poll-result-top em{display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--wfo-pri)}
+.wfo-app .wfo-poll .ews-poll-result-top em{display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--wfo-pri-ink,var(--wfo-pri))}
 .wfo-app .wfo-poll .ews-poll-result-top b{font-size:15px;font-weight:700;color:var(--wfo-ink)}
 .wfo-app .wfo-poll .ews-poll-bar{display:block;height:8px;border-radius:999px;background:var(--wfo-bg);overflow:hidden;margin:0}
 .wfo-app .wfo-poll .ews-poll-bar i{display:block;height:100%;border-radius:999px;background:var(--wfo-pri)}
@@ -60,9 +60,9 @@
 .wfo-app .wfo-poll .wfo-poll-submit:focus-visible,.wfo-app .wfo-poll summary:focus-visible,.wfo-app .wfo-poll-more:focus-visible{outline:2px solid var(--wfo-pri);outline-offset:2px}
 .wfo-app .wfo-poll .ews-poll-form.is-change details{margin:0;display:flex;flex-direction:column;gap:12px}
 .wfo-app .wfo-poll .ews-poll-form.is-change details[open]>summary{margin-bottom:12px}
-.wfo-app .wfo-poll .ews-poll-form.is-change summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--wfo-line);border-radius:var(--wfo-r-sm);font-size:13px;font-weight:600;color:var(--wfo-pri);cursor:pointer;list-style:none}
+.wfo-app .wfo-poll .ews-poll-form.is-change summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--wfo-line);border-radius:var(--wfo-r-sm);font-size:13px;font-weight:600;color:var(--wfo-pri-ink,var(--wfo-pri));cursor:pointer;list-style:none}
 .wfo-app .wfo-poll .ews-poll-form.is-change summary::-webkit-details-marker{display:none}
-.wfo-app .wfo-poll-more{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600;color:var(--wfo-pri);text-decoration:none}
+.wfo-app .wfo-poll-more{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600;color:var(--wfo-pri-ink,var(--wfo-pri));text-decoration:none}
 .wfo-app .wfo-poll-more:hover{text-decoration:underline}
 [dir=rtl] .wfo-poll-more .wfo-icon{transform:scaleX(-1)}
 

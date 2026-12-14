@@ -16,6 +16,9 @@ import colorsys
 import re
 import sys
 
+# The brand colour as text: in dark it is lightened (--wfo-pri-ink) so it reads on the dark cards; the brand colour
+# itself stays the button colour. Not when already wrapped.
+PRI_TEXT = re.compile(r'(?<!--wfo-pri-ink,)var\(--(?:wfo-pri|purple|purple2|blue)(?:,#[0-9a-fA-F]{3,6})?\)')
 HEX = re.compile(r'#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b')
 RULE = re.compile(r'([^{}]*)\{([^{}]*)\}')
 DECL = re.compile(r'(^|;)(\s*)([a-zA-Z-]+)(\s*:\s*)([^;]*)')
@@ -175,7 +178,10 @@ def transform(css):
             prop = d.group(3)
             if prop.startswith('--'):
                 return d.group(0)
-            return d.group(1) + d.group(2) + prop + d.group(4) + replace_in_value(prop, d.group(5), solid)
+            value = replace_in_value(prop, d.group(5), solid)
+            if kind_of(prop) in ('text', 'fill') or prop.lower() in ('stroke', 'text-decoration-color'):
+                value = PRI_TEXT.sub(lambda v: 'var(--wfo-pri-ink,' + v.group(0) + ')', value)
+            return d.group(1) + d.group(2) + prop + d.group(4) + value
         return sel + '{' + DECL.sub(decl, body) + '}'
     return RULE.sub(rule, css)
 

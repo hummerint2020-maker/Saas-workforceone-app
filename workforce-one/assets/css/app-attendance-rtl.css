@@ -13,16 +13,16 @@
 /* top: intro + week switcher */
 .wfo-att-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .wfo-att-intro{min-width:0;flex:1 1 280px;display:flex;flex-direction:column;gap:4px}
-.wfo-app .wfo-att .wfo-att-kicker{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--wfo-pri);margin:0}
+.wfo-app .wfo-att .wfo-att-kicker{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--wfo-pri-ink,var(--wfo-pri));margin:0}
 .wfo-app .wfo-att-intro p{font-size:14px;color:var(--wfo-muted)}
 .wfo-app .wfo-att .wfo-weeknav{display:flex;align-items:center;gap:6px;margin:0;padding:6px;border:0;border-radius:var(--wfo-r-card);background:var(--wfo-surface);box-shadow:var(--wfo-shadow)}
-.wfo-app .wfo-att .wfo-weeknav .ews-week-arrow{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:var(--wfo-r-sm);background:var(--wfo-pri-soft);color:var(--wfo-pri);text-decoration:none;font-size:0}
+.wfo-app .wfo-att .wfo-weeknav .ews-week-arrow{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:var(--wfo-r-sm);background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));text-decoration:none;font-size:0}
 .wfo-app .wfo-att .wfo-weeknav .ews-week-arrow:hover{background:var(--wfo-pri);color:#fff}
 .wfo-att .wfo-weeknav-prev .wfo-icon{transform:scaleX(-1)}
 [dir=rtl] .wfo-att .wfo-weeknav-prev .wfo-icon{transform:none}
 [dir=rtl] .wfo-att .wfo-weeknav-next .wfo-icon{transform:scaleX(-1)}
 .wfo-app .wfo-att .ews-att-week-form{margin:0}
-.wfo-app .wfo-att .ews-att-week-range{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;margin:0;padding:0 12px;border:0;border-radius:var(--wfo-r-sm);background:transparent;color:var(--wfo-pri);cursor:pointer}
+.wfo-app .wfo-att .ews-att-week-range{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;margin:0;padding:0 12px;border:0;border-radius:var(--wfo-r-sm);background:transparent;color:var(--wfo-pri-ink,var(--wfo-pri));cursor:pointer}
 .wfo-app .wfo-att .ews-att-week-range strong{font-size:14px;font-weight:700;color:var(--wfo-ink);white-space:nowrap}
 .wfo-app .wfo-att .ews-att-week-range input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
 .wfo-app .wfo-att .ews-att-week-range:focus-within{outline:2px solid var(--wfo-pri);outline-offset:2px}
@@ -35,7 +35,7 @@
 .wfo-app .wfo-att .ews-att-stat.present>span{background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F8A55)}
 .wfo-app .wfo-att .ews-att-stat.late>span{background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#B86A00)}
 .wfo-app .wfo-att .ews-att-stat.absent>span{background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#C2264B)}
-.wfo-app .wfo-att .ews-att-stat.rate>span{background:var(--wfo-pri-soft);color:var(--wfo-pri)}
+.wfo-app .wfo-att .ews-att-stat.rate>span{background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri))}
 .wfo-app .wfo-att .ews-att-stat>div{min-width:0}
 .wfo-app .wfo-att .ews-att-stat b{display:block;font-size:24px;font-weight:700;line-height:1.1;color:var(--wfo-ink)}
 .wfo-app .wfo-att .ews-att-stat small{display:block;margin-top:2px;font-size:12px;color:var(--wfo-muted)}
@@ -72,9 +72,9 @@
 .wfo-app .wfo-att .ews-att-table{width:100%;min-width:980px;margin:0;border:0;border-collapse:separate;border-spacing:0;background:none;font-size:13px}
 .wfo-app .wfo-att .ews-att-table th{position:sticky;top:0;z-index:2;padding:12px 8px;border:0;border-bottom:1px solid var(--wfo-line);background:var(--wfo-bg);color:var(--wfo-muted);font-size:12px;font-weight:600;text-align:center;vertical-align:top}
 .wfo-app .wfo-att .ews-att-table th.employee-col{z-index:3;inset-inline-start:0;text-align:start;padding-inline-start:18px;min-width:220px}
-.wfo-app .wfo-att .ews-att-table th.is-today{background:var(--wfo-pri-soft);color:var(--wfo-pri)}
+.wfo-app .wfo-att .ews-att-table th.is-today{background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri))}
 .wfo-app .wfo-att .ews-att-day-name{font-size:13px;font-weight:700;color:var(--wfo-ink)}
-.wfo-app .wfo-att .ews-att-table th.is-today .ews-att-day-name{color:var(--wfo-pri)}
+.wfo-app .wfo-att .ews-att-table th.is-today .ews-att-day-name{color:var(--wfo-pri-ink,var(--wfo-pri))}
 .wfo-app .wfo-att .ews-att-table th small{display:block;font-size:11px;font-weight:400;color:var(--wfo-muted)}
 .wfo-app .wfo-att .ews-att-table th em{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;background:var(--wfo-pri);color:#fff;font-size:10px;font-style:normal;font-weight:600}
 .wfo-app .wfo-att .ews-att-day-meta{margin-top:4px;font-size:11px;font-weight:400;color:var(--wfo-muted)}
@@ -89,7 +89,7 @@
 .wfo-app .wfo-att tr.team-manager .ews-att-employee{box-shadow:inset -3px 0 0 #D98A00}
 .wfo-app .wfo-att .ews-att-employee-row td,.wfo-app .wfo-att .ews-att-table tbody tr.team-manager td,.wfo-app .wfo-att .ews-att-table tbody tr.current-user td{background:var(--wfo-surface)}
 .wfo-app .wfo-att .ews-me-badge,.wfo-app .wfo-att .ews-manager-badge{margin:0;padding:1px 7px;border:0;border-radius:999px;font-size:10px;font-weight:600}
-.wfo-app .wfo-att .ews-me-badge{background:var(--wfo-pri-soft);color:var(--wfo-pri)}
+.wfo-app .wfo-att .ews-me-badge{background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri))}
 .wfo-app .wfo-att .ews-manager-badge{background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#8A4F00)}
 .wfo-app .wfo-att .wfo-att-avatar{width:36px;height:36px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-inline-end:10px;border-radius:999px;overflow:hidden;background:var(--wfo-violet-soft,#F1EAFF);color:var(--wfo-violet,#5B34B5);font-size:12px;font-weight:700}
 .wfo-app .wfo-att .wfo-att-avatar img{width:100%;height:100%;object-fit:cover;display:block}
@@ -247,7 +247,7 @@
 
 /* Branches "By the schedule" (3.31.72): the day's branch under its status, the picker's branch row and
    "Branch…" above a day. */
-.wfo-app .wfo-att .wfo-attg-chip .wfo-attg-branch{display:block;font-size:11px;font-weight:500;color:var(--wfo-pri);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.wfo-app .wfo-att .wfo-attg-chip .wfo-attg-branch{display:block;font-size:11px;font-weight:500;color:var(--wfo-pri-ink,var(--wfo-pri));line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
 .wfo-app .wfo-att .wfo-attg-chip .wfo-attg-branch.is-main{color:var(--wfo-muted)}
 .wfo-app .wfo-att .wfo-attg-chip .wfo-attg-branch[hidden]{display:none}
 .wfo-app .wfo-att .ews-day-quick select.wfo-attg-fill-branch{margin-top:6px}
@@ -283,7 +283,7 @@
 .wfo-om-banner li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-radius:14px;background:var(--wfo-surface,#fff);font-size:13px;color:var(--wfo-ink-2,#3B4466)}
 .wfo-om-banner li strong{color:var(--wfo-bad,#A51D3E)}
 .wfo-om-pill{padding:3px 10px;border-radius:999px;background:#13235B;color:#fff;font-size:12px;font-weight:700}
-.wfo-om-link{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;min-height:32px;padding:0 12px;border:0;border-radius:10px;background:var(--wfo-pri-soft,#EBE8FA);color:var(--wfo-pri,#5B3FD9);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.wfo-om-link{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;min-height:32px;padding:0 12px;border:0;border-radius:10px;background:var(--wfo-pri-soft,#EBE8FA);color:var(--wfo-pri-ink,var(--wfo-pri,#5B3FD9));font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 
 /* the teams of a day (sheet) */
 .wfo-om-sheet-sum{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--wfo-surface-2,#FFF5F7)}
@@ -352,9 +352,9 @@
 .wfo-ac-head>div{flex:1 1 auto;min-width:0}
 .wfo-ac-head h2{display:flex;align-items:center;gap:8px}
 .wfo-ac-head p{margin:2px 0 0;color:var(--wfo-muted,#6B7190);font-size:13px}
-.wfo-ac-count{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;background:var(--wfo-pri-soft,#EBE8FA);color:var(--wfo-pri,#5B3FD9);font-size:13px;font-weight:700}
+.wfo-ac-count{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;background:var(--wfo-pri-soft,#EBE8FA);color:var(--wfo-pri-ink,var(--wfo-pri,#5B3FD9));font-size:13px;font-weight:700}
 .wfo-ac-count:empty{display:none}
-.wfo-ac-ico{width:40px;height:40px;flex:0 0 auto;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--wfo-pri-soft,#EBE8FA);color:var(--wfo-pri,#5B3FD9)}
+.wfo-ac-ico{width:40px;height:40px;flex:0 0 auto;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--wfo-pri-soft,#EBE8FA);color:var(--wfo-pri-ink,var(--wfo-pri,#5B3FD9))}
 .wfo-ac-sheet.is-present .wfo-ac-ico{background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F8A55)}
 .wfo-ac-sheet.is-late .wfo-ac-ico{background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#B86A00)}
 .wfo-ac-sheet.is-absent .wfo-ac-ico{background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#C2264B)}
@@ -397,7 +397,7 @@ a.wfo-ac-row:focus-visible{outline:2px solid var(--wfo-pri,#5B3FD9);outline-offs
 .wfo-ac-mini.is-present{background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F8A55)}
 .wfo-ac-mini.is-late{background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#9A5800)}
 .wfo-ac-mini.is-absent{background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#B01E40)}
-.wfo-ac-mini.is-leave{background:var(--wfo-pri-soft,#EBE8FA);color:var(--wfo-pri,#5B3FD9)}
+.wfo-ac-mini.is-leave{background:var(--wfo-pri-soft,#EBE8FA);color:var(--wfo-pri-ink,var(--wfo-pri,#5B3FD9))}
 .wfo-ac-mini.is-holiday{background:var(--wfo-surface-2,#F1F2F8);color:var(--wfo-muted-2,#4A5072)}
 .wfo-ac-bars{list-style:none;margin:0;padding:12px 14px;border-radius:16px;background:var(--wfo-surface,#fff);border:1px solid var(--wfo-line-2,#E7E8F2);display:flex;flex-direction:column;gap:10px}
 .wfo-ac-bars li{display:grid;grid-template-columns:minmax(76px,auto) 1fr 44px;align-items:center;gap:10px;font-size:13px}
@@ -416,7 +416,7 @@ a.wfo-ac-row:focus-visible{outline:2px solid var(--wfo-pri,#5B3FD9);outline-offs
 .wfo-ac-more[hidden],.wfo-ac-report[hidden]{display:none}
 .wfo-ac-more[aria-disabled=true]{opacity:.6;cursor:wait}
 .wfo-ac-more-error{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0}
-.wfo-ac-report{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1 1 auto;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.3;background:var(--wfo-pri-soft,#EBE8FA);color:var(--wfo-pri,#5B3FD9);font-weight:600;text-decoration:none}
+.wfo-ac-report{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1 1 auto;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.3;background:var(--wfo-pri-soft,#EBE8FA);color:var(--wfo-pri-ink,var(--wfo-pri,#5B3FD9));font-weight:600;text-decoration:none}
 @media (max-width:700px){.wfo-ac-row{flex-wrap:wrap;row-gap:6px}.wfo-ac-right{order:3;flex:1 1 100%;justify-content:flex-start;padding-inline-start:44px}.wfo-ac-go{order:2}}
 
 /* Leave type on the Attendance page (3.31.152, docs/tasks/leave-type-attendance.md): the Leave days card, the type in a day's
@@ -468,7 +468,7 @@ a.wfo-ac-row:focus-visible{outline:2px solid var(--wfo-pri,#5B3FD9);outline-offs
 
 /* Office minimum by department (3.31.154, docs/tasks/office-minimum-departments.md): whose minimum the page shows. */
 .wfo-omd-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 12px;padding:10px 14px;border-radius:14px;background:var(--wfo-surface-2,#F1F0FA);color:var(--wfo-ink-2,#13235B);font-size:13px}
-.wfo-omd-bar .wfo-icon{color:var(--wfo-pri,#5B3FD9)}
+.wfo-omd-bar .wfo-icon{color:var(--wfo-pri-ink,var(--wfo-pri,#5B3FD9))}
 .wfo-omd-what b{font-weight:700}
 .wfo-omd-pick{display:flex;align-items:center;gap:6px;margin:0;margin-inline-start:auto;font-weight:600}
 .wfo-omd-pick select{min-height:32px;border-radius:10px;border:1px solid var(--wfo-line-2,#D6D9E6);padding:0 8px;font:inherit;background:var(--wfo-surface,#fff)}
@@ -499,7 +499,7 @@ button.wfo-mom-day.is-btn:focus-visible{outline:2px solid #4F46E5;outline-offset
 .wfo-sc-list li b{color:var(--wfo-ink-2,#13235B)}
 .wfo-sc-list li>span:first-of-type{color:var(--wfo-muted-2,#4A5275);grid-column:1}
 .wfo-sc-list li .wfo-sc-change{grid-column:2;grid-row:1/span 2;align-self:center;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--wfo-ink-2,#13235B);white-space:nowrap}
-.wfo-sc-change em{display:inline-flex;color:var(--wfo-pri,#5B3FD9);font-style:normal}
+.wfo-sc-change em{display:inline-flex;color:var(--wfo-pri-ink,var(--wfo-pri,#5B3FD9));font-style:normal}
 [dir="rtl"] .wfo-sc-change em{transform:scaleX(-1)}
 .wfo-sc-hint{display:block;margin-top:4px;color:var(--wfo-muted-2,#6B7194);font-size:12px}
 .wfo-sc-sheet textarea{width:100%;box-sizing:border-box}

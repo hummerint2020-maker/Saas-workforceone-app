@@ -30,7 +30,9 @@ trait EWS_Offline_Screen_Trait {
     /** What the page shows besides the texts: the app's name and colour (as on its icon) and where to go back to. */
     private function offline_page_vars(){
         $c=$this->offline_settings();
-        return [
+        // Dark mode (3.31.194): only while on, so the page and its revision are as before while off.
+        $dark=$this->dark_mode_enabled()?['dark'=>1]:[];
+        return $dark+[
             'texts'=>$c['texts'],'keep_note'=>$c['keep_note'],'schedule'=>$c['schedule'],
             'app_name'=>Manifest::NAME,'color'=>Manifest::THEME_COLOR,
             'app'=>Manifest::startUrl((string)$this->app_home_url()),

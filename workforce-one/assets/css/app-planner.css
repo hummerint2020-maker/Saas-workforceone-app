@@ -9,7 +9,7 @@
 .wfo-sp-go{display:inline-flex;align-items:center;gap:6px;background:var(--wfo-pri,#5b3fd9);color:#fff;border-color:var(--wfo-pri,#5b3fd9)}
 .wfo-sp-draft-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wfo-sp-draft-head > div:first-of-type{display:flex;flex-direction:column;flex:1;min-width:220px}
-.wfo-sp-draft-head > svg{color:var(--wfo-pri,#5b3fd9)}
+.wfo-sp-draft-head > svg{color:var(--wfo-pri-ink,var(--wfo-pri,#5b3fd9))}
 .wfo-sp-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .wfo-sp-actions form,.wfo-sp-inline{display:inline;margin:0}
 .wfo-sp-stats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--wfo-ink-2,#3c4160)}

@@ -18,7 +18,7 @@
 .wfo-card-head h3{font-size:16px;font-weight:600;color:var(--wfo-ink)}
 .wfo-muted{color:var(--wfo-muted);font-size:13px;display:flex;align-items:center;gap:6px}
 .wfo-kicker{display:block;font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--wfo-muted)}
-.wfo-link{color:var(--wfo-pri);font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap}
+.wfo-link{color:var(--wfo-pri-ink,var(--wfo-pri));font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap}
 .wfo-link:hover{text-decoration:underline}
 
 /* status chips: icon + word, never colour alone */
@@ -71,7 +71,7 @@
 .wfo-bar em{display:block;height:100%;border-radius:999px;min-width:0}
 .wfo-home .wfo-bar em.is-green{background:#0F8A55}.wfo-home .wfo-bar em.is-blue{background:#2B5BD7}.wfo-home .wfo-bar em.is-amber{background:#D98A00}
 .wfo-weekdays{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.wfo-weekdays span{padding:5px 10px;border-radius:999px;background:var(--wfo-pri-soft);color:var(--wfo-pri);font-size:12px;font-weight:600}
+.wfo-weekdays span{padding:5px 10px;border-radius:999px;background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));font-size:12px;font-weight:600}
 
 /* employee: week, moments, overtime */
 .wfo-week-list{list-style:none;margin:0;padding:0}
@@ -83,7 +83,7 @@
 .wfo-moment p{font-size:13px;color:var(--wfo-muted)}
 .wfo-home-overtime .wfo-muted{margin-top:10px}
 .wfo-home-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:32px 20px}
-.wfo-home-empty-icon{width:60px;height:60px;border-radius:999px;background:var(--wfo-pri-soft);color:var(--wfo-pri);display:flex;align-items:center;justify-content:center}
+.wfo-home-empty-icon{width:60px;height:60px;border-radius:999px;background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));display:flex;align-items:center;justify-content:center}
 
 
 @media (max-width:820px){
@@ -108,18 +108,18 @@
 
 /* empty states inside Home cards (shared helper ews_empty_state()) */
 .wfo-app .wfo-home .ews-empty-state{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;padding:20px 12px;text-align:center;border:1px dashed var(--wfo-line);border-radius:var(--wfo-r-ctl);background:var(--wfo-bg)}
-.wfo-app .wfo-home .ews-empty-icon{width:44px;height:44px;border-radius:999px;background:var(--wfo-pri-soft);color:var(--wfo-pri);display:flex;align-items:center;justify-content:center;font-size:18px}
+.wfo-app .wfo-home .ews-empty-icon{width:44px;height:44px;border-radius:999px;background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));display:flex;align-items:center;justify-content:center;font-size:18px}
 .wfo-app .wfo-home .ews-empty-title{font-size:14px;font-weight:600;color:var(--wfo-ink)}
 .wfo-app .wfo-home .ews-empty-text{font-size:13px;line-height:1.5;color:var(--wfo-muted)}
 .wfo-app .wfo-home .ews-empty-action{margin-top:4px;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--wfo-r-sm);background:var(--wfo-hero-start);color:#fff;text-decoration:none;font-size:13px;font-weight:600}
 
 /* My tasks today (3.31.70): the next step of each task in one tap */
-.wfo-home-tasks .wfo-home-link{font-size:13px;font-weight:600;color:var(--wfo-pri);text-decoration:none;white-space:nowrap}
+.wfo-home-tasks .wfo-home-link{font-size:13px;font-weight:600;color:var(--wfo-pri-ink,var(--wfo-pri));text-decoration:none;white-space:nowrap}
 .wfo-home-tasks ul{margin:0;padding:0;list-style:none}
 .wfo-home-tasks li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--wfo-line)}
 .wfo-home-tasks li:first-child{border-top:0;padding-top:0}
 .wfo-home-tasks li form{margin:0;flex:0 0 auto}
-.wfo-app .wfo-home-task-btn{display:inline-flex;align-items:center;gap:4px;min-height:36px;margin:0;padding:0 12px;border:0;border-radius:10px;background:var(--wfo-pri-soft);color:var(--wfo-pri);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.wfo-app .wfo-home-task-btn{display:inline-flex;align-items:center;gap:4px;min-height:36px;margin:0;padding:0 12px;border:0;border-radius:10px;background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .wfo-app .wfo-home-task-btn.is-done{background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F6B43)}
 .wfo-home-tasks li a{flex:1 1 auto;min-width:0;text-decoration:none;border-inline-start:3px solid var(--wfo-info-line,#C9CDDB);padding-inline-start:10px}
 .wfo-home-tasks li.pr-urgent a{border-color:#E06A84}.wfo-home-tasks li.pr-high a{border-color:#E8A33A}.wfo-home-tasks li.pr-normal a{border-color:#6C8EEB}
@@ -128,5 +128,5 @@
 .wfo-home-tasks li small.is-late{color:var(--wfo-bad,#A51D3E);font-weight:600}
 
 /* Branches (3.31.72): "Planned for today" beside the branch, and an upcoming day's branch. */
-.wfo-app .wfo-home-branch-note{color:var(--wfo-pri);font-weight:600}
+.wfo-app .wfo-home-branch-note{color:var(--wfo-pri-ink,var(--wfo-pri));font-weight:600}
 .wfo-app .wfo-week-list .wfo-week-branch{display:block;font-size:11.5px;color:var(--wfo-muted);font-weight:500}

@@ -25,7 +25,7 @@ final class FeatureSections
     /** The classic page's hidden "*_present" fields at the top of its form (templates/admin/features.php); each belongs to one section. */
     public const PAGE_HIDDEN = ['corrections_present', 'daily_workers_present', 'office_minimum_present', 'week_lock_present', 'attendance_cards_present',
         'leave_type_present', 'att_page_cards_present', 'evidence_present', 'offline_present', 'org_present', 'my_approvals_present', 'app_api_present',
-        'substitutes_present', 'advances_present', 'hr_letters_present', 'health_present', 'system_messages_present', 'skeleton_present'];
+        'substitutes_present', 'advances_present', 'hr_letters_present', 'health_present', 'system_messages_present', 'skeleton_present', 'dark_mode_present'];
 
     /**
      * A refused save's section and the fields to mark (3.31.185: the page marks them in red). [] fields: nothing on the page to mark.
@@ -71,7 +71,7 @@ final class FeatureSections
         'hub_reports' => 'تقارير مركز الطلبات hub reports', 'advances' => 'السلف سلفة مرتب advances salary loan',
         'hr_letters' => 'خطابات HR خطاب شهادة letters certificate', 'occasions' => 'المناسبات عيد ميلاد تورتة occasions birthday cake founding',
         'app_api' => 'واجهة التطبيق API التطبيق app api refresh', 'health' => 'صحة النظام الأداء system health performance',
-        'skeleton' => 'تحميل الصفحات هيكل skeleton loading', 'system_messages' => 'رسائل النظام system messages',
+        'skeleton' => 'تحميل الصفحات هيكل skeleton loading', 'dark_mode' => 'الوضع الداكن الليلي dark mode night theme', 'system_messages' => 'رسائل النظام system messages',
         'substitutes' => 'البدلاء بديل substitutes replacement', 'signin_attempts' => 'محاولات الحضور المرفوضة دليل refused sign in attempts evidence offline',
         'office_minimum' => 'الحد الأدنى للمكتب المكتب أقسام office minimum departments managers', 'ai_reports' => 'الذكاء الاصطناعي التقارير جيميني جروك ai reports gemini groq',
         'leave_files' => 'مرفقات الإجازات ملفات طبية leave attachments files medical', 'whatsapp' => 'واتساب واتس رسائل whatsapp messages notifications',
@@ -146,6 +146,9 @@ final class FeatureSections
         'skeleton' => ['card' => 'ews-skeleton', 'tab' => 'app', 'label' => 'Page skeleton',
             'fields' => ['skeleton_present', 'skeleton_enabled'], 'required' => ['skeleton_present'],
             'options' => ['ews_feature_skeleton'], 'audited' => ['ews_feature_skeleton']],
+        'dark_mode' => ['card' => 'ews-dark-mode', 'tab' => 'app', 'label' => 'Dark mode',
+            'fields' => ['dark_mode_present', 'dark_mode_enabled'], 'required' => ['dark_mode_present'],
+            'options' => ['ews_feature_dark_mode'], 'audited' => ['ews_feature_dark_mode']],
         'system_messages' => ['card' => 'ews-system-messages', 'tab' => 'reports', 'label' => 'System messages',
             'fields' => ['system_messages_present', 'system_messages_enabled'], 'required' => ['system_messages_present'],
             'options' => ['ews_feature_system_messages'], 'audited' => ['ews_feature_system_messages']],

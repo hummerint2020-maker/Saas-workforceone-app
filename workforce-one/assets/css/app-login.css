@@ -42,7 +42,7 @@
 .wfo-login-pass{position:relative;display:block}
 .ews-login-wrap.wfo-login .ews-login-card .wfo-login-pass input{padding-right:52px}
 .wfo-login-eye{position:absolute;top:6px;right:6px;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--wfo-muted,#6A7090);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.wfo-login-eye:hover{color:var(--wfo-pri)}
+.wfo-login-eye:hover{color:var(--wfo-pri-ink,var(--wfo-pri))}
 .wfo-login-eye:focus-visible{outline:2px solid var(--wfo-pri);outline-offset:1px}
 .wfo-login-eye .is-off{display:none}
 .wfo-login-eye[aria-pressed=true] .is-on{display:none}
@@ -51,13 +51,13 @@
 .ews-login-wrap.wfo-login .ews-login-card .login-remember label{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:400;color:var(--wfo-ink-2,#3B4466);cursor:pointer}
 .ews-login-wrap.wfo-login .ews-login-card .login-remember input{width:18px;height:18px;margin:0;accent-color:var(--wfo-pri)}
 .ews-login-wrap.wfo-login .ews-login-card .ews-login-forgot{order:4;flex:0 0 auto;margin:0 0 0 auto;padding:0;line-height:20px;text-align:right}
-.ews-login-wrap.wfo-login .ews-login-forgot a{font-size:13px;font-weight:600;color:var(--wfo-pri);text-decoration:none}
+.ews-login-wrap.wfo-login .ews-login-forgot a{font-size:13px;font-weight:600;color:var(--wfo-pri-ink,var(--wfo-pri));text-decoration:none}
 .ews-login-wrap.wfo-login .ews-login-forgot a:hover{text-decoration:underline}
 .ews-login-wrap.wfo-login .ews-login-card .login-submit{order:5;margin:4px 0 0}
 .ews-login-wrap.wfo-login .ews-login-card input[type=submit],.ews-login-wrap.wfo-login .wfo-login-submit{width:100%;height:54px;margin:0;padding:0 16px;border:0;border-radius:16px;background:var(--wfo-hl);color:var(--wfo-hl-ink);font:inherit;font-size:16px;font-weight:800;line-height:54px;text-align:center;text-decoration:none;cursor:pointer;box-shadow:none;display:block}
 .ews-login-wrap.wfo-login .ews-login-card input[type=submit]:hover,.ews-login-wrap.wfo-login .wfo-login-submit:hover{filter:brightness(.96)}
 .ews-login-wrap.wfo-login .ews-login-card input[type=submit]:focus-visible,.ews-login-wrap.wfo-login .wfo-login-submit:focus-visible{outline:3px solid var(--wfo-hero-start);outline-offset:2px}
-.ews-login-wrap.wfo-login .wfo-login-alt{display:block;text-align:center;font-size:14px;font-weight:600;color:var(--wfo-pri);text-decoration:none}
+.ews-login-wrap.wfo-login .wfo-login-alt{display:block;text-align:center;font-size:14px;font-weight:600;color:var(--wfo-pri-ink,var(--wfo-pri));text-decoration:none}
 
 /* sign-in helpers (3.31.157; assets/js/login.js, only with data-assist on the card): an empty field, Caps Lock, Signing in... */
 .ews-login-wrap.wfo-login .ews-login-card input.is-invalid{border-color:#D23A5C;background-color:var(--wfo-surface-2,#FFF5F7)}

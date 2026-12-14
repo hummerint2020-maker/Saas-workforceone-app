@@ -16,6 +16,8 @@
  * @var string $icon
  * @var string $preview    '' on phones; in wp-admin's preview the state to show (off, press, down), with
  *                         sample data, no going back, and texts taken live from the settings form
+ * @var int    $dark       Dark mode (3.31.194): 1 while it is on. The page then follows the choice the app saved on
+ *                         this phone (localStorage ewsAppTheme: light, dark or system); while off it stays light.
  */
 if (!defined('ABSPATH')) exit;
 $cfg = ['t' => $texts, 'keep' => (int) $keep_note, 'schedule' => (int) $schedule, 'app' => $app, 'ping' => $ping, 'preview' => $preview];
@@ -26,10 +28,12 @@ $cfg = ['t' => $texts, 'keep' => (int) $keep_note, 'schedule' => (int) $schedule
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="<?php echo esc_attr($color); ?>">
+<?php if (!empty($dark)): ?><script>try{var t=localStorage.getItem('ewsAppTheme');if(t==='dark'||t==='system')document.documentElement.setAttribute('data-wfo-theme',t);}catch(e){}</script><?php endif; ?>
 <title><?php echo esc_html($app_name); ?></title>
 <style>
 :root{--bg:#f2f3f8;--paper:#fff;--ink:#1b1e33;--muted:#626783;--line:#e1e3ee;--hero:<?php echo esc_attr($color); ?>;--accent:<?php echo esc_attr($color); ?>;--warn:#9a5b00;--warn-soft:#fdf1dc;--ok:#0f7a4a;--ok-soft:#e1f4ea}
-@media (prefers-color-scheme:dark){:root{--bg:#11131e;--paper:#1a1d2c;--ink:#e9eaf4;--muted:#a4a9c7;--line:#2d3146;--warn:#f2b55a;--warn-soft:#3a2a12;color-scheme:dark}}
+<?php if (!empty($dark)): ?>:root[data-wfo-theme=dark]{--bg:#11131e;--paper:#1a1d2c;--ink:#e9eaf4;--muted:#a4a9c7;--line:#2d3146;--warn:#f2b55a;--warn-soft:#3a2a12;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root[data-wfo-theme=system]{--bg:#11131e;--paper:#1a1d2c;--ink:#e9eaf4;--muted:#a4a9c7;--line:#2d3146;--warn:#f2b55a;--warn-soft:#3a2a12;color-scheme:dark}}<?php endif; ?>
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
 .wrap{max-width:460px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 28px;display:grid;gap:12px}

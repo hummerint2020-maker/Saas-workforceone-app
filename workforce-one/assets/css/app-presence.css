@@ -3,9 +3,9 @@
 .wfo-pres{display:flex;flex-direction:column;gap:14px;max-width:560px;margin:0 auto}
 .wfo-app .wfo-pres-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 18px;border-radius:var(--wfo-r-card);background:var(--wfo-surface);box-shadow:var(--wfo-shadow);text-align:center}
 .wfo-app .wfo-pres-card h2{margin:4px 0 0;font-size:18px;font-weight:700;line-height:1.35;color:var(--wfo-ink)}
-.wfo-app .wfo-pres-card h2 strong{color:var(--wfo-pri)}
+.wfo-app .wfo-pres-card h2 strong{color:var(--wfo-pri-ink,var(--wfo-pri))}
 .wfo-app .wfo-pres-card p{margin:0;max-width:380px;font-size:13px;color:var(--wfo-muted)}
-.wfo-app .wfo-pres-badge{width:60px;height:60px;border-radius:20px;background:var(--wfo-pri-soft);color:var(--wfo-pri);display:flex;align-items:center;justify-content:center}
+.wfo-app .wfo-pres-badge{width:60px;height:60px;border-radius:20px;background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));display:flex;align-items:center;justify-content:center}
 .wfo-app .wfo-pres-done.is-ok .wfo-pres-badge{background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F6B43)}
 .wfo-app .wfo-pres-done:not(.is-ok) .wfo-pres-badge{background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#8A4F00)}
 .wfo-app .wfo-pres-ask{display:inline-flex;align-items:center;min-height:26px;padding:3px 12px;border-radius:999px;background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#8A4F00);font-size:12px;font-weight:600}
@@ -13,7 +13,7 @@
 .wfo-pres-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .wfo-pres-ring circle{fill:none;stroke-width:10}
 .wfo-pres-ring .track{stroke:var(--wfo-line,#E8E9F2)}
-.wfo-pres-ring .bar{stroke:var(--wfo-pri,#5B3FD9);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.wfo-pres-ring .bar{stroke:var(--wfo-pri-ink,var(--wfo-pri,#5B3FD9));stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 .wfo-pres-ring.is-low .bar{stroke:#E06A84}
 .wfo-app .wfo-pres-ring strong{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--wfo-ink);font-variant-numeric:tabular-nums}
 .wfo-app .wfo-pres-left{font-size:12px}

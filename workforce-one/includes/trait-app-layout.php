@@ -157,7 +157,7 @@ trait EWS_App_Layout_Trait {
         $clock=$bar['center']&&$emp?\WorkforceOne\Ui\MobileBar::clockState($this->today_events((int)$emp->id),true):'';
         $occ=$this->occasion_frame($active);   // Occasions (3.31.145): all '' while off
         return $this->render_template('app/layout',['occasion'=>$occ,
-            'title'=>$title,'body'=>$body,'active'=>$active,'skeleton'=>$this->skeleton_enabled(),'greeting'=>$this->app_header_greeting,'desktop_items'=>$desktop,'mobile_items'=>$mobile,'bar'=>$bar,'clock_state'=>$clock,
+            'title'=>$title,'body'=>$body,'active'=>$active,'skeleton'=>$this->skeleton_enabled(),'theme'=>$this->app_theme(),'greeting'=>$this->app_header_greeting,'desktop_items'=>$desktop,'mobile_items'=>$mobile,'bar'=>$bar,'clock_state'=>$clock,
             // The built-in tagline is translated; one typed in Appearance is shown as entered.
             'company_name'=>$look['company_name'],'app_name'=>$look['app_name'],'logo_url'=>$look['logo_url'],
             'tagline'=>$look['tagline']===\WorkforceOne\Settings\Appearance::DEFAULTS['tagline']?__('One Platform. One Team. One Goal.','workforce-one'):$look['tagline'],
@@ -181,6 +181,8 @@ trait EWS_App_Layout_Trait {
         $css=$faces.\WorkforceOne\Settings\Appearance::cssVars($cfg,'.wfo-login');
         if($cfg['login_bg']==='color')$css.='.wfo-login{--wfo-login-bg:'.$cfg['login_bg_color'].'}';
         if($cfg['login_bg']==='picture')$css.='.wfo-login{--wfo-login-bg:linear-gradient(rgba(10,16,40,.55),rgba(10,16,40,.75)),url("'.esc_url_raw($cfg['login_bg_image']).'") center/cover no-repeat '.$cfg['login_bg_color'].'}';
+        // Dark mode (3.31.194): the login follows the phone. On the app page the shell's style already carries it.
+        if(!wp_style_is('workforce-one-shell','enqueued'))$css.=$this->dark_mode_css();
         wp_add_inline_style('workforce-one-login',$css);
     }
 

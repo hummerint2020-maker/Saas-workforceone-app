@@ -184,7 +184,7 @@ $pips = ['out' => 'clock', 'in' => 'check', 'break' => 'overtime', 'done' => 'lo
               <div class="ews-face-card" role="dialog" aria-modal="true">
                 <div class="ews-face-top"><div><h3><?php esc_html_e('Face Verification','workforce-one'); ?></h3><p><?php esc_html_e('Blink once and gently move your head. Face processing stays on this device.','workforce-one'); ?></p></div><button type="button" class="ews-face-close" id="ews-face-close" aria-label="<?php esc_attr_e('Close','workforce-one'); ?>"><?php echo Icons::svg('close', 20, 2); ?></button></div>
                 <div class="ews-face-stage"><video id="ews-face-video" autoplay muted playsinline></video><div class="ews-face-guide"></div></div>
-                <?php if (!empty($face_photo_days)): ?><p class="ews-face-photo-note" data-face-photo-note style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--wfo-primary-soft,#eceafd);font-size:13px;line-height:1.6"><?php echo Icons::svg('camera', 18); ?><span><?php echo esc_html(sprintf(
+                <?php if (!empty($face_photo_days)): ?><p class="ews-face-photo-note" data-face-photo-note style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--wfo-primary-soft,var(--wfo-violet-soft,#eceafd));font-size:13px;line-height:1.6"><?php echo Icons::svg('camera', 18); ?><span><?php echo esc_html(sprintf(
                     $face_photo_viewers === 'hr'
                         /* translators: %d: days */
                         ? __('A photo is kept with this Sign In. Only HR can see it, and it is deleted after %d days.', 'workforce-one')
