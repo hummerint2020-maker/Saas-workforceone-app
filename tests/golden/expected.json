@@ -24,7 +24,9 @@
    "reason": "Dark mode (3.31.194, docs/tasks/dark-mode.md): off by default; the Features page shows its card in the App tab, with a link to Appearance"
   }
  ],
- "actions": {},
+ "actions": {
+  "features:_rows:options": "Dark mode (3.31.194): the section registry lists its setting (ews_feature_dark_mode), so the snapshot of every section's settings has it (unset: null)"
+ },
  "hooks_added": [
   "admin_post_ews_profile_theme_save",
   "language_attributes"
