@@ -1,24 +1,24 @@
 /* WhatsApp notifications on My Profile (3.31.178, docs/mockups/whatsapp/). Logical properties: the -rtl copy is identical. */
 .wfo-wa-card{display:flex;flex-direction:column;gap:14px}
 .wfo-wa-card-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-start}
-.wfo-wa-card-head>div{flex:1 1 200px;min-width:0}.wfo-wa-card-head h3{margin:0}.wfo-wa-card-head p{margin:4px 0 0;color:#5c6475;font-size:13px}
-.wfo-wa-logo{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:#e3f6ec;color:#1f9d55}
+.wfo-wa-card-head>div{flex:1 1 200px;min-width:0}.wfo-wa-card-head h3{margin:0}.wfo-wa-card-head p{margin:4px 0 0;color:var(--wfo-muted-2,#5c6475);font-size:13px}
+.wfo-wa-logo{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:var(--wfo-ok-soft,#e3f6ec);color:var(--wfo-ok,#1f9d55)}
 .wfo-wa-pill{flex:none;display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}
-.wfo-wa-pill.is-ok{background:#e3f6ec;color:#17784a}.wfo-wa-pill.is-off{background:#eef0f4;color:#5c6475}.wfo-wa-pill.is-wait{background:#fff4d6;color:#8a5a00}
-.wfo-wa-msg{display:flex;gap:8px;align-items:center;margin:0;padding:8px 12px;border-radius:10px;font-size:13px}.wfo-wa-msg.is-ok{background:#edf8f1;color:#14532d}.wfo-wa-msg.is-bad{background:#fdecec;color:#7f1d1d}
+.wfo-wa-pill.is-ok{background:var(--wfo-ok-soft,#e3f6ec);color:var(--wfo-ok,#17784a)}.wfo-wa-pill.is-off{background:var(--wfo-surface-2,#eef0f4);color:var(--wfo-muted-2,#5c6475)}.wfo-wa-pill.is-wait{background:var(--wfo-warn-soft,#fff4d6);color:var(--wfo-warn,#8a5a00)}
+.wfo-wa-msg{display:flex;gap:8px;align-items:center;margin:0;padding:8px 12px;border-radius:10px;font-size:13px}.wfo-wa-msg.is-ok{background:var(--wfo-surface-2,#edf8f1);color:var(--wfo-ink-2,#14532d)}.wfo-wa-msg.is-bad{background:var(--wfo-bad-soft,#fdecec);color:var(--wfo-bad,#7f1d1d)}
 .wfo-wa-form{display:flex;flex-direction:column;gap:12px}.wfo-wa-form label{display:flex;flex-direction:column;gap:6px;font-size:14px}
-.wfo-wa-form input[type=tel]{padding:12px;border:1px solid #d6daea;border-radius:var(--wfo-r-ctl,14px);font-size:16px;text-align:start}
-.wfo-wa-form .wfo-wa-consent{flex-direction:row;align-items:flex-start;gap:8px;font-size:13px;color:#3d4457}.wfo-wa-consent input{margin-block-start:3px;flex:none}
+.wfo-wa-form input[type=tel]{padding:12px;border:1px solid var(--wfo-info-line,#d6daea);border-radius:var(--wfo-r-ctl,14px);font-size:16px;text-align:start}
+.wfo-wa-form .wfo-wa-consent{flex-direction:row;align-items:flex-start;gap:8px;font-size:13px;color:var(--wfo-ink-2,#3d4457)}.wfo-wa-consent input{margin-block-start:3px;flex:none}
 .wfo-wa-steps{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px}
-.wfo-wa-code{margin-block-start:8px;font:600 22px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;background:#f3f1fd;color:#37319A;border-radius:12px;padding:10px 14px;text-align:center;user-select:all}
+.wfo-wa-code{margin-block-start:8px;font:600 22px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;background:var(--wfo-surface-2,#f3f1fd);color:var(--wfo-info,#37319A);border-radius:12px;padding:10px 14px;text-align:center;user-select:all}
 .wfo-app .ews-btn.wfo-wa-open{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#1f9d55;border-color:#1f9d55;color:#fff;text-decoration:none}
-.wfo-app .ews-btn.wfo-wa-ghost,.wfo-app .ews-btn.wfo-wa-ghost:not(.secondary):not(.danger),.wfo-app .ews-btn.wfo-wa-ghost:not(.secondary):not(.danger):hover{background:#fff;color:#3c2a9e;border:1px solid #cfc6f5;box-shadow:none}.wfo-app .ews-btn.wfo-wa-ghost:not(.secondary):not(.danger):hover{background:#f6f3ff}.wfo-app .ews-btn.wfo-wa-ghost.is-danger:not(.secondary):not(.danger){color:#b42318;border-color:#f1c4c0}.wfo-app .ews-btn.wfo-wa-ghost.is-danger:not(.secondary):not(.danger):hover{background:#fff5f4}
-.wfo-wa-hint{margin:0;color:#6b7285;font-size:13px}
-.wfo-wa-wait{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;color:#8a5a00}
+.wfo-app .ews-btn.wfo-wa-ghost,.wfo-app .ews-btn.wfo-wa-ghost:not(.secondary):not(.danger),.wfo-app .ews-btn.wfo-wa-ghost:not(.secondary):not(.danger):hover{background:var(--wfo-surface,#fff);color:var(--wfo-info,#3c2a9e);border:1px solid var(--wfo-violet-line,#cfc6f5);box-shadow:none}.wfo-app .ews-btn.wfo-wa-ghost:not(.secondary):not(.danger):hover{background:var(--wfo-surface-2,#f6f3ff)}.wfo-app .ews-btn.wfo-wa-ghost.is-danger:not(.secondary):not(.danger){color:var(--wfo-bad,#b42318);border-color:var(--wfo-bad-line,#f1c4c0)}.wfo-app .ews-btn.wfo-wa-ghost.is-danger:not(.secondary):not(.danger):hover{background:var(--wfo-surface-2,#fff5f4)}
+.wfo-wa-hint{margin:0;color:var(--wfo-muted-2,#6b7285);font-size:13px}
+.wfo-wa-wait{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;color:var(--wfo-warn,#8a5a00)}
 .wfo-wa-dot{width:8px;height:8px;border-radius:50%;background:#e0a100;animation:wfo-wa-pulse 1.2s infinite}
 @keyframes wfo-wa-pulse{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.wfo-wa-dot{animation:none}}
 .wfo-wa-num{margin:0}.wfo-wa-card bdi[dir=ltr]{direction:ltr;unicode-bidi:isolate}
 .wfo-wa-cats{border:0;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
 .wfo-wa-cats legend{font-weight:600;margin-block-end:8px}.wfo-wa-cats label{display:flex;gap:8px;align-items:center}
 .wfo-wa-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:10px}
-.wfo-wa-approve{margin-block:12px;padding:12px 14px;border:1px solid #d7e9df;border-radius:12px;background:#f6fbf8}.wfo-wa-switch{display:flex;align-items:flex-start;gap:10px}.wfo-wa-switch input{margin-block-start:3px}.wfo-wa-approve small{color:#555}.wfo-wa-approve ul{margin:8px 0 0;padding-inline-start:18px;font-size:13px;color:#555}
+.wfo-wa-approve{margin-block:12px;padding:12px 14px;border:1px solid var(--wfo-ok-line,#d7e9df);border-radius:12px;background:var(--wfo-surface-2,#f6fbf8)}.wfo-wa-switch{display:flex;align-items:flex-start;gap:10px}.wfo-wa-switch input{margin-block-start:3px}.wfo-wa-approve small{color:var(--wfo-muted-2,#555)}.wfo-wa-approve ul{margin:8px 0 0;padding-inline-start:18px;font-size:13px;color:var(--wfo-muted-2,#555)}

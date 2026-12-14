@@ -23,7 +23,7 @@
 
 /* status chips: icon + word, never colour alone */
 
-.wfo-home-holiday{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--wfo-r-ctl);background:#FFF2DE;color:#6B3E00;font-size:14px;box-shadow:var(--wfo-shadow)}
+.wfo-home-holiday{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--wfo-r-ctl);background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#6B3E00);font-size:14px;box-shadow:var(--wfo-shadow)}
 
 /* employee: today */
 .wfo-home-today{background:var(--wfo-surface);border-radius:var(--wfo-r-card);box-shadow:var(--wfo-shadow);padding:20px;display:flex;flex-direction:column;gap:16px}
@@ -39,12 +39,12 @@
 
 /* nudges */
 .wfo-home-nudges{display:flex;flex-direction:column;gap:10px}
-.wfo-nudge{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--wfo-r-card);background:#FFF7E8;color:#5A3700;box-shadow:var(--wfo-shadow)}
-.wfo-nudge-icon{width:42px;height:42px;flex:0 0 auto;border-radius:var(--wfo-r-sm);background:#FFE7B8;color:#8A4F00;display:flex;align-items:center;justify-content:center}
+.wfo-nudge{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--wfo-r-card);background:var(--wfo-warn-soft,#FFF7E8);color:var(--wfo-warn,#5A3700);box-shadow:var(--wfo-shadow)}
+.wfo-nudge-icon{width:42px;height:42px;flex:0 0 auto;border-radius:var(--wfo-r-sm);background:#FFE7B8;color:var(--wfo-warn,#8A4F00);display:flex;align-items:center;justify-content:center}
 .wfo-nudge-body{flex:1 1 auto;min-width:0}.wfo-nudge-body strong{font-size:14px}.wfo-nudge-body p{font-size:13px;line-height:1.45}
 .wfo-nudge-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
 .wfo-btn-sm{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:var(--wfo-r-sm);background:var(--wfo-hero-start);color:#fff!important;text-decoration:none;font-size:13px;font-weight:600}
-.wfo-nudge-dismiss{color:#5A3700;font-size:13px}
+.wfo-nudge-dismiss{color:var(--wfo-warn,#5A3700);font-size:13px}
 
 /* tiles */
 .wfo-home-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:14px 8px;padding:18px 12px}
@@ -52,8 +52,8 @@
 .wfo-tile-icon{position:relative;width:54px;height:54px;border-radius:calc(var(--wfo-r-sm) + 4px);display:flex;align-items:center;justify-content:center;transition:transform .15s}
 .wfo-tile:hover .wfo-tile-icon{transform:translateY(-2px)}
 .wfo-tile-label{max-width:100%;overflow-wrap:break-word}
-.wfo-home .is-green{background:#E6F7EF;color:#0F8A55}.wfo-home .is-blue{background:#E7EEFF;color:#2B5BD7}.wfo-home .is-purple{background:#F1EAFF;color:#6A3FD0}.wfo-home .is-amber{background:#FFF2DE;color:#B86A00}
-.wfo-home .is-teal{background:#E3F6F8;color:#0B7A8A}.wfo-home .is-rose{background:#FFE8EC;color:#C2264B}.wfo-home .is-lime{background:#EAF6E3;color:#3F7F12}.wfo-home .is-slate{background:#EEF0F5;color:#3B4466}
+.wfo-home .is-green{background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F8A55)}.wfo-home .is-blue{background:var(--wfo-info-soft,#E7EEFF);color:var(--wfo-info,#2B5BD7)}.wfo-home .is-purple{background:var(--wfo-violet-soft,#F1EAFF);color:var(--wfo-violet,#6A3FD0)}.wfo-home .is-amber{background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#B86A00)}
+.wfo-home .is-teal{background:var(--wfo-info-soft,#E3F6F8);color:var(--wfo-info,#0B7A8A)}.wfo-home .is-rose{background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#C2264B)}.wfo-home .is-lime{background:var(--wfo-ok-soft,#EAF6E3);color:var(--wfo-ok,#3F7F12)}.wfo-home .is-slate{background:var(--wfo-surface-2,#EEF0F5);color:var(--wfo-ink-2,#3B4466)}
 .wfo-badge{position:absolute;top:-5px;inset-inline-end:-5px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#E5484D;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--wfo-surface)}
 
 /* manager: numbers */
@@ -79,7 +79,7 @@
 .wfo-week-list li:last-child{border-bottom:0}
 .wfo-moments{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .wfo-moment{display:flex;gap:12px;align-items:center;padding:12px;border-radius:var(--wfo-r-sm);background:var(--wfo-bg)}
-.wfo-moment-icon{width:42px;height:42px;flex:0 0 auto;border-radius:var(--wfo-r-sm);background:#FFE8EC;color:#C2264B;display:flex;align-items:center;justify-content:center}
+.wfo-moment-icon{width:42px;height:42px;flex:0 0 auto;border-radius:var(--wfo-r-sm);background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#C2264B);display:flex;align-items:center;justify-content:center}
 .wfo-moment p{font-size:13px;color:var(--wfo-muted)}
 .wfo-home-overtime .wfo-muted{margin-top:10px}
 .wfo-home-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:32px 20px}
@@ -120,12 +120,12 @@
 .wfo-home-tasks li:first-child{border-top:0;padding-top:0}
 .wfo-home-tasks li form{margin:0;flex:0 0 auto}
 .wfo-app .wfo-home-task-btn{display:inline-flex;align-items:center;gap:4px;min-height:36px;margin:0;padding:0 12px;border:0;border-radius:10px;background:var(--wfo-pri-soft);color:var(--wfo-pri);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
-.wfo-app .wfo-home-task-btn.is-done{background:#E6F7EF;color:#0F6B43}
-.wfo-home-tasks li a{flex:1 1 auto;min-width:0;text-decoration:none;border-inline-start:3px solid #C9CDDB;padding-inline-start:10px}
+.wfo-app .wfo-home-task-btn.is-done{background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F6B43)}
+.wfo-home-tasks li a{flex:1 1 auto;min-width:0;text-decoration:none;border-inline-start:3px solid var(--wfo-info-line,#C9CDDB);padding-inline-start:10px}
 .wfo-home-tasks li.pr-urgent a{border-color:#E06A84}.wfo-home-tasks li.pr-high a{border-color:#E8A33A}.wfo-home-tasks li.pr-normal a{border-color:#6C8EEB}
 .wfo-home-tasks li b{display:block;font-size:14px;font-weight:600;color:var(--wfo-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
 .wfo-home-tasks li small{display:block;font-size:12px;color:var(--wfo-muted)}
-.wfo-home-tasks li small.is-late{color:#A51D3E;font-weight:600}
+.wfo-home-tasks li small.is-late{color:var(--wfo-bad,#A51D3E);font-weight:600}
 
 /* Branches (3.31.72): "Planned for today" beside the branch, and an upcoming day's branch. */
 .wfo-app .wfo-home-branch-note{color:var(--wfo-pri);font-weight:600}
