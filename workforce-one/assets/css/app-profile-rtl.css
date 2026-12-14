@@ -22,7 +22,7 @@
 .wfo-app .wfo-profile .wfo-profile-who h2{font-size:26px;font-weight:700;line-height:1.2;color:#fff;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:right}
 .wfo-app .wfo-profile .wfo-profile-sub{font-size:14px;color:rgba(255,255,255,.78);overflow-wrap:anywhere;text-align:right}
 .wfo-profile-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.wfo-profile-hero .wfo-chip.is-office{background:rgba(255,255,255,.95)}
+.wfo-profile-hero .wfo-chip.is-office{background:rgba(255,255,255,.95);color:#0F6B43}
 .wfo-profile-hero .wfo-chip.is-none{background:rgba(255,255,255,.14);color:#fff}
 
 /* today tiles */

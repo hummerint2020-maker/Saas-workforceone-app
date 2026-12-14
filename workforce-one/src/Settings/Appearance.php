@@ -217,29 +217,33 @@ final class Appearance
             // The automatic colour typed in again is stored as automatic, so it follows later brand changes.
             $out[$f] = $hex !== '' && strtoupper($hex) === strtoupper(self::darkDefaults($cfg)[substr($f, 5)]) ? '' : $hex;
         }
-        // Each check: [field, its colour, the colour it is read against, what is read]. A failure keeps the previous colour.
-        for ($round = 0; $round < 2; $round++) {
+        // Each check: [the text's field, the background's field, what is read]. On a failure the colour that was set is
+        // refused (the text's first when both were) and the previous one kept; then the checks run again.
+        $checks = [
+            ['dark_ink', 'dark_bg', 'text on the page background'],
+            ['dark_ink', 'dark_surface', 'text on cards'],
+            ['dark_muted', 'dark_surface', 'grey text on cards'],
+            ['', 'dark_primary', 'white text on buttons'],
+            ['', 'dark_header_start', 'white text on the header'],
+            ['', 'dark_header_end', 'white text on the header'],
+            ['', 'dark_highlight', 'text on the highlight'],
+        ];
+        for ($round = 0; $round < 8; $round++) {
             $p = self::darkPalette(array_merge($cfg, $out));
-            $checks = [
-                ['dark_ink', $p['ink'], $p['bg'], 'text on the page background'],
-                ['dark_ink', $p['ink'], $p['surface'], 'text on cards'],
-                ['dark_bg', $p['ink'], $p['bg'], 'text on the page background'],
-                ['dark_surface', $p['ink'], $p['surface'], 'text on cards'],
-                ['dark_muted', $p['muted'], $p['surface'], 'grey text on cards'],
-                ['dark_surface', $p['muted'], $p['surface'], 'grey text on cards'],
-                ['dark_primary', '#FFFFFF', $p['primary'], 'white text on buttons'],
-                ['dark_header_start', '#FFFFFF', $p['header_start'], 'white text on the header'],
-                ['dark_header_end', '#FFFFFF', $p['header_end'], 'white text on the header'],
-                ['dark_highlight', self::onColor($p['highlight'], $p['header_start']), $p['highlight'], 'text on the highlight'],
-            ];
             $failed = false;
-            foreach ($checks as [$f, $fg, $bg, $what]) {
-                if ($out[$f] === '' || ($f === 'dark_header_end' && $cfg['header_style'] === 'solid')) continue;
+            foreach ($checks as [$fgField, $bgField, $what]) {
+                if ($bgField === 'dark_header_end' && $cfg['header_style'] === 'solid') continue;
+                $bg = $p[substr($bgField, 5)];
+                $fg = $fgField !== '' ? $p[substr($fgField, 5)] : ($bgField === 'dark_highlight' ? self::onColor($bg, $p['header_start']) : '#FFFFFF');
                 $ratio = self::contrast($fg, $bg);
                 if ($ratio >= self::MIN_CONTRAST) continue;
+                $f = $fgField !== '' && $out[$fgField] !== '' && $out[$fgField] !== $prev[$fgField] ? $fgField
+                    : ($out[$bgField] !== '' && $out[$bgField] !== $prev[$bgField] ? $bgField : '');
+                if ($f === '') continue;   // only previous colours involved: handled below
                 $errors[] = sprintf('%s %s leaves %s hard to read (%.1f : 1, needs %.1f). The previous colour was kept.', self::fieldLabel($f), $out[$f], $what, $ratio, self::MIN_CONTRAST);
                 $out[$f] = $prev[$f];
                 $failed = true;
+                break;
             }
             if (!$failed) break;
         }
