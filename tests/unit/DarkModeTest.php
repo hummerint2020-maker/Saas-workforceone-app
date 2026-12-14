@@ -125,7 +125,8 @@ final class DarkModeTest extends TestCase
         $this->assertNotNull($o);
         $this->assertFalse($o['default']);
         $this->assertSame('bool', $o['kind']);
-        $s = FeatureSections::SECTIONS['dark_mode'];
+        $s = FeatureSections::get('dark_mode');
+        $this->assertNotNull($s);
         $this->assertSame('app', $s['tab']);
         $this->assertSame(['ews_feature_dark_mode'], $s['options']);
         $this->assertContains('dark_mode_present', FeatureSections::PAGE_HIDDEN);
