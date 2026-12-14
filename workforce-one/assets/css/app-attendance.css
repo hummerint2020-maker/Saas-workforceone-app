@@ -61,10 +61,10 @@
 .wfo-app .wfo-att .ews-att-plan-legend{display:flex;flex-wrap:wrap;gap:14px;margin:0;font-size:12px;color:var(--wfo-muted)}
 .wfo-app .wfo-att .ews-att-plan-legend span{display:inline-flex;align-items:center;gap:6px;padding:0;background:none;font-size:12px;font-weight:500;color:var(--wfo-muted)}
 .wfo-app .wfo-att .ews-att-plan-legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
-.wfo-app .wfo-att .ews-att-plan-legend i.office{background:#BDE9D2}
-.wfo-app .wfo-att .ews-att-plan-legend i.wfh{background:#C9D8FB}
-.wfo-app .wfo-att .ews-att-plan-legend i.leave{background:#DDCFFB}
-.wfo-app .wfo-att .ews-att-plan-legend i.trip{background:#FFDFAE}
+.wfo-app .wfo-att .ews-att-plan-legend i.office{background:var(--wfo-ok-soft,#BDE9D2)}
+.wfo-app .wfo-att .ews-att-plan-legend i.wfh{background:var(--wfo-info-soft,#C9D8FB)}
+.wfo-app .wfo-att .ews-att-plan-legend i.leave{background:var(--wfo-violet-soft,#DDCFFB)}
+.wfo-app .wfo-att .ews-att-plan-legend i.trip{background:var(--wfo-warn-soft,#FFDFAE)}
 
 /* the table */
 .wfo-app .wfo-att .ews-att-table-wrap{overflow:auto;padding:0;max-height:none}
@@ -134,7 +134,7 @@
 .wfo-app .wfo-attg-picker-list button{display:flex;align-items:center;gap:10px;min-height:38px;margin:0;padding:0 10px;border:0;border-radius:9px;background:transparent;color:var(--wfo-ink);font:inherit;font-size:13.5px;font-weight:500;text-align:start;cursor:pointer}
 .wfo-app .wfo-attg-picker-list button:hover,.wfo-app .wfo-attg-picker-list button:focus-visible{background:var(--wfo-bg);outline:none}
 .wfo-app .wfo-attg-picker-list button[aria-selected=true]{background:var(--wfo-pri-soft);font-weight:700}
-.wfo-attg-picker-list i{width:12px;height:12px;flex:0 0 auto;border-radius:4px;background:#C9CDDB}
+.wfo-attg-picker-list i{width:12px;height:12px;flex:0 0 auto;border-radius:4px;background:var(--wfo-info-soft,#C9CDDB)}
 .wfo-attg-picker-list .ews-plan-office i{background:#4DBB86}
 .wfo-attg-picker-list .ews-plan-wfh i{background:#6C8EEB}
 .wfo-attg-picker-list .ews-plan-vacation i,.wfo-attg-picker-list .ews-plan-sick-leave i,.wfo-attg-picker-list .ews-plan-annual-leave i{background:#A487E8}

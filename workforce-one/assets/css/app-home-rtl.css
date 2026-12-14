@@ -40,7 +40,7 @@
 /* nudges */
 .wfo-home-nudges{display:flex;flex-direction:column;gap:10px}
 .wfo-nudge{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--wfo-r-card);background:var(--wfo-warn-soft,#FFF7E8);color:var(--wfo-warn,#5A3700);box-shadow:var(--wfo-shadow)}
-.wfo-nudge-icon{width:42px;height:42px;flex:0 0 auto;border-radius:var(--wfo-r-sm);background:#FFE7B8;color:var(--wfo-warn,#8A4F00);display:flex;align-items:center;justify-content:center}
+.wfo-nudge-icon{width:42px;height:42px;flex:0 0 auto;border-radius:var(--wfo-r-sm);background:var(--wfo-warn-soft,#FFE7B8);color:var(--wfo-warn,#8A4F00);display:flex;align-items:center;justify-content:center}
 .wfo-nudge-body{flex:1 1 auto;min-width:0}.wfo-nudge-body strong{font-size:14px}.wfo-nudge-body p{font-size:13px;line-height:1.45}
 .wfo-nudge-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
 .wfo-btn-sm{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:var(--wfo-r-sm);background:var(--wfo-hero-start);color:#fff!important;text-decoration:none;font-size:13px;font-weight:600}

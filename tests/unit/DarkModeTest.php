@@ -131,4 +131,29 @@ final class DarkModeTest extends TestCase
         $this->assertSame(['ews_feature_dark_mode'], $s['options']);
         $this->assertContains('dark_mode_present', FeatureSections::PAGE_HIDDEN);
     }
+
+    public function testHighlightTextIsCheckedAgainstANewHeaderColour(): void
+    {
+        $r = A::fromPost(['dark_header_start' => '#5A5AA0'], null);
+        $this->assertSame('', $r['config']['dark_header_start'], 'the header colour that breaks the highlight text is refused');
+        $this->assertStringContainsString('text on the highlight', implode(' ', $r['errors']));
+    }
+
+    public function testDarkColoursSetBackToAutomaticAreReported(): void
+    {
+        // Grey text tuned for one surface; a new surface it does not read on is refused, not the grey text.
+        $r = A::fromPost(['dark_surface' => '#9A9A9A'], ['dark_muted' => '#9AA0BC']);
+        $this->assertSame('', $r['config']['dark_surface']);
+        $this->assertSame('#9AA0BC', $r['config']['dark_muted']);
+    }
+
+    public function testLegacyNamesStayOnTheApp(): void
+    {
+        $css = A::darkCss(A::config([]));
+        $this->assertMatchesRegularExpression('/html\[data-wfo-theme=dark\],[^{]*\{--wfo-[^}]*\}/', $css);
+        preg_match_all('/([^{}]+)\{(--ink:[^}]*)\}/', $css, $m);
+        $this->assertCount(2, $m[1]);
+        foreach ($m[1] as $sel) $this->assertStringNotContainsString('html[data-wfo-theme=dark],', $sel . ',');
+        $this->assertStringContainsString('.ews-login-wrap.wfo-login[data-wfo-theme=system]', $css);
+    }
 }

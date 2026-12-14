@@ -24,7 +24,7 @@
 .wfo-shell{display:grid;grid-template-columns:96px minmax(0,1fr);min-height:650px}
 .wfo-rail{background:var(--wfo-hero-start);padding:18px 10px;display:flex;flex-direction:column;gap:6px;border-start-start-radius:var(--wfo-r-card);border-end-start-radius:var(--wfo-r-card)}
 .wfo-rail-brand{width:52px;height:52px;margin:0 auto 12px;border-radius:16px;background:var(--wfo-hl);color:var(--wfo-hl-ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;text-decoration:none;overflow:hidden;flex:0 0 auto}
-.wfo-rail-brand img{width:100%;height:100%;object-fit:contain;background:var(--wfo-surface,#fff)}
+.wfo-rail-brand img{width:100%;height:100%;object-fit:contain;background:rgb(255,255,255)}
 .wfo-app .wfo-rail .ews-nav{display:flex;flex-direction:column;gap:4px}
 .wfo-app .wfo-rail .ews-nav a,.wfo-app .wfo-rail-logout{display:flex;flex-direction:column;align-items:center;gap:5px;margin:0;padding:10px 4px;border-radius:14px;color:rgba(255,255,255,.68);background:transparent;text-decoration:none;font-size:11px;font-weight:500;line-height:1.25;text-align:center}
 .wfo-app .wfo-rail .ews-nav a:hover,.wfo-app .wfo-rail-logout:hover{background:rgba(255,255,255,.08);color:#fff}

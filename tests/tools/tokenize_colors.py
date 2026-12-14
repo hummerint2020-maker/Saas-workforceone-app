@@ -92,6 +92,8 @@ def role(kind, h, solid_bg):
             return 'pri-soft'
         if l >= 0.9:
             return 'surface-2' if neutral else hue_role(hue) + '-soft'
+        if l >= 0.8 and not neutral:
+            return hue_role(hue) + '-soft'   # pale status fills (review 3.31.194: #FFE7B8, #FEF3C7)
         if l >= 0.8 and neutral:
             return 'line-strong'  # mid-grey fills: tracks, dividers, disabled
         return None

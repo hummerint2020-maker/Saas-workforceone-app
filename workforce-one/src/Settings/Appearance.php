@@ -226,7 +226,7 @@ final class Appearance
             ['', 'dark_primary', 'white text on buttons'],
             ['', 'dark_header_start', 'white text on the header'],
             ['', 'dark_header_end', 'white text on the header'],
-            ['', 'dark_highlight', 'text on the highlight'],
+            ['dark_header_start', 'dark_highlight', 'text on the highlight'],
         ];
         for ($round = 0; $round < 8; $round++) {
             $p = self::darkPalette(array_merge($cfg, $out));
@@ -234,12 +234,16 @@ final class Appearance
             foreach ($checks as [$fgField, $bgField, $what]) {
                 if ($bgField === 'dark_header_end' && $cfg['header_style'] === 'solid') continue;
                 $bg = $p[substr($bgField, 5)];
-                $fg = $fgField !== '' ? $p[substr($fgField, 5)] : ($bgField === 'dark_highlight' ? self::onColor($bg, $p['header_start']) : '#FFFFFF');
+                $fg = $bgField === 'dark_highlight' ? self::onColor($bg, $p['header_start']) : ($fgField !== '' ? $p[substr($fgField, 5)] : '#FFFFFF');
                 $ratio = self::contrast($fg, $bg);
                 if ($ratio >= self::MIN_CONTRAST) continue;
                 $f = $fgField !== '' && $out[$fgField] !== '' && $out[$fgField] !== $prev[$fgField] ? $fgField
                     : ($out[$bgField] !== '' && $out[$bgField] !== $prev[$bgField] ? $bgField : '');
-                if ($f === '') continue;   // only previous colours involved: handled below
+                if ($f === '') {
+                    // Only colours that were already there (or automatic ones that followed a brand change): said, not refused.
+                    $errors[] = sprintf('The dark colours leave %s hard to read (%.1f : 1, needs %.1f). Please pick other dark colours.', $what, $ratio, self::MIN_CONTRAST);
+                    continue;
+                }
                 $errors[] = sprintf('%s %s leaves %s hard to read (%.1f : 1, needs %.1f). The previous colour was kept.', self::fieldLabel($f), $out[$f], $what, $ratio, self::MIN_CONTRAST);
                 $out[$f] = $prev[$f];
                 $failed = true;
@@ -251,7 +255,9 @@ final class Appearance
         $p = self::darkPalette(array_merge($cfg, $out));
         if (self::contrast($p['ink'], $p['surface']) < self::MIN_CONTRAST || self::contrast($p['ink'], $p['bg']) < self::MIN_CONTRAST
             || self::contrast($p['muted'], $p['surface']) < self::MIN_CONTRAST) {
+            $was = array_filter(['dark_bg', 'dark_surface', 'dark_ink', 'dark_muted'], static function ($f) use ($out) { return $out[$f] !== ''; });
             foreach (['dark_bg', 'dark_surface', 'dark_ink', 'dark_muted'] as $f) $out[$f] = '';
+            if ($was) $errors[] = sprintf('The dark colours %s no longer read together with the new ones, so they were set back to automatic.', implode(', ', array_map([self::class, 'fieldLabel'], $was)));
         }
         return ['config' => $out, 'errors' => array_values(array_unique($errors))];
     }
@@ -305,18 +311,27 @@ final class Appearance
     public static function darkCss(array $cfg): string
     {
         $vars = '';
-        foreach (self::darkVars($cfg) as $k => $v) $vars .= $k . ':' . $v . ';';
+        $legacy = '';
+        foreach (self::darkVars($cfg) as $k => $v) {
+            if (strpos($k, '--wfo-') === 0) $vars .= $k . ':' . $v . ';';
+            else $legacy .= $k . ':' . $v . ';';
+        }
         $vars .= 'color-scheme:dark';
-        $sel = static function (string $t): string {
-            return implode(',', [
-                'html[data-wfo-theme=' . $t . ']',
+        // The --wfo-* tokens on <html> too (windows added to <body>); the older stylesheet's own names (--ink, --bg...) only on
+        // the app, so a site theme that uses the same names keeps its own colours around the app.
+        $sel = static function (string $t, bool $html): string {
+            return implode(',', array_merge($html ? ['html[data-wfo-theme=' . $t . ']'] : [], [
                 'html[data-wfo-theme=' . $t . '] .ews-app.wfo-app',
                 '.ews-app.wfo-app[data-wfo-theme=' . $t . ']',
                 'html[data-wfo-theme=' . $t . '] .ews-login-wrap.wfo-login',
-            ]);
+                '.ews-login-wrap.wfo-login[data-wfo-theme=' . $t . ']',
+            ]));
         };
-        return '@media screen{' . $sel('dark') . '{' . $vars . '}}'
-            . '@media screen and (prefers-color-scheme:dark){' . $sel('system') . '{' . $vars . '}}';
+        $block = static function (string $t) use ($sel, $vars, $legacy): string {
+            return $sel($t, true) . '{' . $vars . '}' . $sel($t, false) . '{' . $legacy . '}';
+        };
+        return '@media screen{' . $block('dark') . '}'
+            . '@media screen and (prefers-color-scheme:dark){' . $block('system') . '}';
     }
 
     /**

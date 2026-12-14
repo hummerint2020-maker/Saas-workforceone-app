@@ -198,7 +198,7 @@ dialog.wfo-sheet[open]{animation:wfo-sheet-in .2s ease-out}
 .wfo-app .wfo-tk-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--wfo-muted)}
 .wfo-app .wfo-tk-legend i,.wfo-app .wfo-tk-bar-track i{display:inline-block;height:10px;border-radius:3px}
 .wfo-app .wfo-tk-legend i{width:14px;margin-inline-start:8px}
-.wfo-app i.is-todo{background:#C9CDDB}.wfo-app i.is-prog{background:#6C8EEB}.wfo-app i.is-late{background:#E06A84}
+.wfo-app i.is-todo{background:var(--wfo-info-soft,#C9CDDB)}.wfo-app i.is-prog{background:#6C8EEB}.wfo-app i.is-late{background:#E06A84}
 .wfo-app .wfo-tk-load-row{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(120px,2fr) 80px 100px 150px;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid var(--wfo-line);font-size:13.5px;color:var(--wfo-ink)}
 .wfo-tk-load-who{display:flex;align-items:center;gap:10px;min-width:0}
 .wfo-app .wfo-tk-load-who b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
