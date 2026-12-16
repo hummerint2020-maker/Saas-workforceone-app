@@ -49,7 +49,7 @@ trait EWS_Attendance_Insights_Trait {
         $actual=Insights::actual(['holiday'=>isset($holidays[$date]),'rule'=>$rule,'requires_sign_in'=>$requires,
             'classification'=>$in?$this->sign_in_classification($in->event_at,$employee_id):null,'legacy_late'=>$in&&$in->event_type==='late_sign_in',
             'date'=>$date,'today'=>$today,'past_cutoff'=>$past_cutoff],$planned);
-        return ['plan'=>Insights::planCategory($planned,$rule),'actual'=>$actual,'time'=>$in?date_i18n('H:i',strtotime($in->event_at)):'',
+        return ['plan'=>Insights::planCategory($planned,$rule),'actual'=>$actual,'time'=>$in?date_i18n('H:i',strtotime($in->event_at)):'','in_at'=>$in?(string)$in->event_at:'',
             'missing_sign_out'=>$in && empty($ev['sign_out']) && $date<=$today,'expected'=>$requires && !isset($holidays[$date])];
     }
 
@@ -151,6 +151,19 @@ trait EWS_Attendance_Insights_Trait {
     }
 
     /**
+     * Who the employee app's Attendance Insights shows: everyone for a site admin, the viewer's department for anyone else
+     * (nobody without one), then the team filter. Shared by the page and the Pulse refresh (3.31.195), so they cannot differ.
+     * @return array{emps:object[],team_options:string[],teams_by_emp:array<int,string[]>}
+     */
+    private function insights_app_scope($team){
+        $this->ensure_departments_schema();
+        $all=current_user_can('manage_options');
+        $department=$all?0:(int)$this->current_department_id();
+        [$team_options,$teams_by_emp]=($all||$department)?$this->insights_teams($department):[[],[]];
+        return ['emps'=>$this->insights_employees($this->department_scoped_employees($this->emps()),$team,$teams_by_emp),'team_options'=>$team_options,'teams_by_emp'=>$teams_by_emp];
+    }
+
+    /**
      * Employee app → Attendance Insights (?ews_view=attendance-insights): the focus day and its week,
      * limited to the viewer's department. Same numbers as the wp-admin page (insights_compute()).
      * View: templates/app/attendance-insights.php; drawer: assets/js/app-attendance-insights.js.
@@ -164,11 +177,10 @@ trait EWS_Attendance_Insights_Trait {
         [$dates]=$this->week_dates_configured($focus);
         if(!$dates)$dates=[$focus];
         $week_start=$dates[0];$week_end=$dates[count($dates)-1];
-        $this->ensure_departments_schema();
-        $all=current_user_can('manage_options');
-        $department=$all?0:(int)$this->current_department_id();
-        [$team_options,$teams_by_emp]=($all||$department)?$this->insights_teams($department):[[],[]];
-        $emps=$this->insights_employees($this->department_scoped_employees($this->emps()),$team,$teams_by_emp);
+        $scope=$this->insights_app_scope($team);
+        ['emps'=>$emps,'team_options'=>$team_options]=$scope;
+        // The Pulse look (3.31.195): its own page while it is on; the page below is unchanged.
+        if($this->insights_pulse_enabled())return $this->insights_pulse_content($focus,$today,$team,$dates,$scope);
         ['drill'=>$drill,'focus_drill'=>$focus_drill]=$this->insights_compute($emps,$dates,$focus,$today);
         $url=function($date)use($team){return add_query_arg(['focus_date'=>$date,'team'=>$team],$this->app_view_url('attendance-insights'));};
         wp_enqueue_script('workforce-one-app-attendance-insights');

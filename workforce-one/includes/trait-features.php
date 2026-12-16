@@ -71,6 +71,7 @@ trait EWS_Features_Trait {
                 'system_messages'=>$this->system_messages_enabled(),
                 'skeleton'=>(bool)(int)$this->option('ews_feature_skeleton'),
                 'dark_mode'=>$this->dark_mode_enabled(),
+                'insights_pulse'=>$this->insights_pulse_enabled(),
                 'daily_workers'=>$this->dw_enabled(),
                 'office_minimum'=>$this->om_enabled(),
                 'week_lock'=>$this->week_lock_enabled(),
@@ -208,7 +209,7 @@ trait EWS_Features_Trait {
             'hr_letters'=>$st($on['hr_letters'],[$on['hr_letters']&&!$d['hr_letters']['hr_set']?__('HR letters: HR is not set in Approval Workflows','workforce-one'):'',
                 $on['hr_letters']&&!$on['my_approvals']?__('HR letters: My approvals is off','workforce-one'):'']),
             'occasions'=>$st($on['occasions'],[!empty($d['occasions']['ended'])?__('Occasions: the occasion has ended','workforce-one'):'']),
-            'app_api'=>$st($on['app_api']),'health'=>$st($on['health']),'skeleton'=>$st($on['skeleton']),'dark_mode'=>$st($on['dark_mode']),'system_messages'=>$st($on['system_messages']),
+            'app_api'=>$st($on['app_api']),'health'=>$st($on['health']),'skeleton'=>$st($on['skeleton']),'dark_mode'=>$st($on['dark_mode']),'insights_pulse'=>$st($on['insights_pulse']),'system_messages'=>$st($on['system_messages']),
             'substitutes'=>$st($on['substitutes']),'signin_attempts'=>$st(!empty($d['evidence']['attempts'])),
             'office_minimum'=>$st($on['office_minimum'],[!empty($d['office_minimum']['mgr'])&&(int)$d['office_minimum']['mgr_min']>count($d['om_managers'])?__('Office minimum: more managers asked for than there are','workforce-one'):'']),
             'ai_reports'=>$st(!empty($ai['reports'])||!empty($ai['summary']),[$ai['key']!=='set'&&((!empty($ai['reports'])&&$ai['provider']==='gemini')||!empty($ai['summary']))?__('AI on reports: it needs a Gemini key that works','workforce-one'):'']),
@@ -413,6 +414,11 @@ trait EWS_Features_Trait {
         if(isset($post['skeleton_present']) && (bool)(int)$this->option('ews_feature_skeleton')!==$flag('skeleton_enabled')){
             update_option('ews_feature_skeleton',$flag('skeleton_enabled')?1:0,false);
             $this->audit('skeleton_feature_update','settings',0,$flag('skeleton_enabled')?'enabled':'disabled');
+        }
+        // Attendance Insights, the Pulse look (3.31.195): written only when switched.
+        if(isset($post['insights_pulse_present']) && $this->insights_pulse_enabled()!==$flag('insights_pulse_enabled')){
+            update_option('ews_feature_insights_pulse',$flag('insights_pulse_enabled')?1:0,false);
+            $this->audit('insights_pulse_feature_update','settings',0,$flag('insights_pulse_enabled')?'enabled':'disabled');
         }
         // Dark mode (3.31.194): written only when switched; the employees' choices are kept while it is off.
         if(isset($post['dark_mode_present']) && $this->dark_mode_enabled()!==$flag('dark_mode_enabled')){
