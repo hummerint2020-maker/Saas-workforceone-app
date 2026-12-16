@@ -5,10 +5,16 @@
 .wfo-pulse{
     --pz-ok:var(--wfo-ok,#0F8A55);--pz-late:var(--wfo-warn,#B86A00);--pz-bad:var(--wfo-bad,#C2264B);--pz-wait:var(--wfo-muted,#6A7090);
     --pz-other:var(--wfo-ink-2,#3B4466);--pz-leave:var(--wfo-violet,#6A3FD0);--pz-missing:var(--wfo-info,#2B5BD7);
-    --pz-office:var(--wfo-ok,#0F8A55);--pz-wfh:var(--wfo-info,#2B5BD7);--pz-trip:var(--wfo-warn,#B86A00);--pz-notset:var(--wfo-muted,#6A7090);
+    /* Places (the week): one teal family, a hue no status uses, stepped by lightness: Office, WFH, Business trip. */
+    --pz-place:rgb(11,114,133);--pz-office:var(--pz-place);
+    --pz-wfh:color-mix(in srgb,var(--pz-place) 60%,var(--wfo-surface,#fff));--pz-trip:color-mix(in srgb,var(--pz-place) 32%,var(--wfo-surface,#fff));
+    --pz-notset:var(--wfo-muted,#6A7090);
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start
 }
 .wfo-pulse>*{min-width:0}
+/* Dark mode (3.31.194): the teal is the page's own colour, so it gets its dark step here, where the theme tokens change. */
+html[data-wfo-theme=dark] .wfo-pulse,.ews-app[data-wfo-theme=dark] .wfo-pulse{--pz-place:rgb(76,195,207)}
+@media screen and (prefers-color-scheme:dark){html[data-wfo-theme=system] .wfo-pulse,.ews-app[data-wfo-theme=system] .wfo-pulse{--pz-place:rgb(76,195,207)}}
 /* The app's frame hides what overflows; 'clip' still clips but keeps the date bar sticky on a phone (only while Pulse is on: this file). */
 .ews-app.wfo-app:has(.wfo-pulse){overflow:clip}
 .wfo-pulse-datebar,.wfo-pulse-offnote,.wfo-pulse-week{grid-column:1/-1}
@@ -99,6 +105,8 @@
 .wfo-pulse-heat td{padding:0}
 .wfo-app .wfo-pulse-cell{position:relative;isolation:isolate;display:grid;place-items:center;width:100%;min-height:38px;border:0;border-radius:10px;background:var(--wfo-surface-2,#F6F7FB);font:inherit;font-weight:700;color:var(--wfo-ink,#141A33);cursor:pointer;overflow:hidden}
 .wfo-pulse-cell::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--pz-c);opacity:0}
+/* A count is a magnitude: every place row's cells use the one teal, the level gives the amount (the row name says which place). */
+.wfo-pulse-cell.is-office,.wfo-pulse-cell.is-wfh,.wfo-pulse-cell.is-trip{--pz-c:var(--pz-place)}
 .wfo-pulse-cell.lv1::before{opacity:.16}.wfo-pulse-cell.lv2::before{opacity:.3}.wfo-pulse-cell.lv3::before{opacity:.45}.wfo-pulse-cell.lv4::before{opacity:.6}
 .wfo-pulse-cell.is-zero{color:var(--wfo-muted,#6A7090);font-weight:500;opacity:.6;cursor:default}
 .wfo-pulse-cell:focus-visible{outline:2px solid var(--wfo-pri,#5B3FD9);outline-offset:2px}
