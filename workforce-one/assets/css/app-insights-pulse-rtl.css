@@ -80,6 +80,10 @@
 .wfo-pulse-col i.is-ok{background:var(--pz-ok)}.wfo-pulse-col i.is-late{background:var(--pz-late)}
 .wfo-pulse-col i.is-wait{background:repeating-linear-gradient(-45deg,var(--wfo-line-strong,#D6D9E6) 0 6px,var(--wfo-surface-2,#F1F2F7) 6px 12px)}
 .wfo-pulse-bar small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wfo-pulse-bars.is-dense .wfo-pulse-bar:nth-child(even):not(.is-pending) small{visibility:hidden}
+.wfo-pulse-bars.is-dense .wfo-pulse-bar small{overflow:visible;text-overflow:clip}
+.wfo-pulse-bar.is-pending{align-items:flex-end}
+.wfo-pulse-bar.is-pending small{overflow:visible;text-overflow:clip}
 
 /* ---------------------------------------------------------------- week: heat map (computer), list of days (phone) */
 .wfo-pulse-heatwrap{overflow-x:auto}
@@ -153,6 +157,8 @@ a.wfo-pulse-person:hover b{text-decoration:underline}
     .wfo-pulse-ring{margin:0 auto;width:170px;height:170px}
     .wfo-pulse-ringtext b{font-size:36px}
     .wfo-pulse-bars{height:140px;gap:5px}
+    .wfo-pulse-bars.is-dense .wfo-pulse-bar:not(:nth-child(4n+1)):not(.is-pending) small{visibility:hidden}
+    .wfo-pulse-bars.is-dense .wfo-pulse-bar:nth-child(4n+1) small{position:relative;z-index:1}
     .wfo-pulse-heatwrap{display:none}
     .wfo-app .wfo-pulse-days{display:flex}
 }

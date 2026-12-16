@@ -12,7 +12,7 @@ final class Pulse
     /** The ring's parts, in drawing order. 'Other' = expected to sign in, but in none of the others (a business trip that needs one). */
     public const RING = ['Present', 'Late', 'Pending', 'Absent', 'Other'];
     public const STEP = 30;
-    public const MAX_BARS = 24;
+    public const MAX_BARS = 12;   // 6 hours; earlier sign-ins fold into one 'before' bar
 
     /**
      * The ring: everyone expected to sign in (owner, decision 3), by what they did.

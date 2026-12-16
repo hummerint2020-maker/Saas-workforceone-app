@@ -75,17 +75,18 @@ $total = (int) $ring['total'];
     if (!$view['bars'] && !$pending): ?>
     <p class="wfo-pulse-empty"><?php esc_html_e('Nobody has signed in yet.', 'workforce-one'); ?></p>
     <?php else: ?>
-    <div class="wfo-pulse-bars" role="group" aria-label="<?php esc_attr_e('Sign-ins every 30 minutes', 'workforce-one'); ?>">
+    <div class="wfo-pulse-bars<?php echo count($view['bars']) + ($pending ? 1 : 0) > 8 ? ' is-dense' : ''; ?>" role="group" aria-label="<?php esc_attr_e('Sign-ins every 30 minutes', 'workforce-one'); ?>">
         <?php foreach ($view['bars'] as $b):
             $on = count($b['on_time']); $lt = count($b['late']); $all = $on + $lt;
             $to = \WorkforceOne\Attendance\Pulse::label((int) $b['to'])['time'];
             $label = $b['edge'] === 'before' ? sprintf(/* translators: %s: time */ __('before %s', 'workforce-one'), $b['label']) : $b['label'] . ($b['day'] > 0 ? ' +1' : '');
+            $shown = $b['edge'] === 'before' ? '‹ ' . $b['label'] : $label;
             $aria = $b['edge'] === 'before' ? $label : $b['label'] . '–' . $to;
             $aria .= ': ' . sprintf(/* translators: 1: people on time, 2: people late */ __('%1$d on time, %2$d late', 'workforce-one'), $on, $lt);
         ?>
         <button type="button" class="wfo-pulse-bar<?php echo $all ? '' : ' is-empty'; ?>" <?php echo $all ? '' : 'disabled'; ?> data-pulse-list="bar:<?php echo (int) $b['from']; ?>" data-pulse-title="<?php echo esc_attr($label); ?>" aria-label="<?php echo esc_attr($aria); ?>">
             <span class="wfo-pulse-col" style="--h:<?php echo $max ? round($all / $max, 3) : 0; ?>"><i class="is-late" style="flex-grow:<?php echo (int) $lt; ?>"></i><i class="is-ok" style="flex-grow:<?php echo (int) $on; ?>"></i></span>
-            <small><?php echo esc_html($label); ?></small>
+            <small><?php echo esc_html($shown); ?></small>
         </button>
         <?php endforeach; ?>
         <?php if ($pending): ?>
