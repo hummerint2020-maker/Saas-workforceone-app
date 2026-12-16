@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attendance Insights – new look</title>
+<style>
+@font-face{font-family:'Alexandria';src:url(../../../workforce-one/assets/fonts/alexandria/alexandria-latin.woff2) format('woff2');font-weight:100 900}
+:root{
+  --hero:linear-gradient(135deg,#13235B 0%,#37319A 55%,#5B3FD9 100%);--pri:#5B3FD9;--pri-soft:#EBE8FA;--hl:#FFC83D;
+  --bg:#F3F4FA;--surface:#fff;--surface-2:#F6F7FB;--ink:#141A33;--ink-2:#3B4466;--muted:#6A7090;--line:#E8E9F2;
+  /* one colour per meaning, used everywhere on the page */
+  --office:#0F8A55;--office-soft:#E6F7EF;
+  --wfh:#2B5BD7;--wfh-soft:#E7EEFF;
+  --leave:#6A3FD0;--leave-soft:#F1EAFF;
+  --trip:#B86A00;--trip-soft:#FFF2DE;
+  --present:#0F8A55;--late:#C26A00;--absent:#C2264B;--missing:#8A3FC2;--waiting:#9AA0BC;
+  --r-card:20px;--r-ctl:14px;--shadow:0 8px 24px rgba(19,35,91,.08)
+}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EBF3;font-family:'Alexandria',system-ui,sans-serif;color:var(--ink)}
+.sheet{max-width:1560px;margin:0 auto;padding:32px 24px 64px}
+.sheet>h1{font-size:22px;margin:0 0 4px}
+.sheet>p{margin:0 0 24px;color:var(--muted);font-size:14px;max-width:900px;line-height:1.6}
+.label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.row{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+
+/* ---------- shared pieces ---------- */
+.app{background:var(--bg);border-radius:24px;padding:20px;box-shadow:0 20px 60px rgba(19,35,91,.12)}
+.hero{background:var(--hero);color:#fff;border-radius:var(--r-card);padding:20px 24px;display:flex;justify-content:space-between;align-items:center}
+.hero small{opacity:.75;font-size:12px}
+.hero h2{margin:2px 0 0;font-size:24px}
+.hero .me{display:flex;gap:10px}
+.hero .me span{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center}
+.hero .me span.av{border-radius:999px;background:#fff;color:#13235B;font-weight:700;font-size:13px}
+.card{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);padding:20px}
+.card h3{margin:0;font-size:16px}
+.card .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;color:var(--ink-2)}
+.ico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* date bar: one control */
+.datebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.datenav{display:flex;align-items:center;background:var(--surface);border-radius:999px;box-shadow:var(--shadow);padding:4px}
+.datenav button{width:36px;height:36px;border:0;border-radius:999px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center}
+.datenav b{padding:0 14px;font-size:15px;white-space:nowrap}
+.datenav b small{display:block;font-weight:500;font-size:11px;color:var(--muted);text-align:center}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;box-shadow:var(--shadow);color:var(--ink-2)}
+.chip.today{background:var(--pri);color:#fff}
+.spacer{flex:1}
+
+/* today summary */
+.big{display:flex;align-items:baseline;gap:8px}
+.big b{font-size:40px;line-height:1}
+.big span{color:var(--muted);font-size:15px}
+.bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:#ECEEF5;margin:14px 0 6px;gap:2px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.st{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--surface-2);font-size:13px;color:var(--ink-2);text-decoration:none;flex:1 1 140px;min-width:0}
+.st b{font-size:20px;color:var(--ink);margin-inline-start:auto}
+.st i{width:10px;height:10px;border-radius:3px;flex:none}
+.st.zero{opacity:.55}
+.st.zero b{font-size:15px;color:var(--muted)}
+.st .go{color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin-top:10px}
+
+/* planned */
+.plan{display:flex;flex-wrap:wrap;gap:10px}
+.pl{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;flex:1 1 150px}
+.pl .pi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.7)}
+.pl b{display:block;font-size:22px;line-height:1.1}
+.pl span{font-size:12.5px;font-weight:600}
+.pl.office{background:var(--office-soft);color:var(--office)}
+.pl.wfh{background:var(--wfh-soft);color:var(--wfh)}
+.pl.leave{background:var(--leave-soft);color:var(--leave)}
+.pl b{color:var(--ink)}
+.zeros{font-size:12.5px;color:var(--muted);margin-top:10px}
+
+/* weekly table */
+.wk{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.wk th{font-size:12px;font-weight:600;color:var(--muted);text-align:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+.wk th small{display:block;font-weight:500;font-size:11px;color:var(--ink-2)}
+.wk th:first-child,.wk td:first-child{text-align:start;width:180px}
+.wk td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center}
+.wk tr:last-child td{border-bottom:0}
+.wk .today{background:#F4F2FE}
+.wk th.today{color:var(--pri)}
+.wk .cat{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink-2)}
+.wk .cat i{width:10px;height:10px;border-radius:3px}
+.n{display:inline-block;min-width:40px;padding:5px 10px;border-radius:999px;font-weight:700}
+.n.office{background:var(--office-soft);color:var(--office)}
+.n.wfh{background:var(--wfh-soft);color:var(--wfh)}
+.n.leave{background:var(--leave-soft);color:var(--leave)}
+.n.trip{background:var(--trip-soft);color:var(--trip)}
+.z{color:#B8BCCF}
+.wk td.tot,.wk th.tot{font-weight:700;color:var(--ink);border-inline-start:1px solid var(--line)}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+
+/* desktop layout */
+.desk{width:1180px}
+.dgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-bottom:16px}
+
+/* people panel */
+.panel{width:330px}
+.person{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.person:last-child{border-bottom:0}
+.person .a{width:34px;height:34px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--pri-soft);color:var(--pri)}
+.person b{display:block;font-size:13.5px}
+.person small{color:var(--muted)}
+.person .t{margin-inline-start:auto;font-weight:700;color:var(--late)}
+
+/* phones */
+.phone{width:390px;height:844px;border-radius:44px;background:#0d1020;padding:12px;box-shadow:0 30px 60px rgba(19,35,91,.25);flex:none}
+.screen{width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--bg);position:relative;display:flex;flex-direction:column}
+.scroll{flex:1;overflow:hidden;padding:0 14px 90px}
+.phone .hero{border-radius:0 0 22px 22px;padding:44px 18px 16px;margin:0 -14px}
+.phone .hero h2{font-size:21px}
+.sticky{position:sticky;top:0;z-index:2;padding:10px 0;background:var(--bg);display:flex;gap:8px;align-items:center}
+.sticky .datenav{flex:1;justify-content:space-between}
+.sticky .datenav b{font-size:14px;padding:0 6px}
+.phone .card{padding:16px;margin-bottom:12px}
+.phone .big b{font-size:34px}
+.phone .st{flex:1 1 100%;padding:11px 12px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:78px;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;padding-bottom:10px;font-size:10.5px;color:var(--muted)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tabbar .on{color:var(--pri);font-weight:700}
+.tabbar .clock{width:54px;height:54px;border-radius:999px;background:#13235B;color:#fff;display:grid;place-items:center;margin-top:-26px;border:4px solid var(--surface)}
+.days{display:flex;flex-direction:column;gap:8px}
+.day{display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2)}
+.day.today{background:#F1EEFE;outline:2px solid var(--pri)}
+.day b{font-size:13px}
+.day b small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.stack{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:2px}
+.stack i{display:block}
+.day .tt{font-weight:700;text-align:end}
+.day .nums{grid-column:2/4;display:flex;gap:10px;font-size:11.5px;color:var(--ink-2)}
+.day .nums span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:4px;background:currentColor;vertical-align:0}
+.dim{position:absolute;inset:0;background:rgba(10,14,32,.45);z-index:3}
+.bsheet{z-index:4;position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 18px 24px;max-height:70%}
+.bsheet .grab{width:40px;height:5px;border-radius:9px;background:#D6D9E6;margin:0 auto 14px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.call{font-size:12px;font-weight:600;color:var(--pri);margin-inline-start:8px}
+.caps{display:flex;gap:16px;flex-wrap:wrap;margin-top:28px}
+.cap{flex:1 1 300px;background:#fff;border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+.cap b{color:var(--ink)}
+.cap ol{margin:6px 0 0;padding-inline-start:18px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+  <symbol id="team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></symbol>
+  <symbol id="office" viewBox="0 0 24 24"><path d="M4 21V6l8-3 8 3v15M9 21v-5h6v5M8 9h2M14 9h2M8 13h2M14 13h2"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v10h14V10"/></symbol>
+  <symbol id="leave" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9ZM12 12v7a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
+
+<div class="sheet">
+  <h1>Attendance Insights: new look (mockup)</h1>
+  <p>Sample numbers, as on a working morning at 10:30. Every change comes from the two reviews (computer and phone). The data and who can see the page stay the same; only how it is shown changes.</p>
+
+  <!-- ===================== DESKTOP ===================== -->
+  <div class="label">Computer</div>
+  <div class="row">
+  <div class="app desk">
+    <div class="hero"><div><small>WE Data · Workforce One</small><h2>Attendance Insights</h2></div>
+      <div class="me"><span><svg class="ico" style="width:20px;height:20px"><use href="#bell"/></svg></span><span class="av">AM</span></div></div>
+
+    <div class="datebar">
+      <div class="datenav"><button><svg class="ico"><use href="#l"/></svg></button><b>Wed, 16 Dec 2026<small>Week 13 – 17 Dec</small></b><button><svg class="ico"><use href="#r"/></svg></button></div>
+      <span class="chip today">Today</span>
+      <span class="spacer"></span>
+      <span class="chip"><svg class="ico"><use href="#team"/></svg>All teams ▾</span>
+    </div>
+
+    <div class="dgrid">
+      <div class="card">
+        <div class="head"><div><h3>Today's attendance</h3><div class="sub">Updated 10:30 · tap a number to see who</div></div></div>
+        <div class="big"><b>18</b><span>of 22 expected have signed in</span></div>
+        <div class="bar"><i style="width:68%;background:var(--present)"></i><i style="width:14%;background:var(--late)"></i><i style="width:18%;background:#D6D9E6"></i></div>
+        <div class="legend" style="margin-top:12px">
+          <a class="st"><i style="background:var(--present)"></i>On time<b>15</b></a>
+          <a class="st"><i style="background:var(--late)"></i>Late<b>3</b></a>
+          <a class="st"><i style="background:var(--waiting)"></i>Not signed in yet<b>4</b></a>
+        </div>
+        <div class="legend" style="margin-top:8px">
+          <a class="st zero"><i style="background:var(--absent)"></i>Absent<b>0</b></a>
+          <a class="st zero"><i style="background:var(--missing)"></i>No sign-out<b>0</b></a>
+          <a class="st"><i style="background:var(--leave)"></i>On leave<b>3</b></a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><div><h3>Planned for today</h3><div class="sub">From the schedule</div></div></div>
+        <div class="plan">
+          <a class="pl office"><span class="pi"><svg class="ico"><use href="#office"/></svg></span><div><b>11</b><span>Office</span></div></a>
+          <a class="pl wfh"><span class="pi"><svg class="ico"><use href="#home"/></svg></span><div><b>11</b><span>WFH</span></div></a>
+          <a class="pl leave"><span class="pi"><svg class="ico"><use href="#leave"/></svg></span><div><b>3</b><span>Leave</span></div></a>
+        </div>
+        <div class="zeros">None today: Business trip · Other · Absent · Not set</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head"><div><h3>This week</h3><div class="sub">Planned, from the schedule</div></div><button class="btn">Export</button></div>
+      <table class="wk">
+        <thead><tr><th>Workforce</th><th>Sun<small>13 Dec</small></th><th>Mon<small>14 Dec</small></th><th>Tue<small>15 Dec</small></th><th class="today">Wed · today<small>16 Dec</small></th><th>Thu<small>17 Dec</small></th><th class="tot">Week</th></tr></thead>
+        <tbody>
+          <tr><td><span class="cat"><i style="background:var(--office)"></i>Office</span></td><td><span class="n office">9</span></td><td><span class="n office">10</span></td><td><span class="n office">9</span></td><td class="today"><span class="n office">11</span></td><td><span class="n office">10</span></td><td class="tot">49</td></tr>
+          <tr><td><span class="cat"><i style="background:var(--wfh)"></i>WFH</span></td><td><span class="n wfh">11</span></td><td><span class="n wfh">11</span></td><td><span class="n wfh">13</span></td><td class="today"><span class="n wfh">11</span></td><td><span class="n wfh">13</span></td><td class="tot">59</td></tr>
+          <tr><td><span class="cat"><i style="background:var(--leave)"></i>Leave</span></td><td><span class="n leave">4</span></td><td><span class="n leave">4</span></td><td><span class="n leave">3</span></td><td class="today"><span class="n leave">3</span></td><td><span class="n leave">2</span></td><td class="tot">16</td></tr>
+          <tr><td><span class="cat"><i style="background:var(--trip)"></i>Business trip</span></td><td><span class="n trip">1</span></td><td><span class="z">0</span></td><td><span class="z">0</span></td><td class="today"><span class="z">0</span></td><td><span class="z">0</span></td><td class="tot">1</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Rows with nothing this week (Other, Absent, Not set) are hidden. Fri and Sat are days off.</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="label">A number clicked: who is behind it</div>
+    <div class="card panel">
+      <div class="head"><div><h3>Late today · 3</h3><div class="sub">Wed 16 Dec · All teams</div></div><button class="btn">✕</button></div>
+      <div class="person"><span class="a">LL</span><div><b>Lina Late</b><small>Sales · Office</small></div><span class="t">+42 min</span></div>
+      <div class="person"><span class="a">AK</span><div><b>Ahmed Kamal</b><small>Ops · Office</small></div><span class="t">+18 min</span></div>
+      <div class="person"><span class="a">SS</span><div><b>Sam Sales</b><small>Sales · WFH</small></div><span class="t">+9 min</span></div>
+      <div class="hint">Each name opens the employee's day.</div>
+    </div>
+  </div>
+  </div>
+
+  <!-- ===================== PHONE ===================== -->
+  <div class="label" style="margin-top:40px">Phone</div>
+  <div class="row">
+    <!-- phone 1: today -->
+    <div class="phone"><div class="screen">
+      <div class="scroll">
+        <div class="hero"><div><small>WE Data · Workforce One</small><h2>Attendance Insights</h2></div><div class="me"><span class="av" style="width:38px;height:38px">AM</span></div></div>
+        <div class="sticky">
+          <div class="datenav"><button><svg class="ico"><use href="#l"/></svg></button><b>Wed, 16 Dec</b><button><svg class="ico"><use href="#r"/></svg></button></div>
+          <span class="chip" style="padding:10px 12px"><svg class="ico"><use href="#team"/></svg>All ▾</span>
+        </div>
+        <div class="card">
+          <h3>Today's attendance</h3><div class="sub">Updated 10:30</div>
+          <div class="big" style="margin-top:10px"><b>18</b><span>of 22 signed in</span></div>
+          <div class="bar"><i style="width:68%;background:var(--present)"></i><i style="width:14%;background:var(--late)"></i><i style="width:18%;background:#D6D9E6"></i></div>
+          <div class="legend" style="margin-top:10px">
+            <a class="st"><i style="background:var(--present)"></i>On time<b>15</b><span class="go">›</span></a>
+            <a class="st"><i style="background:var(--late)"></i>Late<b>3</b><span class="go">›</span></a>
+            <a class="st"><i style="background:var(--waiting)"></i>Not signed in yet<b>4</b><span class="go">›</span></a>
+            <a class="st"><i style="background:var(--leave)"></i>On leave<b>3</b><span class="go">›</span></a>
+          </div>
+          <div class="zeros">None: Absent · No sign-out</div>
+        </div>
+        <div class="card">
+          <h3>Planned for today</h3>
+          <div class="plan" style="margin-top:10px">
+            <a class="pl office" style="flex-basis:30%;padding:10px"><div><b>11</b><span>Office</span></div></a>
+            <a class="pl wfh" style="flex-basis:30%;padding:10px"><div><b>11</b><span>WFH</span></div></a>
+            <a class="pl leave" style="flex-basis:30%;padding:10px"><div><b>3</b><span>Leave</span></div></a>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar"><div><svg class="ico" style="width:22px;height:22px"><use href="#home"/></svg>Dashboard</div><div><svg class="ico" style="width:22px;height:22px"><use href="#cal"/></svg>Schedule</div><div><span class="clock"><svg class="ico" style="width:22px;height:22px"><use href="#clock"/></svg></span></div><div><svg class="ico" style="width:22px;height:22px"><use href="#leave"/></svg>Leave</div><div class="on"><svg class="ico" style="width:22px;height:22px"><use href="#grid"/></svg>More</div></div>
+    </div></div>
+
+    <!-- phone 2: the week as a list of days -->
+    <div class="phone"><div class="screen">
+      <div class="scroll" style="padding-top:44px">
+        <div class="sticky">
+          <div class="datenav"><button><svg class="ico"><use href="#l"/></svg></button><b>Wed, 16 Dec</b><button><svg class="ico"><use href="#r"/></svg></button></div>
+          <span class="chip" style="padding:10px 12px"><svg class="ico"><use href="#team"/></svg>All ▾</span>
+        </div>
+        <div class="card">
+          <h3>This week</h3><div class="sub">Planned · 13 – 17 Dec</div>
+          <div class="legend" style="margin:12px 0;gap:12px;font-size:11.5px;color:var(--ink-2)">
+            <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--office)"></i> Office</span>
+            <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--wfh)"></i> WFH</span>
+            <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--leave)"></i> Leave</span>
+            <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--trip)"></i> Trip</span>
+          </div>
+          <div class="days">
+            <div class="day"><b>Sun<small>13 Dec</small></b><div class="stack"><i style="flex:9;background:var(--office)"></i><i style="flex:11;background:var(--wfh)"></i><i style="flex:4;background:var(--leave)"></i><i style="flex:1;background:var(--trip)"></i></div><span class="tt">25</span>
+              <div class="nums"><span style="color:var(--office)"><b style="color:var(--ink)">9</b></span><span style="color:var(--wfh)"><b style="color:var(--ink)">11</b></span><span style="color:var(--leave)"><b style="color:var(--ink)">4</b></span><span style="color:var(--trip)"><b style="color:var(--ink)">1</b></span></div></div>
+            <div class="day"><b>Mon<small>14 Dec</small></b><div class="stack"><i style="flex:10;background:var(--office)"></i><i style="flex:11;background:var(--wfh)"></i><i style="flex:4;background:var(--leave)"></i></div><span class="tt">25</span>
+              <div class="nums"><span style="color:var(--office)"><b style="color:var(--ink)">10</b></span><span style="color:var(--wfh)"><b style="color:var(--ink)">11</b></span><span style="color:var(--leave)"><b style="color:var(--ink)">4</b></span></div></div>
+            <div class="day"><b>Tue<small>15 Dec</small></b><div class="stack"><i style="flex:9;background:var(--office)"></i><i style="flex:13;background:var(--wfh)"></i><i style="flex:3;background:var(--leave)"></i></div><span class="tt">25</span>
+              <div class="nums"><span style="color:var(--office)"><b style="color:var(--ink)">9</b></span><span style="color:var(--wfh)"><b style="color:var(--ink)">13</b></span><span style="color:var(--leave)"><b style="color:var(--ink)">3</b></span></div></div>
+            <div class="day today"><b>Today<small>16 Dec</small></b><div class="stack"><i style="flex:11;background:var(--office)"></i><i style="flex:11;background:var(--wfh)"></i><i style="flex:3;background:var(--leave)"></i></div><span class="tt">25</span>
+              <div class="nums"><span style="color:var(--office)"><b style="color:var(--ink)">11</b></span><span style="color:var(--wfh)"><b style="color:var(--ink)">11</b></span><span style="color:var(--leave)"><b style="color:var(--ink)">3</b></span></div></div>
+            <div class="day"><b>Thu<small>17 Dec</small></b><div class="stack"><i style="flex:10;background:var(--office)"></i><i style="flex:13;background:var(--wfh)"></i><i style="flex:2;background:var(--leave)"></i></div><span class="tt">25</span>
+              <div class="nums"><span style="color:var(--office)"><b style="color:var(--ink)">10</b></span><span style="color:var(--wfh)"><b style="color:var(--ink)">13</b></span><span style="color:var(--leave)"><b style="color:var(--ink)">2</b></span></div></div>
+          </div>
+          <div class="note">Fri and Sat are days off. Tap a day to open it.</div>
+        </div>
+      </div>
+      <div class="tabbar"><div><svg class="ico" style="width:22px;height:22px"><use href="#home"/></svg>Dashboard</div><div><svg class="ico" style="width:22px;height:22px"><use href="#cal"/></svg>Schedule</div><div><span class="clock"><svg class="ico" style="width:22px;height:22px"><use href="#clock"/></svg></span></div><div><svg class="ico" style="width:22px;height:22px"><use href="#leave"/></svg>Leave</div><div class="on"><svg class="ico" style="width:22px;height:22px"><use href="#grid"/></svg>More</div></div>
+    </div></div>
+
+    <!-- phone 3: who is behind a number -->
+    <div class="phone"><div class="screen">
+      <div class="scroll" style="padding-top:44px">
+        <div class="sticky"><div class="datenav"><button><svg class="ico"><use href="#l"/></svg></button><b>Wed, 16 Dec</b><button><svg class="ico"><use href="#r"/></svg></button></div></div>
+        <div class="card"><h3>Today's attendance</h3><div class="big" style="margin-top:10px"><b>18</b><span>of 22 signed in</span></div></div>
+      </div>
+      <div class="dim"></div>
+      <div class="bsheet">
+        <div class="grab"></div>
+        <div class="head"><div><h3>Not signed in yet · 4</h3><div class="sub">Expected today · 10:30</div></div></div>
+        <div class="person"><span class="a">MM</span><div><b>Mona Manager</b><small>Office · starts 09:00</small></div><span class="tag" style="background:#ECEEF5;color:var(--ink-2)">1 h 30 m</span></div>
+        <div class="person"><span class="a">AF</span><div><b>Ahmed Fouad</b><small>WFH · starts 10:00</small></div><span class="tag" style="background:#ECEEF5;color:var(--ink-2)">30 m</span></div>
+        <div class="person"><span class="a">SA</span><div><b>Sara Adel</b><small>Office · starts 10:00</small></div><span class="tag" style="background:#ECEEF5;color:var(--ink-2)">30 m</span></div>
+        <div class="person"><span class="a">AS</span><div><b>Ahmed Samy</b><small>WFH · starts 10:30</small></div><span class="tag" style="background:#ECEEF5;color:var(--ink-2)">now</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="caps">
+    <div class="cap"><b>Changed on the computer</b><ol>
+      <li>One date control (day ‹ › with its week under it, and Today) instead of three.</li>
+      <li>"18 of 22 signed in" with a bar: planned and actual in one line.</li>
+      <li>One colour per meaning on the whole page; Late and No sign-out no longer share orange.</li>
+      <li>Zeros fade or move to one "None today" line; the cards fill the width.</li>
+      <li>The week table uses each category's colour, hides empty rows, has a Week total, and says Fri / Sat are off.</li>
+      <li>Every number opens who is behind it.</li></ol></div>
+    <div class="cap"><b>Changed on the phone</b><ol>
+      <li>The date bar is one row and stays at the top while scrolling.</li>
+      <li>Today's attendance first, as a short list; the planned day is one row of three.</li>
+      <li>The week is a list of days with coloured bars: no sideways scrolling, today highlighted.</li>
+      <li>A tapped number opens a sheet from the bottom with the people.</li>
+      <li>Section explanations are cut to one short line.</li>
+      <li>About two screens instead of five.</li></ol></div>
+  </div>
+</div>
+</body>
+</html>
