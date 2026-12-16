@@ -33,6 +33,13 @@
     },
     {
       "user": "admin",
+      "url": "/app/?ews_view=attendance-insights&week={week}",
+      "options": {
+        "ews_feature_insights_pulse": 1
+      }
+    },
+    {
+      "user": "admin",
       "url": "/app/?ews_view=schedule&week={week}"
     },
     {

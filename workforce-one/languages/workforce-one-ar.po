@@ -13791,3 +13791,120 @@ msgstr "داكن"
 
 msgid "Same as phone"
 msgstr "مثل الهاتف"
+
+msgid "%1$d on time, %2$d late"
+msgstr "%1$d في الموعد، %2$d متأخر"
+
+msgid "%d still expected"
+msgstr "%d لم يسجلوا بعد"
+
+msgid "%s is a day off."
+msgstr "%s يوم إجازة."
+
+msgid "%s: days off."
+msgstr "%s: أيام إجازة."
+
+msgid "+%d min"
+msgstr "+%d دقيقة"
+
+msgid "A new day has started: open today."
+msgstr "بدأ يوم جديد: افتح اليوم."
+
+msgid "A new look for Attendance Insights in the app: a ring for the day, when people arrived (every 30 minutes) and the week as a heat map. Every number opens the people behind it. Today updates with a Refresh button and when you come back to the app. The wp-admin page does not change. Off: the page looks as it does today."
+msgstr "شكل جديد لمؤشرات الحضور في التطبيق: حلقة لليوم، ومتى وصل الموظفون (كل 30 دقيقة)، والأسبوع كخريطة ألوان. كل رقم يفتح الموظفين وراءه. يتحدّث اليوم بزر تحديث وعند العودة إلى التطبيق. صفحة wp-admin لا تتغير. عند الإيقاف: تبقى الصفحة كما هي اليوم."
+
+msgid "Attendance Insights: new look"
+msgstr "مؤشرات الحضور: الشكل الجديد"
+
+msgid "Category"
+msgstr "الفئة"
+
+msgid "Company holiday: %s"
+msgstr "إجازة الشركة: %s"
+
+msgid "Could not refresh. Please try again."
+msgstr "تعذر التحديث. يرجى المحاولة مرة أخرى."
+
+msgid "Final: how the day ended"
+msgstr "نهائي: كيف انتهى اليوم"
+
+msgid "No sign-out after the shift"
+msgstr "لم يسجل الانصراف بعد الوردية"
+
+msgid "Nobody has signed in yet."
+msgstr "لم يسجل أحد الحضور بعد."
+
+msgid "Nobody is expected to sign in on this day."
+msgstr "لا يُنتظر أن يسجل أحد الحضور في هذا اليوم."
+
+msgid "Nobody is planned this week."
+msgstr "لا يوجد أحد في جدول هذا الأسبوع."
+
+msgid "Nobody planned this week: %s."
+msgstr "لا أحد في الجدول هذا الأسبوع: %s."
+
+msgid "Nobody."
+msgstr "لا أحد."
+
+msgid "None: %s"
+msgstr "لا أحد: %s"
+
+msgid "Not yet"
+msgstr "لم يسجلوا بعد"
+
+msgid "Other (expected, e.g. a trip)"
+msgstr "أخرى (منتظرون، مثل مهمة)"
+
+msgid "Planned for the day"
+msgstr "المخطط لليوم"
+
+msgid "Planned · darker means more people"
+msgstr "المخطط · اللون الأغمق يعني عددًا أكبر"
+
+msgid "Refresh"
+msgstr "تحديث"
+
+msgid "Sign-ins every 30 minutes"
+msgstr "تسجيلات الحضور كل 30 دقيقة"
+
+msgid "Sign-ins every 30 minutes · on time in green, late in orange (by each person's shift)"
+msgstr "تسجيلات الحضور كل 30 دقيقة · في الموعد بالأخضر، والمتأخر بالبرتقالي (حسب وردية كل شخص)"
+
+msgid "Striped: %d still expected. Tap a bar to see who."
+msgstr "المخطط: %d لم يسجلوا بعد. اضغط على عمود لترى من."
+
+msgid "Tap a bar to see who."
+msgstr "اضغط على عمود لترى من."
+
+msgid "The day"
+msgstr "اليوم"
+
+msgid "The ring and the chart start on the day itself"
+msgstr "تظهر الحلقة والرسم في اليوم نفسه"
+
+msgid "This page is old: reload it to refresh."
+msgstr "هذه الصفحة قديمة: أعد تحميلها للتحديث."
+
+msgid "Updated %s"
+msgstr "آخر تحديث %s"
+
+msgid "Week %s"
+msgstr "أسبوع %s"
+
+msgid "When people arrived"
+msgstr "متى وصل الموظفون"
+
+msgid "before %s"
+msgstr "قبل %s"
+
+msgid "expected to sign in"
+msgstr "منتظر تسجيل حضورهم"
+
+msgid "of %d signed in"
+msgstr "من %d سجلوا الحضور"
+
+msgid "signed in %s"
+msgstr "سجل الحضور %s"
+
+msgid "starts %s"
+msgstr "يبدأ %s"

@@ -9,6 +9,8 @@
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start
 }
 .wfo-pulse>*{min-width:0}
+/* The app's frame hides what overflows; 'clip' still clips but keeps the date bar sticky on a phone (only while Pulse is on: this file). */
+.ews-app.wfo-app:has(.wfo-pulse){overflow:clip}
 .wfo-pulse-datebar,.wfo-pulse-offnote,.wfo-pulse-week{grid-column:1/-1}
 .wfo-pulse-today{display:contents}
 
@@ -138,6 +140,7 @@ a.wfo-pulse-person:hover b{text-decoration:underline}
 }
 @media (max-width:700px){
     .wfo-pulse{gap:12px}
+    html:has(.wfo-pulse),body:has(.wfo-pulse){overflow-x:clip!important;overflow-y:visible!important}   /* the app hides sideways overflow; clip too, and the date bar can stick */
     .wfo-pulse-datebar{position:sticky;top:0;z-index:5;flex-wrap:nowrap;padding:8px 0;margin:-8px 0 0;background:var(--wfo-bg,#F3F4FA)}
     .wfo-pulse-daynav{flex:1;justify-content:space-between;min-width:0}
     .wfo-pulse-long{display:none}.wfo-pulse-short{display:inline}

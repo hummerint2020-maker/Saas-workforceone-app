@@ -1,5 +1,55 @@
 # Changelog
 
+## 3.31.195
+### Attendance Insights in the app: the "Pulse" look (owner, 2026-12-16; design `docs/tasks/attendance-insights-pulse.md`, mockup `docs/mockups/attendance-insights/direction-a.html`)
+Off by default (Features → App → Attendance Insights: new look). While it is off the page is exactly as before. It covers the
+employee app only; the wp-admin page does not change (owner).
+
+**One date bar**
+- The day with ‹ ›, its week under it, Today, and the team.
+- On a phone it is one row that stays at the top while scrolling.
+
+**The day: a ring**
+- The ring counts everyone expected to sign in (owner), by status: On time, Late, Not signed in yet, Absent, and Other.
+  Other is someone expected who has no ring status, for example a business trip that needs a sign-in (owner).
+- Beside the ring: On leave, and "No sign-out after the shift" (counted only once the person's shift has ended, owner).
+- Statuses at 0 go into one "None: …" line.
+- A past day shows the final picture. A future day shows only the planned number (owner).
+
+**When people arrived**
+- One bar every 30 minutes (owner): on time in green, late in orange, judged by each person's own shift.
+- A striped bar for who is still expected.
+- Only people in the ring are counted, so the chart and the ring always agree (owner).
+
+**This week**
+- Planned people per category and day, as a heat map with a weekly total (owner: planned only).
+- Rows at 0 all week are hidden, and the days off are noted.
+- On a phone the week is a list of days with coloured bars, with no sideways scroll.
+
+**Every number opens the people behind it** (owner)
+- A status, a part of the ring, a bar, or a week cell.
+- It opens a side panel on a computer and a sheet from the bottom on a phone.
+- The people are listed by Sign In time; the late by minutes late.
+- A name opens the employee's profile for viewers who may open profiles (owner).
+
+**Refresh** (owner asked what is best)
+- There is no timer.
+- Today refreshes with the Refresh button (at most once every 15 seconds) and when the app is opened again after more than 5
+  minutes away.
+- A refresh reads only today, with the page's own permission and department scope
+  (`admin-post.php?action=ews_insights_today`). Past and future days never refresh.
+
+**Built for both themes:** the page uses the dark-mode colour tokens, and right to left works.
+
+**Not in this release (owner):** Export.
+
+**Tests:**
+- `tests/unit/PulseTest.php`;
+- `tests/e2e_app_insights_pulse.py` (26 checks: off, numbers and lists, past and future days, team, department, refresh nonce,
+  permission and day);
+- `tests/insights_pulse_browser.js` (25 checks: clicks and focus, refresh rules, phone, right to left, dark);
+- the existing Attendance Insights tests pass unchanged.
+
 ## 3.31.194
 ### Dark mode for the employee app (owner, 2026-12-14; design `docs/tasks/dark-mode.md`, mockup `docs/mockups/dark-mode/`)
 Off by default (Features → App → Dark mode). While it is off the app looks exactly as before; one exception the owner chose is
