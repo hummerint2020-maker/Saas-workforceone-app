@@ -13767,3 +13767,27 @@ msgstr[2] "الفترة فيها %d يوم شغل في رمضان: التأخي�
 msgstr[3] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
 msgstr[4] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
 msgstr[5] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
+
+msgid "Dark mode"
+msgstr "الوضع الداكن"
+
+msgid "The employee app can show dark colours. It follows the phone's setting, and each employee can choose Light, Dark or Same as phone in My Profile. The dark colours are set in Appearance. Off: the app looks as it does today."
+msgstr "يمكن أن يظهر تطبيق الموظف بألوان داكنة. يتبع إعداد الهاتف، ويمكن لكل موظف أن يختار فاتح أو داكن أو مثل الهاتف من ملفي الشخصي. تُضبط الألوان الداكنة من المظهر. عند الإيقاف: يبقى التطبيق كما هو اليوم."
+
+msgid "Appearance saved."
+msgstr "تم حفظ المظهر."
+
+msgid "Could not save the appearance. Please try again."
+msgstr "تعذر حفظ المظهر. يرجى المحاولة مرة أخرى."
+
+msgid "Light or dark colours on this account"
+msgstr "ألوان فاتحة أو داكنة لهذا الحساب"
+
+msgid "Light"
+msgstr "فاتح"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Same as phone"
+msgstr "مثل الهاتف"

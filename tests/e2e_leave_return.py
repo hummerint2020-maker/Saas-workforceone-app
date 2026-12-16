@@ -99,8 +99,11 @@ def in_year(a, n):
 def make(a, b, shift=0):
     """An approved leave from d(a) to d(b) through the real request and decision; shift moves it back (to start in the past)."""
     n = emp.nonce('ews_vacation_request_create')
+    before = int(q("SELECT COALESCE(MAX(id),0) id FROM {p}ews_leave_requests")[0]['id'])
     _, qs, _ = emp.post('ews_vacation_request_create', _wpnonce=n, leave_type_id=ids['annual'], start_date=d(a), end_date=d(b), reason='e2e')
     lid = int(q("SELECT MAX(id) id FROM {p}ews_leave_requests")[0]['id'])
+    if lid <= before:   # never shift an older leave by mistake
+        raise RuntimeError('leave %s..%s was not created: %r' % (d(a), d(b), qs))
     adm.post('ews_vacation_request_respond', _wpnonce=adm.nonce('ews_vacation_request_respond'), request_id=lid, decision='approve')
     if shift:
         php("""$l=%d;$s=%d;
@@ -109,6 +112,14 @@ def make(a, b, shift=0):
             $wpdb->query("UPDATE {$p}ews_leave_schedule_snapshots SET work_date=DATE_SUB(work_date,INTERVAL $s DAY) WHERE leave_request_id=$l");
             $wpdb->query("UPDATE {$p}ews_leave_requests SET start_date=DATE_SUB(start_date,INTERVAL $s DAY),end_date=DATE_SUB(end_date,INTERVAL $s DAY) WHERE id=$l");""" % (lid, shift, E))
     return lid, qs
+
+
+def window(k):
+    """The first offset from k whose 3 days d(k)..d(k+2) stay in one year (in late December a leave across 1 January is
+    charged to two years' balances, which these cases do not test)."""
+    while d(k)[:4] != d(k + 2)[:4]:
+        k += 1
+    return k
 
 
 def page():
@@ -207,12 +218,14 @@ st = q("SELECT COUNT(*) c FROM {p}ews_leave_requests WHERE id=%d AND cancellatio
 check('...a cancelled leave offers no change', 'value="ews_leave_cancel"' not in item(page(), A) and st in ('1', 1))
 
 # Started today: back today = the first day = all of it.
-T, _ = make(10, 12, shift=10)
+kt = window(10)
+T, _ = make(kt, kt + 2, shift=kt)
 check('a leave that started today: back today (all of it) is offered', 'name="lr_mode" value="all"' in item(page(), T) and row(T)['start_date'] == d(0), (row(T), item(page(), T)[:600]))
 qs = ask(T)
 decide(T, 'approve')
 check('...approved: cancelled, 3 days back', row(T)['status'] == 'Cancelled' and used() == 0.0, (qs, row(T), used()))
-Y, _ = make(14, 16, shift=15)   # yesterday .. tomorrow
+ky = window(max(14, kt + 4))
+Y, _ = make(ky, ky + 2, shift=ky + 1)   # yesterday .. tomorrow
 qs = ask(Y, d(-1))
 check('a past day cannot be picked by the employee', qs.get('leave_cancel_error') == 'day' and row(Y)['cancellation_status'] != 'Pending', (qs, row(Y)))
 qs = ask(Y, d(0))

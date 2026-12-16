@@ -12,3 +12,9 @@ img.onload=function(){try{if(!latest()){done();return;}var w=img.naturalWidth,h=
 c.toBlob(function(b){try{if(!ended&&latest()&&b&&b.size<f.size){var name=f.name.replace(/\.[^.]+$/,'')+(b.type==='image/png'?'.png':b.type==='image/webp'?'.webp':'.jpg'),small=new File([b],name,{type:b.type});small.__wfoSmall=true;var dt=new DataTransfer();dt.items.add(small);input.files=dt.files;}}catch(e){}done();},f.type,0.9);}catch(e){done();}};
 img.onerror=done;img.src=url;});
 form.addEventListener('submit',function(e){if(busy)e.preventDefault();});})();
+/* Dark mode (3.31.194): the Appearance card. A choice shows at once (on <html> and the app's wrapper) and is then saved; the
+   Save button is there for when this script does not run. */
+(function(){var form=document.querySelector('[data-wfo-theme-form]');if(!form)return;var save=form.querySelector('.wfo-theme-save');if(save)save.style.display='none';
+form.addEventListener('change',function(e){var t=e.target&&e.target.name==='app_theme'?e.target.value:'';if(!t)return;document.documentElement.setAttribute('data-wfo-theme',t);
+var app=document.querySelector('.ews-app.wfo-app[data-wfo-theme]');if(app)app.setAttribute('data-wfo-theme',t);try{localStorage.setItem('ewsAppTheme',t);}catch(x){}
+setTimeout(function(){form.submit();},0);});})();

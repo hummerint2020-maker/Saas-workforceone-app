@@ -1,5 +1,30 @@
 # Changelog
 
+## 3.31.194
+### Dark mode for the employee app (owner, 2026-12-14; design `docs/tasks/dark-mode.md`, mockup `docs/mockups/dark-mode/`)
+Off by default (Features → App → Dark mode). While it is off the app looks exactly as before; one exception the owner chose is
+listed below.
+
+- **Who sees what.** The app follows the phone's light/dark setting. Each employee can choose Light, Dark or Same as phone in My
+  Profile → Appearance; the choice shows at once and is kept on the account. The login follows the phone. Turned off, the
+  employees' choices are kept for when it is turned on again.
+- **Colours from Appearance, not the code.** wp-admin → Appearance has a Dark mode section: page background, cards, text, grey
+  text, lines, main colour, header colours and highlight. Empty means automatic: each ready theme has its own dark colours, and a
+  custom brand gets dark colours worked out from its own. The brand colour stays the button colour with white text (owner); as
+  text on dark cards it is lightened until it reads. A colour that leaves text hard to read (under 4.5 : 1) is not saved
+  (owner), as for the light colours. "Reset dark colours" returns all to automatic. A small dark preview shows the result.
+- **How.** Every colour written in the app's stylesheets is now a theme token with the old colour as its fallback
+  (`var(--wfo-<role>,<old colour>)`); the tokens are only defined by the dark colours, so the light look cannot change.
+  `tests/dark_mode_browser.js --base <old plugin>` proves it: the computed colours of every element on every app view (employee
+  and admin, computer and phone, left to right and right to left) are the same as before.
+- **Also dark:** windows and messages added outside the app (offline-mode messages, dialogs), the phone's status bar (the dark
+  header colour, owner), and the installed app's offline page, which follows the choice saved on the phone.
+- **The default purple follows the brand (owner).** About 50 places in the stylesheets wrote the default purple instead of the
+  brand colour; they now use the brand colour. Only sites with their own brand colour see a difference, with dark mode on or off.
+- **The offline page (owner).** It used to turn dark by itself on a dark phone; now it stays light while dark mode is off, and
+  follows the employee's choice while it is on.
+- Not included (owner): the kiosk, wp-admin, the presence screen and the mobile API.
+
 ## 3.31.193
 ### Offline mode: a Sign In pressed online that went nowhere (owner, 2026-12-13)
 Found by the owner (with a second review) after 3.31.192: the main cause of "I press Sign In and nothing happens" on sites with

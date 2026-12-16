@@ -71,6 +71,7 @@ trait EWS_PWA_Trait {
                 'manifest'=>add_query_arg('ews_pwa','manifest',home_url('/')),
                 'icon'=>$this->pwa_plugin_root().'assets/icons/workforce-one-192.png',
                 'splash'=>!empty($splash['enabled'])?$splash:null,
+                'dark'=>$this->dark_mode_theme_color(),   // Dark mode (3.31.194): theme '' while off or Light
             ]);
         }
 
