@@ -240,3 +240,16 @@ The page also carries a data island, `<script type="application/json">`, holding
 7. Is the "Export" button in scope?
 8. When the focus day is a day off: show that day's own week, or the working week before it?
 9. Should Refresh have a minimum gap, or is the in-flight lock enough?
+
+## Owner's answers to §9 (2026-12-16)
+1. **Name link.** A name opens the employee's profile in the app. It shows as plain text for a viewer without the People permission (or with Profiles off).
+2. **Week heat map.** Planned only.
+3. **Chart.** Only ring people, so the chart and the ring always agree.
+4. **Past and future days.**
+   - A past day shows the final picture: "N of M signed in", with Absent instead of Not yet, no striped bar and no ↻.
+   - A future day shows only the planned numbers, with no ring and no chart.
+5. **Missing sign-out.** It counts only after the shift's end (`CardLists::missingOut`), and it is a clickable status.
+6. **Expected people in no ring status** (for example a business trip that needs a sign-in). They get an "Other" slice with its own clickable line, so the total stays `expected_focus`.
+7. **Export.** Not in this release.
+8. **The focus day is a day off.** Show that day's own week, with a note such as "Fri is a day off".
+9. **Refresh gap.** Not asked; a technical detail decided in implementation. The in-flight lock stays, plus a minimum of 15 s between two refreshes from the button.
