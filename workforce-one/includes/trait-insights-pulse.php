@@ -135,6 +135,7 @@ trait EWS_Insights_Pulse_Trait {
         wp_enqueue_style('workforce-one-insights-pulse');
         return $this->render_template('app/insights-pulse',[
             'focus'=>$focus,'today'=>$today,'team'=>$team,'team_options'=>$team_options,'dates'=>$dates,'view'=>$view,
+            'today_html'=>$this->render_template('app/insights-pulse-today',['view'=>$view]),
             'heat'=>Pulse::heat($counts),'counts'=>$counts,
             'focus_label'=>date_i18n('D, j M Y',strtotime($focus)),'focus_short'=>date_i18n('D, j M',strtotime($focus)),
             'week_label'=>date_i18n('j M',strtotime($dates[0])).' – '.date_i18n('j M',strtotime($dates[count($dates)-1])),

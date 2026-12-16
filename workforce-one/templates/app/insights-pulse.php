@@ -16,6 +16,7 @@
  * @var string[] $team_options
  * @var string[] $dates
  * @var array<string,mixed> $view          insights_pulse_today_view()
+ * @var string $today_html                 templates/app/insights-pulse-today.php, rendered (also by the refresh)
  * @var array<string,mixed> $heat          Pulse::heat()
  * @var array<string,array<string,int>> $counts  [date][category]
  * @var string $focus_label
@@ -65,7 +66,7 @@ $text = ['close' => __('Close', 'workforce-one'), 'none' => __('Nobody.', 'workf
     </nav>
     <?php if ($focus_off): ?><p class="wfo-pulse-offnote"><?php echo esc_html(sprintf(/* translators: %s: weekday, e.g. Fri */ __('%s is a day off.', 'workforce-one'), date_i18n('D', strtotime($focus)))); ?></p><?php endif; ?>
 
-    <?php echo $this->render_template('app/insights-pulse-today', ['view' => $view]); ?>
+    <?php echo $today_html; // rendered templates/app/insights-pulse-today.php ?>
     <p class="screen-reader-text" aria-live="polite" data-pulse-said></p>
 
     <section class="wfo-pulse-card wfo-pulse-week" aria-labelledby="wfo-pulse-week-title">
