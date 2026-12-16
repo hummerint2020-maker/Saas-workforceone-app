@@ -22,6 +22,13 @@
    - a ↻ Refresh button;
    - today updates by itself when the viewer comes back to the tab or the app after more than 5 minutes away;
    - only today's numbers are fetched (the ring and the chart), not the week.
+6. **Statuses are clickable** (owner asked). Everything that shows a number opens the people behind it:
+   - each status;
+   - each part of the ring;
+   - each chart bar (the striped one lists who is still expected);
+   - each week cell.
+
+   It opens as a side panel on a computer and a bottom sheet on a phone; each name opens that employee's day; only people the viewer may see, as today.
 
 ## From the two UI/UX reviews (kept in every look)
 **Dates and colour**

@@ -128,13 +128,13 @@ def direction_a():
     legend = ('<div class="legend" style="flex-direction:column;gap:8px;flex:1">'
               '<a class="st"><i style="background:var(--present)"></i>On time<b>15</b></a><a class="st"><i style="background:var(--late)"></i>Late<b>3</b></a>'
               '<a class="st"><i style="background:var(--waiting)"></i>Not signed in yet<b>4</b></a><a class="st"><i style="background:var(--leave)"></i>On leave<b>3</b></a></div>')
-    desk = ('<div class="label">Computer</div><div class="app desk">' + hero() + datebar() +
+    desk = ('<div><div class="label">Computer</div><div class="app desk">' + hero() + datebar() +
             '<div class="dgrid" style="grid-template-columns:1fr 1fr"><div class="card"><div class="head"><div><h3>Today</h3><div class="sub">Updated 10:30 · none absent, no missing sign-outs</div></div><button class="btn" title="Refresh">↻ Refresh</button></div>'
             '<div class="flex">' + ring + legend + '</div></div>'
             '<div class="card"><div class="head"><div><h3>When people arrived</h3><div class="sub">Sign-ins every 30 minutes · on time in green, late in orange (by each person&#39;s shift)</div></div></div>' + arr +
             '<div class="hint">Striped: 4 still expected. Tap a bar to see who.</div></div></div>'
             '<div class="card"><div class="head"><div><h3>This week</h3><div class="sub">Planned · darker means more people</div></div><button class="btn">Export</button></div>' + heat +
-            '<div class="note">Fri and Sat are days off. Other, Absent and Not set are 0 all week.</div></div></div>')
+            '<div class="note">Fri and Sat are days off. Other, Absent and Not set are 0 all week.</div></div></div></div>')
     p1 = (hero(True) + sticky() + '<div class="card" style="text-align:center"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;text-align:start"><div><h3>Today</h3><div class="sub">Updated 10:30</div></div><button class="btn">↻</button></div><div style="display:grid;place-items:center">' + ring + '</div>'
           '<div class="legend" style="margin-top:14px;text-align:start"><a class="st"><i style="background:var(--present)"></i>On time<b>15</b></a><a class="st"><i style="background:var(--late)"></i>Late<b>3</b></a>'
           '<a class="st"><i style="background:var(--waiting)"></i>Not yet<b>4</b></a><a class="st"><i style="background:var(--leave)"></i>Leave<b>3</b></a></div></div>')
@@ -143,8 +143,21 @@ def direction_a():
           ''.join('<div class="day%s"><b>%s<small>%s</small></b>%s<span class="tt">%d</span></div>' % (' today' if d[0] == 'Wed' else '', 'Today' if d[0] == 'Wed' else d[0], d[1], stack(d[2], d[3], d[4], d[5]), sum(d[2:])) for d in WEEK) + '</div></div>')
     caps = ('<div class="caps"><div class="cap"><b>The idea</b><ol><li>A ring answers "how is today going?" in one look.</li><li>"When people arrived" shows lateness as a pattern, not just a number.</li>'
             '<li>The week is a heat map: darker cells mean more people.</li><li>No timer: ↻ Refresh, and today updates by itself when you come back to the app after 5 minutes away.</li></ol></div><div class="cap"><b>Good for</b><ol><li>Managers who check once in the morning.</li><li>Spotting a late-arrival habit (for example every Sunday).</li></ol></div></div>')
+    late = [('LL', 'Lina Late', 'Sales · Office', '09:42', '+42 min'), ('AK', 'Ahmed Kamal', 'Ops · Office', '09:18', '+18 min'), ('SS', 'Sam Sales', 'Sales · WFH', '09:09', '+9 min')]
+    plist = ''.join('<div class="person"><span class="a">%s</span><div><b>%s</b><small>%s · signed in %s</small></div><span class="t">%s</span></div>' % r for r in late)
+    panel = ('<div><div class="label">"Late" clicked: a panel on the side</div><div class="card panel" style="width:340px"><div class="head"><div><h3>Late today · 3</h3>'
+             '<div class="sub">Wed 16 Dec · All teams · by each person\'s shift</div></div><button class="btn">✕</button></div>' + plist +
+             '<div class="hint">Each name opens the employee\'s day. The same list opens from the orange part of the ring and from the orange bars.</div></div></div>')
+    p3 = (sticky() + '<div class="card"><h3>Today</h3><div class="big" style="margin-top:10px"><b>18</b><span>of 22 signed in</span></div></div>'
+          + '</div><div class="dim"></div><div class="bsheet"><div class="grab"></div><div class="head"><div><h3>Late today · 3</h3><div class="sub">Wed 16 Dec · by each person\'s shift</div></div></div>'
+          + plist + '<div class="hint">Swipe down or tap outside to close.</div></div><div>')
+    clicks = ('<div class="caps"><div class="cap"><b>What opens the list of people</b><ol><li>Each status: On time, Late, Not signed in yet, On leave.</li>'
+              '<li>Each part of the ring (same lists as the statuses).</li><li>Each bar of the arrival chart: who signed in in those 30 minutes; the striped bar: who is still expected.</li>'
+              '<li>Each cell of the week: the people planned that day in that category.</li></ol></div>'
+              '<div class="cap"><b>How it opens</b><ol><li>Computer: a panel on the side; the page stays as it is behind it.</li><li>Phone: a sheet from the bottom; swipe down or tap outside to close.</li>'
+              '<li>Each name opens that employee\'s day.</li><li>Only people the viewer may see (their department), as today.</li></ol></div></div>')
     return HEAD.format(n='A', t='Pulse', p='A ring for today, a chart of when people arrived, and the week as a heat map. Same sample morning as the first mockup.', x=EXTRA, icons=ICONS) + \
-        desk + '<div class="label" style="margin-top:40px">Phone</div><div class="row">' + phone(p1) + phone(p2, False) + '</div>' + caps + TAIL
+        '<div class="row" style="flex-wrap:nowrap">' + desk + panel + '</div>' + '<div class="label" style="margin-top:40px">Phone</div><div class="row">' + phone(p1) + phone(p2, False) + phone(p3, False) + '</div>' + caps + clicks + TAIL
 
 
 # ---------------------------------------------------------------- B: Teams
