@@ -165,6 +165,7 @@ final class Options
         'ews_feature_office_minimum' => ['group' => 'features', 'label' => 'Office minimum', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_week_lock' => ['group' => 'features', 'label' => 'Week lock', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_features_tabs' => ['group' => 'features', 'label' => 'Feature Configuration: the new layout (tabs, search and a Save per section)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
+        'ews_feature_dark_mode' => ['group' => 'features', 'label' => 'Dark mode in the employee app (each employee chooses Light, Dark or Same as phone)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_skeleton' => ['group' => 'features', 'label' => 'Skeleton loading (a grey outline of the next screen while it loads)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_attendance_cards' => ['group' => 'features', 'label' => 'Attendance card details (the Attendance page cards open who and when)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_leave_type' => ['group' => 'features', 'label' => 'Leave type on the Attendance page (a day of approved leave shows its type, with a Leave days card)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],

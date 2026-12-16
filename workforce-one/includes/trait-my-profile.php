@@ -106,6 +106,7 @@ trait EWS_My_Profile_Trait {
             'display_image'=>$image_type==='photo'&&$image_url?$image_url:($image_type==='avatar'?$avatar_url:''),
             'initials'=>$initials!==''?$initials:'ME',
             'catalog'=>$catalog,'avatar_urls'=>$avatar_urls,'avatar_key'=>$avatar_key,
+            'theme'=>$this->app_theme(),'theme_post'=>admin_url('admin-post.php'),   // Dark mode (3.31.194): '' while off
             'profile_updated'=>sanitize_key($_GET['profile_updated']??''),'profile_error'=>sanitize_key($_GET['profile_error']??''),
             'password_updated'=>sanitize_key($_GET['password_updated']??''),'password_error'=>sanitize_key($_GET['password_error']??''),
             'urls'=>['schedule'=>$this->app_view_url('schedule'),'vacation'=>$this->app_view_url($this->leave_page_view()),'time'=>$this->app_view_url('time')],

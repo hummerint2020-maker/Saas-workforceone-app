@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.193
+Stable tag: 3.31.194
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.194 =
+* Dark mode for the employee app (off by default; Features → App → Dark mode). It follows the phone, each employee can choose Light, Dark or Same as phone in My Profile, and the dark colours are set in Appearance. Nothing changes while it is off.
 
 = 3.31.193 =
 * Offline mode on the installed app: Sign In / Sign Out pressed online within 15 seconds of opening the page did nothing (not sent, not kept, no message). It is sent at once now. A line under the buttons now says what a press is doing (sending, checking the connection, sending saved presses first, slow connection), and presses kept on the phone are sent first.

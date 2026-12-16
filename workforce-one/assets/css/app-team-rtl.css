@@ -23,7 +23,7 @@
 .wfo-app .wfo-team-sub{color:var(--wfo-muted);font-size:13px}
 .wfo-app .wfo-team-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
 .wfo-app .wfo-team-stats span,.wfo-app .wfo-team-stats a{border-radius:999px;padding:3px 10px;font-size:12.5px;background:var(--wfo-bg);color:var(--wfo-muted);text-decoration:none}
-.wfo-app .wfo-team-stats a{background:var(--wfo-pri-soft);color:var(--wfo-pri);font-weight:600}
+.wfo-app .wfo-team-stats a{background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));font-weight:600}
 
 .wfo-app .wfo-team-list{border-radius:var(--wfo-r-card);background:var(--wfo-surface);box-shadow:var(--wfo-shadow);overflow:hidden}
 .wfo-app .wfo-team-list h2{margin:0;padding:12px 14px 6px;font-size:13px;font-weight:600;color:var(--wfo-muted)}
@@ -33,7 +33,7 @@
 .wfo-app .wfo-team-t{flex:1;min-width:0}
 .wfo-app .wfo-team-t b{display:block;font-weight:600;font-size:14px}
 .wfo-app .wfo-team-t small{display:block;color:var(--wfo-muted);font-size:12.5px}
-.wfo-app .wfo-team-pill{font-size:11.5px;font-weight:600;color:var(--wfo-pri);background:var(--wfo-pri-soft);border-radius:999px;padding:2px 9px}
+.wfo-app .wfo-team-pill{font-size:11.5px;font-weight:600;color:var(--wfo-pri-ink,var(--wfo-pri));background:var(--wfo-pri-soft);border-radius:999px;padding:2px 9px}
 .wfo-app .wfo-team-chev{display:inline-flex;color:var(--wfo-muted)}
 .wfo-app .wfo-team-mates{display:flex;gap:10px;overflow-x:auto;padding:4px 14px 14px;scrollbar-width:none}
 .wfo-app .wfo-team-mates a{flex:0 0 72px;display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--wfo-ink);text-decoration:none;text-align:center}
@@ -41,4 +41,4 @@
 .wfo-app .wfo-team-note{margin:0;color:var(--wfo-muted);font-size:13px;text-align:center}
 .wfo-app .wfo-team-empty{display:grid;justify-items:center;gap:6px;padding:32px 18px;text-align:center;border-radius:var(--wfo-r-card);background:var(--wfo-surface);box-shadow:var(--wfo-shadow);color:var(--wfo-muted)}
 .wfo-app .wfo-team-empty strong{color:var(--wfo-ink)}
-.wfo-app .wfo-team-empty-icon{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--wfo-pri-soft);color:var(--wfo-pri)}
+.wfo-app .wfo-team-empty-icon{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri))}

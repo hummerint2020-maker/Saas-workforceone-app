@@ -97,7 +97,7 @@ const SHOTS = process.env.OFFLINE_SHOTS || '';
   // The spinner is noted in the page the moment it shows (the press may finish and the page change within a few milliseconds).
   await outBtn.evaluate(b => {
     sessionStorage.removeItem('t-busy'); sessionStorage.removeItem('t-said');
-    new MutationObserver(() => { if (b.closest('form').dataset.wfoBusy && b.classList.contains('ews-submit-loading') && b.disabled) sessionStorage.setItem('t-busy', '1'); }).observe(b, { attributes: true });
+    new MutationObserver(() => { if (b.closest('form').dataset.wfoBusy && b.classList.contains('ews-submit-loading') && b.disabled) sessionStorage.setItem('t-busy', '1'); }).observe(b.closest('form'), { attributes: true, subtree: true });   // the form and its button: whichever changes last
     // What the line under the buttons said, in order (owner, 3.31.193).
     new MutationObserver(() => { const n = document.querySelector('.ews-sign-status'); if (n && n.textContent) { const a = JSON.parse(sessionStorage.getItem('t-said') || '[]'); if (a[a.length - 1] !== n.textContent) { a.push(n.textContent); sessionStorage.setItem('t-said', JSON.stringify(a)); } } }).observe(document.body, { childList: true, subtree: true, characterData: true });
   });

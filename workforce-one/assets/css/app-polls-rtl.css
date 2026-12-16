@@ -9,11 +9,11 @@
 .wfo-app .wfo-poll.is-past::before{background:var(--wfo-line)}
 .wfo-app .wfo-poll h3,.wfo-app .wfo-poll p{margin:0}
 .wfo-app .wfo-poll-head{display:flex;align-items:flex-start;justify-content:flex-start;gap:12px}
-.wfo-poll-icon{width:44px;height:44px;flex:0 0 auto;border-radius:var(--wfo-r-sm);display:flex;align-items:center;justify-content:center;background:#FFE8EC;color:#C2264B}
-.wfo-poll.is-past .wfo-poll-icon{background:#EEF0F5;color:#3B4466}
+.wfo-poll-icon{width:44px;height:44px;flex:0 0 auto;border-radius:var(--wfo-r-sm);display:flex;align-items:center;justify-content:center;background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#C2264B)}
+.wfo-poll.is-past .wfo-poll-icon{background:var(--wfo-surface-2,#EEF0F5);color:var(--wfo-ink-2,#3B4466)}
 .wfo-poll-title{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
 .wfo-app .wfo-poll .wfo-poll-state{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--wfo-muted)}
-.wfo-app .wfo-poll .wfo-poll-state.is-open{color:#C2264B}
+.wfo-app .wfo-poll .wfo-poll-state.is-open{color:var(--wfo-bad,#C2264B)}
 .wfo-app .wfo-poll .wfo-poll-head h3{margin:0;font-size:18px;font-weight:600;line-height:1.35;color:var(--wfo-ink);overflow-wrap:anywhere}
 .wfo-app .wfo-poll .wfo-poll-head p{font-size:13px;line-height:1.55;color:var(--wfo-muted)}
 .wfo-app .wfo-poll .wfo-poll-meta{display:flex;flex-wrap:wrap;gap:6px;margin:0}
@@ -21,9 +21,9 @@
 
 /* messages */
 .wfo-app .wfo-poll-flash{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border:0;border-radius:var(--wfo-r-ctl);font-size:13px;font-weight:600}
-.wfo-app .ews-poll-success.wfo-poll-flash{background:#E6F7EF;color:#0F6B43}
-.wfo-app .ews-poll-error.wfo-poll-flash{background:#FFE8EC;color:#A51D3E}
-.wfo-app .wfo-poll .wfo-poll-voted,.wfo-app .wfo-poll .wfo-poll-note{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border:0;border-radius:var(--wfo-r-ctl);background:var(--wfo-pri-soft);color:var(--wfo-pri);font-size:13px;font-weight:600}
+.wfo-app .ews-poll-success.wfo-poll-flash{background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F6B43)}
+.wfo-app .ews-poll-error.wfo-poll-flash{background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#A51D3E)}
+.wfo-app .wfo-poll .wfo-poll-voted,.wfo-app .wfo-poll .wfo-poll-note{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border:0;border-radius:var(--wfo-r-ctl);background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));font-size:13px;font-weight:600}
 
 /* questions and choices typed by admins keep their own direction, but line up with the page */
 .wfo-app .wfo-poll [dir=auto]{text-align:right}
@@ -34,7 +34,7 @@
 .wfo-app .wfo-poll .ews-poll-result.is-mine{border-color:var(--wfo-pri);background:color-mix(in srgb,var(--wfo-pri-soft) 55%,var(--wfo-surface))}
 .wfo-app .wfo-poll .ews-poll-result-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--wfo-ink)}
 .wfo-app .wfo-poll .wfo-poll-choice{min-width:0;overflow-wrap:anywhere}
-.wfo-app .wfo-poll .ews-poll-result-top em{display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--wfo-pri)}
+.wfo-app .wfo-poll .ews-poll-result-top em{display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--wfo-pri-ink,var(--wfo-pri))}
 .wfo-app .wfo-poll .ews-poll-result-top b{font-size:15px;font-weight:700;color:var(--wfo-ink)}
 .wfo-app .wfo-poll .ews-poll-bar{display:block;height:8px;border-radius:999px;background:var(--wfo-bg);overflow:hidden;margin:0}
 .wfo-app .wfo-poll .ews-poll-bar i{display:block;height:100%;border-radius:999px;background:var(--wfo-pri)}
@@ -60,9 +60,9 @@
 .wfo-app .wfo-poll .wfo-poll-submit:focus-visible,.wfo-app .wfo-poll summary:focus-visible,.wfo-app .wfo-poll-more:focus-visible{outline:2px solid var(--wfo-pri);outline-offset:2px}
 .wfo-app .wfo-poll .ews-poll-form.is-change details{margin:0;display:flex;flex-direction:column;gap:12px}
 .wfo-app .wfo-poll .ews-poll-form.is-change details[open]>summary{margin-bottom:12px}
-.wfo-app .wfo-poll .ews-poll-form.is-change summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--wfo-line);border-radius:var(--wfo-r-sm);font-size:13px;font-weight:600;color:var(--wfo-pri);cursor:pointer;list-style:none}
+.wfo-app .wfo-poll .ews-poll-form.is-change summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--wfo-line);border-radius:var(--wfo-r-sm);font-size:13px;font-weight:600;color:var(--wfo-pri-ink,var(--wfo-pri));cursor:pointer;list-style:none}
 .wfo-app .wfo-poll .ews-poll-form.is-change summary::-webkit-details-marker{display:none}
-.wfo-app .wfo-poll-more{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600;color:var(--wfo-pri);text-decoration:none}
+.wfo-app .wfo-poll-more{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600;color:var(--wfo-pri-ink,var(--wfo-pri));text-decoration:none}
 .wfo-app .wfo-poll-more:hover{text-decoration:underline}
 [dir=rtl] .wfo-poll-more .wfo-icon{transform:scaleX(-1)}
 
@@ -71,12 +71,12 @@
 .wfo-polls-section{display:flex;flex-direction:column;gap:12px}
 .wfo-polls-head{display:flex;align-items:center;gap:10px}
 .wfo-app .wfo-polls .wfo-polls-head h2{margin:0;font-size:17px;font-weight:600;color:var(--wfo-ink)}
-.wfo-polls-head-icon{width:36px;height:36px;border-radius:var(--wfo-r-sm);display:flex;align-items:center;justify-content:center;background:#FFE8EC;color:#C2264B}
-.wfo-polls-head-icon.is-slate{background:#EEF0F5;color:#3B4466}
+.wfo-polls-head-icon{width:36px;height:36px;border-radius:var(--wfo-r-sm);display:flex;align-items:center;justify-content:center;background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#C2264B)}
+.wfo-polls-head-icon.is-slate{background:var(--wfo-surface-2,#EEF0F5);color:var(--wfo-ink-2,#3B4466)}
 .wfo-polls-count{min-width:24px;height:24px;padding:0 8px;box-sizing:border-box;border-radius:999px;background:var(--wfo-surface);box-shadow:var(--wfo-shadow);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--wfo-ink)}
 .wfo-polls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
 .wfo-app .wfo-polls .wfo-polls-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:32px 16px;text-align:center;border-radius:var(--wfo-r-card);background:var(--wfo-surface);box-shadow:var(--wfo-shadow);color:var(--wfo-muted);font-size:13px}
-.wfo-polls-empty-icon{width:52px;height:52px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:#FFE8EC;color:#C2264B;margin-bottom:4px}
+.wfo-polls-empty-icon{width:52px;height:52px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#C2264B);margin-bottom:4px}
 .wfo-app .wfo-polls .wfo-polls-empty strong{font-size:15px;font-weight:600;color:var(--wfo-ink)}
 
 /* on Home the card sits in the page like the other cards */

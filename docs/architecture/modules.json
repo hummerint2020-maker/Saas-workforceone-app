@@ -33,6 +33,7 @@
       "traits": [
         "app-layout",
         "appearance",
+        "dark-mode",
         "admin",
         "admin-nav",
         "admin-dashboard",
@@ -43,6 +44,9 @@
       "tables": [],
       "api": [
         "app_view_url",
+        "app_theme",
+        "dark_mode_enabled",
+        "dark_mode_theme_color",
         "app_return_url",
         "app_home_url",
         "admin_nav_tab_labels",

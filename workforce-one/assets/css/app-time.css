@@ -17,9 +17,9 @@
 .wfo-ring-fill{fill:none;stroke:var(--wfo-hl);stroke-width:8;stroke-linecap:round}
 .wfo-clock-hero.is-in .wfo-ring-fill,.wfo-clock-hero.is-done .wfo-ring-fill{stroke:#4ADE80}
 .wfo-clock-hero.is-break .wfo-ring-fill{stroke:#FFB547}
-.wfo-clock-photo{position:absolute;inset:16px;width:calc(100% - 32px);height:calc(100% - 32px);border-radius:999px;object-fit:cover;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.wfo-clock-initials{display:flex;align-items:center;justify-content:center;color:var(--wfo-hero-start);font-size:44px;font-weight:700}
-.wfo-clock-pip{position:absolute;bottom:8px;inset-inline-end:8px;width:40px;height:40px;border-radius:999px;border:4px solid var(--wfo-hero-mid);box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#E8EAF4;color:#3B4466}
+.wfo-clock-photo{position:absolute;inset:16px;width:calc(100% - 32px);height:calc(100% - 32px);border-radius:999px;object-fit:cover;background:var(--wfo-surface,#fff);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.wfo-clock-initials{display:flex;align-items:center;justify-content:center;color:var(--wfo-ink-2,var(--wfo-hero-start));font-size:44px;font-weight:700}
+.wfo-clock-pip{position:absolute;bottom:8px;inset-inline-end:8px;width:40px;height:40px;border-radius:999px;border:4px solid var(--wfo-hero-mid);box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--wfo-surface-2,#E8EAF4);color:var(--wfo-ink-2,#3B4466)}
 .wfo-clock-hero.is-in .wfo-clock-pip{background:#22C55E;color:#fff}
 .wfo-clock-hero.is-break .wfo-clock-pip{background:#FFB547;color:#3A2300}
 .wfo-clock-hero.is-done .wfo-clock-pip{background:#9097B5;color:#fff}
@@ -41,9 +41,9 @@
 .wfo-app .wfo-clock-hero .ews-time-actions form[hidden]{display:none}
 .wfo-app .wfo-clock-hero .ews-time-btn{width:100%;min-height:58px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:0 20px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.22)}
 .wfo-app .wfo-clock-hero .ews-time-btn.sign-in{background:var(--wfo-hl);color:var(--wfo-hl-ink)}
-.wfo-app .wfo-clock-hero .ews-time-btn.out{background:#fff;color:var(--wfo-hero-start)}
+.wfo-app .wfo-clock-hero .ews-time-btn.out{background:var(--wfo-surface,#fff);color:var(--wfo-ink-2,var(--wfo-hero-start))}
 .wfo-app .wfo-clock-hero .ews-time-btn:disabled{opacity:1;background:rgba(255,255,255,.14);color:rgba(255,255,255,.65);box-shadow:none;cursor:not-allowed}
-.wfo-app .wfo-clock-hero .ews-time-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wfo-app .wfo-clock-hero .ews-time-btn:focus-visible{outline:3px solid var(--wfo-surface,#fff);outline-offset:3px}
 [dir=rtl] .wfo-clock-hero .ews-time-btn .wfo-icon{transform:scaleX(-1)}
 
 /* checks */
@@ -53,10 +53,10 @@
 .wfo-clock-checks strong{font-size:13px;color:var(--wfo-ink)}
 .wfo-clock-checks small{font-size:12px;color:var(--wfo-muted);overflow-wrap:anywhere}
 .wfo-check-icon{width:36px;height:36px;flex:0 0 auto;border-radius:var(--wfo-r-sm);display:flex;align-items:center;justify-content:center}
-.wfo-clock-checks .is-ok .wfo-check-icon{background:#E6F7EF;color:#0F8A55}
-.wfo-clock-checks .is-info .wfo-check-icon{background:#E7EEFF;color:#2B5BD7}
-.wfo-clock-checks .is-warn .wfo-check-icon{background:#FFF2DE;color:#B86A00}
-.wfo-clock-checks .is-none .wfo-check-icon{background:#EEF0F5;color:#3B4466}
+.wfo-clock-checks .is-ok .wfo-check-icon{background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F8A55)}
+.wfo-clock-checks .is-info .wfo-check-icon{background:var(--wfo-info-soft,#E7EEFF);color:var(--wfo-info,#2B5BD7)}
+.wfo-clock-checks .is-warn .wfo-check-icon{background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#B86A00)}
+.wfo-clock-checks .is-none .wfo-check-icon{background:var(--wfo-surface-2,#EEF0F5);color:var(--wfo-ink-2,#3B4466)}
 
 /* panels: breaks, today's record, QR, presence, Face */
 .wfo-app .wfo-panel{margin:0;background:var(--wfo-surface);border:0;border-radius:var(--wfo-r-card);box-shadow:var(--wfo-shadow);padding:16px 18px;text-align:start}
@@ -65,9 +65,9 @@
 .wfo-app .wfo-panel .ews-break-head>div:nth-child(2),.wfo-app .wfo-panel .ews-face-lab-head>div{flex:1 1 auto;min-width:0}
 .wfo-app .wfo-panel h3{font-size:16px;font-weight:600;color:var(--wfo-ink)}
 .wfo-app .wfo-panel p{font-size:13px;color:var(--wfo-muted);line-height:1.5;margin-top:2px}
-.wfo-panel-icon{width:42px;height:42px;flex:0 0 auto;border-radius:var(--wfo-r-sm);display:flex;align-items:center;justify-content:center;background:#FFF2DE;color:#B86A00}
-.wfo-panel-icon.is-blue{background:#E7EEFF;color:#2B5BD7}
-.wfo-panel-icon.is-purple{background:var(--wfo-pri-soft);color:var(--wfo-pri)}
+.wfo-panel-icon{width:42px;height:42px;flex:0 0 auto;border-radius:var(--wfo-r-sm);display:flex;align-items:center;justify-content:center;background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#B86A00)}
+.wfo-panel-icon.is-blue{background:var(--wfo-info-soft,#E7EEFF);color:var(--wfo-info,#2B5BD7)}
+.wfo-panel-icon.is-purple{background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri))}
 .wfo-panel-tag{flex:0 0 auto;font-size:12px;font-weight:600;color:var(--wfo-muted);background:var(--wfo-bg);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .wfo-app .ews-face-lab .ews-face-lab-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:var(--wfo-r-ctl);border:1px solid var(--wfo-line);background:var(--wfo-surface);color:var(--wfo-ink);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
 .wfo-app .ews-face-lab .ews-face-lab-btn:hover{background:var(--wfo-bg)}
@@ -78,17 +78,17 @@
 .wfo-app .ews-break-count strong{display:block;font-size:22px;line-height:1.1;color:var(--wfo-ink)}
 .wfo-app .ews-break-count span{font-size:11px;color:var(--wfo-muted)}
 .wfo-app .ews-break-live{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
-.wfo-app .ews-break-live>div{background:#FFF7E8;border-radius:var(--wfo-r-sm);padding:12px;display:flex;flex-direction:column;gap:2px;color:#5A3700}
+.wfo-app .ews-break-live>div{background:var(--wfo-warn-soft,#FFF7E8);border-radius:var(--wfo-r-sm);padding:12px;display:flex;flex-direction:column;gap:2px;color:var(--wfo-warn,#5A3700)}
 .wfo-app .ews-break-live strong{font-size:26px;font-weight:700}
 .wfo-app .ews-break-live-label,.wfo-app .ews-break-limit span{font-size:11px;font-weight:600;letter-spacing:.3px}
 .wfo-app .ews-break-live small{font-size:12px;opacity:.8}
 .wfo-app .ews-break-btn{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--wfo-r-ctl);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
-.wfo-app .ews-break-btn.start{background:#FFF2DE;color:#8A4F00}
+.wfo-app .ews-break-btn.start{background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#8A4F00)}
 .wfo-app .ews-break-btn.resume{background:var(--wfo-hero-start);color:#fff}
 .wfo-app .ews-break-btn:focus-visible{outline:2px solid var(--wfo-pri);outline-offset:2px}
 .wfo-app .ews-break-btn span{font-size:inherit;font-weight:inherit;background:none;padding:0;margin:0;color:inherit}
 .wfo-app .ews-break-btn .wfo-btn-note{font-weight:500;opacity:.8}
-.wfo-app .ews-break-exhausted{display:flex;align-items:center;gap:8px;padding:12px;border-radius:var(--wfo-r-sm);background:#E6F7EF;color:#0F6B43;font-size:13px}
+.wfo-app .ews-break-exhausted{display:flex;align-items:center;gap:8px;padding:12px;border-radius:var(--wfo-r-sm);background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F6B43);font-size:13px}
 
 .wfo-app .wfo-clock .ews-time-history{margin:0}
 .wfo-app .wfo-clock .ews-time-history h3{margin:0 0 6px}
@@ -102,7 +102,7 @@
 
 /* empty states (not linked, not a working day, attendance off) */
 .wfo-app .wfo-clock-empty{background:var(--wfo-surface);border-radius:var(--wfo-r-card);box-shadow:var(--wfo-shadow);padding:32px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
-.wfo-app .wfo-clock-empty .ews-time-icon{width:64px;height:64px;margin:0 0 4px;border-radius:999px;background:var(--wfo-pri-soft);color:var(--wfo-pri);display:flex;align-items:center;justify-content:center;font-size:0}
+.wfo-app .wfo-clock-empty .ews-time-icon{width:64px;height:64px;margin:0 0 4px;border-radius:999px;background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));display:flex;align-items:center;justify-content:center;font-size:0}
 .wfo-app .wfo-clock-empty h2{font-size:19px;color:var(--wfo-ink)}
 .wfo-app .wfo-clock-empty p{color:var(--wfo-muted);font-size:14px;line-height:1.6;max-width:480px}
 .wfo-app .wfo-clock-empty .ews-time-date{color:var(--wfo-muted);font-size:12px;margin:0}
@@ -113,7 +113,7 @@
 /* dialogs: location gate, Face, QR */
 .wfo-app .ews-location-gate{background:rgba(11,14,31,.6)}
 .wfo-app .ews-location-gate-card{border:0;border-radius:calc(var(--wfo-r-card) + 4px);font-family:var(--wfo-font)}
-.wfo-app .ews-location-icon{width:64px;height:64px;margin:0 auto 12px;border-radius:999px;background:#E7EEFF;color:#2B5BD7;display:flex;align-items:center;justify-content:center;font-size:0}
+.wfo-app .ews-location-icon{width:64px;height:64px;margin:0 auto 12px;border-radius:999px;background:var(--wfo-info-soft,#E7EEFF);color:var(--wfo-info,#2B5BD7);display:flex;align-items:center;justify-content:center;font-size:0}
 .wfo-app .ews-location-retry{min-height:46px;padding:0 18px;border:0;border-radius:var(--wfo-r-ctl);background:var(--wfo-hero-start);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .wfo-app .ews-face-modal{background:rgba(11,14,31,.6)}
 .wfo-app .ews-face-card{border-radius:calc(var(--wfo-r-card) + 4px);font-family:var(--wfo-font);color:var(--wfo-ink)}
@@ -149,8 +149,8 @@
 
 /* Ramadan working hours (3.31.186): the chip beside today's times */
 .wfo-clock-hours{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.wfo-rm-chip{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#fff4d6;color:#7a4b00;line-height:1.6}
+.wfo-rm-chip{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;background:var(--wfo-warn-soft,#fff4d6);color:var(--wfo-warn,#7a4b00);line-height:1.6}
 /* 3.31.193: what a Sign In / Sign Out press is doing (owner; mockup docs/mockups/signin-status) */
 .wfo-app .ews-sign-status{margin:10px auto 0;max-width:520px;text-align:center;font-size:14px;line-height:1.6;color:rgba(255,255,255,.9)}
-.wfo-app .ews-sign-status.is-slow{color:#7A5200;background:#FFF4D6;border-radius:12px;padding:8px 12px}
-.wfo-app .ews-face-card .ews-sign-status:not(.is-slow){color:#4A4F63}
+.wfo-app .ews-sign-status.is-slow{color:var(--wfo-warn,#7A5200);background:var(--wfo-warn-soft,#FFF4D6);border-radius:12px;padding:8px 12px}
+.wfo-app .ews-face-card .ews-sign-status:not(.is-slow){color:var(--wfo-muted-2,#4A4F63)}

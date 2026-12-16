@@ -161,7 +161,8 @@ def run(mode_approval):
     this_year = balance()
     # What next year's balance holds already (in late December the leaves above, d(20) and on, fall in next year).
     ny0 = balance(ny) or {'entitlement': 21.0, 'used': 0.0, 'pending': 0.0}
-    _, qs, _ = create('%d-01-10' % ny, '%d-01-11' % ny)
+    # Mid-February: the leaves above (up to d(26)) can reach 10-11 January in mid-December, never February.
+    _, qs, _ = create('%d-02-10' % ny, '%d-02-11' % ny)
     lid5 = last_leave_id()
     check(tag + 'next-year leave reserves days on next year\'s balance', qs.get('leave_sent') == '2' and (balance(ny) or {}).get('pending') == ny0['pending'] + 2.0, (qs, balance(ny), ny0))
     check(tag + '...and leaves this year\'s balance untouched', balance() == this_year, (balance(), this_year))
