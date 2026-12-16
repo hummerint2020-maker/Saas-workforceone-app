@@ -123,26 +123,26 @@ def direction_a():
         heat += '<div class="k"><i style="background:var(--%s)"></i>%s</div>' % (var, name) + ''.join(heat_cell(d[idx], var) for d in WEEK)
     heat += '</div>'
     arr = '<div class="arr">' + ''.join('<div><i class="%s" style="height:%dpx"></i>%s</div>' % (c, h, t) for t, h, c in
-                                        (('8:00', 18, 'on'), ('8:30', 70, 'on'), ('9:00', 110, 'on'), ('9:15', 30, 'lt'), ('9:30', 18, 'lt'), ('9:45', 14, 'lt'), ('10:00', 6, 'lt'), ('10:30', 40, 'now'))) + '</div>'
+                                        (('7:30', 10, 'on'), ('8:00', 50, 'on'), ('8:30', 110, 'on'), ('9:00', 48, 'lt'), ('9:30', 22, 'lt'), ('10:00', 8, 'lt'), ('10:30', 40, 'now'))) + '</div>'
     ring = '<div class="ring" style="--on:68;--lt:14"><div><div><b>18</b><span>of 22 signed in</span></div></div></div>'
     legend = ('<div class="legend" style="flex-direction:column;gap:8px;flex:1">'
               '<a class="st"><i style="background:var(--present)"></i>On time<b>15</b></a><a class="st"><i style="background:var(--late)"></i>Late<b>3</b></a>'
               '<a class="st"><i style="background:var(--waiting)"></i>Not signed in yet<b>4</b></a><a class="st"><i style="background:var(--leave)"></i>On leave<b>3</b></a></div>')
     desk = ('<div class="label">Computer</div><div class="app desk">' + hero() + datebar() +
-            '<div class="dgrid" style="grid-template-columns:1fr 1fr"><div class="card"><div class="head"><div><h3>Today</h3><div class="sub">Updated 10:30 · none absent, no missing sign-outs</div></div></div>'
+            '<div class="dgrid" style="grid-template-columns:1fr 1fr"><div class="card"><div class="head"><div><h3>Today</h3><div class="sub">Updated 10:30 · none absent, no missing sign-outs</div></div><button class="btn" title="Refresh">↻ Refresh</button></div>'
             '<div class="flex">' + ring + legend + '</div></div>'
-            '<div class="card"><div class="head"><div><h3>When people arrived</h3><div class="sub">Sign-ins every 15 minutes · late from 9:15</div></div></div>' + arr +
-            '<div class="hint">Striped: 4 still expected.</div></div></div>'
+            '<div class="card"><div class="head"><div><h3>When people arrived</h3><div class="sub">Sign-ins every 30 minutes · on time in green, late in orange (by each person&#39;s shift)</div></div></div>' + arr +
+            '<div class="hint">Striped: 4 still expected. Tap a bar to see who.</div></div></div>'
             '<div class="card"><div class="head"><div><h3>This week</h3><div class="sub">Planned · darker means more people</div></div><button class="btn">Export</button></div>' + heat +
             '<div class="note">Fri and Sat are days off. Other, Absent and Not set are 0 all week.</div></div></div>')
-    p1 = (hero(True) + sticky() + '<div class="card" style="text-align:center"><div style="display:grid;place-items:center">' + ring + '</div>'
+    p1 = (hero(True) + sticky() + '<div class="card" style="text-align:center"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;text-align:start"><div><h3>Today</h3><div class="sub">Updated 10:30</div></div><button class="btn">↻</button></div><div style="display:grid;place-items:center">' + ring + '</div>'
           '<div class="legend" style="margin-top:14px;text-align:start"><a class="st"><i style="background:var(--present)"></i>On time<b>15</b></a><a class="st"><i style="background:var(--late)"></i>Late<b>3</b></a>'
           '<a class="st"><i style="background:var(--waiting)"></i>Not yet<b>4</b></a><a class="st"><i style="background:var(--leave)"></i>Leave<b>3</b></a></div></div>')
-    p2 = (sticky() + '<div class="card"><h3>When people arrived</h3><div class="sub">Every 15 minutes</div>' + arr.replace('height:150px', 'height:130px') + '</div>'
+    p2 = (sticky() + '<div class="card"><h3>When people arrived</h3><div class="sub">Every 30 minutes</div>' + arr.replace('height:150px', 'height:130px') + '</div>'
           '<div class="card"><h3>This week</h3><div class="sub">Planned</div><div class="days" style="margin-top:12px">' +
           ''.join('<div class="day%s"><b>%s<small>%s</small></b>%s<span class="tt">%d</span></div>' % (' today' if d[0] == 'Wed' else '', 'Today' if d[0] == 'Wed' else d[0], d[1], stack(d[2], d[3], d[4], d[5]), sum(d[2:])) for d in WEEK) + '</div></div>')
     caps = ('<div class="caps"><div class="cap"><b>The idea</b><ol><li>A ring answers "how is today going?" in one look.</li><li>"When people arrived" shows lateness as a pattern, not just a number.</li>'
-            '<li>The week is a heat map: darker cells mean more people.</li></ol></div><div class="cap"><b>Good for</b><ol><li>Managers who check once in the morning.</li><li>Spotting a late-arrival habit (for example every Sunday).</li></ol></div></div>')
+            '<li>The week is a heat map: darker cells mean more people.</li><li>No timer: ↻ Refresh, and today updates by itself when you come back to the app after 5 minutes away.</li></ol></div><div class="cap"><b>Good for</b><ol><li>Managers who check once in the morning.</li><li>Spotting a late-arrival habit (for example every Sunday).</li></ol></div></div>')
     return HEAD.format(n='A', t='Pulse', p='A ring for today, a chart of when people arrived, and the week as a heat map. Same sample morning as the first mockup.', x=EXTRA, icons=ICONS) + \
         desk + '<div class="label" style="margin-top:40px">Phone</div><div class="row">' + phone(p1) + phone(p2, False) + '</div>' + caps + TAIL
 
