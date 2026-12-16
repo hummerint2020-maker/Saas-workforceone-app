@@ -44,7 +44,8 @@ trait EWS_Insights_Pulse_Trait {
             if(!empty($h['overnight'])&&$h['start']>$h['end'])$end+=DAY_IN_SECONDS;
             $late=null;
             if($in&&$d['actual']==='Late'&&$in->event_type!=='late_sign_in'){
-                $late=max(1,Lateness::minutesLate((int)strtotime((string)$in->event_at),(string)$h['start'],(string)$h['end'],!empty($h['overnight'])));
+                $hi=$this->working_hours($eid,substr((string)$in->event_at,0,10));   // the hours sign_in_classification() used
+                $late=max(1,Lateness::minutesLate((int)strtotime((string)$in->event_at),(string)$hi['start'],(string)$hi['end'],!empty($hi['overnight'])));
             }
             $rows[$eid]=['actual'=>$d['actual'],'expected'=>$d['expected'],'plan'=>$d['plan'],
                 'minute'=>$d['in_at']!==''?Pulse::minuteOf($d['in_at'],$day):null,'in'=>$d['time'],

@@ -23,7 +23,7 @@ $total = (int) $ring['total'];
 <section class="wfo-pulse-card wfo-pulse-day" aria-labelledby="wfo-pulse-day-title">
     <div class="wfo-pulse-head">
         <div><h2 id="wfo-pulse-day-title"><?php echo $mode === 'today' ? esc_html__('Today', 'workforce-one') : ($mode === 'past' ? esc_html__('The day', 'workforce-one') : esc_html__('Planned for the day', 'workforce-one')); ?></h2>
-            <p class="wfo-pulse-sub" aria-live="polite"><?php
+            <p class="wfo-pulse-sub"><?php
             if ($mode === 'today') echo esc_html(sprintf(/* translators: %s: time, e.g. 10:30 */ __('Updated %s', 'workforce-one'), $view['updated']));
             elseif ($mode === 'past') esc_html_e('Final: how the day ended', 'workforce-one');
             else esc_html_e('The ring and the chart start on the day itself', 'workforce-one');
@@ -45,7 +45,7 @@ $total = (int) $ring['total'];
                 $n = count($ring['parts'][$k]);
                 if (!$n) continue;
                 $len = $c * $n / $total;
-                printf('<circle class="wfo-pulse-seg is-%s" cx="60" cy="60" r="50" stroke-dasharray="%.2f %.2f" stroke-dashoffset="%.2f" data-pulse-list="st:%s" data-pulse-title="%s"/>',
+                printf('<circle class="wfo-pulse-seg is-%s" cx="60" cy="60" r="50" stroke-dasharray="%.2F %.2F" stroke-dashoffset="%.2F" data-pulse-list="st:%s" data-pulse-title="%s"/>',
                     esc_attr($tone[$k]), $len, $c, -$at, esc_attr($k), esc_attr($words[$k]));
                 $at += $len;
             }
@@ -80,18 +80,19 @@ $total = (int) $ring['total'];
             $on = count($b['on_time']); $lt = count($b['late']); $all = $on + $lt;
             $to = \WorkforceOne\Attendance\Pulse::label((int) $b['to'])['time'];
             $label = $b['edge'] === 'before' ? sprintf(/* translators: %s: time */ __('before %s', 'workforce-one'), $b['label']) : $b['label'] . ($b['day'] > 0 ? ' +1' : '');
-            $shown = $b['edge'] === 'before' ? '‹ ' . $b['label'] : $label;
-            $aria = $b['edge'] === 'before' ? $label : $b['label'] . '–' . $to;
+            if ($b['edge'] === 'after') $label = sprintf(/* translators: %s: time */ __('from %s', 'workforce-one'), $b['label']);
+            $shown = $b['edge'] === 'before' ? '‹ ' . $b['label'] : ($b['edge'] === 'after' ? $b['label'] . ' ›' : $label);
+            $aria = $b['edge'] !== null ? $label : $b['label'] . '–' . $to;
             $aria .= ': ' . sprintf(/* translators: 1: people on time, 2: people late */ __('%1$d on time, %2$d late', 'workforce-one'), $on, $lt);
         ?>
         <button type="button" class="wfo-pulse-bar<?php echo $all ? '' : ' is-empty'; ?>" <?php echo $all ? '' : 'disabled'; ?> data-pulse-list="bar:<?php echo (int) $b['from']; ?>" data-pulse-title="<?php echo esc_attr($label); ?>" aria-label="<?php echo esc_attr($aria); ?>">
-            <span class="wfo-pulse-col" style="--h:<?php echo $max ? round($all / $max, 3) : 0; ?>"><i class="is-late" style="flex-grow:<?php echo (int) $lt; ?>"></i><i class="is-ok" style="flex-grow:<?php echo (int) $on; ?>"></i></span>
+            <span class="wfo-pulse-col" style="--h:<?php echo $max ? sprintf('%.3F', $all / $max) : 0; ?>"><i class="is-late" style="flex-grow:<?php echo (int) $lt; ?>"></i><i class="is-ok" style="flex-grow:<?php echo (int) $on; ?>"></i></span>
             <small><?php echo esc_html($shown); ?></small>
         </button>
         <?php endforeach; ?>
         <?php if ($pending): ?>
         <button type="button" class="wfo-pulse-bar is-pending" data-pulse-list="st:Pending" data-pulse-title="<?php echo esc_attr($words['Pending']); ?>" aria-label="<?php echo esc_attr(sprintf(/* translators: %d: people */ __('%d still expected', 'workforce-one'), $pending)); ?>">
-            <span class="wfo-pulse-col" style="--h:<?php echo round($pending / $max, 3); ?>"><i class="is-wait" style="flex-grow:1"></i></span>
+            <span class="wfo-pulse-col" style="--h:<?php echo sprintf('%.3F', $pending / $max); ?>"><i class="is-wait" style="flex-grow:1"></i></span>
             <small><?php esc_html_e('Not yet', 'workforce-one'); ?></small>
         </button>
         <?php endif; ?>

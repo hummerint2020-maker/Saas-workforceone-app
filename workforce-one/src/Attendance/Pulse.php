@@ -61,7 +61,8 @@ final class Pulse
 
     /**
      * The arrival chart: one bar per $step minutes from the first sign-in's bar to the last's, empty bars kept so the
-     * time axis is even. Past $max bars, the earliest fold into one 'before' bar.
+     * time axis is even. Past $max bars, the busiest window is kept and what lies outside folds into one 'before' and one
+     * 'after' bar (a morning crowd and a night shift both stay readable).
      * @param list<array{id:int,minute:int,late:bool}> $rows
      * @return list<array{from:int,to:int,label:string,day:int,edge:?string,on_time:list<int>,late:list<int>}>
      */
@@ -75,23 +76,42 @@ final class Pulse
             $first = min($first, $b);
             $last = max($last, $b);
         }
-        $fold = null;
-        if (($last - $first) / $step + 1 > $max) {
-            $fold = $last - ($max - 2) * $step;   // bars from $fold on; everything earlier in one 'before' bar
+        $span = intdiv($last - $first, $step) + 1;
+        $lo = $first;
+        $hi = $last;
+        if ($span > $max) {
+            // Keep the $max - 2 bars with the most sign-ins (the earliest such window); fold the rest into a 'before' and an 'after' bar.
+            $count = [];
+            foreach ($rows as $r) {
+                $b = self::bucketStart((int) $r['minute'], $step);
+                $count[$b] = ($count[$b] ?? 0) + 1;
+            }
+            $keep = max(1, $max - 2);
+            $best = -1;
+            for ($s = $first; $s + ($keep - 1) * $step <= $last; $s += $step) {
+                $sum = 0;
+                for ($k = 0; $k < $keep; $k++) $sum += $count[$s + $k * $step] ?? 0;
+                if ($sum > $best) { $best = $sum; $lo = $s; }
+            }
+            $hi = $lo + ($keep - 1) * $step;
         }
         $bars = [];
-        if ($fold !== null) {
-            $l = self::label($fold);
-            $bars[$first] = ['from' => $first, 'to' => $fold, 'label' => $l['time'], 'day' => $l['day'], 'edge' => 'before', 'on_time' => [], 'late' => []];
+        if ($lo > $first) {
+            $l = self::label($lo);
+            $bars[$first] = ['from' => $first, 'to' => $lo, 'label' => $l['time'], 'day' => $l['day'], 'edge' => 'before', 'on_time' => [], 'late' => []];
         }
-        for ($b = $fold ?? $first; $b <= $last; $b += $step) {
+        for ($b = $lo; $b <= $hi; $b += $step) {
             $l = self::label($b);
             $bars[$b] = ['from' => $b, 'to' => $b + $step, 'label' => $l['time'], 'day' => $l['day'], 'edge' => null, 'on_time' => [], 'late' => []];
+        }
+        if ($hi < $last) {
+            $l = self::label($hi + $step);
+            $bars[$last + $step] = ['from' => $hi + $step, 'to' => $last + $step, 'label' => $l['time'], 'day' => $l['day'], 'edge' => 'after', 'on_time' => [], 'late' => []];
         }
         usort($rows, static function ($a, $b) { return $a['minute'] <=> $b['minute']; });
         foreach ($rows as $r) {
             $b = self::bucketStart((int) $r['minute'], $step);
-            $key = $fold !== null && $b < $fold ? $first : $b;
+            $key = $b < $lo ? $first : ($b > $hi ? $last + $step : $b);
             $bars[$key][!empty($r['late']) ? 'late' : 'on_time'][] = (int) $r['id'];
         }
         return array_values($bars);

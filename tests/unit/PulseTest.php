@@ -51,13 +51,30 @@ final class PulseTest extends TestCase
         $this->assertSame([], P::arrivals([]));
     }
 
-    public function testArrivalsFoldTheEarliestPastTheMaximum(): void
+    public function testArrivalsKeepTheBusiestWindowAndFoldBothEnds(): void
     {
-        $a = P::arrivals([['id' => 1, 'minute' => 0, 'late' => false], ['id' => 2, 'minute' => 1400, 'late' => true]]);
-        $this->assertCount(P::MAX_BARS, $a);
+        // A morning crowd and a night shift (review 3.31.195): the morning stays readable, the night folds into one 'after' bar.
+        $rows = [];
+        foreach ([480, 490, 500, 510, 520, 530, 540] as $i => $m) $rows[] = ['id' => $i + 1, 'minute' => $m, 'late' => false];
+        foreach ([1310, 1320, 1330] as $i => $m) $rows[] = ['id' => 100 + $i, 'minute' => $m, 'late' => true];
+        $a = P::arrivals($rows);
+        $this->assertLessThanOrEqual(P::MAX_BARS, count($a));
+        $this->assertSame('08:00', $a[0]['label']);
+        $this->assertNull($a[0]['edge']);
+        $last = $a[count($a) - 1];
+        $this->assertSame('after', $last['edge']);
+        $this->assertSame([100, 101, 102], $last['late']);
+
+        // One early outlier before a crowd: it folds into 'before'.
+        $rows = [['id' => 1, 'minute' => 0, 'late' => false]];
+        foreach (range(0, 9) as $i) $rows[] = ['id' => 10 + $i, 'minute' => 480 + $i * 10, 'late' => false];
+        $a = P::arrivals($rows);
         $this->assertSame('before', $a[0]['edge']);
         $this->assertSame([1], $a[0]['on_time']);
-        $this->assertSame([2], $a[count($a) - 1]['late']);
+        $this->assertLessThanOrEqual(P::MAX_BARS, count($a));
+        $all = [];
+        foreach ($a as $bar) $all = array_merge($all, $bar['on_time'], $bar['late']);
+        $this->assertCount(11, $all, 'nobody is lost by folding');
     }
 
     public function testHeatHidesEmptyRowsAndLevelsCells(): void

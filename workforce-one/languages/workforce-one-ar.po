@@ -13908,3 +13908,6 @@ msgstr "سجل الحضور %s"
 
 msgid "starts %s"
 msgstr "يبدأ %s"
+
+msgid "from %s"
+msgstr "من %s"

@@ -145,6 +145,7 @@ a.wfo-pulse-person:hover b{text-decoration:underline}
 @media (max-width:700px){
     .wfo-pulse{gap:12px}
     html:has(.wfo-pulse),body:has(.wfo-pulse){overflow-x:clip!important;overflow-y:visible!important}   /* the app hides sideways overflow; clip too, and the date bar can stick */
+    html:has(.wfo-pulse):has(dialog[open]),html:has(.wfo-pulse):has(dialog[open]) body{overflow:hidden!important}   /* the page stays still behind the sheet */
     .wfo-pulse-datebar{position:sticky;top:0;z-index:5;flex-wrap:nowrap;padding:8px 0;margin:-8px 0 0;background:var(--wfo-bg,#F3F4FA)}
     .wfo-pulse-daynav{flex:1;justify-content:space-between;min-width:0}
     .wfo-pulse-long{display:none}.wfo-pulse-short{display:inline}

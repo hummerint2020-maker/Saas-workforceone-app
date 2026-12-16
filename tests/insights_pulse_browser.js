@@ -88,11 +88,20 @@ const B = 'http://127.0.0.1:8080';
     check('...a side panel on a computer', s.rect && s.rect.right >= 1279 && s.rect.top <= 1, s.rect);
     await page.keyboard.press('Escape');
 
+    const other = page.locator(`button.wfo-pulse-cell:not([data-pulse-list^="cell:${today}:"])`).first();
+    if (await other.count()) {
+      await other.click();
+      const subs = await page.evaluate(() => [...document.querySelectorAll('#wfo-pulse-sheet .wfo-pulse-person small')].map(n => n.textContent));
+      check("another day's cell shows names and teams only, not today's Sign In (review)", subs.length > 0 && subs.every(t => !/signed in|starts/.test(t)) && await page.locator('#wfo-pulse-sheet .wfo-pulse-late').count() === 0, subs);
+      await page.keyboard.press('Escape');
+    }
     check('nothing was asked by itself', asked === 0, asked);
     await page.locator('[data-pulse-refresh]').click();
     await page.waitForResponse(r => /action=ews_insights_today/.test(r.url()));
     await page.waitForTimeout(200);
     check('Refresh asks once, and the day is drawn again', asked === 1 && await page.locator('[data-pulse-today]').count() === 1 && await page.locator('[data-pulse-refresh]').isEnabled());
+    check('...focus stays on Refresh, and the update is announced', await page.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-pulse-refresh'))
+      && /\d/.test(await page.locator('[data-pulse-said]').textContent()));
     await page.locator('[data-pulse-refresh]').click();
     await page.waitForTimeout(400);
     check('...a second press within 15 s asks nothing', asked === 1, asked);

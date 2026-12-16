@@ -17,7 +17,8 @@
 
     function fmt(s, v) { return String(s || '').replace('%d', v).replace('%s', v); }
 
-    function personRow(id) {
+    // dayOnly: a week cell of another day: the focus day's plan, Sign In and lateness do not belong there.
+    function personRow(id, dayOnly) {
         var p = (data.people || {})[id];
         if (!p) return null;
         var li = document.createElement('li');
@@ -30,24 +31,26 @@
         var sub = document.createElement('small');
         var bits = [];
         if (p.s) bits.push(p.s);
-        if (p.p && T.plan && T.plan[p.p]) bits.push(T.plan[p.p]);
-        if (p.in) bits.push(fmt(T['in'], p.in) + (p.nd ? ' (' + T.next_day + ')' : ''));
-        else if (p.st) bits.push(fmt(T.starts, p.st));
+        if (!dayOnly) {
+            if (p.p && T.plan && T.plan[p.p]) bits.push(T.plan[p.p]);
+            if (p.in) bits.push(fmt(T['in'], p.in) + (p.nd ? ' (' + T.next_day + ')' : ''));
+            else if (p.st) bits.push(fmt(T.starts, p.st));
+        }
         sub.textContent = bits.join(' · ');
         main.appendChild(name); main.appendChild(sub);
         box.appendChild(av); box.appendChild(main);
-        if (p.l) { var late = document.createElement('span'); late.className = 'wfo-pulse-late'; late.textContent = fmt(T.late, p.l); box.appendChild(late); }
+        if (p.l && !dayOnly) { var late = document.createElement('span'); late.className = 'wfo-pulse-late'; late.textContent = fmt(T.late, p.l); box.appendChild(late); }
         li.appendChild(box);
         return li;
     }
 
-    function fill(list, ids, from) {
+    function fill(list, ids, from, dayOnly) {
         var end = Math.min(ids.length, from + PAGE);
-        for (var i = from; i < end; i++) { var row = personRow(ids[i]); if (row) list.appendChild(row); }
+        for (var i = from; i < end; i++) { var row = personRow(ids[i], dayOnly); if (row) list.appendChild(row); }
         if (end < ids.length) {
             var li = document.createElement('li'); li.className = 'wfo-pulse-moreli';
             var b = document.createElement('button'); b.type = 'button'; b.className = 'wfo-pulse-more'; b.textContent = T.more + ' (' + (ids.length - end) + ')';
-            b.addEventListener('click', function () { li.remove(); fill(list, ids, end); });
+            b.addEventListener('click', function () { li.remove(); fill(list, ids, end, dayOnly); });
             li.appendChild(b); list.appendChild(li);
         }
     }
@@ -61,7 +64,7 @@
         var list = sheet.querySelector('[data-pulse-sheet-list]');
         list.textContent = '';
         if (!ids.length) { var e = document.createElement('li'); e.className = 'wfo-pulse-nobody'; e.textContent = T.none; list.appendChild(e); }
-        else fill(list, ids, 0);
+        else fill(list, ids, 0, key.indexOf('cell:') === 0 && key.indexOf('cell:' + root.getAttribute('data-day') + ':') !== 0);
         // A ring part is not focusable: focus goes back to its status button when the sheet closes.
         var back = opener;
         if (opener.namespaceURI === 'http://www.w3.org/2000/svg') back = root.querySelector('button[data-pulse-list="' + key + '"]') || root.querySelector('[data-pulse-refresh]') || opener;
@@ -107,20 +110,33 @@
             .then(function (res) { return res.json().catch(function () { return null; }); })
             .then(function (j) {
                 if (mine !== turn) return;
-                lastFetch = Date.now();
                 if (!j || !j.success) {
                     var why = j && j.data && j.data.reason;
                     say(why === 'nonce' ? T.reload : (why === 'off' || why === 'access') ? T.off : why === 'day' ? T.new_day : T.error);
                     if (why === 'day' || why === 'nonce' || why === 'off' || why === 'access') live = false;
                     return;
                 }
+                lastFetch = Date.now();
                 var d = j.data;
                 var old = root.querySelector('[data-pulse-today]');
                 if (old && d.html) {
                     var tmp = document.createElement('div'); tmp.innerHTML = d.html;
                     var fresh = tmp.querySelector('[data-pulse-today]');
-                    if (fresh) old.replaceWith(fresh);
+                    if (fresh) {
+                        var hadFocus = old.contains(document.activeElement);
+                        old.replaceWith(fresh);
+                        var nb = fresh.querySelector('[data-pulse-refresh]');
+                        if (nb && (fromButton || hadFocus)) nb.focus({ preventScroll: true });
+                        // An open sheet goes back to the same number in the new part when it closes.
+                        if (sheet && sheet.open && sheet._wfoOpener && !document.contains(sheet._wfoOpener)) {
+                            var k = sheet._wfoOpener.getAttribute && sheet._wfoOpener.getAttribute('data-pulse-list');
+                            sheet._wfoOpener = (k && root.querySelector('button[data-pulse-list="' + k + '"]')) || nb || null;
+                        }
+                    }
                 }
+                var said = root.querySelector('[data-pulse-said]');
+                var sub = root.querySelector('.wfo-pulse-day .wfo-pulse-sub');
+                if (said && sub) said.textContent = sub.textContent;
                 var lists = data.lists || {};
                 Object.keys(lists).forEach(function (k) { if (k.indexOf('st:') === 0 || k.indexOf('bar:') === 0) delete lists[k]; });
                 Object.keys(d.lists || {}).forEach(function (k) { lists[k] = d.lists[k]; });
@@ -135,7 +151,7 @@
                 if (mine !== turn) return;
                 busy = null;
                 var b = root.querySelector('[data-pulse-refresh]');
-                if (b) { b.disabled = false; b.removeAttribute('aria-busy'); }
+                if (b) { b.removeAttribute('aria-busy'); b.disabled = !live; }   // a refresh that can no longer work stays off, with its message
             });
     }
 

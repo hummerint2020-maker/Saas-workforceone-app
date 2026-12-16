@@ -3785,6 +3785,7 @@ return [
 'for the whole site'=>['m'=>'platform','r'=>['templates/admin/features.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'former'=>['m'=>'hr_letters','r'=>['templates/admin/hr-letters.php'],'n'=>2,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'frequent'=>['m'=>'attendance','r'=>['templates/admin/corrections.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
+'from %s'=>['m'=>'general','r'=>['templates/app/insights-pulse-today.php'],'n'=>1,'c'=>'translators: %s: time','p'=>0,'j'=>0,'k'=>'ui'],
 'generated'=>['m'=>'hr_letters','r'=>['templates/admin/hr-letters.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'gently move head'=>['m'=>'app','r'=>['assets/js/workforce-one.js'],'n'=>1,'c'=>'','p'=>0,'j'=>1,'k'=>'ui'],
 'grace %d min'=>['m'=>'schedule','r'=>['includes/trait-shift-history.php'],'n'=>1,'c'=>'translators: %d: minutes','p'=>0,'j'=>0,'k'=>'ui'],

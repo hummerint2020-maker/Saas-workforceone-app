@@ -66,6 +66,7 @@ $text = ['close' => __('Close', 'workforce-one'), 'none' => __('Nobody.', 'workf
     <?php if ($focus_off): ?><p class="wfo-pulse-offnote"><?php echo esc_html(sprintf(/* translators: %s: weekday, e.g. Fri */ __('%s is a day off.', 'workforce-one'), date_i18n('D', strtotime($focus)))); ?></p><?php endif; ?>
 
     <?php echo $this->render_template('app/insights-pulse-today', ['view' => $view]); ?>
+    <p class="screen-reader-text" aria-live="polite" data-pulse-said></p>
 
     <section class="wfo-pulse-card wfo-pulse-week" aria-labelledby="wfo-pulse-week-title">
         <div class="wfo-pulse-head"><div><h2 id="wfo-pulse-week-title"><?php esc_html_e('This week', 'workforce-one'); ?></h2>

@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary (commercial, see LICENSE.txt).
 msgid ""
 msgstr ""
-"Project-Id-Version: Workforce One 3.31.194\n"
+"Project-Id-Version: Workforce One 3.31.195\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/workforce-one\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T15:35:09+00:00\n"
+"POT-Creation-Date: 2026-12-16T15:41:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -3515,7 +3515,7 @@ msgstr ""
 #: templates/app/dw-day.php:178
 #: templates/app/dw-payout.php:84
 #: templates/app/insights-pulse.php:41
-#: templates/app/insights-pulse.php:115
+#: templates/app/insights-pulse.php:116
 #: templates/app/layout.php:117
 #: templates/app/leave.php:47
 #: templates/app/my-profile.php:185
@@ -13780,7 +13780,7 @@ msgid "Previous week"
 msgstr ""
 
 #: templates/app/attendance-insights.php:36
-#: templates/app/insights-pulse.php:80
+#: templates/app/insights-pulse.php:81
 #: templates/app/schedule.php:70
 msgid "Week"
 msgstr ""
@@ -15437,30 +15437,36 @@ msgstr ""
 msgid "before %s"
 msgstr ""
 
+#. translators: %s: time
+#: templates/app/insights-pulse-today.php:83
+#, php-format
+msgid "from %s"
+msgstr ""
+
 #. translators: 1: people on time, 2: people late
-#: templates/app/insights-pulse-today.php:84
+#: templates/app/insights-pulse-today.php:86
 #, php-format
 msgid "%1$d on time, %2$d late"
 msgstr ""
 
 #. translators: %d: people
-#: templates/app/insights-pulse-today.php:92
+#: templates/app/insights-pulse-today.php:94
 #, php-format
 msgid "%d still expected"
 msgstr ""
 
-#: templates/app/insights-pulse-today.php:94
+#: templates/app/insights-pulse-today.php:96
 msgid "Not yet"
 msgstr ""
 
 #. translators: %d: people
-#: templates/app/insights-pulse-today.php:98
+#: templates/app/insights-pulse-today.php:100
 #, php-format
 msgid "Striped: %d still expected. Tap a bar to see who."
 msgstr ""
 
 #. translators: %d: people
-#: templates/app/insights-pulse-today.php:98
+#: templates/app/insights-pulse-today.php:100
 msgid "Tap a bar to see who."
 msgstr ""
 
@@ -15518,31 +15524,31 @@ msgstr ""
 msgid "%s is a day off."
 msgstr ""
 
-#: templates/app/insights-pulse.php:71
+#: templates/app/insights-pulse.php:72
 #: templates/app/schedule.php:52
 msgid "This week"
 msgstr ""
 
-#: templates/app/insights-pulse.php:72
+#: templates/app/insights-pulse.php:73
 msgid "Planned · darker means more people"
 msgstr ""
 
-#: templates/app/insights-pulse.php:74
+#: templates/app/insights-pulse.php:75
 msgid "Nobody is planned this week."
 msgstr ""
 
-#: templates/app/insights-pulse.php:78
+#: templates/app/insights-pulse.php:79
 msgid "Category"
 msgstr ""
 
 #. translators: %s: weekdays, e.g. "Fri, Sat"
-#: templates/app/insights-pulse.php:105
+#: templates/app/insights-pulse.php:106
 #, php-format
 msgid "%s: days off."
 msgstr ""
 
 #. translators: %s: categories
-#: templates/app/insights-pulse.php:107
+#: templates/app/insights-pulse.php:108
 #, php-format
 msgid "Nobody planned this week: %s."
 msgstr ""
