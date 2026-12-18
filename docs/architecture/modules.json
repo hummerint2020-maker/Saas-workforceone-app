@@ -280,6 +280,7 @@
         "planner_people"
       ],
       "api": [
+        "company_leave_dates",
         "om_cfg",
         "week_lock_changes_on",
         "om_settings",
@@ -478,7 +479,8 @@
         "offline-mode",
         "time-report",
         "corrections",
-        "attendance-insights"
+        "attendance-insights",
+        "insights-pulse"
       ],
       "tables": [
         "time_logs",
@@ -489,6 +491,7 @@
         "signin_attempts"
       ],
       "api": [
+        "insights_pulse_enabled",
         "cx_approval_card",
         "cx_my_requests",
         "cx_withdraw",

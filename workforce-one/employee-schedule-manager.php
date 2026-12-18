@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Workforce One
  * Description: Workforce management platform for schedules, attendance, reporting and employee operations.
- * Version: 3.31.194
+ * Version: 3.31.195
  * Author: Wfoneapp.com
  * Author URI: https://wfoneapp.com
  * Text Domain: workforce-one
@@ -13,7 +13,7 @@
  * Copyright: (c) 2026 Wfoneapp.com. All rights reserved.
  */
 if (!defined('ABSPATH')) exit;
-if (!defined('EWS_VERSION')) define('EWS_VERSION', '3.31.194');
+if (!defined('EWS_VERSION')) define('EWS_VERSION', '3.31.195');
 // The version of the plugin's files in their addresses (?ver=) and in the app's offline cache (owner's test, 2026-11-30): the version
 // and the date of this file, so a build that keeps the version number (a test zip, a hotfix) still reaches every browser and the
 // installed app, instead of their copies of the old scripts. The version itself (the API, System Health) stays EWS_VERSION.
@@ -80,6 +80,7 @@ require_once __DIR__ . '/includes/trait-achievements-admin.php';
 require_once __DIR__ . '/includes/trait-engagement-admin.php';
 require_once __DIR__ . '/includes/trait-appearance.php';
 require_once __DIR__ . '/includes/trait-dark-mode.php';
+require_once __DIR__ . '/includes/trait-insights-pulse.php';
 require_once __DIR__ . '/includes/trait-employee-profile.php';
 require_once __DIR__ . '/includes/trait-admin-dashboard.php';
 require_once __DIR__ . '/includes/trait-attendance-insights.php';
@@ -135,7 +136,7 @@ require_once __DIR__ . '/includes/trait-settings-overview.php';
 require_once __DIR__ . '/includes/trait-payroll.php';
 
 class EWS_Manager_V31_1 {
-    use EWS_Core_Trait, EWS_Schema_Trait, EWS_Work_Time_Trait, EWS_Schedule_Types_Trait, EWS_Breaks_Trait, EWS_Face_Trait, EWS_Permissions_Trait, EWS_Profile_Account_Trait, EWS_Attendance_Trait, EWS_Api_Auth_Trait, EWS_Api_Me_Trait, EWS_Schedule_Api_Trait, EWS_Attendance_Api_Trait, EWS_Leave_Trait, EWS_Leave_Admin_Trait, EWS_Leave_Holidays_Trait, EWS_Leave_Files_Trait, EWS_Overtime_Trait, EWS_Swap_Trait, EWS_Schedule_Config_Trait, EWS_Features_Trait, EWS_Employee_Admin_Trait, EWS_Time_Report_Trait, EWS_Settings_Pages_Trait, EWS_Achievements_Admin_Trait, EWS_Engagement_Admin_Trait, EWS_Appearance_Trait, EWS_Dark_Mode_Trait, EWS_Employee_Profile_Trait, EWS_Admin_Dashboard_Trait, EWS_Attendance_Insights_Trait, EWS_Schedule_View_Trait, EWS_Attendance_Grid_Trait, EWS_Attendance_Cards_Trait, EWS_Leave_View_Trait, EWS_Dashboard_View_Trait, EWS_My_Profile_Trait, EWS_People_View_Trait, EWS_App_Layout_Trait, EWS_Face_Reset_Trait, EWS_Admin_Requests_Trait, EWS_Frontend_Trait, EWS_PWA_Trait, EWS_Reports_Trait, EWS_Employees_Trait, EWS_Locations_Trait, EWS_Branches_Trait, EWS_Admin_Trait, EWS_Notifications_Trait, EWS_Tasks_Trait, EWS_Task_Extras_Trait, EWS_Approvals_Trait, EWS_Teams_Trait, EWS_Auto_Attendance_Trait, EWS_Achievements_Trait, EWS_Polls_Trait, EWS_Recognition_Trait, EWS_Departments_Trait, EWS_Presence_Trait, EWS_Privacy_Trait, EWS_Settings_Overview_Trait, EWS_Payroll_Trait, EWS_Corrections_Trait, EWS_Daily_Workers_Trait, EWS_Private_Files_Trait, EWS_Signin_Evidence_Trait, EWS_Offline_Screen_Trait, EWS_Office_Minimum_Trait, EWS_Week_Lock_Trait, EWS_Ai_Trait, EWS_Ai_Reports_Trait, EWS_Ai_Reports_Requests_Trait, EWS_Ai_Reports_Schedule_Trait, EWS_Ai_Summary_Trait, EWS_Schedule_Planner_Trait, EWS_Services_Trait, EWS_Admin_Nav_Trait, EWS_Org_Chart_Trait, EWS_Org_Moves_Trait, EWS_Org_Import_Trait, EWS_Employee_Details_Trait, EWS_Approval_Deadlines_Trait, EWS_My_Approvals_Trait, EWS_Substitutes_Trait, EWS_Shift_History_Trait, EWS_Ramadan_Trait, EWS_Advances_Trait, EWS_Hr_Letters_Trait, EWS_Schedule_Change_Trait, EWS_Occasions_Trait, EWS_System_Health_Trait, EWS_System_Messages_Trait, EWS_WhatsApp_Trait, EWS_WhatsApp_Log_Trait, EWS_WhatsApp_Approvals_Trait, EWS_WhatsApp_Lid_Trait, EWS_Offline_Mode_Trait;
+    use EWS_Core_Trait, EWS_Schema_Trait, EWS_Work_Time_Trait, EWS_Schedule_Types_Trait, EWS_Breaks_Trait, EWS_Face_Trait, EWS_Permissions_Trait, EWS_Profile_Account_Trait, EWS_Attendance_Trait, EWS_Api_Auth_Trait, EWS_Api_Me_Trait, EWS_Schedule_Api_Trait, EWS_Attendance_Api_Trait, EWS_Leave_Trait, EWS_Leave_Admin_Trait, EWS_Leave_Holidays_Trait, EWS_Leave_Files_Trait, EWS_Overtime_Trait, EWS_Swap_Trait, EWS_Schedule_Config_Trait, EWS_Features_Trait, EWS_Employee_Admin_Trait, EWS_Time_Report_Trait, EWS_Settings_Pages_Trait, EWS_Achievements_Admin_Trait, EWS_Engagement_Admin_Trait, EWS_Appearance_Trait, EWS_Dark_Mode_Trait, EWS_Employee_Profile_Trait, EWS_Admin_Dashboard_Trait, EWS_Attendance_Insights_Trait, EWS_Insights_Pulse_Trait, EWS_Schedule_View_Trait, EWS_Attendance_Grid_Trait, EWS_Attendance_Cards_Trait, EWS_Leave_View_Trait, EWS_Dashboard_View_Trait, EWS_My_Profile_Trait, EWS_People_View_Trait, EWS_App_Layout_Trait, EWS_Face_Reset_Trait, EWS_Admin_Requests_Trait, EWS_Frontend_Trait, EWS_PWA_Trait, EWS_Reports_Trait, EWS_Employees_Trait, EWS_Locations_Trait, EWS_Branches_Trait, EWS_Admin_Trait, EWS_Notifications_Trait, EWS_Tasks_Trait, EWS_Task_Extras_Trait, EWS_Approvals_Trait, EWS_Teams_Trait, EWS_Auto_Attendance_Trait, EWS_Achievements_Trait, EWS_Polls_Trait, EWS_Recognition_Trait, EWS_Departments_Trait, EWS_Presence_Trait, EWS_Privacy_Trait, EWS_Settings_Overview_Trait, EWS_Payroll_Trait, EWS_Corrections_Trait, EWS_Daily_Workers_Trait, EWS_Private_Files_Trait, EWS_Signin_Evidence_Trait, EWS_Offline_Screen_Trait, EWS_Office_Minimum_Trait, EWS_Week_Lock_Trait, EWS_Ai_Trait, EWS_Ai_Reports_Trait, EWS_Ai_Reports_Requests_Trait, EWS_Ai_Reports_Schedule_Trait, EWS_Ai_Summary_Trait, EWS_Schedule_Planner_Trait, EWS_Services_Trait, EWS_Admin_Nav_Trait, EWS_Org_Chart_Trait, EWS_Org_Moves_Trait, EWS_Org_Import_Trait, EWS_Employee_Details_Trait, EWS_Approval_Deadlines_Trait, EWS_My_Approvals_Trait, EWS_Substitutes_Trait, EWS_Shift_History_Trait, EWS_Ramadan_Trait, EWS_Advances_Trait, EWS_Hr_Letters_Trait, EWS_Schedule_Change_Trait, EWS_Occasions_Trait, EWS_System_Health_Trait, EWS_System_Messages_Trait, EWS_WhatsApp_Trait, EWS_WhatsApp_Log_Trait, EWS_WhatsApp_Approvals_Trait, EWS_WhatsApp_Lid_Trait, EWS_Offline_Mode_Trait;
 
     private $employees,$schedule,$leaves,$audit,$time_logs,$locations,$company_calendar;
 
@@ -211,6 +212,7 @@ class EWS_Manager_V31_1 {
             add_action('admin_post_ews31_att_preview',[$this,'att_preview']);
             add_action('admin_post_ews31_att_import',[$this,'att_import']);
             add_action('admin_post_ews_att_cards',[$this,'att_cards_data']);   // the cards' lists (3.31.125); signed-in only
+            add_action('admin_post_ews_insights_today',[$this,'insights_today_data']);   // Attendance Insights, Pulse (3.31.195): today again; signed-in only
             add_action('admin_post_ews31_att_sample',[$this,'att_sample']);
             add_action('admin_post_ews31_report_download',[$this,'report_download']);
             add_action('admin_post_ews31_report_xlsx',[$this,'report_xlsx']);

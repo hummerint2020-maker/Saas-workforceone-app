@@ -98,6 +98,7 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
 <input type="hidden" name="system_messages_present" value="1">
 <input type="hidden" name="skeleton_present" value="1">
 <input type="hidden" name="dark_mode_present" value="1">
+<input type="hidden" name="insights_pulse_present" value="1">
 
 <?php $mark('tasks'); ?><div class="wfo-feature-section"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Tasks</div><div class="wfo-feature-desc">Native Workforce One task management with personal tasks, manager assignment, priorities and due dates.</div></div>
@@ -268,6 +269,11 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
 <?php $mark('skeleton'); ?><div class="wfo-feature-section" id="ews-skeleton"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Skeleton loading', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('In the app, after a tap on the menu, a grey outline of the next screen (its cards, list or table) shows at once while that screen loads, instead of the old screen staying still. The Attendance cards show grey rows while their list loads. Nothing else changes. Off by default.', 'workforce-one'); ?></div></div>
     <?php $switch('skeleton_enabled', $on['skeleton']); ?>
+</div></div>
+
+<?php $mark('insights_pulse'); ?><div class="wfo-feature-section" id="ews-insights-pulse"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Attendance Insights: new look', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('A new look for Attendance Insights in the app: a ring for the day, when people arrived (every 30 minutes) and the week as a heat map. Every number opens the people behind it. Today updates with a Refresh button and when you come back to the app. The wp-admin page does not change. Off: the page looks as it does today.', 'workforce-one'); ?></div></div>
+    <?php $switch('insights_pulse_enabled', $on['insights_pulse']); ?>
 </div></div>
 
 <?php $mark('dark_mode'); ?><div class="wfo-feature-section" id="ews-dark-mode"><div class="wfo-feature-head">

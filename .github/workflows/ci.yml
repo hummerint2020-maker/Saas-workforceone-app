@@ -188,6 +188,10 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_speed.py "$S"
       - name: Attendance Insights (employee app)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_app_insights.py "$S"
+      - name: Attendance Insights, the Pulse look (employee app; off by default)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_app_insights_pulse.py "$S"
+      - name: Dark mode (switch, the employee's choice, Appearance colours; off by default)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_dark_mode.py "$S"
       - name: Leave and Overtime pages (employee app)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_view.py "$S"
       - name: Dashboard (employee app)
@@ -399,6 +403,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" node tests/login_assist_browser.js
       - name: Skeleton loading in a browser (off changes nothing; a slow page shows the next screen's outline, a phone, reduced motion)
         run: WP_CLI="wp --path=$WP" node tests/skeleton_browser.js
+      - name: Attendance Insights, the Pulse look, in a browser (every number opens its people, refresh, phone, right to left, dark)
+        run: WP_CLI="wp --path=$WP" node tests/insights_pulse_browser.js
       - name: Confirmations before a decision in a browser (a decision on the button or in a hidden field, switched off)
         run: node tests/confirmations_browser.js
       - name: Tasks search in a browser (the column counts follow it)

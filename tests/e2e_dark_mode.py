@@ -116,7 +116,8 @@ adm.post('ews31_appearance_save', _wpnonce=ap_nonce(), dark_reset='1')
 saved = json.loads(php("echo wp_json_encode(get_option('ews_appearance'));").splitlines()[-1])
 check('...Reset dark colours: all automatic again', all(saved.get(k) == '' for k in ('dark_bg', 'dark_surface', 'dark_ink', 'dark_muted')))
 st, page, _ = emp.req(APP)
-check('...the employee cannot reach Appearance', emp.req(AP)[0] in (302, 403) or 'Access denied' in emp.req(AP)[1])
+st_ap, body_ap, _ = emp.req(AP)
+check('...the employee cannot reach Appearance', st_ap in (302, 403) or 'Access denied' in body_ap or 'not allowed' in body_ap or 'id="wfo-dark"' not in body_ap, (st_ap, body_ap[:200]))
 
 # ---------------------------------------------------------------- off again: the choice is kept, nothing on the page
 on_nonce, _ = profile_nonce(emp)

@@ -369,6 +369,10 @@ trait EWS_Frontend_Trait {
             wp_style_add_data('workforce-one-reports-page', 'rtl', 'replace');
             wp_register_style('workforce-one-insights-page', $root.'assets/css/app-insights.css', ['workforce-one'], $ver);
             wp_style_add_data('workforce-one-insights-page', 'rtl', 'replace');
+            // Attendance Insights, the Pulse look (3.31.195): enqueued only by its page while it is on.
+            wp_register_style('workforce-one-insights-pulse', $root.'assets/css/app-insights-pulse.css', ['workforce-one-requests'], $ver);
+            wp_style_add_data('workforce-one-insights-pulse', 'rtl', 'replace');
+            wp_register_script('workforce-one-app-insights-pulse', $root.'assets/js/app-insights-pulse.js', ['workforce-one-sheet'], $ver, true);
             wp_style_add_data('workforce-one-time-page', 'rtl', 'replace');
             wp_style_add_data('workforce-one-home', 'rtl', 'replace');
             wp_style_add_data('workforce-one', 'rtl', 'replace');
@@ -409,7 +413,7 @@ trait EWS_Frontend_Trait {
             if($view==='team')wp_enqueue_style('workforce-one-team-page');
             if(in_array($view,['approvals','requests'],true) || $this->my_approvals_enabled())wp_enqueue_style('workforce-one-approvals-page');
             if($view==='reports')wp_enqueue_style('workforce-one-reports-page');
-            if($view==='attendance-insights')wp_enqueue_style('workforce-one-insights-page');
+            if($view==='attendance-insights')wp_enqueue_style($this->insights_pulse_enabled()?'workforce-one-insights-pulse':'workforce-one-insights-page');
             wp_enqueue_script('workforce-one', $root.'assets/js/workforce-one.js', ['wp-i18n'], $ver, true);
             wp_set_script_translations('workforce-one', 'workforce-one', dirname(__DIR__).'/languages');
             wp_add_inline_script('workforce-one','window.ewsConfirmationConfig='.wp_json_encode($this->frontend_confirmation_config()).';','before');
