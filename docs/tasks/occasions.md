@@ -222,3 +222,7 @@ them ("موافق ابدأ ابني").
   the lit tree and the words, still. The snow stays white in dark mode.
 - Review fix: the Christmas, New Year and Valentine moments now carry the gold text colour, so an Arabic moment title written in the
   occasion's texts shows (it was transparent before).
+- Improvements asked by the owner after the first build ("هل ممكن يبقى في تحسين في الانميشن"; all four picked): the tree builds
+  itself (trunk, three tiers, the garland drawing), deeper softer snow (three layers, side-to-side drift, snow settling), a shooting
+  star landing on top with slow rays and twinkling sky stars, gifts under the tree and a snowflake burst. The tree was kept at
+  min(52vw, 210px) so the words stay above the phone's install banner.

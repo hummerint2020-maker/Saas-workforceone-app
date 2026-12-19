@@ -40,7 +40,7 @@ In CHANGELOG.md, in the plugin folder.
 == Changelog ==
 
 = 3.31.196 =
-* Occasions: a Christmas card (Features → Occasions), for Dec 25 or Jan 7 (Coptic Christmas). You switch it on and off like the others. Its moment: snow falls, a tree's lights come on one by one, then "Merry Christmas".
+* Occasions: a Christmas card (Features → Occasions), for Dec 25 or Jan 7 (Coptic Christmas). You switch it on and off like the others. Its moment: snow drifts down, the tree builds itself and lights up, a shooting star lands on top, gifts pop up, then "Merry Christmas".
 
 = 3.31.195 =
 * Attendance Insights in the app has a new look (off by default; Features → App): a ring for the day, when people arrived, the week as a heat map, and every number opens the people behind it. Today refreshes with a button and when you come back to the app. The wp-admin page does not change.

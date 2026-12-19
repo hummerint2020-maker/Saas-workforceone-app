@@ -6,8 +6,13 @@
   Christmas): the administrator switches it on and off, with the optional last day, like the other occasions. Nothing starts by itself.
 - Its colours: red, green and gold on a deep pine; its motifs: a snowflake, a tree and a bauble.
 - The Dashboard card says "Merry Christmas" (عيد ميلاد مجيد), from the team. The words can be changed in the occasion's texts.
-- Its moment (once a day for each employee): snow falls on a night sky, the tree's lights come on one by one, the star lights up,
-  then "MERRY CHRISTMAS". It never takes a tap; with reduced motion it is the final picture, still. The snow stays white in dark mode.
+- Its moment (once a day for each employee, about 6 seconds; owner asked for all four improvements):
+  - a night sky with twinkling stars and snow in three layers (small and slow far away, bigger and softly blurred close up), drifting
+    side to side; snow settles on the ground under the tree;
+  - the tree builds itself: the trunk, then three tiers dropping in from the bottom up, then the garland draws itself;
+  - its lights come on one by one; a shooting star flies in, lands on top and gives off slow rotating rays;
+  - three wrapped gifts pop up under the tree, the ending burst is snowflakes, then "MERRY CHRISTMAS".
+  It never takes a tap; with reduced motion it is the final picture, still (no shooting-star trail). The snow stays white in dark mode.
 - The art comes from the mockup through `docs/mockups/_kit/export_occasions.py` (then `tests/tools/tokenize_colors.py` for dark mode).
 
 ## 3.31.195
