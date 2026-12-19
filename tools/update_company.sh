@@ -7,9 +7,14 @@
 #   sudo bash tools/update_company.sh --plugin /root/workforce-one.zip --slug acme
 #   sudo bash tools/update_company.sh --plugin /root/workforce-one.zip --all
 #
-# The new plugin folder is unpacked next to the old one and swapped in with a rename, then the site
-# is loaded once so the plugin runs its database upgrade. The old folder is kept in
+# Before anything changes, the site's database is saved to
+# /root/wfo-backups/<slug>/db/<slug>-<date>.sql.gz (root only; the last 10 are kept). If that copy
+# fails or looks incomplete, the site is NOT updated and the script moves on to the next one.
+# Then the new plugin folder is unpacked next to the old one and swapped in with a rename, and the
+# site is loaded once so the plugin runs its database upgrade. The old folder is kept in
 # /root/wfo-backups/<slug>/workforce-one.previous until the next update, for a quick rollback.
+# If the site fails after the swap, the old folder is put back and the command to restore the saved
+# database is printed (it is not restored by itself, so nothing written meanwhile is lost silently).
 set -euo pipefail
 
 PLUGIN='' SLUGS=() ALL=0
@@ -18,7 +23,7 @@ while [[ $# -gt 0 ]]; do
     --plugin) PLUGIN=$2; shift 2;;
     --slug) SLUGS+=("$2"); shift 2;;
     --all) ALL=1; shift;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0;;
+    -h|--help) sed -n '2,/^set -e/{/^set -e/!p}' "$0"; exit 0;;
     *) echo "Unknown option: $1" >&2; exit 1;;
   esac
 done
@@ -28,6 +33,12 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 [[ -f $PLUGIN ]] || die "plugin zip not found: ${PLUGIN:-missing --plugin}"
 LOCKDOWN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lockdown/wfo-lockdown.php"
 [[ -f $LOCKDOWN ]] || die "lockdown plugin not found: $LOCKDOWN"
+for SLUG in "${SLUGS[@]}"; do
+  [[ $SLUG =~ ^[a-z][a-z0-9-]{1,30}$ ]] || die "bad slug: $SLUG"
+done
+# One update at a time: two runs would share the same staging and backup folders.
+exec 9>/run/wfo-update.lock
+flock -n 9 || die "another update_company.sh is running."
 if [[ $ALL -eq 1 ]]; then
   for f in /root/wfo-companies/*.txt; do [[ -e $f ]] && SLUGS+=("$(basename "$f" .txt)"); done
 fi
@@ -42,7 +53,7 @@ NEW_VERSION=$(grep -m1 -oP '^\s*\*\s*Version:\s*\K\S+' "$STAGE/workforce-one/emp
 FAILED=0
 for SLUG in "${SLUGS[@]}"; do
   SITE_USER="wfo-$SLUG"
-  ROOT_DIR=$(find "/home/$SITE_USER/htdocs" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -1)
+  ROOT_DIR=$(find "/home/$SITE_USER/htdocs" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -1 || true)
   if [[ -z $ROOT_DIR || ! -f $ROOT_DIR/wp-config.php ]]; then
     echo "[$SLUG] skipped: no site found for $SITE_USER"; FAILED=1; continue
   fi
@@ -50,12 +61,31 @@ for SLUG in "${SLUGS[@]}"; do
   wpc() { sudo -u "$SITE_USER" -H -- wp --path="$ROOT_DIR" --quiet "$@"; }
   BEFORE=$(wpc option get ews_schema_version 2>/dev/null || echo '?')
 
+  # 1) Save the database first. No copy, no update.
+  BACKUP="/root/wfo-backups/$SLUG"; install -d -m 700 "$BACKUP" "$BACKUP/db"
+  DUMP="$BACKUP/db/$SLUG-$(date +%Y%m%d-%H%M%S).sql.gz"
+  [[ ! -e $DUMP ]] || DUMP="${DUMP%.sql.gz}-$$.sql.gz"   # never overwrite an earlier copy
+  # wp-cli reads the database login from wp-config.php; the dump streams to root's folder, the
+  # site user never writes there. --single-transaction: a consistent copy without locking the site.
+  if ( umask 077; sudo -u "$SITE_USER" -H -- wp --path="$ROOT_DIR" --quiet db export - \
+         --single-transaction --quick --no-tablespaces | gzip > "$DUMP" ) \
+     && gzip -t "$DUMP" 2>/dev/null \
+     && [[ $(zcat "$DUMP" | tail -n 1) == *'Dump completed'* ]]; then
+    echo "[$SLUG] database saved: $DUMP ($(du -h "$DUMP" | cut -f1))"
+  else
+    rm -f "$DUMP"
+    echo "[$SLUG] NOT updated: the database copy failed (disk full? database down?). Nothing was changed."
+    FAILED=1; continue
+  fi
+  # Keep the 10 newest copies of this site.
+  find "$BACKUP/db" -maxdepth 1 -name "$SLUG-*.sql.gz" -type f -printf '%T@ %p\n' | sort -rn | tail -n +11 | cut -d' ' -f2- | xargs -r rm -f --
+
+  # 2) Swap the plugin folder.
   rm -rf "$PLUGINS/.workforce-one-new"
   cp -a "$STAGE/workforce-one" "$PLUGINS/.workforce-one-new"
   chown -R root:root "$PLUGINS/.workforce-one-new"
   find "$PLUGINS/.workforce-one-new" -type d -exec chmod 755 {} +
   find "$PLUGINS/.workforce-one-new" -type f -exec chmod 644 {} +
-  BACKUP="/root/wfo-backups/$SLUG"; install -d -m 700 "$BACKUP"
   rm -rf "$BACKUP/workforce-one.previous"
   if [[ -d $PLUGINS/workforce-one ]]; then mv "$PLUGINS/workforce-one" "$BACKUP/workforce-one.previous"; fi
   mv "$PLUGINS/.workforce-one-new" "$PLUGINS/workforce-one"
@@ -65,7 +95,15 @@ for SLUG in "${SLUGS[@]}"; do
     echo "[$SLUG] updated to $NEW_VERSION (database $BEFORE -> $AFTER)"
   else
     echo "[$SLUG] FAILED after the swap; rolling back"
-    rm -rf "$PLUGINS/workforce-one"; mv "$BACKUP/workforce-one.previous" "$PLUGINS/workforce-one"
+    rm -rf "$PLUGINS/workforce-one"
+    if [[ -d $BACKUP/workforce-one.previous ]]; then
+      mv "$BACKUP/workforce-one.previous" "$PLUGINS/workforce-one"; echo "[$SLUG] the old plugin is back."
+    else
+      echo "[$SLUG] there was no earlier plugin folder: this site now has NO Workforce One plugin."
+    fi
+    echo "[$SLUG] If the site still fails, restore the database saved before the update (anything saved"
+    echo "        since then, such as new sign-ins, is lost; tables added by the new version stay):"
+    echo "        zcat $DUMP | sudo -u $SITE_USER -H -- wp --path=$ROOT_DIR db import -"
     FAILED=1
   fi
 done
