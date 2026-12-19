@@ -53,8 +53,18 @@ animation:wfo-mo-fw 1.5s cubic-bezier(.1,.8,.3,1) var(--d) both}
 .wfo-mo-bands{overflow:hidden;inset-inline:0}.wfo-mo-bands svg{display:block;inline-size:200%;block-size:100%;animation:wfo-mo-wave 3s linear infinite}
 @keyframes wfo-mo-wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 [dir=rtl] .wfo-mo-bands svg{animation-name:wfo-mo-wave-rtl}@keyframes wfo-mo-wave-rtl{from{transform:translateX(0)}to{transform:translateX(50%)}}
+/* Christmas: snow falls, the tree's lights come on one by one, the star lights up (soft, no strobe) */
+.wfo-mo-snow i{position:absolute;inset-block-start:-20px;inset-inline-start:var(--x);inline-size:var(--s);block-size:var(--s);border-radius:50%;background:#fff;
+opacity:0;animation:wfo-mo-snow var(--t) linear var(--d) both}
+@keyframes wfo-mo-snow{0%{opacity:0;transform:translate3d(0,0,0)}10%{opacity:var(--o)}90%{opacity:var(--o)}100%{opacity:0;transform:translate3d(var(--w),105vh,0)}}
+.wfo-mo-tree{inline-size:min(56vw,220px);overflow:visible}
+.wfo-mo-tree .lt{opacity:.18;animation:wfo-mo-light .5s ease-out var(--d) both,wfo-mo-twinkle 1.6s ease-in-out calc(var(--d) + .5s) 2 alternate}
+@keyframes wfo-mo-light{from{opacity:.18}to{opacity:1}}
+@keyframes wfo-mo-twinkle{from{opacity:1}to{opacity:.55}}
+.wfo-mo-tree .star{transform-box:fill-box;transform-origin:50% 50%;animation:wfo-mo-spin 1s cubic-bezier(.2,1.5,.4,1) 2.3s both}
+.wfo-mo-tree .halo{opacity:0;animation:wfo-bday-in .8s ease-out 2.5s forwards}
 @media (prefers-reduced-motion:reduce){.wfo-mo{animation:wfo-bday-out .3s ease-in 3s both}.wfo-mo *{animation:none!important;opacity:1!important}
-.wfo-mo-ar{clip-path:none}.wfo-mo-rise,.wfo-mo-fw,.wfo-mo .wfo-bday-burst,.wfo-mo-count span:not(.yr){display:none}.wfo-mo-fill{transform:none}}
+.wfo-mo-ar{clip-path:none}.wfo-mo-rise,.wfo-mo-snow,.wfo-mo-fw,.wfo-mo .wfo-bday-burst,.wfo-mo-count span:not(.yr){display:none}.wfo-mo-fill{transform:none}}
 '''
 
 
@@ -134,3 +144,28 @@ def national():
              "--mo-glow:rgba(206,17,38,.55);--mo-sub:#F2F2F2")
     return frame('national', style, bands + fws + '<div style="block-size:150px"></div>', 'كل سنة ومصر بخير', 'Happy National Day',
                  T('من فريق Workforce One', 'From the Workforce One team'))
+
+def christmas():
+    rnd = random.Random(25)
+    snow = ''.join('<i style="--x:%d%%;--s:%dpx;--d:%.2fs;--t:%.1fs;--w:%dpx;--o:%.2f"></i>' % (
+        rnd.randint(1, 98), rnd.choice([3, 4, 5, 6, 8]), rnd.random() * 3.6, 4.2 + rnd.random() * 2.4, rnd.randint(-40, 40), .55 + rnd.random() * .4) for _ in range(40))
+    lights = [(100, 74, '#FFD34D'), (86, 92, '#FF5A6E'), (116, 100, '#7FD3FF'), (78, 122, '#FFD34D'), (100, 128, '#9BE38A'), (124, 132, '#FF5A6E'),
+              (70, 156, '#7FD3FF'), (94, 160, '#FFD34D'), (118, 164, '#FF5A6E'), (140, 160, '#9BE38A'), (62, 190, '#FF5A6E'), (86, 196, '#9BE38A'),
+              (112, 198, '#7FD3FF'), (138, 194, '#FFD34D')]
+    bulbs = ''.join('<circle class="lt" cx="%d" cy="%d" r="5" fill="%s" style="--d:%.2fs;filter:drop-shadow(0 0 5px %s)"/>' % (x, y, c, .9 + i * .1, c)
+                    for i, (x, y, c) in enumerate(lights))
+    tree = ('<svg class="wfo-mo-tree" viewBox="0 0 200 250" aria-hidden="true">'
+            '<defs><radialGradient id="xh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE7A3" stop-opacity=".85"/><stop offset="1" stop-color="#F5C451" stop-opacity="0"/></radialGradient>'
+            '<linearGradient id="xg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2E9E62"/><stop offset="1" stop-color="#145A37"/></linearGradient></defs>'
+            '<ellipse cx="100" cy="238" rx="78" ry="8" fill="#000" opacity=".3"/>'
+            '<rect x="88" y="212" width="24" height="24" rx="3" fill="#7A4A22"/>'
+            '<path fill="url(#xg)" d="M100 30 132 76h-14l30 42h-16l34 46h-18l36 50H16l36-50H34l34-46H52l30-42H68z"/>'
+            '<path fill="none" stroke="#F5C451" stroke-opacity=".55" stroke-width="2" d="M74 98q26 14 54-2M62 142q38 18 80-4M48 186q52 20 106-4"/>'
+            + bulbs +
+            '<circle class="halo" cx="100" cy="26" r="30" fill="url(#xh)"/>'
+            '<path class="star" fill="#FFD34D" stroke="#FFF6D0" stroke-width="1.5" d="M100 8l5.3 11.6 12.7 1.2-9.6 8.5 2.8 12.5L100 35.4l-11.2 6.4 2.8-12.5-9.6-8.5 12.7-1.2z"/>'
+            '</svg>')
+    style = ("--mo-bg:radial-gradient(circle at 50% 35%,#1C4A6E 0%,#0E2A44 55%,#06131F 100%);--mo-ink:#FFF6D0;"
+             "--mo-shadow:0 0 14px rgba(245,196,81,.55),0 3px 0 #8A0C20;--mo-sub:#DCEBF5")
+    inner = '<div class="wfo-mo-snow" aria-hidden="true">%s</div><div class="wfo-mo-art">%s</div>' % (snow, tree) + burst(['#F5C451', '#C8102E', '#2E9E62', '#fff'])
+    return frame('christmas', style, inner, 'عيد ميلاد مجيد', 'MERRY CHRISTMAS', T('عيد ميلاد مجيد من فريق Workforce One', 'Merry Christmas from the Workforce One team'), en_first=True)
