@@ -2,19 +2,6 @@
  "_about": "What this release changes on purpose (tests/golden/run.py; owner decision 2026-10-27): the pages (by their pages.json url and options) that may differ from the base, the action traces (by key, with the reason) whose SQL, return or rows may differ, and the hook / admin-post / shortcode / REST names it adds. Everything else must stay the same. Empty for a move-only release; emptied again by the next release.",
  "release": "3.31.180",
  "pages": [],
- "actions": {
-  "attendance:last_device_location_omar": "Performance (3.31.180): the last device location reads with IGNORE INDEX (event_at), so MySQL reads the person's own rows instead of walking the whole table by time (0.3 s of every Sign In with a year of history); the same row comes back",
-  "attendance:last_device_location_lina": "Performance (3.31.180): the last device location reads with IGNORE INDEX (event_at), so MySQL reads the person's own rows instead of walking the whole table by time (0.3 s of every Sign In with a year of history); the same row comes back",
-  "attendance:last_device_location_mona": "Performance (3.31.180): the last device location reads with IGNORE INDEX (event_at), so MySQL reads the person's own rows instead of walking the whole table by time (0.3 s of every Sign In with a year of history); the same row comes back",
-  "attendance:last_device_location_ali": "Performance (3.31.180): the last device location reads with IGNORE INDEX (event_at), so MySQL reads the person's own rows instead of walking the whole table by time (0.3 s of every Sign In with a year of history); the same row comes back",
-  "attendance:last_device_location_rana": "Performance (3.31.180): the last device location reads with IGNORE INDEX (event_at), so MySQL reads the person's own rows instead of walking the whole table by time (0.3 s of every Sign In with a year of history); the same row comes back",
-  "attendance:last_device_location_none": "Performance (3.31.180): the last device location reads with IGNORE INDEX (event_at), so MySQL reads the person's own rows instead of walking the whole table by time (0.3 s of every Sign In with a year of history); the same row comes back",
-  "attendance:last_device_location_zero": "Performance (3.31.180): the last device location reads with IGNORE INDEX (event_at), so MySQL reads the person's own rows instead of walking the whole table by time (0.3 s of every Sign In with a year of history); the same row comes back",
-  "signin:loc_outside": "Performance (3.31.180): the last device location reads with IGNORE INDEX (event_at), so MySQL reads the person's own rows instead of walking the whole table by time (0.3 s of every Sign In with a year of history); the same row comes back; the Sign In that reads it does the same",
-  "signin:loc_inside_after_refusals": "Performance (3.31.180): the last device location reads with IGNORE INDEX (event_at), so MySQL reads the person's own rows instead of walking the whole table by time (0.3 s of every Sign In with a year of history); the same row comes back; the Sign In that reads it does the same",
-  "signin:loc_inside_in": "Performance (3.31.180): the last device location reads with IGNORE INDEX (event_at), so MySQL reads the person's own rows instead of walking the whole table by time (0.3 s of every Sign In with a year of history); the same row comes back; the Sign In that reads it does the same",
-  "signin:loc_inside_out": "Performance (3.31.180): the last device location reads with IGNORE INDEX (event_at), so MySQL reads the person's own rows instead of walking the whole table by time (0.3 s of every Sign In with a year of history); the same row comes back; the Sign In that reads it does the same",
-  "signin:loc_out_of_enforcement_on_out": "Performance (3.31.180): the last device location reads with IGNORE INDEX (event_at), so MySQL reads the person's own rows instead of walking the whole table by time (0.3 s of every Sign In with a year of history); the same row comes back; the Sign In that reads it does the same"
- },
+ "actions": {},
  "hooks_added": []
 }
