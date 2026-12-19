@@ -26,11 +26,12 @@ final class OccasionsTest extends TestCase
 
     public function testConfigCleans(): void
     {
-        $c = Occasions::config(['active' => 'christmas', 'mode' => 'x', 'until' => '2027-02-30', 'people' => [3, '3', -1, 'a', 9], 'texts' => ['ramadan' => ['card_title' => ['ar' => " <b>رمضان</b>\n كريم ", 'en' => str_repeat('x', 61)]]]]);
+        $c = Occasions::config(['active' => 'not_an_occasion', 'mode' => 'x', 'until' => '2027-02-30', 'people' => [3, '3', -1, 'a', 9], 'texts' => ['ramadan' => ['card_title' => ['ar' => " <b>رمضان</b>\n كريم ", 'en' => str_repeat('x', 61)]]]]);
         $this->assertSame('', $c['active']);
         $this->assertSame('bg', $c['mode']);
         $this->assertSame('', $c['until']);
         $this->assertSame([3, 9], $c['people']);
+        $this->assertSame('christmas', Occasions::config(['active' => 'christmas'])['active'], 'Christmas is a company occasion (3.31.196)');
         $this->assertSame(['ramadan' => ['card_title' => ['ar' => 'رمضان  كريم']]], $c['texts'], 'tags and line breaks dropped; a word too long is not kept');
     }
 
