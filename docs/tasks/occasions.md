@@ -210,3 +210,15 @@ Fixed:
 Not fixed:
 - The stylesheet is larger than the design's budget (about 23 KB): the owner approved the richer art. It loads only while an occasion shows.
 - The Features page lists every active employee for the picked people. The list is one query, only on that page.
+
+## Addition asked by the owner (2026-12-19): Christmas ("عايز اضيف حاجه بمناسبه الكريسميس"), 3.31.196
+Owner's answers (cards): **one card for both** Dec 25 and Jan 7 (Coptic Christmas), called "Christmas" (عيد الميلاد المجيد), switched
+on and off by the administrator with the optional last day like the other occasions (nothing starts by itself); the moment is **snow
+and a tree**. Mockups `occasions/christmas-moment`, `occasions/dash-christmas`, and the card in `occasions/features`; the owner approved
+them ("موافق ابدأ ابني").
+- Card before the New Year; colours red, green and gold on a deep pine; motifs a snowflake, a tree and a bauble.
+- Greeting card: "Merry Christmas" (عيد ميلاد مجيد), from the team. Moment: a night sky, snow falls, the tree's lights come on one by
+  one, the star lights up, then "MERRY CHRISTMAS" and "From the … team"; once a day for each employee; never a tap; reduced motion =
+  the lit tree and the words, still. The snow stays white in dark mode.
+- Review fix: the Christmas, New Year and Valentine moments now carry the gold text colour, so an Arabic moment title written in the
+  occasion's texts shows (it was transparent before).

@@ -99,7 +99,7 @@ def valentine(svg, heart_shape):
              '<g clip-path="url(#vh)"><rect class="wfo-mo-fill" x="0" y="0" width="24" height="24" fill="url(#vg)"/></g>'
              '<path d="M7 8.5c-1 .4-1.6 1.4-1.6 2.4" stroke="#fff" stroke-opacity=".7" stroke-width=".8" fill="none" stroke-linecap="round"/></svg>')
     style = ("--mo-bg:radial-gradient(circle at 50% 40%,#FFD6E2 0%,#FF8FAB 55%,#E8436A 100%);--mo-ink:#fff;--mo-shadow:0 3px 0 #B0124A,0 8px 22px rgba(122,16,48,.4);"
-             "--mo-sub:#fff;--mo-glow:rgba(255,255,255,.6)")
+             "--mo-sub:#fff;--mo-glow:rgba(255,255,255,.6);--mo-gold:linear-gradient(100deg,#fff 0%,#FFD1DC 40%,#fff 60%,#FFD1DC 100%)")
     inner = '<div class="wfo-mo-rise" aria-hidden="true" style=\'--m:%s\'>%s</div><div class="wfo-mo-art">%s</div>' % (svg(heart_shape % '#fff'), rise, heart)
     return frame('valentine', style, inner, 'عيد حب سعيد', "HAPPY VALENTINE'S DAY", T('عيد حب سعيد من فريق Workforce One', "Happy Valentine's Day from the Workforce One team"), en_first=True)
 
@@ -125,7 +125,7 @@ def new_year():
         fws += '<div class="wfo-mo-fw" style="--x:%d%%;--y:%d%%" aria-hidden="true">%s</div>' % (x, y, ''.join(
             '<i style="--a:%ddeg;--r:%dpx;--d:%.2fs;--c:%s"></i>' % (k * 30, 60 + (k % 3) * 12, d, c) for k in range(12)))
     style = ("--mo-bg:radial-gradient(circle at 50% 30%,#3B1F5C 0%,#1E1035 55%,#0C0618 100%);--mo-ink:#FFE7A3;"
-             "--mo-shadow:0 0 14px rgba(245,196,81,.6),0 3px 0 #6A2C91;--mo-sub:#E9DDF7")
+             "--mo-shadow:0 0 14px rgba(245,196,81,.6),0 3px 0 #6A2C91;--mo-sub:#E9DDF7;--mo-gold:linear-gradient(100deg,#C99A2E 0%,#FFE7A3 30%,#F5C451 50%,#FFF6D0 62%,#C99A2E 100%);--mo-glow:rgba(245,196,81,.55)")
     inner = fws + '<div class="wfo-mo-count" aria-hidden="true">%s</div>' % count + burst(['#F5C451', '#D6338A', '#C9D3E0', '#fff'])
     return frame('new_year', style, inner, 'سنة سعيدة', 'HAPPY NEW YEAR', T('سنة سعيدة من فريق Workforce One', 'A happy new year from the Workforce One team'), en_first=True)
 
@@ -166,6 +166,6 @@ def christmas():
             '<path class="star" fill="#FFD34D" stroke="#FFF6D0" stroke-width="1.5" d="M100 8l5.3 11.6 12.7 1.2-9.6 8.5 2.8 12.5L100 35.4l-11.2 6.4 2.8-12.5-9.6-8.5 12.7-1.2z"/>'
             '</svg>')
     style = ("--mo-bg:radial-gradient(circle at 50% 35%,#1C4A6E 0%,#0E2A44 55%,#06131F 100%);--mo-ink:#FFF6D0;"
-             "--mo-shadow:0 0 14px rgba(245,196,81,.55),0 3px 0 #8A0C20;--mo-sub:#DCEBF5")
+             "--mo-shadow:0 0 14px rgba(245,196,81,.55),0 3px 0 #8A0C20;--mo-sub:#DCEBF5;--mo-gold:linear-gradient(100deg,#C99A2E 0%,#FFE7A3 30%,#F5C451 50%,#FFF6D0 62%,#C99A2E 100%);--mo-glow:rgba(245,196,81,.55)")
     inner = '<div class="wfo-mo-snow" aria-hidden="true">%s</div><div class="wfo-mo-art">%s</div>' % (snow, tree) + burst(['#F5C451', '#C8102E', '#2E9E62', '#fff'])
     return frame('christmas', style, inner, 'عيد ميلاد مجيد', 'MERRY CHRISTMAS', T('عيد ميلاد مجيد من فريق Workforce One', 'Merry Christmas from the Workforce One team'), en_first=True)
