@@ -43,6 +43,11 @@ WP_CLI="wp --path=/var/www/html" python3 tools/load_signin.py cleanup
 the app page, Cairo time, a real cron job instead of WP-Cron and a Let's Encrypt certificate. The
 logins are saved in `/root/wfo-companies/<slug>.txt` (root only).
 
+Private files (face photos, HR letters, leave attachments, correction photos) go to
+`/home/wfo-<slug>/wfo-private`, outside the website folder (owner the site user, mode 700), and
+`wp-config.php` gets `WFO_PRIVATE_DIR` pointing there, so no private file can be opened by a direct
+link. **Back that folder up together with the database**: it is not inside `htdocs`.
+
 ```bash
 cd /path/to/repo && zip -r /root/workforce-one.zip workforce-one
 sudo bash tools/new_company.sh --slug acme --name "Acme Trading" \
@@ -75,11 +80,19 @@ Update sites with:
 sudo bash tools/update_company.sh --plugin /root/workforce-one.zip --slug acme   # or --all
 ```
 
-It swaps the plugin folder (backup in `/root/wfo-backups/<slug>/`, rolled back if the site fails to
-load), refreshes the lockdown plugin and runs the database upgrade.
+It first saves the site's database to `/root/wfo-backups/<slug>/db/<slug>-<date>.sql.gz` (root only,
+the last 10 kept); if that copy fails the site is left as it is and not updated. Then it swaps the
+plugin folder (old folder in `/root/wfo-backups/<slug>/`, put back if the site fails to load),
+refreshes the lockdown plugin and runs the database upgrade. After a failed update it prints the
+command that restores the saved database:
 
-Check a site after setup (26 checks: every Workforce One page opens for the company, blocked screens,
-locked settings, no Administrator escalation, operator hidden, code not writable from PHP):
+```bash
+zcat /root/wfo-backups/acme/db/acme-<date>.sql.gz | sudo -u wfo-acme -H -- wp --path=/home/wfo-acme/htdocs/<domain> db import -
+```
+
+Check a site after setup (29 checks: every Workforce One page opens for the company, blocked screens,
+locked settings, no Administrator escalation, operator hidden, code not writable from PHP, private
+files outside the website folder):
 
 ```bash
 sudo python3 tools/lockdown/check_site.py acme            # add --insecure before Let's Encrypt

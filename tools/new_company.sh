@@ -13,6 +13,12 @@
 # the site user cannot write it; only wp-content/uploads stays writable. Update a site's plugin
 # with tools/update_company.sh.
 #
+# Private files (face photos, HR letters, leave attachments, correction photos) are kept OUTSIDE the
+# website folder, in /home/<site user>/wfo-private (owner the site user, mode 700), and wp-config.php
+# gets define('WFO_PRIVATE_DIR', ...) pointing there. The web server only publishes
+# /home/<site user>/htdocs/<domain>, so these files can never be opened by a direct link. Include
+# that folder in your backups, next to the database.
+#
 # Run as root on the VPS, after CloudPanel is installed and the DNS record *.<base domain>
 # points to the VPS:
 #
@@ -38,7 +44,7 @@ while [[ $# -gt 0 ]]; do
     --admin-user) ADMIN_USER=$2; shift 2;;
     --wp-version) WP_VERSION=$2; shift 2;;
     --operator-email) OPERATOR_EMAIL=$2; shift 2;;
-    -h|--help) sed -n '2,25p' "$0"; exit 0;;
+    -h|--help) sed -n '2,/^set -e/{/^set -e/!p}' "$0"; exit 0;;
     *) echo "Unknown option: $1" >&2; exit 1;;
   esac
 done
@@ -63,6 +69,8 @@ SITE_USER="wfo-$SLUG"
 DB_NAME="wfo_${SLUG//-/_}"
 DB_USER="$DB_NAME"
 ROOT_DIR="/home/$SITE_USER/htdocs/$DOMAIN"
+# Private files live beside htdocs, not inside it: nginx never serves this folder.
+PRIVATE_DIR="/home/$SITE_USER/wfo-private"
 CRED_DIR=/root/wfo-companies
 CRED_FILE="$CRED_DIR/$SLUG.txt"
 pw() { openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 20; }
@@ -106,6 +114,7 @@ Operator login (YOURS ONLY, WordPress Administrator):
   Email:        $OPERATOR_EMAIL
 Linux/SFTP:     $SITE_USER / $SITE_PW   (yours only)
 Database:       $DB_NAME / $DB_USER / $DB_PW
+Private files:  $PRIVATE_DIR   (outside the website; back it up)
 Created:        $(date '+%Y-%m-%d %H:%M %Z')
 EOF
 umask 022
@@ -127,6 +136,29 @@ wpc config set DISABLE_WP_CRON true --raw
 wpc config set WP_DEBUG false --raw
 wpc config set FORCE_SSL_ADMIN true --raw
 wpc config set DISALLOW_FILE_EDIT true --raw
+
+step "Private files folder outside the website: $PRIVATE_DIR"
+# Only the site user (the user PHP runs as) can open it; nobody else on the server, and not the web.
+install -d -o "$SITE_USER" -g "$(id -gn "$SITE_USER")" -m 700 "$PRIVATE_DIR"
+case "$PRIVATE_DIR/" in "$ROOT_DIR/"*) die "private folder $PRIVATE_DIR is inside the website folder.";; esac
+wpc config set WFO_PRIVATE_DIR "$PRIVATE_DIR" --type=constant
+# If CloudPanel limits PHP to some folders (open_basedir), the private folder must be one of them.
+POOL_CONF=$(grep -lE -- "^user[[:space:]]*=[[:space:]]*${SITE_USER}[[:space:]]*$" /etc/php/"$PHP"/fpm/pool.d/*.conf 2>/dev/null | head -1 || true)
+BASEDIR=$( [[ -n $POOL_CONF ]] && grep -E '^[[:space:]]*php_(admin_)?value\[open_basedir\]' "$POOL_CONF" | tail -1 | cut -d= -f2- | tr -d ' "'"'" || true)
+if [[ -z $POOL_CONF ]]; then
+  echo "Note: could not find this site's PHP-FPM settings to check open_basedir; the web check at the end tells."
+elif [[ -n $BASEDIR ]]; then
+  BASEDIR_OK=no
+  IFS=: read -ra BASEDIR_PARTS <<< "$BASEDIR"
+  for part in "${BASEDIR_PARTS[@]}"; do
+    part=${part%/.}; part=${part%/}
+    [[ -n $part && ( $PRIVATE_DIR == "$part" || $PRIVATE_DIR == "$part"/* ) ]] && BASEDIR_OK=yes
+  done
+  if [[ $BASEDIR_OK == no ]]; then
+    echo "Warning: PHP for this site may only open these folders (open_basedir in $POOL_CONF): $BASEDIR"
+    echo "  Add $PRIVATE_DIR there (CloudPanel -> Sites -> $DOMAIN -> PHP Settings), or private files cannot be saved."
+  fi
+fi
 wpc core install --url="https://$DOMAIN" --title="$NAME" --admin_user="$OPERATOR_USER" \
   --admin_password="$OPERATOR_PW" --admin_email="$OPERATOR_EMAIL" --skip-email
 wpc option update admin_email "$EMAIL"   # site notices go to the company
@@ -170,6 +202,30 @@ else
   echo "Warning: certificate not installed. Fix the DNS, then run: clpctl lets-encrypt:install:certificate --domainName=$DOMAIN"
 fi
 
+step "Checking the private files folder (as the website's PHP sees it)"
+# The website runs on PHP-FPM, whose limits (open_basedir) do not apply to wp-cli, so the real test
+# is a tiny probe page, owned by root, that writes and deletes a file in the private folder.
+PRIV_PROBE="wfo-private-probe-$(openssl rand -hex 6).php"
+# shellcheck disable=SC2016  # $f is PHP, not shell
+printf '<?php $f=%s; echo (@file_put_contents($f,"x")!==false && @unlink($f)) ? "wfo-private-ok" : "wfo-private-bad";\n' \
+  "'$PRIVATE_DIR/.wfo-probe-$(openssl rand -hex 6)'" > "$ROOT_DIR/$PRIV_PROBE"
+chmod 644 "$ROOT_DIR/$PRIV_PROBE"
+PRIV_WEB=$(curl -sk --max-time 10 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/$PRIV_PROBE" 2>/dev/null || true)
+[[ $PRIV_WEB == *wfo-private-* ]] || PRIV_WEB=$(curl -s --max-time 10 --resolve "$DOMAIN:80:127.0.0.1" "http://$DOMAIN/$PRIV_PROBE" 2>/dev/null || true)
+rm -f "$ROOT_DIR/$PRIV_PROBE"
+PRIV_CLI=$(wpc eval 'echo (defined("WFO_PRIVATE_DIR") && is_dir(WFO_PRIVATE_DIR) && wp_is_writable(WFO_PRIVATE_DIR)) ? "ok" : "bad";' 2>/dev/null || true)
+PRIV_MODE=$(stat -c '%U %a' "$PRIVATE_DIR" 2>/dev/null || true)
+if [[ $PRIV_CLI == ok && $PRIV_MODE == "$SITE_USER 700" && $PRIV_WEB == *wfo-private-ok* ]]; then
+  PRIVATE_FILES="outside the website ($PRIVATE_DIR)"
+elif [[ $PRIV_CLI == ok && $PRIV_MODE == "$SITE_USER 700" && $PRIV_WEB != *wfo-private-* ]]; then
+  PRIVATE_FILES="set ($PRIVATE_DIR), but the website did not answer the check; run tools/lockdown/check_site.py later"
+  echo "Note: $PRIVATE_FILES"
+else
+  PRIVATE_FILES="NOT READY - check $PRIVATE_DIR (wp-cli: ${PRIV_CLI:-no answer}, website: ${PRIV_WEB:-no answer}, owner/mode: ${PRIV_MODE:-missing})"
+  echo "WARNING: private files folder not ready: $PRIVATE_FILES"
+  echo "  Usually open_basedir: in CloudPanel -> Sites -> $DOMAIN -> PHP Settings, allow $PRIVATE_DIR."
+fi
+
 step "Checking that PHP cannot run from uploads"
 PROBE="wfo-probe-$(openssl rand -hex 6).php"
 echo '<?php echo "wfo-php-ran";' > "$ROOT_DIR/wp-content/uploads/$PROBE"
@@ -190,6 +246,7 @@ echo "  App:       https://$DOMAIN/app/"
 echo "  wp-admin:  https://$DOMAIN/wp-admin/  (company login $ADMIN_USER, role Company Admin)"
 echo "  Operator:  $OPERATOR_USER (yours only; in the logins file)"
 echo "  Uploads:   PHP $UPLOADS_PHP"
+echo "  Private:   $PRIVATE_FILES  (back this folder up with the database)"
 echo "  HTTPS:     $CERT  (the camera and face sign-in need HTTPS)"
 echo "  Logins saved in $CRED_FILE"
 echo "Next: in wp-admin → Workforce One, add the work locations, departments and employees."

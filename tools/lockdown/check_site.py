@@ -7,7 +7,8 @@ Logs in as the company (Company Admin) and as the operator over HTTPS and checks
 One admin page opens for the company; plugin / theme / update / tools screens are blocked; the
 locked settings (default role, registration, site address) cannot be changed through the Settings
 form; nobody but the operator can create or become an Administrator; the operator is hidden from the
-company and cannot be edited by it; PHP running as the site user cannot write any code file.
+company and cannot be edited by it; PHP running as the site user cannot write any code file; private
+files are kept in WFO_PRIVATE_DIR, outside the website folder, readable by the site user only.
 It creates one test user ("sneaky", removed at the end) and a temporary probe file in uploads.
 --insecure accepts a self-signed certificate (before Let's Encrypt).
 """
@@ -97,7 +98,29 @@ st,body,_=req('/wp-content/uploads/'+os.path.basename(probe)); os.remove(probe)
 if 'no' not in body and st in (403,404): body='wp-content/plugins:no (uploads PHP blocked by nginx, good) '*5
 check('PHP (as the site user) cannot write plugin, mu-plugin, wp-config, core files', 'YES' not in body and body.count(':no')==5, body)
 
+# private files: kept outside the website folder, only the site user can open them
+priv=wp('echo defined("WFO_PRIVATE_DIR")?WFO_PRIVATE_DIR:"";')
+st_priv=os.stat(priv) if priv and os.path.isdir(priv) else None
+check('private files folder (WFO_PRIVATE_DIR) is set and outside the website folder',
+      priv and st_priv is not None and not (os.path.realpath(priv)+'/').startswith(os.path.realpath(ROOT)+'/'), priv or 'not set')
+check('private files folder is owned by the site user, mode 700',
+      st_priv is not None and st_priv.st_mode & 0o777 == 0o700 and __import__('pwd').getpwuid(st_priv.st_uid).pw_name == SITE_USER,
+      oct(st_priv.st_mode & 0o777) if st_priv else 'missing')
+# through the website's own PHP (PHP-FPM limits such as open_basedir do not apply to wp-cli)
+web_ok=''
+if priv:
+    probe='wfo-private-probe-%s.php' % os.urandom(6).hex()
+    with open(os.path.join(ROOT,probe),'w') as fh:
+        fh.write('<?php $f=%r; echo (@file_put_contents($f,"x")!==false && @unlink($f)) ? "wfo-private-ok" : "wfo-private-bad";\n' % (priv.rstrip('/')+'/.wfo-probe-'+os.urandom(6).hex()))
+    os.chmod(os.path.join(ROOT,probe),0o644)
+    try:
+        web_ok=urllib.request.urlopen(B+'/'+probe,context=ctx,timeout=30).read().decode('utf-8','replace')
+    except Exception as e: web_ok=str(e)
+    finally: os.remove(os.path.join(ROOT,probe))
+check('the website (PHP-FPM, as the site user) can write the private files folder', 'wfo-private-ok' in web_ok, web_ok)
+
 # operator still has full control
+
 oreq,ok=session(*OPER); check('operator login works', ok)
 st,page,_=oreq('/wp-admin/plugins.php'); check('operator sees Plugins', st==200 and 'workforce-one' in page.lower(), st)
 check('no "install" from wp-admin even for the operator (DISALLOW_FILE_MODS)', 'plugin-install.php' not in page)
