@@ -1,11 +1,11 @@
 {
  "_about": "What this release changes on purpose (tests/golden/run.py; owner decision 2026-10-27): the pages (by their pages.json url and options) that may differ from the base, the action traces (by key, with the reason) whose SQL, return or rows may differ, and the hook / admin-post / shortcode / REST names it adds. Everything else must stay the same. Empty for a move-only release; emptied again by the next release.",
- "release": "3.31.195",
+ "release": "3.31.196",
  "pages": [
   {
    "url": "/wp-admin/admin.php?page=ews31-features",
    "user": "admin",
-   "reason": "Attendance Insights, the Pulse look (3.31.195, docs/tasks/attendance-insights-pulse.md): off by default; the Features page shows its card in the App tab"
+   "reason": "Christmas occasion (3.31.196): the Occasions card lists Christmas, before the New Year (the feature stays off by default; nothing starts by itself)"
   },
   {
    "url": "/wp-admin/admin.php?page=ews31-features",
@@ -13,7 +13,7 @@
    "options": {
     "ews_feature_week_lock": 1
    },
-   "reason": "Attendance Insights, the Pulse look (3.31.195, docs/tasks/attendance-insights-pulse.md): off by default; the Features page shows its card in the App tab"
+   "reason": "Christmas occasion (3.31.196): the Occasions card lists Christmas, before the New Year (the feature stays off by default; nothing starts by itself)"
   },
   {
    "url": "/wp-admin/admin.php?page=ews31-features",
@@ -21,21 +21,9 @@
    "options": {
     "ews_feature_features_tabs": 1
    },
-   "reason": "Attendance Insights, the Pulse look (3.31.195, docs/tasks/attendance-insights-pulse.md): off by default; the Features page shows its card in the App tab"
-  },
-  {
-   "url": "/app/?ews_view=attendance-insights&week={week}",
-   "user": "admin",
-   "options": {
-    "ews_feature_insights_pulse": 1
-   },
-   "reason": "The Pulse look with its switch on: a new page (the base has no switch, so it shows the old page)"
+   "reason": "Christmas occasion (3.31.196): the Occasions card lists Christmas, before the New Year (the feature stays off by default; nothing starts by itself)"
   }
  ],
- "actions": {
-  "features:_rows:options": "Attendance Insights, the Pulse look (3.31.195): the section registry lists its setting (ews_feature_insights_pulse), so the snapshot of every section's settings has it (unset: null)"
- },
- "hooks_added": [
-  "admin_post_ews_insights_today"
- ]
+ "actions": {},
+ "hooks_added": []
 }

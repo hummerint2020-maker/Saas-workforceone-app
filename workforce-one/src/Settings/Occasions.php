@@ -12,16 +12,16 @@ if (!defined('ABSPATH')) exit;
 final class Occasions
 {
     /** The company occasions, in the order of the Features card. */
-    public const COMPANY = ['valentine', 'ramadan', 'eid_fitr', 'eid_adha', 'new_year', 'halloween', 'national', 'company_birthday'];
+    public const COMPANY = ['valentine', 'ramadan', 'eid_fitr', 'eid_adha', 'christmas', 'new_year', 'halloween', 'national', 'company_birthday'];
     /** Every key words can be written for (the company occasions and the employee's birthday). */
-    public const TEXT_KEYS = ['valentine', 'ramadan', 'eid_fitr', 'eid_adha', 'new_year', 'halloween', 'national', 'company_birthday', 'birthday'];
+    public const TEXT_KEYS = ['valentine', 'ramadan', 'eid_fitr', 'eid_adha', 'christmas', 'new_year', 'halloween', 'national', 'company_birthday', 'birthday'];
     /** The words of an occasion and their longest length. */
     public const TEXT_FIELDS = ['card_title' => 60, 'card_line' => 120, 'moment_title' => 40, 'moment_line' => 120];
     public const LANGS = ['ar', 'en'];
     public const MODES = ['bg', 'full'];
     public const PEOPLE_MAX = 20;
     /** The occasions with a moment (the company's birthday has none: owner, on the cake). */
-    public const MOMENTS = ['valentine', 'ramadan', 'eid_fitr', 'eid_adha', 'new_year', 'halloween', 'national'];
+    public const MOMENTS = ['valentine', 'ramadan', 'eid_fitr', 'eid_adha', 'christmas', 'new_year', 'halloween', 'national'];
 
     /** @var array<string,mixed> */
     private const DEFAULTS = [

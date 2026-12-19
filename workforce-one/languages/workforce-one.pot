@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T15:41:48+00:00\n"
+"POT-Creation-Date: 2026-12-19T16:15:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -117,8 +117,8 @@ msgstr ""
 #: templates/app/dw-day.php:54
 #: templates/app/dw-day.php:166
 #: templates/app/insights-pulse-today.php:25
-#: templates/app/insights-pulse.php:39
-#: templates/app/insights-pulse.php:58
+#: templates/app/insights-pulse.php:40
+#: templates/app/insights-pulse.php:59
 #: templates/app/new-request.php:89
 #: templates/app/notifications.php:21
 #: templates/app/overtime.php:119
@@ -410,8 +410,8 @@ msgstr ""
 #: templates/app/attendance.php:83
 #: templates/app/attendance.php:98
 #: templates/app/attendance.php:166
-#: templates/app/insights-pulse.php:34
-#: templates/app/insights-pulse.php:46
+#: templates/app/insights-pulse.php:35
+#: templates/app/insights-pulse.php:47
 #: templates/app/new-request.php:50
 #: templates/app/report-ask.php:34
 #: templates/app/report-ask.php:41
@@ -1031,7 +1031,7 @@ msgstr ""
 #: includes/trait-hr-letters.php:197
 #: includes/trait-hr-letters.php:211
 #: includes/trait-my-approvals.php:385
-#: includes/trait-occasions.php:212
+#: includes/trait-occasions.php:213
 #: includes/trait-schedule-change.php:217
 #: includes/trait-substitutes.php:263
 #: includes/trait-substitutes.php:284
@@ -2014,7 +2014,7 @@ msgstr ""
 
 #: includes/trait-attendance-cards.php:33
 #: templates/app/attendance.php:233
-#: templates/app/insights-pulse.php:62
+#: templates/app/insights-pulse.php:63
 msgid "All teams"
 msgstr ""
 
@@ -2411,7 +2411,7 @@ msgstr ""
 #: templates/app/attendance-insights.php:48
 #: templates/app/correction-sheet.php:32
 #: templates/app/dw-day.php:52
-#: templates/app/insights-pulse.php:52
+#: templates/app/insights-pulse.php:53
 #: templates/app/new-request.php:111
 #: templates/app/report-ask.php:54
 #: templates/app/report-ask.php:113
@@ -2511,8 +2511,8 @@ msgstr ""
 #: templates/app/dw-day.php:97
 #: templates/app/dw-day.php:181
 #: templates/app/insights-pulse-today.php:15
-#: templates/app/insights-pulse.php:35
-#: templates/app/insights-pulse.php:47
+#: templates/app/insights-pulse.php:36
+#: templates/app/insights-pulse.php:48
 #: templates/app/my-profile.php:44
 #: templates/app/pay.php:61
 #: templates/app/report-ask.php:23
@@ -3204,8 +3204,8 @@ msgstr ""
 
 #: includes/trait-employee-details.php:141
 #: templates/app/corrections.php:104
-#: templates/app/insights-pulse.php:35
-#: templates/app/insights-pulse.php:47
+#: templates/app/insights-pulse.php:36
+#: templates/app/insights-pulse.php:48
 #: templates/app/report-ask.php:35
 #: templates/app/report-ask.php:36
 msgid "Not set"
@@ -3514,8 +3514,8 @@ msgstr ""
 #: templates/app/dw-day.php:159
 #: templates/app/dw-day.php:178
 #: templates/app/dw-payout.php:84
-#: templates/app/insights-pulse.php:41
-#: templates/app/insights-pulse.php:116
+#: templates/app/insights-pulse.php:42
+#: templates/app/insights-pulse.php:117
 #: templates/app/layout.php:117
 #: templates/app/leave.php:47
 #: templates/app/my-profile.php:185
@@ -3994,8 +3994,8 @@ msgstr ""
 #: includes/trait-hr-letters.php:54
 #: templates/admin/hr-letters.php:153
 #: templates/app/attendance-insights.php:23
-#: templates/app/insights-pulse.php:35
-#: templates/app/insights-pulse.php:47
+#: templates/app/insights-pulse.php:36
+#: templates/app/insights-pulse.php:48
 #: templates/app/new-request.php:159
 #: templates/app/report-ask.php:35
 msgid "Other"
@@ -5190,53 +5190,57 @@ msgid "Eid al-Adha Mubarak"
 msgstr ""
 
 #: includes/trait-occasions.php:96
-msgid "Happy New Year"
+msgid "Merry Christmas"
 msgstr ""
 
 #: includes/trait-occasions.php:97
-msgid "Happy Halloween"
+msgid "Happy New Year"
 msgstr ""
 
 #: includes/trait-occasions.php:98
+msgid "Happy Halloween"
+msgstr ""
+
+#: includes/trait-occasions.php:99
 msgid "Happy National Day"
 msgstr ""
 
 #. translators: %d: years since the company was founded
-#: includes/trait-occasions.php:100
+#: includes/trait-occasions.php:101
 #, php-format
 msgid "%d years together"
 msgstr ""
 
 #. translators: %d: years since the company was founded
-#: includes/trait-occasions.php:100
+#: includes/trait-occasions.php:101
 msgid "Happy birthday to us"
 msgstr ""
 
 #. translators: %s: the employee's first name
-#: includes/trait-occasions.php:102
-#: includes/trait-occasions.php:104
+#: includes/trait-occasions.php:103
+#: includes/trait-occasions.php:105
 #, php-format
 msgid "Happy birthday, %s!"
 msgstr ""
 
 #. translators: %s: the employee's first name
-#: includes/trait-occasions.php:102
-#: includes/trait-occasions.php:104
+#: includes/trait-occasions.php:103
+#: includes/trait-occasions.php:105
 msgid "Happy birthday!"
 msgstr ""
 
 #. translators: %s: the employee's first name
-#: includes/trait-occasions.php:102
+#: includes/trait-occasions.php:103
 msgid "Wish them a great day"
 msgstr ""
 
 #. translators: %s: the employee's first name
-#: includes/trait-occasions.php:102
+#: includes/trait-occasions.php:103
 msgid "Have a great day, from all the team"
 msgstr ""
 
 #. translators: %s: "Add to Home Screen"
-#: includes/trait-occasions.php:122
+#: includes/trait-occasions.php:123
 #: templates/app/layout.php:86
 #: templates/app/layout.php:126
 msgid "Hide decorations"
@@ -7319,8 +7323,8 @@ msgstr ""
 #: templates/app/attendance-insights.php:23
 #: templates/app/attendance.php:98
 #: templates/app/dashboard.php:150
-#: templates/app/insights-pulse.php:34
-#: templates/app/insights-pulse.php:46
+#: templates/app/insights-pulse.php:35
+#: templates/app/insights-pulse.php:47
 #: templates/app/new-request.php:109
 #: templates/app/new-request.php:112
 #: templates/app/planner-prefs.php:11
@@ -7333,8 +7337,8 @@ msgstr ""
 #: templates/app/attendance-insights.php:23
 #: templates/app/attendance.php:98
 #: templates/app/dashboard.php:150
-#: templates/app/insights-pulse.php:34
-#: templates/app/insights-pulse.php:46
+#: templates/app/insights-pulse.php:35
+#: templates/app/insights-pulse.php:47
 #: templates/app/new-request.php:109
 #: templates/app/new-request.php:112
 #: templates/app/planner.php:56
@@ -8633,7 +8637,7 @@ msgstr ""
 #: templates/admin/requests-reports.php:42
 #: templates/admin/whatsapp-log.php:70
 #: templates/app/approvals.php:43
-#: templates/app/insights-pulse.php:63
+#: templates/app/insights-pulse.php:64
 #: templates/app/leave-files.php:24
 #: templates/app/office-minimum-scope.php:18
 #: templates/app/requests.php:50
@@ -9152,7 +9156,7 @@ msgstr ""
 #: templates/admin/daily-workers.php:202
 #: templates/app/attendance-insights.php:40
 #: templates/app/dw-day.php:53
-#: templates/app/insights-pulse.php:54
+#: templates/app/insights-pulse.php:55
 msgid "Previous day"
 msgstr ""
 
@@ -9160,7 +9164,7 @@ msgstr ""
 #: templates/admin/daily-workers.php:203
 #: templates/app/attendance-insights.php:42
 #: templates/app/dw-day.php:55
-#: templates/app/insights-pulse.php:56
+#: templates/app/insights-pulse.php:57
 msgid "Next day"
 msgstr ""
 
@@ -10323,6 +10327,10 @@ msgid "Eid al-Adha"
 msgstr ""
 
 #: templates/admin/features.php:199
+msgid "Christmas"
+msgstr ""
+
+#: templates/admin/features.php:199
 msgid "New Year"
 msgstr ""
 
@@ -10707,7 +10715,7 @@ msgstr ""
 #: templates/app/attendance-insights.php:47
 #: templates/app/attendance.php:232
 #: templates/app/employees.php:23
-#: templates/app/insights-pulse.php:61
+#: templates/app/insights-pulse.php:62
 #: templates/app/my-profile.php:104
 #: templates/app/office-minimum-teams.php:21
 #: templates/app/reports.php:54
@@ -13780,7 +13788,7 @@ msgid "Previous week"
 msgstr ""
 
 #: templates/app/attendance-insights.php:36
-#: templates/app/insights-pulse.php:81
+#: templates/app/insights-pulse.php:82
 #: templates/app/schedule.php:70
 msgid "Week"
 msgstr ""
@@ -13952,7 +13960,7 @@ msgstr ""
 #. translators: %d: minutes
 #. translators: %s: time
 #: templates/app/attendance.php:161
-#: templates/app/insights-pulse.php:43
+#: templates/app/insights-pulse.php:44
 msgid "next day"
 msgstr ""
 
@@ -14009,7 +14017,7 @@ msgid "This page has expired. Reload it."
 msgstr ""
 
 #: templates/app/attendance.php:171
-#: templates/app/insights-pulse.php:45
+#: templates/app/insights-pulse.php:46
 msgid "Not available."
 msgstr ""
 
@@ -14034,7 +14042,7 @@ msgid "By day"
 msgstr ""
 
 #: templates/app/attendance.php:196
-#: templates/app/insights-pulse.php:41
+#: templates/app/insights-pulse.php:42
 msgid "Show more"
 msgstr ""
 
@@ -15470,85 +15478,85 @@ msgstr ""
 msgid "Tap a bar to see who."
 msgstr ""
 
-#: templates/app/insights-pulse.php:34
-#: templates/app/insights-pulse.php:46
+#: templates/app/insights-pulse.php:35
+#: templates/app/insights-pulse.php:47
 #: templates/app/report-ask.php:34
 msgid "Business trip"
 msgstr ""
 
-#: templates/app/insights-pulse.php:41
+#: templates/app/insights-pulse.php:42
 msgid "Nobody."
 msgstr ""
 
 #. translators: %d: minutes
-#: templates/app/insights-pulse.php:42
+#: templates/app/insights-pulse.php:43
 #, php-format
 msgid "+%d min"
 msgstr ""
 
 #. translators: %s: time
-#: templates/app/insights-pulse.php:42
+#: templates/app/insights-pulse.php:43
 #, php-format
 msgid "signed in %s"
 msgstr ""
 
 #. translators: %s: time
-#: templates/app/insights-pulse.php:43
+#: templates/app/insights-pulse.php:44
 #, php-format
 msgid "starts %s"
 msgstr ""
 
 #. translators: %s: time
-#: templates/app/insights-pulse.php:44
+#: templates/app/insights-pulse.php:45
 msgid "Could not refresh. Please try again."
 msgstr ""
 
 #. translators: %s: time
-#: templates/app/insights-pulse.php:44
+#: templates/app/insights-pulse.php:45
 msgid "This page is old: reload it to refresh."
 msgstr ""
 
-#: templates/app/insights-pulse.php:45
+#: templates/app/insights-pulse.php:46
 msgid "A new day has started: open today."
 msgstr ""
 
 #. translators: %s: dates of the week
-#: templates/app/insights-pulse.php:55
+#: templates/app/insights-pulse.php:56
 #, php-format
 msgid "Week %s"
 msgstr ""
 
 #. translators: %s: weekday, e.g. Fri
-#: templates/app/insights-pulse.php:66
+#: templates/app/insights-pulse.php:67
 #, php-format
 msgid "%s is a day off."
 msgstr ""
 
-#: templates/app/insights-pulse.php:72
+#: templates/app/insights-pulse.php:73
 #: templates/app/schedule.php:52
 msgid "This week"
 msgstr ""
 
-#: templates/app/insights-pulse.php:73
+#: templates/app/insights-pulse.php:74
 msgid "Planned · darker means more people"
 msgstr ""
 
-#: templates/app/insights-pulse.php:75
+#: templates/app/insights-pulse.php:76
 msgid "Nobody is planned this week."
 msgstr ""
 
-#: templates/app/insights-pulse.php:79
+#: templates/app/insights-pulse.php:80
 msgid "Category"
 msgstr ""
 
 #. translators: %s: weekdays, e.g. "Fri, Sat"
-#: templates/app/insights-pulse.php:106
+#: templates/app/insights-pulse.php:107
 #, php-format
 msgid "%s: days off."
 msgstr ""
 
 #. translators: %s: categories
-#: templates/app/insights-pulse.php:108
+#: templates/app/insights-pulse.php:109
 #, php-format
 msgid "Nobody planned this week: %s."
 msgstr ""

@@ -831,6 +831,10 @@
     [
       "(?s)<div class=\"notice notice-info wfo-layout-offer\">.*?</form></div>",
       ""
+    ],
+    [
+      "(class=\"wfo-pulse-sub\">[^<]*?)\\d{1,2}:\\d\\d",
+      "\\1HH:MM"
     ]
   ]
 }

@@ -151,6 +151,11 @@ check('...hidden for this employee', 'wfo-occ' not in dash)
 check('...not for others (the login page)', 'wfo-occ-ramadan' in anon('/app/')[1])
 st, _, _ = emp.req('/wp-admin/admin-post.php?action=ews31_occasion_hide&_wpnonce=bad')
 check('...a hide without a valid nonce is refused', st in (403, 200) and 'wfo-occ' not in emp.req('/app/')[1])
+save({'occ_active': 'christmas'})
+dash = emp.req('/app/')[1]
+check('Christmas (3.31.196): its colours, the tree moment with MERRY CHRISTMAS, and the card', 'wfo-occ-christmas' in dash and 'class="wfo-mo wfo-mo-christmas"' in dash
+      and 'class="wfo-mo-tree"' in dash and 'aria-label="MERRY CHRISTMAS"' in dash and ('Merry Christmas' in dash or 'عيد ميلاد مجيد' in dash), dash[:300])
+check('...the Features card lists it', 'value="christmas"' in adm.req(FEAT)[1])
 save({'occ_active': 'halloween'})
 dash = emp.req('/app/')[1]
 check('the next occasion shows again', 'wfo-occ-halloween' in dash and 'class="wfo-hw"' in dash)
