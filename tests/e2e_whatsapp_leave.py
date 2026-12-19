@@ -153,6 +153,13 @@ def day(n):
     return (today + datetime.timedelta(days=n)).isoformat()
 
 
+def in_year(a, n):
+    """The first offset from a whose n days stay in one year: a leave across the year end is refused (from December on)."""
+    while day(a)[:4] != day(a + n - 1)[:4]:
+        a += 1
+    return a
+
+
 def wa_tables():
     return [list(r.values())[0] for r in q("SHOW TABLES LIKE '{p}ews\\\\_wa\\\\_%'")]
 
@@ -200,7 +207,8 @@ check('...the leave already waiting gets no prompt (only new ones)', token(L0) =
 
 # ------------------------------------------------------------------ a prompt, and approve by swipe-reply
 n = len(sent())
-L1 = new_leave(day(12), day(13))
+a1 = in_year(12, 2)
+L1 = new_leave(day(a1), day(a1 + 1))
 tick()
 texts = to('wlmona', n)
 check('a new leave: one prompt to Mona instead of the short line', len(texts) == 1 and 'Leave approval' in texts[0] and 'Sara Ali' in texts[0] and 'Annual Leave' in texts[0]
@@ -264,7 +272,8 @@ check('decided in the app first: the swipe changes nothing (first decision wins)
 
 # ------------------------------------------------------------------ not prompted
 n = len(sent())
-L4 = new_leave(day(20), day(23))
+a4 = in_year(30, 4)   # after the others (25, 27): four days in one year
+L4 = new_leave(day(a4), day(a4 + 3))
 tick()
 check('a leave longer than 3 days: no prompt, the short line instead', prompt_id(L4) == '' and token(L4) == ('void', 'days') and len(to('wlmona', n)) == 1 and 'Swipe' not in to('wlmona', n)[0],
       (token(L4), to('wlmona', n)))

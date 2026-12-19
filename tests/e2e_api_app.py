@@ -180,8 +180,9 @@ for param in ['employee_id=%d' % e2, 'user_id=1', 'employee=%d' % e2, 'user=1', 
         check('%s?%s is refused (400, fields.%s not_allowed)' % (path, param, name), code(r) == (400, 'VALIDATION_FAILED') and r[1]['error']['details']['fields'] == {name: 'not_allowed'}, r[1])
         if param.startswith('employee_id'):
             contract('identity parameter ' + path, path, 'get', r)
-leak = json.dumps(call('/me/schedule?from=%s&to=%s' % (today, today), token=EMP)[1])
-check('...and no colleague data in the answer', 'WFH' not in leak and 'Emp Two' not in leak)
+# Only the data: meta.request_id is random letters and can spell WFH by chance.
+leak = json.dumps(call('/me/schedule?from=%s&to=%s' % (today, today), token=EMP)[1]['data'])
+check('...and no colleague data in the answer', 'WFH' not in leak and 'Emp Two' not in leak, leak[:300])
 php("$wpdb->query(\"DELETE FROM {$p}ews_schedule\");")
 r = call('/me/schedule', token=EMP)
 check('an employee with no schedule: 200, seven days, all "Not Set", no shift, no branch', code(r) == (200, 'ok') and len(r[1]['data']['days']) == 7 and all(x['status'] == 'Not Set' and x['shift'] is None and x['branch'] is None and not x['requires_sign_in'] for x in r[1]['data']['days']), r[1])
