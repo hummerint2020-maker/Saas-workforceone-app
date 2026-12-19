@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * A manager's leave form → "Who decides for you while you are away?" (3.31.107, mockup
  * docs/mockups/substitutes/, screen 1). Shared by the Leave page and My requests → New request.

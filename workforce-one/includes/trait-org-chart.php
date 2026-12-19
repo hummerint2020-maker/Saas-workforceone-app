@@ -96,7 +96,7 @@ trait EWS_Org_Chart_Trait {
     public function admin_org_chart(){
         if(!$this->can('ews_manage_employees'))wp_die(esc_html__('Access denied','workforce-one'));
         if($this->org_enabled())$this->org_moves_apply_due();
-        echo $this->render_template('admin/org-chart',[ // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+        $this->print_template('admin/org-chart',[
             'enabled'=>$this->org_enabled(),'data'=>$this->org_chart_data(),
             'features_url'=>admin_url('admin.php?page=ews31-features#ews-org-chart'),
             'post_url'=>admin_url('admin-post.php'),

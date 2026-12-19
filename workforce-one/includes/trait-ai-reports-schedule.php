@@ -35,7 +35,7 @@ trait EWS_Ai_Reports_Schedule_Trait {
     /** The working days of a period, company holidays left out. @return list<string> */
     private function air_working_dates($s,$e){
         $holidays=$this->company_leave_dates($s,$e);$out=[];
-        for($t=strtotime($s.' 12:00'),$et=strtotime($e.' 12:00');$t!==false&&$t<=$et;$t+=86400){$d=date('Y-m-d',$t);if($this->is_working_day($d)&&!isset($holidays[$d]))$out[]=$d;}
+        for($t=strtotime($s.' 12:00'),$et=strtotime($e.' 12:00');$t!==false&&$t<=$et;$t+=86400){$d=gmdate('Y-m-d',$t);if($this->is_working_day($d)&&!isset($holidays[$d]))$out[]=$d;}
         return $out;
     }
 
@@ -134,7 +134,7 @@ trait EWS_Ai_Reports_Schedule_Trait {
      * @param array<string,mixed> $plan @param array<string,mixed> $out @param array<int,object> $byId @return array<string,mixed>
      */
     private function air_run_changes(array $plan,array $out,array $byId,callable $dname){
-        $since=date('Y-m-d',strtotime($plan['start'].' 12:00 -21 days')).' 00:00:00';
+        $since=gmdate('Y-m-d',strtotime($plan['start'].' 12:00 -21 days')).' 00:00:00';
         $found=[];$refs=['leave'=>[],'swap'=>[],'schedule_change'=>[]];$users=[];
         foreach($this->air_locked_audit($since,array_keys($byId)) as $a){
             $eid=(int)$a->entity_id;

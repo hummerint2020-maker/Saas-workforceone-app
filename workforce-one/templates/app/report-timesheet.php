@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Report Center → Timesheet: worked hours per employee for payroll, with overtime and leave taken.
  * Sorting: assets/js/reports.js (data-ews-sortable).

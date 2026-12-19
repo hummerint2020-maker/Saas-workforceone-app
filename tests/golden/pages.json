@@ -33,6 +33,13 @@
     },
     {
       "user": "admin",
+      "url": "/app/?ews_view=attendance-insights&week={week}",
+      "options": {
+        "ews_feature_insights_pulse": 1
+      }
+    },
+    {
+      "user": "admin",
       "url": "/app/?ews_view=schedule&week={week}"
     },
     {
@@ -53,6 +60,14 @@
       "options": {
         "ews_feature_week_lock": 1
       }
+    },
+    {
+      "user": "admin",
+      "url": "/wp-admin/admin.php?page=ews31-features",
+      "options": {
+        "ews_feature_features_tabs": 1
+      },
+      "expect": "Feature Configuration"
     },
     {
       "user": "admin",
@@ -812,6 +827,14 @@
     [
       "((?:min|value)=\")\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d\"",
       "\\1NOW\""
+    ],
+    [
+      "(?s)<div class=\"notice notice-info wfo-layout-offer\">.*?</form></div>",
+      ""
+    ],
+    [
+      "(class=\"wfo-pulse-sub\">[^<]*?)\\d{1,2}:\\d\\d",
+      "\\1HH:MM"
     ]
   ]
 }

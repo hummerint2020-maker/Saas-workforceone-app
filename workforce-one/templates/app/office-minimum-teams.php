@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * The teams sheet of each day in $om_sheet_days (3.31.77; moved here in 3.31.153 so the managers' card uses it too).
  * @var array<string,mixed> $om

@@ -29,7 +29,7 @@ add_filter('query', function ($q) use (&$sql, $fix) {
     $n = preg_replace("/(_transient_timeout_\w+', ')\d+/", '$1TS', $n);
     // The hourly gate's next time (3.31.167): a Unix time from time(), which differs between the two runs by the seconds between them.
     if (strpos($n, 'ews_org_moves_next_check') !== false) $n = preg_replace("/'\d{10}'/", "'TS'", $n);
-    $sql[] = $fix(trim(preg_replace('/\s+/', ' ', $n)));
+    $sql[] = str_replace("`", "", $fix(trim(preg_replace('/\s+/', ' ', $n))));   // table names sent through %i come back in backticks; the query is the same
     return $q;
 }, 1);
 add_filter('query', function ($q) use (&$fault) {

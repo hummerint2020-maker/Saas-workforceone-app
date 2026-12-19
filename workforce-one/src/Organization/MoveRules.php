@@ -49,7 +49,7 @@ final class MoveRules
 
     public static function reason($v): string
     {
-        $v = is_scalar($v) ? trim(preg_replace('/\s+/', ' ', strip_tags((string) $v))) : '';
+        $v = is_scalar($v) ? trim(preg_replace('/\s+/', ' ', strip_tags((string) $v))) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- a pure class that runs without WordPress (unit tests)
         return function_exists('mb_substr') ? mb_substr($v, 0, self::REASON_MAX) : substr($v, 0, self::REASON_MAX);
     }
 

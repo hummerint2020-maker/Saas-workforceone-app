@@ -34,7 +34,7 @@ add_filter('query', function ($q) use (&$sql, $fix) {
     $n = preg_replace('#/ \d+m /#', '/ Nm /', $n);   // ... and so does the audit text of a closed break
     $n = preg_replace("/SET `option_value` = '.*?' WHERE `option_name` = 'cron'/s", "SET `option_value` = 'CRON' WHERE `option_name` = 'cron'", $n);
     $n = preg_replace('/(<|&lt;)div.*?(?=\', \'T\'\))/s', '', $n);
-    $sql[] = $fix(trim(preg_replace('/\s+/', ' ', $n)));
+    $sql[] = str_replace("`", "", $fix(trim(preg_replace('/\s+/', ' ', $n))));   // table names sent through %i come back in backticks; the query is the same
     return $q;
 }, 1);
 add_filter('query', function ($q) use (&$fault) {

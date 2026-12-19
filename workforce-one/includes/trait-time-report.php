@@ -40,14 +40,15 @@ trait EWS_Time_Report_Trait {
         $dept=$this->current_department_id();
         if(!$dept)return false;
         global $wpdb;
-        return (bool)$wpdb->get_var($wpdb->prepare("SELECT id FROM {$this->employees} WHERE id=%d AND department_id=%d",(int)$employee_id,$dept));
+        return (bool)$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE id=%d AND department_id=%d",$this->employees,(int)$employee_id,$dept));
     }
 
     public function admin_time_report(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_manage_time'))wp_die('Access denied');
-        $start=sanitize_text_field(wp_unslash($_GET['start']??date('Y-m-01',current_time('timestamp'))));
+        $start=sanitize_text_field(wp_unslash($_GET['start']??gmdate('Y-m-01',current_time('timestamp'))));
         $end=sanitize_text_field(wp_unslash($_GET['end']??current_time('Y-m-d')));
-        if(!$this->valid_date($start)||!$this->valid_date($end)){$start=date('Y-m-01',current_time('timestamp'));$end=current_time('Y-m-d');}
+        if(!$this->valid_date($start)||!$this->valid_date($end)){$start=gmdate('Y-m-01',current_time('timestamp'));$end=current_time('Y-m-d');}
         // 100 records a page, with a search by employee (3.31.71: a month for 3,000 people was 30,000 rows in one page).
         $search=sanitize_text_field(wp_unslash($_GET['s']??''));$per=100;
         $scope=$this->time_report_scope();
@@ -121,7 +122,7 @@ trait EWS_Time_Report_Trait {
             $pre_emp=absint($_GET['prefill_employee']??0);
             $pre_type=in_array($_GET['prefill_type']??'',['sign_in','sign_out'],true)?sanitize_key($_GET['prefill_type']):'sign_in';
             $pre_date=$this->valid_date(sanitize_text_field(wp_unslash($_GET['prefill_date']??'')))?sanitize_text_field(wp_unslash($_GET['prefill_date'])):$start;
-            $pre_at=preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/',(string)($_GET['prefill_at']??''))?str_replace('T',' ',(string)$_GET['prefill_at']):$pre_date.' 09:00';
+            $pre_at=sanitize_text_field(wp_unslash($_GET['prefill_at']??''));$pre_at=preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/',$pre_at)?str_replace('T',' ',$pre_at):$pre_date.' 09:00';
             if($pre_emp && !$this->time_report_may_manage($pre_emp))$pre_emp=0;
             $form=[
                 'id'=>$edit?(int)$edit->id:0,'employee_id'=>$edit?(int)$edit->employee_id:$pre_emp,
@@ -131,11 +132,11 @@ trait EWS_Time_Report_Trait {
                 'accuracy'=>$edit&&$edit->accuracy!==null?$edit->accuracy:'',
             ];
         }
-        echo $this->render_template('admin/time-report',[
+        $this->print_template('admin/time-report',[
             'start'=>$start,'end'=>$end,'records'=>$records,'form'=>$form,'search'=>$search,'paged'=>$paged,'pages'=>$pages,'total'=>$total,
             'employees'=>$report->employees($form&&$form['employee_id']?(int)$form['employee_id']:0,$scope),
             'event_types'=>ManualRecordRules::EVENT_TYPES,
-            'saved'=>($_GET['time_notice']??'')==='saved',
+            'saved'=>'saved'===sanitize_key(wp_unslash($_GET['time_notice']??'')),
             'reset'=>isset($_GET['time_reset'])?[absint($_GET['time_reset']),absint($_GET['break_reset']??0)]:null,
             'error'=>$error!==''?ManualRecordRules::errorMessage($error):null,
             'page_url'=>admin_url('admin.php?page=ews31-time-report'),
@@ -143,6 +144,7 @@ trait EWS_Time_Report_Trait {
             'csv_url'=>wp_nonce_url(add_query_arg(['action'=>'ews31_time_csv','start'=>$start,'end'=>$end],admin_url('admin-post.php')),'ews31_time_csv'),
             'attempts'=>$attempts,'show'=>$show,'refused_summary'=>$refused_summary,'timeline'=>$timeline,'photos'=>$this->face_photo_enabled(),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function admin_time_save(){
@@ -155,7 +157,7 @@ trait EWS_Time_Report_Trait {
         $event_at=ManualRecordRules::eventAt(sanitize_text_field(wp_unslash($_POST['event_at']??'')));
         $date_valid=$this->valid_date($work_date);
         $back=['start'=>$date_valid?$work_date:current_time('Y-m-d')];$back['end']=$back['start'];
-        $num=function($key){$v=sanitize_text_field(wp_unslash($_POST[$key]??''));return ($v!==''&&is_numeric($v))?(float)$v:null;};
+        $num=function($key){$v=sanitize_text_field(wp_unslash($_POST[$key]??''));return ($v!==''&&is_numeric($v))?(float)$v:null;}; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- inside admin_time_save(), after check_admin_referer()
         $lat=$num('latitude');$lng=$num('longitude');$acc=$num('accuracy');
         // The checks, the geofence and the write: ManualRecordService, in the order they always ran.
         $r=$this->services()->manualRecords()->save($id,$employee_id,$work_date,$type,$event_at,$date_valid,$lat,$lng,$acc,$this->time_event_label($type),get_current_user_id());
@@ -218,19 +220,21 @@ trait EWS_Time_Report_Trait {
             unset($rows);
             if(count($windows)>1){$this->working_hours_forget();\WorkforceOne\Support\ExportTime::extend();}
         }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         if(!$ok){if($f!==false)fclose($f);wp_die(esc_html__('The export could not be completed. Please try again.','workforce-one'));}
         nocache_headers();
         header('Content-Type:text/csv; charset=utf-8');
         header('Content-Disposition:attachment; filename=sign_in_out_'.$start.'_to_'.$end.'.csv');
         rewind($f);
         fpassthru($f);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         fclose($f);
         exit;
     }
 
     /** "App", "QR", "Correction"… for the Source column (3.31.74; older rows have none and came from the app). */
     private function time_source_label($source){
-        $l=['app'=>'App','qr'=>'QR','kiosk'=>'Kiosk','auto'=>'Automatic','import'=>'Import','correction'=>'Correction','admin'=>'Admin'];
+        $l=['app'=>'App','qr'=>'QR','kiosk'=>'Kiosk','auto'=>'Automatic','import'=>'Import','correction'=>'Correction','admin'=>'Admin','offline'=>'Offline'];
         return $l[$source]??($source===''?'App':ucfirst($source));
     }
 }

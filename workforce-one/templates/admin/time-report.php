@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin "Sign In / Out Report".
  *
@@ -86,12 +87,12 @@ $integrity_style = ['verified' => 'color:#008a20;font-weight:600', 'suspicious' 
 </form>
 <?php
 $time_pager = static function () use ($paged, $pages, $total, $start, $end, $search, $page_url, $show) {
-    $link = static function (int $n) use ($start, $end, $search, $page_url, $show) { return esc_url(add_query_arg(array_filter(['start' => $start, 'end' => $end, 's' => $search !== '' ? $search : null, 'show' => $show !== 'both' ? $show : null, 'paged' => $n > 1 ? $n : null]), $page_url)); };
+    $link = static function (int $n) use ($start, $end, $search, $page_url, $show) { return add_query_arg(array_filter(['start' => $start, 'end' => $end, 's' => $search !== '' ? $search : null, 'show' => $show !== 'both' ? $show : null, 'paged' => $n > 1 ? $n : null]), $page_url); };
     echo '<p class="ews-time-pager" style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin:10px 0">' . esc_html(sprintf('%d records', $total));
     if ($pages > 1) {
         echo ' · ' . esc_html(sprintf('Page %1$d of %2$d', $paged, $pages));
-        if ($paged > 1) echo ' <a class="button" href="' . $link($paged - 1) . '">&lsaquo; Previous</a>';
-        if ($paged < $pages) echo ' <a class="button" href="' . $link($paged + 1) . '">Next &rsaquo;</a>';
+        if ($paged > 1) echo ' <a class="button" href="' . esc_url($link($paged - 1)) . '">&lsaquo; Previous</a>';
+        if ($paged < $pages) echo ' <a class="button" href="' . esc_url($link($paged + 1)) . '">Next &rsaquo;</a>';
     }
     echo '</p>';
 };

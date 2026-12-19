@@ -227,9 +227,9 @@ trait EWS_Daily_Workers_Trait {
     /** Location ids of the current user's sites (managers: every active site). @return int[] */
     private function dw_my_site_ids(){
         global $wpdb;
-        if($this->dw_is_manager())return array_map('intval',(array)$wpdb->get_col("SELECT location_id FROM {$this->dw_t('sites')} WHERE active=1"));
+        if($this->dw_is_manager())return array_map('intval',(array)$wpdb->get_col($wpdb->prepare("SELECT location_id FROM %i WHERE active=1",$this->dw_t('sites'))));
         if(!$this->dw_is_foreman() && !$this->dw_is_cashier())return [];
-        return array_map('intval',(array)$wpdb->get_col($wpdb->prepare("SELECT f.location_id FROM {$this->dw_t('foremen')} f JOIN {$this->dw_t('sites')} s ON s.location_id=f.location_id AND s.active=1 WHERE f.user_id=%d",get_current_user_id())));
+        return array_map('intval',(array)$wpdb->get_col($wpdb->prepare("SELECT f.location_id FROM %i f JOIN %i s ON s.location_id=f.location_id AND s.active=1 WHERE f.user_id=%d",$this->dw_t('foremen'),$this->dw_t('sites'),get_current_user_id())));
     }
 
     /** May the current user record this site's day sheet? Its foremen and the managers. */
@@ -243,7 +243,7 @@ trait EWS_Daily_Workers_Trait {
         if($this->dw_is_manager())return in_array((int)$location_id,$this->dw_my_site_ids(),true);
         if($this->dw_is_cashier()){
             global $wpdb;
-            $assigned=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->dw_t('foremen')} WHERE user_id=%d",get_current_user_id()));
+            $assigned=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE user_id=%d",$this->dw_t('foremen'),get_current_user_id()));
             if(!$assigned)return (bool)$this->dw_site((int)$location_id);
         }
         return in_array((int)$location_id,$this->dw_my_site_ids(),true);
@@ -259,7 +259,7 @@ trait EWS_Daily_Workers_Trait {
         static $cache=[];
         $id=(int)$location_id;
         if(!array_key_exists($id,$cache)){
-            $s=$wpdb->get_row($wpdb->prepare("SELECT s.*,l.name,l.latitude,l.longitude,l.radius FROM {$this->dw_t('sites')} s JOIN {$this->locations} l ON l.id=s.location_id AND l.active=1 WHERE s.location_id=%d AND s.active=1",$id));
+            $s=$wpdb->get_row($wpdb->prepare("SELECT s.*,l.name,l.latitude,l.longitude,l.radius FROM %i s JOIN %i l ON l.id=s.location_id AND l.active=1 WHERE s.location_id=%d AND s.active=1",$this->dw_t('sites'),$this->locations,$id));
             if($s){
                 $r=DailyWorkerSettings::forSite($this->dw_settings(),(string)$s->mode,(string)$s->period);
                 $s->eff_mode=$r['mode'];$s->eff_period=$r['period'];
@@ -273,7 +273,7 @@ trait EWS_Daily_Workers_Trait {
     private function dw_sites(){
         global $wpdb;
         $out=[];
-        foreach((array)$wpdb->get_results("SELECT s.location_id FROM {$this->dw_t('sites')} s JOIN {$this->locations} l ON l.id=s.location_id AND l.active=1 WHERE s.active=1 ORDER BY l.name") as $r){
+        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT s.location_id FROM %i s JOIN %i l ON l.id=s.location_id AND l.active=1 WHERE s.active=1 ORDER BY l.name",$this->dw_t('sites'),$this->locations)) as $r){
             $s=$this->dw_site((int)$r->location_id);
             if($s)$out[(int)$s->location_id]=$s;
         }
@@ -282,18 +282,22 @@ trait EWS_Daily_Workers_Trait {
 
     private function dw_worker($id){
         global $wpdb;
-        return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->dw_t('workers')} WHERE id=%d",(int)$id));
+        return $wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$this->dw_t('workers'),(int)$id));
     }
 
     /** SQL: the site a worker (column $col) is at on a date (the last move on or before it). */
     private function dw_site_sql($col,$date){
         global $wpdb;
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; column names and expressions come from fixed lists in the code
         return $wpdb->prepare("(SELECT m.location_id FROM {$this->dw_t('moves')} m WHERE m.worker_id={$col} AND m.from_date<=%s ORDER BY m.from_date DESC,m.id DESC LIMIT 1)",$date);
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     }
 
     private function dw_worker_site($worker_id,$date){
         global $wpdb;
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- dw_site_sql() returns a prepare()d subquery on a fixed column
         return (int)$wpdb->get_var("SELECT ".$this->dw_site_sql((int)$worker_id,$date));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared
     }
 
     /**
@@ -303,9 +307,11 @@ trait EWS_Daily_Workers_Trait {
      */
     private function dw_site_workers($location_id,$date){
         global $wpdb;
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; dw_site_sql() returns a prepare()d subquery on a fixed column
         $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT w.* FROM {$this->dw_t('workers')} w WHERE (w.status='active' AND ".$this->dw_site_sql('w.id',$date)."=%d) OR w.id IN (SELECT d.worker_id FROM {$this->dw_t('days')} d WHERE d.location_id=%d AND d.work_date=%s) ORDER BY w.name ASC",(int)$location_id,(int)$location_id,$date));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
         $days=[];
-        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM {$this->dw_t('days')} WHERE work_date=%s AND worker_id IN (SELECT id FROM {$this->dw_t('workers')})",$date)) as $d)$days[(int)$d->worker_id]=$d;
+        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE work_date=%s AND worker_id IN (SELECT id FROM %i)",$this->dw_t('days'),$date,$this->dw_t('workers'))) as $d)$days[(int)$d->worker_id]=$d;
         $out=[];
         foreach($rows as $w){$w->day=$days[(int)$w->id]??null;$out[(int)$w->id]=$w;}
         return $out;
@@ -313,13 +319,13 @@ trait EWS_Daily_Workers_Trait {
 
     private function dw_sheet($location_id,$date){
         global $wpdb;
-        return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->dw_t('sheets')} WHERE location_id=%d AND work_date=%s",(int)$location_id,$date));
+        return $wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE location_id=%d AND work_date=%s",$this->dw_t('sheets'),(int)$location_id,$date));
     }
 
     /** The paid payout covering a date at a site, or null. */
     private function dw_paid_for($location_id,$date){
         global $wpdb;
-        return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->dw_t('payouts')} WHERE location_id=%d AND period_start<=%s AND period_end>=%s LIMIT 1",(int)$location_id,$date,$date));
+        return $wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE location_id=%d AND period_start<=%s AND period_end>=%s LIMIT 1",$this->dw_t('payouts'),(int)$location_id,$date,$date));
     }
 
     /** Hourly rate for extra hours: the worker's own, else the company default. */
@@ -451,14 +457,14 @@ trait EWS_Daily_Workers_Trait {
         $kind=sanitize_key($_GET['kind']??'');$id=absint($_GET['id']??0);
         check_admin_referer('ews_dw_file_'.$kind.'_'.$id);
         global $wpdb;$key='';$ok=false;
-        if($kind==='sheet'){$r=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->dw_t('sheets')} WHERE id=%d",$id));if($r){$key=(string)$r->photo_key;$ok=$this->dw_can_record((int)$r->location_id)||$this->dw_can_pay((int)$r->location_id);}}
-        elseif($kind==='payout'){$r=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->dw_t('payouts')} WHERE id=%d",$id));if($r){$key=(string)$r->photo_key;$ok=$this->dw_can_pay((int)$r->location_id);}}
+        if($kind==='sheet'){$r=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$this->dw_t('sheets'),$id));if($r){$key=(string)$r->photo_key;$ok=$this->dw_can_record((int)$r->location_id)||$this->dw_can_pay((int)$r->location_id);}}
+        elseif($kind==='payout'){$r=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$this->dw_t('payouts'),$id));if($r){$key=(string)$r->photo_key;$ok=$this->dw_can_pay((int)$r->location_id);}}
         elseif($kind==='worker'){$r=$this->dw_worker($id);if($r){$key=(string)$r->photo_key;$ok=$this->dw_is_manager()||($this->dw_is_foreman()&&in_array($this->dw_worker_site($id,current_time('Y-m-d')),$this->dw_my_site_ids(),true));}}
         if(!$ok)wp_die(esc_html__('Access denied','workforce-one'),'',['response'=>403]);
         if(!preg_match('/^[A-Za-z0-9]{32}\.[a-z]{3,4}$/',$key))wp_die(esc_html__('File not found.','workforce-one'),'',['response'=>404]);
         $path=$this->private_files_path('workforce-one-daily-workers',$key);
         if(!is_readable($path))wp_die(esc_html__('File not found.','workforce-one'),'',['response'=>404]);
-        if(($_GET['size']??'')==='thumb')$path=$this->dw_thumb_path($key);
+        if('thumb'===sanitize_key(wp_unslash($_GET['size']??'')))$path=$this->dw_thumb_path($key);
         $ext=strtolower((string)pathinfo($key,PATHINFO_EXTENSION));
         $all=['jpg'=>'image/jpeg','jpeg'=>'image/jpeg','png'=>'image/png','webp'=>'image/webp'];
         Download::image((string)file_get_contents($path),$all[$ext]??'application/octet-stream',$kind.'-'.$id.'.'.$ext); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
@@ -539,9 +545,9 @@ trait EWS_Daily_Workers_Trait {
         if(isset($_GET['dw_error']))return $this->ux_modal(__('Not saved','workforce-one'),$this->dw_error_message(sanitize_key($_GET['dw_error'])),'error');
         if(isset($_GET['dw_saved'])){
             global $wpdb;
-            $sheet=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->dw_t('sheets')} WHERE id=%d",absint($_GET['dw_saved'])));
+            $sheet=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$this->dw_t('sheets'),absint($_GET['dw_saved'])));
             if(!$sheet)return '';
-            $c=$wpdb->get_row($wpdb->prepare("SELECT COUNT(*) n,SUM(mark='in') p,SUM(mark='half') h,SUM(mark='out') a,SUM(amount) t FROM {$this->dw_t('days')} WHERE location_id=%d AND work_date=%s",(int)$sheet->location_id,$sheet->work_date));
+            $c=$wpdb->get_row($wpdb->prepare("SELECT COUNT(*) n,SUM(mark='in') p,SUM(mark='half') h,SUM(mark='out') a,SUM(amount) t FROM %i WHERE location_id=%d AND work_date=%s",$this->dw_t('days'),(int)$sheet->location_id,$sheet->work_date));
             $site=$this->dw_site((int)$sheet->location_id);
             /* translators: 1: workers, 2: site, 3: present, 4: half day, 5: absent, 6: amount */
             $msg=sprintf(__('%1$d workers at %2$s: %3$d present, %4$d half day, %5$d absent. Cost of the day %6$s.','workforce-one'),(int)$c->n,$site?$site->name:'',(int)$c->p,(int)$c->h,(int)$c->a,$this->dw_money((float)$c->t));
@@ -587,7 +593,7 @@ trait EWS_Daily_Workers_Trait {
         if($in['hourly_rate']!=='' && (!is_numeric($in['hourly_rate']) || (float)$in['hourly_rate']<0))return ['error'=>'hourly'];
         $mobile=$in['mobile']!==''?$this->dw_norm_mobile($in['mobile']):'';
         if($in['mobile']!=='' && !preg_match('/^[0-9]{8,15}$/',$mobile))return ['error'=>'mobile'];
-        if($mobile!=='' && (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->dw_t('workers')} WHERE mobile_norm=%s AND status='active' AND id<>%d",$mobile,(int)$id)))return ['error'=>'mobile_taken'];
+        if($mobile!=='' && (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE mobile_norm=%s AND status='active' AND id<>%d",$this->dw_t('workers'),$mobile,(int)$id)))return ['error'=>'mobile_taken'];
         if($in['trade']!=='' && !in_array($in['trade'],$s['trades'],true)){
             $old=$id?$this->dw_worker($id):null;
             if(!$old || (string)$old->trade!==$in['trade'])return ['error'=>'trade'];
@@ -614,7 +620,7 @@ trait EWS_Daily_Workers_Trait {
                 $birth=$chk['birth'];$gov=$chk['governorate'];
             }elseif(!preg_match('/^[A-Za-z0-9]{4,30}$/',$v))return ['error'=>'nid_other'];
             $hash=NationalId::hash($v,$this->dw_key('nid-hash'));
-            $dup=$wpdb->get_row($wpdb->prepare("SELECT id,status FROM {$this->dw_t('workers')} WHERE nid_hash=%s AND id<>%d LIMIT 1",$hash,(int)$id));
+            $dup=$wpdb->get_row($wpdb->prepare("SELECT id,status FROM %i WHERE nid_hash=%s AND id<>%d LIMIT 1",$this->dw_t('workers'),$hash,(int)$id));
             if($dup)return ['error'=>$dup->status==='no_rehire'?'no_rehire':'nid_taken','worker'=>(int)$dup->id];
             $p=NationalId::maskParts($v);
             $row+=['nid_kind'=>$kind,'nid_enc'=>NationalId::seal($v,$this->dw_key('nid-seal')),'nid_hash'=>$hash,'nid_first'=>$p['first'],'nid_last'=>$p['last'],
@@ -635,7 +641,7 @@ trait EWS_Daily_Workers_Trait {
     /** Puts a worker at a site from a date (the history stays). */
     private function dw_move_to($worker_id,$location_id,$from){
         global $wpdb;
-        $wpdb->query($wpdb->prepare("DELETE FROM {$this->dw_t('moves')} WHERE worker_id=%d AND from_date=%s",(int)$worker_id,$from));
+        $wpdb->query($wpdb->prepare("DELETE FROM %i WHERE worker_id=%d AND from_date=%s",$this->dw_t('moves'),(int)$worker_id,$from));
         return $wpdb->insert($this->dw_t('moves'),['worker_id'=>(int)$worker_id,'location_id'=>(int)$location_id,'from_date'=>$from,'by_user'=>get_current_user_id(),'created_at'=>current_time('mysql')])!==false;
     }
 
@@ -664,8 +670,8 @@ trait EWS_Daily_Workers_Trait {
     private function dw_previous_position($by_user,$worker_id=0){
         global $wpdb;
         $r=$worker_id
-            ?$wpdb->get_row($wpdb->prepare("SELECT latitude,longitude,created_at at FROM {$this->dw_t('days')} WHERE worker_id=%d AND source='self' AND latitude IS NOT NULL ORDER BY id DESC LIMIT 1",(int)$worker_id))
-            :$wpdb->get_row($wpdb->prepare("SELECT latitude,longitude,saved_at at FROM {$this->dw_t('sheets')} WHERE by_user=%d AND latitude IS NOT NULL ORDER BY id DESC LIMIT 1",(int)$by_user));
+            ?$wpdb->get_row($wpdb->prepare("SELECT latitude,longitude,created_at at FROM %i WHERE worker_id=%d AND source='self' AND latitude IS NOT NULL ORDER BY id DESC LIMIT 1",$this->dw_t('days'),(int)$worker_id))
+            :$wpdb->get_row($wpdb->prepare("SELECT latitude,longitude,saved_at at FROM %i WHERE by_user=%d AND latitude IS NOT NULL ORDER BY id DESC LIMIT 1",$this->dw_t('sheets'),(int)$by_user));
         if(!$r)return null;
         // Saved in site time; the movement check compares Unix milliseconds.
         $ts=strtotime(get_gmt_from_date((string)$r->at).' UTC');
@@ -734,9 +740,9 @@ trait EWS_Daily_Workers_Trait {
         if(!is_user_logged_in())auth_redirect();
         check_admin_referer('ews_dw_sheet');
         $site=absint($_POST['site']??0);
-        $marks=array_map(function($v){return sanitize_key((string)$v);},(array)wp_unslash($_POST['mark']??[]));
-        $extra=array_map(function($v){return sanitize_text_field((string)$v);},(array)wp_unslash($_POST['extra']??[]));
-        $r=$this->dw_save_sheet($site,array_combine(array_map('intval',array_keys($marks)),$marks)?:[],array_combine(array_map('intval',array_keys($extra)),$extra)?:[],$this->dw_position($_POST),$_FILES['photo']??null);
+        $marks=array_map(function($v){return sanitize_key((string)$v);},(array)wp_unslash($_POST['mark']??[])); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in the callback
+        $extra=array_map(function($v){return sanitize_text_field((string)$v);},(array)wp_unslash($_POST['extra']??[])); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in the callback
+        $r=$this->dw_save_sheet($site,array_combine(array_map('intval',array_keys($marks)),$marks)?:[],array_combine(array_map('intval',array_keys($extra)),$extra)?:[],$this->dw_position($_POST),$_FILES['photo']??null); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the upload is checked by dw_save_photo()
         if(isset($r['error']))$this->dw_back(['dw_error'=>$r['error']]);
         $this->dw_back(['dw_saved'=>(int)$r['id']]);
     }
@@ -780,7 +786,7 @@ trait EWS_Daily_Workers_Trait {
     private function dw_request_change($day_id,$mark,$extra,$reason){
         global $wpdb;
         if(!$this->dw_enabled())return ['error'=>'disabled'];
-        $d=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->dw_t('days')} WHERE id=%d",(int)$day_id));
+        $d=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$this->dw_t('days'),(int)$day_id));
         if(!$d || !$this->dw_can_record((int)$d->location_id))return ['error'=>'access'];
         if($d->payout_id || $this->dw_paid_for((int)$d->location_id,(string)$d->work_date))return ['error'=>'paid'];
         if(!in_array($mark,PayRules::MARKS,true))return ['error'=>'mark'];
@@ -789,7 +795,7 @@ trait EWS_Daily_Workers_Trait {
         if($mark==='out')$x=0.0;
         if(trim((string)$reason)==='')return ['error'=>'reason'];
         if($mark===$d->mark && abs($x-(float)$d->extra_hours)<0.01)return ['error'=>'no_change'];
-        if((int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->dw_t('changes')} WHERE day_id=%d AND status='pending'",(int)$d->id)))return ['error'=>'pending'];
+        if((int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE day_id=%d AND status='pending'",$this->dw_t('changes'),(int)$d->id)))return ['error'=>'pending'];
         $ok=$wpdb->insert($this->dw_t('changes'),['day_id'=>(int)$d->id,'worker_id'=>(int)$d->worker_id,'location_id'=>(int)$d->location_id,'work_date'=>$d->work_date,
             'old_mark'=>$d->mark,'old_extra'=>(float)$d->extra_hours,'new_mark'=>$mark,'new_extra'=>$x,'reason'=>mb_substr(trim((string)$reason),0,1000),
             'requested_by'=>get_current_user_id(),'requested_at'=>current_time('mysql')]);
@@ -824,7 +830,7 @@ trait EWS_Daily_Workers_Trait {
         global $wpdb;
         if(!$this->dw_is_manager())return 'access';
         if(!in_array($decision,['approve','reject'],true))return 'save';
-        $c=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->dw_t('changes')} WHERE id=%d",(int)$id));
+        $c=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$this->dw_t('changes'),(int)$id));
         if(!$c)return 'worker';
         if($c->status!=='pending')return 'done';
         if(!$this->approval_self_gate((int)$c->requested_by,(bool)(int)$this->dw_settings()['self_decide'],'daily_workers change #'.(int)$id))return 'access';
@@ -832,14 +838,13 @@ trait EWS_Daily_Workers_Trait {
         if($decision==='reject' && $note==='')return 'note';
         $now=current_time('mysql');
         if($decision==='approve'){
-            $d=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->dw_t('days')} WHERE id=%d",(int)$c->day_id));
+            $d=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$this->dw_t('days'),(int)$c->day_id));
             if(!$d || $d->payout_id || $this->dw_paid_for((int)$d->location_id,(string)$d->work_date))return 'paid';
             // One transaction, and the day only if it is still unpaid: a payout that got in first wins.
             if($wpdb->query('START TRANSACTION')===false)return 'save';
             $ok=$wpdb->update($this->dw_t('changes'),['status'=>'approved','decided_by'=>get_current_user_id(),'decided_at'=>$now,'note'=>$note!==''?$note:null],['id'=>(int)$id,'status'=>'pending']);
             if($ok!==1){$wpdb->query('ROLLBACK');return 'done';}
-            $n=$wpdb->query($wpdb->prepare("UPDATE {$this->dw_t('days')} SET mark=%s,extra_hours=%f,amount=%f,updated_at=%s WHERE id=%d AND payout_id IS NULL",
-                (string)$c->new_mark,(float)$c->new_extra,PayRules::dayAmount((string)$c->new_mark,(float)$c->new_extra,(float)$d->daily_rate,(float)$d->hourly_rate),$now,(int)$d->id));
+            $n=$wpdb->query($wpdb->prepare("UPDATE %i SET mark=%s,extra_hours=%f,amount=%f,updated_at=%s WHERE id=%d AND payout_id IS NULL",$this->dw_t('days'),(string)$c->new_mark,(float)$c->new_extra,PayRules::dayAmount((string)$c->new_mark,(float)$c->new_extra,(float)$d->daily_rate,(float)$d->hourly_rate),$now,(int)$d->id));
             if($n!==1){$wpdb->query('ROLLBACK');return 'paid';}
             if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');return 'save';}
             $this->audit('dw_change_approve','daily_worker',(int)$c->worker_id,$c->work_date.': '.$c->old_mark.' -> '.$c->new_mark);
@@ -870,8 +875,10 @@ trait EWS_Daily_Workers_Trait {
         if(!$ids)return [];
         $in=implode(',',$ids);
         $out=[];
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the IN list holds integers only
         foreach((array)$wpdb->get_results($wpdb->prepare("SELECT worker_id,SUM(amount) a FROM {$this->dw_t('advances')} WHERE worker_id IN ($in) AND given_on<=%s GROUP BY worker_id",$until)) as $r)$out[(int)$r->worker_id]=(float)$r->a;
         foreach((array)$wpdb->get_results("SELECT worker_id,SUM(advance) a FROM {$this->dw_t('lines')} WHERE worker_id IN ($in) GROUP BY worker_id") as $r)$out[(int)$r->worker_id]=($out[(int)$r->worker_id]??0)-(float)$r->a;
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return $out;
     }
 
@@ -883,16 +890,16 @@ trait EWS_Daily_Workers_Trait {
         global $wpdb;
         $site=$this->dw_site($location_id);
         [$start,$end]=PayRules::period($start,$site->eff_period,(int)$this->dw_settings()['week_start']);
-        $paid=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->dw_t('payouts')} WHERE location_id=%d AND period_start=%s",(int)$location_id,$start));
+        $paid=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE location_id=%d AND period_start=%s",$this->dw_t('payouts'),(int)$location_id,$start));
         $names=[];
         if($paid){
             $lines=[];
-            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT l.*,w.name,w.trade,w.daily_rate FROM {$this->dw_t('lines')} l LEFT JOIN {$this->dw_t('workers')} w ON w.id=l.worker_id WHERE l.payout_id=%d ORDER BY w.name",(int)$paid->id)) as $l){
+            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT l.*,w.name,w.trade,w.daily_rate FROM %i l LEFT JOIN %i w ON w.id=l.worker_id WHERE l.payout_id=%d ORDER BY w.name",$this->dw_t('lines'),$this->dw_t('workers'),(int)$paid->id)) as $l){
                 $lines[(int)$l->worker_id]=['worker_id'=>(int)$l->worker_id,'name'=>(string)$l->name,'trade'=>(string)$l->trade,'rate'=>(float)$l->daily_rate,'days'=>(float)$l->days,'extra_hours'=>(float)$l->extra_hours,'amount'=>(float)$l->amount,'advance'=>(float)$l->advance,'net'=>(float)$l->net];
             }
             return ['site'=>$site,'start'=>$start,'end'=>$end,'paid'=>$paid,'lines'=>$lines,'amount'=>(float)$paid->amount,'advance'=>(float)$paid->advance,'net'=>(float)$paid->net];
         }
-        $days=(array)$wpdb->get_results($wpdb->prepare("SELECT d.id,d.worker_id,d.mark,d.extra_hours,d.amount,w.name,w.trade,w.daily_rate FROM {$this->dw_t('days')} d JOIN {$this->dw_t('workers')} w ON w.id=d.worker_id WHERE d.location_id=%d AND d.work_date BETWEEN %s AND %s AND d.payout_id IS NULL ORDER BY w.name",(int)$location_id,$start,$end),ARRAY_A);
+        $days=(array)$wpdb->get_results($wpdb->prepare("SELECT d.id,d.worker_id,d.mark,d.extra_hours,d.amount,w.name,w.trade,w.daily_rate FROM %i d JOIN %i w ON w.id=d.worker_id WHERE d.location_id=%d AND d.work_date BETWEEN %s AND %s AND d.payout_id IS NULL ORDER BY w.name",$this->dw_t('days'),$this->dw_t('workers'),(int)$location_id,$start,$end),ARRAY_A);
         foreach($days as $d)$names[(int)$d['worker_id']]=$d;
         $p=PayRules::payout($days,$this->dw_outstanding(array_keys($names),$end));
         $lines=[];
@@ -904,7 +911,7 @@ trait EWS_Daily_Workers_Trait {
     private function dw_unpaid_periods($location_id,$before){
         global $wpdb;
         $site=$this->dw_site($location_id);$out=[];
-        foreach((array)$wpdb->get_col($wpdb->prepare("SELECT DISTINCT work_date FROM {$this->dw_t('days')} WHERE location_id=%d AND payout_id IS NULL AND amount>0 AND work_date<%s ORDER BY work_date DESC LIMIT 60",(int)$location_id,$before)) as $d){
+        foreach((array)$wpdb->get_col($wpdb->prepare("SELECT DISTINCT work_date FROM %i WHERE location_id=%d AND payout_id IS NULL AND amount>0 AND work_date<%s ORDER BY work_date DESC LIMIT 60",$this->dw_t('days'),(int)$location_id,$before)) as $d){
             $s=PayRules::period((string)$d,$site->eff_period,(int)$this->dw_settings()['week_start'])[0];
             if(!in_array($s,$out,true))$out[]=$s;
         }
@@ -920,7 +927,7 @@ trait EWS_Daily_Workers_Trait {
         if(!$w)return 'worker';
         // A worker of this site: there today, or with days not paid yet there.
         if($this->dw_worker_site((int)$w->id,current_time('Y-m-d'))!==(int)$location_id
-            && !(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->dw_t('days')} WHERE worker_id=%d AND location_id=%d AND payout_id IS NULL",(int)$w->id,(int)$location_id)))return 'access';
+            && !(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE worker_id=%d AND location_id=%d AND payout_id IS NULL",$this->dw_t('days'),(int)$w->id,(int)$location_id)))return 'access';
         if(!is_numeric($amount) || (float)$amount<=0 || (float)$amount>1000000)return 'amount';
         $ok=$wpdb->insert($this->dw_t('advances'),['worker_id'=>(int)$w->id,'location_id'=>(int)$location_id,'amount'=>round((float)$amount,2),'given_on'=>current_time('Y-m-d'),
             'note'=>$note!==''?mb_substr((string)$note,0,190):null,'by_user'=>get_current_user_id(),'created_at'=>current_time('mysql')]);
@@ -978,7 +985,9 @@ trait EWS_Daily_Workers_Trait {
         }
         $day_ids=array_map('intval',$p['day_ids']??[]);
         if($day_ids){
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the IN list holds integers only
             $n=$wpdb->query($wpdb->prepare("UPDATE {$this->dw_t('days')} SET payout_id=%d WHERE id IN (".implode(',',$day_ids).") AND payout_id IS NULL",$id));
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
             if($n!==count($day_ids))return $fail();
         }
         if($wpdb->query('COMMIT')===false)return $fail();
@@ -998,7 +1007,7 @@ trait EWS_Daily_Workers_Trait {
     public function dw_paid_save(){
         if(!is_user_logged_in())auth_redirect();
         check_admin_referer('ews_dw_paid');
-        $r=$this->dw_mark_paid(absint($_POST['site']??0),sanitize_text_field(wp_unslash((string)($_POST['start']??''))),$_FILES['photo']??null);
+        $r=$this->dw_mark_paid(absint($_POST['site']??0),sanitize_text_field(wp_unslash((string)($_POST['start']??''))),$_FILES['photo']??null); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the upload is checked by dw_save_photo()
         if(isset($r['error']))$this->dw_back(['dw_error'=>$r['error']],'payout');
         $this->dw_back(['dw_paid'=>(int)$r['id']],'payout');
     }
@@ -1050,7 +1059,7 @@ trait EWS_Daily_Workers_Trait {
     /** @return list<array{id:int,name:string}> */
     private function dw_site_foremen($location_id){
         global $wpdb;$out=[];
-        foreach((array)$wpdb->get_col($wpdb->prepare("SELECT user_id FROM {$this->dw_t('foremen')} WHERE location_id=%d",(int)$location_id)) as $uid){
+        foreach((array)$wpdb->get_col($wpdb->prepare("SELECT user_id FROM %i WHERE location_id=%d",$this->dw_t('foremen'),(int)$location_id)) as $uid){
             $u=get_userdata((int)$uid);
             if($u)$out[]=['id'=>(int)$u->ID,'name'=>(string)$u->display_name];
         }
@@ -1085,7 +1094,7 @@ trait EWS_Daily_Workers_Trait {
         if(SiteRules::allows($this->dw_settings()['mode'],'self'))return true;
         global $wpdb;
         if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$this->dw_t('sites')))!==$this->dw_t('sites'))return false;
-        return (bool)$wpdb->get_var("SELECT COUNT(*) FROM {$this->dw_t('sites')} WHERE active=1 AND mode IN ('self','both')");
+        return (bool)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE active=1 AND mode IN ('self','both')",$this->dw_t('sites')));
     }
 
     private function dw_worker_url($args=[]){ return add_query_arg(array_merge(['ews_view'=>'worker'],$args),$this->app_home_url()); }
@@ -1102,7 +1111,7 @@ trait EWS_Daily_Workers_Trait {
         if($tries>=5 || $mtries>=10){wp_safe_redirect($this->dw_worker_url(['dw_error'=>'too_many']));exit;}
         global $wpdb;$found=null;
         if($mobile!=='' && $pin!==''){
-            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM {$this->dw_t('workers')} WHERE mobile_norm=%s AND status='active' AND pin_hash IS NOT NULL",$mobile)) as $w){
+            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE mobile_norm=%s AND status='active' AND pin_hash IS NOT NULL",$this->dw_t('workers'),$mobile)) as $w){
                 if(wp_check_password($pin,(string)$w->pin_hash)){$found=$w;break;}
             }
         }
@@ -1134,7 +1143,7 @@ trait EWS_Daily_Workers_Trait {
         $site=$loc?$this->dw_site($loc):null;
         if(!$site)return 'no_site';
         if(!SiteRules::allows($site->eff_mode,'self'))return 'mode_self';
-        if($wpdb->get_var($wpdb->prepare("SELECT id FROM {$this->dw_t('days')} WHERE worker_id=%d AND work_date=%s",(int)$w->id,$date)))return 'recorded';
+        if($wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE worker_id=%d AND work_date=%s",$this->dw_t('days'),(int)$w->id,$date)))return 'recorded';
         if($this->dw_sheet($loc,$date))return 'locked';
         if($this->dw_paid_for($loc,$date))return 'paid';
         $chk=SiteRules::location($pos['lat'],$pos['lng'],$pos['accuracy'],$pos['ts'],time(),$site->latitude,$site->longitude,(float)max(1,(int)$site->radius),$this->dw_previous_position(0,(int)$w->id));
@@ -1170,10 +1179,10 @@ trait EWS_Daily_Workers_Trait {
             $site=$loc?$this->dw_site($loc):null;
             $data['site']=$site;
             $data['can_self']=$site && SiteRules::allows($site->eff_mode,'self');
-            $data['today']=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->dw_t('days')} WHERE worker_id=%d AND work_date=%s",(int)$w->id,$date));
-            $data['days']=(array)$wpdb->get_results($wpdb->prepare("SELECT d.*,l.name site_name FROM {$this->dw_t('days')} d LEFT JOIN {$this->locations} l ON l.id=d.location_id WHERE d.worker_id=%d ORDER BY d.work_date DESC LIMIT 14",(int)$w->id));
+            $data['today']=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE worker_id=%d AND work_date=%s",$this->dw_t('days'),(int)$w->id,$date));
+            $data['days']=(array)$wpdb->get_results($wpdb->prepare("SELECT d.*,l.name site_name FROM %i d LEFT JOIN %i l ON l.id=d.location_id WHERE d.worker_id=%d ORDER BY d.work_date DESC LIMIT 14",$this->dw_t('days'),$this->locations,(int)$w->id));
             // What the next payout will hand over: unpaid days less the advances not deducted yet.
-            $gross=(float)$wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(amount),0) FROM {$this->dw_t('days')} WHERE worker_id=%d AND payout_id IS NULL",(int)$w->id));
+            $gross=(float)$wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(amount),0) FROM %i WHERE worker_id=%d AND payout_id IS NULL",$this->dw_t('days'),(int)$w->id));
             $data['owed']=max(0.0,$gross-max(0.0,(float)($this->dw_outstanding([(int)$w->id],$date)[(int)$w->id]??0)));
             $data['mark_label']=function($m){return $this->dw_mark_label($m);};
             $data['money']=function($v){return $this->dw_money($v);};
@@ -1210,7 +1219,7 @@ trait EWS_Daily_Workers_Trait {
             if(!$s)continue;
             $n=count($this->dw_site_workers($id,$date));
             $sheet=$this->dw_sheet($id,$date);
-            $present=$sheet?(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->dw_t('days')} WHERE location_id=%d AND work_date=%s AND mark<>'out'",$id,$date)):0;
+            $present=$sheet?(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE location_id=%d AND work_date=%s AND mark<>'out'",$this->dw_t('days'),$id,$date)):0;
             $foreman=SiteRules::allows($s->eff_mode,'foreman');
             if(!$sheet && $foreman)$todo++;
             $workers+=$n;
@@ -1237,7 +1246,7 @@ trait EWS_Daily_Workers_Trait {
             $rows[]=['id'=>(int)$w->id,'name'=>(string)$w->name,'initials'=>$this->dw_initials($w->name),'trade'=>$this->dw_trade_label($w->trade),
                 'rate'=>(float)$w->daily_rate,'hourly'=>$this->dw_hourly($w),'sub'=>(string)$w->subcontractor,'mark'=>$d?(string)$d->mark:'in','extra'=>$d?(float)$d->extra_hours:0.0,
                 'self'=>$d&&$d->source==='self','elsewhere'=>$w->day&&!$d,'day_id'=>$d?(int)$d->id:0,
-                'pending'=>$d?(bool)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->dw_t('changes')} WHERE day_id=%d AND status='pending'",(int)$d->id)):false];
+                'pending'=>$d?(bool)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE day_id=%d AND status='pending'",$this->dw_t('changes'),(int)$d->id)):false];
         }
         $others=[];
         foreach($this->dw_sites() as $id=>$o)if($id!==(int)$site_id)$others[$id]=$o->name;
@@ -1245,14 +1254,14 @@ trait EWS_Daily_Workers_Trait {
         $by=$sheet?get_userdata((int)$sheet->by_user):null;
         return $this->render_template('app/dw-day',[
             'site'=>$s,'rows'=>$rows,'sheet'=>$sheet,'saved_by'=>$by?$by->display_name:'','today'=>date_i18n('l j F',strtotime($date)),'past'=>$past,
-            'prev_url'=>$this->dw_day_url($site_id,date('Y-m-d',strtotime($date.' -1 day'))),'next_url'=>$past?$this->dw_day_url($site_id,date('Y-m-d',strtotime($date.' +1 day'))):'',
+            'prev_url'=>$this->dw_day_url($site_id,gmdate('Y-m-d',strtotime($date.' -1 day'))),'next_url'=>$past?$this->dw_day_url($site_id,gmdate('Y-m-d',strtotime($date.' +1 day'))):'',
             'today_url'=>$this->dw_day_url($site_id,$today),
             'foreman_ok'=>SiteRules::allows($s->eff_mode,'foreman'),'paid'=>(bool)$this->dw_paid_for($site_id,$date),'photo'=>(int)$set['photo']===1,
             'photo_url'=>$sheet&&$sheet->photo_key?$this->dw_file_url('sheet',(int)$sheet->id):'','photo_thumb'=>$sheet&&$sheet->photo_key?$this->dw_file_url('sheet',(int)$sheet->id,true):'','others'=>$others,'trades'=>$set['trades'],'subs'=>$set['subcontractors'],
             'trade_label'=>function($t){return $this->dw_trade_label($t);},'money'=>function($v){return $this->dw_money($v);},
             'post_url'=>admin_url('admin-post.php'),'back_url'=>add_query_arg('ews_view','sites',$this->app_home_url()),
             'open'=>sanitize_key($_GET['dw_open']??''), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
-            'tomorrow'=>date('Y-m-d',strtotime($date.' +1 day')),'date'=>$date,
+            'tomorrow'=>gmdate('Y-m-d',strtotime($date.' +1 day')),'date'=>$date,
         ]);
     }
 
@@ -1291,7 +1300,7 @@ trait EWS_Daily_Workers_Trait {
             'pdf_url'=>$this->dw_pdf_url($site_id,$p['start']),'open'=>$p['paid']?'':$this->dw_period_open($site_id,$p['end']),'open_text'=>function($code){return $this->dw_error_message($code);},'photo_url'=>$p['paid']&&$p['paid']->photo_key?$this->dw_file_url('payout',(int)$p['paid']->id):'','photo_thumb'=>$p['paid']&&$p['paid']->photo_key?$this->dw_file_url('payout',(int)$p['paid']->id,true):'',
             'workers'=>$workers,'money'=>function($v){return $this->dw_money($v);},'days_text'=>function($d){return $this->dw_days_text($d);},
             'post_url'=>admin_url('admin-post.php'),'url'=>function($id){return add_query_arg(['ews_view'=>'payout','site'=>$id],$this->app_home_url());},
-            'advances'=>(array)$wpdb->get_results($wpdb->prepare("SELECT a.*,w.name FROM {$this->dw_t('advances')} a JOIN {$this->dw_t('workers')} w ON w.id=a.worker_id WHERE a.location_id=%d AND a.given_on BETWEEN %s AND %s ORDER BY a.id DESC",$site_id,$p['start'],$p['end'])),
+            'advances'=>(array)$wpdb->get_results($wpdb->prepare("SELECT a.*,w.name FROM %i a JOIN %i w ON w.id=a.worker_id WHERE a.location_id=%d AND a.given_on BETWEEN %s AND %s ORDER BY a.id DESC",$this->dw_t('advances'),$this->dw_t('workers'),$site_id,$p['start'],$p['end'])),
         ]);
     }
 
@@ -1322,9 +1331,13 @@ trait EWS_Daily_Workers_Trait {
         if($f['rating']>0){$where[]='w.rating>=%d';$args[]=$f['rating'];}
         if($f['site']>0){$where[]=$this->dw_site_sql('w.id',$today).'=%d';$args[]=$f['site'];}
         $sql=implode(' AND ',$where);
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function
         $total=(int)$wpdb->get_var($args?$wpdb->prepare("SELECT COUNT(*) FROM {$this->dw_t('workers')} w WHERE $sql",$args):"SELECT COUNT(*) FROM {$this->dw_t('workers')} w WHERE $sql");
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
         $q="SELECT w.*,".$this->dw_site_sql('w.id',$today)." site_id FROM {$this->dw_t('workers')} w WHERE $sql ORDER BY w.status ASC,w.name ASC LIMIT %d OFFSET %d";
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- the SQL is fixed text and prepare() fragments built in this function
         $rows=(array)$wpdb->get_results($wpdb->prepare($q,array_merge($args,[$per,($page-1)*$per])));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared
         return ['rows'=>$rows,'total'=>$total];
     }
 
@@ -1342,7 +1355,7 @@ trait EWS_Daily_Workers_Trait {
             'money'=>function($v){return $this->dw_money($v);},'trade_label'=>function($t){return $this->dw_trade_label($t);},'masked'=>function($w){return $this->dw_nid_masked($w);},
             'days_text'=>function($d){return $this->dw_days_text($d);},'mark_label'=>function($m){return $this->dw_mark_label($m);},
             'notice'=>sanitize_key($_GET['done']??''),'error'=>isset($_GET['dw_error'])?$this->dw_error_message(sanitize_key($_GET['dw_error'])):'',
-            'pending_changes'=>(int)$wpdb->get_var("SELECT COUNT(*) FROM {$this->dw_t('changes')} WHERE status='pending'")];
+            'pending_changes'=>(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE status='pending'",$this->dw_t('changes')))];
         if($tab==='list'){
             $f=['q'=>sanitize_text_field(wp_unslash((string)($_GET['q']??''))),'trade'=>sanitize_text_field(wp_unslash((string)($_GET['trade']??''))),'sub'=>sanitize_text_field(wp_unslash((string)($_GET['sub']??''))),
                 'site'=>absint($_GET['site']??0),'status'=>sanitize_key($_GET['status']??''),'rating'=>absint($_GET['rating']??0)];
@@ -1355,9 +1368,9 @@ trait EWS_Daily_Workers_Trait {
             if(isset($_GET['reveal']) && wp_verify_nonce(sanitize_text_field(wp_unslash((string)($_GET['_wpnonce']??''))),'ews_dw_reveal_'.$wid))$revealed=$this->dw_nid_reveal($w,'worker profile');
             $data+=['w'=>$w,'revealed'=>$revealed,'can_reveal'=>$this->dw_can_view_ids()&&(bool)$w->nid_enc,'reveal_url'=>wp_nonce_url($this->dw_admin_url(['worker'=>$wid,'reveal'=>1]),'ews_dw_reveal_'.$wid),
                 'photo_url'=>$w->photo_key?$this->dw_file_url('worker',$wid):'','gov'=>$w->governorate&&isset(NationalId::GOVERNORATES[$w->governorate])?NationalId::GOVERNORATES[$w->governorate][is_rtl()?0:1]:'',
-                'history'=>(array)$wpdb->get_results($wpdb->prepare("SELECT d.location_id,l.name,MIN(d.work_date) first,MAX(d.work_date) last,SUM(CASE d.mark WHEN 'in' THEN 1 WHEN 'half' THEN 0.5 ELSE 0 END) days,SUM(d.amount) amount FROM {$this->dw_t('days')} d LEFT JOIN {$this->locations} l ON l.id=d.location_id WHERE d.worker_id=%d GROUP BY d.location_id,l.name ORDER BY last DESC",$wid)),
-                'payouts'=>(array)$wpdb->get_results($wpdb->prepare("SELECT l.*,p.period_start,p.period_end,p.location_id,s.name site_name FROM {$this->dw_t('lines')} l JOIN {$this->dw_t('payouts')} p ON p.id=l.payout_id LEFT JOIN {$this->locations} s ON s.id=p.location_id WHERE l.worker_id=%d ORDER BY p.period_start DESC LIMIT 20",$wid)),
-                'unpaid'=>(float)$wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(amount),0) FROM {$this->dw_t('days')} WHERE worker_id=%d AND payout_id IS NULL",$wid)),
+                'history'=>(array)$wpdb->get_results($wpdb->prepare("SELECT d.location_id,l.name,MIN(d.work_date) first,MAX(d.work_date) last,SUM(CASE d.mark WHEN 'in' THEN 1 WHEN 'half' THEN 0.5 ELSE 0 END) days,SUM(d.amount) amount FROM %i d LEFT JOIN %i l ON l.id=d.location_id WHERE d.worker_id=%d GROUP BY d.location_id,l.name ORDER BY last DESC",$this->dw_t('days'),$this->locations,$wid)),
+                'payouts'=>(array)$wpdb->get_results($wpdb->prepare("SELECT l.*,p.period_start,p.period_end,p.location_id,s.name site_name FROM %i l JOIN %i p ON p.id=l.payout_id LEFT JOIN %i s ON s.id=p.location_id WHERE l.worker_id=%d ORDER BY p.period_start DESC LIMIT 20",$this->dw_t('lines'),$this->dw_t('payouts'),$this->locations,$wid)),
+                'unpaid'=>(float)$wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(amount),0) FROM %i WHERE worker_id=%d AND payout_id IS NULL",$this->dw_t('days'),$wid)),
                 'outstanding'=>(float)($this->dw_outstanding([$wid],current_time('Y-m-d'))[$wid]??0),'site_today'=>$this->dw_worker_site($wid,current_time('Y-m-d'))];
         }elseif($tab==='edit'){
             $data+=['w'=>absint($_GET['edit']??0)?$this->dw_worker(absint($_GET['edit'])):null];
@@ -1371,8 +1384,8 @@ trait EWS_Daily_Workers_Trait {
             $data+=['report'=>$this->dw_report($from,$to,$site),'from'=>$from,'to'=>$to,'site'=>$site,
                 'export'=>function($fmt)use($from,$to,$site){return wp_nonce_url(add_query_arg(['action'=>'ews_dw_export','format'=>$fmt,'from'=>$from,'to'=>$to,'site'=>$site],admin_url('admin-post.php')),'ews_dw_export');}];
         }elseif($tab==='settings'){
-            $locs=(array)$wpdb->get_results("SELECT l.id,l.name,s.location_id is_site,s.project,s.start_date,s.end_date,s.mode,s.period,s.active FROM {$this->locations} l LEFT JOIN {$this->dw_t('sites')} s ON s.location_id=l.id WHERE l.active=1 ORDER BY l.name");
-            $fm=[];foreach((array)$wpdb->get_results("SELECT * FROM {$this->dw_t('foremen')}") as $r)$fm[(int)$r->location_id][]=(int)$r->user_id;
+            $locs=(array)$wpdb->get_results($wpdb->prepare("SELECT l.id,l.name,s.location_id is_site,s.project,s.start_date,s.end_date,s.mode,s.period,s.active FROM %i l LEFT JOIN %i s ON s.location_id=l.id WHERE l.active=1 ORDER BY l.name",$this->locations,$this->dw_t('sites')));
+            $fm=[];foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i",$this->dw_t('foremen'))) as $r)$fm[(int)$r->location_id][]=(int)$r->user_id;
             $data+=['locations'=>$locs,'foremen'=>$fm,'people'=>get_users(['capability__in'=>['ews_dw_foreman','ews_dw_cashier'],'fields'=>['ID','display_name'],'orderby'=>'display_name']),
                 'saved'=>isset($_GET['saved']),'roles_url'=>admin_url('admin.php?page=ews31-roles')];
         }elseif($tab==='days'){
@@ -1386,17 +1399,17 @@ trait EWS_Daily_Workers_Trait {
                 foreach($this->dw_site_workers($site,$day) as $w){
                     $d=$w->day&&(int)$w->day->location_id===$site?$w->day:null;
                     $rows[]=['w'=>$w,'day'=>$d,'elsewhere'=>$w->day&&!$d?$this->dw_site((int)$w->day->location_id):null,
-                        'pending'=>$d?(bool)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->dw_t('changes')} WHERE day_id=%d AND status='pending'",(int)$d->id)):false];
+                        'pending'=>$d?(bool)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE day_id=%d AND status='pending'",$this->dw_t('changes'),(int)$d->id)):false];
                 }
             }
             $sheet=$site?$this->dw_sheet($site,$day):null;
             $data+=['day'=>$day,'site'=>$site,'day_rows'=>$rows,'sheet'=>$sheet,'paid'=>$site?(bool)$this->dw_paid_for($site,$day):false,
                 'sheet_by'=>$sheet?(($u=get_userdata((int)$sheet->by_user))?$u->display_name:''):'','today'=>$today];
         }elseif($tab==='changes'){
-            $data+=['changes'=>(array)$wpdb->get_results("SELECT c.*,w.name,l.name site_name FROM {$this->dw_t('changes')} c LEFT JOIN {$this->dw_t('workers')} w ON w.id=c.worker_id LEFT JOIN {$this->locations} l ON l.id=c.location_id ORDER BY c.status='pending' DESC,c.requested_at DESC LIMIT 100")];
+            $data+=['changes'=>(array)$wpdb->get_results($wpdb->prepare("SELECT c.*,w.name,l.name site_name FROM %i c LEFT JOIN %i w ON w.id=c.worker_id LEFT JOIN %i l ON l.id=c.location_id ORDER BY c.status='pending' DESC,c.requested_at DESC LIMIT 100",$this->dw_t('changes'),$this->dw_t('workers'),$this->locations))];
         }
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
-        echo $this->render_template('admin/daily-workers',$data); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the template
+        $this->print_template('admin/daily-workers',$data);
     }
 
     public function dw_admin_worker_save(){
@@ -1408,8 +1421,8 @@ trait EWS_Daily_Workers_Trait {
         $r=$this->dw_save_worker($in,$id,true);
         if(isset($r['error'])){wp_safe_redirect($this->dw_admin_url(['edit'=>$id,'dw_error'=>$r['error']]));exit;}
         $id=(int)$r['id'];
-        if(!empty($_FILES['photo']) && (int)($_FILES['photo']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
-            [$key,$e]=$this->dw_save_photo($_FILES['photo']);
+        if(!empty($_FILES['photo']) && (int)($_FILES['photo']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){ // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- an error code
+            [$key,$e]=$this->dw_save_photo($_FILES['photo']); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- dw_save_photo() checks the type, size and content
             if($e===''){$old=$this->dw_worker($id);global $wpdb;$wpdb->update($this->dw_t('workers'),['photo_key'=>$key],['id'=>$id]);if($old)$this->dw_delete_file($old->photo_key);}
         }
         $site=absint($_POST['site']??0);
@@ -1455,7 +1468,7 @@ trait EWS_Daily_Workers_Trait {
             if($w->day){
                 if($w->day->payout_id)return ['error'=>'paid'];
                 if($mark===(string)$w->day->mark && abs($x-(float)$w->day->extra_hours)<0.01)continue;
-                if((int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->dw_t('changes')} WHERE day_id=%d AND status='pending'",(int)$w->day->id)))return ['error'=>'pending'];
+                if((int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE day_id=%d AND status='pending'",$this->dw_t('changes'),(int)$w->day->id)))return ['error'=>'pending'];
             }
             $plan[$wid]=[$mark,$x];
         }
@@ -1494,8 +1507,8 @@ trait EWS_Daily_Workers_Trait {
         $this->ensure_dw_schema_once();
         $site=absint($_POST['site']??0);$day=sanitize_text_field(wp_unslash((string)($_POST['day']??'')));
         $marks=[];$extra=[];
-        foreach((array)wp_unslash($_POST['mark']??[]) as $k=>$v)$marks[(int)$k]=sanitize_key((string)$v);
-        foreach((array)wp_unslash($_POST['extra']??[]) as $k=>$v)$extra[(int)$k]=sanitize_text_field((string)$v);
+        foreach((array)wp_unslash($_POST['mark']??[]) as $k=>$v)$marks[(int)$k]=sanitize_key((string)$v); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value sanitized here
+        foreach((array)wp_unslash($_POST['extra']??[]) as $k=>$v)$extra[(int)$k]=sanitize_text_field((string)$v); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value sanitized here
         $r=$this->dw_admin_set_day($site,$day,$marks,$extra,sanitize_textarea_field(wp_unslash((string)($_POST['reason']??''))));
         $args=['tab'=>'days','site'=>$site,'day'=>$day];
         $args+=isset($r['error'])?['dw_error'=>$r['error']]:['done'=>'day_saved'];
@@ -1509,7 +1522,7 @@ trait EWS_Daily_Workers_Trait {
         global $wpdb;
         $w=$this->dw_worker($id);
         if(!$w){wp_safe_redirect($this->dw_admin_url());exit;}
-        if((int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->dw_t('lines')} WHERE worker_id=%d",$id))){wp_safe_redirect($this->dw_admin_url(['worker'=>$id,'dw_error'=>'has_paid']));exit;}
+        if((int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE worker_id=%d",$this->dw_t('lines'),$id))){wp_safe_redirect($this->dw_admin_url(['worker'=>$id,'dw_error'=>'has_paid']));exit;}
         foreach(['days','moves','advances','changes'] as $t)$wpdb->delete($this->dw_t($t),['worker_id'=>$id]);
         $wpdb->delete($this->dw_t('workers'),['id'=>$id]);
         $this->dw_delete_file($w->photo_key);
@@ -1529,14 +1542,14 @@ trait EWS_Daily_Workers_Trait {
         if($err!==''){wp_safe_redirect($this->dw_admin_url(['tab'=>'settings','dw_error'=>$err==='rate'?'hourly':($err==='trades'?'trade':'save')]));exit;}
         update_option('ews_dw_settings',$s,false);
         global $wpdb;$now=current_time('mysql');
-        $valid=array_map('intval',(array)$wpdb->get_col("SELECT id FROM {$this->locations} WHERE active=1"));
+        $valid=array_map('intval',(array)$wpdb->get_col($wpdb->prepare("SELECT id FROM %i WHERE active=1",$this->locations)));
         $allowed=array_map('intval',wp_list_pluck(get_users(['capability__in'=>['ews_dw_foreman','ews_dw_cashier'],'fields'=>['ID']]),'ID'));
-        foreach((array)($_POST['sites']??[]) as $loc=>$row){
+        foreach((array)($_POST['sites']??[]) as $loc=>$row){ // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- each field is unslashed and sanitized by $g below
             $loc=(int)$loc;
             if(!in_array($loc,$valid,true) || !is_array($row))continue;
             $g=function($k)use($row){return sanitize_text_field(wp_unslash((string)($row[$k]??'')));};
             $on=!empty($row['on']);
-            $exists=$wpdb->get_var($wpdb->prepare("SELECT location_id FROM {$this->dw_t('sites')} WHERE location_id=%d",$loc));
+            $exists=$wpdb->get_var($wpdb->prepare("SELECT location_id FROM %i WHERE location_id=%d",$this->dw_t('sites'),$loc));
             if(!$on && !$exists)continue;
             $date=function($v){return preg_match('/^\d{4}-\d{2}-\d{2}$/',$v)?$v:null;};
             $data=['project'=>$g('project')!==''?mb_substr($g('project'),0,190):null,'start_date'=>$date($g('start')),'end_date'=>$date($g('end')),
@@ -1560,27 +1573,39 @@ trait EWS_Daily_Workers_Trait {
         $range=$wpdb->prepare('d.work_date BETWEEN %s AND %s',$from,$to).$siteSql;
         $daysExpr="SUM(CASE d.mark WHEN 'in' THEN 1 WHEN 'half' THEN 0.5 ELSE 0 END)";
         $by=function($group,$label)use($wpdb,$d,$w,$range,$daysExpr){
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function; column names and expressions come from fixed lists in the code
             return (array)$wpdb->get_results("SELECT {$group} k,{$label} label,SUM(d.amount) amount,{$daysExpr} days,COUNT(DISTINCT d.worker_id) workers FROM {$d} d JOIN {$w} w ON w.id=d.worker_id LEFT JOIN {$this->locations} l ON l.id=d.location_id WHERE {$range} GROUP BY {$group},{$label} ORDER BY amount DESC");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         };
         $bySite=$by('d.location_id','l.name');
         foreach($bySite as $r){$s=$this->dw_site((int)$r->k);$r->project=$s&&$s->project?(string)$s->project:'';}
         $byTrade=$by('w.trade','w.trade');
         $bySub=$by('w.subcontractor','w.subcontractor');
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function
         $total=(float)$wpdb->get_var("SELECT COALESCE(SUM(d.amount),0) FROM {$d} d WHERE {$range}");
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         // The project so far: the chosen site, else the one that cost most in the period.
         $heroSite=$site?:($bySite?(int)$bySite[0]->k:0);
-        $hero=$heroSite?(float)$wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(amount),0) FROM {$d} WHERE location_id=%d",$heroSite)):0.0;
+        $hero=$heroSite?(float)$wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(amount),0) FROM %i WHERE location_id=%d",$d,$heroSite)):0.0;
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function
         $owed=(float)$wpdb->get_var("SELECT COALESCE(SUM(d.amount),0) FROM {$d} d WHERE d.payout_id IS NULL".$siteSql);
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
         // Workers per site and day (the last 31 days of the range).
-        $gridFrom=max($from,date('Y-m-d',strtotime($to.' -30 days')));
+        $gridFrom=max($from,gmdate('Y-m-d',strtotime($to.' -30 days')));
         $grid=[];
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function
         foreach((array)$wpdb->get_results($wpdb->prepare("SELECT d.location_id,d.work_date,COUNT(*) n FROM {$d} d WHERE d.mark<>'out' AND d.work_date BETWEEN %s AND %s".$siteSql." GROUP BY d.location_id,d.work_date",$gridFrom,$to)) as $r)$grid[(int)$r->location_id][(string)$r->work_date]=(int)$r->n;
-        $dates=[];for($t=strtotime($gridFrom);$t<=strtotime($to);$t+=86400)$dates[]=date('Y-m-d',$t);
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
+        $dates=[];for($t=strtotime($gridFrom);$t<=strtotime($to);$t+=86400)$dates[]=gmdate('Y-m-d',$t);
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function; column names and expressions come from fixed lists in the code
         $unpaid=(array)$wpdb->get_results("SELECT d.worker_id,w.name,w.trade,SUM(d.amount) amount,{$daysExpr} days FROM {$d} d JOIN {$w} w ON w.id=d.worker_id WHERE d.payout_id IS NULL AND d.amount>0".$siteSql." GROUP BY d.worker_id,w.name,w.trade ORDER BY amount DESC LIMIT 200");
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
         $out=$this->dw_outstanding(array_map(function($r){return (int)$r->worker_id;},$unpaid),current_time('Y-m-d'));
         foreach($unpaid as $r){$r->advance=min(max(0,(float)($out[(int)$r->worker_id]??0)),(float)$r->amount);$r->net=(float)$r->amount-$r->advance;}
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function; column names and expressions come from fixed lists in the code
         return ['by_site'=>$bySite,'by_trade'=>$byTrade,'by_sub'=>$bySub,'total'=>$total,'hero'=>$hero,'hero_site'=>$heroSite?$this->dw_site($heroSite):null,'owed'=>$owed,
             'grid'=>$grid,'dates'=>$dates,'unpaid'=>$unpaid,'days'=>(float)$wpdb->get_var("SELECT COALESCE({$daysExpr},0) FROM {$d} d WHERE {$range}")];
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     }
 
     /** Excel (several sheets), PDF, or the social insurance report for the accountant (CSV). */
@@ -1595,7 +1620,10 @@ trait EWS_Daily_Workers_Trait {
         if($fmt==='insurance'){
             // National IDs in full only for users who may see them; the export itself is audited.
             $full=$this->dw_can_view_ids();
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function
             $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT DATE_FORMAT(d.work_date,'%%Y-%%m') month,w.*,SUM(CASE d.mark WHEN 'in' THEN 1 WHEN 'half' THEN 0.5 ELSE 0 END) days,SUM(d.amount) amount FROM {$this->dw_t('days')} d JOIN {$this->dw_t('workers')} w ON w.id=d.worker_id WHERE d.work_date BETWEEN %s AND %s".$siteSql." AND d.mark<>'out' GROUP BY month,w.id ORDER BY month,w.name",$from,$to));
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
             $f=fopen('php://temp','w+');
             fputcsv($f,\WorkforceOne\Support\Csv::row(['Month','Worker','Code','National ID','Birth date','Trade','Days','Amount']));
             $key=$this->dw_key('nid-seal');
@@ -1603,6 +1631,7 @@ trait EWS_Daily_Workers_Trait {
                 $nid=$full&&$r->nid_enc?(string)NationalId::open((string)$r->nid_enc,$key):$this->dw_nid_masked($r);
                 fputcsv($f,\WorkforceOne\Support\Csv::row([$r->month,$r->name,$this->dw_code($r->id),$nid,(string)$r->birth_date,$this->dw_trade_label($r->trade),(float)$r->days,round((float)$r->amount,2)]));
             }
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
             rewind($f);$csv=(string)stream_get_contents($f);fclose($f);
             $this->audit('dw_insurance_export','daily_workers',0,'Insurance report '.$from.' – '.$to.($full?' with full national IDs':' with masked national IDs'));
             Download::send("\xEF\xBB\xBF".$csv,'text/csv; charset=utf-8','daily-workers-insurance-'.$from.'-'.$to.'.csv');
@@ -1615,7 +1644,9 @@ trait EWS_Daily_Workers_Trait {
             [__('By subcontractor','workforce-one'),[__('Subcontractor','workforce-one'),__('Workers','workforce-one'),__('Days','workforce-one'),__('Amount','workforce-one')],array_map(function($x)use($num){return [(string)$x->label?:__('None (direct)','workforce-one'),(int)$x->workers,$num($x->days),$num($x->amount)];},$r['by_sub']),[26,10,10,14]],
             [__('Unpaid','workforce-one'),[__('Worker','workforce-one'),__('Trade','workforce-one'),__('Days','workforce-one'),__('Amount','workforce-one'),__('Advance','workforce-one'),__('Net','workforce-one')],array_map(function($x)use($num){return [(string)$x->name,$this->dw_trade_label($x->trade),$num($x->days),$num($x->amount),$num($x->advance),$num($x->net)];},$r['unpaid']),[26,18,10,14,12,14]],
         ];
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function
         $days=(array)$wpdb->get_results($wpdb->prepare("SELECT d.*,w.name,w.trade,l.name site FROM {$this->dw_t('days')} d JOIN {$this->dw_t('workers')} w ON w.id=d.worker_id LEFT JOIN {$this->locations} l ON l.id=d.location_id WHERE d.work_date BETWEEN %s AND %s".$siteSql." ORDER BY d.work_date,l.name,w.name",$from,$to));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
         $sheets[]=[__('Days','workforce-one'),[__('Date','workforce-one'),__('Site','workforce-one'),__('Worker','workforce-one'),__('Trade','workforce-one'),__('Attendance','workforce-one'),__('Extra h','workforce-one'),__('Amount','workforce-one'),__('Paid','workforce-one')],
             array_map(function($x)use($num){return [(string)$x->work_date,(string)$x->site,(string)$x->name,$this->dw_trade_label($x->trade),$this->dw_mark_label($x->mark),$num($x->extra_hours),$num($x->amount),$x->payout_id?__('Yes','workforce-one'):__('No','workforce-one')];},$days),[12,26,24,18,12,8,12,8]];
         $this->audit('dw_report_export','daily_workers',0,'Daily workers report '.$from.' – '.$to.' ('.$fmt.')');

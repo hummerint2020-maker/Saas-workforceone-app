@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app: manager Attendance grid. Styles: assets/css/app-attendance.css (new look, 3.31.56);
  * script: assets/js/attendance-grid.js (the one status picker, search / team filter, "Set…" for a

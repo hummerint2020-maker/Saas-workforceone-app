@@ -17,6 +17,8 @@ final class Codes
     /** Codes made per person in an hour, and wrong tries per number in an hour. */
     public const MADE_PER_HOUR = 3;
     public const BAD_PER_HOUR = 5;
+    /** Wrong codes from all hidden WhatsApp ids together in an hour, before linking by the code alone pauses (owner O6, 3.31.181). */
+    public const LID_BAD_SITE_PER_HOUR = 20;
 
     /** A new code from random bytes. */
     public static function make(string $random): string

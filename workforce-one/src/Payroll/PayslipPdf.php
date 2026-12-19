@@ -70,13 +70,13 @@ final class PayslipPdf
         $p = $s['pay'];
         $cur = (string) $s['currency'];
         $money = static function ($v) { return PayRules::money((float) $v); };
-        $day = static function ($date) { return date('D j M', (int) strtotime((string) $date)); };
+        $day = static function ($date) { return gmdate('D j M', (int) strtotime((string) $date)); };
 
         // Employee and status.
         $d->text(self::LEFT, $this->y, 'Employee', 9, 'left', self::MUTED);
         $d->text(300, $this->y, 'Status', 9, 'left', self::MUTED);
         $d->text(self::LEFT, $this->y + 18, (string) $s['employee'], 15, 'left', self::INK, true);
-        $d->text(300, $this->y + 18, 'Final · closed ' . date('j M Y', (int) strtotime((string) $s['closed_at'])), 11, 'left', self::GREEN, true);
+        $d->text(300, $this->y + 18, 'Final · closed ' . gmdate('j M Y', (int) strtotime((string) $s['closed_at'])), 11, 'left', self::GREEN, true);
         $this->y += 44;
 
         // Net pay.

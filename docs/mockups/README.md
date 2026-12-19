@@ -17,6 +17,7 @@ stylesheets, fonts and icons from `workforce-one/assets/`.
 - `ai-reports/`: `docs/tasks/ai-reports.md` (`ai-reports.css` uses logical properties, so its `-rtl` copy is identical)
 - `whatsapp/`: `docs/tasks/whatsapp.md` §12–13 (`whatsapp.css` uses logical properties, so its `-rtl` copy is identical)
 - `leave-attachments/`: `docs/tasks/leave-attachments.md` (`leave-files.css` uses logical properties, so its `-rtl` copy is identical)
+- `attendance-insights/`: the Attendance Insights page, new look for computer and phone (UI/UX review, 2026-12-16); `index.html` is standalone
 - `week-lock/`: `docs/tasks/week-lock.md` (same Attendance snapshots; `week-lock.css` uses logical properties, so its `-rtl` copy is identical)
 
 Every screen is written twice, `<screen>.ar.html` (RTL) and `<screen>.en.html`, by

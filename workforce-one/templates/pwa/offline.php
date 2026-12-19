@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * The installed app's offline screen (3.31.93): kept on the phone by the service worker and shown when
  * an app page cannot be loaded. The same for everyone (no employee data in it): the schedule and a Sign
@@ -15,6 +16,8 @@
  * @var string $icon
  * @var string $preview    '' on phones; in wp-admin's preview the state to show (off, press, down), with
  *                         sample data, no going back, and texts taken live from the settings form
+ * @var int    $dark       Dark mode (3.31.194): 1 while it is on. The page then follows the choice the app saved on
+ *                         this phone (localStorage ewsAppTheme: light, dark or system); while off it stays light.
  */
 if (!defined('ABSPATH')) exit;
 $cfg = ['t' => $texts, 'keep' => (int) $keep_note, 'schedule' => (int) $schedule, 'app' => $app, 'ping' => $ping, 'preview' => $preview];
@@ -25,10 +28,12 @@ $cfg = ['t' => $texts, 'keep' => (int) $keep_note, 'schedule' => (int) $schedule
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="<?php echo esc_attr($color); ?>">
+<?php if (!empty($dark)): ?><script>try{var t=localStorage.getItem('ewsAppTheme');if(t==='dark'||t==='system')document.documentElement.setAttribute('data-wfo-theme',t);}catch(e){}</script><?php endif; ?>
 <title><?php echo esc_html($app_name); ?></title>
 <style>
 :root{--bg:#f2f3f8;--paper:#fff;--ink:#1b1e33;--muted:#626783;--line:#e1e3ee;--hero:<?php echo esc_attr($color); ?>;--accent:<?php echo esc_attr($color); ?>;--warn:#9a5b00;--warn-soft:#fdf1dc;--ok:#0f7a4a;--ok-soft:#e1f4ea}
-@media (prefers-color-scheme:dark){:root{--bg:#11131e;--paper:#1a1d2c;--ink:#e9eaf4;--muted:#a4a9c7;--line:#2d3146;--warn:#f2b55a;--warn-soft:#3a2a12;color-scheme:dark}}
+<?php if (!empty($dark)): ?>:root[data-wfo-theme=dark]{--bg:#11131e;--paper:#1a1d2c;--ink:#e9eaf4;--muted:#a4a9c7;--line:#2d3146;--warn:#f2b55a;--warn-soft:#3a2a12;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root[data-wfo-theme=system]{--bg:#11131e;--paper:#1a1d2c;--ink:#e9eaf4;--muted:#a4a9c7;--line:#2d3146;--warn:#f2b55a;--warn-soft:#3a2a12;color-scheme:dark}}<?php endif; ?>
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
 .wrap{max-width:460px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 28px;display:grid;gap:12px}
@@ -118,21 +123,32 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-app
     }
   }
   // Back as soon as the server answers: the page the employee was opening, or the app after a form.
-  var busy=false;
-  function back(){
-    if(busy)return;busy=true;
-    fetch(C.ping+(C.ping.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store',credentials:'same-origin'}).then(function(r){
-      busy=false;if(!r.ok){draw();return;}
+  // Each check gives up after 4 s (3.31.182): when the network comes back, some phones keep a dead connection and a check on it
+  // never answers, which held the screen for a minute or two ("the server is down"). "Back online" and Try again start a new one.
+  // The limit grows while the server stays slow (4, 8, then 15 s; review: a working server answering in 5 s must still bring the page
+  // back), and starts at 4 s again when the phone says it is back online or Try again is pressed. Once the page is opening, nothing
+  // starts it again (review: a second location.replace would cancel a slow page load every 5 s).
+  var cur=null,tries=0,leaving=false;
+  function back(now){
+    if(leaving||(cur&&!now))return;
+    if(now)tries=0;
+    if(cur){try{if(cur.c)cur.c.abort();}catch(e){}clearTimeout(cur.t);}
+    var me={c:typeof AbortController==='function'?new AbortController():null};cur=me;
+    var done=function(){if(cur!==me)return false;clearTimeout(me.t);cur=null;return true;};
+    me.t=setTimeout(function(){if(done()){try{if(me.c)me.c.abort();}catch(e){}draw();}},[4000,8000,15000][Math.min(tries++,2)]);
+    fetch(C.ping+(C.ping.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store',credentials:'omit',signal:me.c?me.c.signal:undefined}).then(function(r){
+      if(!done())return;if(!r.ok){draw();return;}
+      leaving=true;
       try{sessionStorage.setItem('ewsCameBack','1');}catch(e){}
       location.replace(/admin-post\.php/.test(location.pathname)||location.pathname.indexOf('ews_pwa')>=0||/[?&]ews_pwa=offline/.test(location.search)?C.app:location.href);
-    }).catch(function(){busy=false;draw();});
+    }).catch(function(){if(done())draw();});
   }
   if(P){window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.data||e.data.wfoOffline!==1)return;T=e.data.t||T;C.keep=e.data.keep;C.schedule=e.data.schedule;draw();});draw();return;}
-  $('o-retry').addEventListener('click',back);
-  window.addEventListener('online',function(){draw();back();});
+  $('o-retry').addEventListener('click',function(){back(true);});
+  window.addEventListener('online',function(){draw();back(true);});
   window.addEventListener('offline',draw);
   setInterval(function(){$('o-clock-t').textContent=hm(Date.now());},15000);
-  setInterval(back,5000);
+  setInterval(function(){back();},5000);
   draw();
 })(<?php echo wp_json_encode($cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES); ?>);
 </script>

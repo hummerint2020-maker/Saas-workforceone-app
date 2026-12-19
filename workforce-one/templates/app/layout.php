@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app frame: the menu rail (desktop), the header with the notification bell and the
  * profile menu, the page body, and on phones the bottom bar (Sign In / Out in the middle) with the
@@ -26,6 +27,7 @@
  * @var string $home_url
  * @var string $profile_url
  * @var bool   $skeleton             Skeleton loading (3.31.168): the menu links say which outline their view gets
+ * @var string $theme                Dark mode (3.31.194): light | dark | system, '' while off (nothing added)
  * @var string $logout_url
  */
 if (!defined('ABSPATH')) exit;
@@ -50,7 +52,7 @@ $tab = function ($x) use ($active, $count, $sk) {
     return '<a class="wfo-tab' . ($on ? ' active' : '') . '" href="' . esc_url($x['url']) . '"' . $sk($x) . ($on ? ' aria-current="page"' : '') . '><span class="wfo-tab-icon">' . Icons::forView($x['key'], 22, $on ? 2.1 : 1.8) . '</span><span class="wfo-tab-label">' . esc_html($x['mobile_label']) . '</span>' . $count($x) . '</a>';
 };
 ?>
-<div class="ews-app wfo-app<?php echo esc_attr($occasion['class']); ?>">
+<div class="ews-app wfo-app<?php echo esc_attr($occasion['class']); ?>"<?php if (!empty($theme)): ?> data-wfo-theme="<?php echo esc_attr($theme); ?>"<?php endif; ?>>
     <div class="wfo-shell">
         <aside class="wfo-rail" aria-label="<?php esc_attr_e('Workforce One navigation', 'workforce-one'); ?>">
             <a class="wfo-rail-brand" href="<?php echo esc_url($home_url); ?>" title="<?php echo esc_attr($company_name . ' · ' . $app_name); ?>">
@@ -126,3 +128,4 @@ $tab = function ($x) use ($active, $count, $sk) {
         </div>
     </dialog>
 </div>
+<?php if (!empty($theme)): ?><script>try{localStorage.setItem('ewsAppTheme',<?php echo wp_json_encode($theme); ?>);}catch(e){}</script><?php endif; ?>

@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Settings Overview: every Workforce One setting with its current value and default.
  * Read-only; the only form is the export. Rows come from src/Settings/Options.php.

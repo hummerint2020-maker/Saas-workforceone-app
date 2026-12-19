@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app: Leave (with Early Leave). Styles: assets/css/app-leave.css (new look, 3.31.51);
  * script: assets/js/leave.js (working-day counter, Early Leave checks before submitting).

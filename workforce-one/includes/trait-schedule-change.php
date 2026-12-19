@@ -172,7 +172,7 @@ trait EWS_Schedule_Change_Trait {
         [$dates]=$this->week_dates_configured($week);
         $back=add_query_arg('week',$week,$this->app_return_url('attendance'));
         if(!$dates){wp_safe_redirect(add_query_arg('sc_error','none',$back));exit;}
-        $raw=json_decode((string)wp_unslash($_POST['att_changes_json']??''),true);
+        $raw=json_decode((string)wp_unslash($_POST['att_changes_json']??''),true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON, each change is validated below
         $branch_on=$this->branch_settings()['mode']==='schedule';
         $changes=[];
         foreach(is_array($raw)?$raw:[] as $c){

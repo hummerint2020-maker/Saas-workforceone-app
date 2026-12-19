@@ -72,6 +72,8 @@ final class CorrectionRequests
             $this->audit->record('correction_direct', 'employee', (int) $emp->id, $emp->name . ' ' . $facts['date'] . ': ' . $site->changeText($this->query->get($id), 'en') . ' — ' . $facts['reason']);
             return ['id' => $id, 'status' => 'approved'];
         }
+        // An offline press that failed a check is always seen by a person (owner, 3.31.183 review): with "No approval" it waits for HR.
+        if ($source === 'offline' && $this->ports->approvals->mode() === 'NONE') $row['needs_hr'] = 1;
         $id = $this->store->insert($row);
         if (!$id) { $drop(); return ['error' => 'save']; }
         $this->audit->record('correction_request', 'employee', (int) $emp->id, $emp->name . ' ' . $facts['date'] . ': ' . $site->changeText($this->query->get($id), 'en'));

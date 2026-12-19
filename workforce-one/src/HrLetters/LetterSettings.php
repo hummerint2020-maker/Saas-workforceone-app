@@ -175,14 +175,14 @@ final class LetterSettings
     /** Single-line text: tags removed, spaces collapsed, at most $max characters. @param mixed $v */
     public static function text($v, int $max): string
     {
-        $s = trim((string) preg_replace('/\s+/u', ' ', strip_tags(is_scalar($v) ? (string) $v : '')));
+        $s = trim((string) preg_replace('/\s+/u', ' ', strip_tags(is_scalar($v) ? (string) $v : ''))); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- a pure class that runs without WordPress (unit tests)
         return mb_substr($s, 0, $max);
     }
 
     /** A template: tags removed, line ends kept, at most TEMPLATE_MAX characters. @param mixed $v */
     public static function template($v): string
     {
-        $s = str_replace(["\r\n", "\r"], "\n", strip_tags(is_scalar($v) ? (string) $v : ''));
+        $s = str_replace(["\r\n", "\r"], "\n", strip_tags(is_scalar($v) ? (string) $v : '')); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- a pure class that runs without WordPress (unit tests)
         return mb_substr(trim($s), 0, self::TEMPLATE_MAX);
     }
 

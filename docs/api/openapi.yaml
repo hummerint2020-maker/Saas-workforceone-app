@@ -491,6 +491,10 @@ components:
         ends_at:
           type: string
           format: date-time
+        ramadan:
+          type: boolean
+          description: Present (true) only on a day whose times are the shift's Ramadan times (Ramadan working hours, 3.31.186); start
+            and end are then those times.
       additionalProperties: false
       required:
       - id

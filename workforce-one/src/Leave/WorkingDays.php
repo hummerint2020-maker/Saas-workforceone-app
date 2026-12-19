@@ -25,8 +25,8 @@ final class WorkingDays
         if (!$s || !$e || $e < $s) return [];
         $out = [];
         for ($ts = $s; $ts <= $e; $ts = strtotime('+1 day', $ts)) {
-            $day = date('Y-m-d', $ts);
-            if (in_array((int) date('w', $ts), $workingWeekdays, true) && !isset($skip[$day])) $out[] = $day;
+            $day = gmdate('Y-m-d', $ts);
+            if (in_array((int) gmdate('w', $ts), $workingWeekdays, true) && !isset($skip[$day])) $out[] = $day;
         }
         return $out;
     }

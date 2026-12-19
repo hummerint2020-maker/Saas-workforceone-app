@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin "Appearance": brand, theme colours, header style, font and corners of the employee app,
  * with a live preview. Script: assets/js/admin-appearance.js (preview, theme cards).
@@ -15,6 +16,10 @@
  * @var string $preview_css                              the saved look as CSS variables for the preview
  * @var string $font_css                                 @font-face rules of every bundled font (for the samples)
  * @var float $min_contrast
+ * @var bool $dark_on                                    Dark mode (3.31.194) is on in Features
+ * @var string $features_url
+ * @var array<string,string> $dark_auto                  the automatic dark colours (Appearance::darkDefaults())
+ * @var string $dark_preview_style                       the dark tokens for the preview
  */
 if (!defined('ABSPATH')) exit;
 use WorkforceOne\Settings\Appearance;
@@ -119,6 +124,23 @@ $color_help = ['header_start' => 'Top of the header', 'header_end' => 'Bottom of
         <input type="hidden" name="<?php echo esc_attr($key); ?>" value="0">
         <label class="wfo-ap-check"><input type="checkbox" name="<?php echo esc_attr($key); ?>" value="1" <?php checked($cfg[$key], '1'); ?>> <?php echo esc_html($label); ?></label>
         <?php endforeach; ?>
+    </section>
+
+    <section class="wfo-ap-card" id="wfo-dark">
+        <h2>Dark mode</h2>
+        <?php if (empty($dark_on)): ?><p class="wfo-ap-note">Dark mode is off, so employees do not see these colours yet. Turn it on in <a href="<?php echo esc_url($features_url); ?>">Features → App → Dark mode</a>. You can set the colours first.</p><?php endif; ?>
+        <p class="wfo-ap-help">The colours of the app when an employee chooses Dark, or chooses Same as phone and the phone is dark. Leave a field empty to use the automatic colour shown in it, worked out from the theme above. A colour that leaves text hard to read is not saved.</p>
+        <div class="wfo-ap-cols3">
+            <?php foreach (Appearance::DARK_FIELDS as $f): $wfo_auto = $dark_auto[substr($f, 5)]; ?>
+            <label><span><?php echo esc_html(ucfirst(substr(Appearance::fieldLabel($f), 6))); ?></span>
+                <span class="wfo-ap-color"><i class="wfo-ap-swatch" style="background:<?php echo esc_attr($cfg[$f] !== '' ? $cfg[$f] : $wfo_auto); ?>"></i><input type="text" name="<?php echo esc_attr($f); ?>" value="<?php echo esc_attr($cfg[$f]); ?>" maxlength="7" pattern="#?[0-9a-fA-F]{3}([0-9a-fA-F]{3})?" placeholder="<?php echo esc_attr($wfo_auto); ?> (automatic)"></span></label>
+            <?php endforeach; ?>
+        </div>
+        <label class="wfo-ap-check"><input type="checkbox" name="dark_reset" value="1"> Reset dark colours (all automatic)</label>
+        <div class="wfo-ap-dark-preview" style="<?php echo esc_attr($dark_preview_style); ?>" aria-label="Dark preview">
+            <div class="wfo-ap-dp-head">Good morning, Ahmed</div>
+            <div class="wfo-ap-dp-card"><b>Today</b><small>Office · 09:00 – 17:00</small><span class="wfo-ap-dp-link">View schedule</span><span class="wfo-ap-dp-btn">Sign In</span><span class="wfo-ap-dp-hl">2 waiting</span></div>
+        </div>
     </section>
 
     <div class="wfo-ap-savebar">

@@ -1,7 +1,75 @@
 {
  "_about": "What this release changes on purpose (tests/golden/run.py; owner decision 2026-10-27): the pages (by their pages.json url and options) that may differ from the base, the action traces (by key, with the reason) whose SQL, return or rows may differ, and the hook / admin-post / shortcode / REST names it adds. Everything else must stay the same. Empty for a move-only release; emptied again by the next release.",
- "release": "3.31.180",
- "pages": [],
- "actions": {},
- "hooks_added": []
+ "release": "3.31.196",
+ "sync": "Sync with WFplugin 3.31.181-3.31.196: the base of this pull request is 3.31.180, so what each of those releases changed on purpose (their own expected.json, 183, 185, 186, 194, 195, 196) is listed together. Empty this again in the next release.",
+ "pages": [
+  {
+   "url": "/wp-admin/admin.php?page=ews31-features"
+  },
+  {
+   "url": "/wp-admin/admin.php?page=ews31-features",
+   "options": {
+    "ews_feature_week_lock": 1
+   }
+  },
+  {
+   "url": "/wp-admin/admin.php?page=ews31-features",
+   "user": "admin",
+   "reason": "A card's link to a page that is not there for this person is left out (owner, 2026-12-11: Daily Workers' \"Settings\" answered \"not found\" while it was off; also Attendance Corrections, HR letters, Advances, System health) | Ramadan working hours (3.31.186, docs/tasks/ramadan-hours.md): off by default; the Features page shows its card in the Schedules tab (\"Off: nothing changes\" and the next Ramadan as calculated) | Dark mode (3.31.194, docs/tasks/dark-mode.md): off by default; the Features page shows its card in the App tab, with a link to Appearance | Attendance Insights, the Pulse look (3.31.195, docs/tasks/attendance-insights-pulse.md): off by default; the Features page shows its card in the App tab | Christmas occasion (3.31.196): the Occasions card lists Christmas, before the New Year (the feature stays off by default; nothing starts by itself)"
+  },
+  {
+   "url": "/wp-admin/admin.php?page=ews31-features",
+   "user": "admin",
+   "options": {
+    "ews_feature_week_lock": 1
+   },
+   "reason": "A card's link to a page that is not there for this person is left out (owner, 2026-12-11: Daily Workers' \"Settings\" answered \"not found\" while it was off; also Attendance Corrections, HR letters, Advances, System health) | Ramadan working hours (3.31.186, docs/tasks/ramadan-hours.md): off by default; the Features page shows its card in the Schedules tab (\"Off: nothing changes\" and the next Ramadan as calculated) | Dark mode (3.31.194, docs/tasks/dark-mode.md): off by default; the Features page shows its card in the App tab, with a link to Appearance | Attendance Insights, the Pulse look (3.31.195, docs/tasks/attendance-insights-pulse.md): off by default; the Features page shows its card in the App tab | Christmas occasion (3.31.196): the Occasions card lists Christmas, before the New Year (the feature stays off by default; nothing starts by itself)"
+  },
+  {
+   "url": "/wp-admin/admin.php?page=ews31-features",
+   "user": "admin",
+   "options": {
+    "ews_feature_features_tabs": 1
+   },
+   "reason": "Feature Configuration's new layout (docs/tasks/features-page-ui.md): with its switch on (off by default) the page is the new one; the classic page is compared as before, its one-line offer left out (pages.json normalise) | Ramadan working hours (3.31.186, docs/tasks/ramadan-hours.md): off by default; the Features page shows its card in the Schedules tab (\"Off: nothing changes\" and the next Ramadan as calculated); on the new layout the summary counts 34 sections | Dark mode (3.31.194, docs/tasks/dark-mode.md): off by default; the Features page shows its card in the App tab, with a link to Appearance | Attendance Insights, the Pulse look (3.31.195, docs/tasks/attendance-insights-pulse.md): off by default; the Features page shows its card in the App tab | Christmas occasion (3.31.196): the Occasions card lists Christmas, before the New Year (the feature stays off by default; nothing starts by itself)"
+  },
+  {
+   "url": "/app/?ews_view=attendance-insights&week={week}",
+   "user": "admin",
+   "options": {
+    "ews_feature_insights_pulse": 1
+   },
+   "reason": "The Pulse look with its switch on: a new page (the base has no switch, so it shows the old page)"
+  }
+ ],
+ "actions": {
+  "corrections_requests:tick_after_reset": "Offline mode (3.31.183): the corrections tick also looks at offline mode's option (one read of ews_offline_mode, not autoloaded); while it is off nothing else happens",
+  "corrections_requests:tick_fault_rules_update": "Offline mode (3.31.183): the corrections tick also looks at offline mode's option (one read of ews_offline_mode, not autoloaded); while it is off nothing else happens",
+  "corrections_requests:tick_reminder_off": "Offline mode (3.31.183): the corrections tick also looks at offline mode's option (one read of ews_offline_mode, not autoloaded); while it is off nothing else happens",
+  "features:section_tasks": "A section save (3.31.184) now asks about what goes off with it only once its values are valid (docs/tasks/features-page-ui.md §4, the 3.31.184 review): the same writes and answer, the dependents' reads come after the validation's (and not at all for a section with no dependents)",
+  "features:section_early_leave_wrong": "A section save (3.31.184) now asks about what goes off with it only once its values are valid (docs/tasks/features-page-ui.md §4, the 3.31.184 review): the same writes and answer, the dependents' reads come after the validation's (and not at all for a section with no dependents)",
+  "features:legacy_manager_admin_fields": "\"Delete all data when the plugin is deleted\" (owner, 2026-12-11): a site administrator only, on the classic page's full post too: a Settings manager's post leaves it as it is",
+  "features:legacy_untouched": "\"Delete all data when the plugin is deleted\" (owner, 2026-12-11): the full post reads it once before saving (who may change it, and whether switching it on was confirmed), then writes the same as before",
+  "features:legacy_all_on": "\"Delete all data when the plugin is deleted\" (owner, 2026-12-11): the full post reads it once before saving (who may change it, and whether switching it on was confirmed), then writes the same as before",
+  "features:legacy_all_off": "\"Delete all data when the plugin is deleted\" (owner, 2026-12-11): the full post reads it once before saving (who may change it, and whether switching it on was confirmed), then writes the same as before",
+  "features:legacy_partial_hub_reports": "\"Delete all data when the plugin is deleted\" (owner, 2026-12-11): the full post reads it once before saving (who may change it, and whether switching it on was confirmed), then writes the same as before",
+  "features:legacy_corrections_off_offline_on": "\"Delete all data when the plugin is deleted\" (owner, 2026-12-11): the full post reads it once before saving (who may change it, and whether switching it on was confirmed), then writes the same as before",
+  "features:legacy_department_tab": "\"Delete all data when the plugin is deleted\" (owner, 2026-12-11): the full post reads it once before saving (who may change it, and whether switching it on was confirmed), then writes the same as before",
+  "features:_rows:options": "Ramadan working hours (3.31.186): the section registry lists its two settings (ews_feature_ramadan, ews_ramadan), so the snapshot of every section's settings has them (unset: null) | Dark mode (3.31.194): the section registry lists its setting (ews_feature_dark_mode), so the snapshot of every section's settings has it (unset: null) | Attendance Insights, the Pulse look (3.31.195): the section registry lists its setting (ews_feature_insights_pulse), so the snapshot of every section's settings has it (unset: null)"
+ },
+ "hooks_added": [
+  "admin_post_ews_offline_anchor",
+  "admin_post_ews_offline_device",
+  "admin_post_ews_offline_device_revoke",
+  "admin_post_ews_offline_press",
+  "admin_post_nopriv_ews_offline_press",
+  "after_password_reset",
+  "template_redirect",
+  "wp_set_password",
+  "admin_post_ews31_features_layout",
+  "init",
+  "admin_post_ews_profile_theme_save",
+  "language_attributes",
+  "admin_post_ews_insights_today"
+ ]
 }

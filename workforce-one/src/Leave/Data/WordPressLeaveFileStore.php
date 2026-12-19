@@ -119,7 +119,7 @@ KEY purge_due (deleted_at,leave_request_id)
         if ($employeeId > 0) { $where .= ' AND r.employee_id=%d'; $args[] = $employeeId; }
         if (preg_match('/^\d{4}-\d{2}$/', $month)) {
             $first = $month . '-01';
-            $last = date('Y-m-t', (int) strtotime($first . ' 12:00'));
+            $last = gmdate('Y-m-t', (int) strtotime($first . ' 12:00'));
             $where .= ' AND r.start_date<=%s AND r.end_date>=%s';
             $args[] = $last; $args[] = $first;
         }

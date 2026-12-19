@@ -14,9 +14,11 @@ trait EWS_Schema_Trait {
             global $wpdb;
             $employees=$this->employees;
             if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$employees))!==$employees)return;
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             if(!$wpdb->get_var("SHOW COLUMNS FROM {$employees} LIKE 'attendance_enabled'")){
                 $wpdb->query("ALTER TABLE {$employees} ADD COLUMN attendance_enabled TINYINT(1) NOT NULL DEFAULT 1 AFTER default_shift_id");
-                $wpdb->query("UPDATE {$employees} SET attendance_enabled=1 WHERE attendance_enabled IS NULL");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $wpdb->query($wpdb->prepare("UPDATE %i SET attendance_enabled=1 WHERE attendance_enabled IS NULL",$employees));
             }
         }
 
@@ -25,7 +27,9 @@ trait EWS_Schema_Trait {
             global $wpdb;
             $employees=$this->employees;
             if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$employees))!==$employees)return;
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             $cols=$wpdb->get_col("SHOW COLUMNS FROM {$employees}",0);
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             $defs=[
                 'profile_image_type'=>"VARCHAR(20) NOT NULL DEFAULT 'initials'",
                 'profile_image_url'=>"TEXT NULL",
@@ -37,7 +41,9 @@ trait EWS_Schema_Trait {
                 'hire_date'=>"DATE NULL",
             ];
             foreach($defs as $col=>$def){
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
                 if(!in_array($col,$cols,true))$wpdb->query("ALTER TABLE {$employees} ADD COLUMN `{$col}` {$def}");
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             }
         }
 
@@ -45,6 +51,7 @@ trait EWS_Schema_Trait {
         if($this->ews_schema_is_current())return;
             global $wpdb;
             if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$this->time_logs))===$this->time_logs){
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
                 $cols=$wpdb->get_col("SHOW COLUMNS FROM {$this->time_logs}",0);
                 if(!in_array('latitude',$cols,true))$wpdb->query("ALTER TABLE {$this->time_logs} ADD COLUMN latitude DECIMAL(10,7) NULL AFTER ip_address");
                 if(!in_array('longitude',$cols,true))$wpdb->query("ALTER TABLE {$this->time_logs} ADD COLUMN longitude DECIMAL(10,7) NULL AFTER latitude");
@@ -55,18 +62,25 @@ trait EWS_Schema_Trait {
                 if(!in_array('integrity_reason',$cols,true))$wpdb->query("ALTER TABLE {$this->time_logs} ADD COLUMN integrity_reason VARCHAR(190) NULL AFTER integrity_status");
                 if(!in_array('distance_meters',$cols,true))$wpdb->query("ALTER TABLE {$this->time_logs} ADD COLUMN distance_meters DECIMAL(12,2) NULL AFTER location_status");
                 $index_names=$wpdb->get_col("SHOW INDEX FROM {$this->time_logs}",2);
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                 // work_date_at (3.31.148): the reports, open sign-ins, reminders and Location Capacity ask by date alone. Added here by name: dbDelta cannot read the one-line base CREATE.
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
                 foreach(['employee_date_type_at'=>'employee_id,work_date,event_type,event_at','work_date_at'=>'work_date,event_at'] as $key=>$cols)if(!in_array($key,$index_names,true))$wpdb->query("ALTER TABLE {$this->time_logs} ADD KEY {$key} ({$cols})");
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             }
             $employees=$this->employees;
             if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$employees))===$employees){
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
                 if(!$wpdb->get_var("SHOW COLUMNS FROM {$employees} LIKE 'wp_user_id'")){
                     $wpdb->query("ALTER TABLE {$employees} ADD COLUMN wp_user_id BIGINT UNSIGNED NULL AFTER email");
                     $wpdb->query("ALTER TABLE {$employees} ADD KEY wp_user_id (wp_user_id)");
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                 }
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
                 if(!$wpdb->get_var("SHOW COLUMNS FROM {$employees} LIKE 'default_shift_id'")){
                     $wpdb->query("ALTER TABLE {$employees} ADD COLUMN default_shift_id BIGINT UNSIGNED NULL AFTER wp_user_id");
                     $wpdb->query("ALTER TABLE {$employees} ADD KEY default_shift_id (default_shift_id)");
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                 }
             }
             if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$this->time_logs))!==$this->time_logs){
@@ -153,15 +167,25 @@ trait EWS_Schema_Trait {
                 requested_by BIGINT UNSIGNED NOT NULL, reviewed_by BIGINT UNSIGNED NULL, requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 reviewed_at DATETIME NULL, PRIMARY KEY(id), KEY employee_date(employee_id,work_date), KEY employee_status(employee_id,status)) {$c};");
             // Payroll (3.31.41): share of a day's pay kept on each leave type; existing types stay fully paid.
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             if(!in_array('paid_percent',(array)$wpdb->get_col("SHOW COLUMNS FROM {$types}",0),true))$wpdb->query("ALTER TABLE {$types} ADD COLUMN `paid_percent` TINYINT UNSIGNED NOT NULL DEFAULT 100");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             // 3.31.99: planned / unplanned, how late an unplanned leave may be asked, what is carried to the next year.
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             $type_cols=(array)$wpdb->get_col("SHOW COLUMNS FROM {$types}",0);
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             foreach(['kind'=>"VARCHAR(20) NOT NULL DEFAULT 'planned'",'after_days'=>"SMALLINT UNSIGNED NOT NULL DEFAULT 0",'carry_mode'=>"VARCHAR(10) NOT NULL DEFAULT 'none'",'carry_max'=>"DECIMAL(8,2) NOT NULL DEFAULT 0"] as $col=>$def){
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
                 if(!in_array($col,$type_cols,true))$wpdb->query("ALTER TABLE {$types} ADD COLUMN `{$col}` {$def}");
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             }
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             if(!in_array('carried',(array)$wpdb->get_col("SHOW COLUMNS FROM {$bal}",0),true))$wpdb->query("ALTER TABLE {$bal} ADD COLUMN `carried` DECIMAL(8,2) NOT NULL DEFAULT 0");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             // Upgrade-safe migration for installations that already had the legacy Vacation table.
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             $req_cols=$wpdb->get_col("SHOW COLUMNS FROM {$req}",0);
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             $req_defs=[
                 'employee_id'=>"BIGINT UNSIGNED NOT NULL DEFAULT 0",
                 'leave_type_id'=>"BIGINT UNSIGNED NOT NULL DEFAULT 0",
@@ -185,9 +209,13 @@ trait EWS_Schema_Trait {
                 'holidays_skipped'=>"TEXT NULL"
             ];
             foreach($req_defs as $col=>$def){
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
                 if(!in_array($col,$req_cols,true))$wpdb->query("ALTER TABLE {$req} ADD COLUMN `{$col}` {$def}");
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             }
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             $snap_cols=$wpdb->get_col("SHOW COLUMNS FROM {$snap}",0);
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             $snap_defs=[
                 'leave_request_id'=>"BIGINT UNSIGNED NOT NULL DEFAULT 0",
                 'employee_id'=>"BIGINT UNSIGNED NOT NULL DEFAULT 0",
@@ -199,15 +227,17 @@ trait EWS_Schema_Trait {
                 'schedule_data'=>"LONGTEXT NULL"
             ];
             foreach($snap_defs as $col=>$def){
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
                 if(!in_array($col,$snap_cols,true))$wpdb->query("ALTER TABLE {$snap} ADD COLUMN `{$col}` {$def}");
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             }
             // Legacy compatibility: General Leave is informational/non-deducting by default.
             // Admin can still change this through Leave Type configuration.
-            $general_id=$wpdb->get_var("SELECT id FROM {$types} WHERE LOWER(name)='general leave' LIMIT 1");
+            $general_id=$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE LOWER(name)='general leave' LIMIT 1",$types));
             if($general_id){
                 $wpdb->update($types,['deduct_balance'=>0],['id'=>(int)$general_id],['%d'],['%d']);
             }
-            $default=$wpdb->get_var("SELECT id FROM {$types} WHERE name='Annual Leave' LIMIT 1");
+            $default=$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE name='Annual Leave' LIMIT 1",$types));
             if(!$default)$wpdb->insert($types,['name'=>'Annual Leave','active'=>1,'deduct_balance'=>1,'annual_entitlement'=>21],['%s','%d','%d','%f']);
         }
         private function ensure_vacation_schema(){
@@ -443,7 +473,9 @@ private function ensure_break_schema(){
             $out=[];
             foreach(array_keys(\WorkforceOne\Support\SchemaCheck::COLUMNS) as $t){
                 $full=$wpdb->prefix.$t;
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
                 $out[$t]=$wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$full))===$full?array_map('strtolower',(array)$wpdb->get_col("SHOW COLUMNS FROM {$full}",0)):[];
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             }
             return $out;
         }
@@ -471,7 +503,7 @@ private function ensure_break_schema(){
             global $wpdb;
             $last=0;
             do{
-                $rows=$wpdb->get_results($wpdb->prepare("SELECT id,event_at,latitude,longitude,accuracy,location_timestamp FROM {$this->time_logs} WHERE integrity_reason='stale_timestamp' AND location_timestamp IS NOT NULL AND id>%d ORDER BY id ASC LIMIT 500",$last));
+                $rows=$wpdb->get_results($wpdb->prepare("SELECT id,event_at,latitude,longitude,accuracy,location_timestamp FROM %i WHERE integrity_reason='stale_timestamp' AND location_timestamp IS NOT NULL AND id>%d ORDER BY id ASC LIMIT 500",$this->time_logs,$last));
                 foreach((array)$rows as $r){
                     $last=(int)$r->id;
                     $utc=strtotime(get_gmt_from_date($r->event_at).' UTC');

@@ -49,6 +49,18 @@ final class AttendanceService
         });
     }
 
+    /**
+     * The same checks as record(), without recording anything (offline mode, 3.31.183): a rule's failure, OUTSIDE_LOCATION, or success
+     * with what was found (location_status, distance, integrity, whether the day needs a location and it is enforced).
+     */
+    public function check(AttendanceCommand $cmd): AttendanceResult
+    {
+        $c = $this->ctx;
+        $emp = $c->employee();
+        if ($emp && !$c->attendanceEnabled((int) $emp->id)) return AttendanceResult::failure(AttendanceResult::ATTENDANCE_DISABLED);
+        return $this->recordUnlocked($cmd, $emp, true);
+    }
+
     public function startBreak(?string $idempotencyKey = null): AttendanceResult
     {
         $c = $this->ctx;
@@ -117,7 +129,7 @@ final class AttendanceService
         return AttendanceResult::failure(AttendanceResult::IN_PROGRESS);
     }
 
-    private function recordUnlocked(AttendanceCommand $cmd, ?object $emp): AttendanceResult
+    private function recordUnlocked(AttendanceCommand $cmd, ?object $emp, bool $dry = false): AttendanceResult
     {
         $c = $this->ctx;
         $type = $cmd->type;
@@ -169,13 +181,17 @@ final class AttendanceService
             return AttendanceResult::failure(AttendanceResult::OUTSIDE_LOCATION, ['distance' => $distance]);
         }
 
+        if ($dry) {
+            return AttendanceResult::success(['checked' => true, 'location_status' => $locationStatus, 'distance' => $distance, 'integrity_status' => $integrityStatus,
+                'integrity_reason' => $integrityReason, 'requires_location' => $requiresLocation, 'enforced' => (bool) ($assigned && $assigned->enforcement), 'employee_id' => $eid]);
+        }
         // 3. Record it.
         $now = $c->localMysql();
         $day = $c->attendanceDay($eid);
         $id = $c->insertTimeLog(['employee_id' => $eid, 'user_id' => $c->currentUserId(), 'work_date' => $day, 'event_type' => $type, 'event_at' => $now,
             'scheduled_status' => $sch->status, 'ip_address' => $c->clientIp(), 'latitude' => $lat, 'longitude' => $lng, 'accuracy' => $cmd->accuracy,
             'location_status' => $locationStatus, 'distance_meters' => $distance, 'location_timestamp' => $cmd->locationTimestampMs,
-            'integrity_status' => $integrityStatus, 'integrity_reason' => $integrityReason, 'created_at' => $now, 'source' => $cmd->qrKiosk ? 'qr' : 'app']
+            'integrity_status' => $integrityStatus, 'integrity_reason' => $integrityReason, 'created_at' => $now, 'source' => $cmd->source ?? ($cmd->qrKiosk ? 'qr' : 'app')]
             + ($branches ? ['location_id' => $assigned ? (int) $assigned->id : null, 'branch_flag' => $branchFlag !== '' ? $branchFlag : null] : []));
         if (!$id) {
             $detail = $c->insertError() ?: 'Database insert failed.';
@@ -193,7 +209,7 @@ final class AttendanceService
         if ($type === AttendanceCommand::SIGN_OUT) $c->evaluateAchievements($eid, $c->attendanceDay($eid));
         // The audit row's id is the last insert, as before 3.31.46 (after an achievement award that is the award's notification).
         $c->audit('time_' . $type, 'time_log', $c->lastInsertId(), $emp->name . ' / ' . $sch->status . ' / ' . $now . ' / ' . $classification
-            . ' / face_verified=' . ($cmd->faceOk ? 'yes' : 'no') . ' / source=' . ($cmd->qrKiosk ? 'qr_kiosk_' . (int) $cmd->qrKiosk['id'] : 'normal'));
+            . ' / face_verified=' . ($cmd->faceOk ? 'yes' : 'no') . ' / source=' . ($cmd->source !== null ? $cmd->source : ($cmd->qrKiosk ? 'qr_kiosk_' . (int) $cmd->qrKiosk['id'] : 'normal')));
         return AttendanceResult::success(['event_id' => $id, 'event_type' => $type, 'event_at' => $now, 'work_date' => $day, 'classification' => $classification]
             + ($branches ? ['branch_id' => $assigned ? (int) $assigned->id : 0, 'branch_flag' => $branchFlag] : []));
     }

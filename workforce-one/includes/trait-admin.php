@@ -21,6 +21,12 @@ trait EWS_Admin_Trait {
                 $occ_css='';foreach(\WorkforceOne\Settings\OccasionArt::VARS as $k=>$v)$occ_css.='.wfo-occ-'.$k.'{'.$v.'}';
                 wp_add_inline_style('workforce-one-occasions', $occ_css);
                 wp_enqueue_script('workforce-one-admin-occasions', $this->plugin_url('assets/js/admin-occasions.js'), [], EWS_ASSET_VERSION, true);
+                // The new layout (3.31.185, off by default): tabs, search and a Save per section. Off: nothing more loads.
+                if($this->features_layout()==='tabs'){
+                    wp_enqueue_style('workforce-one-admin-features-tabs', $this->plugin_url('assets/css/admin-features-tabs.css'), ['workforce-one-admin-features'], EWS_ASSET_VERSION);
+                    wp_style_add_data('workforce-one-admin-features-tabs', 'rtl', 'replace');
+                    wp_enqueue_script('workforce-one-admin-features-tabs', $this->plugin_url('assets/js/admin-features-tabs.js'), [], EWS_ASSET_VERSION, true);
+                }
             }
         }
         if(substr((string)$hook_suffix,-strlen('ews31-requests'))==='ews31-requests'&&$this->hub_reports_enabled()){   // Requests Hub reports (3.31.159); off: nothing more loads
@@ -188,7 +194,9 @@ trait EWS_Admin_Trait {
     public function admin_email(){
             if(!$this->can('ews_manage_settings')) wp_die('Access denied');
             echo '<div class="wrap"><h1>Attendance Email Settings</h1><form method="post" action="'.esc_url(admin_url('admin-post.php')).'">
-            <input type="hidden" name="action" value="ews31_email_save">'.wp_nonce_field('ews31_email_save','_wpnonce',true,false).'
+            <input type="hidden" name="action" value="ews31_email_save">';
+            wp_nonce_field('ews31_email_save','_wpnonce',true,true);
+            echo '
             <p>Enter recipient email addresses separated by comma, semicolon or new line.</p>
             <textarea name="emails" style="width:600px;max-width:100%;min-height:120px">'.esc_textarea($this->option('ews_attendance_emails')).'</textarea>
             <p><button class="button button-primary">Save Email Settings</button></p></form></div>';

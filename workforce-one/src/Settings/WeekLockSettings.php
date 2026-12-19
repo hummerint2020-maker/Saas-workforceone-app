@@ -38,7 +38,7 @@ final class WeekLockSettings
     /** Plain text: no tags, trimmed, capped; a title is one line. */
     private static function clean(string $v, int $max, bool $multiline): string
     {
-        $v = trim(strip_tags($v));
+        $v = trim(strip_tags($v)); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- a pure class that runs without WordPress (unit tests)
         if (!$multiline) $v = (string) preg_replace('/\s+/u', ' ', $v);
         return mb_substr($v, 0, $max);
     }

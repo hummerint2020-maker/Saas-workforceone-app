@@ -8,10 +8,11 @@
  * @var string $manifest     manifest URL
  * @var string $icon         iPhone home-screen icon
  * @var array<string,mixed>|null $splash  splash settings (pwa_splash_settings()), null when off
+ * @var array{theme:string,color:string} $dark  Dark mode (3.31.194): the status bar takes the dark header colour
  */
 if (!defined('ABSPATH')) exit;
 ?>
-<link rel="manifest" href="<?php echo esc_url($manifest); ?>"><meta name="theme-color" content="#101828"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="<?php echo esc_attr(\WorkforceOne\Pwa\Manifest::NAME); ?>"><style id="ews-pwa-mobile-shell">#wpadminbar{display:none!important}html{margin-top:0!important}body{margin-top:0!important}</style><?php if ($splash): ?><script id="ews-pwa-splash-seen">try{if(sessionStorage.getItem("ews_splash_seen"))document.documentElement.classList.add("ews-splash-seen");}catch(e){}</script><style id="ews-pwa-splash-style">
+<link rel="manifest" href="<?php echo esc_url($manifest); ?>"><?php if (!empty($dark['theme'])): ?><meta name="theme-color" content="<?php echo esc_attr($dark['color']); ?>"<?php echo $dark['theme'] === 'system' ? ' media="(prefers-color-scheme: dark)"' : ''; ?>><?php endif; ?><meta name="theme-color" content="#101828"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="<?php echo esc_attr(\WorkforceOne\Pwa\Manifest::NAME); ?>"><style id="ews-pwa-mobile-shell">#wpadminbar{display:none!important}html{margin-top:0!important}body{margin-top:0!important}</style><?php if ($splash): ?><script id="ews-pwa-splash-seen">try{if(sessionStorage.getItem("ews_splash_seen"))document.documentElement.classList.add("ews-splash-seen");}catch(e){}</script><style id="ews-pwa-splash-style">
             html.ews-splash-seen #ews-pwa-splash{display:none!important}
             #ews-pwa-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:<?php echo esc_attr($splash['background']); ?>;opacity:1;visibility:visible;transition:opacity .22s ease,visibility .22s ease}
             #ews-pwa-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}

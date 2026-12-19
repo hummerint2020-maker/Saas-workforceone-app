@@ -39,7 +39,7 @@ final class LetterRules
         $lang = in_array($in['language'] ?? '', LetterSettings::LANGUAGES, true) ? (string) $in['language'] : '';
         $other = LetterSettings::text($in['other_text'] ?? '', LetterSettings::OTHER_MAX);
         $rawNote = $in['note'] ?? '';
-        $note = trim((string) preg_replace('/[ \t]+/u', ' ', strip_tags(is_scalar($rawNote) ? (string) $rawNote : '')));
+        $note = trim((string) preg_replace('/[ \t]+/u', ' ', strip_tags(is_scalar($rawNote) ? (string) $rawNote : ''))); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- a pure class that runs without WordPress (unit tests)
         $addressee = LetterSettings::text($in['addressee'] ?? '', LetterSettings::ADDRESSEE_MAX);
         $out = ['error' => '', 'type_key' => $key, 'type_label' => '', 'other_text' => '', 'addressee' => '', 'language' => $lang, 'note' => '',
             'delivery' => 'none', 'with_salary' => 0, 'template' => ''];

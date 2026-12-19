@@ -11,6 +11,7 @@
  * @var int    $push_user     the signed-in user (another account on this device: re-save at once)
  * @var array<string,mixed> $attempts  refused attempts kept (3.31.92): url, nonce, serverMs (empty = off)
  * @var array<string,mixed> $offline  offline screen (3.31.93): user, toast texts, schedule days (empty = off)
+ * @var array<string,mixed> $offline_mode  offline mode (3.31.183): the phone script's settings and words (empty = off)
  * @var string $sw          service worker URL
  */
 if (!defined('ABSPATH')) exit;
@@ -163,4 +164,8 @@ if (!defined('ABSPATH')) exit;
               if('serviceWorker' in navigator){navigator.serviceWorker.register(<?php echo wp_json_encode($sw); ?>,{updateViaCache:'none'}).then(ewsPushSync).catch(function(){});}
             })();
             </script>
-            
+            <?php if (!empty($offline_mode)) : ?>
+            <!--wfo-offline-copy-->
+            <script>window.WFO_OFFLINE=<?php echo wp_json_encode($offline_mode); ?>;</script>
+            <?php wp_print_script_tag(['src' => esc_url($offline_mode['script']), 'defer' => true]); ?>
+<?php endif; ?>

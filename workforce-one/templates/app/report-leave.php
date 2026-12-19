@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Report Center → Leave & Balances: days on leave in the period, leave requests overlapping it and
  * the balance of each leave type for the period's leave year. Sorting: assets/js/reports.js.

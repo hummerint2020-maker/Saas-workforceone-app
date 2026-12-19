@@ -130,7 +130,7 @@ final class WordPressTimeReportQuery implements TimeReportQuery
             $start,
             $end
         ));
-        if ($this->db->last_error !== '') throw new \RuntimeException('csv: ' . $this->db->last_error);
+        if ($this->db->last_error !== '') throw new \RuntimeException('csv: ' . $this->db->last_error); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- caught by the export, which shows its own message
         return (array) $rows;
     }
 
@@ -143,7 +143,7 @@ final class WordPressTimeReportQuery implements TimeReportQuery
             $start,
             $end
         ));
-        if ($this->db->last_error !== '') throw new \RuntimeException('csvDayCounts: ' . $this->db->last_error);
+        if ($this->db->last_error !== '') throw new \RuntimeException('csvDayCounts: ' . $this->db->last_error); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- caught by the export, which shows its own message
         foreach ((array) $rows as $r) $out[(string) $r->d] = (int) $r->n;
         return $out;
     }

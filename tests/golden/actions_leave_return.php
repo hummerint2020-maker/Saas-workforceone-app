@@ -33,7 +33,7 @@ add_filter('query', function ($q) use (&$sql, $fix) {
     $n = preg_replace('/\b\d{13}\b/', 'TS', $n);
     $n = preg_replace("/SET `option_value` = '.*?' WHERE `option_name` = 'cron'/s", "SET `option_value` = 'CRON' WHERE `option_name` = 'cron'", $n);
     $n = preg_replace('/wfo_[0-9a-f]+_/', 'wfo_H_', $n);
-    $sql[] = $fix(trim(preg_replace('/\s+/', ' ', $n)));
+    $sql[] = str_replace("`", "", $fix(trim(preg_replace('/\s+/', ' ', $n))));   // table names sent through %i come back in backticks; the query is the same
     return $q;
 }, 1);
 add_filter('query', function ($q) use (&$fault) {

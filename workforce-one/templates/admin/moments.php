@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin "Employee Moments".
  *
@@ -21,8 +22,8 @@ if (!defined('ABSPATH')) exit;
     <table class="widefat striped" style="max-width:1100px"><thead><tr><th>Employee</th><th>Birthday</th><th>Joining Date</th></tr></thead><tbody>
     <?php foreach ($employees as $e): $id = (int) $e->id; $row = $saved[$id] ?? ['birthday' => '', 'join_date' => '']; ?>
         <tr><td><strong><?php echo esc_html($e->name); ?></strong><br><span style="color:#646970"><?php echo esc_html($e->domain_name); ?></span></td>
-            <td><input type="date" name="moments[<?php echo $id; ?>][birthday]" value="<?php echo esc_attr($row['birthday']); ?>" style="max-width:180px"><br><small>Month/day are used each year (29 Feb is celebrated on 28 Feb in other years).</small></td>
-            <td><input type="date" name="moments[<?php echo $id; ?>][join_date]" value="<?php echo esc_attr($row['join_date']); ?>" style="max-width:180px"><br><small>Used for work anniversaries and recent-joiner greetings.</small></td></tr>
+            <td><input type="date" name="moments[<?php echo (int) $id; ?>][birthday]" value="<?php echo esc_attr($row['birthday']); ?>" style="max-width:180px"><br><small>Month/day are used each year (29 Feb is celebrated on 28 Feb in other years).</small></td>
+            <td><input type="date" name="moments[<?php echo (int) $id; ?>][join_date]" value="<?php echo esc_attr($row['join_date']); ?>" style="max-width:180px"><br><small>Used for work anniversaries and recent-joiner greetings.</small></td></tr>
     <?php endforeach; ?>
     <?php if (!$employees): ?><tr><td colspan="3">No active employees found.</td></tr><?php endif; ?>
     </tbody></table>

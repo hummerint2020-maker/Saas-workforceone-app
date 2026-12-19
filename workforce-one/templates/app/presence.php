@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app → Presence Verification (3.31.69): scan the QR of the requested work location's kiosk.
  * One card per state: a check is open (time left as a ring, the camera, the location status), it is
@@ -36,7 +37,7 @@ $states = ['verified' => __('Verified', 'workforce-one'), 'expired' => __('Expir
             <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" cx="60" cy="60" r="52" stroke-dasharray="<?php echo esc_attr((string) round($ring, 2)); ?>" stroke-dashoffset="<?php echo esc_attr((string) round($offset, 2)); ?>"/></svg>
             <strong id="wfo-presence-clock"><?php echo esc_html(gmdate('i:s', $left)); ?></strong>
         </div>
-        <p id="wfo-presence-countdown" class="wfo-pres-left" aria-live="off" data-label="<?php esc_attr_e('Expires in %s', 'workforce-one'); ?>"><?php /* translators: %s: mm:ss */ printf(esc_html__('Expires in %s', 'workforce-one'), esc_html(gmdate('i:s', $left))); ?></p>
+        <p id="wfo-presence-countdown" class="wfo-pres-left" aria-live="off" data-label="<?php /* translators: %s: time left, as mm:ss */ esc_attr_e('Expires in %s', 'workforce-one'); ?>"><?php /* translators: %s: mm:ss */ printf(esc_html__('Expires in %s', 'workforce-one'), esc_html(gmdate('i:s', $left))); ?></p>
         <h2 id="wfo-pres-title"><?php /* translators: %s: work location name */ printf(esc_html__('Please scan the QR code displayed at %s.', 'workforce-one'), '<strong>' . esc_html($req->location_name) . '</strong>'); ?></h2>
     </section>
 

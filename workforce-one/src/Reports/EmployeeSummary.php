@@ -79,8 +79,8 @@ final class EmployeeSummary
     public static function previousPeriod(string $start, string $end): array
     {
         $len = (int) round((strtotime($end . ' 12:00') - strtotime($start . ' 12:00')) / 86400) + 1;
-        $prevEnd = date('Y-m-d', strtotime($start . ' 12:00') - 86400);
-        return [date('Y-m-d', strtotime($prevEnd . ' 12:00') - ($len - 1) * 86400), $prevEnd];
+        $prevEnd = gmdate('Y-m-d', strtotime($start . ' 12:00') - 86400);
+        return [gmdate('Y-m-d', strtotime($prevEnd . ' 12:00') - ($len - 1) * 86400), $prevEnd];
     }
 
     private static function add(array $t, array $d): array

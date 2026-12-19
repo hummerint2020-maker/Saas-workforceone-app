@@ -18,7 +18,7 @@ $dates = [$D0 => 'D0', gmdate('Y-m-d', strtotime($D0 . ' -1 day')) => 'D-1', gmd
 $sql = [];
 add_filter('query', function ($q) use (&$sql, $dates) {
     $n = preg_replace('/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/', 'T', $q);
-    $sql[] = strtr(trim(preg_replace('/\s+/', ' ', $n)), $dates);
+    $sql[] = str_replace("`", "", strtr(trim(preg_replace('/\s+/', ' ', $n)), $dates));   // table names sent through %i come back in backticks; the query is the same
     return $q;
 }, 1);
 $norm = function ($v) use (&$norm, $dates) {

@@ -106,7 +106,7 @@ final class DayMetrics
         $in = $firstIn ? strtotime($firstIn) : null;
         $out = $lastOut ? strtotime($lastOut) : null;
         $approved = 0; $actual = 0; $approvedPost = 0; $each = [];
-        $overnight = $end - $start < 86400 && date('Y-m-d', $end) !== $date;
+        $overnight = $end - $start < 86400 && gmdate('Y-m-d', $end) !== $date;
         foreach ($windows as $w) {
             $rs = strtotime($date . ' ' . $w['start']);
             $re = strtotime($date . ' ' . $w['end']);

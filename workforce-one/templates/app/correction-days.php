@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * "My recent days" on Sign In / Out (attendance corrections, 3.31.74): the days within the
  * correction deadline, newest first; a day that needs it has the yellow "Request correction" button,

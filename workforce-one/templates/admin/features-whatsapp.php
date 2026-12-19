@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Feature Configuration: WhatsApp notifications (3.31.178, docs/tasks/whatsapp.md, mockups docs/mockups/whatsapp/).
  * Included inside the Features form. "Test connection" and "Turn off" are links with their own nonce (no second form on the page).
@@ -46,7 +47,7 @@ $people_states = ['confirmed' => __('Linked', 'workforce-one'), 'pending' => __(
         <?php if ($wa['can']): $probing = (int) ($poll['probe_until'] ?? 0) > time(); ?>
             <span><?php if ($probing): esc_html_e('Checking swipe-reply: in WhatsApp, swipe any message from the company number and reply with anything. Results appear here within a minute or two.', 'workforce-one'); else: ?><a href="<?php echo esc_url($wa['probe_url']); ?>"><?php esc_html_e('Check swipe-reply (records for 1 hour, no text kept)', 'workforce-one'); ?></a><?php endif; ?></span>
             <?php foreach ((array) ($poll['probe'] ?? []) as $p): ?><span><?php echo esc_html(sprintf(/* translators: 1: time, 2: yes/no, 3: yes/no, 4: yes (kind)/no */ __('%1$s · names the message it answers: %2$s · external id: %3$s · one of ours: %4$s', 'workforce-one'),
-                wp_date('H:i', (int) $p['at']), $p['to'] ? __('Yes', 'workforce-one') : __('No', 'workforce-one'), $p['ext'] ? __('Yes', 'workforce-one') : __('No', 'workforce-one'), $p['kind'] !== '' ? __('Yes', 'workforce-one') . ' (' . $p['kind'] . ')' : __('No', 'workforce-one'))); ?></span><?php endforeach; ?>
+                wp_date('H:i', (int) $p['at']), $p['to'] ? __('Yes', 'workforce-one') : __('No', 'workforce-one'), $p['ext'] ? __('Yes', 'workforce-one') : __('No', 'workforce-one'), $p['kind'] !== '' ? __('Yes', 'workforce-one') . ' (' . $p['kind'] . ')' : __('No', 'workforce-one'))); ?><?php if (isset($p['hidden'])): ?> · <?php echo esc_html(sprintf(/* translators: %s: yes/no */ __('hidden number: %s', 'workforce-one'), $p['hidden'] ? __('Yes', 'workforce-one') : __('No', 'workforce-one'))); ?><?php endif; ?></span><?php endforeach; ?>
         <?php endif; ?>
         <?php if ((int) ($h['stop_until'] ?? 0) > time()): ?><span><?php esc_html_e('Paused for a few minutes after Unlimited Messaging refused a request; it will try again by itself.', 'workforce-one'); ?></span><?php endif; ?>
     </div>
@@ -109,13 +110,22 @@ $people_states = ['confirmed' => __('Linked', 'workforce-one'), 'pending' => __(
         <?php if ($as['leave']): ?><p><?php echo esc_html(sprintf(/* translators: %d: managers */ _n('Turned on by %d manager', 'Turned on by %d managers', (int) $ap['approvers'], 'workforce-one'), (int) $ap['approvers'])); ?> · <a href="<?php echo esc_url($ap['log_url']); ?>"><?php esc_html_e('Approval messages in the log', 'workforce-one'); ?></a></p><?php endif; ?>
     </div></td></tr>
     <?php endif; ?>
+<?php if ($wa['on'] && is_array($wa['lid'] ?? null)): $ld = $wa['lid']; /* hidden numbers, 3.31.181; at column 0: nothing printed while off */ ?>
+    <tr><th scope="row"><?php esc_html_e('Hidden numbers', 'workforce-one'); ?></th><td><div class="wfo-wa-approve-admin">
+        <?php if ($wa['can']): ?><input type="hidden" name="wa_lid_present" value="1"><?php endif; ?>
+        <label><input type="checkbox" name="wa_lid" value="1" <?php checked((int) $ld['s']['on'], 1); ?>> <b><?php esc_html_e('Let people whose WhatsApp hides their number link by the code alone', 'workforce-one'); ?></b></label>
+        <p class="description"><?php esc_html_e('Off by default. Some WhatsApp accounts send messages without their phone number (a hidden ID). With this on, sending START and the code from My Profile links that WhatsApp even though its number cannot be checked. Notifications and leave approval messages still go to the number the person typed; replies, STOP and approvals are read from the hidden ID.', 'workforce-one'); ?></p>
+        <p class="wfo-wa-risk"><?php esc_html_e('The typed number is not checked for these people: if someone types a wrong number, their messages go to that number. Each link is in the Audit Log.', 'workforce-one'); ?></p>
+        <p><?php echo esc_html(sprintf(/* translators: %d: messages */ __('Messages from hidden numbers in the last 30 days: %d', 'workforce-one'), (int) $ld['hidden'])); ?><?php if ($ld['s']['on']): ?> · <?php echo esc_html(sprintf(/* translators: %d: people */ __('Linked by code: %d', 'workforce-one'), (int) $ld['linked'])); ?><?php endif; ?></p>
+    </div></td></tr>
+<?php endif; ?>
     <?php if ($wa['on']): ?>
     <tr><th scope="row"><?php esc_html_e('Linked people', 'workforce-one'); ?></th><td>
         <p><?php echo esc_html(sprintf(/* translators: 1: linked, 2: waiting, 3: paused */ __('Linked: %1$d · Waiting: %2$d · Paused: %3$d', 'workforce-one'), (int) ($counts['confirmed'] ?? 0), (int) ($counts['pending'] ?? 0), (int) ($counts['paused'] ?? 0))); ?>
             <?php if ($wa['people'] === null && $wa['can']): ?> · <a href="<?php echo esc_url($wa['people_url']); ?>"><?php esc_html_e('Show the numbers', 'workforce-one'); ?></a> <span class="description"><?php esc_html_e('(written to the Audit Log)', 'workforce-one'); ?></span><?php endif; ?></p>
         <?php if (is_array($wa['people'])): ?>
             <table class="widefat striped wfo-wa-people"><thead><tr><th><?php esc_html_e('Employee', 'workforce-one'); ?></th><th><?php esc_html_e('Number', 'workforce-one'); ?></th><th><?php esc_html_e('State', 'workforce-one'); ?></th><th><?php esc_html_e('Linked on', 'workforce-one'); ?></th><th></th></tr></thead><tbody>
-            <?php foreach ($wa['people'] as $p): ?><tr><td><?php echo esc_html($p['name']); ?></td><td dir="ltr"><?php echo esc_html($p['number']); ?></td><td><?php echo esc_html($people_states[$p['state']] ?? $p['state']); ?></td><td><?php echo esc_html($p['since']); ?></td>
+            <?php foreach ($wa['people'] as $p): ?><tr><td><?php echo esc_html($p['name']); ?></td><td dir="ltr"><?php echo esc_html($p['number']); ?></td><td><?php echo esc_html($people_states[$p['state']] ?? $p['state']); ?><?php if (($p['via'] ?? '') === 'lid'): ?> · <?php esc_html_e('by code (number hidden)', 'workforce-one'); ?><?php endif; ?></td><td><?php echo esc_html($p['since']); ?></td>
                 <td><a href="<?php echo esc_url($p['off_url']); ?>"><?php esc_html_e('Turn off', 'workforce-one'); ?></a></td></tr><?php endforeach; ?>
             <?php if (!$wa['people']): ?><tr><td colspan="5"><?php esc_html_e('Nobody has linked a number yet.', 'workforce-one'); ?></td></tr><?php endif; ?>
             </tbody></table>

@@ -318,7 +318,7 @@ trait EWS_Hr_Letters_Trait {
                     'ready'=>\WorkforceOne\HrLetters\LetterRules::mayMarkReady($l),'cancel'=>\WorkforceOne\HrLetters\LetterRules::mayCancel($l)]];
         }
         $types=$this->hr_letter_types();
-        echo $this->render_template('admin/hr-letters',[ // phpcs:ignore WordPress.Security.EscapeOutput -- the template escapes
+        $this->print_template('admin/hr-letters',[
             'tab'=>$tab,'on'=>$this->hr_letters_enabled(),'notice'=>$notice,'rows'=>$rows,'total'=>(int)$list['total'],'paged'=>$paged,'status'=>$status,'search'=>$search,
             'counts'=>$tab==='list'?$q->counts():[],'types'=>$types,'edit'=>$edit,'settings'=>$this->hr_letter_settings(),'head'=>$this->hr_letter_letterhead(),
             'placeholders'=>\WorkforceOne\HrLetters\LetterTemplate::PLACEHOLDERS,'can_payroll'=>$this->can('ews_manage_payroll'),
@@ -338,6 +338,7 @@ trait EWS_Hr_Letters_Trait {
 
     /** admin-post ews31_hr_letter_action: upload, regenerate, ready (with where), cancel (with the reason). */
     public function hr_letter_admin_action(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the letter id names the nonce that hr_letter_admin_guard() checks on the next line
         $id=absint($_POST['letter_id']??0);$do=sanitize_key($_POST['do']??'');
         $this->hr_letter_admin_guard('ews31_hr_letter_action_'.$id);
         // While letters are off nothing is delivered or decided: HR keeps the page and the downloads only (design §3).
@@ -355,10 +356,12 @@ trait EWS_Hr_Letters_Trait {
             default: $r='access';$ok='';
         }
         $this->hr_letter_admin_back($r===''?['hl_done'=>$ok]:['hl_error'=>$r]);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** admin-post ews31_hr_letter_create: Letter for an employee (no request, no approval; former employees too). */
     public function hr_letter_admin_create(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the nonce is checked by hr_letter_admin_guard() on the first line
         $this->hr_letter_admin_guard('ews31_hr_letter_create');
         if(!empty($_POST['preview'])){$this->hr_letter_preview_out('new');return;}
         $emp=$this->services()->letterQuery()->employee(absint($_POST['employee_id']??0));
@@ -370,10 +373,12 @@ trait EWS_Hr_Letters_Trait {
         $r=$this->services()->letterRequests()->createForEmployee($emp,$in,$upload,(int)get_current_user_id(),$me?(int)$me->id:0,$this->can('ews_manage_payroll'));
         if($r['id']===0)$this->hr_letter_admin_back(['hl_error'=>$r['error']],'new');
         $this->hr_letter_admin_back($r['error']===''?['hl_done'=>'created']:['hl_error'=>$r['error']]);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** admin-post ews31_hr_letter_types_save: a type's names, delivery, active and templates. A salary template needs Manage Payroll too (Q7). */
     public function hr_letter_types_save(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the nonce is checked by hr_letter_admin_guard() on the first line
         $this->hr_letter_admin_guard('ews31_hr_letter_types_save');
         $key=\WorkforceOne\HrLetters\LetterSettings::key(sanitize_text_field(wp_unslash($_POST['key']??'')));
         $types=$this->hr_letter_types();
@@ -390,10 +395,12 @@ trait EWS_Hr_Letters_Trait {
         update_option('ews_hr_letter_types',$r['types'],false);
         $this->audit('hr_letter_type_saved','settings',0,'HR letter type '.$r['key'].' saved');
         $this->hr_letter_admin_back(['hl_done'=>'saved','type'=>$r['key']],'types');
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** admin-post ews31_hr_letter_letterhead_save: the company, address, signatory, footer, and the three images (private, 1 MB, JPEG or PNG). */
     public function hr_letter_letterhead_save(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the nonce is checked by hr_letter_admin_guard() on the first line
         $this->hr_letter_admin_guard('ews31_hr_letter_letterhead_save');
         $head=$this->hr_letter_letterhead();
         foreach(['company','address','signatory_name','signatory_title','footer'] as $f)foreach(['ar','en'] as $l)$head[$f.'_'.$l]=sanitize_text_field(wp_unslash($_POST[$f.'_'.$l]??''));
@@ -413,10 +420,12 @@ trait EWS_Hr_Letters_Trait {
         foreach(array_filter($old) as $k)$this->hr_letter_delete_file($k);
         $this->audit('hr_letter_letterhead_saved','settings',0,'HR letters letterhead saved');
         $this->hr_letter_admin_back(['hl_done'=>'saved'],'head');
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** admin-post ews31_hr_letter_image: a letterhead image, to HR only (never a public link). */
     public function hr_letter_image(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- the nonce is checked by hr_letter_admin_guard() on the first line
         $this->hr_letter_admin_guard('ews31_hr_letter_image');
         $which=sanitize_key($_GET['which']??'');
         $key=in_array($which,['logo','signature','stamp'],true)?(string)$this->hr_letter_letterhead()[$which.'_key']:'';
@@ -424,16 +433,20 @@ trait EWS_Hr_Letters_Trait {
         if($bytes===null)wp_die(esc_html__('File not found.','workforce-one'),'',['response'=>404]);
         \WorkforceOne\Support\Download::image($bytes,substr($key,-4)==='.png'?'image/png':'image/jpeg',$which.substr($key,-4));
         exit;
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     /** admin-post ews31_hr_letter_preview: a letter for an employee as it would be made now, not saved. A salary letter needs Manage Payroll (decision 6). */
     public function hr_letter_preview(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the nonce is checked by hr_letter_admin_guard() on the first line
         $this->hr_letter_admin_guard('ews31_hr_letter_preview');
         $this->hr_letter_preview_out(isset($_POST['from_types'])?'types':'new');
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** The preview of the posted employee, type and language (the caller checked the capability and its nonce). */
     private function hr_letter_preview_out($back){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- called only from hr_letter_admin_create() and hr_letter_preview(), after hr_letter_admin_guard()
         $lang=sanitize_key($_POST['language']??'ar')==='en'?'en':'ar';
         $key=\WorkforceOne\HrLetters\LetterSettings::key(sanitize_text_field(wp_unslash($_POST['type']??'')));
         $type=\WorkforceOne\HrLetters\LetterSettings::type($this->hr_letter_types(),$key);
@@ -445,6 +458,7 @@ trait EWS_Hr_Letters_Trait {
         if($r['error']!=='')$this->hr_letter_admin_back(['hl_error'=>$r['error'],'type'=>$key],$back);
         \WorkforceOne\Support\Download::image($r['pdf'],'application/pdf','preview.pdf');
         exit;
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /* ------------------------------------------------------------------ the Requests Hub (owner decision 1) */

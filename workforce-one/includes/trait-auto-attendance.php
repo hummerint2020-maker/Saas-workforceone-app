@@ -69,7 +69,7 @@ trait EWS_Auto_Attendance_Trait {
     /** The five-minute cron: record what each enabled rule has due (src/Attendance/AutoRules.php). */
     private function process_auto_attendance(){
         $today=current_time('Y-m-d');
-        $yesterday=date('Y-m-d',strtotime($today.' 12:00:00 -1 day'));
+        $yesterday=gmdate('Y-m-d',strtotime($today.' 12:00:00 -1 day'));
         $now=current_time('H:i');
         $this->services()->autoAttendance()->tick($today,$yesterday,$now);
     }
@@ -89,7 +89,7 @@ trait EWS_Auto_Attendance_Trait {
             if(!$this->valid_date($run_date))wp_die('Please provide a valid date.');
             $weekdays='';
         }else{
-            $run_date=null;$raw=$_POST['weekdays']??[];$days=[];
+            $run_date=null;$raw=map_deep(wp_unslash($_POST['weekdays']??[]),'absint');$days=[];
             if(is_array($raw))foreach($raw as $d){$d=absint($d);if($d>=0&&$d<=6)$days[$d]=$d;}
             if(!$days) $days=$this->working_days();
             sort($days,SORT_NUMERIC);$weekdays=implode(',',$days);
@@ -131,6 +131,7 @@ trait EWS_Auto_Attendance_Trait {
 
     /** wp-admin → Auto Attendance: add / edit rules, switch them on or off, bulk Sign Out. */
     public function admin_auto_attendance(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_manage_auto_attendance'))wp_die('Access denied');
         $edit_id=absint($_GET['edit_rule']??0);
         $edit=$edit_id?$this->services()->autoRuleStore()->find($edit_id):null;
@@ -145,11 +146,13 @@ trait EWS_Auto_Attendance_Trait {
         if($edit&&(string)$edit->weekdays!=='')foreach(explode(',',$edit->weekdays) as $d)$selected[(int)$d]=true;else foreach($this->working_days() as $d)$selected[(int)$d]=true;
         $bulk=null;
         if(isset($_GET['bulk_sign_out']))$bulk=['done'=>absint($_GET['bulk_sign_out']),'skipped'=>absint($_GET['bulk_skipped']??0),'failed'=>absint($_GET['bulk_failed']??0)];
-        echo $this->render_template('admin/auto-attendance',[ // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+        $this->print_template('admin/auto-attendance',[
             'edit'=>$edit,'rows'=>$rows,'selected_days'=>$selected,'saved'=>isset($_GET['saved']),'bulk'=>$bulk,
             'emps'=>array_values(array_filter($this->emps(),function($e){return !isset($e->attendance_enabled) || (int)$e->attendance_enabled===1;})),
             'working_days_label'=>$this->auto_attendance_days_label($this->working_days()),
             'bulk_url'=>wp_nonce_url(admin_url('admin-post.php?action=ews_auto_attendance_bulk_sign_out'),'ews_auto_attendance_bulk_sign_out'),
+            'ramadan_on'=>$this->ramadan_on(),   // 3.31.186: the rules' times stay as set (owner Q11): a note says so
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 }

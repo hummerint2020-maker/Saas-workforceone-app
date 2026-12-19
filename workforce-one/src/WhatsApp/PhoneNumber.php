@@ -35,6 +35,15 @@ final class PhoneNumber
         return preg_match('/^\+[1-9]\d{7,14}$/', $s) ? $s : null;
     }
 
+    /**
+     * A hidden WhatsApp id ("123456789@lid", also with a ":12" device suffix) as "lid:123456789", or null (3.31.181, docs/tasks/whatsapp-lid.md).
+     * Used only while hidden-number linking is on; it is never shown or stored in clear, only hashed.
+     */
+    public static function hiddenId(string $raw): ?string
+    {
+        return preg_match('/^(\d{5,20})(?::\d{1,3})?@lid$/', trim($raw), $m) ? 'lid:' . $m[1] : null;
+    }
+
     /** "+20 ••••••••67": what may be shown where the full number is not needed. */
     public static function mask(string $e164): string
     {

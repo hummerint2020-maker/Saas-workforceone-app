@@ -29,6 +29,20 @@ final class SignInEvidence
         ];
     }
 
+    /** The two parts of the setting, saved from two cards (3.31.184): refused attempts, and the photo with Face Sign In. */
+    public const ATTEMPT_KEYS = ['attempts', 'attempt_days', 'alert'];
+    public const PHOTO_KEYS = ['photo', 'photo_days', 'photo_viewers'];
+
+    /**
+     * The saved setting with only one part replaced from the post (attempts | photo): saving one card never resets the other's.
+     * @param mixed $saved @param array<string,mixed> $post @return array{attempts:int,attempt_days:int,alert:int,photo:int,photo_days:int,photo_viewers:string}
+     */
+    public static function mergePart($saved, array $post, string $part): array
+    {
+        $keys = $part === 'photo' ? self::PHOTO_KEYS : self::ATTEMPT_KEYS;
+        return self::config(array_intersect_key(self::fromPost($post), array_flip($keys)) + self::config($saved));
+    }
+
     /** From the Features form. @param array<string,mixed> $post @return array{attempts:int,attempt_days:int,alert:int,photo:int,photo_days:int,photo_viewers:string} */
     public static function fromPost(array $post): array
     {

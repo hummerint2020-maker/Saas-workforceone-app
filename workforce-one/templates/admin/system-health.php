@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Settings → System health (3.31.110, mockup docs/mockups/system-health/). Data: EWS_System_Health_Trait::admin_system_health().
  *

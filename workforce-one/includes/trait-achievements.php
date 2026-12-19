@@ -56,7 +56,7 @@ trait EWS_Achievements_Trait {
             ['swap-25','Collaboration Champion','Completed 25 successful schedule swaps with teammates.','collaboration','swap_milestone',25,'💎','ribbon',80],
         ];
         foreach($seed as $r){
-            $exists=$wpdb->get_var($wpdb->prepare("SELECT id FROM {$defs} WHERE slug=%s LIMIT 1",$r[0]));
+            $exists=$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE slug=%s LIMIT 1",$defs,$r[0]));
             if(!$exists){
                 $wpdb->insert($defs,[
                     'slug'=>$r[0],'name'=>$r[1],'description'=>$r[2],'category'=>$r[3],
@@ -78,15 +78,15 @@ trait EWS_Achievements_Trait {
         $this->ensure_achievements_schema();
         $table=$wpdb->prefix.'ews_achievements';
         if($category){
-            return self::$ews_achievement_definitions_cache[$key]=$wpdb->get_results($wpdb->prepare("SELECT * FROM {$table} WHERE active=1 AND category=%s ORDER BY sort_order ASC,id ASC",sanitize_key($category)));
+            return self::$ews_achievement_definitions_cache[$key]=$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE active=1 AND category=%s ORDER BY sort_order ASC,id ASC",$table,sanitize_key($category)));
         }
-        return self::$ews_achievement_definitions_cache[$key]=$wpdb->get_results("SELECT * FROM {$table} WHERE active=1 ORDER BY sort_order ASC,id ASC");
+        return self::$ews_achievement_definitions_cache[$key]=$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE active=1 ORDER BY sort_order ASC,id ASC",$table));
     }
 
     private function achievement_awarded($employee_id,$achievement_id){
         global $wpdb;
         $table=$wpdb->prefix.'ews_employee_achievements';
-        return (bool)$wpdb->get_var($wpdb->prepare("SELECT id FROM {$table} WHERE employee_id=%d AND achievement_id=%d LIMIT 1",$employee_id,$achievement_id));
+        return (bool)$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE employee_id=%d AND achievement_id=%d LIMIT 1",$table,$employee_id,$achievement_id));
     }
 
     private function award_achievement($employee_id,$achievement,$metric_value=0,$force=false,$skip_awarded_check=false){
@@ -167,9 +167,11 @@ trait EWS_Achievements_Trait {
         $calendar_days=max(7,min(370,(int)ceil(($max_threshold*7)/$working_per_week)+7));
         $start=$cursor->modify('-'.($calendar_days-1).' days')->format('Y-m-d');
         $end=$cursor->format('Y-m-d');
-        $schedule_rows=$wpdb->get_results($wpdb->prepare("SELECT work_date,status FROM {$this->schedule} WHERE employee_id=%d AND work_date BETWEEN %s AND %s",$employee_id,$start,$end));
+        $schedule_rows=$wpdb->get_results($wpdb->prepare("SELECT work_date,status FROM %i WHERE employee_id=%d AND work_date BETWEEN %s AND %s",$this->schedule,$employee_id,$start,$end));
         $schedules=[]; foreach((array)$schedule_rows as $row)$schedules[(string)$row->work_date]=$row;
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; tl_live() is a fixed condition
         $log_rows=$wpdb->get_results($wpdb->prepare("SELECT work_date,event_type,event_at FROM {$this->time_logs} WHERE employee_id=%d AND work_date BETWEEN %s AND %s AND event_type IN ('sign_in','late_sign_in','sign_out')".$this->tl_live()." ORDER BY work_date ASC,event_at ASC",$employee_id,$start,$end));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
         $logs=[]; foreach((array)$log_rows as $row)$logs[(string)$row->work_date][]=$row;
         return $this->calc_streak_for_employee_from_data($employee_id,$cursor,$schedules,$logs,$this->company_leave_dates($start,$end),$working_days,$calendar_days);
     }
@@ -192,8 +194,10 @@ trait EWS_Achievements_Trait {
         $table=$wpdb->prefix.'ews_employee_achievements';
         $placeholders=implode(',',array_fill(0,count($ids),'%d'));
         $args=array_merge([absint($employee_id)],$ids);
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare(); the SQL is fixed text and prepare() fragments built in this function
         $sql=$wpdb->prepare("SELECT achievement_id FROM {$table} WHERE employee_id=%d AND achievement_id IN ({$placeholders})",$args);
         $awarded=array_map('intval',(array)$wpdb->get_col($sql));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
         $awarded=array_fill_keys($awarded,true);
         foreach($eligible as $achievement){
             if(isset($awarded[(int)$achievement->id]))continue;
@@ -207,9 +211,7 @@ trait EWS_Achievements_Trait {
         if(!$employee_id || !$this->achievements_enabled())return 0;
         $this->ensure_achievements_schema();
         $table=$wpdb->prefix.'ews_schedule_swaps';
-        $count=(int)$wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$table} WHERE target_employee_id=%d AND status IN ('Accepted','Approved')",$employee_id
-        ));
+        $count=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE target_employee_id=%d AND status IN ('Accepted','Approved')",$table,$employee_id));
         if($count<=0)return 0;
         $achievements=$this->achievement_definitions('collaboration');
         $eligible=[];$ids=[];
@@ -220,8 +222,10 @@ trait EWS_Achievements_Trait {
         $awards_table=$wpdb->prefix.'ews_employee_achievements';
         $placeholders=implode(',',array_fill(0,count($ids),'%d'));
         $args=array_merge([$employee_id],$ids);
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare(); the SQL is fixed text and prepare() fragments built in this function
         $sql=$wpdb->prepare("SELECT achievement_id FROM {$awards_table} WHERE employee_id=%d AND achievement_id IN ({$placeholders})",$args);
         $awarded=array_fill_keys(array_map('intval',(array)$wpdb->get_col($sql)),true);
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
         $awarded_count=0;
         foreach($eligible as $achievement){
             if(isset($awarded[(int)$achievement->id]))continue;
@@ -233,10 +237,7 @@ trait EWS_Achievements_Trait {
     private function achievement_evaluate_swap_acceptance($target_employee_id,$requester_employee_id,$swap_id){
         global $wpdb;
         $table=$wpdb->prefix.'ews_schedule_swaps';
-        $r=$wpdb->get_row($wpdb->prepare(
-            "SELECT id FROM {$table} WHERE id=%d AND status='Accepted' LIMIT 1",
-            absint($swap_id)
-        ));
+        $r=$wpdb->get_row($wpdb->prepare("SELECT id FROM %i WHERE id=%d AND status='Accepted' LIMIT 1",$table,absint($swap_id)));
         if(!$r)return;
         $this->achievement_evaluate_swap_milestones($target_employee_id);
     }
@@ -252,7 +253,7 @@ trait EWS_Achievements_Trait {
         ],['%s','%s','%s','%s','%s','%d','%s','%s','%d','%d','%s']);
         if($ok===false)return false;
         $this->invalidate_achievement_definitions_cache();
-        $achievement=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$defs} WHERE id=%d LIMIT 1",(int)$wpdb->insert_id));
+        $achievement=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d LIMIT 1",$defs,(int)$wpdb->insert_id));
         if(!$achievement)return false;
         return $this->award_achievement((int)$employee_id,$achievement,1,true);
     }
@@ -277,7 +278,9 @@ trait EWS_Achievements_Trait {
         $id_map=array_fill_keys($ids,true);
         $earned=[];
         if($ids){
+            // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the IN list holds integers only
             $awards=$wpdb->get_results("SELECT employee_id,achievement_id,metric_value,earned_at FROM {$wpdb->prefix}ews_employee_achievements WHERE employee_id IN (".implode(',',array_map('absint',$ids)).") ORDER BY earned_at DESC,id DESC");
+            // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
             foreach((array)$awards as $a){
                 $eid=(int)$a->employee_id;$aid=(int)$a->achievement_id;
                 if(!isset($id_map[$eid]))continue;
@@ -288,7 +291,9 @@ trait EWS_Achievements_Trait {
 
         $swap_counts=[];
         if($ids){
+            // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the IN list holds integers only
             $rows=$wpdb->get_results("SELECT target_employee_id AS employee_id,COUNT(*) AS total FROM {$wpdb->prefix}ews_schedule_swaps WHERE status IN ('Accepted','Approved') AND target_employee_id IN (".implode(',',array_map('absint',$ids)).") GROUP BY target_employee_id");
+            // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
             foreach((array)$rows as $r)$swap_counts[(int)$r->employee_id]=(int)$r->total;
         }
 
@@ -311,11 +316,15 @@ trait EWS_Achievements_Trait {
             $start=$cursor->modify('-'.($calendar_days-1).' days')->format('Y-m-d');
             $end=$cursor->format('Y-m-d');
             $schedules=[];
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the IN list holds integers only
             $schedule_rows=$wpdb->get_results($wpdb->prepare("SELECT employee_id,work_date,status FROM {$this->schedule} WHERE employee_id IN (".implode(',',array_map('absint',$ids)).") AND work_date BETWEEN %s AND %s",$start,$today));
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
             foreach((array)$schedule_rows as $r)$schedules[(int)$r->employee_id][$r->work_date]=(string)$r->status;
 
             $logs=[];
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the IN list holds integers only; tl_live() is a fixed condition
             $log_rows=$wpdb->get_results($wpdb->prepare("SELECT employee_id,work_date,event_type,event_at FROM {$this->time_logs} WHERE employee_id IN (".implode(',',array_map('absint',$ids)).") AND work_date BETWEEN %s AND %s AND event_type IN ('sign_in','late_sign_in','sign_out')".$this->tl_live()." ORDER BY event_at ASC",$start,$today));
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
             foreach((array)$log_rows as $r){
                 $eid=(int)$r->employee_id;$date=(string)$r->work_date;
                 if(!isset($logs[$eid]))$logs[$eid]=[];
@@ -383,7 +392,7 @@ trait EWS_Achievements_Trait {
         global $wpdb;
         $this->ensure_achievements_schema();
         $defs=$wpdb->prefix.'ews_achievements';$awards=$wpdb->prefix.'ews_employee_achievements';
-        return $wpdb->get_results($wpdb->prepare("SELECT a.*,d.slug,d.name,d.description,d.category,d.rule_type,d.threshold,d.icon,d.badge_style FROM {$awards} a INNER JOIN {$defs} d ON d.id=a.achievement_id WHERE a.employee_id=%d ORDER BY a.earned_at DESC,a.id DESC",$employee_id));
+        return $wpdb->get_results($wpdb->prepare("SELECT a.*,d.slug,d.name,d.description,d.category,d.rule_type,d.threshold,d.icon,d.badge_style FROM %i a INNER JOIN %i d ON d.id=a.achievement_id WHERE a.employee_id=%d ORDER BY a.earned_at DESC,a.id DESC",$awards,$defs,$employee_id));
     }
 
     private function achievement_count($employee_id){

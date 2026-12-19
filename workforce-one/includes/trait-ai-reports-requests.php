@@ -143,7 +143,7 @@ trait EWS_Ai_Reports_Requests_Trait {
         }
         usort($rows,function($a,$b){$c=$b['_h']<=>$a['_h'];return $c?:strcasecmp($a['name'],$b['name']);});
         // Waiting with no deadline: what the Hub shows waiting in the scope, less the requests that wait on a level (Q1).
-        $hub=$this->air_request_counts(date('Y-m-d',strtotime(current_time('Y-m-d').' 12:00 -13 months')),current_time('Y-m-d'),$byId,array_values(array_diff($kinds,['schedule_change'])));
+        $hub=$this->air_request_counts(gmdate('Y-m-d',strtotime(current_time('Y-m-d').' 12:00 -13 months')),current_time('Y-m-d'),$byId,array_values(array_diff($kinds,['schedule_change'])));
         $waiting=0;foreach($hub as $byKind)foreach($byKind as $k=>$row)$waiting+=(int)$row['waiting'];
         $onLevels=0;foreach($engine as $k=>$n)if($k!=='schedule_change')$onLevels+=$n;
         $out['kind']='list';$out['period']=['start'=>current_time('Y-m-d'),'end'=>current_time('Y-m-d')];

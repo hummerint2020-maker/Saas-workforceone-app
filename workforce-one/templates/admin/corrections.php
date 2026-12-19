@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Attendance Corrections (3.31.74): the requests (filters, decide), the report, the
  * settings and a direct correction by HR. Styles: assets/css/admin-corrections.css.
@@ -86,7 +87,7 @@ $dept_select = static function (int $current) use ($departments): string {
             <tr>
                 <td><strong><?php echo esc_html((string) $c->employee_name); ?></strong><span class="ews-cx-sub"><?php echo esc_html((string) ($c->department_name ?? '')); ?></span></td>
                 <td><?php echo esc_html(date_i18n('D j M Y', strtotime($c->work_date))); ?></td>
-                <td><?php echo esc_html($type_label($c->type)); ?><?php if ($c->source === 'hr'): ?><span class="ews-cx-sub"><?php esc_html_e('Direct by HR', 'workforce-one'); ?></span><?php endif; ?></td>
+                <td><?php echo esc_html($type_label($c->type)); ?><?php if ($c->source === 'hr'): ?><span class="ews-cx-sub"><?php esc_html_e('Direct by HR', 'workforce-one'); ?></span><?php elseif ($c->source === 'offline'): ?><span class="ews-cx-sub"><?php esc_html_e('Offline press', 'workforce-one'); ?></span><?php endif; ?></td>
                 <td dir="auto"><?php echo esc_html($change($c)); ?><?php if ($c->payroll_note): ?><span class="ews-cx-sub"><?php /* translators: %s: month and amount */ echo esc_html(sprintf(__('Payroll: carried to %s', 'workforce-one'), $c->payroll_note)); ?></span><?php endif; ?></td>
                 <td><?php echo esc_html((string) $c->reason); ?><?php if ($c->photo_url): ?><span class="ews-cx-sub"><a href="<?php echo esc_url($c->photo_url); ?>" target="_blank" rel="noopener"><?php esc_html_e('Photo', 'workforce-one'); ?></a></span><?php endif; ?><?php if ($c->decision_note): ?><span class="ews-cx-sub">“<?php echo esc_html($c->decision_note); ?>”</span><?php endif; ?></td>
                 <td><span class="ews-cx-badge <?php echo esc_attr($badge[$c->status] ?? ''); ?>"><?php echo esc_html($status_label($c->status)); ?></span><?php if ($who !== ''): ?><span class="ews-cx-sub"><?php echo esc_html($who); ?></span><?php endif; ?><?php if ((int) $c->earlier || (int) $c->above_limit): ?><span class="ews-cx-sub ews-cx-flag"><?php echo esc_html((int) $c->earlier ? __('Sign In earlier', 'workforce-one') : __('Above the limit', 'workforce-one')); ?></span><?php endif; ?></td>

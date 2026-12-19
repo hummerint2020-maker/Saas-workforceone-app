@@ -55,20 +55,22 @@ trait EWS_Settings_Pages_Trait {
     }
 
     public function admin_roles(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_manage_roles'))wp_die('Access denied');
         // The AI permissions show only while an AI feature is on (3.31.172): with both off the page is as before.
-        echo $this->render_template('admin/roles',[
+        $this->print_template('admin/roles',[
             'roles'=>$this->role_defs(),'permissions'=>array_diff_key($this->permission_defs(),array_flip(array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps()))),'matrix'=>$this->roles_matrix(),
-            'saved'=>($_GET['roles_notice']??'')==='saved',
-            'error'=>($_GET['roles_error']??'')==='lockout'?'You cannot remove "Manage Roles & Permissions" from every role you hold: you would lose access to this page. Ask a WordPress administrator to make that change.':null,
+            'saved'=>'saved'===sanitize_key(wp_unslash($_GET['roles_notice']??'')),
+            'error'=>'lockout'===sanitize_key(wp_unslash($_GET['roles_error']??''))?'You cannot remove "Manage Roles & Permissions" from every role you hold: you would lose access to this page. Ask a WordPress administrator to make that change.':null,
             'post_url'=>admin_url('admin-post.php'),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function admin_roles_save(){
         if(!$this->can('ews_manage_roles'))wp_die('Access denied');
         check_admin_referer('ews31_roles_save');
-        $matrix=RolePermissions::fromPost($_POST['roles']??[],array_keys($this->role_defs()),array_keys($this->permission_defs()));
+        $matrix=RolePermissions::fromPost(map_deep(wp_unslash($_POST['roles']??[]),'sanitize_text_field'),array_keys($this->role_defs()),array_keys($this->permission_defs()));
         // Permissions not on the page (the AI ones while both AI features are off) keep what they are.
         $hidden=array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps());   // and See leave attachments while that is off (3.31.174)
         if($hidden){$now=$this->roles_matrix();foreach($matrix as $slug=>$caps)foreach($hidden as $cap)$matrix[$slug][$cap]=!empty($now[$slug][$cap]);}
@@ -89,21 +91,22 @@ trait EWS_Settings_Pages_Trait {
     }
 
     public function admin_notification_settings(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_manage_settings'))wp_die('Access denied');
         global $wpdb;
         $push_table=$this->push_table();
         $total=$this->people_active_count(0,true);
         $configured=(bool)($this->option('ews_vapid_public_key') && $this->option('ews_vapid_private_key'));
-        $ready=$configured?(int)$wpdb->get_var("SELECT COUNT(DISTINCT user_id) FROM {$push_table} WHERE user_id IN (SELECT wp_user_id FROM {$this->employees} WHERE active=1 AND wp_user_id>0)"):0;
+        $ready=$configured?(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(DISTINCT user_id) FROM %i WHERE user_id IN (SELECT wp_user_id FROM %i WHERE active=1 AND wp_user_id>0)",$push_table,$this->employees)):0;
         $notices=['policy'=>'Notification policy updated successfully.','retention'=>'Notification retention saved.'];
         $notice=$notices[sanitize_key($_GET['notifications_notice']??'')]??null;
-        if(isset($_GET['push_sent']))$notice=sprintf('Push test sent to %d device(s). Expired: %d. Errors: %d.',(int)$_GET['push_sent'],(int)($_GET['push_expired']??0),(int)($_GET['push_error']??0));
-        echo $this->render_template('admin/notifications',[
+        if(isset($_GET['push_sent']))$notice=sprintf('Push test sent to %d device(s). Expired: %d. Errors: %d.',(int)$_GET['push_sent'],intval(wp_unslash($_GET['push_expired']??0)),intval(wp_unslash($_GET['push_error']??0)));
+        $this->print_template('admin/notifications',[
             'health'=>['ready'=>$ready,'missing'=>$configured?max(0,$total-$ready):0,'not_configured'=>$configured?0:$total,'configured'=>$configured],
             'categories'=>$this->notification_policy_categories(),'policy'=>$this->notification_policy(),
             'destinations'=>$this->notification_destinations(),'choices'=>\WorkforceOne\Notifications\Links::CHOICES,
             'recommended'=>$this->notification_recommended_labels(),'not_chosen'=>\WorkforceOne\Notifications\Links::NOT_CHOSEN,
-            'refused'=>array_filter(array_map('sanitize_key',explode(',',(string)wp_unslash($_GET['links_refused']??'')))), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- message after saving
+            'refused'=>array_filter(array_map('sanitize_key',explode(',',(string)wp_unslash($_GET['links_refused']??'')))), // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- message after saving; each part is a key
             'retention'=>NotificationSettings::retention($this->option('ews_notification_retention_days')),
             'retention_choices'=>NotificationSettings::RETENTION_DAYS,
             'vapid_subject'=>(string)get_option('ews_vapid_subject','mailto:'.get_option('admin_email','admin@example.com')),
@@ -112,18 +115,19 @@ trait EWS_Settings_Pages_Trait {
             'wa_people'=>$this->whatsapp_people_summary(),   // ...and who linked it (names only), null while off
             'last_delivery'=>is_array($this->option('ews_push_last_delivery'))?$this->option('ews_push_last_delivery'):[],
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function admin_notification_policy_save(){
         if(!$this->can('ews_manage_settings'))wp_die('Access denied');
         check_admin_referer('ews_notification_policy_save');
         $kinds=array_keys($this->notification_policy_categories());
-        update_option('ews_notification_policy',NotificationSettings::policy(wp_unslash($_POST['policy']??[]),$kinds),false);
+        update_option('ews_notification_policy',NotificationSettings::policy(wp_unslash($_POST['policy']??[]),$kinds),false); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- NotificationSettings::policy() keeps known values only
         // Where each kind opens (3.31.95). A form without the field (an older page) keeps the saved choices.
         $refused=[];
         if(isset($_POST['opens_present'])){
             $before=$this->notification_destinations();
-            [$dest,$refused]=\WorkforceOne\Notifications\Links::destinations(wp_unslash($_POST['opens']??[]),wp_unslash($_POST['opens_link']??[]),$kinds,home_url('/'));
+            [$dest,$refused]=\WorkforceOne\Notifications\Links::destinations(wp_unslash($_POST['opens']??[]),wp_unslash($_POST['opens_link']??[]),$kinds,home_url('/')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Links::destinations() keeps known pages and this site's links only
             update_option('ews_notification_links',$dest,false);
             if($dest!==$before)$this->audit('notification_links_update','settings',0,$dest?implode('; ',array_map(function($k,$d){return $k.'='.($d['to']==='link'?$d['link']:$d['to']);},array_keys($dest),$dest)):'all recommended');
         }
@@ -150,13 +154,15 @@ trait EWS_Settings_Pages_Trait {
     public function admin_notification_settings_save(){
         if(!$this->can('ews_manage_settings'))wp_die('Access denied');
         check_admin_referer('ews_notification_settings_save');
-        update_option('ews_notification_retention_days',NotificationSettings::retention($_POST['retention_days']??NotificationSettings::DEFAULT_RETENTION));
+        update_option('ews_notification_retention_days',NotificationSettings::retention(sanitize_text_field(wp_unslash($_POST['retention_days']??NotificationSettings::DEFAULT_RETENTION))));
         $this->notifications_redirect(['notifications_notice'=>'retention']);
     }
 
     /** The VAPID subject field sits in the test-push form: save it before sending. */
     private function notifications_save_vapid_subject(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- called only from push_send_test(), after check_admin_referer()
         $subject=NotificationSettings::vapidSubject(sanitize_text_field(wp_unslash($_POST['vapid_subject']??'')));
         if($subject!==null)update_option('ews_vapid_subject',$subject,false);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 }

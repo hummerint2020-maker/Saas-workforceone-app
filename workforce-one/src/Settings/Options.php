@@ -156,6 +156,7 @@ final class Options
         'ews_whatsapp_key' => ['group' => 'features', 'label' => 'WhatsApp: Unlimited Messaging API key (sealed)', 'kind' => 'secret', 'default' => '', 'page' => 'ews31-features'],
         'ews_whatsapp_gateway' => ['group' => 'features', 'label' => 'WhatsApp: the linked number chosen at Unlimited Messaging', 'kind' => 'grouped', 'default' => [], 'builtin' => 'none chosen', 'page' => 'ews31-features'],
         'ews_whatsapp_settings' => ['group' => 'features', 'label' => 'WhatsApp: sending limits, quiet hours, the link', 'kind' => 'grouped', 'default' => [], 'builtin' => '8 a person a day, 200 a site a day, 50 a day the first 14 days, quiet 22:00-07:00, link on', 'page' => 'ews31-features'],
+        'ews_whatsapp_lid' => ['group' => 'features', 'label' => 'WhatsApp: hidden numbers link by the code alone', 'kind' => 'grouped', 'default' => [], 'builtin' => 'off', 'page' => 'ews31-features'],
         'ews_whatsapp_approvals' => ['group' => 'features', 'label' => 'WhatsApp: approving leave by reply', 'kind' => 'grouped', 'default' => [], 'builtin' => 'off; leave up to 3 days, 20 decisions a day per manager, each message valid 24 hours', 'page' => 'ews31-features'],
         'ews_whatsapp_policy' => ['group' => 'features', 'label' => 'WhatsApp: which notification kinds go to WhatsApp', 'kind' => 'grouped', 'default' => [], 'builtin' => 'leave, vacation, correction, swap, schedule, system', 'page' => 'ews31-notifications'],
         'ews_whatsapp_tables' => ['group' => 'features', 'label' => 'WhatsApp: its tables were made', 'kind' => 'bool', 'default' => false, 'internal' => true],
@@ -163,6 +164,9 @@ final class Options
         'ews_whatsapp_health' => ['group' => 'features', 'label' => 'WhatsApp: the linked number\'s last known state', 'kind' => 'grouped', 'default' => [], 'builtin' => 'not checked', 'internal' => true],
         'ews_feature_office_minimum' => ['group' => 'features', 'label' => 'Office minimum', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_week_lock' => ['group' => 'features', 'label' => 'Week lock', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
+        'ews_feature_features_tabs' => ['group' => 'features', 'label' => 'Feature Configuration: the new layout (tabs, search and a Save per section)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
+        'ews_feature_insights_pulse' => ['group' => 'features', 'label' => 'Attendance Insights: the Pulse look (employee app)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
+        'ews_feature_dark_mode' => ['group' => 'features', 'label' => 'Dark mode in the employee app (each employee chooses Light, Dark or Same as phone)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_skeleton' => ['group' => 'features', 'label' => 'Skeleton loading (a grey outline of the next screen while it loads)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_attendance_cards' => ['group' => 'features', 'label' => 'Attendance card details (the Attendance page cards open who and when)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_leave_type' => ['group' => 'features', 'label' => 'Leave type on the Attendance page (a day of approved leave shows its type, with a Leave days card)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
@@ -174,7 +178,12 @@ final class Options
         'ews_signin_evidence' => ['group' => 'features', 'label' => 'Sign In evidence: refused attempts (days, manager alert) and photo with Face Sign In (days, who sees it)', 'kind' => 'grouped', 'default' => [], 'builtin' => 'both off; attempts 60 days, alert after 3; photos 30 days, HR and department manager', 'page' => 'ews31-features'],
         'ews_notification_links' => ['group' => 'notifications', 'label' => 'Notifications: the page each kind opens (Opens), when not the recommended one', 'kind' => 'grouped', 'default' => [], 'builtin' => 'every kind on its recommended page', 'page' => 'ews31-notifications'],
         'ews_org_chart' => ['group' => 'features', 'label' => 'Organization chart: on/off, who sees it, what an employee sees, the direct-report flag, job title required', 'kind' => 'grouped', 'default' => [], 'builtin' => 'off; administrators only; reporting line; flag above 8; title optional', 'page' => 'ews31-features'],
+        'ews_offline_mode' => ['group' => 'features', 'label' => 'Offline mode of the installed app: on/off, longest delay for automatic acceptance, automatic acceptances a month', 'kind' => 'grouped', 'default' => [], 'builtin' => 'off; 12 hours; 8 a month', 'page' => 'ews31-features'],
         'ews_offline_screen' => ['group' => 'features', 'label' => 'Offline screen of the installed app: on/off, seconds to wait for the server, schedule card, keep-open note, every text', 'kind' => 'grouped', 'default' => [], 'builtin' => 'off; 20 seconds; schedule and note shown; English default texts', 'page' => 'ews31-features'],
+        'ews_feature_ramadan' => ['group' => 'features', 'label' => 'Ramadan working hours', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
+        'ews_ramadan' => ['group' => 'features', 'label' => 'Ramadan working hours: each year\'s days (calculated and as set), the days it applied, the people excepted', 'kind' => 'grouped', 'default' => [], 'builtin' => 'off; the Umm al-Qura calculation; nobody excepted', 'page' => 'ews31-features'],
+        'ews_ramadan_times' => ['group' => 'schedule', 'label' => 'Ramadan working hours: each shift\'s Ramadan start and end (and the company hours\')', 'kind' => 'grouped', 'default' => [], 'builtin' => 'none (the normal times)', 'page' => 'ews31-schedule-config'],
+        'ews_ramadan_checked' => ['group' => 'features', 'label' => 'Ramadan working hours: the day it was last checked, and the notices sent', 'kind' => 'grouped', 'default' => [], 'builtin' => 'empty', 'internal' => true],
         'ews_feature_daily_workers' => ['group' => 'features', 'label' => 'Daily workers', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_dw_settings' => ['group' => 'features', 'label' => 'Daily workers: recording, pay period, trades, subcontractors', 'kind' => 'grouped', 'default' => [], 'builtin' => 'foreman records; weekly from Saturday; group photo required', 'page' => 'ews31-daily-workers'],
         'ews_branch_settings' => ['group' => 'features', 'label' => 'Branches: how the branch is decided', 'kind' => 'grouped', 'default' => [], 'builtin' => 'one branch per employee', 'page' => 'ews31-features'],
@@ -283,7 +292,7 @@ final class Options
     public static function defaultOf(string $name)
     {
         if (self::isKioskKey($name)) return '';
-        if (!isset(self::ALL[$name])) throw new \InvalidArgumentException('Unknown Workforce One option: ' . $name);
+        if (!isset(self::ALL[$name])) throw new \InvalidArgumentException('Unknown Workforce One option: ' . $name); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- programmer error (an option name in the code), never shown to a user
         return self::ALL[$name]['default'];
     }
 

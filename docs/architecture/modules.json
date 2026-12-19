@@ -33,6 +33,7 @@
       "traits": [
         "app-layout",
         "appearance",
+        "dark-mode",
         "admin",
         "admin-nav",
         "admin-dashboard",
@@ -43,6 +44,9 @@
       "tables": [],
       "api": [
         "app_view_url",
+        "app_theme",
+        "dark_mode_enabled",
+        "dark_mode_theme_color",
         "app_return_url",
         "app_home_url",
         "admin_nav_tab_labels",
@@ -52,7 +56,9 @@
         "occasion_admin_data",
         "occasions_validate",
         "occasions_store",
-        "occasions_enabled"
+        "occasions_enabled",
+        "face_recent",
+        "face_remember"
       ]
     },
     "people": {
@@ -246,7 +252,7 @@
       ]
     },
     "schedule": {
-      "label": "Schedule: working time, schedule types, the planner, swaps, office minimum",
+      "label": "Schedule: working time, schedule types, the planner, swaps, office minimum, Ramadan hours",
       "traits": [
         "work-time",
         "schedule-api",
@@ -260,7 +266,8 @@
         "shift-history",
         "week-lock",
         "schedule-change",
-        "schedule-planner"
+        "schedule-planner",
+        "ramadan"
       ],
       "tables": [
         "schedule",
@@ -273,6 +280,7 @@
         "planner_people"
       ],
       "api": [
+        "company_leave_dates",
         "om_cfg",
         "week_lock_changes_on",
         "om_settings",
@@ -349,7 +357,23 @@
         "sp_features_validate",
         "sp_features_save",
         "swap_approver_decide",
-        "swap_peer_answer"
+        "swap_peer_answer",
+        "today_schedule_for_employee",
+        "sign_in_window_open",
+        "sign_in_window_bounds",
+        "ramadan_on",
+        "ramadan_any",
+        "ramadan_apply",
+        "ramadan_times_now",
+        "ramadan_features_view",
+        "ramadan_features_validate",
+        "ramadan_features_save",
+        "ramadan_times_posted",
+        "ramadan_times_save",
+        "ramadan_current",
+        "ramadan_state",
+        "ramadan_boundary",
+        "ramadan_notices"
       ],
       "layered": [
         {
@@ -379,14 +403,20 @@
         },
         {
           "slice": "planner",
-          "tables": ["planner_people"],
+          "tables": [
+            "planner_people"
+          ],
           "store": "workforce-one/src/Schedule/Data/WordPressPlannerPeopleStore.php",
-          "services": ["workforce-one/src/Schedule/PlanApplyService.php"],
+          "services": [
+            "workforce-one/src/Schedule/PlanApplyService.php"
+          ],
           "reads": [],
           "moved": [],
-          "traits_clean": ["schedule-planner"]
-          },
-          {
+          "traits_clean": [
+            "schedule-planner"
+          ]
+        },
+        {
           "slice": "change",
           "tables": [
             "schedule_change_requests",
@@ -446,9 +476,11 @@
         "face",
         "face-reset",
         "signin-evidence",
+        "offline-mode",
         "time-report",
         "corrections",
-        "attendance-insights"
+        "attendance-insights",
+        "insights-pulse"
       ],
       "tables": [
         "time_logs",
@@ -459,6 +491,7 @@
         "signin_attempts"
       ],
       "api": [
+        "insights_pulse_enabled",
         "cx_approval_card",
         "cx_my_requests",
         "cx_withdraw",
@@ -476,7 +509,16 @@
         "face_reset_requests",
         "cx_type_label",
         "cx_change_text",
-        "insights_load"
+        "insights_load",
+        "offline_mode_features_validate",
+        "offline_mode_features_save",
+        "offline_mode_settings",
+        "offline_mode_enabled",
+        "offline_mode_sw_config",
+        "offline_mode_app_config",
+        "offline_mode_gone",
+        "offline_mode_feature_view",
+        "offline_mode_requirements_changed"
       ],
       "layered": [
         {
@@ -1129,7 +1171,11 @@
         "attendance_idempotency_claim",
         "attendance_idempotency_save",
         "attendance_idempotency_release",
-        "attendance_idempotency_cleanup"
+        "attendance_idempotency_cleanup",
+        "offline_enabled",
+        "pwa_is_employee_app_page",
+        "pwa_plugin_root",
+        "app_view_allowed"
       ]
     },
     "health": {
@@ -1157,7 +1203,8 @@
       "traits": [
         "whatsapp",
         "whatsapp-log",
-        "whatsapp-approvals"
+        "whatsapp-approvals",
+        "whatsapp-lid"
       ],
       "tables": [
         "wa_contacts",

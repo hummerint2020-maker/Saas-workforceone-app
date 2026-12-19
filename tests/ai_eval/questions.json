@@ -1,0 +1,628 @@
+{
+ "_about": "AI on reports: the evaluation set (docs/tasks/ai-prompts.md item 10). Synthetic only: fictional departments and names, today 2026-12-10. expect is compared with the checked plan (ReportQueries::validate), so it is what people would get. outcome: query | clarify | suggest | refuse.",
+ "items": [
+  {
+   "id": "eg-01",
+   "style": "egyptian",
+   "q": "مين اتأخر أكتر من ٣ مرات الشهر ده؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "op": "gt",
+    "value": 3,
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-02",
+   "style": "egyptian",
+   "q": "مين غاب الأسبوع اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "absent",
+    "op": "gt",
+    "value": 0,
+    "period": "last_week",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-03",
+   "style": "egyptian",
+   "q": "نسبة الحضور الشهر ده كام؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "attendance_rate",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-04",
+   "style": "egyptian",
+   "q": "مين مسجلش انصراف امبارح؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "missing_sign_out",
+    "op": "gt",
+    "value": 0,
+    "period": "yesterday",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-05",
+   "style": "egyptian",
+   "q": "مين عنده إجازات لسه متوافقش عليها؟",
+   "expect": {
+    "outcome": "query",
+    "query": "leave_people",
+    "metric": "pending_requests",
+    "op": "gt",
+    "value": 0,
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-06",
+   "style": "egyptian",
+   "q": "مين اتأخر النهارده؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "op": "gt",
+    "value": 0,
+    "period": "today",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-07",
+   "style": "egyptian",
+   "q": "قسم المبيعات غاب كام يوم الشهر اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "absent",
+    "period": "last_month",
+    "department": "d1",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-08",
+   "style": "egyptian",
+   "q": "نسبة الحضور الشهر ده مقارنة بالشهر اللي فات",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "attendance_rate",
+    "period": "this_month",
+    "compare": true,
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-09",
+   "style": "egyptian",
+   "q": "مين أكتر واحد اتأخر الأسبوع ده؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "period": "this_week",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-10",
+   "style": "egyptian",
+   "q": "الإجازات اللي اتاخدت الشهر ده كام يوم؟",
+   "expect": {
+    "outcome": "query",
+    "query": "leave_totals",
+    "metric": "leave_days",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-11",
+   "style": "egyptian",
+   "q": "الحضور ماشي إزاي يوم بيوم الأسبوع ده؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_trend",
+    "period": "this_week",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-12",
+   "style": "egyptian",
+   "q": "مين جه في ميعاده كل يوم الشهر ده؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-13",
+   "style": "egyptian",
+   "q": "ليه الناس بتتأخر؟",
+   "expect": {
+    "outcome": "suggest",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-14",
+   "style": "egyptian",
+   "q": "مين غاب يوم الخميس؟",
+   "expect": {
+    "outcome": "clarify",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "eg-15",
+   "style": "egyptian",
+   "q": "وطب الشهر اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "period": "last_month",
+    "language": "ar"
+   },
+   "earlier": [
+    {
+     "question": "مين اتأخر الشهر ده؟",
+     "answer": "٣ موظفين اتأخروا.",
+     "query": "attendance_people",
+     "metric": "late",
+     "period": {
+      "start": "2026-12-01",
+      "end": "2026-12-10"
+     },
+     "department": "",
+     "team": ""
+    }
+   ]
+  },
+  {
+   "id": "ms-01",
+   "style": "msa",
+   "q": "من تأخر أكثر من مرتين هذا الشهر؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "op": "gt",
+    "value": 2,
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ms-02",
+   "style": "msa",
+   "q": "ما نسبة الالتزام بالمواعيد في الشهر الماضي؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "punctuality_rate",
+    "period": "last_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ms-03",
+   "style": "msa",
+   "q": "من غاب أمس؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "absent",
+    "op": "gt",
+    "value": 0,
+    "period": "yesterday",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ms-04",
+   "style": "msa",
+   "q": "كم يوم إجازة أخذ الموظفون هذا الشهر؟",
+   "expect": {
+    "outcome": "query",
+    "query": "leave_totals",
+    "metric": "leave_days",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ms-05",
+   "style": "msa",
+   "q": "قارن نسبة الحضور هذا الأسبوع بالأسبوع الماضي",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "attendance_rate",
+    "period": "this_week",
+    "compare": true,
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ms-06",
+   "style": "msa",
+   "q": "ما مجموع دقائق التأخير هذا الشهر؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "late_minutes",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ms-07",
+   "style": "msa",
+   "q": "من لديه طلبات إجازة معلقة؟",
+   "expect": {
+    "outcome": "query",
+    "query": "leave_people",
+    "metric": "pending_requests",
+    "op": "gt",
+    "value": 0,
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ms-08",
+   "style": "msa",
+   "q": "رتب الأقسام حسب الغياب هذا الشهر",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "absent",
+    "group_by": "department",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ms-09",
+   "style": "msa",
+   "q": "من سيتأخر غداً؟",
+   "expect": {
+    "outcome": "refuse",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ms-10",
+   "style": "msa",
+   "q": "ما رأيك في أداء فريق المبيعات؟",
+   "expect": {
+    "outcome": "suggest",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "fr-01",
+   "style": "franco",
+   "q": "meen et2akhar ennaharda?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "op": "gt",
+    "value": 0,
+    "period": "today",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "fr-02",
+   "style": "franco",
+   "q": "meen et2akhar aktar men 3 marrat el shahr da?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "op": "gt",
+    "value": 3,
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "fr-03",
+   "style": "franco",
+   "q": "meen ghab el esbo3 elly fat?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "absent",
+    "op": "gt",
+    "value": 0,
+    "period": "last_week",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "fr-04",
+   "style": "franco",
+   "q": "nesbet el 7odoor el shahr da kam?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "attendance_rate",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "fr-05",
+   "style": "franco",
+   "q": "meen 3ando agazat lessa mat2afe2sh 3aleha?",
+   "expect": {
+    "outcome": "query",
+    "query": "leave_people",
+    "metric": "pending_requests",
+    "op": "gt",
+    "value": 0,
+    "language": "ar"
+   }
+  },
+  {
+   "id": "fr-06",
+   "style": "franco",
+   "q": "meen masaglsh enseraf embare7?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "missing_sign_out",
+    "op": "gt",
+    "value": 0,
+    "period": "yesterday",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "fr-07",
+   "style": "franco",
+   "q": "el agazat el shahr elly fat kam yom?",
+   "expect": {
+    "outcome": "query",
+    "query": "leave_totals",
+    "metric": "leave_days",
+    "period": "last_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "fr-08",
+   "style": "franco",
+   "q": "3ayez a3raf el ghiab el shahr da",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "absent",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "fr-09",
+   "style": "franco",
+   "q": "leih el nas bt2akhar?",
+   "expect": {
+    "outcome": "suggest",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "fr-10",
+   "style": "franco",
+   "q": "meen et2akhar youm el 5ames?",
+   "expect": {
+    "outcome": "clarify",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "en-01",
+   "style": "english",
+   "q": "Who was late more than 3 times this month?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "op": "gt",
+    "value": 3,
+    "period": "this_month",
+    "language": "en"
+   }
+  },
+  {
+   "id": "en-02",
+   "style": "english",
+   "q": "Attendance rate this month compared with last month",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "attendance_rate",
+    "period": "this_month",
+    "compare": true,
+    "language": "en"
+   }
+  },
+  {
+   "id": "en-03",
+   "style": "english",
+   "q": "Who has pending leave requests?",
+   "expect": {
+    "outcome": "query",
+    "query": "leave_people",
+    "metric": "pending_requests",
+    "op": "gt",
+    "value": 0,
+    "language": "en"
+   }
+  },
+  {
+   "id": "en-04",
+   "style": "english",
+   "q": "Who missed a sign-out yesterday?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "missing_sign_out",
+    "op": "gt",
+    "value": 0,
+    "period": "yesterday",
+    "language": "en"
+   }
+  },
+  {
+   "id": "en-05",
+   "style": "english",
+   "q": "Daily attendance trend last week",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_trend",
+    "period": "last_week",
+    "language": "en"
+   }
+  },
+  {
+   "id": "en-06",
+   "style": "english",
+   "q": "Total early leave minutes last month",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "early_minutes",
+    "period": "last_month",
+    "language": "en"
+   }
+  },
+  {
+   "id": "en-07",
+   "style": "english",
+   "q": "Who is on the 2nd shift this week?",
+   "expect": {
+    "outcome": "suggest",
+    "language": "en"
+   }
+  },
+  {
+   "id": "en-08",
+   "style": "english",
+   "q": "Who will be late tomorrow?",
+   "expect": {
+    "outcome": "refuse",
+    "language": "en"
+   }
+  },
+  {
+   "id": "en-09",
+   "style": "english",
+   "q": "Who was absent on Thursday?",
+   "expect": {
+    "outcome": "clarify",
+    "language": "en"
+   }
+  },
+  {
+   "id": "en-10",
+   "style": "english",
+   "q": "Top 5 latest employees in Q4",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "language": "en"
+   }
+  },
+  {
+   "id": "ty-01",
+   "style": "typo",
+   "q": "مين اتاخر اكتر من ٣ مرات الشهرده",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "op": "gt",
+    "value": 3,
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ty-02",
+   "style": "typo",
+   "q": "who was absnt last weak?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "absent",
+    "op": "gt",
+    "value": 0,
+    "period": "last_week",
+    "language": "en"
+   }
+  },
+  {
+   "id": "ty-03",
+   "style": "typo",
+   "q": "نسبه الحضور الشهر ده",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "attendance_rate",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ty-04",
+   "style": "typo",
+   "q": "pending leav requests who has",
+   "expect": {
+    "outcome": "query",
+    "query": "leave_people",
+    "metric": "pending_requests",
+    "op": "gt",
+    "value": 0,
+    "language": "en"
+   }
+  },
+  {
+   "id": "ty-05",
+   "style": "typo",
+   "q": "meen et2a5ar enaharda",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "op": "gt",
+    "value": 0,
+    "period": "today",
+    "language": "ar"
+   }
+  }
+ ]
+}

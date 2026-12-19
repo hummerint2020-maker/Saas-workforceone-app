@@ -57,6 +57,7 @@ scenes = {
                        ('radial-gradient(circle at 50% 35%,#1E8A5A 0%,#0F5132 55%,#07301D 100%)', gold, 'rgba(245,196,81,.55)', '#F5C451', 'x', 'x', 'x', ['#F5C451', '#2BA36B', '#FFF6D0', '#BFF0D4'])),
     'eid_adha': mm.eid(so.svg, 'eid_adha', so.CRESCENT % '#F5C451', so.STAR % '#FFE7A3', so.LANTERN % ('#C99A2E', '#F5C451', '#F5C451', '#C99A2E'),
                        ('radial-gradient(circle at 50% 35%,#8A5420 0%,#5A3410 55%,#2E1A06 100%)', gold, 'rgba(245,196,81,.55)', '#F5C451', 'x', 'x', 'x', ['#F5C451', '#C8792A', '#FFF6D0', '#3C8D5A'])),
+    'christmas': mm.christmas(),
     'new_year': mm.new_year(),
     'national': mm.national(),
 }

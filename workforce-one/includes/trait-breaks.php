@@ -43,7 +43,7 @@ trait EWS_Breaks_Trait {
 
         private function break_redirect($args=[]){
             $url=wp_get_referer(); if(!$url||strpos($url,'admin-post.php')!==false)$url=$this->app_home_url();
-            $url=remove_query_arg(['break_success','break_error','leave_sent','leave_error','early_error','time_success','time_error','overtime_sent','overtime_error','saved','imported','grid_saved','time_reset','time_saved'],$url);
+            $url=remove_query_arg(['break_success','break_error','ews_note_sig','leave_sent','leave_error','early_error','time_success','time_error','overtime_sent','overtime_error','saved','imported','grid_saved','time_reset','time_saved'],$url);
             $url=add_query_arg('ews_view','time',$url);
             if($args)$url=add_query_arg($args,$url);
             wp_safe_redirect($url); exit;
@@ -65,21 +65,21 @@ trait EWS_Breaks_Trait {
          * as before 3.31.46; a concurrent second request can no longer open a second break.
          */
         public function break_start(){
-            if(!$this->break_enabled())$this->break_redirect(['break_error'=>rawurlencode('Break Management is currently disabled.')]);
+            if(!$this->break_enabled())$this->break_redirect($this->flash_args('break_error','Break Management is currently disabled.'));
             if(!is_user_logged_in())wp_die('You must be logged in.');
             check_admin_referer('ews_break_start');
             $r=$this->attendance_service()->startBreak();
-            if(!$r->ok)$this->break_redirect(['break_error'=>rawurlencode($this->break_error_message($r->code))]);
-            $this->break_redirect(['break_success'=>rawurlencode('Break started successfully.')]);
+            if(!$r->ok)$this->break_redirect($this->flash_args('break_error',$this->break_error_message($r->code)));
+            $this->break_redirect($this->flash_args('break_success','Break started successfully.'));
         }
 
         public function break_resume(){
-            if(!$this->break_enabled())$this->break_redirect(['break_error'=>rawurlencode('Break Management is currently disabled.')]);
+            if(!$this->break_enabled())$this->break_redirect($this->flash_args('break_error','Break Management is currently disabled.'));
             if(!is_user_logged_in())wp_die('You must be logged in.');
             check_admin_referer('ews_break_resume');
             $r=$this->attendance_service()->resumeBreak();
-            if(!$r->ok)$this->break_redirect(['break_error'=>rawurlencode($this->break_error_message($r->code))]);
-            $this->break_redirect(['break_success'=>rawurlencode($this->break_ended_message((int)$r->details['minutes']))]);
+            if(!$r->ok)$this->break_redirect($this->flash_args('break_error',$this->break_error_message($r->code)));
+            $this->break_redirect($this->flash_args('break_success',$this->break_ended_message((int)$r->details['minutes'])));
         }
 
         /** Text of the "Break Ended" notification and of the Resume message. */

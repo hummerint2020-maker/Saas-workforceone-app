@@ -32,22 +32,25 @@ function ews_uninstall_site() {
     foreach ($private_bases as $private_base) foreach (['workforce-one-tasks', 'workforce-one-corrections', 'workforce-one-daily-workers', 'workforce-one-face-photos', 'workforce-one-letters', 'workforce-one-leave-files'] as $folder) {
         $task_dir = $private_base . $folder;
         if (is_dir($task_dir) && !is_link($task_dir)) {
-            foreach ((array) scandir($task_dir) as $name) if ($name !== '.' && $name !== '..' && is_file($task_dir . '/' . $name)) @unlink($task_dir . '/' . $name);
+            foreach ((array) scandir($task_dir) as $name) if ($name !== '.' && $name !== '..' && is_file($task_dir . '/' . $name)) wp_delete_file($task_dir . '/' . $name);
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- removes the plugin's own private folder once its files are deleted
             @rmdir($task_dir);
         }
     }
 
     // Uploaded employee profile photos (only files inside the uploads directory).
     $employees = $wpdb->prefix . 'ews_employees';
+    // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
     if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $employees)) === $employees
         && $wpdb->get_var("SHOW COLUMNS FROM `{$employees}` LIKE 'profile_image_url'")) {
+    // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $uploads = wp_upload_dir();
         $base = rtrim((string) $uploads['baseurl'], '/') . '/';
         $root = wp_normalize_path(trailingslashit($uploads['basedir']));
-        foreach ((array) $wpdb->get_col("SELECT profile_image_url FROM `{$employees}` WHERE profile_image_url IS NOT NULL AND profile_image_url<>''") as $url) {
+        foreach ((array) $wpdb->get_col($wpdb->prepare("SELECT profile_image_url FROM %i WHERE profile_image_url IS NOT NULL AND profile_image_url<>''",$employees)) as $url) {
             if (strpos($url, $base) !== 0) continue;
             $path = wp_normalize_path($root . ltrim(substr($url, strlen($base)), '/'));
-            if (strpos($path, $root) === 0 && strpos($path, '..') === false && is_file($path)) @unlink($path);
+            if (strpos($path, $root) === 0 && strpos($path, '..') === false && is_file($path)) wp_delete_file($path);
         }
     }
 
@@ -57,13 +60,15 @@ function ews_uninstall_site() {
         'ews_company_calendar', 'ews_departments', 'ews_early_leave_requests', 'ews_employee_achievements', 'ews_employee_branches',
         'ews_employee_locations_v321', 'ews_employee_relationships', 'ews_employees', 'ews_face_profiles',
         'ews_kiosks', 'ews_kudos', 'ews_leave_balances', 'ews_leave_requests', 'ews_leave_schedule_snapshots', 'ews_leave_changes', 'ews_leave_holiday_refunds',
-        'ews_leave_types', 'ews_attendance_corrections', 'ews_dw_workers', 'ews_dw_sites', 'ews_dw_foremen', 'ews_dw_moves', 'ews_dw_days', 'ews_dw_sheets', 'ews_dw_advances', 'ews_dw_payouts', 'ews_dw_lines', 'ews_dw_changes', 'ews_signin_attempts', 'ews_org_moves', 'ews_locations', 'ews_notifications', 'ews_overtime_requests', 'ews_pay_adjustments', 'ews_pay_rates', 'ews_payroll_runs', 'ews_payslips', 'ews_poll_options',
+        'ews_leave_types', 'ews_attendance_corrections', 'ews_dw_workers', 'ews_dw_sites', 'ews_dw_foremen', 'ews_dw_moves', 'ews_dw_days', 'ews_dw_sheets', 'ews_dw_advances', 'ews_dw_payouts', 'ews_dw_lines', 'ews_dw_changes', 'ews_signin_attempts', 'ews_offline_devices', 'ews_offline_presses', 'ews_org_moves', 'ews_locations', 'ews_notifications', 'ews_overtime_requests', 'ews_pay_adjustments', 'ews_pay_rates', 'ews_payroll_runs', 'ews_payslips', 'ews_poll_options',
         'ews_poll_votes', 'ews_polls', 'ews_presence_verifications', 'ews_push_subscriptions', 'ews_schedule',
         'ews_schedule_swaps', 'ews_shift_swaps', 'ews_tasks', 'ews_task_items', 'ews_task_comments', 'ews_task_activity', 'ews_team_members', 'ews_teams', 'ews_time_logs',
         'ews_vacation_requests', 'ews_planner_people', 'ews_leave_files', 'ews_wa_contacts', 'ews_wa_outbox', 'ews_wa_inbound', 'ews_wa_daily', 'ews_wa_tokens',
     ];
     foreach ($tables as $t) {
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
         $wpdb->query("DROP TABLE IF EXISTS `{$wpdb->prefix}{$t}`");
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     }
 
     // Options (ews_*, including per-kiosk keys) and transients (ews_*, ews31_*).

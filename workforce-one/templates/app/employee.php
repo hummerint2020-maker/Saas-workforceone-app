@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app: a colleague's profile. The sections follow wp-admin → Employee Profile settings.
  * Styles: assets/css/app-profile.css (shared with My Profile) and assets/css/app-people.css (new look,

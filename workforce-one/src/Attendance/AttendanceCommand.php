@@ -30,6 +30,8 @@ final class AttendanceCommand
     public $qrLocation;
     /** @var string|null client key that makes a retried request return the first result */
     public $idempotencyKey;
+    /** @var string|null the time log's source when it is not the app or a kiosk QR ('offline', 3.31.183); null: as before */
+    public $source;
 
     public function __construct(string $type)
     {

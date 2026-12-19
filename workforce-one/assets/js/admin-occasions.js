@@ -2,7 +2,7 @@
    occasion's boxes; the preview card follows what is typed (the page's language, else the other one). */
 (function () {
     'use strict';
-    var root = document.getElementById('ews-occasions');
+    function init(root) {
     if (!root) return;
     function mark(name, cls) {
         root.querySelectorAll('input[name="' + name + '"]').forEach(function (r) { var l = r.closest('.' + cls); if (l) l.classList.toggle('is-on', r.checked); });
@@ -26,4 +26,8 @@
     }
     root.addEventListener('input', function (e) { var set = e.target.closest('[data-occ-text-set]'); if (set) preview(set); });
     root.querySelectorAll('[data-occ-text-set]').forEach(preview);
+    }
+    init(document.getElementById('ews-occasions'));
+    // The new Feature Configuration layout (3.31.185) replaces a card's HTML after a save: bind the new one.
+    document.addEventListener('wfo:card', function (e) { if (e.target && e.target.querySelector) init(e.target.querySelector('#ews-occasions')); });
 })();

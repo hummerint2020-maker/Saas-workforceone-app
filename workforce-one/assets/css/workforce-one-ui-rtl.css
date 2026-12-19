@@ -53,7 +53,7 @@ body[class*="_page_ews31-"] #wpbody-content > .wrap{
 }
 body.toplevel_page_ews31 #wpbody-content > .wrap > h1,
 body[class*="_page_ews31-"] #wpbody-content > .wrap > h1{
-  margin:0 0 6px;font-size:24px;line-height:32px;font-weight:700;color:#101828;letter-spacing:-.01em;
+  margin:0 0 6px;font-size:24px;line-height:32px;font-weight:700;color:var(--wfo-ink-2,#101828);letter-spacing:-.01em;
 }
 body.toplevel_page_ews31 #wpbody-content > .wrap > h1 + p,
 body[class*="_page_ews31-"] #wpbody-content > .wrap > h1 + p{
@@ -62,10 +62,10 @@ body[class*="_page_ews31-"] #wpbody-content > .wrap > h1 + p{
 body.toplevel_page_ews31 #wpbody-content .button,
 body[class*="_page_ews31-"] #wpbody-content .button{
   min-height:36px;padding:7px 12px;border-radius:var(--ews-ui-radius-sm);line-height:20px;font-weight:600;
-  border-color:#d0d5dd;box-shadow:none;transition:background-color .12s ease,border-color .12s ease,box-shadow .12s ease;
+  border-color:var(--wfo-line-strong,#d0d5dd);box-shadow:none;transition:background-color .12s ease,border-color .12s ease,box-shadow .12s ease;
 }
 body.toplevel_page_ews31 #wpbody-content .button:hover,
-body[class*="_page_ews31-"] #wpbody-content .button:hover{border-color:#98a2b3;background:#f8fafc}
+body[class*="_page_ews31-"] #wpbody-content .button:hover{border-color:#98a2b3;background:var(--wfo-surface-2,#f8fafc)}
 body.toplevel_page_ews31 #wpbody-content .button:focus,
 body[class*="_page_ews31-"] #wpbody-content .button:focus{box-shadow:var(--ews-ui-focus);outline:0}
 body.toplevel_page_ews31 #wpbody-content .button-primary,
@@ -92,7 +92,7 @@ body[class*="_page_ews31-"] #wpbody-content input[type=date],
 body[class*="_page_ews31-"] #wpbody-content input[type=datetime-local],
 body[class*="_page_ews31-"] #wpbody-content select,
 body[class*="_page_ews31-"] #wpbody-content textarea{
-  min-height:38px;border:1px solid #d0d5dd;border-radius:var(--ews-ui-radius-sm);box-shadow:none;color:#101828;
+  min-height:38px;border:1px solid var(--wfo-line-strong,#d0d5dd);border-radius:var(--ews-ui-radius-sm);box-shadow:none;color:var(--wfo-ink-2,#101828);
   transition:border-color .12s ease,box-shadow .12s ease;
 }
 body.toplevel_page_ews31 #wpbody-content textarea,
@@ -111,14 +111,14 @@ body[class*="_page_ews31-"] #wpbody-content table.widefat{
 }
 body.toplevel_page_ews31 #wpbody-content table.widefat thead th,
 body[class*="_page_ews31-"] #wpbody-content table.widefat thead th{
-  background:#f8fafc;color:#475467;font-size:12px;font-weight:600;padding:11px 12px;border-bottom:1px solid var(--ews-ui-line);
+  background:var(--wfo-surface-2,#f8fafc);color:var(--wfo-muted-2,#475467);font-size:12px;font-weight:600;padding:11px 12px;border-bottom:1px solid var(--ews-ui-line);
 }
 body.toplevel_page_ews31 #wpbody-content table.widefat tbody td,
-body[class*="_page_ews31-"] #wpbody-content table.widefat tbody td{padding:11px 12px;vertical-align:middle;border-bottom-color:#eef0f3}
+body[class*="_page_ews31-"] #wpbody-content table.widefat tbody td{padding:11px 12px;vertical-align:middle;border-bottom-color:var(--wfo-line-2,#eef0f3)}
 body.toplevel_page_ews31 #wpbody-content table.widefat tbody tr:last-child td,
 body[class*="_page_ews31-"] #wpbody-content table.widefat tbody tr:last-child td{border-bottom:0}
 body.toplevel_page_ews31 #wpbody-content table.widefat tbody tr:hover,
-body[class*="_page_ews31-"] #wpbody-content table.widefat tbody tr:hover{background:#fbfcfe}
+body[class*="_page_ews31-"] #wpbody-content table.widefat tbody tr:hover{background:var(--wfo-surface-2,#fbfcfe)}
 body.toplevel_page_ews31 #wpbody-content .notice,
 body[class*="_page_ews31-"] #wpbody-content .notice{border-radius:var(--ews-ui-radius-md);box-shadow:0 1px 2px rgba(16,24,40,.02)}
 
@@ -171,7 +171,7 @@ body[class*="_page_ews31-employees"] #wpbody-content > .wrap > form label,
 body[class*="_page_ews31-departments"] #wpbody-content > .wrap > div[style*="display:grid"] label,
 body[class*="_page_ews31-teams"] #wpbody-content > .wrap > div[style*="display:grid"] label,
 body[class*="_page_ews31-multi-locations"] #wpbody-content > .wrap label{
-  color:#344054;
+  color:var(--wfo-ink-2,#344054);
 }
 body[class*="_page_ews31-employees"] #wpbody-content > .wrap > form small,
 body[class*="_page_ews31-teams"] #wpbody-content > .wrap .description,
@@ -198,7 +198,7 @@ body[class*="_page_ews31-employees"] #wpbody-content > .wrap > table.widefat td{
 body[class*="_page_ews31-employees"] #wpbody-content > .wrap > table.widefat td:last-child{
   white-space:nowrap;
 }
-body[class*="_page_ews31-employees"] #wpbody-content > .wrap > table.widefat tr[style*="opacity"]{background:#fafafa}
+body[class*="_page_ews31-employees"] #wpbody-content > .wrap > table.widefat tr[style*="opacity"]{background:var(--wfo-surface-2,#fafafa)}
 
 /* Departments / Teams two-column workspace */
 body[class*="_page_ews31-departments"] #wpbody-content > .wrap > div[style*="display:grid"],
@@ -214,14 +214,14 @@ body[class*="_page_ews31-teams"] #wpbody-content > .wrap > div[style*="display:g
   overflow:hidden;
 }
 body[class*="_page_ews31-teams"] #wpbody-content > .wrap > div[style*="display:grid"] > div:first-child > form > div[style*="max-height"]{
-  background:#f8fafc!important;
+  background:var(--wfo-surface-2,#f8fafc)!important;
   border:1px solid var(--ews-ui-line)!important;
   border-radius:var(--ews-ui-radius-md);
 }
 body[class*="_page_ews31-departments"] #wpbody-content h2,
 body[class*="_page_ews31-teams"] #wpbody-content h2,
 body[class*="_page_ews31-multi-locations"] #wpbody-content h2{
-  color:#101828;
+  color:var(--wfo-ink-2,#101828);
   font-size:17px;
   line-height:24px;
 }
@@ -235,7 +235,7 @@ body[class*="_page_ews31-multi-locations"] #wpbody-content > .wrap > h2{
   margin-bottom:10px;
 }
 body[class*="_page_ews31-multi-locations"] #wpbody-content .form-table th{
-  color:#344054;
+  color:var(--wfo-ink-2,#344054);
   font-weight:600;
   width:180px;
 }

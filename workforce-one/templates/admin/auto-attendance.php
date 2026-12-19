@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Auto Attendance: add / edit a rule, the list of rules, and bulk Sign Out.
  * Script: assets/js/admin-organization.js (confirms Delete and bulk Sign Out).
@@ -11,11 +12,13 @@
  * @var object[] $emps               employees with attendance tracking
  * @var string $working_days_label
  * @var string $bulk_url
+ * @var bool $ramadan_on             Ramadan working hours are on (3.31.186)
  */
 if (!defined('ABSPATH')) exit;
 $names = [0 => 'Sunday', 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday'];
 ?>
 <div class="wrap"><h1>Auto Attendance</h1><p>Automatically record real Sign In / Sign Out events for selected employees. Leave days and company holidays are skipped and recurring rules remain active.</p>
+<?php if (!empty($ramadan_on)): ?><div class="notice notice-warning" id="ews-auto-ramadan"><p><strong>Ramadan hours are on:</strong> these rules have fixed times that do not change in Ramadan. Review them if Sign Out should follow the Ramadan times.</p></div><?php endif; ?>
 <?php if ($saved): ?><div class="notice notice-success is-dismissible"><p>Auto Attendance Rule saved.</p></div><?php endif; ?>
 <?php if ($bulk): ?><div class="notice notice-success is-dismissible"><p>Auto Sign Out completed for <strong><?php echo (int) $bulk['done']; ?></strong> signed-in employee<?php echo $bulk['done'] === 1 ? '' : 's'; ?>.<?php echo $bulk['skipped'] ? ' ' . (int) $bulk['skipped'] . ' skipped.' : ''; ?><?php echo $bulk['failed'] ? ' ' . (int) $bulk['failed'] . ' failed.' : ''; ?></p></div><?php endif; ?>
 

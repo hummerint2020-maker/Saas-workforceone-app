@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin "Achievements". Styles: assets/css/admin-achievements.css; script: assets/js/admin-achievements.js.
  *
@@ -22,8 +23,8 @@ $cell = static function ($p, string $remaining_label, string $complete_label) {
     if (!$p['achievement']) { echo '<td><span class="wfo-ach-complete">🏆 ' . esc_html($complete_label) . '</span></td>'; return; }
     echo '<td><div class="wfo-ach-progress-cell"><div class="wfo-ach-progress-head"><span class="wfo-ach-progress-title">' . esc_html($p['achievement']) . '</span><span class="wfo-ach-progress-value">' . (int) $p['current'] . ' / ' . (int) $p['target'] . '</span></div>';
     echo '<div class="wfo-ach-progress-track"><div class="wfo-ach-progress-fill" style="width:' . (int) $p['pct'] . '%"></div></div>';
-    $text = esc_html(sprintf($remaining_label, (int) $p['remaining']));
-    echo '<div class="wfo-ach-progress-sub">' . ($p['near'] ? '<span class="wfo-ach-near"><span class="wfo-ach-near-dot"></span>' . $text . '</span>' : $text) . '</div>';
+    $text = sprintf($remaining_label, (int) $p['remaining']);
+    echo '<div class="wfo-ach-progress-sub">' . ($p['near'] ? '<span class="wfo-ach-near"><span class="wfo-ach-near-dot"></span>' . esc_html($text) . '</span>' : esc_html($text)) . '</div>';
     if ($p['earned']) {
         echo '<div class="wfo-ach-progress-earned">';
         foreach ($p['earned'] as $label) echo '<span class="wfo-ach-earned-pill">' . esc_html($label) . '</span>';

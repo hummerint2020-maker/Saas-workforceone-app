@@ -38,7 +38,7 @@ final class TrueTypeFont
             $this->tables[substr($data, $rec, 4)] = ['offset' => $this->u32($rec + 8), 'length' => $this->u32($rec + 12)];
         }
         foreach (['head', 'hhea', 'maxp', 'hmtx', 'loca', 'glyf', 'cmap'] as $t) {
-            if (!isset($this->tables[$t])) throw new \RuntimeException('Not a usable TrueType font: no ' . $t . ' table.');
+            if (!isset($this->tables[$t])) throw new \RuntimeException('Not a usable TrueType font: no ' . $t . ' table.'); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the plugin's own font files, caught by the PDF writer
         }
         $head = $this->tables['head']['offset'];
         $this->unitsPerEm = $this->u16($head + 18);
@@ -63,7 +63,7 @@ final class TrueTypeFont
     public static function fromFile(string $path): self
     {
         $data = @file_get_contents($path);
-        if ($data === false) throw new \RuntimeException('Font not found: ' . $path);
+        if ($data === false) throw new \RuntimeException('Font not found: ' . $path); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the plugin's own font files, caught by the PDF writer
         return new self($data);
     }
 

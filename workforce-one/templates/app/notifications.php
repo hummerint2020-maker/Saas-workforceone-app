@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app → Notifications (look A: grouped by day). Styles: assets/css/app-notifications.css;
  * phone alerts strip and row clicks: assets/js/notifications.js (push subscribe / unsubscribe through

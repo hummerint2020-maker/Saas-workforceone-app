@@ -110,8 +110,9 @@ trait EWS_Admin_Nav_Trait {
                 $a='#toplevel_page_ews31 .wp-submenu a[href="admin.php?page='.esc_attr($slug).'"]';
                 $sel[]=$a;$sel[]='#toplevel_page_ews31 .wp-submenu li:has(> '.substr($a,strlen('#toplevel_page_ews31 .wp-submenu ')).')';
             }
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS selectors built from esc_attr() slugs
             echo '<style>'.($sel?implode(',',$sel).'{display:none!important}':'')
-                .'.wfo-admin-nav{margin:12px 20px 0 2px}.wfo-admin-nav-section{font-size:12px;color:#646970;margin:0 0 4px}.wfo-admin-nav .nav-tab-wrapper{margin:0}</style>'; // phpcs:ignore WordPress.Security.EscapeOutput -- built from esc_attr() slugs
+                .'.wfo-admin-nav{margin:12px 20px 0 2px}.wfo-admin-nav-section{font-size:12px;color:#646970;margin:0 0 4px}.wfo-admin-nav .nav-tab-wrapper{margin:0}</style>';
         });
     }
 

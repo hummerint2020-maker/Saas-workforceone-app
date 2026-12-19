@@ -78,7 +78,7 @@ final class Gemini
     {
         $json = json_decode($body, true);
         $msg = is_array($json) ? (string) ($json['error']['message'] ?? '') : '';
-        return mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($msg))), 0, 200);
+        return mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($msg))), 0, 200); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- a pure class that runs without WordPress (unit tests)
     }
 
     /**
@@ -121,7 +121,7 @@ final class Gemini
      */
     public static function cleanText(string $text, int $max): string
     {
-        $text = strip_tags($text);
+        $text = strip_tags($text); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- a pure class that runs without WordPress (unit tests)
         $text = preg_replace('#\b(?:https?|ftp|javascript|data):\S*#i', '', $text);
         $text = preg_replace('/[\x00-\x08\x0B-\x1F\x7F]|\x{202A}|\x{202B}|\x{202C}|\x{202D}|\x{202E}|\x{2066}|\x{2067}|\x{2068}|\x{2069}/u', '', (string) $text);
         $text = trim((string) preg_replace('/[ \t]+/u', ' ', (string) $text));

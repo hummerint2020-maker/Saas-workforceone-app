@@ -98,8 +98,8 @@ trait EWS_Advances_Trait {
         if(!$this->advances_enabled())return [];
         global $wpdb;$t=$this->advances_tables();
         $out=[];
-        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM {$t['advances']} WHERE employee_id=%d ORDER BY id DESC LIMIT %d",(int)$employee_id,(int)$limit)) as $a){
-            $ins=(array)$wpdb->get_results($wpdb->prepare("SELECT * FROM {$t['instalments']} WHERE advance_id=%d ORDER BY month,seq",(int)$a->id));
+        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE employee_id=%d ORDER BY id DESC LIMIT %d",$t['advances'],(int)$employee_id,(int)$limit)) as $a){
+            $ins=(array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE advance_id=%d ORDER BY month,seq",$t['instalments'],(int)$a->id));
             $taken=0;$left=0.0;$due=[];
             foreach($ins as $i){if((int)$i->taken_run_id>0){$taken++;}else{$left+=(float)$i->amount;$due[]=$i;}}
             $state=['Pending'=>'waiting','Approved'=>'approved','Rejected'=>'rejected','Cancelled'=>'withdrawn'][$a->status]??($a->status==='Paid'?($due?'paying':'done'):'withdrawn');
@@ -204,7 +204,7 @@ trait EWS_Advances_Trait {
         $go=function($args)use($back){wp_safe_redirect(add_query_arg($args,$back));exit;};
         if(!$this->advances_enabled() || !$id || !in_array($decision,['approve','reject'],true))$go(['adv_error'=>'access']);
         global $wpdb;$t=$this->advances_tables();
-        $a=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$t['advances']} WHERE id=%d",$id));
+        $a=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$t['advances'],$id));
         if(!$a || $a->status!=='Pending')$go(['adv_done'=>1]);
         $ar=$this->approval_find_request('salary_advance','salary_advance',$id);
         $posted=$this->approval_posted_step();   // the level the page showed (3.31.122)
@@ -245,7 +245,7 @@ trait EWS_Advances_Trait {
     private function advance_approval_card($id,$light=false){
         if(!$this->advances_enabled())return null;
         global $wpdb;$t=$this->advances_tables();
-        $a=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$t['advances']} WHERE id=%d AND status='Pending'",(int)$id));
+        $a=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d AND status='Pending'",$t['advances'],(int)$id));
         if(!$a)return null;
         if($light)return ['employee_id'=>(int)$a->employee_id,'tone'=>'advance','since'=>(string)$a->requested_at];   // no salary, no instalments, no name for the counts (3.31.148)
         $salary=$this->advance_salary((int)$a->employee_id);$limit=Advances::limit($salary,$this->advance_settings());
@@ -294,7 +294,9 @@ trait EWS_Advances_Trait {
         global $wpdb;$t=$this->advances_tables();
         $ids=array_map(function($e){return (int)$e->id;},$emps);$ph=implode(',',array_fill(0,count($ids),'%d'));
         $leaving=[];foreach($emps as $e)if(!(int)$e->active && !empty($e->last_working_day) && substr((string)$e->last_working_day,0,7)===$month)$leaving[(int)$e->id]=true;
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare()
         $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT i.*,a.instalments total FROM {$t['instalments']} i JOIN {$t['advances']} a ON a.id=i.advance_id WHERE a.status='Paid' AND i.taken_run_id=0 AND i.employee_id IN ($ph) AND (i.month<=%s OR i.month>%s) ORDER BY i.month,i.seq",array_merge($ids,[$month,$month])));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
         $out=[];$rest=[];$rest_ids=[];
         foreach($rows as $r){
             $eid=(int)$r->employee_id;
@@ -327,7 +329,9 @@ trait EWS_Advances_Trait {
         $take=array_values(array_unique(array_filter($take)));
         if(!$take)return true;
         $ph=implode(',',array_fill(0,count($take),'%d'));
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare()
         $n=$wpdb->query($wpdb->prepare("UPDATE {$t['instalments']} SET taken_run_id=%d WHERE taken_run_id=0 AND id IN ($ph)",array_merge([(int)$run_id],$take)));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         if($n===false)return false;
         // Every instalment on the payslips must be taken by this run; fewer means another month took one meanwhile (3.31.116).
         return (int)$n===count($take)?true:'changed';
@@ -336,7 +340,7 @@ trait EWS_Advances_Trait {
     /** Reopening a month gives its instalments back. @return int|false rows changed (any number), false on a database error */
     private function advance_release_run($run_id){
         global $wpdb;$t=$this->advances_tables();
-        return $wpdb->query($wpdb->prepare("UPDATE {$t['instalments']} SET taken_run_id=0 WHERE taken_run_id=%d",(int)$run_id));
+        return $wpdb->query($wpdb->prepare("UPDATE %i SET taken_run_id=0 WHERE taken_run_id=%d",$t['instalments'],(int)$run_id));
     }
 
     /** What an employee still owes, for the warning when they are made inactive. */
@@ -352,9 +356,10 @@ trait EWS_Advances_Trait {
     }
 
     public function admin_advances(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->advances_can_pay())wp_die('Access denied');
         global $wpdb;$t=$this->advances_tables();
-        $rows=$this->advances_enabled()?(array)$wpdb->get_results("SELECT * FROM {$t['advances']} WHERE status IN ('Approved','Paid','Pending') ORDER BY CASE status WHEN 'Approved' THEN 0 WHEN 'Paid' THEN 1 ELSE 2 END,id DESC LIMIT 300"):[];
+        $rows=$this->advances_enabled()?(array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE status IN ('Approved','Paid','Pending') ORDER BY CASE status WHEN 'Approved' THEN 0 WHEN 'Paid' THEN 1 ELSE 2 END,id DESC LIMIT 300",$t['advances'])):[];
         $list=[];$by_emp=[];
         foreach($rows as $a){
             $eid=(int)$a->employee_id;
@@ -371,8 +376,9 @@ trait EWS_Advances_Trait {
         elseif($err!=='')$notice=['type'=>'error','text'=>['date'=>__('Pick the day it was paid.','workforce-one'),'closed'=>__('That instalment was already taken in a closed month.','workforce-one'),
             'self'=>__('You cannot pay or move your own advance. Someone else must.','workforce-one'),'inactive'=>__('This employee has left, so the advance cannot be paid.','workforce-one'),
             'moves'=>__('This advance was already moved the most times allowed.','workforce-one')][$err]??$this->advance_error_text($err)];
-        echo $this->render_template('admin/advances',['on'=>$this->advances_enabled(),'rows'=>$list,'notice'=>$notice,'post_url'=>admin_url('admin-post.php'),'today'=>current_time('Y-m-d'),
+        $this->print_template('admin/advances',['on'=>$this->advances_enabled(),'rows'=>$list,'notice'=>$notice,'post_url'=>admin_url('admin-post.php'),'today'=>current_time('Y-m-d'),
             'money'=>function($v){return $this->advance_money($v);},'features_url'=>admin_url('admin.php?page=ews31-features#ews-advances'),'settings'=>$this->advance_settings()]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     /** admin-post ews_advance_paid: Finance records an approved advance as paid; its instalments are planned. */
@@ -385,14 +391,14 @@ trait EWS_Advances_Trait {
         $d=\DateTimeImmutable::createFromFormat('!Y-m-d',$on);
         if(!$d || $d->format('Y-m-d')!==$on || $on>current_time('Y-m-d')){wp_safe_redirect(add_query_arg('adv_error','date',$back));exit;}
         global $wpdb;$t=$this->advances_tables();
-        $a=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$t['advances']} WHERE id=%d AND status='Approved'",$id));
+        $a=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d AND status='Approved'",$t['advances'],$id));
         if(!$a){wp_safe_redirect(add_query_arg('adv_error','access',$back));exit;}
         // Not for oneself, and not for someone who has left: no payslip would take the instalments.
         $me=$this->current_employee();
         if($me && (int)$me->id===(int)$a->employee_id){wp_safe_redirect(add_query_arg('adv_error','self',$back));exit;}
         $borrower=$this->people_employee((int)$a->employee_id);
         if(!$borrower || !(int)$borrower->active){wp_safe_redirect(add_query_arg('adv_error','inactive',$back));exit;}
-        $method=in_array($_POST['paid_method']??'',['cash','transfer'],true)?(string)$_POST['paid_method']:'cash';
+        $method=isset($_POST['paid_method']) && 'transfer'===$_POST['paid_method']?'transfer':'cash';   // exactly as before: anything but "transfer" is cash
         if($wpdb->query('START TRANSACTION')===false){wp_safe_redirect(add_query_arg('adv_error','save',$back));exit;}
         $ok=$wpdb->update($t['advances'],['status'=>'Paid','paid_on'=>$on,'paid_method'=>$method,'paid_note'=>mb_substr(sanitize_text_field(wp_unslash($_POST['paid_note']??'')),0,190),'paid_by'=>(int)get_current_user_id()],['id'=>$id,'status'=>'Approved'])===1;
         $parts=Advances::split((float)$a->amount,(int)$a->instalments);$months=Advances::months($on,(int)$a->instalments);
@@ -412,14 +418,14 @@ trait EWS_Advances_Trait {
         $back=wp_get_referer()?:admin_url('admin.php?page=ews31-advances');
         if(!$this->advances_enabled() || !$this->advances_can_pay()){wp_safe_redirect(add_query_arg('adv_error','access',$back));exit;}
         global $wpdb;$t=$this->advances_tables();
-        $i=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$t['instalments']} WHERE id=%d",$iid));
+        $i=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$t['instalments'],$iid));
         if(!$i){wp_safe_redirect(add_query_arg('adv_error','access',$back));exit;}
         $me=$this->current_employee();
         if($me && (int)$me->id===(int)$i->employee_id){wp_safe_redirect(add_query_arg('adv_error','self',$back));exit;}
         if((int)$i->taken_run_id>0){wp_safe_redirect(add_query_arg('adv_error','closed',$back));exit;}
         $max=$this->advance_settings()['max_moves'];
-        if($max>0 && (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$t['instalments']} WHERE advance_id=%d AND moved=1",(int)$i->advance_id))>=$max){wp_safe_redirect(add_query_arg('adv_error','moves',$back));exit;}
-        $months=array_map('strval',(array)$wpdb->get_col($wpdb->prepare("SELECT month FROM {$t['instalments']} WHERE advance_id=%d",(int)$i->advance_id)));
+        if($max>0 && (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE advance_id=%d AND moved=1",$t['instalments'],(int)$i->advance_id))>=$max){wp_safe_redirect(add_query_arg('adv_error','moves',$back));exit;}
+        $months=array_map('strval',(array)$wpdb->get_col($wpdb->prepare("SELECT month FROM %i WHERE advance_id=%d",$t['instalments'],(int)$i->advance_id)));
         $to=Advances::after($months);
         $wpdb->update($t['instalments'],['month'=>$to,'moved'=>1],['id'=>$iid]);
         $this->audit('advance_instalment_moved','salary_advance',(int)$i->advance_id,'instalment '.(int)$i->seq.': '.$i->month.' → '.$to);

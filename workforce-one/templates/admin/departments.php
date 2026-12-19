@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Departments: create / edit a department and its manager; archive a department once it
  * has no active employees or teams. Script: assets/js/admin-organization.js (confirms Archive).

@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Schedule change requests (3.31.169): the days of a request, each person · day · old → new, with a warning line.
  * Included by templates/app/approvals.php (the HR card) and templates/app/requests.php (the days not applied).

@@ -42,6 +42,8 @@ jobs:
         run: vendor/bin/phpcs --standard=phpcs.xml.dist
       - name: Unit tests
         run: vendor/bin/phpunit
+      - name: AI evaluation set builds and its expected plans validate (no network; docs/tasks/ai-prompts.md)
+        run: php tests/ai_eval/run.php --dry
       - name: Translations complete
         run: python3 tests/check_translations.py
       - name: Module boundaries do not grow (docs/architecture/modules.md)
@@ -148,6 +150,12 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_schedule_config.py "$S"
       - name: Feature Configuration page behaviour tests
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_features.py "$S"
+      - name: Feature Configuration one section at a time (only its own settings, refused posts change nothing, dependents confirmed, audit per change)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_features_sections.py "$S"
+      - name: Feature Configuration's new layout over HTTP (off by default, the switch, a form per card with its own fields, nothing changed by an untouched card, view-only cards)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_features_tabs.py "$S"
+      - name: Ramadan working hours (off changes nothing, the switch, Ramadan times, exceptions, the dates, the chip, the day-before notices)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_ramadan.py "$S"
       - name: Employees page behaviour tests
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_employees.py "$S"
       - name: Sign In / Out Report behaviour tests
@@ -180,6 +188,10 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_speed.py "$S"
       - name: Attendance Insights (employee app)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_app_insights.py "$S"
+      - name: Attendance Insights, the Pulse look (employee app; off by default)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_app_insights_pulse.py "$S"
+      - name: Dark mode (switch, the employee's choice, Appearance colours; off by default)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_dark_mode.py "$S"
       - name: Leave and Overtime pages (employee app)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_view.py "$S"
       - name: Dashboard (employee app)
@@ -204,10 +216,14 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_reports_2.py "$S"
       - name: AI on reports with Groq (Gemini stays the default; Groq needs a sealed key; the key only in its header; whole lists shown, 20 rows explained; Groq's refusals)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_groq.py "$S"
+      - name: AI on reports, better instructions (language, labels, Ramadan, clarifying question, suggestion, name choice)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_prompts.py "$S"
       - name: WhatsApp notifications (off by default; a sealed key and a connected number; linking by START code from the typed number; neutral texts; summary, quiet hours; retries without duplicates; STOP)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_whatsapp.py "$S"
       - name: WhatsApp W2, approving leave by swipe-reply (off by default; opt-in; one prompt instead of the short line; approve, reject with a reason, no swipe, decided in the app first; limits; quiet hours; STOP and off close prompts)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_whatsapp_leave.py "$S"
+      - name: 'WhatsApp hidden numbers link by the code alone (off by default; the limits; approvals only from the hidden id; switched off)'
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_whatsapp_lid.py "$S"
       - name: Corrections balance in My requests (off by default; corrections left this month, to HR or refused, no limit, with leave)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_corrections_balance.py "$S"
       - name: Leave return (off by default; a leave changed more than once, HR records a return, the changed days report)
@@ -310,6 +326,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_notification_links.py "$S"
       - name: Offline screen (settings, page, service worker, preview)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_offline_screen.py "$S"
+      - name: Offline mode (off changes nothing, the switch, kept pages, the phone key, presses sent later, manager, waiting, Log out)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_offline_mode.py "$S"
       - name: System messages (off changes nothing, the switch, who may edit, saving in English and Arabic, refused texts, back to default, needs review)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_system_messages.py "$S"
       - name: Organization chart (off by default, settings, the chart, loops refused, job titles, My team and who sees whom)
@@ -365,10 +383,16 @@ jobs:
         run: WP_CLI="wp --path=$WP" node tests/push_sync_browser.js
       - name: Offline screen in Chromium (no internet, Sign In pressed, server down, back online)
         run: WP_CLI="wp --path=$WP" node tests/offline_browser.js
+      - name: Sign In buttons never stay dead (3.31.192)
+        run: WP_CLI="wp --path=$WP" node tests/signin_stuck_browser.js
+      - name: Offline mode in Chromium (kept pages, Sign In pressed offline and sent later, network lost, Log out guard)
+        run: WP_CLI="wp --path=$WP" OFFLINE_SHOTS="$S" node tests/offline_mode_browser.js
       - name: Organization chart in Chromium (branches drawn when opened, panel, search, zoom, Arabic, phone width, My team)
         run: WP_CLI="wp --path=$WP" node tests/org_chart_browser.js
       - name: My approvals in a browser (approve several at once, a reason to reject, Arabic on a phone, My requests)
         run: WP_CLI="wp --path=$WP" node tests/my_approvals_browser.js
+      - name: Feature Configuration's new layout in a browser (tabs, search, a Save per card without a reload, the confirmation inside the page, someone else's save, view-only, no JavaScript, Arabic on a phone)
+        run: WP_CLI="wp --path=$WP" FT_SHOTS="$S" node tests/features_tabs_browser.js
       - name: HR letters in a browser (the request sheet, approve and download, template chips, a phone)
         run: WP_CLI="wp --path=$WP" HL_SHOTS="$S" node tests/hr_letters_browser.js
       - name: Occasions in a browser (Sign In / Out reachable during a moment, never a tap, reduced motion, the kiosk's code uncovered)
@@ -379,6 +403,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" node tests/login_assist_browser.js
       - name: Skeleton loading in a browser (off changes nothing; a slow page shows the next screen's outline, a phone, reduced motion)
         run: WP_CLI="wp --path=$WP" node tests/skeleton_browser.js
+      - name: Attendance Insights, the Pulse look, in a browser (every number opens its people, refresh, phone, right to left, dark)
+        run: WP_CLI="wp --path=$WP" node tests/insights_pulse_browser.js
       - name: Confirmations before a decision in a browser (a decision on the button or in a hidden field, switched off)
         run: node tests/confirmations_browser.js
       - name: Tasks search in a browser (the column counts follow it)
@@ -417,6 +443,12 @@ jobs:
           test ! -e "$(tail -1 "$S/letters_dir.txt")"
           wp eval 'global $wpdb; $n=(int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name IN (\"ews_occasions\",\"ews_feature_occasions\")")+(int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key LIKE \"ews\\_occasion%\""); echo "Occasions left: $n\n"; if($n) exit(1);' --path="$WP"
           wp eval 'global $wpdb; $o=$wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE \"ews\\_hr\\_%\" OR option_name=\"ews_feature_hr_letters\""); $cap=get_role("administrator")->has_cap("ews_manage_hr_letters"); echo "HR letters options: ".count($o).", capability: ".(int)$cap."\n"; if($o||$cap) exit(1);' --path="$WP"
+      # Plugin Check cannot count the values of an IN (...) list built to its length; WordPress can, and with WP_DEBUG it
+      # logs "wpdb::prepare was called incorrectly" when the placeholders and the values differ. None in the whole run.
+      - name: Every prepare() got as many values as placeholders
+        run: |
+          if grep -i "wpdb::prepare" "$WP/wp-content/debug.log"; then echo "prepare() was called with the wrong number of values"; exit 1; fi
+          echo "no wrong placeholder counts"
       - name: Debug log
         if: always()
         run: |

@@ -12,6 +12,7 @@ use WorkforceOne\Leave\Balance;
 trait EWS_Employee_Profile_Trait {
 
     public function admin_employee_profile(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_manage_employees'))wp_die('Access denied');
         global $wpdb;
         $employee_id=absint($_GET['employee_id']??0);
@@ -31,7 +32,9 @@ trait EWS_Employee_Profile_Trait {
         // Today: the first Sign In is judged against this employee's own shift.
         $today=current_time('Y-m-d');
         $schedule=$this->schedule_for_employee_date($employee_id,$today);
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; tl_live() is a fixed condition
         $events=(array)$wpdb->get_results($wpdb->prepare("SELECT event_type,event_at FROM {$this->time_logs} WHERE employee_id=%d AND work_date=%s AND event_type IN ('sign_in','late_sign_in','sign_out')".$this->tl_live()." ORDER BY event_at ASC",$employee_id,$today));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
         $in=null;$out='';
         foreach($events as $ev){
             if(!$in && ($ev->event_type==='sign_in'||$ev->event_type==='late_sign_in'))$in=$ev;
@@ -40,7 +43,7 @@ trait EWS_Employee_Profile_Trait {
         $planned=$schedule?$schedule->status:'Not Set';
         $today_result=ProfileSummary::todayResult($planned,$in?$this->sign_in_classification($in->event_at,$employee_id):null,$in&&$in->event_type==='late_sign_in');
 
-        $period_start=date('Y-m-d',strtotime('-29 days',current_time('timestamp')));
+        $period_start=gmdate('Y-m-d',strtotime('-29 days',current_time('timestamp')));
         [$att_rows]=$this->report_attendance_data($period_start,$today,'all',$employee_id,'all',$emp->active?'active':'all');
         $att_rows=(array)$att_rows;
         $recent=[];
@@ -59,8 +62,8 @@ trait EWS_Employee_Profile_Trait {
         if($this->presence_verification_enabled() && $this->can('ews_manage_attendance')){
             [,$presence_table]=$this->presence_tables();
             $presence=[
-                'locations'=>(array)$wpdb->get_results("SELECT id,name FROM {$this->locations} WHERE active=1 ORDER BY name ASC"),
-                'latest'=>(array)$wpdb->get_results($wpdb->prepare("SELECT v.*,l.name location_name FROM {$presence_table} v LEFT JOIN {$this->locations} l ON l.id=v.location_id WHERE v.employee_id=%d ORDER BY v.id DESC LIMIT 5",$employee_id)),
+                'locations'=>(array)$wpdb->get_results($wpdb->prepare("SELECT id,name FROM %i WHERE active=1 ORDER BY name ASC",$this->locations)),
+                'latest'=>(array)$wpdb->get_results($wpdb->prepare("SELECT v.*,l.name location_name FROM %i v LEFT JOIN %i l ON l.id=v.location_id WHERE v.employee_id=%d ORDER BY v.id DESC LIMIT 5",$presence_table,$this->locations,$employee_id)),
             ];
             if(!$presence['locations'])$presence=null;
         }
@@ -77,7 +80,7 @@ trait EWS_Employee_Profile_Trait {
 
         $shift=$this->shift_for_employee($employee_id);$hours=$this->working_hours($employee_id);
         $user=$emp->wp_user_id?get_userdata((int)$emp->wp_user_id):null;
-        echo $this->render_template('admin/employee-profile',[
+        $this->print_template('admin/employee-profile',[
             'emp'=>$emp,'employee_id'=>$employee_id,
             'initials'=>ProfileSummary::initials((string)$emp->name),
             'photo'=>(($emp->profile_image_type??'')==='photo' && !empty($emp->profile_image_url))?$emp->profile_image_url:'',
@@ -92,7 +95,7 @@ trait EWS_Employee_Profile_Trait {
                 'edit_url'=>add_query_arg(['page'=>'ews31-employee-profile','employee_id'=>$employee_id,'edit_details'=>1],admin_url('admin.php')).'#ews-details',
                 'cancel_url'=>add_query_arg(['page'=>'ews31-employee-profile','employee_id'=>$employee_id],admin_url('admin.php')),'today'=>current_time('Y-m-d')],
             'shift'=>$shift?$shift['name']:'Company Default',
-            'hours'=>$this->format_time_label($hours['start']).' – '.$this->format_time_label($hours['end']),
+            'hours'=>$this->format_time_label($hours['start']).' – '.$this->format_time_label($hours['end']).(!empty($hours['ramadan'])?' · '.__('Ramadan hours','workforce-one'):''),   // 3.31.186
             'today'=>['planned'=>$planned,'note'=>$schedule&&$schedule->note?$schedule->note:'Schedule status','result'=>$today_result,
                 'in'=>$in?date_i18n('g:i A',strtotime($in->event_at)):'','out'=>$out?date_i18n('g:i A',strtotime($out)):''],
             'stats'=>ProfileSummary::attendance($att_rows),'recent'=>$recent,
@@ -102,5 +105,6 @@ trait EWS_Employee_Profile_Trait {
             'planner'=>$this->sp_profile_view($employee_id),   // schedule planner (3.31.170): null when off
             'shift_history'=>$this->shift_history_view($employee_id),'can_change_shift'=>$this->can('ews_manage_employees'),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 }

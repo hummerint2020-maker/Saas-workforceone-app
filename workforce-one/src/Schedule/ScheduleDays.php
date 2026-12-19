@@ -44,7 +44,8 @@ final class ScheduleDays
                 $shift = [
                     'id' => (int) ($h['shift_id'] ?? 0), 'name' => (string) ($labels[(string) ($h['shift_name'] ?? '')] ?? ($h['shift_name'] ?? '')), 'start' => (string) $h['start'], 'end' => (string) $h['end'],
                     'overnight' => $overnight, 'grace_minutes' => (int) ($h['grace'] ?? 0),
-                ] + LocalTime::shiftSpan($date, (string) $h['start'], (string) $h['end'], $overnight, $tz);
+                ] + LocalTime::shiftSpan($date, (string) $h['start'], (string) $h['end'], $overnight, $tz)
+                    + (!empty($h['ramadan']) ? ['ramadan' => true] : []);   // Ramadan working hours (3.31.186): only on such a day
             }
             $out[] = [
                 'date' => $date, 'weekday' => $weekday, 'working_weekday' => in_array($weekday, $workingWeekdays, true),

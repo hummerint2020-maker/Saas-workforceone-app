@@ -74,11 +74,17 @@ trait EWS_Corrections_Trait {
         ) $c;");
         // ews_time_logs: where an event came from, and which correction added it / which event it replaces.
         if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$this->time_logs))===$this->time_logs){
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             $have=(array)$wpdb->get_col("SHOW COLUMNS FROM {$this->time_logs}",0);
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             foreach(['source'=>'VARCHAR(20) NULL','corrects_id'=>'BIGINT UNSIGNED NULL','correction_id'=>'BIGINT UNSIGNED NULL'] as $col=>$def){
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
                 if(!in_array($col,$have,true))$wpdb->query("ALTER TABLE {$this->time_logs} ADD COLUMN {$col} {$def}");
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             }
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             if(!$wpdb->get_var("SHOW INDEX FROM {$this->time_logs} WHERE Key_name='corrects_id'"))$wpdb->query("ALTER TABLE {$this->time_logs} ADD KEY corrects_id (corrects_id)");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         }
     }
 
@@ -132,7 +138,7 @@ trait EWS_Corrections_Trait {
     private function cx_started($emp){
         $c=substr((string)($emp->created_at??''),0,10);
         // created_at is the database server's clock (often UTC), work dates the site's: one day of margin, never a wrong refusal.
-        if(CorrectionRules::isDate($c))$c=date('Y-m-d',strtotime($c.' -1 day'));
+        if(CorrectionRules::isDate($c))$c=gmdate('Y-m-d',strtotime($c.' -1 day'));
         $first=$this->services()->timeLogStore()->firstWorkDate((int)$emp->id);
         $days=array_filter([$c,$first],function($d){return CorrectionRules::isDate($d);});
         return $days?min($days):'';
@@ -500,12 +506,12 @@ trait EWS_Corrections_Trait {
         if($ok===false)return 'save';
         if($ok!==1)return 'done';
         $sch=$this->schedule_for_employee_date((int)$emp->id,(string)$c->work_date);
-        $ids=[];
+        $ids=[];   // an approved offline press stays "Offline" in the time log (3.31.183)
         foreach($plan['events'] as $ev){
             $orig=$plan['supersede']===$ev['type']?($ev['type']==='sign_in'?$day['in']:$day['out']):null;
             $row=['employee_id'=>(int)$emp->id,'user_id'=>(int)$emp->wp_user_id?:get_current_user_id(),'work_date'=>(string)$c->work_date,'event_type'=>$ev['type'],'event_at'=>$ev['at'],
                 'scheduled_status'=>$orig?(string)$orig->scheduled_status:($sch?(string)$sch->status:'Not Set'),'location_status'=>'correction','created_at'=>$now,
-                'source'=>'correction','correction_id'=>$id,'corrects_id'=>$orig?(int)$orig->id:null];
+                'source'=>(string)($c->source??'')==='offline'?'offline':'correction','correction_id'=>$id,'corrects_id'=>$orig?(int)$orig->id:null];
             if($orig && isset($orig->location_id))$row+=['location_id'=>$orig->location_id,'branch_flag'=>$orig->branch_flag];
             if($wpdb->insert($this->time_logs,$row)===false)return 'save';
             $ids[]=(int)$wpdb->insert_id;
@@ -551,12 +557,12 @@ trait EWS_Corrections_Trait {
         $diff=round($after-$before,2);
         if(abs($diff)<0.01)return '';
         $to=$month;
-        for($i=0;$i<36;$i++){$to=date('Y-m',strtotime($to.'-01 +1 month'));if(!$this->payroll_run($to))break;}
+        for($i=0;$i<36;$i++){$to=gmdate('Y-m',strtotime($to.'-01 +1 month'));if(!$this->payroll_run($to))break;}
         global $wpdb;
         $reason=sprintf('Attendance correction #%d for %s (closed month %s)',(int)$c->id,$c->work_date,$month);
         $t=$this->payroll_tables()['adjustments'];
         // Once per correction (3.31.90): a retry never adds the difference twice.
-        $done=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$t} WHERE employee_id=%d AND reason=%s",(int)$c->employee_id,$reason));
+        $done=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE employee_id=%d AND reason=%s",$t,(int)$c->employee_id,$reason));
         $note=$to.' '.($diff>0?'+':'−').number_format(abs($diff),2);
         if(!$done){
             $ok=$wpdb->insert($t,['employee_id'=>(int)$c->employee_id,'month'=>$to,'kind'=>$diff>0?'bonus':'deduction','amount'=>abs($diff),'reason'=>$reason,'created_by'=>get_current_user_id(),'created_at'=>current_time('mysql')],['%d','%s','%s','%f','%s','%d','%s']);
@@ -687,7 +693,7 @@ trait EWS_Corrections_Trait {
             if($st==='pending_hr')return $this->ux_modal(__('Request sent','workforce-one'),__('Your request went to HR for approval. You will get a notification when it is decided.','workforce-one'),'success');
             return $this->ux_modal(__('Request sent','workforce-one'),__('Your manager will review it. You will get a notification when it is decided.','workforce-one'),'success');
         }
-        $done=sanitize_key($_GET['cx_done']);
+        $done=sanitize_key($_GET['cx_done']??'');
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         $m=['approved'=>[__('Approved','workforce-one'),__('The day is corrected. The original record is kept, and the correction is in the Audit Log under your name.','workforce-one')],
             'rejected'=>[__('Rejected','workforce-one'),__('The employee will see your note.','workforce-one')],
@@ -708,7 +714,7 @@ trait EWS_Corrections_Trait {
         if(!$emp)return [];
         $s=$this->correction_settings();
         $today=current_time('Y-m-d');
-        $from=date('Y-m-d',strtotime($today.' -'.(int)$s['deadline_days'].' days'));
+        $from=gmdate('Y-m-d',strtotime($today.' -'.(int)$s['deadline_days'].' days'));
         $reqs=[];
         foreach($this->services()->correctionStore()->recentFor((int)$emp->id,$from,$today) as $r)$reqs[$r->work_date]=$r;
         $overtime=$this->overtime_approved_dates((int)$emp->id,$from,$today);
@@ -788,6 +794,8 @@ trait EWS_Corrections_Trait {
             foreach($query->toDecideHr() as $r)$rows[]=$r;
         }
         $rows=array_values(array_filter($rows,function($r)use($me){return (int)$r->employee_user_id!==$me;}));
+        // Offline presses behind these cards in one query, not one per card (3.31.183, performance review).
+        $this->offline_press_prefetch(array_map(function($r){return (string)($r->source??'')==='offline'?(int)$r->id:0;},$rows));
         foreach($rows as $r)$r->evidence=$this->cx_evidence($r);
         return $this->cx_with_steps($rows);
     }
@@ -808,7 +816,7 @@ trait EWS_Corrections_Trait {
         if(method_exists($this,'presence_tables')){
             [,$v]=$this->presence_tables();
             if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$v))===$v){
-                foreach((array)$wpdb->get_results($wpdb->prepare("SELECT status,created_at,verified_at,kiosk_id FROM {$v} WHERE employee_id=%d AND created_at BETWEEN %s AND %s ORDER BY created_at ASC",$eid,$date.' 00:00:00',$date.' 23:59:59')) as $p){
+                foreach((array)$wpdb->get_results($wpdb->prepare("SELECT status,created_at,verified_at,kiosk_id FROM %i WHERE employee_id=%d AND created_at BETWEEN %s AND %s ORDER BY created_at ASC",$v,$eid,$date.' 00:00:00',$date.' 23:59:59')) as $p){
                     $presence[]=['time'=>substr((string)$p->created_at,11,5),'status'=>(string)$p->status,'verified'=>$p->verified_at?substr((string)$p->verified_at,11,5):'','kiosk'=>(bool)$p->kiosk_id];
                 }
             }
@@ -839,7 +847,8 @@ trait EWS_Corrections_Trait {
         $types=array_column($live,'type');
         return ['events'=>$events,'has_in'=>(bool)array_intersect($types,['sign_in','late_sign_in']),'has_out'=>in_array('sign_out',$types,true),'last'=>$last?['time'=>substr((string)$last->event_at,11,5),'status'=>(string)$last->location_status,'distance'=>$last->distance_meters!==null?(int)round((float)$last->distance_meters):null]:null,
             'presence'=>$presence,'schedule'=>$sch?(string)$sch->status:'','shift'=>$h['start'].' – '.$h['end'],'month_count'=>$this->cx_month_count($eid,$date),'limit'=>(int)$s['monthly_limit'],
-            'photo_url'=>$this->cx_photo_url($c)];
+            'photo_url'=>$this->cx_photo_url($c)]
+            +((string)($c->source??'')==='offline'?['offline'=>$this->offline_press_evidence((int)$c->id)]:[]);   // an offline press (3.31.183)
     }
 
     private function corrections_content(){
@@ -859,7 +868,7 @@ trait EWS_Corrections_Trait {
         $s=$this->correction_settings();
         return $this->render_template('app/corrections',[
             'emp'=>$emp,'mine'=>$mine,'decide'=>$decide,'settings'=>$s,'used'=>$emp?$this->cx_month_count((int)$emp->id,current_time('Y-m-d')):0,
-            'month'=>date_i18n('F',current_time('timestamp')),'resets'=>date_i18n('j F',strtotime(date('Y-m-01',current_time('timestamp')).' +1 month')),
+            'month'=>date_i18n('F',current_time('timestamp')),'resets'=>date_i18n('j F',strtotime(gmdate('Y-m-01',current_time('timestamp')).' +1 month')),
             'post_url'=>admin_url('admin-post.php'),'change'=>function($c){return $this->cx_change_text($c);},'type_label'=>function($t){return $this->cx_type_label($t);},
             'status_label'=>function($s){return $this->cx_status_label($s);},'day_label'=>function($d){return $this->cx_day_label($d);},
             'notice'=>isset($_GET['cx_done'])?sanitize_key($_GET['cx_done']):'','sent'=>isset($_GET['cx_sent'])?sanitize_key($_GET['cx_sent']):'', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
@@ -873,6 +882,7 @@ trait EWS_Corrections_Trait {
     /** WP-Cron every 5 minutes: once a day at the set time, a reminder to everyone still signed in (CorrectionRequests, 3.31.143). */
     public function corrections_tick(){
         $this->services()->correctionRequests()->tick();
+        $this->offline_mode_tick();   // offline Sign Outs waiting for their Sign In (3.31.183; nothing while offline mode is off)
     }
 
     /** @return int people reminded */
@@ -885,6 +895,7 @@ trait EWS_Corrections_Trait {
     private function cx_admin_url($args=[]){ return add_query_arg($args,admin_url('admin.php?page=ews31-corrections')); }
 
     public function admin_corrections(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->cx_is_hr())wp_die('Access denied');
         $this->ensure_corrections_schema_once();
         $tab=sanitize_key($_GET['tab']??'list');
@@ -920,7 +931,8 @@ trait EWS_Corrections_Trait {
             $data+=['employees'=>$this->people_active_list(5000),'types'=>array_combine(CorrectionSettings::TYPES,array_map(function($x){return $this->cx_type_label($x);},CorrectionSettings::TYPES)),
                 'old'=>isset($_GET['cx_error'])?(array)get_transient('ews_cx_direct_'.get_current_user_id()):[]];
         }
-        echo $this->render_template('admin/corrections',$data); // phpcs:ignore WordPress.Security.EscapeOutput -- the template escapes
+        $this->print_template('admin/corrections',$data);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     /** Corrections per employee and department in a month, by type and outcome. */
@@ -957,9 +969,12 @@ trait EWS_Corrections_Trait {
             $rows[]=[(string)$c->employee_name,(string)$c->dept,(string)$c->work_date,$this->cx_type_label($c->type),$this->cx_change_text($c),(string)$c->reason,$this->cx_status_label($c->status),(string)$c->source,(string)$c->requested_at,(string)$c->decided_name,(string)$c->decided_at,(string)$c->decision_note,(string)$c->payroll_note];
         }
         $this->audit('report_export','report',0,'Attendance corrections CSV '.$month);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         $f=fopen('php://temp','w+');
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         fwrite($f,"\xEF\xBB\xBF");   // UTF-8 BOM: Excel shows Arabic names correctly
         foreach($rows as $r)fputcsv($f,\WorkforceOne\Support\Csv::row($r));
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         rewind($f);$csv=(string)stream_get_contents($f);fclose($f);
         Download::send($csv,'text/csv; charset=utf-8','attendance-corrections-'.$month.'.csv');
     }

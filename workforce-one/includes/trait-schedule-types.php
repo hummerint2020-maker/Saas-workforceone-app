@@ -81,7 +81,7 @@ trait EWS_Schedule_Types_Trait {
     private function schedule_leave_dates($employee_id,$from,$to){
             global $wpdb;
             $out=[];
-            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT work_date,status FROM {$this->schedule} WHERE employee_id=%d AND work_date BETWEEN %s AND %s",(int)$employee_id,$from,$to)) as $r){
+            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT work_date,status FROM %i WHERE employee_id=%d AND work_date BETWEEN %s AND %s",$this->schedule,(int)$employee_id,$from,$to)) as $r){
                 $status=trim((string)$r->status);   // as report_days() reads it
                 $type=$this->schedule_type_config($status);
                 if(\WorkforceOne\Attendance\Insights::planCategory($status,$type?(string)($type['attendance_rule']??''):null)==='Leave')$out[(string)$r->work_date]=true;

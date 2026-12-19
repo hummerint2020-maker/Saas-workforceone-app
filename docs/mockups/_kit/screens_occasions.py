@@ -40,6 +40,11 @@ BALLOON = '<ellipse fill="%s" cx="12" cy="9" rx="6.5" ry="7.5"/><path fill="%s" 
 PUMPKIN = ('<path fill="%s" d="M12 7.5c-1.5-.9-3.6-.9-5 0C4.6 9 4 11.4 4 13.6c0 3.6 2.6 6.4 5.5 6.4.9 0 1.7-.3 2.5-.8.8.5 1.6.8 2.5.8 2.9 0 5.5-2.8 5.5-6.4 0-2.2-.6-4.6-3-6.1-1.4-.9-3.5-.9-5 0z"/>'
            '<path fill="%s" d="M11.2 3.5h1.8l-.3 4.2h-1.2z"/><path fill="#2B1B3D" fill-opacity=".75" d="M8 12l1.6-1.6L11 12zM13 12l1.4-1.6L16 12zM8.5 15c1.2 1.5 5.8 1.5 7 0l-1 2.2c-1.6.8-3.4.8-5 0z"/>')
 BAT = '<path fill="%s" d="M12 9.5c.6-1.3 1.4-1.8 1.4-1.8l.2 1.4c1.6-.2 3.6.6 5.4 2.4-1.4-.2-2.2.4-2.4 1.6-.9-.9-2-1-2.6-.3-.4-.6-1.2-.8-2-.4-.8-.4-1.6-.2-2 .4-.6-.7-1.7-.6-2.6.3-.2-1.2-1-1.8-2.4-1.6 1.8-1.8 3.8-2.6 5.4-2.4l.2-1.4s.8.5 1.4 1.8z"/>'
+SNOWFLAKE = ('<g fill="none" stroke="%s" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/>'
+             '<path d="M9.6 4.2 12 6.4l2.4-2.2M9.6 19.8 12 17.6l2.4 2.2M4.1 10.6l3.1-.8-.7-3.2M19.9 13.4l-3.1.8.7 3.2M4.1 13.4l3.1.8-.7 3.2M19.9 10.6l-3.1-.8.7-3.2"/></g>')
+TREE = '<path fill="%s" d="M12 1.8l4.6 6.1h-2.3l4.3 5.6h-2.5L20.6 19H3.4l4.5-5.5H5.4l4.3-5.6H7.4z"/><rect fill="%s" x="10.6" y="19" width="2.8" height="3.2" rx=".6"/>'
+BAUBLE = ('<circle fill="%s" cx="12" cy="14" r="7"/><rect fill="%s" x="10.3" y="4.6" width="3.4" height="3" rx=".8"/>'
+          '<path fill="none" stroke="%s" stroke-width="1" d="M12 4.6c-1.2-1.8 1.2-2.6 0-3.1"/><path fill="#fff" fill-opacity=".45" d="M8.5 11.5a4 4 0 0 1 3-2.6.8.8 0 0 1 .3 1.5 2.6 2.6 0 0 0-1.9 1.7.8.8 0 0 1-1.4-.6z"/>')
 RIBBON = '<rect fill="%s" x="10" y="0" width="4" height="8"/><rect fill="%s" x="10" y="8" width="4" height="8"/><rect fill="%s" x="10" y="16" width="4" height="8"/>'
 
 # key: (label ar, en), (greeting ar, en), palette [ink, a, b, c], [motif 1, 2, 3], kind
@@ -52,6 +57,8 @@ OCCASIONS = {
                  [CRESCENT % '#F5C451', STAR % '#2BA36B', CONFETTI % '#BFF0D4'], 'stars'),
     'eid_adha': (('عيد الأضحى', 'Eid al-Adha'), ('عيد أضحى مبارك', 'Eid al-Adha Mubarak'), ['#5A3410', '#C8792A', '#F5C451', '#3C8D5A'],
                  [CRESCENT % '#F5C451', STAR % '#C8792A', STAR % '#3C8D5A'], 'stars'),
+    'christmas': (('عيد الميلاد المجيد', 'Christmas'), ('عيد ميلاد مجيد', 'Merry Christmas'), ['#0F3D2E', '#C8102E', '#1F7A4D', '#F5C451'],
+                  [SNOWFLAKE % '#7FB3D5', TREE % ('#1F7A4D', '#7A4A22'), BAUBLE % ('#C8102E', '#F5C451', '#F5C451')], 'snow'),
     'new_year': (('رأس السنة', 'New Year'), ('سنة سعيدة', 'Happy New Year'), ['#3B1F5C', '#F5C451', '#D6338A', '#C9D3E0'],
                  [CONFETTI % '#F5C451', CONFETTI % '#D6338A', SPARK % '#C9D3E0'], 'confetti'),
     'halloween': (('الهالوين', 'Halloween'), ('هالوين سعيد', 'Happy Halloween'), ['#2B1B3D', '#F2761B', '#6A2C91', '#FFB36B'],
@@ -576,6 +583,7 @@ def build():
         'eid_adha': lambda: mm.eid(svg, 'eid_adha', CRESCENT % '#F5C451', STAR % '#FFE7A3', LANTERN % ('#C99A2E', '#F5C451', '#F5C451', '#C99A2E'),
                                    ('radial-gradient(circle at 50% 35%,#8A5420 0%,#5A3410 55%,#2E1A06 100%)', gold, 'rgba(245,196,81,.55)', '#F5C451',
                                     'عيد أضحى مبارك', 'كل سنة وانتم طيبين · من فريق Workforce One', 'Eid al-Adha Mubarak from the Workforce One team', ['#F5C451', '#C8792A', '#FFF6D0', '#3C8D5A'])),
+        'christmas': mm.christmas,
         'new_year': mm.new_year,
         'national': mm.national,
     }
@@ -601,7 +609,7 @@ def build():
         ('2. Each occasion on a phone · كل مناسبة على الموبايل', 'Top bar and background: a few seconds of movement, then still. The Sign In / Out button in the tab bar is never covered.',
          [('dash-' + k, OCCASIONS[k][0][1] + ' · ' + OCCASIONS[k][0][0], 'phone') for k in COMPANY] + [('dash-off', 'Off (today) · من غير مناسبة', 'phone')]),
         ('3. Falling over the whole screen · تنزل على الشاشة كلها', 'Falls once for a few seconds under the tab bar, never takes a tap, then is gone (reload to replay).',
-         [('dash-ramadan-full', 'Ramadan, full screen · رمضان، الشاشة كلها', 'phone'), ('halloween-moment', 'Halloween moment, once a day (reload to replay) · لحظة الهالوين', 'phone'), ('ramadan-moment', 'Ramadan moment, once a day · لحظة رمضان', 'phone')] + [(k + '-moment', OCCASIONS[k][0][1] + ' moment · ' + OCCASIONS[k][0][0], 'phone') for k in ('valentine', 'eid_fitr', 'eid_adha', 'new_year', 'national')]),
+         [('dash-ramadan-full', 'Ramadan, full screen · رمضان، الشاشة كلها', 'phone'), ('halloween-moment', 'Halloween moment, once a day (reload to replay) · لحظة الهالوين', 'phone'), ('ramadan-moment', 'Ramadan moment, once a day · لحظة رمضان', 'phone')] + [(k + '-moment', OCCASIONS[k][0][1] + ' moment · ' + OCCASIONS[k][0][0], 'phone') for k in ('valentine', 'eid_fitr', 'eid_adha', 'christmas', 'new_year', 'national')]),
         ('4. Birthdays · أعياد الميلاد', 'Omar on his birthday (only he sees it); Mona on the birthday of the General Manager, whom the administrator picked (everyone sees it).',
          [('birthday-cake', 'The cake, once a day (reload to replay) · التورتة، مرة في اليوم', 'phone'), ('birthday-me', 'My birthday · عيد ميلادي', 'phone'), ('birthday-everyone', 'A picked person · شخص مختار', 'phone')]),
         ('5. Sign In / Out, the menu, the login page · الحضور والقائمة وصفحة الدخول', '',

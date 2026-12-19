@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin "Feature Configuration" page. Styles: assets/css/admin-features.css.
  *
@@ -21,6 +22,7 @@
  * @var array<string,array> $offline_texts   OfflineScreen::TEXTS
  * @var array<string,string[]> $offline_sections  OfflineScreen::SECTIONS
  * @var string $offline_preview             the offline page in preview mode (add &preview=off|press|down)
+ * @var array{enabled:int,max_delay_hours:int,monthly_cap:int} $offline_mode  Settings\OfflineMode::config() (3.31.183)
  * @var array{enabled:int,audience:string,employee_view:string,wide_span:int,title_required:int} $org  Settings\OrgChartSettings::config() (3.31.97)
  * @var string $org_url                     wp-admin → People → Org chart
  * @var array{manager_decides:int,on_return:string,who:string,ask_on_leave:string} $substitute  Approvals\Substitutes::settings() (3.31.107)
@@ -57,6 +59,11 @@
  * @var bool $saved
  * @var string|null $error
  * @var string $post_url
+ * @var callable(string):void $mark a card starts here (3.31.185: the new layout cuts the page into its cards; the classic one prints nothing)
+ * @var string $layout_offer the new layout's offer, '' when not shown (3.31.185)
+ * @var array<string,mixed> $ramadan Ramadan working hours (3.31.186): ramadan_features_view()
+ * @var callable(string):bool $opens whether a page this card links to is there for this person (3.31.185: a page that exists only
+ *      while its feature is on, or for some people, is not linked to otherwise; it answered "not found")
  */
 if (!defined('ABSPATH')) exit;
 $switch = static function (string $name, bool $checked, string $label = 'Enabled') {
@@ -66,6 +73,7 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
 <div class="wrap"><h1>Feature Configuration</h1>
 <?php if ($saved): ?><div class="notice notice-success is-dismissible"><p>Feature configuration saved.</p></div><?php endif; ?>
 <?php if ($error): ?><div class="notice notice-error is-dismissible"><p><?php echo esc_html($error); ?></p></div><?php endif; ?>
+<?php echo $layout_offer; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built and escaped by features_layout_offer() (3.31.185). ?>
 <div class="wfo-features-shell" style="margin-top:18px">
 <div class="wfo-features-intro"><p>Enable or disable optional Workforce One features. Disabling a feature hides it from users and blocks direct access to its functionality.</p></div>
 <form method="post" action="<?php echo esc_url($post_url); ?>">
@@ -89,28 +97,30 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
 <input type="hidden" name="health_present" value="1">
 <input type="hidden" name="system_messages_present" value="1">
 <input type="hidden" name="skeleton_present" value="1">
+<input type="hidden" name="dark_mode_present" value="1">
+<input type="hidden" name="insights_pulse_present" value="1">
 
-<div class="wfo-feature-section"><div class="wfo-feature-head">
+<?php $mark('tasks'); ?><div class="wfo-feature-section"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Tasks</div><div class="wfo-feature-desc">Native Workforce One task management with personal tasks, manager assignment, priorities and due dates.</div></div>
     <?php $switch('tasks_enabled', $on['tasks']); ?>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-corrections"><div class="wfo-feature-head">
-    <div><div class="wfo-feature-title">Attendance Corrections</div><div class="wfo-feature-desc">Employees ask to correct a forgotten Sign In / Sign Out or a wrong time; the manager decides with the day's evidence; HR can correct directly. Recorded events are never changed. <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-corrections&tab=settings')); ?>">Settings</a></div></div>
+<?php $mark('corrections'); ?><div class="wfo-feature-section" id="ews-corrections"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title">Attendance Corrections</div><div class="wfo-feature-desc">Employees ask to correct a forgotten Sign In / Sign Out or a wrong time; the manager decides with the day's evidence; HR can correct directly. Recorded events are never changed.<?php if ($opens('ews31-corrections')): ?> <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-corrections&tab=settings')); ?>">Settings</a><?php endif; ?></div></div>
     <?php $switch('corrections_enabled', $on['corrections']); ?>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-attendance-cards"><div class="wfo-feature-head">
+<?php $mark('attendance_cards'); ?><div class="wfo-feature-section" id="ews-attendance-cards"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Attendance card details', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('On the Attendance page, each card (Employees, Present, Late, Absent, Attendance rate) opens a list with the person, the day and the time: sign-in and sign-out, the minutes late against the person\'s shift, or where an absent person was planned. It shows the same people the manager sees on the page, with the page\'s own filters. Off by default.', 'workforce-one'); ?></div></div>
     <?php $switch('attendance_cards_enabled', $on['attendance_cards']); ?>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-leave-type"><div class="wfo-feature-head">
+<?php $mark('leave_type'); ?><div class="wfo-feature-section" id="ews-leave-type"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Leave type on the Attendance page', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('A day of approved leave shows its type (Annual, Sick, Casual, or any type in Leave Types) instead of "Leave", with a Leave days card. A day set to leave by hand and a company holiday show as before. Off by default.', 'workforce-one'); ?></div></div>
     <?php $switch('leave_type_enabled', $on['leave_type']); ?>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-attendance-page-cards"><div class="wfo-feature-head">
+<?php $mark('att_page_cards'); ?><div class="wfo-feature-section" id="ews-attendance-page-cards"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Attendance page cards', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('The cards shown above the Attendance grid, for every manager.', 'workforce-one'); ?></div></div>
 </div>
     <fieldset class="wfo-lt-cards"><legend class="screen-reader-text"><?php esc_html_e('Attendance page cards', 'workforce-one'); ?></legend>
@@ -122,7 +132,7 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
     <p class="description"><?php esc_html_e('All shown by default, as today. A hidden card is only taken off the page; the numbers stay in the reports.', 'workforce-one'); ?></p>
 </div>
 
-<div class="wfo-feature-section" id="ews-my-approvals"><div class="wfo-feature-head">
+<?php $mark('my_approvals'); ?><div class="wfo-feature-section" id="ews-my-approvals"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">My approvals and My requests</div><div class="wfo-feature-desc">One inbox in the app for every request waiting for a person's decision (leave, overtime, corrections, swaps, face reset), with its level, how long it has waited and the path, and approving several at once. Each employee also gets My requests, to follow their requests level by level and withdraw one still waiting. The approval lists inside each page stay. Who decides, the reason to reject and when a request is overdue: <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-approvals')); ?>">Approval Workflows</a>.</div></div>
     <?php $switch('my_approvals_enabled', $on['my_approvals']); ?>
 </div>
@@ -147,13 +157,13 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
     <input type="hidden" name="my_requests_cx_balance_present" value="1"><?php $switch('my_requests_cx_balance_enabled', $on['my_requests_cx_balance']); ?>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-hub-reports"><div class="wfo-feature-head">
+<?php $mark('hub_reports'); ?><div class="wfo-feature-section" id="ews-hub-reports"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Requests Hub reports', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('A Reports tab on the Requests Hub: every request in every status, who decided it and when, with a CSV and Excel export. View only: requests are still decided on the first tab and in My approvals. Off, the Requests Hub is exactly as today.', 'workforce-one'); ?> <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-requests')); ?>"><?php esc_html_e('Requests Hub', 'workforce-one'); ?></a></div></div>
     <input type="hidden" name="hub_reports_present" value="1"><?php $switch('hub_reports_enabled', $on['hub_reports']); ?>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-advances"><div class="wfo-feature-head">
-    <div><div class="wfo-feature-title"><?php esc_html_e('Salary advances', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Employees ask for an advance from My requests → New request and choose how many months to pay it back over. It is decided on the approval engine (by default the direct manager, then Finance); Finance records it as paid, and the instalments come off the pay from the month after.', 'workforce-one'); ?> <a href="<?php echo esc_url($advances_url); ?>"><?php esc_html_e('Advances', 'workforce-one'); ?></a></div></div>
+<?php $mark('advances'); ?><div class="wfo-feature-section" id="ews-advances"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Salary advances', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Employees ask for an advance from My requests → New request and choose how many months to pay it back over. It is decided on the approval engine (by default the direct manager, then Finance); Finance records it as paid, and the instalments come off the pay from the month after.', 'workforce-one'); ?><?php if ($opens('ews31-advances')): ?> <a href="<?php echo esc_url($advances_url); ?>"><?php esc_html_e('Advances', 'workforce-one'); ?></a><?php endif; ?></div></div>
     <?php $switch('advances_enabled', $on['advances']); ?>
 </div>
 <div class="wfo-feature-fields">
@@ -165,8 +175,8 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
     <label><input type="checkbox" name="advance_one_open" value="1" <?php checked(!empty($advance['one_open'])); ?>> <?php esc_html_e('One open advance at a time', 'workforce-one'); ?></label>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-hr-letters"><div class="wfo-feature-head">
-    <div><div class="wfo-feature-title"><?php esc_html_e('HR letters', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Employees ask HR for a letter from My requests; it goes through the "HR Letter" approval workflow (HR at one level by default). Each type is a PDF made from its template, a file HR uploads, or the request only.', 'workforce-one'); ?> <a href="<?php echo esc_url($hr_letters['page_url']); ?>"><?php esc_html_e('Types & templates', 'workforce-one'); ?></a> · <a href="<?php echo esc_url($hr_letters['workflow_url']); ?>"><?php esc_html_e('The "HR Letter" workflow', 'workforce-one'); ?></a></div></div>
+<?php $mark('hr_letters'); ?><div class="wfo-feature-section" id="ews-hr-letters"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('HR letters', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Employees ask HR for a letter from My requests; it goes through the "HR Letter" approval workflow (HR at one level by default). Each type is a PDF made from its template, a file HR uploads, or the request only.', 'workforce-one'); ?><?php if ($opens('ews31-hr-letters')): ?> <a href="<?php echo esc_url($hr_letters['page_url']); ?>"><?php esc_html_e('Types & templates', 'workforce-one'); ?></a><?php endif; ?> · <a href="<?php echo esc_url($hr_letters['workflow_url']); ?>"><?php esc_html_e('The "HR Letter" workflow', 'workforce-one'); ?></a></div></div>
     <?php $switch('hr_letters_enabled', $on['hr_letters']); ?>
 </div>
 <?php if ($on['hr_letters'] && !$hr_letters['hr_set']): ?><div class="notice notice-warning inline"><p><?php esc_html_e('HR is not set in Approval Workflows: requests will go to the administrators.', 'workforce-one'); ?></p></div><?php endif; ?>
@@ -186,12 +196,12 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
 // Occasions (3.31.145, docs/tasks/occasions.md; mockup docs/mockups/occasions/features).
 $occ = $occasions['s'];
 $occ_labels = ['valentine' => __('Valentine\'s Day', 'workforce-one'), 'ramadan' => __('Ramadan', 'workforce-one'), 'eid_fitr' => __('Eid al-Fitr', 'workforce-one'),
-    'eid_adha' => __('Eid al-Adha', 'workforce-one'), 'new_year' => __('New Year', 'workforce-one'), 'halloween' => __('Halloween', 'workforce-one'),
+    'eid_adha' => __('Eid al-Adha', 'workforce-one'), 'christmas' => __('Christmas', 'workforce-one'), 'new_year' => __('New Year', 'workforce-one'), 'halloween' => __('Halloween', 'workforce-one'),
     'national' => __('National day · Egypt', 'workforce-one'), 'company_birthday' => __('The company\'s birthday', 'workforce-one'), 'birthday' => __('The employee\'s birthday', 'workforce-one')];
 $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60], 'card_line' => [__('The line under it', 'workforce-one'), 120],
     'moment_title' => [__('The big words of the occasion\'s moment', 'workforce-one'), 40], 'moment_line' => [__('The line under the moment', 'workforce-one'), 120]];
 ?>
-<div class="wfo-feature-section" id="ews-occasions"><div class="wfo-feature-head">
+<?php $mark('occasions'); ?><div class="wfo-feature-section" id="ews-occasions"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Occasions', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Decorations and colours for an occasion on the employee app, the login page and kiosks. You switch it on and off; nothing starts by itself.', 'workforce-one'); ?></div></div>
     <?php $switch('occasions_enabled', $on['occasions']); ?>
 </div>
@@ -238,7 +248,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <p class="occ-help"><?php esc_html_e('In the employee\'s birthday you may write {name} for their first name, and {years} in the company\'s birthday for the number of years.', 'workforce-one'); ?></p>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-app-api"><div class="wfo-feature-head">
+<?php $mark('app_api'); ?><div class="wfo-feature-section" id="ews-app-api"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Mobile app API', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Lets the Android and iPhone apps read the signed-in employee’s profile and menu, their own schedule and today’s attendance. Read only: it changes no rule, permission or request, and an employee can only ever read their own data. Off, the apps get “disabled” and nothing else changes.', 'workforce-one'); ?></div></div>
     <?php $switch('app_api_enabled', $on['app_api']); ?>
 </div>
@@ -246,8 +256,8 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <label><input type="checkbox" name="api_refresh_safe" value="1" <?php checked(!empty($on['api_refresh_safe'])); ?>> <?php esc_html_e('Safer app sign-in refresh: a phone that refreshes its sign-in several times at once, or retries, stays signed in (up to 4 more times within 30 seconds); a database error no longer signs it out. Off: as before.', 'workforce-one'); ?></label>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-system-health"><div class="wfo-feature-head">
-    <div><div class="wfo-feature-title"><?php esc_html_e('System health', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Measures how long Workforce One’s pages, actions and scheduled jobs take, their database queries, memory and PHP errors, and lists what to look at first. The data stays in this site’s database; nothing is sent anywhere. Adds about 1 ms to a Workforce One request.', 'workforce-one'); ?> <a href="<?php echo esc_url($health_url); ?>"><?php esc_html_e('System health', 'workforce-one'); ?></a></div></div>
+<?php $mark('health'); ?><div class="wfo-feature-section" id="ews-system-health"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('System health', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Measures how long Workforce One’s pages, actions and scheduled jobs take, their database queries, memory and PHP errors, and lists what to look at first. The data stays in this site’s database; nothing is sent anywhere. Adds about 1 ms to a Workforce One request.', 'workforce-one'); ?><?php if ($opens('ews31-system-health')): ?> <a href="<?php echo esc_url($health_url); ?>"><?php esc_html_e('System health', 'workforce-one'); ?></a><?php endif; ?></div></div>
     <?php $switch('health_enabled', $on['health']); ?>
 </div>
 <?php if (is_multisite() && !is_super_admin()): ?><p class="description"><?php esc_html_e('On a network only a super admin can change this.', 'workforce-one'); ?></p><?php endif; ?>
@@ -256,17 +266,27 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <label><span class="wfo-field-label"><?php esc_html_e('Keep the daily history for', 'workforce-one'); ?></span><select name="health_retention_days"><?php foreach (\WorkforceOne\Health\Settings::RETENTION as $d): ?><option value="<?php echo (int) $d; ?>" <?php selected($health_retention, $d); ?>><?php echo esc_html(sprintf(/* translators: %d: days */ __('%d days', 'workforce-one'), $d)); ?></option><?php endforeach; ?></select></label>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-skeleton"><div class="wfo-feature-head">
+<?php $mark('skeleton'); ?><div class="wfo-feature-section" id="ews-skeleton"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Skeleton loading', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('In the app, after a tap on the menu, a grey outline of the next screen (its cards, list or table) shows at once while that screen loads, instead of the old screen staying still. The Attendance cards show grey rows while their list loads. Nothing else changes. Off by default.', 'workforce-one'); ?></div></div>
     <?php $switch('skeleton_enabled', $on['skeleton']); ?>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-system-messages"><div class="wfo-feature-head">
+<?php $mark('insights_pulse'); ?><div class="wfo-feature-section" id="ews-insights-pulse"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Attendance Insights: new look', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('A new look for Attendance Insights in the app: a ring for the day, when people arrived (every 30 minutes) and the week as a heat map. Every number opens the people behind it. Today updates with a Refresh button and when you come back to the app. The wp-admin page does not change. Off: the page looks as it does today.', 'workforce-one'); ?></div></div>
+    <?php $switch('insights_pulse_enabled', $on['insights_pulse']); ?>
+</div></div>
+
+<?php $mark('dark_mode'); ?><div class="wfo-feature-section" id="ews-dark-mode"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Dark mode', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('The employee app can show dark colours. It follows the phone\'s setting, and each employee can choose Light, Dark or Same as phone in My Profile. The dark colours are set in Appearance. Off: the app looks as it does today.', 'workforce-one'); ?> <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-appearance#wfo-dark')); ?>"><?php esc_html_e('Appearance', 'workforce-one'); ?></a></div></div>
+    <?php $switch('dark_mode_enabled', $on['dark_mode']); ?>
+</div></div>
+
+<?php $mark('system_messages'); ?><div class="wfo-feature-section" id="ews-system-messages"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('System messages', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Change the words of the texts the system shows (notifications, notices, errors, buttons), in Arabic and in English. Off: every text is the original; edited texts are kept for when it is turned on again. Who may edit them: the "Manage system messages" permission in Roles.', 'workforce-one'); ?><?php if ($on['system_messages']): ?> <a href="<?php echo esc_url($system_messages_url); ?>"><?php esc_html_e('System messages', 'workforce-one'); ?></a><?php endif; ?></div></div>
     <?php $switch('system_messages_enabled', $on['system_messages']); ?>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-substitutes"><div class="wfo-feature-head">
+<?php $mark('substitutes'); ?><div class="wfo-feature-section" id="ews-substitutes"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('A substitute while a manager is away', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('While a manager is away, the requests that would wait for them wait for their substitute, marked "for" them, in every request type. A manager picks one when they ask for leave, or with "I\'ll be away" in My approvals (any start and end time); HR can set one for anyone.', 'workforce-one'); ?> <a href="<?php echo esc_url($substitutes_url); ?>"><?php esc_html_e('Substitutes', 'workforce-one'); ?></a></div></div>
     <?php $switch('substitutes_enabled', $on['substitutes']); ?>
 </div>
@@ -277,7 +297,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <label><span class="wfo-field-label"><?php esc_html_e('Ask managers for one when they request leave', 'workforce-one'); ?></span><select name="substitute_ask"><option value="optional" <?php selected($substitute['ask_on_leave'], 'optional'); ?>><?php esc_html_e('Optional', 'workforce-one'); ?></option><option value="required" <?php selected($substitute['ask_on_leave'], 'required'); ?>><?php esc_html_e('Required', 'workforce-one'); ?></option><option value="no" <?php selected($substitute['ask_on_leave'], 'no'); ?>><?php esc_html_e('Do not ask (HR sets them)', 'workforce-one'); ?></option></select></label>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-signin-attempts"><div class="wfo-feature-head">
+<?php $mark('signin_attempts'); ?><div class="wfo-feature-section" id="ews-signin-attempts"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Refused Sign In Attempts</div><div class="wfo-feature-desc">Each time the app refuses a Sign In or Sign Out (outside the work location, no face check, not a working day, too early, ...), the attempt is kept with the reason, the time, where the phone was, the device and the IP. A Sign In pressed with no network is sent by the phone later and shown apart; it never counts as attendance. Shown in <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-time-report')); ?>">Sign In / Out</a>.</div></div>
     <?php $switch('evidence_attempts', (bool) $evidence['attempts']); ?>
 </div>
@@ -286,7 +306,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <label><span class="wfo-field-label">Tell the department's managers after this many refusals in a day (0 = never)</span><input type="number" name="evidence_alert" min="0" max="20" value="<?php echo (int) $evidence['alert']; ?>"></label>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-office-minimum"><div class="wfo-feature-head">
+<?php $mark('office_minimum'); ?><div class="wfo-feature-section" id="ews-office-minimum"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Office Minimum', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('A fixed number of people in the office every working day. Whoever sets the schedule sees a warning and the teams under their share; saving is never blocked.', 'workforce-one'); ?></div></div>
     <?php $switch('office_minimum_enabled', $on['office_minimum'], __('Enabled', 'workforce-one')); ?>
 </div>
@@ -338,7 +358,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
         <p class="description"><?php esc_html_e('From the Teams page; a manager of two teams counts once, and people without attendance tracking are not counted. Uses the same "in the office" statuses and reminder as the minimum above.', 'workforce-one'); ?></p></td></tr>
 </table></div></div></div>
 
-<div class="wfo-feature-section" id="ews-gemini"><div class="wfo-feature-head">
+<?php $mark('gemini'); ?><div class="wfo-feature-section" id="ews-gemini"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Google Gemini', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Used by the schedule planner, weekly summary and report questions when Gemini is selected.', 'workforce-one'); ?></div></div>
 </div>
 <?php if (!$planner['can']): ?><p class="description"><?php esc_html_e('Only site administrators can change the Gemini key.', 'workforce-one'); ?></p><?php endif; ?>
@@ -352,7 +372,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <?php if ($planner['key'] === 'set'): ?><p class="description"><?php /* translators: %s: a Gemini model name */ echo esc_html(sprintf(__('Model: %s. When Google no longer offers it to this key, the best one it offers is picked.', 'workforce-one'), $planner['model'])); ?></p><?php endif; ?></td></tr></table>
 </fieldset></div>
 
-<div class="wfo-feature-section" id="ews-ai-reports"><div class="wfo-feature-head">
+<?php $mark('ai_reports'); ?><div class="wfo-feature-section" id="ews-ai-reports"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('AI on reports', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Choose which provider interprets report questions and explains the figures calculated by the plugin.', 'workforce-one'); ?></div></div>
     <?php if (!$ai['can']): ?><span class="wfo-feature-status"><?php echo ($ai['reports'] || $ai['summary']) ? esc_html__('Enabled', 'workforce-one') : esc_html__('Disabled', 'workforce-one'); ?></span><?php endif; ?>
 </div>
@@ -397,7 +417,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
 </fieldset></div>
 
 <?php $lfv = $leave_files; /* leave attachments (3.31.174, docs/tasks/leave-attachments.md) */ ?>
-<div class="wfo-feature-section" id="ews-leave-files"><div class="wfo-feature-head">
+<?php $mark('leave_files'); ?><div class="wfo-feature-section" id="ews-leave-files"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Leave attachments', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('The employee uploads a photo or PDF (a medical report, say) with a leave request, and the approvers see it before they decide. Photo or PDF, up to 3 files, 10 MB each. Off by default.', 'workforce-one'); ?></div></div>
     <?php if ($lfv['can']) { ?><input type="hidden" name="leave_files_present" value="1"><?php $switch('leave_files_enabled', $lfv['on']); } else { ?><span class="wfo-feature-status"><?php echo $lfv['on'] ? esc_html__('Enabled', 'workforce-one') : esc_html__('Disabled', 'workforce-one'); ?></span><?php } ?>
 </div>
@@ -411,9 +431,9 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <tr><th scope="row"><?php esc_html_e('Who sees the files', 'workforce-one'); ?></th><td><p><?php esc_html_e('The employee who sent it, the approvers on its path (and their substitutes), site administrators, and whoever has "See leave attachments" (the EWS Administrator role by default). A leave decided without approval levels: administrators and "See leave attachments" only.', 'workforce-one'); ?> <a href="<?php echo esc_url($lfv['roles_url']); ?>"><?php esc_html_e('Roles & Permissions', 'workforce-one'); ?></a></p></td></tr>
 </table></fieldset></div>
 
-<?php $wa = $whatsapp; include __DIR__ . '/features-whatsapp.php'; /* WhatsApp notifications (3.31.178) */ ?>
+<?php $mark('whatsapp'); ?><?php $wa = $whatsapp; include __DIR__ . '/features-whatsapp.php'; /* WhatsApp notifications (3.31.178) */ ?>
 
-<div class="wfo-feature-section" id="ews-schedule-planner"><div class="wfo-feature-head">
+<?php $mark('schedule_planner'); ?><div class="wfo-feature-section" id="ews-schedule-planner"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Schedule planner', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('A "Plan the week" button on the Attendance page for administrators: fills the empty days with Office or WFH and shows a draft before saving. It runs on your own server: free, and no data leaves the site.', 'workforce-one'); ?></div></div>
     <?php if ($planner['can']) { ?><input type="hidden" name="schedule_planner_present" value="1"><?php $switch('schedule_planner_enabled', $planner['on']); } else { ?><span class="wfo-feature-status"><?php echo $planner['on'] ? esc_html__('Enabled', 'workforce-one') : esc_html__('Disabled', 'workforce-one'); ?></span><?php } ?>
 </div>
@@ -433,7 +453,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
 <div class="notice notice-warning inline"><p><?php esc_html_e('Each use sends Google the employee names, departments, who is a manager, the planned week\'s days, office days, preferred days and the rules: never past weeks, attendance, contact details or pay. On the free tier Google may use this data to improve its products.', 'workforce-one'); ?></p></div>
 </fieldset></div>
 
-<div class="wfo-feature-section" id="ews-week-lock"><div class="wfo-feature-head">
+<?php $mark('week_lock'); ?><div class="wfo-feature-section" id="ews-week-lock"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Week lock', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('From a fixed time every week, next week\'s schedule is final and stays final: managers can no longer change it. Leave and swaps are still applied, and attendance is still fixed through corrections. Off by default.', 'workforce-one'); ?></div></div>
     <?php if ($week_lock_can) { $switch('week_lock_enabled', $on['week_lock'], __('Enabled', 'workforce-one')); } else { ?><span class="wfo-feature-status"><?php echo $on['week_lock'] ? esc_html__('Enabled', 'workforce-one') : esc_html__('Disabled', 'workforce-one'); ?></span><?php } ?>
 </div>
@@ -486,12 +506,47 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
 <?php if ($sc['open'] > 0): ?><p class="wfo-sc-warn"><?php echo esc_html(sprintf(/* translators: %d: requests */ _n('If you switch this off now: %d waiting request will be closed automatically and its manager told.', 'If you switch this off now: %d waiting requests will be closed automatically and their managers told.', $sc['open'], 'workforce-one'), $sc['open'])); ?></p><?php endif; ?>
 </div></fieldset></div>
 
-<div class="wfo-feature-section" id="ews-daily-workers"><div class="wfo-feature-head">
-    <div><div class="wfo-feature-title">Daily Workers</div><div class="wfo-feature-desc">Day labourers without an email or an account: foremen record each site's day from inside the site with a group photo, workers can sign in with their mobile and a PIN, payout sheets and labour cost per project. Never mixed with staff. <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-daily-workers&tab=settings')); ?>">Settings</a></div></div>
+<?php $mark('ramadan'); ?><div class="wfo-feature-section" id="ews-ramadan"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Ramadan working hours', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('In Ramadan each shift works its own Ramadan times. Lateness and early leave are measured from them; work after them is overtime when a request is approved. The pay minute value stays as the rest of the year.', 'workforce-one'); ?></div></div>
+    <?php $switch('ramadan_enabled', !empty($ramadan['on']), __('Enabled', 'workforce-one')); ?>
+</div>
+<input type="hidden" name="ramadan_present" value="1">
+<?php $rmp = $ramadan['period']; $rmf = static function ($d) { return date_i18n('D j M Y', strtotime($d . ' 12:00:00')); }; ?>
+<div class="wfo-rm-period"><strong><?php echo esc_html(sprintf(/* translators: 1: Hijri year, 2: first day, 3: last day, 4: days */ __('Ramadan %1$d: %2$s – %3$s · %4$d days', 'workforce-one'), (int) $ramadan['year'], $rmf($rmp['first']), $rmf($rmp['last']), (int) $ramadan['length'])); ?></strong>
+<span class="wfo-rm-tag<?php echo $ramadan['review'] ? ' is-warn' : ($ramadan['status'][0] === 'now' ? ' is-now' : ''); ?>"><?php
+if ($ramadan['status'][0] === 'now') echo esc_html(sprintf(/* translators: 1: day, 2: days */ __('Day %1$d of %2$d', 'workforce-one'), (int) $ramadan['status'][1], (int) $ramadan['length']));
+elseif ($ramadan['status'][0] === 'ahead' && $ramadan['review']) echo esc_html(sprintf(/* translators: %d: days */ _n('Starts in %d day: review the dates', 'Starts in %d days: review the dates', (int) $ramadan['status'][1], 'workforce-one'), (int) $ramadan['status'][1]));
+elseif ($ramadan['status'][0] === 'ahead') echo esc_html(sprintf(/* translators: %d: days */ _n('Starts in %d day', 'Starts in %d days', (int) $ramadan['status'][1], 'workforce-one'), (int) $ramadan['status'][1]));
+else esc_html_e('Ended', 'workforce-one');
+?></span></div>
+<?php if (empty($ramadan['on'])): ?>
+<p class="description"><?php esc_html_e('Off: nothing changes. Once on, review the dates, choose who is excepted, and set each shift\'s Ramadan times in Schedule Configuration.', 'workforce-one'); ?></p>
+<?php else: ?>
+<div class="wfo-rm-grid">
+    <?php if (!empty($ramadan['first_locked'])): ?><div><strong><?php esc_html_e('First day', 'workforce-one'); ?></strong><p><?php echo esc_html($rmf($rmp['first'])); ?> · <?php esc_html_e('started: it cannot change', 'workforce-one'); ?></p><input type="hidden" name="ramadan_first" value="<?php echo esc_attr($rmp['first']); ?>"></div>
+    <?php else: ?><label><strong><?php esc_html_e('First day', 'workforce-one'); ?></strong><br><select name="ramadan_first"><?php foreach ($ramadan['first_choices'] as $d => $locked): ?><option value="<?php echo esc_attr($d); ?>" <?php selected($rmp['first'], $d); disabled($locked); ?>><?php echo esc_html($rmf($d)); ?></option><?php endforeach; ?></select><br><span class="description"><?php esc_html_e('A day either side of the calculation, if the sighting differs.', 'workforce-one'); ?></span></label><?php endif; ?>
+    <label><strong><?php esc_html_e('Last day', 'workforce-one'); ?></strong><br><select name="ramadan_last"><?php foreach ($ramadan['last_choices'] as $d => $locked): ?><option value="<?php echo esc_attr($d); ?>" <?php selected($rmp['last'], $d); disabled($locked); ?>><?php echo esc_html($rmf($d)); ?></option><?php endforeach; ?></select><br><span class="description"><?php esc_html_e('Ramadan is 29 or 30 days; which one is known on the evening of the 29th.', 'workforce-one'); ?></span></label>
+</div>
+<input type="hidden" name="ramadan_except_present" value="1">
+<p><label><strong><?php esc_html_e('Everyone has Ramadan hours, except:', 'workforce-one'); ?></strong><br>
+<select name="ramadan_except[]" multiple size="6" class="wfo-rm-people"><?php foreach ($ramadan['people'] as $p): ?><option value="<?php echo (int) $p->id; ?>" <?php selected(in_array((int) $p->id, $ramadan['except'], true)); ?>><?php echo esc_html($p->name); ?></option><?php endforeach; ?></select></label></p>
+<?php if ($ramadan['departments']): ?><p><label><?php esc_html_e('Also except a department\'s people:', 'workforce-one'); ?> <select name="ramadan_except_dept"><option value="0">—</option><?php foreach ($ramadan['departments'] as $did => $dname): ?><option value="<?php echo (int) $did; ?>"><?php echo esc_html($dname); ?></option><?php endforeach; ?></select></label> <span class="description"><?php esc_html_e('Added when you save.', 'workforce-one'); ?></span></p><?php endif; ?>
+<p class="description"><?php esc_html_e('Changes count from today. People stay excepted next year until removed.', 'workforce-one'); ?></p>
+<table class="widefat striped wfo-rm-shifts"><thead><tr><th><?php esc_html_e('Shift', 'workforce-one'); ?></th><th><?php esc_html_e('Normal', 'workforce-one'); ?></th><th><?php esc_html_e('In Ramadan', 'workforce-one'); ?></th></tr></thead><tbody>
+<?php foreach ($ramadan['shifts'] as $s): ?><tr><td><?php echo esc_html($s['name']); ?></td><td dir="ltr"><?php echo esc_html($s['start'] . ' – ' . $s['end']); ?></td><td dir="ltr"><?php echo $s['ramadan'] ? '<strong>' . esc_html($s['ramadan']['start'] . ' – ' . $s['ramadan']['end']) . '</strong>' : '<span class="description">' . esc_html__('As normal (no Ramadan times)', 'workforce-one') . '</span>'; ?></td></tr><?php endforeach; ?>
+</tbody></table>
+<?php if (empty($ramadan['any_times'])): ?><div class="notice notice-warning inline"><p><?php esc_html_e('No shift has Ramadan times yet: until one does, nothing changes.', 'workforce-one'); ?></p></div><?php endif; ?>
+<p class="description"><?php esc_html_e('Each shift\'s Ramadan times are set in', 'workforce-one'); ?> <a href="<?php echo esc_url($ramadan['config_url']); ?>"><?php esc_html_e('Schedule Configuration → Shifts', 'workforce-one'); ?></a>. <?php esc_html_e('Employees are told the day before, with their own times (and on WhatsApp when it is on), and again the day before normal hours come back.', 'workforce-one'); ?></p>
+<?php endif; ?>
+<style>#ews-ramadan .wfo-rm-period{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 6px;padding:12px 14px;border-radius:10px;background:#f6f7fb;border:1px solid #e3e5ee}#ews-ramadan .wfo-rm-tag{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#e9f0fb;color:#1d4f91}#ews-ramadan .wfo-rm-tag.is-now{background:#e6f4ea;color:#1e6b3a}#ews-ramadan .wfo-rm-tag.is-warn{background:#fcf0d9;color:#7a4b00}#ews-ramadan .wfo-rm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:12px 0}#ews-ramadan select.wfo-rm-people{min-width:min(420px,100%)}@media (max-width:782px){#ews-ramadan .wfo-rm-grid{grid-template-columns:minmax(0,1fr)}}</style>
+</div>
+
+<?php $mark('daily_workers'); ?><div class="wfo-feature-section" id="ews-daily-workers"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title">Daily Workers</div><div class="wfo-feature-desc">Day labourers without an email or an account: foremen record each site's day from inside the site with a group photo, workers can sign in with their mobile and a PIN, payout sheets and labour cost per project. Never mixed with staff.<?php if ($opens('ews31-daily-workers')): ?> <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-daily-workers&tab=settings')); ?>">Settings</a><?php endif; ?></div></div>
     <?php $switch('daily_workers_enabled', $on['daily_workers']); ?>
 </div></div>
 
-<div class="wfo-feature-section">
+<?php $mark('presence'); ?><div class="wfo-feature-section">
     <div><div class="wfo-feature-title">Presence Layer</div><div class="wfo-feature-desc">Optional workplace presence tools. Dynamic QR Sign-In and manager-requested Presence Verification are independent from normal Sign In / Out.</div></div>
     <div class="wfo-feature-fields">
         <label><input type="checkbox" name="presence_qr_signin" value="1" <?php checked($on['presence_qr']); ?>> Dynamic QR Sign-In</label>
@@ -501,12 +556,12 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <p class="description">Create and manage workplace Kiosks from <strong>Presence Kiosks</strong>. Kiosks only display a rotating QR code and never contain employee credentials.</p>
 </div>
 
-<div class="wfo-feature-section"><div class="wfo-feature-head">
+<?php $mark('vacation'); ?><div class="wfo-feature-section"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Vacation Requests</div><div class="wfo-feature-desc">Employees can submit vacation requests and managers can approve them.</div></div>
     <span style="font-weight:700;color:#008a20">Enabled</span>
 </div></div>
 
-<div class="wfo-feature-section"><div class="wfo-feature-head">
+<?php $mark('breaks'); ?><div class="wfo-feature-section"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Break Management</div><div class="wfo-feature-desc">Informative break tracking with employee notifications and Manager escalation for extended breaks.</div>
         <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:end">
             <label>Breaks per day<br><input type="number" min="1" max="20" name="breaks_per_day" value="<?php echo (int) $breaks['per_day']; ?>" style="width:90px"></label>
@@ -518,7 +573,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <?php $switch('break_enabled', $on['breaks']); ?>
 </div></div>
 
-<div class="wfo-feature-section">
+<?php $mark('early_leave'); ?><div class="wfo-feature-section">
     <div><div class="wfo-feature-title">Early Leave</div><div class="wfo-feature-desc">Manager-approved attendance exception with configurable monthly allowance.</div>
         <div style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:end">
             <label>Max per request (minutes)<br><input type="number" min="1" max="480" name="early_leave_max" value="<?php echo (int) $early_leave['max']; ?>" style="width:120px"></label>
@@ -529,7 +584,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     </div>
 </div>
 
-<div class="wfo-feature-section"><div class="wfo-feature-head">
+<?php $mark('face'); ?><div class="wfo-feature-section"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Face Verification for Sign In</div><div class="wfo-feature-desc">Require local browser face verification before Sign In. Face data stays in the employee browser.</div></div>
     <?php $switch('face_signin_enabled', $on['face']); ?>
 </div>
@@ -553,7 +608,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     </div>
 </div></div>
 
-<div class="wfo-feature-section" id="ews-offline-screen"><div class="wfo-feature-head">
+<?php $mark('offline_screen'); ?><div class="wfo-feature-section" id="ews-offline-screen"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Installed App: Offline Screen</div><div class="wfo-feature-desc">When the phone has no internet, or the server does not answer, the installed app shows this screen instead of the browser's blank page. It is kept on the phone, so it works even when the server is down; it holds no employee data (the employee's own schedule is read from their phone). It shows from the first time the app is opened after this is turned on. Every text below can be changed; an empty box uses the default. In the texts, <code>{time}</code> is the time of the Sign In / Out that did not reach the server, <code>{action}</code> is "Sign In" or "Sign Out", and <code>{updated}</code> is when the schedule was last refreshed. The "pressed with no connection" part needs <a href="#ews-signin-attempts">Refused Sign In Attempts</a> on.</div></div>
     <?php $switch('offline_enabled', (bool) $offline['enabled']); ?>
 </div>
@@ -607,7 +662,22 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
 <style>@media (max-width:1100px){#ews-offline-screen .wfo-offline-grid{grid-template-columns:minmax(0,1fr)!important}}</style>
 </div>
 
-<div class="wfo-feature-section" id="ews-org-chart"><div class="wfo-feature-head">
+<?php $mark('offline_mode'); ?><div class="wfo-feature-section" id="ews-offline-mode"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title">Installed App: Offline Mode</div><div class="wfo-feature-desc">The app works offline: it opens the pages it saved (Dashboard, Sign In, Schedule, My requests, Leave, My Profile, Notifications; never pay or admin pages), and a Sign In / Out pressed offline is kept on the phone and sent when the internet is back. It is accepted automatically when its time is proven, the location is inside the place (Sign In), the face check passes, it arrives within the delay below, within 2 hours of the phone's last connection, and the employee is under the monthly number; otherwise it goes to the manager as an attendance correction marked "Offline", with the evidence. Every offline record is marked "Offline" in reports and the CSV. One phone per employee: a new phone replaces the old one. Needs the Offline Screen above and Attendance Corrections on. Kiosk and QR still need the internet.</div></div>
+    <?php $om_can = current_user_can('manage_options'); if ($om_can) { $switch('offline_mode_enabled', (bool) $offline_mode['enabled']); } else { ?><span class="wfo-feature-status"><?php echo $offline_mode['enabled'] ? 'Enabled' : 'Disabled'; ?></span><?php } ?>
+</div>
+<?php if ($om_can) : ?><input type="hidden" name="offline_mode_present" value="1"><?php else : ?><p class="description">Only site administrators can change offline mode.</p><?php endif; ?>
+<?php $offline_mode_view = isset($offline_mode_view) && is_array($offline_mode_view) ? $offline_mode_view : ['waiting' => 0, 'phones' => 0, 'stopped' => false]; ?>
+<?php if (!empty($offline_mode_view['stopped'])) : ?><div class="notice notice-warning inline" style="margin:10px 0"><p><strong>Stopped:</strong> offline mode needs the Offline Screen and Attendance Corrections on. Turn them on, then turn this off and on again.</p></div><?php endif; ?>
+<?php if (!empty($offline_mode['enabled'])) : ?><p class="description" data-wfo-om-off-note>Turning it off: <?php echo (int) $offline_mode_view['waiting']; ?> Sign Out(s) waiting for their Sign In are kept as Sign In attempts (not attendance); <?php echo (int) $offline_mode_view['phones']; ?> phone(s) are set up. Presses still on phones are kept as attempts when they arrive, and the pages saved on phones are removed. Nothing recorded is changed.</p><?php endif; ?>
+<div class="wfo-feature-fields"<?php echo $om_can ? '' : ' inert'; ?>>
+    <label><span class="wfo-field-label">Longest delay for automatic acceptance (hours)</span><input type="number" name="offline_mode_delay" min="1" max="72" value="<?php echo (int) $offline_mode['max_delay_hours']; ?>" style="width:90px"></label>
+    <label><span class="wfo-field-label">Automatic acceptances per employee a month (0: never automatic)</span><input type="number" name="offline_mode_cap" min="0" max="31" value="<?php echo (int) $offline_mode['monthly_cap']; ?>" style="width:90px"></label>
+</div>
+<p class="description" style="background:#fff8e5;border-inline-start:4px solid #dba617;padding:8px 10px">A deliberately modified phone can choose the press time between its last connection and its arrival. These limits and the "Offline" mark in reports keep it visible to managers.</p>
+</div>
+
+<?php $mark('org_chart'); ?><div class="wfo-feature-section" id="ews-org-chart"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Organization Chart</div><div class="wfo-feature-desc">A chart of who reports to whom, built on each employee's Direct Supervisor (Employees page): nothing is entered twice. Administrators see it in wp-admin → People → <a href="<?php echo esc_url($org_url); ?>">Org chart</a>; employees and managers can see it in the app as "My team" when chosen below. While it is on, the Employees page also has a Job Title for each employee. A supervisor cannot be set under someone who reports to the employee, at any level.</div></div>
     <?php $switch('org_enabled', (bool) $org['enabled']); ?>
 </div>
@@ -626,7 +696,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
 </div>
 </div>
 
-<div class="wfo-feature-section">
+<?php $mark('splash'); ?><div class="wfo-feature-section">
     <div class="wfo-feature-title">PWA Splash Screen</div>
     <div class="wfo-feature-desc">Customize the splash shown when Workforce One opens as a PWA. This affects the installed PWA only.</div>
     <div class="wfo-feature-fields" style="max-width:760px">
@@ -640,7 +710,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     </div>
 </div>
 
-<div class="wfo-feature-section">
+<?php $mark('recognition'); ?><div class="wfo-feature-section">
     <div class="wfo-feature-head"><div><div class="wfo-feature-title">Recognition &amp; Kudos</div><div class="wfo-feature-desc">Peer-to-peer appreciation. Recognition is not a performance score.</div></div><?php $switch('recognition_enabled', $on['recognition']); ?></div>
     <div class="wfo-feature-fields">
         <label><span class="wfo-field-label">Allow employees to give Kudos</span><input type="checkbox" name="recognition_allow_kudos" value="1" <?php checked($on['kudos']); ?>> Employees can send Kudos to colleagues.</label>
@@ -649,7 +719,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     </div>
 </div>
 
-<div class="wfo-feature-section" id="ews-branches">
+<?php $mark('branches'); ?><div class="wfo-feature-section" id="ews-branches">
     <div class="wfo-feature-title">Branches</div>
     <div class="wfo-feature-desc">How an employee's branch is decided when they sign in. A branch is a <a href="<?php echo esc_url($locations_url); ?>">Work Location</a> (<?php echo (int) $branch_count; ?> active); each employee's branches are set on Work Locations.</div>
     <div class="wfo-branch-modes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px">
@@ -669,12 +739,12 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     </div>
 </div>
 
-<div class="wfo-feature-section"><div class="wfo-feature-head">
+<?php $mark('overtime'); ?><div class="wfo-feature-section"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Overtime Requests</div><div class="wfo-feature-desc">Allow employees to request overtime and managers to review it.</div></div>
     <?php $switch('overtime_enabled', $on['overtime']); ?>
 </div></div>
 
-<div class="wfo-feature-section">
+<?php $mark('confirm'); ?><div class="wfo-feature-section">
     <div class="wfo-feature-title">Confirmation Dialogs</div>
     <div class="wfo-feature-desc">Control confirmation prompts for actions that can change or remove data. The global switch overrides all individual settings.</div>
     <p><label><input type="checkbox" name="confirm_global" value="1" <?php checked($on['confirm_global']); ?>> <strong>Enable Confirmation Dialogs</strong></label></p>
@@ -685,9 +755,9 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     </div>
 </div>
 
-<?php echo $privacy_html; // Built and escaped by privacy_settings_section(). ?>
+<?php $mark('privacy'); ?><?php echo $privacy_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built and escaped by privacy_settings_section(). ?>
 
-<div class="wfo-savebar"><span style="color:#667085;font-size:13px">Changes apply after saving this configuration.</span><button class="button button-primary">Save Feature Configuration</button></div>
+<?php $mark(''); ?><div class="wfo-savebar"><span style="color:#667085;font-size:13px">Changes apply after saving this configuration.</span><button class="button button-primary">Save Feature Configuration</button></div>
 </form>
 
 </div>

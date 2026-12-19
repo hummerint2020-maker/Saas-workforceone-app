@@ -73,7 +73,7 @@ trait EWS_Attendance_Cards_Trait {
         if(!in_array($kind,CardLists::KINDS,true))wp_send_json_error(['reason'=>'kind'],400);
         if($kind==='leave'&&!$this->leave_type_enabled())wp_send_json_error(['reason'=>'off'],404);   // switched off since the page was opened: "Not available", no retry
         $order=sanitize_key($_GET['order']??'day')==='employee'?'employee':'day';
-        $offset=max(0,(int)($_GET['offset']??0));
+        $offset=max(0,intval(wp_unslash($_GET['offset']??0)));
         $sc=$this->attendance_scope(wp_unslash($_GET));
         $emps=$sc['matched'];$dates=$sc['dates'];$today=$sc['today'];$holidays=$sc['holidays'];
         // Shift times by day for everyone at once (late minutes, the end of today's shift): attendance_walk() primes them.
@@ -138,8 +138,8 @@ trait EWS_Attendance_Cards_Trait {
                 if($branch&&$this->schedule_type_requires_location($planned)){$bid=($branch['planned'][$eid][$d]??0)?:$this->branch_main_id($eid);$row['branch']=(string)($branch['names'][$bid]??'');}
             }else{
                 $h=$this->working_hours($eid,$d);$end=(int)strtotime($d.' '.$h['end'].':00');if(!empty($h['overnight'])&&$h['start']>$h['end'])$end+=DAY_IN_SECONDS;
-                $row+=['in'=>$in?date('H:i',strtotime((string)$in->event_at)):'','next_day'=>$in&&substr((string)$in->event_at,0,10)!==$d,
-                    'out'=>$outv?date('H:i',strtotime((string)$outv->event_at)):null,
+                $row+=['in'=>$in?gmdate('H:i',strtotime((string)$in->event_at)):'','next_day'=>$in&&substr((string)$in->event_at,0,10)!==$d,
+                    'out'=>$outv?gmdate('H:i',strtotime((string)$outv->event_at)):null,
                     'missing_out'=>CardLists::missingOut((bool)$in,(bool)$outv,$d,$sc['today'],$now,$end)];
                 if($kind==='late'&&$in){$l=$this->att_cards_late($eid,$in);$row['late_min']=$l['min'];$shifts[]=['start'=>$l['start'],'grace'=>$l['grace']];}
             }

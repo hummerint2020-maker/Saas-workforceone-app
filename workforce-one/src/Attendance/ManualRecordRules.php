@@ -36,7 +36,7 @@ final class ManualRecordRules
         if (array_key_exists('employee_found', $f) && !$f['employee_found']) return 'employee';
         $day = substr($f['event_at'], 0, 10);
         if ($day !== $f['work_date']) {
-            $next = date('Y-m-d', (int) strtotime($f['work_date'] . ' +1 day'));
+            $next = gmdate('Y-m-d', (int) strtotime($f['work_date'] . ' +1 day'));
             if (self::isSignIn($f['type']) || empty($f['overnight']) || $day !== $next) return 'date_mismatch';
         }
         $signIn = self::isSignIn($f['type']);

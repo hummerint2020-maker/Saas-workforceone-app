@@ -1,6 +1,8 @@
 <?php
 namespace WorkforceOne\Platform;
 
+if (!defined('ABSPATH')) exit;
+
 use WorkforceOne\Approvals\ApprovalEngine;
 use WorkforceOne\Attendance\AttendanceContext;
 use WorkforceOne\Attendance\AttendanceLog;

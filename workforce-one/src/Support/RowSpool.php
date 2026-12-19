@@ -30,6 +30,7 @@ final class RowSpool implements \IteratorAggregate, \Countable
         $s = serialize($row);
         fseek($this->h, 0, SEEK_END);
         $data = pack('N', strlen($s)) . $s;
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- the spool's own php://temp stream; WP_Filesystem has no streams
         if (fwrite($this->h, $data) !== strlen($data)) throw new \RuntimeException('RowSpool: the temporary stream is full');
         $this->n++;
     }
@@ -53,6 +54,7 @@ final class RowSpool implements \IteratorAggregate, \Countable
     {
         $out = '';
         while (strlen($out) < $len) {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- the spool's own php://temp stream; WP_Filesystem has no streams
             $chunk = fread($this->h, $len - strlen($out));
             if ($chunk === false || $chunk === '') throw new \RuntimeException('RowSpool: the temporary stream ended early');
             $out .= $chunk;

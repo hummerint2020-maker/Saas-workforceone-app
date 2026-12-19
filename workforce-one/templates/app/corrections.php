@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app: Corrections (3.31.74). The employee's requests (waiting / decided) under a summary
  * card, and for a manager or HR the requests they decide, each with what the system recorded that
@@ -65,7 +66,7 @@ $row = static function ($c) use ($icons, $state, $change, $type_label, $status_l
         <?php foreach ($decide as $i => $c): $ev = $c->evidence; ?>
             <div class="wfo-cx-req">
                 <div class="wfo-cx-req-top"><span class="wfo-rq-ico is-person" aria-hidden="true"><?php echo esc_html($initials((string) $c->employee_name)); ?></span>
-                    <div class="wfo-rq-main"><p class="wfo-rq-title"><?php echo esc_html($c->employee_name); ?></p><p class="wfo-rq-meta"><?php echo esc_html($day_label($c->work_date) . ' · ' . $type_label($c->type)); ?></p></div>
+                    <div class="wfo-rq-main"><p class="wfo-rq-title"><?php echo esc_html($c->employee_name); ?></p><p class="wfo-rq-meta"><?php echo esc_html($day_label($c->work_date) . ' · ' . $type_label($c->type)); ?><?php if (isset($ev['offline'])): ?> <span class="wfo-om-badge"><?php esc_html_e('Offline', 'workforce-one'); ?></span><?php endif; ?></p></div>
                     <span class="wfo-rq-state is-level"><?php echo esc_html($c->status === 'pending_hr' ? __('HR', 'workforce-one') : (isset($c->step_order) ? __('Level', 'workforce-one') . ' ' . (int) $c->step_order : __('Manager', 'workforce-one'))); ?></span></div>
                 <p class="wfo-cx-ask"><b><?php echo esc_html($change($c)); ?></b><br>“<?php echo esc_html((string) $c->reason); ?>”</p>
                 <?php if ((int) $c->earlier || (int) $c->above_limit): ?><p class="wfo-cx-level2"><?php echo Icons::svg('alert', 16, 2.2); ?><?php
@@ -80,6 +81,7 @@ $row = static function ($c) use ($icons, $state, $change, $type_label, $status_l
                             if ($e['source'] === 'correction') $bits[] = __('a correction', 'workforce-one');
                             elseif ($e['source'] === 'qr') $bits[] = __('QR', 'workforce-one');
                             elseif ($e['source'] === 'auto') $bits[] = __('automatic', 'workforce-one');
+                            elseif ($e['source'] === 'offline') $bits[] = __('offline', 'workforce-one');
                             if ($e['place'] !== '') $bits[] = $e['place'];
                             if ($e['location_status'] === 'inside') $bits[] = $e['distance'] !== null ? sprintf(/* translators: %d: metres */ __('inside the area (%d m)', 'workforce-one'), $e['distance']) : __('inside the area', 'workforce-one');
                             elseif ($e['location_status'] === 'outside') $bits[] = $e['distance'] !== null ? sprintf(/* translators: %d: metres */ __('outside the area (%d m)', 'workforce-one'), $e['distance']) : __('outside the area', 'workforce-one');
@@ -93,6 +95,11 @@ $row = static function ($c) use ($icons, $state, $change, $type_label, $status_l
                         <?php if ($ev['events'] && !$ev['has_in']): ?><li class="is-bad"><time>—</time><div><b><?php esc_html_e('No Sign In recorded', 'workforce-one'); ?></b></div></li><?php endif; ?>
                         <?php if ($ev['last']): ?><li class="is-ok"><time dir="ltr"><?php echo esc_html($ev['last']['time']); ?></time><div><b><?php esc_html_e('Last device location', 'workforce-one'); ?></b><?php echo esc_html($ev['last']['status'] === 'inside' ? __('at the work location', 'workforce-one') : ($ev['last']['status'] === 'outside' ? __('away from the work location', 'workforce-one') : '')); ?></div></li><?php endif; ?>
                     </ul>
+<?php if (isset($ev['offline'])): /* an offline press (3.31.183); at column 0: nothing printed otherwise */ ?>
+                    <?php foreach ($ev['offline'] as $op): ?><div class="wfo-om-evidence"><p><b><?php echo esc_html($op['title']); ?></b></p>
+                        <dl class="wfo-om-kv"><dt><?php esc_html_e('Pressed at', 'workforce-one'); ?></dt><dd dir="ltr"><?php echo esc_html($op['pressed']); ?></dd><dt><?php esc_html_e('Reached the server', 'workforce-one'); ?></dt><dd dir="ltr"><?php echo esc_html($op['received']); ?></dd><dt><?php esc_html_e('Location', 'workforce-one'); ?></dt><dd><?php echo esc_html($op['location']); ?></dd><dt><?php esc_html_e('Device', 'workforce-one'); ?></dt><dd><?php echo esc_html($op['device']); ?></dd></dl>
+                        <ul class="wfo-om-checks"><?php foreach ($op['checks'] as $ck): ?><li class="<?php echo $ck[1] ? 'is-ok' : 'is-bad'; ?>"><?php echo Icons::svg($ck[1] ? 'check' : 'close', 16, 2.2); ?><?php echo esc_html($ck[0]); ?></li><?php endforeach; ?></ul></div><?php endforeach; ?>
+<?php endif; ?>
                     <div class="wfo-cx-facts">
                         <div><?php esc_html_e('Schedule', 'workforce-one'); ?><strong><?php echo esc_html($ev['schedule'] !== '' ? __($ev['schedule'], 'workforce-one') : __('Not set', 'workforce-one')); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText ?></strong></div>
                         <div><?php esc_html_e('Shift', 'workforce-one'); ?><strong dir="ltr"><?php echo esc_html($ev['shift']); ?></strong></div>
