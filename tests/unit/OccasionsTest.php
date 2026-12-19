@@ -153,5 +153,9 @@ final class OccasionsTest extends TestCase
             $this->assertStringNotContainsString('<script', OccasionArt::MOMENTS[$k][2]);
         }
         $this->assertStringContainsString('{{year}}', OccasionArt::MOMENTS['new_year'][2]);
+        // Christmas (3.31.196): a company occasion with its own moment, the tree and the snow, before the New Year in the card.
+        $this->assertSame(array_search('new_year', Occasions::COMPANY, true) - 1, array_search('christmas', Occasions::COMPANY, true));
+        $this->assertStringContainsString('wfo-mo-tree', OccasionArt::MOMENTS['christmas'][2]);
+        $this->assertStringContainsString('wfo-mo-snow', OccasionArt::MOMENTS['christmas'][2]);
     }
 }

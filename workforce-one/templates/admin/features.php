@@ -196,7 +196,7 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
 // Occasions (3.31.145, docs/tasks/occasions.md; mockup docs/mockups/occasions/features).
 $occ = $occasions['s'];
 $occ_labels = ['valentine' => __('Valentine\'s Day', 'workforce-one'), 'ramadan' => __('Ramadan', 'workforce-one'), 'eid_fitr' => __('Eid al-Fitr', 'workforce-one'),
-    'eid_adha' => __('Eid al-Adha', 'workforce-one'), 'new_year' => __('New Year', 'workforce-one'), 'halloween' => __('Halloween', 'workforce-one'),
+    'eid_adha' => __('Eid al-Adha', 'workforce-one'), 'christmas' => __('Christmas', 'workforce-one'), 'new_year' => __('New Year', 'workforce-one'), 'halloween' => __('Halloween', 'workforce-one'),
     'national' => __('National day · Egypt', 'workforce-one'), 'company_birthday' => __('The company\'s birthday', 'workforce-one'), 'birthday' => __('The employee\'s birthday', 'workforce-one')];
 $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60], 'card_line' => [__('The line under it', 'workforce-one'), 120],
     'moment_title' => [__('The big words of the occasion\'s moment', 'workforce-one'), 40], 'moment_line' => [__('The line under the moment', 'workforce-one'), 120]];

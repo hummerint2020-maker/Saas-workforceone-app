@@ -154,8 +154,18 @@ animation:wfo-mo-fw 1.5s cubic-bezier(.1,.8,.3,1) var(--d) both}
 .wfo-mo-bands{overflow:hidden;inset-inline:0}.wfo-mo-bands svg{display:block;inline-size:200%;block-size:100%;animation:wfo-mo-wave 3s linear infinite}
 @keyframes wfo-mo-wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 [dir=rtl] .wfo-mo-bands svg{animation-name:wfo-mo-wave-rtl}@keyframes wfo-mo-wave-rtl{from{transform:translateX(0)}to{transform:translateX(50%)}}
+/* Christmas: snow falls, the tree's lights come on one by one, the star lights up (soft, no strobe) */
+.wfo-mo-snow i{position:absolute;inset-block-start:-20px;inset-inline-start:var(--x);inline-size:var(--s);block-size:var(--s);border-radius:50%;background:rgb(255,255,255);
+opacity:0;animation:wfo-mo-snow var(--t) linear var(--d) both}
+@keyframes wfo-mo-snow{0%{opacity:0;transform:translate3d(0,0,0)}10%{opacity:var(--o)}90%{opacity:var(--o)}100%{opacity:0;transform:translate3d(var(--w),105vh,0)}}
+.wfo-mo-tree{inline-size:min(56vw,220px);overflow:visible}
+.wfo-mo-tree .lt{opacity:.18;animation:wfo-mo-light .5s ease-out var(--d) both,wfo-mo-twinkle 1.6s ease-in-out calc(var(--d) + .5s) 2 alternate}
+@keyframes wfo-mo-light{from{opacity:.18}to{opacity:1}}
+@keyframes wfo-mo-twinkle{from{opacity:1}to{opacity:.55}}
+.wfo-mo-tree .star{transform-box:fill-box;transform-origin:50% 50%;animation:wfo-mo-spin 1s cubic-bezier(.2,1.5,.4,1) 2.3s both}
+.wfo-mo-tree .halo{opacity:0;animation:wfo-bday-in .8s ease-out 2.5s forwards}
 @media (prefers-reduced-motion:reduce){.wfo-mo{animation:wfo-bday-out .3s ease-in 3s both}.wfo-mo *{animation:none!important;opacity:1!important}
-.wfo-mo-ar{clip-path:none}.wfo-mo-rise,.wfo-mo-fw,.wfo-mo .wfo-bday-burst,.wfo-mo-count span:not(.yr){display:none}.wfo-mo-fill{transform:none}}
+.wfo-mo-ar{clip-path:none}.wfo-mo-rise,.wfo-mo-snow,.wfo-mo-fw,.wfo-mo .wfo-bday-burst,.wfo-mo-count span:not(.yr){display:none}.wfo-mo-fill{transform:none}}
 /* the words of the cake, Halloween and Ramadan moments use the generic title classes */
 .wfo-bday{--mo-ink:#E8436A;--mo-shadow:0 3px 0 #FFC83D,0 6px 18px rgba(232,67,106,.35);--mo-sub:#7A2E00;--mo-gold:linear-gradient(100deg,#B0124A,#E8436A 40%,#FF8FAB 55%,#E8436A 70%,#B0124A);--mo-glow:rgba(232,67,106,.35)}
 .wfo-hw{--mo-ink:#FF8A1F;--mo-shadow:0 0 12px rgba(255,138,31,.75),0 3px 0 #6A2C91;--mo-sub:#F5E7A8;--mo-gold:linear-gradient(100deg,#C2410C,#FF8A1F 40%,#FFD34D 55%,#FF8A1F 70%,#C2410C);--mo-glow:rgba(255,138,31,.55)}

@@ -165,7 +165,7 @@ animation:wfo-mo-fw 1.5s cubic-bezier(.1,.8,.3,1) var(--d) both}
 @keyframes wfo-mo-wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 [dir=rtl] .wfo-mo-bands svg{animation-name:wfo-mo-wave-rtl}@keyframes wfo-mo-wave-rtl{from{transform:translateX(0)}to{transform:translateX(50%)}}
 /* Christmas: snow falls, the tree's lights come on one by one, the star lights up (soft, no strobe) */
-.wfo-mo-snow i{position:absolute;inset-block-start:-20px;inset-inline-start:var(--x);inline-size:var(--s);block-size:var(--s);border-radius:50%;background:#fff;
+.wfo-mo-snow i{position:absolute;inset-block-start:-20px;inset-inline-start:var(--x);inline-size:var(--s);block-size:var(--s);border-radius:50%;background:rgb(255,255,255);
 opacity:0;animation:wfo-mo-snow var(--t) linear var(--d) both}
 @keyframes wfo-mo-snow{0%{opacity:0;transform:translate3d(0,0,0)}10%{opacity:var(--o)}90%{opacity:var(--o)}100%{opacity:0;transform:translate3d(var(--w),105vh,0)}}
 .wfo-mo-tree{inline-size:min(56vw,220px);overflow:visible}

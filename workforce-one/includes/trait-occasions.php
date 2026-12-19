@@ -93,6 +93,7 @@ trait EWS_Occasions_Trait {
             'ramadan'=>[__('Ramadan Kareem','workforce-one'),$team,'رمضان كريم',$team],
             'eid_fitr'=>[__('Eid Mubarak','workforce-one'),$team,'عيد فطر مبارك',$team],
             'eid_adha'=>[__('Eid al-Adha Mubarak','workforce-one'),$team,'عيد أضحى مبارك',$team],
+            'christmas'=>[__('Merry Christmas','workforce-one'),$team,'MERRY CHRISTMAS',$team],
             'new_year'=>[__('Happy New Year','workforce-one'),$team,'HAPPY NEW YEAR',$team],
             'halloween'=>[__('Happy Halloween','workforce-one'),$team,'HAPPY HALLOWEEN',$team],
             'national'=>[__('Happy National Day','workforce-one'),$team,__('Happy National Day','workforce-one'),$team],

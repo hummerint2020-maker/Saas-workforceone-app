@@ -13911,3 +13911,9 @@ msgstr "يبدأ %s"
 
 msgid "from %s"
 msgstr "من %s"
+
+msgid "Christmas"
+msgstr "عيد الميلاد المجيد"
+
+msgid "Merry Christmas"
+msgstr "عيد ميلاد مجيد"
