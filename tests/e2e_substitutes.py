@@ -228,9 +228,11 @@ st, qs, _ = S['nour'].post('ews_substitute_end', _wpnonce='x', id=s2['id'])
 check('someone else cannot end or cancel it', st in (403, 200) and 'sub_done' not in qs)
 
 # ---------------------------------------------------------------- with a leave: follows the leave
-lm, qs = leave(S['mona'], d(10), d(12), substitute_employee_id=ids['nour'])
+# A leave cannot span two calendar years (late in December d(10)..d(12) can cross 1 January): its 3 days in one year.
+k = 10 if d(10)[:4] == d(12)[:4] else 6
+lm, qs = leave(S['mona'], d(k), d(k + 2), substitute_employee_id=ids['nour'])
 s3 = last_sub()
-check('Mona asks for leave with Nour as substitute: saved, waiting for the leave', lm and int(s3.get('leave_request_id') or 0) == lm and s3.get('status') == 'pending' and s3['starts_at'] == d(10) + ' 00:00:00' and s3['ends_at'] == d(13) + ' 00:00:00', (qs, s3))
+check('Mona asks for leave with Nour as substitute: saved, waiting for the leave', lm and int(s3.get('leave_request_id') or 0) == lm and s3.get('status') == 'pending' and s3['starts_at'] == d(k) + ' 00:00:00' and s3['ends_at'] == d(k + 3) + ' 00:00:00', (qs, s3))
 f = form_of(inbox(S['big']), ar(lm)); f['decision'] = 'approve'
 S['big'].req('/wp-admin/admin-post.php', f)
 check('...Big approves the leave: the substitute is scheduled for those days, and Nour told', sub_row(int(s3['id']))['status'] == 'scheduled' and any('You will decide for a manager' in n for n in notes(ids['nour_uid'])))
