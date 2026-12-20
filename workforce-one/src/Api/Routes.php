@@ -90,6 +90,6 @@ final class Routes
             case 'token':
                 return static function ($request) use ($plugin) { return $plugin->api_authenticate($request); };
         }
-        throw new \InvalidArgumentException('Unknown route access: ' . $kind);
+        throw new \InvalidArgumentException('Unknown route access: ' . $kind); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- programmer error at route registration, never shown to a user
     }
 }

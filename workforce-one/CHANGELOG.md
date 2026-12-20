@@ -1,5 +1,408 @@
 # Changelog
 
+## 3.31.196
+### Occasions: Christmas (owner, 2026-12-19; mockup `docs/mockups/occasions/christmas-moment`, `dash-christmas`)
+- A new card in Features → Occasions, before the New Year: "Christmas" (عيد الميلاد المجيد). One card for Dec 25 and Jan 7 (Coptic
+  Christmas): the administrator switches it on and off, with the optional last day, like the other occasions. Nothing starts by itself.
+- Its colours: red, green and gold on a deep pine; its motifs: a snowflake, a tree and a bauble.
+- The Dashboard card says "Merry Christmas" (عيد ميلاد مجيد), from the team. The words can be changed in the occasion's texts.
+- Its moment (once a day for each employee, about 6 seconds; owner asked for all four improvements):
+  - a night sky with twinkling stars and snow in three layers (small and slow far away, bigger and softly blurred close up), drifting
+    side to side; snow settles on the ground under the tree;
+  - the tree builds itself: the trunk, then three tiers dropping in from the bottom up, then the garland draws itself;
+  - its lights come on one by one; a shooting star flies in, lands on top and gives off slow rotating rays;
+  - three wrapped gifts pop up under the tree, the ending burst is snowflakes, then "MERRY CHRISTMAS".
+  It never takes a tap; with reduced motion it is the final picture, still (no shooting-star trail). The snow stays white in dark mode.
+- The art comes from the mockup through `docs/mockups/_kit/export_occasions.py` (then `tests/tools/tokenize_colors.py` for dark mode).
+
+## 3.31.195
+### Attendance Insights in the app: the "Pulse" look (owner, 2026-12-16; design `docs/tasks/attendance-insights-pulse.md`, mockup `docs/mockups/attendance-insights/direction-a.html`)
+Off by default (Features → App → Attendance Insights: new look). While it is off the page is exactly as before. It covers the
+employee app only; the wp-admin page does not change (owner).
+
+**One date bar**
+- The day with ‹ ›, its week under it, Today, and the team.
+- On a phone it is one row that stays at the top while scrolling.
+
+**The day: a ring**
+- The ring counts everyone expected to sign in (owner), by status: On time, Late, Not signed in yet, Absent, and Other.
+  Other is someone expected who has no ring status, for example a business trip that needs a sign-in (owner).
+- Beside the ring: On leave, and "No sign-out after the shift" (counted only once the person's shift has ended, owner).
+- Statuses at 0 go into one "None: …" line.
+- A past day shows the final picture. A future day shows only the planned number (owner).
+
+**When people arrived**
+- One bar every 30 minutes (owner): on time in green, late in orange, judged by each person's own shift.
+- A striped bar for who is still expected.
+- Only people in the ring are counted, so the chart and the ring always agree (owner).
+
+**This week**
+- Planned people per category and day, as a heat map with a weekly total (owner: planned only).
+- Rows at 0 all week are hidden, and the days off are noted.
+- On a phone the week is a list of days with coloured bars, with no sideways scroll.
+
+**Every number opens the people behind it** (owner)
+- A status, a part of the ring, a bar, or a week cell.
+- It opens a side panel on a computer and a sheet from the bottom on a phone.
+- The people are listed by Sign In time; the late by minutes late.
+- A name opens the employee's profile for viewers who may open profiles (owner).
+
+**Refresh** (owner asked what is best)
+- There is no timer.
+- Today refreshes with the Refresh button (at most once every 15 seconds) and when the app is opened again after more than 5
+  minutes away.
+- A refresh reads only today, with the page's own permission and department scope
+  (`admin-post.php?action=ews_insights_today`). Past and future days never refresh.
+
+**Built for both themes:** the page uses the dark-mode colour tokens, and right to left works.
+
+**Not in this release (owner):** Export.
+
+**Tests:**
+- `tests/unit/PulseTest.php`;
+- `tests/e2e_app_insights_pulse.py` (26 checks: off, numbers and lists, past and future days, team, department, refresh nonce,
+  permission and day);
+- `tests/insights_pulse_browser.js` (25 checks: clicks and focus, refresh rules, phone, right to left, dark);
+- the existing Attendance Insights tests pass unchanged.
+
+## 3.31.194
+### Dark mode for the employee app (owner, 2026-12-14; design `docs/tasks/dark-mode.md`, mockup `docs/mockups/dark-mode/`)
+Off by default (Features → App → Dark mode). While it is off the app looks exactly as before; one exception the owner chose is
+listed below.
+
+- **Who sees what.** The app follows the phone's light/dark setting. Each employee can choose Light, Dark or Same as phone in My
+  Profile → Appearance; the choice shows at once and is kept on the account. The login follows the phone. Turned off, the
+  employees' choices are kept for when it is turned on again.
+- **Colours from Appearance, not the code.** wp-admin → Appearance has a Dark mode section: page background, cards, text, grey
+  text, lines, main colour, header colours and highlight. Empty means automatic: each ready theme has its own dark colours, and a
+  custom brand gets dark colours worked out from its own. The brand colour stays the button colour with white text (owner); as
+  text on dark cards it is lightened until it reads. A colour that leaves text hard to read (under 4.5 : 1) is not saved
+  (owner), as for the light colours. "Reset dark colours" returns all to automatic. A small dark preview shows the result.
+- **How.** Every colour written in the app's stylesheets is now a theme token with the old colour as its fallback
+  (`var(--wfo-<role>,<old colour>)`); the tokens are only defined by the dark colours, so the light look cannot change.
+  `tests/dark_mode_browser.js --base <old plugin>` proves it: the computed colours of every element on every app view (employee
+  and admin, computer and phone, left to right and right to left) are the same as before.
+- **Also dark:** windows and messages added outside the app (offline-mode messages, dialogs), the phone's status bar (the dark
+  header colour, owner), and the installed app's offline page, which follows the choice saved on the phone.
+- **The default purple follows the brand (owner).** About 50 places in the stylesheets wrote the default purple instead of the
+  brand colour; they now use the brand colour. Only sites with their own brand colour see a difference, with dark mode on or off.
+- **The offline page (owner).** It used to turn dark by itself on a dark phone; now it stays light while dark mode is off, and
+  follows the employee's choice while it is on.
+- Not included (owner): the kiosk, wp-admin, the presence screen and the mobile API.
+
+## 3.31.193
+### Offline mode: a Sign In pressed online that went nowhere (owner, 2026-12-13)
+Found by the owner (with a second review) after 3.31.192: the main cause of "I press Sign In and nothing happens" on sites with
+offline mode on. Nothing changes on the server or in what is recorded.
+
+- **The cause.** On the installed app, offline mode holds every Sign In / Sign Out press to decide: send it now, or keep it on the
+  phone. When the server had answered the page less than 15 seconds before (right after opening the app, or after the half-hourly
+  refresh), it decided "send now", but it stopped the press and sent it again from inside that same press. A browser ignores a
+  second send of a form while the first is still being handled, so nothing was sent, nothing was kept and nothing was said; and
+  because the press was stopped before the 3.31.192 lock ran, no spinner and no 25-second message either. Pressing again after
+  15 seconds took the other path and worked, which is why it looked random and why turning offline mode off "fixed" it.
+  Introduced in 3.31.183's performance pass (offline mode, 2026-12-10).
+- **Now** a press in that case goes on as it is, with the lock, the spinner and the 25-second message of 3.31.192. The other path
+  (check the server first, then send or keep) is unchanged: it sends again after the check, which works.
+- **The button shows it is working** (owner) while offline mode decides: the same spinner as a press being sent, from the press
+  until it is sent, kept on the phone or answered (at most 45 seconds). Each press has its own token: the answer for a kept press
+  never ends another press's wait, and an older press that lost its turn stops without sending or keeping anything.
+- **A line under the buttons says what is happening** (owner; mockup `docs/mockups/signin-status/`): "Recording your Sign
+  In…" (or Sign Out) while it is sent; with offline mode, "Checking the connection…" and "Sending the presses saved on this
+  phone first…"; after 8 seconds, in amber, "The connection is slow. Still trying, please don't close the app." At 25 seconds the
+  3.31.192 message replaces it and the button works again. Arabic included.
+- **Face Sign In and QR Sign In too** (owner): after the face check the camera closes and the button shows it is sending, with
+  the line (it was sent by script, which no lock saw); if no answer comes in 25 seconds, the next press checks the face again
+  (each face check is used once). QR Sign In shows the spinner and the line inside the QR window.
+- **Presses kept on the phone go first** (owner): a press made online while some are still kept waits until they are sent (at
+  most 10 seconds), so the server gets the kept Sign In before the Sign Out that follows it (unless sending it takes longer). A
+  queue that does not move (the server busy or refusing this phone) stops making presses wait for 5 minutes.
+- **Tests:** `tests/signin_stuck_browser.js` presses Sign In on the installed app with offline mode on, right after the page opens:
+  not recorded on 3.31.192, recorded now. `tests/offline_mode_browser.js`: back online with a kept Sign In, Sign Out pressed at
+  once shows the spinner and reaches the server after the kept Sign In.
+
+## 3.31.192
+### Sign In buttons that did nothing until the phone restarted (owner, 2026-12-13)
+Many employees on iPhone and Android pressed Sign In and nothing happened; a phone restart fixed it. Nothing changes in what is
+recorded, counted or checked on the server: only how long the phone waits before giving the buttons back.
+
+- **The cause.** Pressing locks the form (so a second tap cannot send it twice) until the next page opens. The lock greys out
+  buttons marked `type=submit`; the Sign In / Sign Out buttons carry no type, so a press showed nothing at all, and while the
+  request waited (a weak or switching network, a busy server, a connection the phone kept open) every later press was ignored
+  without a word. On the installed app there is no reload, so only a restart opened the page again.
+- **Now** those buttons show the spinner and are greyed out while the press is sent (pageshow still clears them).
+- **The press with no answer.** 25 seconds after the press, if the page is still there, the buttons work again and a message says to check the connection and press again ("if it was already recorded,
+  the page will say so": the server already refuses a second Sign In or Sign Out). Coming back to the app after 25 seconds checks too
+  (timers sleep in the background).
+- **The location screen.** A phone whose location service is stuck answers neither "allowed" nor "failed", whatever the timeout
+  asked; the screen waited forever. After 20 seconds it now shows the timeout message and Try again (not while the browser's
+  own "Allow location?" question is still open). A late answer from an earlier request never locks the buttons again.
+- **Offline mode** (when on): the phone's storage can stop answering until the browser restarts; opening it now gives up after
+  5 seconds, and the press gets the existing "this phone is not ready" message instead of nothing.
+
+## 3.31.191
+### AI on reports: better instructions (owner, 2026-12-12; docs/tasks/ai-prompts.md, mockups docs/mockups/ai-prompts/)
+Part of the existing AI switches (owner): a site with the AI off sees no change; one with it on gets all of this.
+
+- **Answers in Egyptian Arabic with Arabic-Indic digits** (English answers stay English); **the first sentence gives the main
+  number**; a zero result is one plain sentence ("محدش اتأخر النهارده").
+- **Dates and durations are written by the plugin** ("١–١٢ ديسمبر ٢٠٢٦", "ساعتين و١٥ دقيقة") and the AI copies them: it never
+  writes a date or converts minutes. The results table shows lateness and early leave in words too ("Time late": "2 h 15 min").
+- **Ramadan:** a period with Ramadan working days (with Ramadan times entered) says so in the answer, and the plugin writes a note under the table (shown even
+  when the AI's words are withheld). The weekly summary mentions the week's Ramadan days.
+- **Franco-Arabic** ("meen et2akhar ennaharda?") is answered in Arabic: the AI decides the language, the letters only when it does not.
+- **Examples of Egyptian questions** in the instruction, each a query the plugin accepts.
+- **One clarifying question** when a question can be read two ways ("which Thursday?"); never two in a row; never a name.
+- **Several people with the same name:** buttons with their names and departments, from the person's own scope only, at most 5
+  (more: "write the full name"). The names are never sent to the AI; the choice is checked on the server and is not counted as a
+  question.
+- **A question the reports cannot answer** gets a close question they can, which fills the question box when tapped.
+- **A question with no period** is answered for this month (or the earlier question's period).
+- **The weekly summary** starts with the biggest change from the week before (attendance rate ±2 points, or absence/lateness by
+  max(2, 20%)), then absence, then lateness; "no notable change" in one sentence when nothing moved.
+- **The AI's own text is checked** before it is shown: at most 150 characters, one line, no link or address, no number the plugin
+  did not send, in the answer's language, never a person's full name the question did not already have (the same rule for
+  everyone, so it never tells who exists outside the person's scope). The Audit Log keeps the question,
+  never the clarifying question or the suggestion.
+- **An evaluation set** of 50 synthetic questions (Egyptian, standard Arabic, Franco-Arabic, English, typos): `tests/ai_eval/`.
+  CI checks that it builds; a real run is the manual "AI evaluation" workflow, with a separate key the owner adds as a repository
+  secret (AI_EVAL_GEMINI_KEY / AI_EVAL_GROQ_KEY). A run is PASS or FAIL only against a recorded baseline; the first run records
+  it ("save_baseline: yes") and says "partial".
+
+## 3.31.190
+### Plugin Check, batch 4: the remaining errors and a readme.txt (owner, 2026-12-12)
+**Nothing changes in what the plugin shows, counts or saves.** Plugin Check 2.2.0 on WordPress 7.2: 114 errors and 3,004
+warnings on 3.31.189, 2 errors and 1,688 warnings now. The 2 left are the license (Proprietary, in the header and the readme),
+kept until the owner decides.
+
+- **`date()` → `gmdate()`** (22 places): WordPress runs PHP in UTC, so the output is the same; the plugin keeps local time as
+  if it were UTC, so `wp_date()` would shift it.
+- **`@unlink()` → `wp_delete_file()`** (9 places): the same `@unlink()` behind WordPress's `wp_delete_file` filter. The unit
+  tests' bootstrap has a stand-in, as `src/` runs there without WordPress.
+- **Kiosk and offline-mode scripts**: the kiosk's stylesheets go through `wp_register_style()` + `wp_print_styles()`, and its two
+  scripts and the offline-mode script through `wp_print_script_tag()`; the same files, versions, order and `defer`. The tags are
+  now WordPress's own markup (an `id` on the stylesheets) and pass through its `style_loader_*` / `wp_script_attributes` filters.
+- **Translators comments** on the 21 texts with placeholders that had none (the System messages catalog is rebuilt with them).
+- **Streams and Web Push keep their PHP functions**, each line with a `phpcs:ignore` and the reason: CSV downloads written to
+  `php://temp` / `php://output`, uploaded CSVs read with `fgetcsv()`, the exports' temporary files, and Web Push, whose cURL
+  connection is pinned to the checked address and sends 20 at a time (the WordPress HTTP API offers neither). The uninstaller's
+  `rmdir()` of the plugin's own emptied folders, and the System health page's translation of the navigation's default labels
+  (in the .po), say why the same way.
+- **Templates** say once at the top that their variables are local to `render_template()` / `print_template()` (1,317
+  warnings that were not globals). `templates/app/page-fullscreen.php` is left out: WordPress includes it itself.
+- **readme.txt** added (requirements, description, installation, changelog). `Tested up to: 7.2`.
+
+## 3.31.189
+### Plugin Check, batch 3: escaping when printing, table names through `%i`, nonce checks in helpers (owner, 2026-12-12; Plugin Check report items 5, 6, 7, 9, 11, 14)
+**Nothing changes in what the plugin shows, counts or saves** (Golden compares every page and write with 3.31.188; the only
+difference in the SQL text is the backticks `%i` puts round table names, which Golden ignores).
+
+- **Requires WordPress 6.2** (was 6.0): `%i`, the placeholder for table and column names, came in 6.2. WordPress refuses to
+  activate or update the plugin on an older version.
+- **Escaping when printing** (600 places): templates print themselves instead of echoing a whole rendered string, and values
+  are escaped where they are echoed (`esc_html`, `esc_attr`, `esc_url`). The few prints of HTML the plugin built and escaped
+  itself carry a `phpcs:ignore` naming where. Nothing is run through `wp_kses` on each print.
+- **SQL:** about 280 statements pass the table name through `%i` instead of putting it in the text. The rest (schema upkeep,
+  `IN` lists with one placeholder per value, fixed fragments) carry a `phpcs:ignore` with the reason. A CI step fails if any
+  `prepare()` gets a different number of values than placeholders.
+- **Nonces:** helpers that read the request after the caller checked the nonce say so; read-only screens say why no nonce is
+  needed. The lines in report item 4 were handled in 3.31.188.
+- **Exceptions:** the ten thrown messages are caught by the plugin or are programmer errors, never shown as HTML; each carries a
+  `phpcs:ignore` saying so.
+## 3.31.188
+### Plugin Check, batch 1: input and the Time page's notes (owner, 2026-12-12)
+No change to what anyone sees or saves, apart from the first point.
+
+- **The Time page's notes** ("Sign In recorded", "You are outside your work location", break notes) are now signed in the link
+  that shows them (`ews_note_sig`). A link someone makes up with their own text shows nothing; the plugin's own redirects show the
+  same notes as before. The template no longer reads the address itself.
+- **Request values are unslashed and sanitized where they are read** (`wp_unslash` + `sanitize_key` / `sanitize_text_field` /
+  `absint` / `map_deep`), across the admin and app handlers. Values that go on to the plugin's own validators, passwords, uploads
+  and JSON keep their exact text and say why on the line.
+  The no-JavaScript Attendance grid now unslashes its notes, so an apostrophe is saved as `'` rather than `\'`.
+- Swap requests: the `LIKE 'WAITING%'` query is prepared with `esc_like()`; the SQL sent is the same.
+- `ews_feature_tasks` is added with autoload off; `src/Platform/Services.php` exits when loaded directly; System Health's hourly slot uses
+  `wp_rand()` (its sampling roll keeps `mt_rand()`: it runs before WordPress defines `wp_rand()`).
+- Plugin Check: the batch-1 findings go from 189 to 0 (InputNotSanitized 109, MissingUnslash 55, InputNotValidated 5, LIKE 1,
+  add_option 1, strip_tags 10, parse_url 5, mt_rand 2, direct file access 1). The pure `src/` classes keep `strip_tags()` and
+  `parse_url()`, since they run without WordPress in the unit tests, and say so on the line.
+
+## 3.31.187
+### Plugin Check, batch 2: dates, PDF text without mbstring, a diagnostic log (owner, 2026-12-12; Plugin Check report items 12, 13, 20)
+**Nothing changes in what the plugin shows, counts or saves** (Golden compares every page and write with 3.31.186).
+
+- **`date()` → `gmdate()`** (154 calls in 47 files). WordPress always runs PHP in UTC (it sets it before any plugin loads), so the
+  two give exactly the same result. The plugin's times are the site's local time stored the same way
+  everywhere (`current_time('timestamp')`, local dates), so `wp_date()` and `time()` were not used: they would move times by the
+  site's offset (2 or 3 hours in Egypt). Daylight saving and Ramadan hours behave as before.
+- **PDF text without mbstring:** `mb_ord`, `mb_chr` and `mb_convert_encoding` in the PDF code have a fallback written in PHP
+  (`src/Pdf/Utf8.php`), used only when mbstring is missing; unit tests check it gives exactly what mbstring gives.
+- **System health:** its one diagnostic `error_log` line is written only when `WP_DEBUG` is on.
+
+## 3.31.186
+### Ramadan working hours (owner, 2026-12-12; docs/tasks/ramadan-hours.md, mockups docs/mockups/ramadan-hours/)
+**Off by default.** While it is off nothing changes: no query, no column, no chip, and every day counts as before.
+
+- **Feature Configuration → Schedules → Ramadan working hours:** the switch, the year's days and who is excepted.
+  - **The days** are calculated (the card does not say how; owner, 2026-12-12). The first and
+    the last day can each move by a day either side of the calculation, for the sighting; Ramadan is 29 or 30 days.
+  - **Every change counts from today** (the switch from tomorrow, or from the first day when Ramadan is ahead): a past day, and a
+    closed payroll month, never change. A day that has begun cannot move.
+  - **Everyone has Ramadan hours except the people named**, with "Also except a department's people" to add a department at once.
+    People stay excepted next year until removed.
+  - Next year's days are kept as calculated once that year comes; seven days before, Settings managers get a notification to review
+    them.
+- **Schedule Configuration:** while it is on, Shifts gets "Ramadan start" / "Ramadan end" for each shift, and Working Hours the same
+  for the company hours (employees without a Default Shift). Empty = the normal times. Times crossing midnight are allowed. A pair
+  half filled saves nothing.
+- **On a Ramadan day** the shift's Ramadan times are the day's times everywhere (Sign In window, lateness, early leave, overtime
+  after them, reports, the app and the API: the shift gets `ramadan: true`). Grace and the Sign In cutoff count from the Ramadan
+  start; breaks are as configured. **The pay minute value stays the normal shift's** (owner), so overtime is the normal minute value ×
+  the overtime rate. The night between the last normal day and the first Ramadan day (and back) is resolved across the two days.
+- **Employees are told** the day before, with their own times (in the app, and on WhatsApp when it is on), and the day before normal
+  hours come back; only the people it applies to. A change for tomorrow made after that (a sighting a day apart, the switch during
+  Ramadan) is told at once, and a notice already sent is corrected for the same people; nobody is told the same twice. The offline
+  screen's week shows each day's own times. "Ramadan hours" shows beside the day's times on the Sign In page, in My profile and
+  on the Employee Profile.
+- **Auto Attendance:** its rules keep their fixed times (owner); a note on the page says so while Ramadan hours are on.
+- Audit Log: one row for each change of the card, and one for each change of Ramadan times.
+
+## 3.31.185
+### Feature Configuration: the new layout — tabs, search, a Save per section (owner, 2026-12-11; docs/tasks/features-page-ui.md, mockups docs/mockups/features-tabs/)
+**Off by default.** While it is off the page is the same as before, with one line added at its top: "A new layout of this page is
+ready… [Switch to it]". The new layout has "Back to the classic layout"; the switch is for the whole site and is written to the Audit Log.
+
+- **Tabs:** Attendance, Requests & approvals, Schedules, The app, People & messages, Reports & AI, each showing how many of its
+  features are on. A link to a card (for example #ews-advances) opens its tab.
+- **Search:** finds a feature in Arabic or English, across all tabs. A result opens its tab at the card.
+- **A summary on top:** "N / 33 features on", plus chips for what needs attention: WhatsApp not connected, offline mode stopped, AI
+  without a working key, an occasion that ended, and the other warnings the page already shows.
+- **A Save on each card:** it saves that section only, without reloading the page. The summary and the other cards follow:
+  - turning off Corrections also shows offline mode off;
+  - a card with changes not saved is marked, and its tab too;
+  - leaving the page with such changes asks first.
+- **A wrong value** is marked in red on its field, and nothing in that card is saved (owner). An off feature with a wrong field is
+  refused in its own card only.
+- **What goes off with a section is confirmed inside the page** (no browser box): offline mode with Corrections or the Offline Screen,
+  and waiting change requests to HR with My approvals or the week lock. The question is asked only once the values are right.
+- **Someone else saved the same section since the page was opened:** the save is refused, nothing is overwritten (owner), and
+  "Load the saved values" shows theirs.
+- **A Settings manager who is not a site administrator** sees the site administrator's cards as view-only.
+- **"Delete all data when the plugin is deleted"** (owner, 2026-12-11), on both layouts:
+  - only a site administrator can change it (a Settings manager sees whether it is on; their save leaves it as it is);
+  - a red warning says what it deletes;
+  - switching it on is confirmed: on the classic page with a second box "I understand…", on the new one in the page's dialog.
+    Without it nothing is saved;
+  - every change has its own Audit Log row.
+  On the new layout it has its own card; on the classic page it stays inside Privacy.
+- **Without JavaScript** every card is shown and its Save comes back to it.
+- **Arabic:** the new page's words and every save message are translated (about 15 older cards are still in English: a later release).
+- **Fixed (owner, 2026-12-11), on both layouts:** a card's link to a page that is not there for this person is left out. Daily
+  Workers' "Settings" answered "not found" while it was off; so did Attendance Corrections' and HR letters' links.
+- **Tests:** tests/e2e_features_tabs.py (it follows every link on the page), tests/features_tabs_browser.js, and Golden's Feature Configuration save trace
+  (tests/golden/actions_features.php).
+
+## 3.31.184
+### Feature Configuration: each section can be saved on its own (owner, 2026-12-10/11; docs/tasks/features-page.md, docs/tasks/features-safety.md)
+First of two releases. **Nothing on the page changes yet**: it still saves everything at once, exactly as before. This release
+prepares the server for the new page (3.31.185: tabs, search, a Save per section, a summary).
+
+- **A register of the page's 36 sections** (`src/Settings/FeatureSections.php`): for each, its fields, who may save it, and the
+  settings it writes. A test checks that every field on the page and every setting the save writes belongs to exactly one section.
+- **Saving one section** (a post that names it) reads only that section's fields and checks and saves only that section. Before,
+  ten groups of settings (tasks, overtime, face, breaks, early leave, presence, recognition, splash, confirmations, privacy) had no
+  guard and were reset by any save that did not carry them.
+- **Refused without writing anything:**
+  - a section post missing some of its fields (an older page);
+  - a section the user may not change (site administrator only: offline mode, WhatsApp, AI, leave attachments, the schedule
+    planner; the week-lock permission: week lock and change requests);
+  - a wrong value, which is now reported with its section.
+  A wrong value in one section no longer stops another section from saving.
+- **What depends on a section is confirmed first** (owner):
+  - Turning off Attendance Corrections or the Offline Screen while offline mode is on also turns offline mode off, with its
+    switch-off, after a confirmation. It is refused for someone who may not change offline mode.
+  - Turning off My approvals or the week lock while change requests are on is confirmed too, naming the requests that will be closed.
+- **Sign In evidence:** the Refused Sign In Attempts card and Face Verification's photo each save only their own part of the
+  setting.
+- **Audit Log:** a section save writes one row per setting that changed, before → after (never a key's value). Settings that already
+  had their own row keep it.
+- The page's full save keeps its single "feature_update" row, as before.
+
+## 3.31.183
+### Offline mode for the installed app (owner, 2026-12-10; docs/tasks/offline-mode.md, mockups docs/mockups/offline-mode/)
+**Off by default**, with its own switch on Feature Configuration → "Installed App: Offline Mode". It needs the Offline Screen and
+Attendance Corrections on. While it is off nothing changes: the service worker is the same byte for byte, the app page loads no new
+script, no table is made and the Sign In / Out page works as before.
+
+- **Saved pages:** while online, the app keeps a copy of Dashboard, Sign In / Out, Schedule, My requests, Leave, My Profile and
+  Notifications on the phone, for the person signed in only (never My Pay, approvals or wp-admin). Offline they open read-only with
+  "Offline · last updated …"; buttons that need the internet are turned off. Another person on the phone, or Log out, removes them.
+  My Profile → "This phone" has "Don't keep my pages on this phone" (owner Q7).
+- **Sign In / Out offline:** the press is kept on the phone, signed by the phone's own key and encrypted, with the GPS fix and (with
+  Face Sign In) the face, matched on the server. It is sent when the internet is back (in the background on Android; when the app
+  is opened on iPhone). The employee sees "saved on this phone … not recorded yet", then the outcome.
+- **The server decides:** automatic when the time is proven (a time signed by the server plus the phone's own elapsed time on the
+  page left open; a press after the app was opened again offline always goes to the manager, owner after the review), the location is sound (Sign In inside when enforced,
+  Sign Out as online, owner Q5), the face matches, it arrives within the longest delay (12 h by default), within 2 hours of the
+  phone's last connection (Q2), and the employee is under the monthly number (8 by default, counted by work day, Q15).
+  Otherwise it goes to the manager as an attendance correction marked "Offline" with the checks, not counted in the employee's
+  monthly corrections (Q3), and always decided by a person: with the correction workflow on "No approval" it waits for HR (owner). The online rules refuse it with the same words (a day off, a leave). A Sign Out that arrives before its
+  Sign In waits for it; with no Sign In within the delay it is refused (Q6). Each press is answered once, whatever the retries.
+- **Reports:** the time report, the CSV and the correction cards show Source "Offline".
+- **One phone per employee** (Q4), in the app added to the Home Screen: a new phone replaces the old one, and presses the old one
+  kept before still arrive. Log out revokes that phone's key, a new password every phone's; Log out with a press not sent asks
+  first ("Stay" / "Log out anyway"). Presses are kept like refused Sign In attempts (their days, or 90).
+- While it is on, the 3.31.92 "attempt sent later" note is not used (the press itself is sent instead).
+- **Performance** (review before release): the server's time comes inside the app page, so opening a page costs no extra request;
+  a Sign In right after the page opened skips the "is the server there?" check; a page left open asks for a new time every 30
+  minutes instead of 5; the cleanup runs once a day on an indexed column; the correction cards read their offline presses at once.
+- **Turned off after being on** (owner, cards): nothing recorded changes and the tables are kept.
+  - Before saving, Features shows what it leaves: the Sign Outs waiting for their Sign In and the phones set up.
+  - Waiting Sign Outs become Sign In attempts (evidence for the manager, not attendance), and the employee is told.
+  - A press still on a phone that arrives later is checked and kept the same way, as an attempt.
+  - Phones remove the pages and face files offline mode kept, after sending the presses they still hold. This is the only change
+    to the service worker while off, and only on a site where it was on before.
+  - The cleanup of old presses goes on while off.
+  - Turning the Offline Screen or Attendance Corrections off turns offline mode off too; it stays off until turned on again.
+
+## 3.31.182
+### The offline screen comes back as soon as the internet does (owner, 2026-12-10)
+Reported: on some phones, after the internet came back, the installed app kept showing "not responding" for a minute or two, and it
+looked as if the server was down. The server was answering; the phone was waiting on a dead connection.
+
+- The offline screen asks the server "are you back?" every 5 seconds. One question sent on a connection that died when the network
+  dropped could wait for a minute or two, and no new question was sent while it waited, not even when the phone said it was back online.
+- Now each question has a time limit (4 s, then 8, then 15 while the server stays slow), and "back online" from the phone (or Try
+  again) starts a new one at once. A working but busy server still brings the page back.
+- The question is answered as soon as the plugin loads, before the rest of WordPress (it waited for every daily job and the front
+  page), and it is sent without the login cookie.
+- Once the page is opening, no new question restarts it (a slow page load is never cancelled every 5 seconds).
+- An app page opened online also keeps the offline page on the phone, when an update could not fetch it.
+- Only the offline screen changes (it is on only where Features → Installed App turns it on). A Sign In sent while the
+  network is weak still has no time limit, as before: the server may already have recorded it.
+
+## 3.31.181
+### WhatsApp: hidden numbers link by the code alone (owner, 2026-12-09; docs/tasks/whatsapp-lid.md, mockups docs/mockups/whatsapp/lid-*)
+**Off by default**, with its own switch under WhatsApp on Feature Configuration. While it is off nothing changes: a message from a
+WhatsApp that hides its number ("…@lid") is ignored as before, and no column is added.
+
+- **Why:** some WhatsApp accounts send messages with a hidden id instead of the phone number, so "START code" from them could never
+  match the number typed on My Profile (open question N11 of W1).
+- **On:** "START code" from a hidden id links the person whose code it is, by the code alone (owner O3: no extra step).
+  - The code must belong to exactly one person waiting, and still be valid. New codes are unique while this is on.
+  - Wrong codes: 5 an hour per hidden id, and 20 an hour from all hidden ids together; then linking by code pauses for the hour.
+    Linking from a number goes on.
+  - One person per WhatsApp: a hidden id already linked to someone else is refused (owner O10).
+- **After linking:** messages still go to the number the person typed. Their replies, STOP, HELP and W2 leave approvals are read from
+  the hidden id. A decision is accepted only from the hidden id; STOP also from the typed number (owner O2).
+  - My Profile says the WhatsApp was linked by the code and the number was not checked; the Features list marks them "by code".
+  - The confirmation goes to the typed number; the Audit Log says "by the code alone".
+- **Switched off later (owner O1):** they keep their notifications; their replies are no longer read, so their open prompts close
+  and approving from WhatsApp goes off for them. Switching on again restores it.
+- **A new number** on My Profile forgets the hidden id; they send START again (owner O4).
+- W2: the "how to reply" hint is counted per sender, so a hidden id gets it once an hour like a number.
+- Not in this release: checking how the real gateway reports our sends to a hidden-id chat (owner O8, after release with the probe).
+
 ## 3.31.180
 ### Performance: a lighter Sign In and a lighter Smart Nudges run (owner, 2026-12-08; measured by the load test, docs/tasks/load-test.md)
 Nothing changes in what anyone sees or receives; the same reads return the same rows, with fewer and faster queries.

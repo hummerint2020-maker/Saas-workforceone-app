@@ -347,7 +347,8 @@ trait EWS_WhatsApp_Trait {
                     $new=$this->whatsapp_handle_inbound($m,$at,$now,$s,$g['account_id']);
                     if($new)$handled++;
                     if($new&&$probe&&count($poll['probe']??[])<10)   // received since the check started, each once (review W2, 7)
-                        $poll['probe'][]=['id'=>$m['id'],'at'=>$now,'to'=>$m['reply_to']!=='','ext'=>$m['reply_ext']!=='','kind'=>$this->whatsapp_store()->kindByProvider([$m['reply_to'],$m['reply_ext']])];
+                        $poll['probe'][]=['id'=>$m['id'],'at'=>$now,'to'=>$m['reply_to']!=='','ext'=>$m['reply_ext']!=='','kind'=>$this->whatsapp_store()->kindByProvider([$m['reply_to'],$m['reply_ext']])]
+                            +($this->whatsapp_lid_on()?['hidden'=>$m['from']===null]:[]);   // hidden numbers (3.31.181, owner O8): was the sender's number hidden
                     $cursor=PollWindow::advance($cursor,$at);
                 }
                 if($page>=$list['pages'])break;
@@ -366,12 +367,15 @@ trait EWS_WhatsApp_Trait {
         $store=$this->whatsapp_store();
         $key=hash('sha256','um|'.$account.'|'.$m['id']);
         $from=$m['from'];
-        $hash=$from!==null?$this->whatsapp_number_hash($from):'';
+        // A hidden WhatsApp id (…@lid) is read only while hidden-number linking is on (3.31.181); otherwise "hidden", as before.
+        $lid=$from===null&&($m['lid']??null)!==null&&$this->whatsapp_lid_on()?(string)$m['lid']:null;
+        $hash=$from!==null?$this->whatsapp_number_hash($from):($lid!==null?$this->whatsapp_lid_hash($lid):'');
         $row=['from_hash'=>$hash,'kind'=>'new','sent_at'=>$at?$this->whatsapp_utc($at):null];
         if(!$store->claimInbound($key,$row))return false;   // handled already
         if(PollWindow::tooOld($at,$now,(int)$s['catchup_hours'])){$store->updateInbound($key,['kind'=>'old']);return true;}
-        if($from===null){$store->updateInbound($key,['kind'=>'hidden']);return true;}
-        $c=$store->contactByHash($hash);
+        if($from===null&&$lid===null){$store->updateInbound($key,['kind'=>'hidden']);return true;}
+        $c=$lid!==null?$store->contactByLid($hash):$store->contactByHash($hash);
+        if($lid!==null&&(!$c||$c->state==='off'))return $this->whatsapp_lid_link($m,$key,$hash,$at,$now);
         if(!$c||$c->state==='off'){$store->updateInbound($key,['kind'=>'unknown']);return true;}
         $uid=(int)$c->user_id;
         [$kind,$code,$reason]=ReplyParser::parse($m['text']);
@@ -381,7 +385,7 @@ trait EWS_WhatsApp_Trait {
         $store->updateInbound($key,['kind'=>$kind,'user_id'=>$uid]);
         if($w2){
             $store->saveContact($uid,['last_in_at'=>$this->whatsapp_utc($now)]);
-            $this->whatsapp_command($c,$m+['reply_to'=>'','reply_ext'=>''],$kind,$reason,$at,$now,$key);
+            $this->whatsapp_command($c,$m+['reply_to'=>'','reply_ext'=>''],$kind,$reason,$at,$now,$key,$hash);
             return true;
         }
         $late=PollWindow::late($at,$now);
@@ -389,9 +393,21 @@ trait EWS_WhatsApp_Trait {
             if($store->inboundCount($hash,'bad',$this->whatsapp_utc($now-3600))>=Codes::BAD_PER_HOUR){$store->updateInbound($key,['kind'=>'locked']);return true;}
             $ok=!empty($c->code_hash) && !empty($c->code_expires) && strtotime((string)$c->code_expires.' UTC')>=($at?:$now)-60
                 && hash_equals((string)$c->code_hash,Codes::hash($code,$this->whatsapp_secret('hash')));
+            if(!$ok&&$lid!==null&&$code!==''){
+                // A linked hidden id sending someone else's code (owner O10: one person per WhatsApp): refused, that person's card says so.
+                $other=$store->contactsByCode(Codes::hash($code,$this->whatsapp_secret('hash')),$this->whatsapp_utc(($at?:$now)-60));
+                if(count($other)===1&&(int)$other[0]->user_id!==$uid){
+                    $store->updateInbound($key,['kind'=>'lid_taken','user_id'=>(int)$other[0]->user_id]);
+                    set_transient('ews_wa_notice_'.(int)$other[0]->user_id,'taken',1800);
+                    return true;
+                }
+            }
             if(!$ok){$store->updateInbound($key,['kind'=>'bad']);return true;}
-            $store->saveContact($uid,['state'=>'confirmed','code_hash'=>null,'code_expires'=>null,'confirmed_at'=>$this->whatsapp_utc($now),'last_in_at'=>$this->whatsapp_utc($now),'undeliverable'=>0]);
-            $this->whatsapp_audit_as($uid,'whatsapp_confirmed','Linked WhatsApp '.PhoneNumber::mask($from));
+            // From the typed number, the number is proven again (no longer "linked by code"); from a linked hidden id, it stays so.
+            $store->saveContact($uid,['state'=>'confirmed','code_hash'=>null,'code_expires'=>null,'confirmed_at'=>$this->whatsapp_utc($now),'last_in_at'=>$this->whatsapp_utc($now),'undeliverable'=>0]
+                +($from!==null&&$this->whatsapp_lid_made()?['linked_via'=>null]:[]));
+            $number=$from??$this->whatsapp_number_open($c);
+            $this->whatsapp_audit_as($uid,'whatsapp_confirmed','Linked WhatsApp '.($number!==''?PhoneNumber::mask($number):'').($from===null?' (again, from its hidden id)':''));
             $this->whatsapp_reply($uid,'confirm',$late);
             return true;
         }
@@ -412,9 +428,10 @@ trait EWS_WhatsApp_Trait {
         if($late)return;
         $switched=switch_to_locale(get_user_locale((int)$uid));
         $first=MessageText::firstName($this->whatsapp_person_name($uid));
-        $line=$what==='confirm'?__('your number is linked. You will get the notifications you chose. Send STOP at any time to turn them off.','workforce-one')
+        $line=$what==='lid_confirm'?__('your WhatsApp is linked by its code. Notifications go to the number you typed on My Profile. Send STOP at any time to turn them off.','workforce-one')
+            :($what==='confirm'?__('your number is linked. You will get the notifications you chose. Send STOP at any time to turn them off.','workforce-one')
             :($what==='stop'?__('WhatsApp messages are off. You can turn them back on from My Profile.','workforce-one')
-            :__('this number sends you Workforce One notifications. Send STOP to turn them off; manage them from My Profile.','workforce-one'));
+            :__('this number sends you Workforce One notifications. Send STOP to turn them off; manage them from My Profile.','workforce-one')));
         $text=MessageText::compose('',$first,$line,'');
         if($switched)restore_previous_locale();
         $this->whatsapp_queue_row($uid,$force?'final':'reply','',$text,$this->whatsapp_utc(time()+1800));
@@ -660,6 +677,8 @@ trait EWS_WhatsApp_Trait {
         $uid=get_current_user_id();
         $store=$this->whatsapp_store();
         $c=$store->contactByUser($uid);
+        // A hidden id already linked to someone else tried this person's code (3.31.181): the card says so once.
+        if($notice===''&&$this->whatsapp_lid_made()&&($t=get_transient('ews_wa_notice_'.$uid))){delete_transient('ews_wa_notice_'.$uid);$notice=(string)$t;}
         $s=$this->whatsapp_settings();
         $state=!$c||in_array($c->state,['off','stopped'],true)?'none':(string)$c->state;
         if($state==='confirmed'&&$this->whatsapp_needs_reconfirm($c,$s))$state='reconfirm';
@@ -691,6 +710,7 @@ trait EWS_WhatsApp_Trait {
             // W2: the approvals line, for an approver while it is on (null: not shown).
             'approve'=>$state==='confirmed'&&$this->whatsapp_approvals_offer($uid)?['on'=>!empty($c->approve),'s'=>$this->whatsapp_approvals()]:null,
             'notice'=>sanitize_key((string)$notice),
+            'via'=>$c?(string)($c->linked_via??''):'','lid_on'=>$this->whatsapp_lid_on(),
             'status_url'=>wp_nonce_url(admin_url('admin-post.php?action=ews_whatsapp_status'),'ews_whatsapp_status'),
         ]);
     }
@@ -702,6 +722,8 @@ trait EWS_WhatsApp_Trait {
         $made=$c&&$since>$now-3600?(int)$c->codes_made:0;
         if($made>=Codes::MADE_PER_HOUR)return false;
         $code=Codes::make(random_bytes(Codes::LENGTH));
+        // Linking by the code alone (3.31.181): a code nobody else holds right now, so a code finds one person.
+        for($i=0;$i<3&&$this->whatsapp_lid_on()&&$this->whatsapp_store()->codeTaken(Codes::hash($code,$this->whatsapp_secret('hash')),$this->whatsapp_utc($now),(int)$uid);$i++)$code=Codes::make(random_bytes(Codes::LENGTH));
         $this->whatsapp_store()->saveContact((int)$uid,['code_hash'=>Codes::hash($code,$this->whatsapp_secret('hash')),'code_expires'=>$this->whatsapp_utc($now+Codes::MINUTES*60),
             'codes_made'=>$made+1,'codes_since'=>$made?$c->codes_since:$this->whatsapp_utc($now)]);
         set_transient('ews_wa_code_'.(int)$uid,$code,Codes::MINUTES*60);
@@ -747,7 +769,8 @@ trait EWS_WhatsApp_Trait {
         if($other&&(int)$other->user_id!==$uid&&$other->state!=='off'&&$other->state!=='pending')$this->whatsapp_profile_redirect('taken');   // owner Q8: one person per number
         $mine=$store->contactByUser($uid);
         $store->releaseHash($hash,$uid);
-        $store->saveContact($uid,['number_sealed'=>SecretBox::seal($number,$this->whatsapp_secret('number')),'number_hash'=>$hash,'state'=>'pending','confirmed_at'=>null,'undeliverable'=>0]);
+        $store->saveContact($uid,['number_sealed'=>SecretBox::seal($number,$this->whatsapp_secret('number')),'number_hash'=>$hash,'state'=>'pending','confirmed_at'=>null,'undeliverable'=>0]
+            +$this->whatsapp_lid_clear());   // a new number: a hidden-id link goes, they send START again (owner O4)
         $store->voidTokens($uid,'number');   // W2: prompts sent to the old number can never decide
         delete_transient('ews_wa_code_'.$uid);
         if($this->whatsapp_new_code($uid,$mine?$store->contactByUser($uid):null)===false)$this->whatsapp_profile_redirect('codes');
@@ -804,7 +827,7 @@ trait EWS_WhatsApp_Trait {
     private function whatsapp_forget($uid,$why){
         $store=$this->whatsapp_store();
         if(!$store->exists()||!$store->contactByUser((int)$uid))return;
-        $store->saveContact((int)$uid,['state'=>'off','number_sealed'=>null,'number_hash'=>null,'code_hash'=>null,'code_expires'=>null,'confirmed_at'=>null]);
+        $store->saveContact((int)$uid,['state'=>'off','number_sealed'=>null,'number_hash'=>null,'code_hash'=>null,'code_expires'=>null,'confirmed_at'=>null]+$this->whatsapp_lid_clear());
         foreach($store->queuedFor((int)$uid) as $r)$store->update((int)$r->id,['status'=>'expired','body'=>null,'reason'=>'no_contact']);
         // W2: their prompts can no longer decide, and approving from WhatsApp is off until they turn it on again.
         if($store->tokensReady()){$store->voidTokens((int)$uid,'off');$store->saveContact((int)$uid,['approve'=>0,'approve_at'=>null]);}
@@ -829,7 +852,7 @@ trait EWS_WhatsApp_Trait {
             'wp_cron_url'=>site_url('wp-cron.php'),'can'=>current_user_can('manage_options'),
             'test_url'=>wp_nonce_url(admin_url('admin-post.php?action=ews_whatsapp_test_connection'),'ews_whatsapp_test_connection'),
             'probe_url'=>wp_nonce_url(admin_url('admin-post.php?action=ews_whatsapp_test_connection&probe=1'),'ews_whatsapp_test_connection'),
-            'approvals'=>$on?$this->whatsapp_approvals_view():null];
+            'approvals'=>$on?$this->whatsapp_approvals_view():null,'lid'=>$on&&$this->whatsapp_store()->exists()?$this->whatsapp_lid_view():null];
         if($on&&$this->whatsapp_store()->exists()){
             $store=$this->whatsapp_store();
             $view['counts']=$store->contactCounts();
@@ -841,7 +864,7 @@ trait EWS_WhatsApp_Trait {
                 foreach($store->contacts(500) as $c){
                     $n=$this->whatsapp_number_open($c);
                     $people[]=['off_url'=>wp_nonce_url(admin_url('admin-post.php?action=ews_whatsapp_admin_off&user_id='.(int)$c->user_id),'ews_whatsapp_admin_off_'.(int)$c->user_id),'user_id'=>(int)$c->user_id,'name'=>$this->whatsapp_person_name((int)$c->user_id),'number'=>$n!==''?PhoneNumber::pretty($n):'—','state'=>(string)$c->state,
-                        'since'=>$c->confirmed_at?get_date_from_gmt((string)$c->confirmed_at,'j M Y'):'—'];
+                        'since'=>$c->confirmed_at?get_date_from_gmt((string)$c->confirmed_at,'j M Y'):'—','via'=>(string)($c->linked_via??'')];
                 }
                 $view['people']=$people;
                 $this->audit('whatsapp_numbers_viewed','settings',0,'Viewed '.count($people).' WhatsApp numbers');
@@ -879,7 +902,10 @@ trait EWS_WhatsApp_Trait {
         // W2: approving leave from WhatsApp (its block shows only while WhatsApp is on).
         $ap=$this->whatsapp_approvals_validate($post,$on);
         if(is_string($ap))$this->features_redirect(['features_error'=>$ap]);
-        return ['on'=>$on,'key'=>$key,'remove'=>$remove,'account'=>$account,'settings'=>$settings,'ap'=>$ap];
+        // Hidden numbers (3.31.181): its row shows only while WhatsApp is on.
+        $lid=$this->whatsapp_lid_validate($post,$on);
+        if(is_string($lid))$this->features_redirect(['features_error'=>$lid]);
+        return ['on'=>$on,'key'=>$key,'remove'=>$remove,'account'=>$account,'settings'=>$settings,'ap'=>$ap,'lid'=>$lid];
     }
 
     /** Saves what whatsapp_features_validate() returned, each part only when it changed. */
@@ -908,6 +934,7 @@ trait EWS_WhatsApp_Trait {
             }
         }
         if(is_array($v['ap']??null))$this->whatsapp_approvals_save($v['ap']);
+        if(is_array($v['lid']??null))$this->whatsapp_lid_save($v['lid']);
         if($was===$v['on'])return;
         if($v['on']){
             if(!get_option('ews_whatsapp_tables'))update_option('ews_whatsapp_tables',1,false);

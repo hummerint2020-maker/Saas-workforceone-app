@@ -119,7 +119,7 @@ final class GeminiContract
             else $rules[$group]['departments'][] = ['department' => (string) ($departments[(int) $c['dept']] ?? ''), 'per_day' => $perDay];
         }
         $week = [];
-        foreach ($in['open'] as $d) $week[] = ['date' => $d, 'weekday' => self::WEEKDAYS[(int) date('w', strtotime($d . ' 12:00:00'))]];
+        foreach ($in['open'] as $d) $week[] = ['date' => $d, 'weekday' => self::WEEKDAYS[(int) gmdate('w', strtotime($d . ' 12:00:00'))]];
         $data = [
             'week' => $week,
             'values' => ['office' => 'in the office (draft, may change)', 'home' => 'working from home (draft, may change)',

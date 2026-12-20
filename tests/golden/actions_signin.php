@@ -31,7 +31,7 @@ add_filter('query', function ($q) use (&$sql, $fix) {
     $n = preg_replace('/\b\d{13}\b/', 'TS', $n);   // a device location time (Unix ms)
     $n = preg_replace("/SET `option_value` = '.*?' WHERE `option_name` = 'cron'/s", "SET `option_value` = 'CRON' WHERE `option_name` = 'cron'", $n);   // the scheduled events carry times
     $n = preg_replace('/(<|&lt;)div.*?(?=\', \'T\'\))/s', '', $n);   // the query log a failed query appends to an audit text
-    $sql[] = $fix(trim(preg_replace('/\s+/', ' ', $n)));
+    $sql[] = str_replace("`", "", $fix(trim(preg_replace('/\s+/', ' ', $n))));   // table names sent through %i come back in backticks; the query is the same
     return $q;
 }, 1);
 add_filter('query', function ($q) use (&$fault) {

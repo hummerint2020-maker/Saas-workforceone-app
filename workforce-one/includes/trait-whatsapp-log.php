@@ -161,7 +161,7 @@ trait EWS_WhatsApp_Log_Trait {
         }
         wp_enqueue_style('workforce-one-admin-whatsapp-log',$this->plugin_url('assets/css/admin-whatsapp-log.css'),['workforce-one-ui'],EWS_ASSET_VERSION);
         wp_style_add_data('workforce-one-admin-whatsapp-log','rtl','replace');
-        echo $this->render_template('admin/whatsapp-log',$data); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered template
+        $this->print_template('admin/whatsapp-log',$data);
     }
 
     /**
@@ -217,6 +217,7 @@ trait EWS_WhatsApp_Log_Trait {
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="whatsapp-log-'.$f['from'].'-'.$f['to'].'.csv"');
         $out=fopen('php://output','w');
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         fwrite($out,"\xEF\xBB\xBF");
         $head=[__('When','workforce-one'),__('Employee','workforce-one')];
         if($numbers)$head[]=__('Number','workforce-one');
@@ -239,6 +240,7 @@ trait EWS_WhatsApp_Log_Trait {
         $sums=[];
         foreach($store->dailySums($f['from'],$f['to'],$f['to']) as $r){$k=(string)$r->reason."\n".(string)$r->category;$sums[$k]=($sums[$k]??0)+(int)$r->n;}
         foreach($sums as $k=>$n){[$reason,$cat]=explode("\n",$k,2);fputcsv($out,array_map([$this,'whatsapp_csv_cell'],[$f['from'].' – '.$f['to'],$this->whatsapp_kind_label($cat),$reasons[$reason]??$reason,(string)$n]));}
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         fclose($out);
         $this->audit('whatsapp_log_exported','settings',0,'WhatsApp log CSV: '.$count.' rows, '.$f['from'].' to '.$f['to'].($numbers?', with numbers':', no numbers'));
         exit;

@@ -32,7 +32,7 @@ L2_BAD = [r'\bglobal\s+\$', r'\$wpdb\b', r'\$_(?:GET|POST|REQUEST|COOKIE|SERVER|
           r'\badd_action\s*\(', r'\badd_filter\s*\(', r'\bdo_action\s*\(', r'\bapply_filters\s*\(', r'\bEWS_', r'\b(?:include|require)(?:_once)?\b',
           r'\bget_current_user_id\s*\(', r'\bwp_get_current_user\s*\(', r'\bcurrent_time\s*\(', r'(?<![\w>:$])time\s*\(\s*\)', r'(?<![\w>:$])date\s*\(',
           r'\b(?:get|update|add|delete)_option\s*\(', r'\$GLOBALS\b', r'\b(?:printf|print_r|var_dump|wp_send_json\w*)\s*\(', r'\bwpdb\b']
-L6_BAD = [r'->\s*(?:insert|update|delete|replace|query)\s*\(', r'(?i)\b(?:INSERT\s+INTO|UPDATE\s+[`\w{$]|DELETE\s+FROM|REPLACE\s+INTO|ALTER\s+TABLE|DROP\s+TABLE|TRUNCATE\s+TABLE)']
+L6_BAD = [r'->\s*(?:insert|update|delete|replace|query)\s*\(', r'(?i)\b(?:INSERT\s+INTO|UPDATE\s+[`\w{$%]|DELETE\s+FROM|REPLACE\s+INTO|ALTER\s+TABLE|DROP\s+TABLE|TRUNCATE\s+TABLE)']
 USE = re.compile(r'^\s*use\s+WorkforceOne\\([A-Za-z0-9_]+)\\([A-Za-z0-9_\\]+)\s*;', re.M)
 FUNC = re.compile(r'function\s+&?([A-Za-z0-9_]+)\s*\(')
 

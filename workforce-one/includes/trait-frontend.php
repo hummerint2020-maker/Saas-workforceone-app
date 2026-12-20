@@ -158,7 +158,7 @@ trait EWS_Frontend_Trait {
             private function app_view_dropped_keys($view){
             $keys=[
                 'leave_error','leave_sent','leave_done','leave_cancel_sent','leave_cancel_error',
-                'early_error','time_success','time_error','break_success','break_error','overtime_sent','overtime_error','saved','imported','grid_saved',
+                'early_error','time_success','time_error','break_success','break_error','ews_note_sig','overtime_sent','overtime_error','saved','imported','grid_saved',
                 'time_reset','time_saved','swap_error','swap_sent','swap_done','vacation_sent','vacation_error','vacation_done','vacation_rejected','profile_updated','profile_error','password_updated','password_error',
                 'cx','cx_date','dw_open'
             ];
@@ -197,6 +197,7 @@ trait EWS_Frontend_Trait {
             return '<div id="'.esc_attr($id).'" class="ews-ux-modal" data-type="'.esc_attr($type).'" role="dialog" aria-modal="true"><div class="ews-ux-modal-card"><button type="button" class="ews-ux-close" aria-label="'.esc_attr__('Close','workforce-one').'">×</button><div class="ews-ux-icon">'.$icon.'</div><h3>'.esc_html($title).'</h3><p>'.esc_html($message).'</p><div class="ews-ux-actions">'.$actions.'</div></div></div>';
         }
         private function ux_notice_from_query(){
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
             if(isset($_GET['grid_locked'])){
                 // Week lock (3.31.121): the week became final while the grid was open.
                 $count=absint($_GET['grid_locked']);
@@ -238,9 +239,10 @@ trait EWS_Frontend_Trait {
                 'overtime_rejected'=>['success',__('Overtime Rejected','workforce-one'),__('The overtime request has been rejected.','workforce-one')],
             ];
             foreach($map as $key=>$v){if(isset($_GET[$key]))return $this->ux_modal($v[1],$v[2],$v[0]);}
-            if(isset($_GET['time_error']))return $this->ux_modal(__('Attendance Action Not Completed','workforce-one'),rawurldecode(sanitize_text_field(wp_unslash($_GET['time_error']))),'error');
-            if(isset($_GET['break_error']))return $this->ux_modal(__('Break Action Not Completed','workforce-one'),rawurldecode(sanitize_text_field(wp_unslash($_GET['break_error']))),'error');
-            if(isset($_GET['break_success']))return $this->ux_modal(__('Break Updated','workforce-one'),rawurldecode(sanitize_text_field(wp_unslash($_GET['break_success']))),'success');
+            // The text of these three comes in the address; it is shown only when this site signed it for this person (3.31.188).
+            if(($n=$this->flash_text('time_error'))!=='')return $this->ux_modal(__('Attendance Action Not Completed','workforce-one'),$n,'error');
+            if(($n=$this->flash_text('break_error'))!=='')return $this->ux_modal(__('Break Action Not Completed','workforce-one'),$n,'error');
+            if(($n=$this->flash_text('break_success'))!=='')return $this->ux_modal(__('Break Updated','workforce-one'),$n,'success');
             if(isset($_GET['overtime_error'])){
                 $m=['self'=>__('You cannot decide your own request. Another approver must.','workforce-one'),'disabled'=>__('Overtime Requests are currently disabled.','workforce-one'),'access'=>__('You do not have permission to perform this action.','workforce-one'),'invalid'=>__('Please review the overtime request and try again.','workforce-one'),'not_found'=>__('The overtime request could not be found.','workforce-one'),'save'=>__('The overtime request could not be updated. Please try again.','workforce-one'),'employee'=>__('Your account is not linked to an active employee.','workforce-one'),'date'=>__('Please select a valid future date.','workforce-one'),'time'=>__('Please enter a valid overtime time range.','workforce-one'),'reason'=>__('Please enter a reason for the overtime request.','workforce-one'),'overlap'=>__('The requested overtime overlaps another overtime request.','workforce-one'),'busy'=>__('Another request of yours is being saved. Try again in a moment.','workforce-one'),'note'=>__('Write why you reject it, then reject it again.','workforce-one'),'moved'=>__('This request moved to another approval level since you opened the page, so nothing was changed. Open it again to see where it is.','workforce-one')];
                 return $this->ux_modal(__('Overtime Action Not Completed','workforce-one'),$m[sanitize_key($_GET['overtime_error'])]??__('Please review the overtime request and try again.','workforce-one'),'error');
@@ -275,9 +277,10 @@ trait EWS_Frontend_Trait {
                 return $this->ux_modal(__('Early Leave Not Available','workforce-one'),$m[sanitize_key($_GET['early_error'])]??__('Please review the Early Leave details and try again.','workforce-one'),'error');
             }
             return '';
+            // phpcs:enable WordPress.Security.NonceVerification.Recommended
         }
         private function ux_clean_url(){
-            $url=remove_query_arg(['leave_error','leave_sent','leave_done','leave_cancel_sent','early_error','time_success','time_error','break_success','break_error','overtime_sent','overtime_error','saved','imported','grid_saved','time_reset','time_saved']);
+            $url=remove_query_arg(['leave_error','leave_sent','leave_done','leave_cancel_sent','early_error','time_success','time_error','break_success','break_error','ews_note_sig','overtime_sent','overtime_error','saved','imported','grid_saved','time_reset','time_saved']);
             return $url;
         }
         private function frontend_confirmation_config(){
@@ -295,6 +298,7 @@ trait EWS_Frontend_Trait {
 
 
     public function enqueue_frontend_assets(){
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- only picks which scripts and styles the view loads
             $root=plugin_dir_url(dirname(__DIR__) . '/employee-schedule-manager.php');
             $ver=defined('EWS_ASSET_VERSION') ? EWS_ASSET_VERSION : '3.22.81';
             // Page-specific scripts: registered on every front-end request (a view can also be
@@ -365,6 +369,10 @@ trait EWS_Frontend_Trait {
             wp_style_add_data('workforce-one-reports-page', 'rtl', 'replace');
             wp_register_style('workforce-one-insights-page', $root.'assets/css/app-insights.css', ['workforce-one'], $ver);
             wp_style_add_data('workforce-one-insights-page', 'rtl', 'replace');
+            // Attendance Insights, the Pulse look (3.31.195): enqueued only by its page while it is on.
+            wp_register_style('workforce-one-insights-pulse', $root.'assets/css/app-insights-pulse.css', ['workforce-one-requests'], $ver);
+            wp_style_add_data('workforce-one-insights-pulse', 'rtl', 'replace');
+            wp_register_script('workforce-one-app-insights-pulse', $root.'assets/js/app-insights-pulse.js', ['workforce-one-sheet'], $ver, true);
             wp_style_add_data('workforce-one-time-page', 'rtl', 'replace');
             wp_style_add_data('workforce-one-home', 'rtl', 'replace');
             wp_style_add_data('workforce-one', 'rtl', 'replace');
@@ -405,10 +413,11 @@ trait EWS_Frontend_Trait {
             if($view==='team')wp_enqueue_style('workforce-one-team-page');
             if(in_array($view,['approvals','requests'],true) || $this->my_approvals_enabled())wp_enqueue_style('workforce-one-approvals-page');
             if($view==='reports')wp_enqueue_style('workforce-one-reports-page');
-            if($view==='attendance-insights')wp_enqueue_style('workforce-one-insights-page');
+            if($view==='attendance-insights')wp_enqueue_style($this->insights_pulse_enabled()?'workforce-one-insights-pulse':'workforce-one-insights-page');
             wp_enqueue_script('workforce-one', $root.'assets/js/workforce-one.js', ['wp-i18n'], $ver, true);
             wp_set_script_translations('workforce-one', 'workforce-one', dirname(__DIR__).'/languages');
             wp_add_inline_script('workforce-one','window.ewsConfirmationConfig='.wp_json_encode($this->frontend_confirmation_config()).';','before');
+            // phpcs:enable WordPress.Security.NonceVerification.Recommended
         }
 
     private function smart_nudge_settings(){
@@ -475,7 +484,7 @@ trait EWS_Frontend_Trait {
 
         if($smart_enabled && !empty($cfg['items']['tasks']) && $this->tasks_enabled()){
             $this->ensure_tasks_schema();$table=$wpdb->prefix.'ews_tasks';$uid=$user_id;
-            $rows=$wpdb->get_results($wpdb->prepare("SELECT id,title,due_date,status,priority FROM $table WHERE is_template=0 AND status<>%s AND due_date IS NOT NULL AND due_date<=%s AND (assigned_to=%d OR (assigned_to IS NULL AND created_by=%d)) ORDER BY due_date ASC, id DESC LIMIT 5",'completed',$today,(int)$emp->id,$uid));
+            $rows=$wpdb->get_results($wpdb->prepare("SELECT id,title,due_date,status,priority FROM %i WHERE is_template=0 AND status<>%s AND due_date IS NOT NULL AND due_date<=%s AND (assigned_to=%d OR (assigned_to IS NULL AND created_by=%d)) ORDER BY due_date ASC, id DESC LIMIT 5",$table,'completed',$today,(int)$emp->id,$uid));
             foreach($rows as $r){
                 $overdue=((string)$r->due_date<$today);$label=$overdue?__('Task overdue','workforce-one'):__('Due today','workforce-one');
                 $title='“'.wp_strip_all_tags((string)$r->title).'”';
@@ -487,7 +496,7 @@ trait EWS_Frontend_Trait {
 
         if($smart_enabled && !empty($cfg['items']['leave'])){
             $leave_table=$this->leaves;
-            $pending=is_array($prefetch) && isset($prefetch['leave'])?($prefetch['leave'][(int)$emp->id]??[]):$wpdb->get_results($wpdb->prepare("SELECT id,start_date,end_date,requested_days FROM $leave_table WHERE employee_id=%d AND status='Pending' ORDER BY requested_at DESC LIMIT 3",(int)$emp->id));
+            $pending=is_array($prefetch) && isset($prefetch['leave'])?($prefetch['leave'][(int)$emp->id]??[]):$wpdb->get_results($wpdb->prepare("SELECT id,start_date,end_date,requested_days FROM %i WHERE employee_id=%d AND status='Pending' ORDER BY requested_at DESC LIMIT 3",$leave_table,(int)$emp->id));
             foreach($pending as $r){
                 $range=$r->start_date===$r->end_date?date_i18n('D, d M',strtotime($r->start_date)):date_i18n('D, d M',strtotime($r->start_date)).' → '.date_i18n('D, d M',strtotime($r->end_date));
                 $add('leave-'.$r->id,'leave','🏖','Leave request waiting','Your leave request for '.$range.' is still pending.',add_query_arg('ews_view',$this->leave_page_view(),$this->app_home_url()),'View Request');
@@ -495,9 +504,9 @@ trait EWS_Frontend_Trait {
         }
 
         if($smart_enabled && !empty($cfg['items']['schedule'])){
-            $tomorrow=date('Y-m-d',strtotime($today.' +1 day'));
+            $tomorrow=gmdate('Y-m-d',strtotime($today.' +1 day'));
             if(is_array($prefetch) && isset($prefetch['schedule']) && ($prefetch['tomorrow']??'')===$tomorrow)$next=isset($prefetch['schedule'][(int)$emp->id])?(object)['status'=>$prefetch['schedule'][(int)$emp->id]]:null;   // the day moved on since the cron read it: read it here
-            else $next=$wpdb->get_row($wpdb->prepare("SELECT status FROM {$this->schedule} WHERE employee_id=%d AND work_date=%s LIMIT 1",(int)$emp->id,$tomorrow));
+            else $next=$wpdb->get_row($wpdb->prepare("SELECT status FROM %i WHERE employee_id=%d AND work_date=%s LIMIT 1",$this->schedule,(int)$emp->id,$tomorrow));
             if($next){
                 $status=(string)$next->status;$label=$status==='WFH'?'🏠 WFH':($status==='Office'?'🏢 Office':$status);
                 $add('schedule-'.$tomorrow,'schedule','📅','Tomorrow’s schedule','You are scheduled for '.$label.' tomorrow.', add_query_arg('ews_view','schedule',$this->app_home_url()),'View Schedule');
@@ -532,7 +541,7 @@ trait EWS_Frontend_Trait {
             $out['leave']=\WorkforceOne\Settings\SmartNudges::firstPerEmployee($this->leave_pending_newest_first($ids),3);
         }
         if(!empty($cfg['enabled']) && !empty($cfg['items']['schedule'])){
-            $tomorrow=date('Y-m-d',strtotime(current_time('Y-m-d').' +1 day'));
+            $tomorrow=gmdate('Y-m-d',strtotime(current_time('Y-m-d').' +1 day'));
             $out['schedule']=$this->services()->scheduleDays()->statusesOn($tomorrow);$out['tomorrow']=$tomorrow;   // everyone's row that day; the loop reads only its employees
         }
         return $out;
@@ -548,7 +557,7 @@ trait EWS_Frontend_Trait {
             $result['reason']='Smart Nudges disabled or Push sender unavailable';update_option('ews_smart_nudges_last_result',$result,false);return;
         }
         global $wpdb;
-        $employees=$wpdb->get_results("SELECT id,name,wp_user_id FROM {$this->employees} WHERE active=1 AND wp_user_id>0 AND attendance_enabled=1 ORDER BY id ASC");
+        $employees=$wpdb->get_results($wpdb->prepare("SELECT id,name,wp_user_id FROM %i WHERE active=1 AND wp_user_id>0 AND attendance_enabled=1 ORDER BY id ASC",$this->employees));
         if(!$employees){$result['reason']='No active linked employees';update_option('ews_smart_nudges_last_result',$result,false);return;}
         $result['employees']=count($employees);
         $prefetch=$this->smart_nudges_prefetch($employees,$cfg);
@@ -621,7 +630,9 @@ trait EWS_Frontend_Trait {
         if(!$ids) return [];
         $today=current_time('Y-m-d');
         $out=[];
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the IN list holds integers only
         $rows=$wpdb->get_results("SELECT id,name FROM {$this->employees} WHERE active=1 AND id IN (".implode(',',$ids).") ORDER BY name ASC");
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
         foreach($rows as $e){
             $id=(int)$e->id; $row=is_array($saved[$id]??null)?$saved[$id]:[];
             foreach(\WorkforceOne\Settings\Moments::forDate((string)($row['birthday']??''),(string)($row['join_date']??''),$today) as $m){
@@ -634,8 +645,10 @@ trait EWS_Frontend_Trait {
     }
 
     private function week_dates(){
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
             $raw=sanitize_text_field(wp_unslash($_GET['week']??current_time('Y-m-d')));
             return $this->week_dates_configured($raw);
+            // phpcs:enable WordPress.Security.NonceVerification.Recommended
         }
 
     /* Request statuses are stored in English (and compared in code); translate only for display. */
@@ -683,6 +696,8 @@ trait EWS_Frontend_Trait {
             return $this->render_template('app/time',compact('emp','sch','ev','working','today','sign_in_open','hours','grace_period','face_signin_enabled','requires_location','break_data','branch_today',
                 'signin_bounds','hours_start_label','hours_end_label','sign_in_status_label','face_enrolled','face_settings','face_vendor_url','qr_enabled','presence_enabled','presence_url',
                 'clock_state','clock_progress','signed_in_at','picture','initials')+['corrections_html'=>$this->cx_time_panel($emp),
+                // The result of the last Sign In / Out, only when this site signed it (3.31.188).
+                'time_success_note'=>$this->flash_text('time_success'),'time_error_note'=>$this->flash_text('time_error'),
                 // A photo is kept with each face check (3.31.92): the camera screen says so.
                 'face_photo_days'=>$this->face_photo_enabled()?(int)$this->evidence_settings()['photo_days']:0,
                 'face_photo_viewers'=>$this->evidence_settings()['photo_viewers']]);
@@ -699,7 +714,7 @@ trait EWS_Frontend_Trait {
             $u=remove_query_arg(['preview','time_success','time_error','time_reset','time_saved',
                 'saved','imported','rejected','grid_saved','grid_skipped','grid_invalid','grid_conflict','grid_locked','grid_leave',
                 'leave_sent','leave_error','leave_done','leave_cancel_sent','early_error',
-                'break_success','break_error','overtime_sent','overtime_error','overtime_done','overtime_rejected',
+                'break_success','break_error','ews_note_sig','overtime_sent','overtime_error','overtime_done','overtime_rejected',
                 'swap_error','swap_sent','swap_done','sc_sent','sc_error',
                 'vacation_sent','vacation_error','vacation_done','vacation_rejected'], $u);
             wp_safe_redirect(add_query_arg($args,$u));exit;

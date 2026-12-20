@@ -61,8 +61,8 @@ final class Links
      */
     public static function capability(string $url, string $adminPath): string
     {
-        $path = (string) parse_url($url, PHP_URL_PATH);
-        parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
+        $path = (string) parse_url($url, PHP_URL_PATH); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- a pure class that runs without WordPress (unit tests)
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $q); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- a pure class that runs without WordPress (unit tests)
         if ($adminPath !== '' && strpos($path, $adminPath) === 0) {
             $page = is_string($q['page'] ?? null) ? $q['page'] : '';
             return self::ADMIN_PAGES[$page] ?? 'manage_options';
@@ -124,11 +124,11 @@ final class Links
     {
         $link = trim($link);
         if ($link === '' || preg_match('/[\s<>"]/', $link)) return '';
-        $site = parse_url($siteUrl);
+        $site = parse_url($siteUrl); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- a pure class that runs without WordPress (unit tests)
         if (!is_array($site) || empty($site['host'])) return '';
         $origin = ($site['scheme'] ?? 'https') . '://' . $site['host'] . (isset($site['port']) ? ':' . $site['port'] : '');
         if ($link[0] === '/' && substr($link, 0, 2) !== '//') return $origin . $link;
-        $p = parse_url($link);
+        $p = parse_url($link); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- a pure class that runs without WordPress (unit tests)
         if (!is_array($p) || !in_array(strtolower((string) ($p['scheme'] ?? '')), ['http', 'https'], true)) return '';
         if (strtolower((string) ($p['host'] ?? '')) !== strtolower((string) $site['host'])) return '';
         if ((int) ($p['port'] ?? 0) !== (int) ($site['port'] ?? 0)) return '';

@@ -54,7 +54,7 @@ final class PayCalculator
         $minuteValue = $dayMinutes > 0 ? $dayValue / $dayMinutes : 0.0;
 
         $first = $month . '-01';
-        $last = date('Y-m-t', (int) strtotime($first));
+        $last = gmdate('Y-m-t', (int) strtotime($first));
         $from = max($first, (string) $rate['effective_from']);
         $to = !empty($rate['last_working_day']) ? min($last, (string) $rate['last_working_day']) : $last;
         $earned = $monthly;
@@ -64,7 +64,7 @@ final class PayCalculator
             $prorated = ['from' => $from, 'to' => $to, 'left' => true, 'days' => 0, 'amount' => 0.0];
         } elseif ($from > $first || $to < $last) {
             $paidDays = (int) ((strtotime($to) - strtotime($from)) / 86400) + 1;
-            $daysInMonth = (int) date('t', (int) strtotime($first));
+            $daysInMonth = (int) gmdate('t', (int) strtotime($first));
             $rateDay = round($monthly / $daysInMonth, 2);
             $earned = min($monthly, round($rateDay * $paidDays, 2));
             $prorated = ['from' => $from, 'to' => $to, 'left' => $to < $last, 'days' => $paidDays, 'rate' => $rateDay, 'amount' => $earned];

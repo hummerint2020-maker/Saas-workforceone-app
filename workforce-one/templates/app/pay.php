@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app → My Pay: the employee's own payslip for a closed month (final), or the current month
  * as an estimate (new look and translated, 3.31.69). Styles: assets/css/app-pay.css. No script: day

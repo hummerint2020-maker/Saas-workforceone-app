@@ -19,10 +19,10 @@ final class WeekLock
         $t = strtotime($date);
         if ($t === false) return '';
         $days = array_values(array_map('intval', $workingDays));
-        if (!$days) return date('Y-m-d', $t);
-        for ($back = 0; $back < 7 && !in_array((int) date('w', $t), $days, true); $back++) $t = strtotime('-1 day', $t);
-        while ((int) date('w', $t) !== $days[0]) $t = strtotime('-1 day', $t);
-        return date('Y-m-d', $t);
+        if (!$days) return gmdate('Y-m-d', $t);
+        for ($back = 0; $back < 7 && !in_array((int) gmdate('w', $t), $days, true); $back++) $t = strtotime('-1 day', $t);
+        while ((int) gmdate('w', $t) !== $days[0]) $t = strtotime('-1 day', $t);
+        return gmdate('Y-m-d', $t);
     }
 
     /**
@@ -34,8 +34,8 @@ final class WeekLock
         $t = strtotime($weekStart . ' 00:00:00');
         if ($t === false) return '';
         $t = strtotime('-1 day', $t);
-        while ((int) date('w', $t) !== $cutoffDay) $t = strtotime('-1 day', $t);
-        return date('Y-m-d', $t) . ' ' . $cutoffTime . ':00';
+        while ((int) gmdate('w', $t) !== $cutoffDay) $t = strtotime('-1 day', $t);
+        return gmdate('Y-m-d', $t) . ' ' . $cutoffTime . ':00';
     }
 
     /** Is the week starting $weekStart final at $now? The cutoff instant itself counts as final. */
@@ -55,7 +55,7 @@ final class WeekLock
     {
         $week = self::weekStart(substr($now, 0, 10), $workingDays);
         for ($i = 0; $i < 3; $i++) {
-            $week = self::weekStart(date('Y-m-d', (int) strtotime($week . ' +7 days')), $workingDays);
+            $week = self::weekStart(gmdate('Y-m-d', (int) strtotime($week . ' +7 days')), $workingDays);
             $at = self::lockedFrom($week, $cutoffDay, $cutoffTime);
             if (strcmp($now, $at) < 0) return ['week' => $week, 'at' => $at];
         }
@@ -70,7 +70,7 @@ final class WeekLock
     public static function latest(string $now, array $workingDays, int $cutoffDay, string $cutoffTime): array
     {
         $n = self::next($now, $workingDays, $cutoffDay, $cutoffTime);
-        $week = self::weekStart(date('Y-m-d', (int) strtotime($n['week'] . ' -7 days')), $workingDays);
+        $week = self::weekStart(gmdate('Y-m-d', (int) strtotime($n['week'] . ' -7 days')), $workingDays);
         return ['week' => $week, 'at' => self::lockedFrom($week, $cutoffDay, $cutoffTime)];
     }
 }

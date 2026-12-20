@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app: My Profile. Styles: assets/css/app-profile.css (new look, 3.31.54);
  * script: assets/js/my-profile.js (picture and password dialogs, avatar picker; it uses the ids
@@ -6,11 +7,14 @@
  *
  * @var object $emp
  * @var string $wa_card               WhatsApp notifications (3.31.178): the rendered card, '' while off
+ * @var string $theme                 Dark mode (3.31.194): light | dark | system, '' while off (no card)
+ * @var string $theme_post            where the Appearance card posts
  * @var array{name_ar:string,gender:string,gender_label:string,since:string} $details  HR letters HL2, read only
  * @var string $planned                today's schedule (General Leave on a company holiday)
  * @var string $today_result
  * @var string $sign_in                raw event time ('' = none)
  * @var string $hours_label
+ * @var bool $hours_ramadan   today's times are the Ramadan ones (3.31.186)
  * @var array{name:string}|null $shift
  * @var array{from:string,name:string}|null $shift_next   an upcoming shift change (3.31.108)
  * @var object|null $supervisor
@@ -49,8 +53,10 @@ $link = static function (string $url, string $label): string {
 };
 $notice = '';
 $notice_ok = true;
-if ($profile_updated) $notice = $profile_updated === 'reset' ? __('Profile picture reset to initials.', 'workforce-one') : ($profile_updated === 'avatar' ? __('Avatar selected successfully.', 'workforce-one') : __('Profile picture updated successfully.', 'workforce-one'));
-if ($profile_error) { $notice_ok = false; $notice = $profile_error === 'size' ? __('Image must be 2 MB or smaller.', 'workforce-one') : ($profile_error === 'type' ? __('Please upload a JPG, PNG, or WebP image.', 'workforce-one') : __('Could not upload the profile picture. Please try again.', 'workforce-one')); }
+if ($profile_updated === 'theme') $notice = __('Appearance saved.', 'workforce-one');
+elseif ($profile_updated) $notice = $profile_updated === 'reset' ? __('Profile picture reset to initials.', 'workforce-one') : ($profile_updated === 'avatar' ? __('Avatar selected successfully.', 'workforce-one') : __('Profile picture updated successfully.', 'workforce-one'));
+if ($profile_error === 'theme' || $profile_error === 'theme_off') { $notice_ok = false; $notice = __('Could not save the appearance. Please try again.', 'workforce-one'); }
+elseif ($profile_error) { $notice_ok = false; $notice = $profile_error === 'size' ? __('Image must be 2 MB or smaller.', 'workforce-one') : ($profile_error === 'type' ? __('Please upload a JPG, PNG, or WebP image.', 'workforce-one') : __('Could not upload the profile picture. Please try again.', 'workforce-one')); }
 if ($password_updated) $notice = __('Password updated successfully.', 'workforce-one');
 if ($password_error) {
     $notice_ok = false;
@@ -82,7 +88,7 @@ $filters = ['all' => __('All', 'workforce-one'), 'Men' => __('Men', 'workforce-o
     <div class="wfo-profile-today">
         <div class="wfo-profile-stat tone-blue"><span class="wfo-profile-stat-icon"><?php echo Icons::svg('calendar', 20); ?></span><div><div class="label"><?php esc_html_e('Today · Planned', 'workforce-one'); ?></div><div class="value"><?php echo esc_html($status_label($planned)); ?></div><div class="sub"><?php esc_html_e('Schedule status', 'workforce-one'); ?></div></div></div>
         <div class="wfo-profile-stat tone-green"><span class="wfo-profile-stat-icon"><?php echo Icons::svg('clock', 20); ?></span><div><div class="label"><?php esc_html_e('Today · Attendance', 'workforce-one'); ?></div><div class="value"><?php echo esc_html($today_result); ?></div><div class="sub"><?php echo $sign_in ? esc_html(sprintf(/* translators: %s: sign-in time */ __('In %s', 'workforce-one'), date_i18n('g:i A', strtotime($sign_in)))) : esc_html__('Not signed in', 'workforce-one'); ?></div></div></div>
-        <div class="wfo-profile-stat tone-amber"><span class="wfo-profile-stat-icon"><?php echo Icons::svg('overtime', 20); ?></span><div><div class="label"><?php esc_html_e('Working Hours', 'workforce-one'); ?></div><div class="value" dir="ltr"><?php echo esc_html($hours_label); ?></div><div class="sub"><?php echo esc_html($shift_name); ?></div></div></div>
+        <div class="wfo-profile-stat tone-amber"><span class="wfo-profile-stat-icon"><?php echo Icons::svg('overtime', 20); ?></span><div><div class="label"><?php esc_html_e('Working Hours', 'workforce-one'); ?></div><div class="value" dir="ltr"><?php echo esc_html($hours_label); ?></div><div class="sub"><?php echo esc_html($shift_name); ?><?php if (!empty($hours_ramadan)): ?> <span class="wfo-rm-chip"><?php echo Icons::svg('sun', 12, 2); ?><?php esc_html_e('Ramadan hours', 'workforce-one'); ?></span><?php endif; ?></div></div></div>
     </div>
 
     <div class="wfo-profile-grid">
@@ -108,6 +114,20 @@ $filters = ['all' => __('All', 'workforce-one'), 'Men' => __('Men', 'workforce-o
                 <button type="button" class="ews-profile-security-btn wfo-profile-btn is-ghost" id="ews-open-password"><?php echo Icons::svg('key', 16); ?><?php esc_html_e('Reset Password', 'workforce-one'); ?></button>
             </section>
 <?php if (!empty($wa_card)) echo $wa_card; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered template (WhatsApp, 3.31.178) ?>
+<?php if (!empty($theme)): ?>
+            <section class="wfo-profile-card wfo-profile-theme" aria-labelledby="wfo-theme-title">
+                <div class="wfo-profile-card-head"><span class="wfo-profile-card-icon is-slate"><?php echo Icons::svg('moon', 20); ?></span><div><h3 id="wfo-theme-title"><?php esc_html_e('Appearance', 'workforce-one'); ?></h3><p><?php esc_html_e('Light or dark colours on this account', 'workforce-one'); ?></p></div></div>
+                <form method="post" action="<?php echo esc_url($theme_post); ?>" class="wfo-theme-form" data-wfo-theme-form>
+                    <input type="hidden" name="action" value="ews_profile_theme_save"><?php wp_nonce_field('ews_profile_theme_save'); ?>
+                    <fieldset class="wfo-theme-seg"><legend class="screen-reader-text"><?php esc_html_e('Appearance', 'workforce-one'); ?></legend>
+                        <?php foreach (['light' => [__('Light', 'workforce-one'), 'sun'], 'dark' => [__('Dark', 'workforce-one'), 'moon'], 'system' => [__('Same as phone', 'workforce-one'), 'phone']] as $wfo_t => [$wfo_label, $wfo_icon]): ?>
+                        <label><input type="radio" name="app_theme" value="<?php echo esc_attr($wfo_t); ?>" <?php checked($theme, $wfo_t); ?>><span><?php echo Icons::svg($wfo_icon, 16); ?><?php echo esc_html($wfo_label); ?></span></label>
+                        <?php endforeach; ?>
+                    </fieldset>
+                    <button type="submit" class="wfo-profile-btn is-ghost wfo-theme-save"><?php esc_html_e('Save', 'workforce-one'); ?></button>
+                </form>
+            </section>
+<?php endif; ?>
 
             <?php if ($achievements !== null): ?>
             <section class="wfo-profile-card" aria-labelledby="wfo-ach-title">

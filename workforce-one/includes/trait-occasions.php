@@ -26,6 +26,7 @@ trait EWS_Occasions_Trait {
      * @return array{key:string,instance:string,mode:string,name:string,moment:string}|null
      */
     public function occasion_now($where='app'){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- an administrator previewing an occasion; nothing is saved
         static $memo=[];
         if(array_key_exists($where,$memo))return $memo[$where];
         $preview='';
@@ -54,6 +55,7 @@ trait EWS_Occasions_Trait {
         // What the viewer hid (the app only: a kiosk or the login page opened by someone signed in is never affected).
         if($where==='app'&&$uid&&$preview===''){$ctx['hidden']=(string)get_user_meta($uid,$this->site_user_key('ews_occasion_hidden'),true);$ctx['hidden_birthday']=(string)get_user_meta($uid,$this->site_user_key('ews_occasion_hidden_birthday'),true);}
         return $memo[$where]=Occasions::resolve($c,$this->occasions_enabled(),$today,$ctx);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     /** The stylesheet and the one occasion's palette (only when something shows). */
@@ -91,6 +93,7 @@ trait EWS_Occasions_Trait {
             'ramadan'=>[__('Ramadan Kareem','workforce-one'),$team,'رمضان كريم',$team],
             'eid_fitr'=>[__('Eid Mubarak','workforce-one'),$team,'عيد فطر مبارك',$team],
             'eid_adha'=>[__('Eid al-Adha Mubarak','workforce-one'),$team,'عيد أضحى مبارك',$team],
+            'christmas'=>[__('Merry Christmas','workforce-one'),$team,'MERRY CHRISTMAS',$team],
             'new_year'=>[__('Happy New Year','workforce-one'),$team,'HAPPY NEW YEAR',$team],
             'halloween'=>[__('Happy Halloween','workforce-one'),$team,'HAPPY HALLOWEEN',$team],
             'national'=>[__('Happy National Day','workforce-one'),$team,__('Happy National Day','workforce-one'),$team],

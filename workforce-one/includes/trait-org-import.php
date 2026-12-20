@@ -44,7 +44,9 @@ trait EWS_Org_Import_Trait {
         $this->audit('org_exported','settings',0,count($data).' employees');
         $date=current_time('Y-m-d');
         if(!Xlsx::available()){
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
             $csv=fopen('php://temp','w+');
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
             fwrite($csv,"\xEF\xBB\xBF");
             fputcsv($csv,$headers,',','"','\\');
             foreach($data as $r)fputcsv($csv,\WorkforceOne\Support\Csv::row($r),',','"','\\');
@@ -75,7 +77,7 @@ trait EWS_Org_Import_Trait {
         if($plan['error'])$this->org_redirect($back+['org_error'=>$plan['error']]);
         $date=sanitize_text_field(wp_unslash($_POST['effective_date']??''));
         if(!MoveRules::validDate($date))$date=current_time('Y-m-d');
-        $reason=MoveRules::reason(wp_unslash($_POST['reason']??''));
+        $reason=MoveRules::reason(wp_unslash($_POST['reason']??'')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- MoveRules::reason() cleans it
         if($reason==='')$reason='Imported from Excel';
         set_transient($this->org_import_key(),['plan'=>$plan,'date'=>$date,'reason'=>$reason,'file'=>$name],30*MINUTE_IN_SECONDS);
         $this->org_redirect($back+['import'=>'preview']);

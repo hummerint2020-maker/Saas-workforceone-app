@@ -2,18 +2,18 @@
 /**
  * Plugin Name: Workforce One
  * Description: Workforce management platform for schedules, attendance, reporting and employee operations.
- * Version: 3.31.180
+ * Version: 3.31.196
  * Author: Wfoneapp.com
  * Author URI: https://wfoneapp.com
  * Text Domain: workforce-one
  * Domain Path: /languages
- * Requires at least: 6.0
+ * Requires at least: 6.2
  * Requires PHP: 7.4
  * License: Proprietary (commercial, see LICENSE.txt)
  * Copyright: (c) 2026 Wfoneapp.com. All rights reserved.
  */
 if (!defined('ABSPATH')) exit;
-if (!defined('EWS_VERSION')) define('EWS_VERSION', '3.31.180');
+if (!defined('EWS_VERSION')) define('EWS_VERSION', '3.31.196');
 // The version of the plugin's files in their addresses (?ver=) and in the app's offline cache (owner's test, 2026-11-30): the version
 // and the date of this file, so a build that keeps the version number (a test zip, a hotfix) still reaches every browser and the
 // installed app, instead of their copies of the old scripts. The version itself (the API, System Health) stays EWS_VERSION.
@@ -24,6 +24,14 @@ if (version_compare(PHP_VERSION, '7.4', '<')) {
         echo '<div class="notice notice-error"><p><strong>Workforce One:</strong> PHP 7.4 or newer is required.</p></div>';
     });
     return;
+}
+
+// The installed app's offline screen asks "are you back?" with ?ews_pwa=ping (3.31.182, review): answered here, while the plugins load,
+// so it never waits for the rest of WordPress (init jobs, the front page's query). The same empty answer as before.
+if ('ping' === sanitize_key(wp_unslash($_GET['ews_pwa'] ?? '')) && 'GET' === sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD'] ?? '')) && !is_admin() && !(defined('WP_CLI') && WP_CLI)) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a public "is the server up" check, no data
+    nocache_headers();
+    status_header(204);
+    exit;
 }
 
 require_once __DIR__ . '/src/autoload.php';
@@ -56,6 +64,7 @@ require_once __DIR__ . '/includes/trait-org-moves.php';
 require_once __DIR__ . '/includes/trait-approval-deadlines.php';
 require_once __DIR__ . '/includes/trait-substitutes.php';
 require_once __DIR__ . '/includes/trait-shift-history.php';
+require_once __DIR__ . '/includes/trait-ramadan.php';   // Ramadan working hours (3.31.186)
 require_once __DIR__ . '/includes/trait-advances.php';
 require_once __DIR__ . '/includes/trait-hr-letters.php';
 require_once __DIR__ . '/includes/trait-schedule-change.php';
@@ -70,6 +79,8 @@ require_once __DIR__ . '/includes/trait-settings-pages.php';
 require_once __DIR__ . '/includes/trait-achievements-admin.php';
 require_once __DIR__ . '/includes/trait-engagement-admin.php';
 require_once __DIR__ . '/includes/trait-appearance.php';
+require_once __DIR__ . '/includes/trait-dark-mode.php';
+require_once __DIR__ . '/includes/trait-insights-pulse.php';
 require_once __DIR__ . '/includes/trait-employee-profile.php';
 require_once __DIR__ . '/includes/trait-admin-dashboard.php';
 require_once __DIR__ . '/includes/trait-attendance-insights.php';
@@ -104,6 +115,8 @@ require_once __DIR__ . '/includes/trait-leave-files.php';
 require_once __DIR__ . '/includes/trait-whatsapp.php';
 require_once __DIR__ . '/includes/trait-whatsapp-log.php';
 require_once __DIR__ . '/includes/trait-whatsapp-approvals.php';
+require_once __DIR__ . '/includes/trait-whatsapp-lid.php';
+require_once __DIR__ . '/includes/trait-offline-mode.php';
 require_once __DIR__ . '/includes/trait-ai-summary.php';
 require_once __DIR__ . '/includes/trait-schedule-planner.php';
 require_once __DIR__ . '/includes/trait-services.php';
@@ -123,7 +136,7 @@ require_once __DIR__ . '/includes/trait-settings-overview.php';
 require_once __DIR__ . '/includes/trait-payroll.php';
 
 class EWS_Manager_V31_1 {
-    use EWS_Core_Trait, EWS_Schema_Trait, EWS_Work_Time_Trait, EWS_Schedule_Types_Trait, EWS_Breaks_Trait, EWS_Face_Trait, EWS_Permissions_Trait, EWS_Profile_Account_Trait, EWS_Attendance_Trait, EWS_Api_Auth_Trait, EWS_Api_Me_Trait, EWS_Schedule_Api_Trait, EWS_Attendance_Api_Trait, EWS_Leave_Trait, EWS_Leave_Admin_Trait, EWS_Leave_Holidays_Trait, EWS_Leave_Files_Trait, EWS_Overtime_Trait, EWS_Swap_Trait, EWS_Schedule_Config_Trait, EWS_Features_Trait, EWS_Employee_Admin_Trait, EWS_Time_Report_Trait, EWS_Settings_Pages_Trait, EWS_Achievements_Admin_Trait, EWS_Engagement_Admin_Trait, EWS_Appearance_Trait, EWS_Employee_Profile_Trait, EWS_Admin_Dashboard_Trait, EWS_Attendance_Insights_Trait, EWS_Schedule_View_Trait, EWS_Attendance_Grid_Trait, EWS_Attendance_Cards_Trait, EWS_Leave_View_Trait, EWS_Dashboard_View_Trait, EWS_My_Profile_Trait, EWS_People_View_Trait, EWS_App_Layout_Trait, EWS_Face_Reset_Trait, EWS_Admin_Requests_Trait, EWS_Frontend_Trait, EWS_PWA_Trait, EWS_Reports_Trait, EWS_Employees_Trait, EWS_Locations_Trait, EWS_Branches_Trait, EWS_Admin_Trait, EWS_Notifications_Trait, EWS_Tasks_Trait, EWS_Task_Extras_Trait, EWS_Approvals_Trait, EWS_Teams_Trait, EWS_Auto_Attendance_Trait, EWS_Achievements_Trait, EWS_Polls_Trait, EWS_Recognition_Trait, EWS_Departments_Trait, EWS_Presence_Trait, EWS_Privacy_Trait, EWS_Settings_Overview_Trait, EWS_Payroll_Trait, EWS_Corrections_Trait, EWS_Daily_Workers_Trait, EWS_Private_Files_Trait, EWS_Signin_Evidence_Trait, EWS_Offline_Screen_Trait, EWS_Office_Minimum_Trait, EWS_Week_Lock_Trait, EWS_Ai_Trait, EWS_Ai_Reports_Trait, EWS_Ai_Reports_Requests_Trait, EWS_Ai_Reports_Schedule_Trait, EWS_Ai_Summary_Trait, EWS_Schedule_Planner_Trait, EWS_Services_Trait, EWS_Admin_Nav_Trait, EWS_Org_Chart_Trait, EWS_Org_Moves_Trait, EWS_Org_Import_Trait, EWS_Employee_Details_Trait, EWS_Approval_Deadlines_Trait, EWS_My_Approvals_Trait, EWS_Substitutes_Trait, EWS_Shift_History_Trait, EWS_Advances_Trait, EWS_Hr_Letters_Trait, EWS_Schedule_Change_Trait, EWS_Occasions_Trait, EWS_System_Health_Trait, EWS_System_Messages_Trait, EWS_WhatsApp_Trait, EWS_WhatsApp_Log_Trait, EWS_WhatsApp_Approvals_Trait;
+    use EWS_Core_Trait, EWS_Schema_Trait, EWS_Work_Time_Trait, EWS_Schedule_Types_Trait, EWS_Breaks_Trait, EWS_Face_Trait, EWS_Permissions_Trait, EWS_Profile_Account_Trait, EWS_Attendance_Trait, EWS_Api_Auth_Trait, EWS_Api_Me_Trait, EWS_Schedule_Api_Trait, EWS_Attendance_Api_Trait, EWS_Leave_Trait, EWS_Leave_Admin_Trait, EWS_Leave_Holidays_Trait, EWS_Leave_Files_Trait, EWS_Overtime_Trait, EWS_Swap_Trait, EWS_Schedule_Config_Trait, EWS_Features_Trait, EWS_Employee_Admin_Trait, EWS_Time_Report_Trait, EWS_Settings_Pages_Trait, EWS_Achievements_Admin_Trait, EWS_Engagement_Admin_Trait, EWS_Appearance_Trait, EWS_Dark_Mode_Trait, EWS_Employee_Profile_Trait, EWS_Admin_Dashboard_Trait, EWS_Attendance_Insights_Trait, EWS_Insights_Pulse_Trait, EWS_Schedule_View_Trait, EWS_Attendance_Grid_Trait, EWS_Attendance_Cards_Trait, EWS_Leave_View_Trait, EWS_Dashboard_View_Trait, EWS_My_Profile_Trait, EWS_People_View_Trait, EWS_App_Layout_Trait, EWS_Face_Reset_Trait, EWS_Admin_Requests_Trait, EWS_Frontend_Trait, EWS_PWA_Trait, EWS_Reports_Trait, EWS_Employees_Trait, EWS_Locations_Trait, EWS_Branches_Trait, EWS_Admin_Trait, EWS_Notifications_Trait, EWS_Tasks_Trait, EWS_Task_Extras_Trait, EWS_Approvals_Trait, EWS_Teams_Trait, EWS_Auto_Attendance_Trait, EWS_Achievements_Trait, EWS_Polls_Trait, EWS_Recognition_Trait, EWS_Departments_Trait, EWS_Presence_Trait, EWS_Privacy_Trait, EWS_Settings_Overview_Trait, EWS_Payroll_Trait, EWS_Corrections_Trait, EWS_Daily_Workers_Trait, EWS_Private_Files_Trait, EWS_Signin_Evidence_Trait, EWS_Offline_Screen_Trait, EWS_Office_Minimum_Trait, EWS_Week_Lock_Trait, EWS_Ai_Trait, EWS_Ai_Reports_Trait, EWS_Ai_Reports_Requests_Trait, EWS_Ai_Reports_Schedule_Trait, EWS_Ai_Summary_Trait, EWS_Schedule_Planner_Trait, EWS_Services_Trait, EWS_Admin_Nav_Trait, EWS_Org_Chart_Trait, EWS_Org_Moves_Trait, EWS_Org_Import_Trait, EWS_Employee_Details_Trait, EWS_Approval_Deadlines_Trait, EWS_My_Approvals_Trait, EWS_Substitutes_Trait, EWS_Shift_History_Trait, EWS_Ramadan_Trait, EWS_Advances_Trait, EWS_Hr_Letters_Trait, EWS_Schedule_Change_Trait, EWS_Occasions_Trait, EWS_System_Health_Trait, EWS_System_Messages_Trait, EWS_WhatsApp_Trait, EWS_WhatsApp_Log_Trait, EWS_WhatsApp_Approvals_Trait, EWS_WhatsApp_Lid_Trait, EWS_Offline_Mode_Trait;
 
     private $employees,$schedule,$leaves,$audit,$time_logs,$locations,$company_calendar;
 
@@ -148,6 +161,7 @@ class EWS_Manager_V31_1 {
             add_shortcode('employee_app',[$this,'app']);
             add_filter('template_include',[$this,'app_fullscreen_template'],99); // Appearance → Full-screen app page
             add_filter('show_admin_bar',[$this,'app_admin_bar']); // no WordPress toolbar in the app for employees
+            add_filter('language_attributes',[$this,'dark_mode_html_attr']); // Dark mode (3.31.194): nothing while off
             \WorkforceOne\Api\Hooks::register($this); // REST routes (src/Api/Routes.php)
             add_shortcode('employee_login',[$this,'login_page']);
             add_action('wp_logout',[$this,'after_logout']);
@@ -198,6 +212,7 @@ class EWS_Manager_V31_1 {
             add_action('admin_post_ews31_att_preview',[$this,'att_preview']);
             add_action('admin_post_ews31_att_import',[$this,'att_import']);
             add_action('admin_post_ews_att_cards',[$this,'att_cards_data']);   // the cards' lists (3.31.125); signed-in only
+            add_action('admin_post_ews_insights_today',[$this,'insights_today_data']);   // Attendance Insights, Pulse (3.31.195): today again; signed-in only
             add_action('admin_post_ews31_att_sample',[$this,'att_sample']);
             add_action('admin_post_ews31_report_download',[$this,'report_download']);
             add_action('admin_post_ews31_report_xlsx',[$this,'report_xlsx']);
@@ -227,6 +242,15 @@ class EWS_Manager_V31_1 {
             // The service worker's pushsubscriptionchange (3.31.87): proven by the old endpoint, no nonce.
             add_action('admin_post_ews_push_resubscribe',[$this,'push_resubscribe']);
             add_action('admin_post_nopriv_ews_push_resubscribe',[$this,'push_resubscribe']);
+            // Offline mode (3.31.183): the phone's key, the server's time, and the presses kept offline (each answers "off" while it is off).
+            add_action('template_redirect',[$this,'offline_mode_headers'],2);
+            add_action('admin_post_ews_offline_device',[$this,'offline_device_register']);
+            add_action('admin_post_ews_offline_anchor',[$this,'offline_anchor']);
+            add_action('admin_post_ews_offline_press',[$this,'offline_press_receive']);
+            add_action('admin_post_nopriv_ews_offline_press',[$this,'offline_press_nopriv']);
+            add_action('admin_post_ews_offline_device_revoke',[$this,'offline_device_revoke']);
+            add_action('after_password_reset',function($user){$this->offline_mode_revoke_user($user,'password');});
+            add_action('wp_set_password',function($password,$user_id){$this->offline_mode_revoke_user($user_id,'password');},10,2);
             add_action('admin_post_ews_push_test',[$this,'push_test']);
             add_action('admin_post_ews_push_send_test',[$this,'push_send_test']);
             add_action('ews_push_deliver',[$this,'push_deliver'],10,2);
@@ -237,6 +261,7 @@ class EWS_Manager_V31_1 {
             \WorkforceOne\Schedule\PlannerHooks::register($this);
             \WorkforceOne\Ai\AiHooks::register($this);   // AI on reports (3.31.172): refuses while off
             add_action('admin_post_ews31_features_save',[$this,'features_save_handler']);
+            add_action('admin_post_ews31_features_layout',[$this,'features_layout_handler']);   // the new layout's switch (3.31.185)
             \WorkforceOne\Requests\Hooks::register($this);
             \WorkforceOne\Approvals\Hooks::register($this);
             \WorkforceOne\Locations\Hooks::register($this);
@@ -271,6 +296,7 @@ class EWS_Manager_V31_1 {
             // Shift history (3.31.108, includes/trait-shift-history.php): a change from a day, and the day it starts.
             add_action('admin_post_ews_shift_period_save',[$this,'shift_period_save']);
             add_action('init',[$this,'shift_history_daily'],31);
+            add_action('init',[$this,'ramadan_daily'],32);   // Ramadan working hours (3.31.186): returns at once while off
             // Salary advances (3.31.109, includes/trait-advances.php).
             add_action('admin_post_ews_advance_request_create',[$this,'advance_request_create']);
             add_action('admin_post_ews_advance_respond',[$this,'advance_respond']);
@@ -302,6 +328,7 @@ class EWS_Manager_V31_1 {
             add_action('admin_post_ews_notification_policy_save',[$this,'admin_notification_policy_save']);
             add_action('admin_post_ews_profile_photo_save',[$this,'profile_photo_save']);
             add_action('admin_post_ews_profile_password_change',[$this,'profile_password_change']);
+            add_action('admin_post_ews_profile_theme_save',[$this,'profile_theme_save']);
             add_action('ews_notifications_cleanup',[$this,'cleanup_notifications']);
             add_action('ews_privacy_cleanup',[$this,'privacy_cleanup_cron']);
             add_filter('cron_schedules',function($s){if(!isset($s['ews_auto_five_minutes']))$s['ews_auto_five_minutes']=['interval'=>300,'display'=>'Every 5 minutes'];if(!isset($s['ews_wa_minute']))$s['ews_wa_minute']=['interval'=>60,'display'=>'Every minute (WhatsApp)'];return $s;});
@@ -369,7 +396,7 @@ class EWS_Manager_V31_1 {
             add_option('ews_location_latitude','');
             add_option('ews_location_longitude','');
             add_option('ews_location_radius',200);
-            add_option('ews_feature_tasks',false,false);
+            add_option('ews_feature_tasks',false,'',false);
             // AI on reports (3.31.172): deactivating cleared the summary's hourly tick; it comes back with the plugin while the summary is on.
             if(get_option('ews_feature_ai_summary') && !wp_next_scheduled('ews_ai_summary_tick')) wp_schedule_event(time()+300,'hourly','ews_ai_summary_tick');
             ob_end_clean();
@@ -408,7 +435,7 @@ register_deactivation_hook(__FILE__, ['EWS_Manager_V31_1','deactivate']);
  * Do not construct the plugin object during the WordPress plugin-activation
  * request. The activation callback is static and does not need the object.
  */
-$ews_activation_request=(is_admin() && isset($_REQUEST['action']) && in_array($_REQUEST['action'],['activate','activate-plugin'],true));
+$ews_activation_request=(is_admin() && isset($_REQUEST['action']) && in_array($_REQUEST['action'],['activate','activate-plugin'],true)); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only detects a plugin activation request; nothing is saved
 if(!$ews_activation_request){
     new EWS_Manager_V31_1();
 }

@@ -13012,3 +13012,908 @@ msgstr[2] "فعّلها %d مدير"
 msgstr[3] "فعّلها %d مديرين"
 msgstr[4] "فعّلها %d مديرًا"
 msgstr[5] "فعّلها %d مدير"
+
+msgid "Hidden numbers"
+msgstr "الأرقام المخفية"
+
+msgid "Let people whose WhatsApp hides their number link by the code alone"
+msgstr "السماح لمن يُخفي واتساب رقمهم بالربط بالرمز وحده"
+
+msgid "Off by default. Some WhatsApp accounts send messages without their phone number (a hidden ID). With this on, sending START and the code from My Profile links that WhatsApp even though its number cannot be checked. Notifications and leave approval messages still go to the number the person typed; replies, STOP and approvals are read from the hidden ID."
+msgstr "معطّل افتراضيًا. بعض حسابات واتساب ترسل الرسائل دون رقم الهاتف (معرّف مخفي). عند التفعيل، يؤدي إرسال START والرمز من ملفي الشخصي إلى ربط هذا الواتساب حتى إن تعذّر التحقق من رقمه. تظل الإشعارات ورسائل الموافقة على الإجازات تُرسل إلى الرقم الذي كتبه الشخص، وتُقرأ الردود وSTOP والموافقات من المعرّف المخفي."
+
+msgid "The typed number is not checked for these people: if someone types a wrong number, their messages go to that number. Each link is in the Audit Log."
+msgstr "لا يُتحقق من الرقم المكتوب لهؤلاء الأشخاص: إذا كتب أحدهم رقمًا خاطئًا فستذهب رسائله إلى ذلك الرقم. كل ربط مسجّل في سجل التدقيق."
+
+#, php-format
+msgid "Messages from hidden numbers in the last 30 days: %d"
+msgstr "رسائل من أرقام مخفية خلال آخر 30 يومًا: %d"
+
+#, php-format
+msgid "Linked by code: %d"
+msgstr "مربوطون بالرمز: %d"
+
+msgid "by code (number hidden)"
+msgstr "بالرمز (الرقم مخفي)"
+
+msgid "The code is valid for 30 minutes. Send it from your WhatsApp on that number."
+msgstr "الرمز صالح لمدة 30 دقيقة. أرسله من واتساب الخاص بك على هذا الرقم."
+
+msgid "Your WhatsApp hides its number, so it was linked by the code. Messages go to the number above; if they do not arrive, use Change the number."
+msgstr "واتساب الخاص بك يُخفي رقمه، لذلك رُبط بالرمز. تُرسل الرسائل إلى الرقم أعلاه؛ وإذا لم تصل فاستخدم تغيير الرقم."
+
+msgid "your WhatsApp is linked by its code. Notifications go to the number you typed on My Profile. Send STOP at any time to turn them off."
+msgstr "تم ربط واتساب الخاص بك بالرمز. تُرسل الإشعارات إلى الرقم الذي كتبته في ملفي الشخصي. أرسل STOP في أي وقت لإيقافها."
+
+#, php-format
+msgid "hidden number: %s"
+msgstr "رقم مخفي: %s"
+
+msgid "Offline mode is off: this press was not recorded. Sign In again with the internet on."
+msgstr "وضع عدم الاتصال مُغلق: لم تُسجَّل هذه البصمة. سجّل الحضور مجددًا والإنترنت متصل."
+
+msgid "This press could not be checked and was not recorded. Sign In again."
+msgstr "تعذّر التحقق من هذه البصمة ولم تُسجَّل. سجّل الحضور مجددًا."
+
+msgid "the phone clock was changed"
+msgstr "تم تغيير ساعة الهاتف"
+
+msgid "the app was opened again while offline, so its time cannot be proven"
+msgstr "أُعيد فتح التطبيق دون اتصال، لذا لا يمكن إثبات الوقت"
+
+msgid "the time cannot be proven"
+msgstr "لا يمكن إثبات الوقت"
+
+msgid "the phone was online after the press"
+msgstr "كان الهاتف متصلًا بعد البصمة"
+
+msgid "it arrived after the longest delay"
+msgstr "وصلت بعد أقصى تأخير مسموح"
+
+msgid "more than 2 hours after the phone was last online"
+msgstr "بعد أكثر من ساعتين من آخر اتصال للهاتف"
+
+msgid "no location"
+msgstr "لا يوجد موقع"
+
+msgid "the location was not precise enough"
+msgstr "الموقع لم يكن دقيقًا بما يكفي"
+
+msgid "the location was too old"
+msgstr "الموقع كان قديمًا"
+
+msgid "the location looked unreliable"
+msgstr "الموقع بدا غير موثوق"
+
+msgid "outside the work location"
+msgstr "خارج موقع العمل"
+
+msgid "the face did not match"
+msgstr "الوجه لم يتطابق"
+
+msgid "the face check was not a live capture"
+msgstr "فحص الوجه لم يكن التقاطًا حيًّا"
+
+msgid "no face check"
+msgstr "لا يوجد فحص للوجه"
+
+msgid "the payroll month is closed"
+msgstr "شهر الرواتب مُقفل"
+
+msgid "a correction for that day is waiting"
+msgstr "يوجد تصحيح لهذا اليوم بانتظار القرار"
+
+msgid "the monthly number of automatic offline presses was reached"
+msgstr "تم بلوغ العدد الشهري للبصمات المقبولة تلقائيًا دون اتصال"
+
+msgid "it is earlier than the Sign In recorded"
+msgstr "أبكر من الحضور المسجَّل"
+
+msgid "it is later than the Sign Out recorded"
+msgstr "أحدث من الانصراف المسجَّل"
+
+msgid "outside the Sign In window"
+msgstr "خارج فترة تسجيل الحضور"
+
+msgid "Offline press recorded"
+msgstr "تم تسجيل بصمة دون اتصال"
+
+msgid "Offline press sent to your manager"
+msgstr "أُرسلت بصمة دون اتصال إلى مديرك"
+
+msgid "Offline press not recorded"
+msgstr "لم تُسجَّل بصمة دون اتصال"
+
+msgid "Your %1$s at %2$s was recorded (offline)."
+msgstr "تم تسجيل %1$s الساعة %2$s (دون اتصال)."
+
+msgid "Your %1$s at %2$s was sent to your manager: %3$s."
+msgstr "أُرسل %1$s الساعة %2$s إلى مديرك: %3$s."
+
+msgid "Your %1$s at %2$s is waiting for your Sign In of that day."
+msgstr "%1$s الساعة %2$s بانتظار حضورك في ذلك اليوم."
+
+msgid "Your %1$s at %2$s was not recorded: %3$s."
+msgstr "لم يُسجَّل %1$s الساعة %2$s: %3$s."
+
+msgid "it is not a working day for you"
+msgstr "ليس يوم عمل لك"
+
+msgid "attendance is not tracked for you"
+msgstr "الحضور غير مفعّل لك"
+
+msgid "no employee profile"
+msgstr "لا يوجد ملف موظف"
+
+msgid "it was before the Sign In window"
+msgstr "كانت قبل فترة تسجيل الحضور"
+
+msgid "it was after the Sign In window"
+msgstr "كانت بعد فترة تسجيل الحضور"
+
+msgid "there is no Sign In that day; ask for a correction of the whole day"
+msgstr "لا يوجد حضور في ذلك اليوم؛ اطلب تصحيح اليوم كاملًا"
+
+msgid "Time proven"
+msgstr "الوقت مُثبت"
+
+msgid "Arrived within the longest delay"
+msgstr "وصلت ضمن أقصى تأخير مسموح"
+
+msgid "Within 2 hours of the last connection"
+msgstr "خلال ساعتين من آخر اتصال"
+
+msgid "inside the work location"
+msgstr "داخل موقع العمل"
+
+msgid "recorded"
+msgstr "مُسجَّل"
+
+msgid "accuracy %d m"
+msgstr "الدقة %d م"
+
+msgid "Offline %1$s to review: %2$s"
+msgstr "%1$s دون اتصال للمراجعة: %2$s"
+
+msgid "%1$s saved on this phone at %2$s. It will be sent when you are back online. It is not recorded yet."
+msgstr "تم حفظ %1$s على هذا الهاتف الساعة %2$s. سيُرسل عند عودة الاتصال. لم يُسجَّل بعد."
+
+msgid "Open the app when you are back online."
+msgstr "افتح التطبيق عند عودة الاتصال."
+
+msgid "Checking the connection…"
+msgstr "جارٍ التحقق من الاتصال…"
+
+msgid "Sending the presses saved on this phone first…"
+msgstr "جارٍ إرسال الحضور المحفوظ على هذا الهاتف أولًا…"
+
+msgid "%d waiting to send"
+msgstr "%d بانتظار الإرسال"
+
+msgid "Needs internet on this phone: open the app once online to set it up for offline Sign In."
+msgstr "يحتاج إنترنت على هذا الهاتف: افتح التطبيق مرة وأنت متصل لتجهيزه للتسجيل دون اتصال."
+
+msgid "This phone already holds 20 presses waiting to send. Connect to the internet first."
+msgstr "يحتفظ هذا الهاتف بالفعل بـ 20 بصمة بانتظار الإرسال. اتصل بالإنترنت أولًا."
+
+msgid "Offline · last updated %s"
+msgstr "دون اتصال · آخر تحديث %s"
+
+msgid "Back online"
+msgstr "عاد الاتصال"
+
+msgid "Needs internet"
+msgstr "يحتاج إنترنت"
+
+msgid "Not sent yet"
+msgstr "لم تُرسل بعد"
+
+msgid "%d press is not sent yet. If you log out now it is lost."
+msgstr "%d بصمة لم تُرسل بعد. إن سجّلت الخروج الآن ستضيع."
+
+msgid "Stay"
+msgstr "البقاء"
+
+msgid "Log out anyway"
+msgstr "تسجيل الخروج على أي حال"
+
+msgid "This phone"
+msgstr "هذا الهاتف"
+
+msgid "Ready for Sign In / Out without internet."
+msgstr "جاهز لتسجيل الحضور والانصراف دون إنترنت."
+
+msgid "Not set up yet: it is set up the next time the app opens online."
+msgstr "لم يُجهَّز بعد: سيُجهَّز في المرة القادمة التي يُفتح فيها التطبيق وأنت متصل."
+
+msgid "Sign In / Out without internet works in the app added to the Home Screen."
+msgstr "تسجيل الحضور والانصراف دون إنترنت يعمل في التطبيق المضاف إلى الشاشة الرئيسية."
+
+msgid "Waiting to send: %d"
+msgstr "بانتظار الإرسال: %d"
+
+msgid "Kept on this phone even when storage is low"
+msgstr "محفوظ على هذا الهاتف حتى عند امتلاء التخزين"
+
+msgid "Don't keep my pages on this phone"
+msgstr "لا تحفظ صفحاتي على هذا الهاتف"
+
+msgid "Your pages will not open offline. Sign In / Out offline still works."
+msgstr "لن تُفتح صفحاتك دون اتصال. يظل تسجيل الحضور والانصراف دون اتصال متاحًا."
+
+msgid "Offline"
+msgstr "دون اتصال"
+
+msgid "offline"
+msgstr "دون اتصال"
+
+msgid "Pressed at"
+msgstr "وقت البصمة"
+
+msgid "Reached the server"
+msgstr "وصلت إلى الخادم"
+
+msgid "Device"
+msgstr "الجهاز"
+
+msgid "Offline press"
+msgstr "بصمة دون اتصال"
+
+msgid "offline mode was turned off; ask for a correction if you need it"
+msgstr "وضع عدم الاتصال أُغلق؛ اطلب تصحيحًا إن احتجت"
+
+msgid "A new layout of this page is ready: tabs, search and a Save per section."
+msgstr "شكل جديد لهذه الصفحة جاهز: تبويبات وبحث وزر حفظ لكل قسم."
+
+msgid "Switch to it"
+msgstr "جرّب الشكل الجديد"
+
+msgid "HR letters: HR is not set in Approval Workflows"
+msgstr "خطابات الموارد البشرية: لم تُحدَّد الموارد البشرية في مسارات الموافقة"
+
+msgid "HR letters: My approvals is off"
+msgstr "خطابات الموارد البشرية: «موافقاتي» متوقفة"
+
+msgid "Occasions: the occasion has ended"
+msgstr "المناسبات: انتهت المناسبة"
+
+msgid "Office minimum: more managers asked for than there are"
+msgstr "الحد الأدنى للمكتب: عدد المديرين المطلوب أكبر من الموجود"
+
+msgid "AI on reports: it needs a Gemini key that works"
+msgstr "الذكاء الاصطناعي في التقارير: يحتاج مفتاح Gemini يعمل"
+
+msgid "Leave attachments: private files can be opened by a direct link"
+msgstr "مرفقات الإجازات: يمكن فتح الملفات الخاصة برابط مباشر"
+
+msgid "WhatsApp: the number is not connected"
+msgstr "واتساب: الرقم غير متصل"
+
+msgid "Schedule planner: it needs an active Office and WFH schedule type"
+msgstr "مخطط الجدول: يحتاج نوعي جدول «مكتب» و«عمل من المنزل» مفعّلين"
+
+msgid "Change requests to HR: My approvals is off"
+msgstr "طلبات التغيير للموارد البشرية: «موافقاتي» متوقفة"
+
+msgid "Offline mode stopped: it needs the Offline Screen and Attendance Corrections"
+msgstr "وضع عدم الاتصال متوقف: يحتاج شاشة عدم الاتصال وتصحيح الحضور"
+
+msgid "Offline mode goes off too."
+msgstr "سيتوقف وضع عدم الاتصال أيضًا."
+
+msgid "Delete all data when the plugin is deleted"
+msgstr "حذف كل البيانات عند حذف الإضافة"
+
+msgid "Only a site administrator can change this."
+msgstr "مدير الموقع فقط يمكنه تغيير هذا."
+
+msgid "Schedules"
+msgstr "الجداول"
+
+msgid "The app"
+msgstr "التطبيق"
+
+msgid "People & messages"
+msgstr "الأشخاص والتواصل"
+
+msgid "Reports & AI"
+msgstr "التقارير والذكاء الاصطناعي"
+
+msgid "Saving…"
+msgstr "جارٍ الحفظ…"
+
+msgid "Saved ✓ %s"
+msgstr "تم الحفظ ✓ %s"
+
+msgid "Changes not saved"
+msgstr "توجد تعديلات لم تُحفظ"
+
+msgid "Saved"
+msgstr "تم الحفظ"
+
+msgid "Nothing in this section was saved."
+msgstr "لم يُحفظ شيء في هذا القسم."
+
+msgid "The server did not answer: it may not have been saved. Reload the page to check."
+msgstr "لم يرد الخادم: ربما لم يُحفظ. أعد تحميل الصفحة للتأكد."
+
+msgid "You were signed out. Sign in again in another tab, then save again."
+msgstr "تم تسجيل خروجك. سجّل الدخول مجددًا في تبويب آخر، ثم احفظ مرة أخرى."
+
+msgid "Reload the page"
+msgstr "أعد تحميل الصفحة"
+
+msgid "Load the saved values"
+msgstr "اعرض القيم المحفوظة"
+
+msgid "Your changes in this section will be lost. Load the saved values?"
+msgstr "ستضيع تعديلاتك في هذا القسم. هل تعرض القيم المحفوظة؟"
+
+msgid "Turn them off"
+msgstr "أوقفها"
+
+msgid "Turn this off?"
+msgstr "إيقاف هذا؟"
+
+msgid "Results: %1$s · Tabs: %2$s"
+msgstr "النتائج: %1$s · التبويبات: %2$s"
+
+msgid "No feature matches. Try another word."
+msgstr "لا توجد ميزة مطابقة. جرّب كلمة أخرى."
+
+msgid "\"%s\" was not saved: see the message in its card."
+msgstr "لم يُحفظ «%s»: راجع الرسالة في بطاقته."
+
+msgid "features on"
+msgstr "ميزة مفعّلة"
+
+msgid "Back to the classic layout"
+msgstr "العودة إلى الشكل القديم"
+
+msgid "Find a feature"
+msgstr "ابحث عن ميزة"
+
+msgid "Find a feature… (English or Arabic)"
+msgstr "ابحث عن ميزة… (بالعربية أو الإنجليزية)"
+
+msgid "Feature groups"
+msgstr "مجموعات الميزات"
+
+msgid "Turning this off also turns off:"
+msgstr "إيقاف هذا يوقف أيضًا:"
+
+msgid "Yes, turn them off too. Switch it off again, tick this and save."
+msgstr "نعم، أوقفها أيضًا. أوقف المفتاح مجددًا وضع علامة هنا ثم احفظ."
+
+msgid "View only: you cannot change this section."
+msgstr "عرض فقط: لا يمكنك تغيير هذا القسم."
+
+msgid "Save the week lock"
+msgstr "حفظ قفل الأسبوع"
+
+msgid "Save change requests to HR"
+msgstr "حفظ طلبات التغيير للموارد البشرية"
+
+msgid "Save this section"
+msgstr "حفظ هذا القسم"
+
+msgid "Turned on"
+msgstr "مفعّلة"
+
+msgid "Turned off"
+msgstr "متوقفة"
+
+msgid "Office Minimum: enter a minimum of 1 or more people. Nothing was saved."
+msgstr "الحد الأدنى للمكتب: أدخل حدًا أدنى من شخص واحد أو أكثر. لم يُحفظ شيء."
+
+msgid "Office Minimum: a weekday's number must be 0 or more. Nothing was saved."
+msgstr "الحد الأدنى للمكتب: عدد اليوم يجب أن يكون 0 أو أكثر. لم يُحفظ شيء."
+
+msgid "Office Minimum: a team's fixed number must be 0 or more. Nothing was saved."
+msgstr "الحد الأدنى للمكتب: العدد الثابت للفريق يجب أن يكون 0 أو أكثر. لم يُحفظ شيء."
+
+msgid "Office Minimum: tick at least one status that counts as in the office. Nothing was saved."
+msgstr "الحد الأدنى للمكتب: اختر حالة واحدة على الأقل تُحسب حضورًا في المكتب. لم يُحفظ شيء."
+
+msgid "Office Minimum: the reminder time is not valid. Nothing was saved."
+msgstr "الحد الأدنى للمكتب: وقت التذكير غير صحيح. لم يُحفظ شيء."
+
+msgid "Week lock: choose the cutoff day. Nothing was saved."
+msgstr "قفل الأسبوع: اختر يوم الإغلاق. لم يُحفظ شيء."
+
+msgid "Week lock: the cutoff time is not valid. Nothing was saved."
+msgstr "قفل الأسبوع: وقت الإغلاق غير صحيح. لم يُحفظ شيء."
+
+msgid "Change requests to HR: the reason needs 1 to 200 characters at least. Nothing was saved."
+msgstr "طلبات التغيير للموارد البشرية: السبب يحتاج من 1 إلى 200 حرف على الأقل. لم يُحفظ شيء."
+
+msgid "Change requests to HR: the most days in one request is 1 to 200. Nothing was saved."
+msgstr "طلبات التغيير للموارد البشرية: أقصى عدد أيام في الطلب من 1 إلى 200. لم يُحفظ شيء."
+
+msgid "Change requests to HR: past days are 0 to 90. Nothing was saved."
+msgstr "طلبات التغيير للموارد البشرية: الأيام السابقة من 0 إلى 90. لم يُحفظ شيء."
+
+msgid "Change requests to HR: the expiry is 0 to 90 days. Nothing was saved."
+msgstr "طلبات التغيير للموارد البشرية: مدة الانتهاء من 0 إلى 90 يومًا. لم يُحفظ شيء."
+
+msgid "Change requests to HR: tick at least one status that can be asked for. Nothing was saved."
+msgstr "طلبات التغيير للموارد البشرية: اختر حالة واحدة على الأقل يمكن طلبها. لم يُحفظ شيء."
+
+msgid "Change requests to HR need My approvals (HR decides there): switch My approvals on first. Nothing was saved."
+msgstr "طلبات التغيير للموارد البشرية تحتاج «موافقاتي» (تقرر الموارد البشرية هناك): فعّل «موافقاتي» أولًا. لم يُحفظ شيء."
+
+msgid "Occasions: choose an occasion from the list. Nothing was saved."
+msgstr "المناسبات: اختر مناسبة من القائمة. لم يُحفظ شيء."
+
+msgid "Occasions: choose how it shows. Nothing was saved."
+msgstr "المناسبات: اختر طريقة ظهورها. لم يُحفظ شيء."
+
+msgid "Occasions: a date is not valid. Nothing was saved."
+msgstr "المناسبات: أحد التواريخ غير صحيح. لم يُحفظ شيء."
+
+msgid "Occasions: the last day must be today or later. Nothing was saved."
+msgstr "المناسبات: آخر يوم يجب أن يكون اليوم أو بعده. لم يُحفظ شيء."
+
+msgid "Occasions: the founding date cannot be in the future. Nothing was saved."
+msgstr "المناسبات: تاريخ التأسيس لا يمكن أن يكون في المستقبل. لم يُحفظ شيء."
+
+msgid "Occasions: one of the words is longer than its box allows. Nothing was saved."
+msgstr "المناسبات: أحد النصوص أطول مما يسمح به حقله. لم يُحفظ شيء."
+
+msgid "Schedule planner: office days a week must be a number from 0 to 7. Nothing was saved."
+msgstr "مخطط الجدول: أيام المكتب في الأسبوع رقم من 0 إلى 7. لم يُحفظ شيء."
+
+msgid "Schedule planner: that is not a Gemini API key (letters, digits, - _ and . only). Nothing was saved."
+msgstr "مخطط الجدول: هذا ليس مفتاح Gemini (حروف وأرقام و - _ . فقط). لم يُحفظ شيء."
+
+msgid "Schedule planner: this server cannot store the key safely (PHP sodium is missing). Nothing was saved."
+msgstr "مخطط الجدول: هذا الخادم لا يستطيع حفظ المفتاح بأمان (PHP sodium غير موجود). لم يُحفظ شيء."
+
+msgid "AI on reports: questions a day must be a number from 1 to 1000 a person and from 1 to 100000 for the site. Nothing was saved."
+msgstr "الذكاء الاصطناعي في التقارير: الأسئلة اليومية رقم من 1 إلى 1000 للشخص ومن 1 إلى 100000 للموقع. لم يُحفظ شيء."
+
+msgid "AI on reports: the summary hour must be from 0 to 23. Nothing was saved."
+msgstr "الذكاء الاصطناعي في التقارير: ساعة الملخص من 0 إلى 23. لم يُحفظ شيء."
+
+msgid "Leave attachments: choose how many months the files are kept. Nothing was saved."
+msgstr "مرفقات الإجازات: اختر عدد شهور الاحتفاظ بالملفات. لم يُحفظ شيء."
+
+msgid "Leave attachments were not turned on: private files can be opened by a direct link on this server, and these are medical files. Fix it as the warning above says, then turn it on. Nothing was saved."
+msgstr "لم تُفعَّل مرفقات الإجازات: يمكن فتح الملفات الخاصة برابط مباشر على هذا الخادم، وهذه ملفات طبية. أصلح ذلك كما يقول التنبيه أعلاه ثم فعّلها. لم يُحفظ شيء."
+
+msgid "The page had expired. Reload it and save again. Nothing was saved."
+msgstr "انتهت صلاحية الصفحة. أعد تحميلها واحفظ مرة أخرى. لم يُحفظ شيء."
+
+msgid "That section does not exist. Nothing was saved."
+msgstr "هذا القسم غير موجود. لم يُحفظ شيء."
+
+msgid "You cannot change this section. Nothing was saved."
+msgstr "لا يمكنك تغيير هذا القسم. لم يُحفظ شيء."
+
+msgid "Some of this section's fields were missing, so nothing was saved (an older page?). Reload it and save again."
+msgstr "بعض حقول هذا القسم ناقصة، لذلك لم يُحفظ شيء (صفحة قديمة؟). أعد تحميلها واحفظ مرة أخرى."
+
+msgid "Turning this off also turns off another feature that needs it. Confirm to go ahead."
+msgstr "إيقاف هذا يوقف ميزة أخرى تحتاجه. أكّد للمتابعة."
+
+msgid "Offline mode is on and needs this. Only a site administrator can turn it off. Nothing was saved."
+msgstr "وضع عدم الاتصال مفعّل ويحتاج هذا. مدير الموقع فقط يمكنه إيقافه. لم يُحفظ شيء."
+
+msgid "Someone else changed this section since you opened the page. Nothing was saved, so their change is not overwritten: load the saved values and make your change again."
+msgstr "غيّر شخص آخر هذا القسم منذ فتحت الصفحة. لم يُحفظ شيء حتى لا يُمسح تعديله: اعرض القيم المحفوظة ثم أعد تعديلك."
+
+msgid "Offline mode needs the Offline Screen and Attendance Corrections on first. Nothing was saved."
+msgstr "وضع عدم الاتصال يحتاج تفعيل شاشة عدم الاتصال وتصحيح الحضور أولًا. لم يُحفظ شيء."
+
+msgid "Offline mode could not be turned on: its tables could not be made. Nothing was saved."
+msgstr "تعذّر تفعيل وضع عدم الاتصال: لم تُنشأ جداوله. لم يُحفظ شيء."
+
+msgid "Offline mode: the delay must be 1 to 72 hours and the monthly number 0 to 31. Nothing was saved."
+msgstr "وضع عدم الاتصال: التأخير من 1 إلى 72 ساعة والعدد الشهري من 0 إلى 31. لم يُحفظ شيء."
+
+msgid "Leave attachments could not be turned on: its table could not be made. Nothing was saved."
+msgstr "تعذّر تفعيل مرفقات الإجازات: لم يُنشأ جدولها. لم يُحفظ شيء."
+
+msgid "WhatsApp: that is not an API key (20 to 512 characters, no spaces). Nothing was saved."
+msgstr "واتساب: هذا ليس مفتاح API (من 20 إلى 512 حرفًا بدون مسافات). لم يُحفظ شيء."
+
+msgid "WhatsApp: this server cannot store the key safely (PHP sodium is missing). Nothing was saved."
+msgstr "واتساب: هذا الخادم لا يستطيع حفظ المفتاح بأمان (PHP sodium غير موجود). لم يُحفظ شيء."
+
+msgid "WhatsApp: save an Unlimited Messaging API key first. Nothing was saved."
+msgstr "واتساب: احفظ مفتاح API من Unlimited Messaging أولًا. لم يُحفظ شيء."
+
+msgid "WhatsApp: test the connection and choose the WhatsApp number first. Nothing was saved."
+msgstr "واتساب: اختبر الاتصال واختر رقم واتساب أولًا. لم يُحفظ شيء."
+
+msgid "WhatsApp: Unlimited Messaging refused the API key. Nothing was saved."
+msgstr "واتساب: رفضت Unlimited Messaging مفتاح API. لم يُحفظ شيء."
+
+msgid "WhatsApp: the API key cannot read the linked numbers (give it read and write access). Nothing was saved."
+msgstr "واتساب: مفتاح API لا يستطيع قراءة الأرقام المرتبطة (امنحه صلاحية القراءة والكتابة). لم يُحفظ شيء."
+
+msgid "WhatsApp was not turned on: the chosen number is not connected at Unlimited Messaging (scan its QR code again). Nothing was saved."
+msgstr "لم يُفعَّل واتساب: الرقم المختار غير متصل في Unlimited Messaging (امسح رمز QR مجددًا). لم يُحفظ شيء."
+
+msgid "WhatsApp: Unlimited Messaging could not be reached. Try again in a minute."
+msgstr "واتساب: تعذّر الوصول إلى Unlimited Messaging. حاول بعد دقيقة."
+
+msgid "WhatsApp: no WhatsApp number is linked to this Unlimited Messaging account yet. Link one with its QR code, then test again."
+msgstr "واتساب: لا يوجد رقم واتساب مرتبط بحساب Unlimited Messaging بعد. اربط رقمًا برمز QR ثم اختبر مجددًا."
+
+msgid "WhatsApp could not be turned on: its tables could not be made. Nothing was saved."
+msgstr "تعذّر تفعيل واتساب: لم تُنشأ جداوله. لم يُحفظ شيء."
+
+msgid "Approving leave from WhatsApp: turn on WhatsApp notifications first. Nothing was saved."
+msgstr "الموافقة على الإجازات من واتساب: فعّل إشعارات واتساب أولًا. لم يُحفظ شيء."
+
+msgid "Approving leave from WhatsApp: leave days must be 0.5–30, decisions a day 1–100, and hours 1–72. Nothing was saved."
+msgstr "الموافقة على الإجازات من واتساب: أيام الإجازة من 0.5 إلى 30، والقرارات اليومية من 1 إلى 100، والساعات من 1 إلى 72. لم يُحفظ شيء."
+
+msgid "WhatsApp: check the sending limits (whole numbers in range; an hour's limit cannot be above the day's, nor the warm-up above the site's day). Nothing was saved."
+msgstr "واتساب: راجع حدود الإرسال (أرقام صحيحة في المدى؛ حد الساعة لا يتجاوز حد اليوم، ولا التسخين حد الموقع اليومي). لم يُحفظ شيء."
+
+msgid "WhatsApp: quiet hours must be times like 22:00. Nothing was saved."
+msgstr "واتساب: ساعات الهدوء يجب أن تكون أوقاتًا مثل 22:00. لم يُحفظ شيء."
+
+msgid "Early Leave: the Monthly allowance cannot be lower than the maximum per request. Nothing was saved."
+msgstr "الانصراف المبكر: الرصيد الشهري لا يمكن أن يقل عن الحد الأقصى للطلب الواحد. لم يُحفظ شيء."
+
+#. translators: %d: a number
+msgid "%d Sign Out waiting from an offline phone is kept as a Sign In attempt."
+msgid_plural "%d Sign Outs waiting from offline phones are kept as Sign In attempts."
+msgstr[0] "%d انصراف منتظر من هاتف غير متصل سيُحفظ كمحاولة حضور."
+msgstr[1] "%d انصراف منتظر من هاتف غير متصل سيُحفظ كمحاولة حضور."
+msgstr[2] "%d انصراف منتظر من هاتف غير متصل سيُحفظ كمحاولة حضور."
+msgstr[3] "%d انصراف منتظر من هاتف غير متصل سيُحفظ كمحاولة حضور."
+msgstr[4] "%d انصراف منتظر من هاتف غير متصل سيُحفظ كمحاولة حضور."
+msgstr[5] "%d انصراف منتظر من هاتف غير متصل سيُحفظ كمحاولة حضور."
+
+#. translators: %d: a number
+msgid "%d phone set up stops working offline."
+msgid_plural "%d phones set up stop working offline."
+msgstr[0] "%d هاتف مُعدّ سيتوقف عن العمل دون اتصال."
+msgstr[1] "%d هاتف مُعدّ سيتوقف عن العمل دون اتصال."
+msgstr[2] "%d هاتف مُعدّ سيتوقف عن العمل دون اتصال."
+msgstr[3] "%d هاتف مُعدّ سيتوقف عن العمل دون اتصال."
+msgstr[4] "%d هاتف مُعدّ سيتوقف عن العمل دون اتصال."
+msgstr[5] "%d هاتف مُعدّ سيتوقف عن العمل دون اتصال."
+
+#. translators: %d: a number
+msgid "%d waiting change request to HR is closed and its manager told."
+msgid_plural "%d waiting change requests to HR are closed and their managers told."
+msgstr[0] "%d طلب تغيير منتظر للموارد البشرية سيُغلق ويُبلَّغ مديره."
+msgstr[1] "%d طلب تغيير منتظر للموارد البشرية سيُغلق ويُبلَّغ مديره."
+msgstr[2] "%d طلب تغيير منتظر للموارد البشرية سيُغلق ويُبلَّغ مديره."
+msgstr[3] "%d طلب تغيير منتظر للموارد البشرية سيُغلق ويُبلَّغ مديره."
+msgstr[4] "%d طلب تغيير منتظر للموارد البشرية سيُغلق ويُبلَّغ مديره."
+msgstr[5] "%d طلب تغيير منتظر للموارد البشرية سيُغلق ويُبلَّغ مديره."
+
+msgid "Warning:"
+msgstr "تحذير:"
+
+msgid "when the plugin is deleted, every Workforce One table, setting, role and Kiosk key is deleted with it: attendance, leave, payroll, everything. This cannot be undone. Keep a backup."
+msgstr "عند حذف الإضافة يُحذف معها كل جداول Workforce One وإعداداته وأدواره ومفاتيح الكشك: الحضور والإجازات والمرتبات وكل شيء. لا يمكن التراجع عن ذلك. احتفظ بنسخة احتياطية."
+
+msgid "I understand: turning this on deletes everything with the plugin, and it cannot be brought back."
+msgstr "أفهم أن تفعيل هذا يحذف كل شيء مع الإضافة، ولا يمكن استرجاعه."
+
+msgid "Delete all data when the plugin is deleted?"
+msgstr "حذف كل البيانات عند حذف الإضافة؟"
+
+msgid "Yes, turn it on"
+msgstr "نعم، فعّله"
+
+msgid "When the plugin is deleted, every Workforce One table, setting, role and Kiosk key (attendance, leave, payroll: everything) is deleted with it. This cannot be undone. Confirm that you understand to turn it on. Nothing was saved."
+msgstr "عند حذف الإضافة يُحذف معها كل جداول Workforce One وإعداداته وأدواره ومفاتيح الكشك (الحضور والإجازات والمرتبات: كل شيء). لا يمكن التراجع عن ذلك. أكّد أنك تفهم ذلك لتفعيله. لم يُحفظ شيء."
+
+msgid "Ramadan hours"
+msgstr "مواعيد رمضان"
+
+msgid "Ramadan: review the dates"
+msgstr "رمضان: راجع التواريخ"
+
+msgid "Ramadan: no shift has Ramadan times yet"
+msgstr "رمضان: لا توجد وردية لها مواعيد رمضان بعد"
+
+msgid "Ramadan hours start on %1$s and end on %2$s (calculated). Check the dates in Feature Configuration if the sighting differs."
+msgstr "مواعيد رمضان تبدأ يوم %1$s وتنتهي يوم %2$s (محسوبة). راجع التواريخ في إعدادات الميزات إذا اختلفت الرؤية."
+
+msgid "Review the Ramadan dates"
+msgstr "راجع تواريخ رمضان"
+
+msgid "Ramadan hours from tomorrow"
+msgstr "مواعيد رمضان من الغد"
+
+msgid "Normal hours are back tomorrow"
+msgstr "المواعيد العادية تعود من الغد"
+
+msgid "From tomorrow your hours are %1$s – %2$s. Ramadan Kareem."
+msgstr "من الغد مواعيدك %1$s – %2$s. رمضان كريم."
+
+msgid "From tomorrow your hours are %1$s – %2$s again."
+msgstr "من الغد تعود مواعيدك %1$s – %2$s."
+
+msgid "Ramadan working hours"
+msgstr "مواعيد رمضان"
+
+msgid "In Ramadan each shift works its own Ramadan times. Lateness and early leave are measured from them; work after them is overtime when a request is approved. The pay minute value stays as the rest of the year."
+msgstr "في رمضان تعمل كل وردية بمواعيد رمضان الخاصة بها. يُحسب التأخير والانصراف المبكر منها، والعمل بعدها وقت إضافي عند الموافقة على طلبه. قيمة دقيقة الأجر تبقى كباقي السنة."
+
+msgid "Ramadan %1$d: %2$s – %3$s · %4$d days"
+msgstr "رمضان %1$d: %2$s – %3$s · %4$d يومًا"
+
+msgid "Day %1$d of %2$d"
+msgstr "اليوم %1$d من %2$d"
+
+
+
+msgid "Off: nothing changes. Once on, review the dates, choose who is excepted, and set each shift's Ramadan times in Schedule Configuration."
+msgstr "معطّلة: لا يتغير شيء. بعد التفعيل راجع التواريخ، واختر المستثنين، وحدد مواعيد رمضان لكل وردية في إعدادات الجداول."
+
+msgid "First day"
+msgstr "أول يوم"
+
+msgid "started: it cannot change"
+msgstr "بدأ: لا يمكن تغييره"
+
+msgid "A day either side of the calculation, if the sighting differs."
+msgstr "يومًا قبل الحساب أو بعده، إذا اختلفت الرؤية."
+
+msgid "Last day"
+msgstr "آخر يوم"
+
+msgid "Ramadan is 29 or 30 days; which one is known on the evening of the 29th."
+msgstr "رمضان 29 أو 30 يومًا؛ ويُعرف أيهما مساء يوم 29."
+
+msgid "Everyone has Ramadan hours, except:"
+msgstr "الجميع بمواعيد رمضان، ما عدا:"
+
+msgid "Also except a department's people:"
+msgstr "استثنِ أيضًا موظفي قسم:"
+
+msgid "Added when you save."
+msgstr "يُضافون عند الحفظ."
+
+msgid "Changes count from today. People stay excepted next year until removed."
+msgstr "التغييرات تُحسب من اليوم. يبقى المستثنون مستثنين في العام القادم حتى يُزالوا."
+
+msgid "In Ramadan"
+msgstr "في رمضان"
+
+msgid "As normal (no Ramadan times)"
+msgstr "كالعادة (بلا مواعيد رمضان)"
+
+msgid "No shift has Ramadan times yet: until one does, nothing changes."
+msgstr "لا توجد وردية لها مواعيد رمضان بعد: حتى يحدث ذلك لا يتغير شيء."
+
+msgid "Each shift's Ramadan times are set in"
+msgstr "مواعيد رمضان لكل وردية تُحدد في"
+
+msgid "Schedule Configuration → Shifts"
+msgstr "إعدادات الجداول ← الورديات"
+
+msgid "Employees are told the day before, with their own times (and on WhatsApp when it is on), and again the day before normal hours come back."
+msgstr "يُبلَّغ الموظفون قبلها بيوم بمواعيدهم (وعلى واتساب إذا كان مفعّلًا)، ومرة أخرى قبل عودة المواعيد العادية بيوم."
+
+msgid "Ramadan: the first day can move by a day either side of the calculation only. Nothing was saved."
+msgstr "رمضان: يمكن تحريك أول يوم يومًا واحدًا قبل الحساب أو بعده فقط. لم يُحفظ شيء."
+
+msgid "Ramadan: the last day can move by a day either side of the calculation only. Nothing was saved."
+msgstr "رمضان: يمكن تحريك آخر يوم يومًا واحدًا قبل الحساب أو بعده فقط. لم يُحفظ شيء."
+
+msgid "Ramadan: it is 29 or 30 days. Nothing was saved."
+msgstr "رمضان: 29 أو 30 يومًا. لم يُحفظ شيء."
+
+msgid "Ramadan: a day that has begun cannot change; only days after today can. Nothing was saved."
+msgstr "رمضان: لا يمكن تغيير يوم بدأ؛ يمكن تغيير الأيام بعد اليوم فقط. لم يُحفظ شيء."
+
+#. translators: %d: days
+msgid "Starts in %d day: review the dates"
+msgid_plural "Starts in %d days: review the dates"
+msgstr[0] "يبدأ بعد %d يوم: راجع التواريخ"
+msgstr[1] "يبدأ بعد %d يوم: راجع التواريخ"
+msgstr[2] "يبدأ بعد %d يوم: راجع التواريخ"
+msgstr[3] "يبدأ بعد %d يوم: راجع التواريخ"
+msgstr[4] "يبدأ بعد %d يوم: راجع التواريخ"
+msgstr[5] "يبدأ بعد %d يوم: راجع التواريخ"
+
+#. translators: %d: days
+msgid "Starts in %d day"
+msgid_plural "Starts in %d days"
+msgstr[0] "يبدأ بعد %d يوم"
+msgstr[1] "يبدأ بعد %d يوم"
+msgstr[2] "يبدأ بعد %d يوم"
+msgstr[3] "يبدأ بعد %d يوم"
+msgstr[4] "يبدأ بعد %d يوم"
+msgstr[5] "يبدأ بعد %d يوم"
+
+msgid "Ramadan working hours were not saved: another save of them was running. Try again."
+msgstr "لم تُحفظ مواعيد رمضان: كان هناك حفظ آخر لها جارٍ. حاول مرة أخرى."
+
+msgid "Time late"
+msgstr "مدة التأخير"
+
+msgid "Early leave time"
+msgstr "مدة الانصراف المبكر"
+
+msgid "Reply in the box below."
+msgstr "رد في الخانة تحت."
+
+msgid "Try:"
+msgstr "جرّب:"
+
+msgid "%1$d employees in your reports match \"%2$s\". Which one?"
+msgstr "فيه %1$d موظفين في تقاريرك اسمهم «%2$s». تقصد مين؟"
+
+msgid "%d employees in your reports match that name. Which one?"
+msgstr "فيه %d موظفين في تقاريرك بنفس الاسم ده. تقصد مين؟"
+
+msgid "This does not count as a new question."
+msgstr "مش هيتحسب سؤال جديد."
+
+msgid "More than 5 employees in your reports match that name. Write the full name."
+msgstr "فيه أكتر من ٥ موظفين في تقاريرك بالاسم ده. اكتب الاسم كامل."
+
+msgid "That choice is no longer available. Ask the question again."
+msgstr "الاختيار ده مابقاش متاح. اسأل السؤال تاني."
+
+#. translators: %d: Ramadan working days in the period
+msgid "The period has %d Ramadan working day: lateness and early leave on it are counted from the Ramadan hours, where they apply."
+msgid_plural "The period has %d Ramadan working days: lateness and early leave on them are counted from the Ramadan hours, where they apply."
+msgstr[0] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
+msgstr[1] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
+msgstr[2] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
+msgstr[3] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
+msgstr[4] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
+msgstr[5] "الفترة فيها %d يوم شغل في رمضان: التأخير والانصراف المبكر فيها محسوبين من مواعيد رمضان، للي عندهم مواعيد رمضان."
+
+msgid "Dark mode"
+msgstr "الوضع الداكن"
+
+msgid "The employee app can show dark colours. It follows the phone's setting, and each employee can choose Light, Dark or Same as phone in My Profile. The dark colours are set in Appearance. Off: the app looks as it does today."
+msgstr "يمكن أن يظهر تطبيق الموظف بألوان داكنة. يتبع إعداد الهاتف، ويمكن لكل موظف أن يختار فاتح أو داكن أو مثل الهاتف من ملفي الشخصي. تُضبط الألوان الداكنة من المظهر. عند الإيقاف: يبقى التطبيق كما هو اليوم."
+
+msgid "Appearance saved."
+msgstr "تم حفظ المظهر."
+
+msgid "Could not save the appearance. Please try again."
+msgstr "تعذر حفظ المظهر. يرجى المحاولة مرة أخرى."
+
+msgid "Light or dark colours on this account"
+msgstr "ألوان فاتحة أو داكنة لهذا الحساب"
+
+msgid "Light"
+msgstr "فاتح"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Same as phone"
+msgstr "مثل الهاتف"
+
+msgid "%1$d on time, %2$d late"
+msgstr "%1$d في الموعد، %2$d متأخر"
+
+msgid "%d still expected"
+msgstr "%d لم يسجلوا بعد"
+
+msgid "%s is a day off."
+msgstr "%s يوم إجازة."
+
+msgid "%s: days off."
+msgstr "%s: أيام إجازة."
+
+msgid "+%d min"
+msgstr "+%d دقيقة"
+
+msgid "A new day has started: open today."
+msgstr "بدأ يوم جديد: افتح اليوم."
+
+msgid "A new look for Attendance Insights in the app: a ring for the day, when people arrived (every 30 minutes) and the week as a heat map. Every number opens the people behind it. Today updates with a Refresh button and when you come back to the app. The wp-admin page does not change. Off: the page looks as it does today."
+msgstr "شكل جديد لمؤشرات الحضور في التطبيق: حلقة لليوم، ومتى وصل الموظفون (كل 30 دقيقة)، والأسبوع كخريطة ألوان. كل رقم يفتح الموظفين وراءه. يتحدّث اليوم بزر تحديث وعند العودة إلى التطبيق. صفحة wp-admin لا تتغير. عند الإيقاف: تبقى الصفحة كما هي اليوم."
+
+msgid "Attendance Insights: new look"
+msgstr "مؤشرات الحضور: الشكل الجديد"
+
+msgid "Category"
+msgstr "الفئة"
+
+msgid "Company holiday: %s"
+msgstr "إجازة الشركة: %s"
+
+msgid "Could not refresh. Please try again."
+msgstr "تعذر التحديث. يرجى المحاولة مرة أخرى."
+
+msgid "Final: how the day ended"
+msgstr "نهائي: كيف انتهى اليوم"
+
+msgid "No sign-out after the shift"
+msgstr "لم يسجل الانصراف بعد الوردية"
+
+msgid "Nobody has signed in yet."
+msgstr "لم يسجل أحد الحضور بعد."
+
+msgid "Nobody is expected to sign in on this day."
+msgstr "لا يُنتظر أن يسجل أحد الحضور في هذا اليوم."
+
+msgid "Nobody is planned this week."
+msgstr "لا يوجد أحد في جدول هذا الأسبوع."
+
+msgid "Nobody planned this week: %s."
+msgstr "لا أحد في الجدول هذا الأسبوع: %s."
+
+msgid "Nobody."
+msgstr "لا أحد."
+
+msgid "None: %s"
+msgstr "لا أحد: %s"
+
+msgid "Not yet"
+msgstr "لم يسجلوا بعد"
+
+msgid "Other (expected, e.g. a trip)"
+msgstr "أخرى (منتظرون، مثل مهمة)"
+
+msgid "Planned for the day"
+msgstr "المخطط لليوم"
+
+msgid "Planned · darker means more people"
+msgstr "المخطط · اللون الأغمق يعني عددًا أكبر"
+
+msgid "Refresh"
+msgstr "تحديث"
+
+msgid "Sign-ins every 30 minutes"
+msgstr "تسجيلات الحضور كل 30 دقيقة"
+
+msgid "Sign-ins every 30 minutes · on time in green, late in orange (by each person's shift)"
+msgstr "تسجيلات الحضور كل 30 دقيقة · في الموعد بالأخضر، والمتأخر بالبرتقالي (حسب وردية كل شخص)"
+
+msgid "Striped: %d still expected. Tap a bar to see who."
+msgstr "المخطط: %d لم يسجلوا بعد. اضغط على عمود لترى من."
+
+msgid "Tap a bar to see who."
+msgstr "اضغط على عمود لترى من."
+
+msgid "The day"
+msgstr "اليوم"
+
+msgid "The ring and the chart start on the day itself"
+msgstr "تظهر الحلقة والرسم في اليوم نفسه"
+
+msgid "This page is old: reload it to refresh."
+msgstr "هذه الصفحة قديمة: أعد تحميلها للتحديث."
+
+msgid "Updated %s"
+msgstr "آخر تحديث %s"
+
+msgid "Week %s"
+msgstr "أسبوع %s"
+
+msgid "When people arrived"
+msgstr "متى وصل الموظفون"
+
+msgid "before %s"
+msgstr "قبل %s"
+
+msgid "expected to sign in"
+msgstr "منتظر تسجيل حضورهم"
+
+msgid "of %d signed in"
+msgstr "من %d سجلوا الحضور"
+
+msgid "signed in %s"
+msgstr "سجل الحضور %s"
+
+msgid "starts %s"
+msgstr "يبدأ %s"
+
+msgid "from %s"
+msgstr "من %s"
+
+msgid "Christmas"
+msgstr "عيد الميلاد المجيد"
+
+msgid "Merry Christmas"
+msgstr "عيد ميلاد مجيد"

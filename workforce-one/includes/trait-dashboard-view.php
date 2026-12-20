@@ -41,7 +41,9 @@ trait EWS_Dashboard_View_Trait {
             if($emps){
                 $ids=array_map(function($e){return (int)$e->id;},$emps);
                 $ph=implode(',',array_fill(0,count($ids),'%d'));
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare()
                 foreach((array)$wpdb->get_results($wpdb->prepare("SELECT employee_id,status FROM {$this->schedule} WHERE work_date=%s AND employee_id IN ($ph)",array_merge([$today],$ids))) as $r)$status[(int)$r->employee_id]=trim((string)$r->status);
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             }
             $plans=[];
             foreach($emps as $e){$st=$status[(int)$e->id]??'';$type=$st!==''?$this->schedule_type_config($st):null;$plans[]=[$st,$type?$type['attendance_rule']:null];}
@@ -64,7 +66,7 @@ trait EWS_Dashboard_View_Trait {
         // Branches (3.31.72): today's branch, and each upcoming day's when it is planned "By the schedule".
         $branch_today=$this->branch_today((int)$emp->id);
         $branch_names=$branch_today&&$this->branch_settings()['mode']==='schedule'?array_map(function($l){return (string)$l->name;},$this->branch_locations()):[];
-        $next=(array)$wpdb->get_results($wpdb->prepare("SELECT work_date,status,location_id FROM {$this->schedule} WHERE employee_id=%d AND work_date>%s ORDER BY work_date ASC LIMIT 5",$emp->id,$today));
+        $next=(array)$wpdb->get_results($wpdb->prepare("SELECT work_date,status,location_id FROM %i WHERE employee_id=%d AND work_date>%s ORDER BY work_date ASC LIMIT 5",$this->schedule,$emp->id,$today));
         $upcoming=[];
         if($next){
             $later=$this->company_leave_dates($next[0]->work_date,$next[count($next)-1]->work_date);

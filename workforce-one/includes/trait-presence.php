@@ -34,20 +34,22 @@ trait EWS_Presence_Trait {
     private function presence_secret($kiosk_id){
         global $wpdb; list($kt)= $this->presence_tables();
         $kiosk_id=absint($kiosk_id); if(!$kiosk_id)return '';
-        $hash=(string)$wpdb->get_var($wpdb->prepare("SELECT credential_hash FROM $kt WHERE id=%d AND status='active' LIMIT 1",$kiosk_id));
+        $hash=(string)$wpdb->get_var($wpdb->prepare("SELECT credential_hash FROM %i WHERE id=%d AND status='active' LIMIT 1",$kt,$kiosk_id));
         $secret=(string)get_option('ews_presence_kiosk_key_'.$kiosk_id,'');
         if($hash===''||$secret===''||!hash_equals($hash,hash('sha256',$secret)))return '';
         return $secret;
     }
     private function presence_qr_slot_seconds(){ return QrCode::SLOT_SECONDS; }
     private function presence_kiosk_authorized($id){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- reads the kiosk's secret key from the kiosk URL; the key itself is the check
         $key=sanitize_text_field(wp_unslash($_GET['kiosk_key']??''));
         $secret=$this->presence_secret($id);
         return ($secret!==''&&$key!==''&&hash_equals($secret,$key))?$secret:'';
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
     private function presence_location($location_id){
         global $wpdb;
-        return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->locations} WHERE id=%d AND active=1 LIMIT 1",absint($location_id)));
+        return $wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d AND active=1 LIMIT 1",$this->locations,absint($location_id)));
     }
     private function presence_qr_payload($kiosk_id,$secret,$slot=null){
         return QrCode::payload((int)$kiosk_id,$slot===null?QrCode::slot(time()):(int)$slot,$secret.AUTH_KEY);
@@ -60,7 +62,7 @@ trait EWS_Presence_Trait {
         if(!QrCode::fresh($qr['slot'],QrCode::slot(time()))) return new WP_Error('expired_qr',__('This QR code has expired. Please scan the current code.','workforce-one'));
         if(!QrCode::signatureValid($qr,$secret.AUTH_KEY)) return new WP_Error('invalid_qr',__('Invalid QR signature.','workforce-one'));
         global $wpdb; list($kt)= $this->presence_tables();
-        $row=$wpdb->get_row($wpdb->prepare("SELECT * FROM $kt WHERE id=%d AND status='active' LIMIT 1",$qr['kiosk_id']));
+        $row=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d AND status='active' LIMIT 1",$kt,$qr['kiosk_id']));
         if(!$row)return new WP_Error('inactive_kiosk',__('This kiosk is inactive.','workforce-one'));
         return $row;
     }
@@ -68,38 +70,40 @@ trait EWS_Presence_Trait {
 
     /** wp-admin → Presence Kiosks: create a kiosk for a work location, open or disable it. */
     public function admin_presence_kiosks(){
-        if(!$this->can('ews_manage_locations')) wp_die(__('Access denied','workforce-one'));
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
+        if(!$this->can('ews_manage_locations')) wp_die(esc_html__('Access denied','workforce-one'));
         global $wpdb; list($kt)= $this->presence_tables();
-        $rows=(array)$wpdb->get_results("SELECT k.*,l.name location_name FROM $kt k LEFT JOIN {$this->locations} l ON l.id=k.location_id ORDER BY k.id DESC");
+        $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT k.*,l.name location_name FROM %i k LEFT JOIN %i l ON l.id=k.location_id ORDER BY k.id DESC",$kt,$this->locations));
         foreach($rows as $r)$r->display_url=$r->status==='active'?add_query_arg(['ews_kiosk'=>(int)$r->id,'kiosk_key'=>get_option('ews_presence_kiosk_key_'.$r->id,'')],home_url('/')):'';
-        echo $this->render_template('admin/presence-kiosks',[ // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
-            'locations'=>(array)$wpdb->get_results("SELECT id,name FROM {$this->locations} WHERE active=1 ORDER BY name ASC"),'rows'=>$rows,
+        $this->print_template('admin/presence-kiosks',[
+            'locations'=>(array)$wpdb->get_results($wpdb->prepare("SELECT id,name FROM %i WHERE active=1 ORDER BY name ASC",$this->locations)),'rows'=>$rows,
             'notice'=>isset($_GET['presence_saved'])?'Kiosk saved successfully.':(isset($_GET['presence_revoked'])?'Kiosk disabled successfully.':''),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function presence_kiosk_save(){
-        if(!$this->can('ews_manage_locations'))wp_die(__('Access denied','workforce-one')); check_admin_referer('ews_presence_kiosk_save');
-        $name=sanitize_text_field(wp_unslash($_POST['name']??''));$location_id=absint($_POST['location_id']??0); if($name===''||!$location_id)wp_die(__('Invalid kiosk.','workforce-one'));
-        $loc=$this->presence_location($location_id); if(!$loc)wp_die(__('Invalid work location.','workforce-one'));
+        if(!$this->can('ews_manage_locations'))wp_die(esc_html__('Access denied','workforce-one')); check_admin_referer('ews_presence_kiosk_save');
+        $name=sanitize_text_field(wp_unslash($_POST['name']??''));$location_id=absint($_POST['location_id']??0); if($name===''||!$location_id)wp_die(esc_html__('Invalid kiosk.','workforce-one'));
+        $loc=$this->presence_location($location_id); if(!$loc)wp_die(esc_html__('Invalid work location.','workforce-one'));
         global $wpdb; list($kt)=$this->presence_tables();
         $secret=bin2hex(random_bytes(32));
         $hash=hash('sha256',$secret);
         $ok=$wpdb->insert($kt,['location_id'=>$location_id,'name'=>$name,'status'=>'active','credential_hash'=>$hash,'created_at'=>current_time('mysql'),'updated_at'=>current_time('mysql')],['%d','%s','%s','%s','%s','%s']);
-        if($ok===false)wp_die(__('Could not create kiosk.','workforce-one'));
+        if($ok===false)wp_die(esc_html__('Could not create kiosk.','workforce-one'));
         $id=(int)$wpdb->insert_id; update_option('ews_presence_kiosk_key_'.$id,$secret,false);
         $this->audit('kiosk_created','kiosk',$id,$name.' / location='.$loc->name);
         wp_safe_redirect(admin_url('admin.php?page=ews31-presence-kiosks&presence_saved=1'));exit;
     }
     public function presence_kiosk_revoke(){
-        if(!$this->can('ews_manage_locations'))wp_die(__('Access denied','workforce-one')); check_admin_referer('ews_presence_kiosk_revoke'); $id=absint($_POST['kiosk_id']??0);global $wpdb;list($kt)=$this->presence_tables();$row=$wpdb->get_row($wpdb->prepare("SELECT * FROM $kt WHERE id=%d",$id));if(!$row)wp_die(__('Kiosk not found.','workforce-one'));$wpdb->update($kt,['status'=>'disabled','updated_at'=>current_time('mysql')],['id'=>$id],['%s','%s'],['%d']);$this->audit('kiosk_disabled','kiosk',$id,$row->name);wp_safe_redirect(admin_url('admin.php?page=ews31-presence-kiosks&presence_revoked=1'));exit;
+        if(!$this->can('ews_manage_locations'))wp_die(esc_html__('Access denied','workforce-one')); check_admin_referer('ews_presence_kiosk_revoke'); $id=absint($_POST['kiosk_id']??0);global $wpdb;list($kt)=$this->presence_tables();$row=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$kt,$id));if(!$row)wp_die(esc_html__('Kiosk not found.','workforce-one'));$wpdb->update($kt,['status'=>'disabled','updated_at'=>current_time('mysql')],['id'=>$id],['%s','%s'],['%d']);$this->audit('kiosk_disabled','kiosk',$id,$row->name);wp_safe_redirect(admin_url('admin.php?page=ews31-presence-kiosks&presence_revoked=1'));exit;
     }
     public function presence_request(){
-        if(!$this->can('ews_manage_attendance'))wp_die(__('Access denied','workforce-one')); check_admin_referer('ews_presence_request');
-        $eid=absint($_POST['employee_id']??0);$location_id=absint($_POST['location_id']??0);if(!$eid||!$location_id)wp_die(__('Invalid employee or location.','workforce-one'));
-        if(method_exists($this,'department_scope_allows_employee')&&!$this->department_scope_allows_employee($eid))wp_die(__('You cannot manage presence outside your Department.','workforce-one'));
-        global $wpdb;$emp=$this->people_employee($eid,true);$loc=$this->presence_location($location_id);if(!$emp||!$loc)wp_die(__('Employee or location not found.','workforce-one'));
-        list(,$vt)=$this->presence_tables();$minutes=\WorkforceOne\Settings\FeatureSettings::presenceMinutes($this->option('ews_presence_request_minutes'));$expires=gmdate('Y-m-d H:i:s',time()+$minutes*60);$ok=$wpdb->insert($vt,['employee_id'=>$eid,'location_id'=>$location_id,'requested_by'=>get_current_user_id(),'status'=>'pending','expires_at'=>$expires,'created_at'=>current_time('mysql')],['%d','%d','%d','%s','%s','%s']);if($ok===false)wp_die(__('Could not create presence verification request.','workforce-one'));$id=(int)$wpdb->insert_id;
+        if(!$this->can('ews_manage_attendance'))wp_die(esc_html__('Access denied','workforce-one')); check_admin_referer('ews_presence_request');
+        $eid=absint($_POST['employee_id']??0);$location_id=absint($_POST['location_id']??0);if(!$eid||!$location_id)wp_die(esc_html__('Invalid employee or location.','workforce-one'));
+        if(method_exists($this,'department_scope_allows_employee')&&!$this->department_scope_allows_employee($eid))wp_die(esc_html__('You cannot manage presence outside your Department.','workforce-one'));
+        global $wpdb;$emp=$this->people_employee($eid,true);$loc=$this->presence_location($location_id);if(!$emp||!$loc)wp_die(esc_html__('Employee or location not found.','workforce-one'));
+        list(,$vt)=$this->presence_tables();$minutes=\WorkforceOne\Settings\FeatureSettings::presenceMinutes($this->option('ews_presence_request_minutes'));$expires=gmdate('Y-m-d H:i:s',time()+$minutes*60);$ok=$wpdb->insert($vt,['employee_id'=>$eid,'location_id'=>$location_id,'requested_by'=>get_current_user_id(),'status'=>'pending','expires_at'=>$expires,'created_at'=>current_time('mysql')],['%d','%d','%d','%s','%s','%s']);if($ok===false)wp_die(esc_html__('Could not create presence verification request.','workforce-one'));$id=(int)$wpdb->insert_id;
         $this->audit('presence_verification_requested','presence_verification',$id,$emp->name.' / '.$loc->name.' / expires='.$expires);
         if(!empty($emp->wp_user_id)){
             /* translators: 1: location name, 2: minutes */
@@ -125,9 +129,10 @@ trait EWS_Presence_Trait {
     }
 
     public function presence_verify(){
-        if(!is_user_logged_in())wp_die(__('Please log in.','workforce-one')); check_admin_referer('ews_presence_verify');
-        $id=absint($_POST['request_id']??0);$raw=wp_unslash($_POST['qr_payload']??'');$emp=$this->presence_employee_for_user();if(!$emp)wp_die(__('Your account is not linked to an active employee.','workforce-one'));
-        global $wpdb;list(,$vt)=$this->presence_tables();$req=$wpdb->get_row($wpdb->prepare("SELECT * FROM $vt WHERE id=%d AND employee_id=%d LIMIT 1",$id,(int)$emp->id));if(!$req)wp_die(__('Presence request not found.','workforce-one'));
+        if(!is_user_logged_in())wp_die(esc_html__('Please log in.','workforce-one')); check_admin_referer('ews_presence_verify');
+        $id=absint($_POST['request_id']??0);$raw=wp_unslash($_POST['qr_payload']??''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the QR is verified by its signature
+        $emp=$this->presence_employee_for_user();if(!$emp)wp_die(esc_html__('Your account is not linked to an active employee.','workforce-one'));
+        global $wpdb;list(,$vt)=$this->presence_tables();$req=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d AND employee_id=%d LIMIT 1",$vt,$id,(int)$emp->id));if(!$req)wp_die(esc_html__('Presence request not found.','workforce-one'));
         $back=function($args)use($id){$this->redirect(array_merge(['ews_view'=>'presence','presence_request'=>$id],$args));};
         if($req->status!=='pending'){$back(['presence_error'=>'processed']);return;}
         if(strtotime($req->expires_at)<time()){$wpdb->update($vt,['status'=>'expired'],['id'=>$id,'status'=>'pending'],['%s'],['%d','%s']);$this->audit('presence_verification_expired','presence_verification',$id,$emp->name);$back(['presence_error'=>'expired']);return;}
@@ -141,16 +146,17 @@ trait EWS_Presence_Trait {
         [$where,$distance]=LocationAssessment::qrCheck($lat,$lng,$loc?$loc->latitude:null,$loc?$loc->longitude:null,(float)($loc&&$loc->radius?$loc->radius:200),$integrity,$integrity_reason);
         $at=$distance!==null?' / distance='.round($distance).'m':'';
         if($where!==null){$this->audit('presence_verification_failed','presence_verification',$id,$emp->name.' / '.$where.$at.($integrity_reason?' / '.$integrity_reason:''));$back(['presence_error'=>$where]);return;}
-        $now=current_time('mysql');$updated=$wpdb->query($wpdb->prepare("UPDATE $vt SET status='verified',verified_at=%s,kiosk_id=%d WHERE id=%d AND status='pending'",$now,(int)$k->id,$id));if($updated!==1){$back(['presence_error'=>'changed']);return;}
+        $now=current_time('mysql');$updated=$wpdb->query($wpdb->prepare("UPDATE %i SET status='verified',verified_at=%s,kiosk_id=%d WHERE id=%d AND status='pending'",$vt,$now,(int)$k->id,$id));if($updated!==1){$back(['presence_error'=>'changed']);return;}
         $this->audit('presence_verification_verified','presence_verification',$id,$emp->name.' / kiosk='.$k->name.$at.' / '.$integrity);$back(['presence_success'=>1]);
     }
     /** The kiosk's screen (?ews_kiosk=<id>&kiosk_key=<secret>): the rotating QR of its work location. */
     public function presence_kiosk_route(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- the kiosk screen; the kiosk's secret key, checked by presence_kiosk_authorized(), stands in for a nonce
         if(!isset($_GET['ews_kiosk'])||isset($_GET['kiosk_payload']))return;
-        $id=absint($_GET['ews_kiosk']);$secret=$this->presence_kiosk_authorized($id);if($secret==='')wp_die(__('Kiosk access denied.','workforce-one'),'Kiosk',['response'=>403]);
-        global $wpdb;list($kt)=$this->presence_tables();$k=$wpdb->get_row($wpdb->prepare("SELECT k.*,l.name location_name FROM $kt k LEFT JOIN {$this->locations} l ON l.id=k.location_id WHERE k.id=%d AND k.status='active' LIMIT 1",$id));if(!$k)wp_die(__('Kiosk is inactive.','workforce-one'),'Kiosk',['response'=>403]);
+        $id=absint($_GET['ews_kiosk']);$secret=$this->presence_kiosk_authorized($id);if($secret==='')wp_die(esc_html__('Kiosk access denied.','workforce-one'),'Kiosk',['response'=>403]);
+        global $wpdb;list($kt)=$this->presence_tables();$k=$wpdb->get_row($wpdb->prepare("SELECT k.*,l.name location_name FROM %i k LEFT JOIN %i l ON l.id=k.location_id WHERE k.id=%d AND k.status='active' LIMIT 1",$kt,$this->locations,$id));if(!$k)wp_die(esc_html__('Kiosk is inactive.','workforce-one'),'Kiosk',['response'=>403]);
         nocache_headers();header('Content-Type: text/html; charset=utf-8');header('X-Robots-Tag: noindex, nofollow');header('Referrer-Policy: no-referrer');
-        echo $this->render_template('kiosk',[ // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+        $this->print_template('kiosk',[
             'location_name'=>(string)$k->location_name,'payload'=>$this->presence_qr_payload($id,$secret),'slot_seconds'=>QrCode::SLOT_SECONDS,
             'payload_url'=>add_query_arg(['ews_kiosk'=>$id,'kiosk_key'=>$secret,'kiosk_payload'=>1],home_url('/')),
             'brand_css'=>\WorkforceOne\Settings\Appearance::cssVars($this->appearance(),'body'),'app_name'=>(string)$this->appearance()['app_name'],'logo'=>(string)$this->appearance()['logo_url'],
@@ -158,8 +164,10 @@ trait EWS_Presence_Trait {
             'occasion'=>$this->occasion_kiosk(),   // Occasions (3.31.145): all '' while off
         ]);
         exit;
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
     public function presence_kiosk_payload_route(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- the kiosk's QR payload; the kiosk's secret key, checked by presence_kiosk_authorized(), stands in for a nonce
         if(!isset($_GET['ews_kiosk'])||!isset($_GET['kiosk_payload']))return;
         $id=absint($_GET['ews_kiosk']);$secret=$this->presence_kiosk_authorized($id);if($secret===''){status_header(403);nocache_headers();header('Content-Type:text/plain; charset=utf-8');echo 'denied';exit;}
         global $wpdb;list($kt)=$this->presence_tables();
@@ -168,34 +176,37 @@ trait EWS_Presence_Trait {
         nocache_headers();header('Content-Type:text/plain; charset=utf-8');header('X-Robots-Tag: noindex, nofollow');
         // Occasions (3.31.145): the occasion on now, so a kiosk follows a switch within one code (only when one shows).
         $occ=$this->occasion_kiosk();if($occ['instance']!=='')header('X-WFO-Occasion: '.rawurlencode($occ['instance']));
-        echo $this->presence_qr_payload($id,$secret);exit;
+        echo $this->presence_qr_payload($id,$secret);exit; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the signed QR payload as text/plain, read by kiosk.js
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
     /** Employee app → Presence Verification: scan the kiosk QR of the requested work location. */
     private function presence_content(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->presence_verification_enabled())return $this->ews_empty_state(__('Presence Verification is disabled','workforce-one'),__('Please contact your administrator.','workforce-one'));
         $emp=$this->presence_employee_for_user();if(!$emp)return $this->ews_empty_state(__('Employee profile required','workforce-one'),__('Your account is not linked to an active employee.','workforce-one'));
         $id=absint($_GET['presence_request']??0);global $wpdb;list($kt,$vt)=$this->presence_tables();
-        $req=$id?$wpdb->get_row($wpdb->prepare("SELECT v.*,l.name location_name,k.name kiosk_name FROM $vt v LEFT JOIN {$this->locations} l ON l.id=v.location_id LEFT JOIN $kt k ON k.id=v.kiosk_id WHERE v.id=%d AND v.employee_id=%d LIMIT 1",$id,(int)$emp->id)):null;
+        $req=$id?$wpdb->get_row($wpdb->prepare("SELECT v.*,l.name location_name,k.name kiosk_name FROM %i v LEFT JOIN %i l ON l.id=v.location_id LEFT JOIN %i k ON k.id=v.kiosk_id WHERE v.id=%d AND v.employee_id=%d LIMIT 1",$vt,$this->locations,$kt,$id,(int)$emp->id)):null;
         if($req&&$req->status==='pending'&&strtotime($req->expires_at)<=time())$req->status='expired'; // shown as it is; the record turns expired when someone tries to verify it
         if($req&&$req->status==='pending'){wp_enqueue_script('workforce-one-presence-scan');}
         wp_enqueue_style('workforce-one-presence-page');
         return $this->render_template('app/presence',[
             'req'=>$req,'left'=>$req?max(0,strtotime($req->expires_at)-time()):0,'total'=>60*\WorkforceOne\Settings\FeatureSettings::presenceMinutes($this->option('ews_presence_request_minutes')),
-            'success'=>isset($_GET['presence_success']),'error'=>$this->presence_error_message($_GET['presence_error']??''),
+            'success'=>isset($_GET['presence_success']),'error'=>$this->presence_error_message(sanitize_key(wp_unslash($_GET['presence_error']??''))),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
     public function presence_qr_signin(){
-        if(!$this->presence_qr_enabled())wp_die(__('Dynamic QR Sign-In is disabled.','workforce-one'));
-        if(!is_user_logged_in())wp_die(__('Please log in.','workforce-one'));
+        if(!$this->presence_qr_enabled())wp_die(esc_html__('Dynamic QR Sign-In is disabled.','workforce-one'));
+        if(!is_user_logged_in())wp_die(esc_html__('Please log in.','workforce-one'));
         check_admin_referer('ews_presence_qr_signin');
-        $emp=$this->current_employee(); if(!$emp)wp_die(__('Your account is not linked to an active employee.','workforce-one'));
-        $k=$this->presence_validate_qr(wp_unslash($_POST['qr_payload']??''));
-        if(is_wp_error($k)){$this->redirect(['ews_view'=>'time','time_error'=>rawurlencode($k->get_error_message())]);return;}
-        $loc=$this->presence_location((int)$k->location_id);if(!$loc){$this->redirect(['ews_view'=>'time','time_error'=>rawurlencode(__('The Kiosk location is unavailable.','workforce-one'))]);return;}
+        $emp=$this->current_employee(); if(!$emp)wp_die(esc_html__('Your account is not linked to an active employee.','workforce-one'));
+        $k=$this->presence_validate_qr(wp_unslash($_POST['qr_payload']??'')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the QR is verified by its signature
+        if(is_wp_error($k)){$this->redirect(['ews_view'=>'time']+$this->flash_args('time_error',$k->get_error_message()));return;}
+        $loc=$this->presence_location((int)$k->location_id);if(!$loc){$this->redirect(['ews_view'=>'time']+$this->flash_args('time_error',__('The Kiosk location is unavailable.','workforce-one')));return;}
         // The employee's own latitude/longitude/accuracy/location_timestamp are posted by the form and
         // validated against the kiosk location inside record_time_event().
         $this->record_time_event('sign_in',[
-            'face_ok'=>$this->face_consume_token(wp_unslash($_POST['face_token']??'')),
+            'face_ok'=>$this->face_consume_token(wp_unslash($_POST['face_token']??'')), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a token compared with the stored one
             'qr_kiosk'=>$k,
             'qr_location'=>$loc,
         ]);

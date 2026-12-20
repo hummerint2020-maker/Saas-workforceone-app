@@ -31,10 +31,14 @@ trait EWS_Leave_View_Trait {
         if($workflow && (int)$workflow->active===1){
             // Only the requests whose current approval step is assigned to this user.
             $at=$this->approval_tables();
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function
             return ['mine'=>true,'rows'=>$this->leave_view_rounds($entity,(array)$wpdb->get_results($wpdb->prepare("{$select},ai.step_order,ai.id approval_step {$from} JOIN {$at['requests']} ar ON ar.entity_type=%s AND ar.entity_id=r.id JOIN {$at['instances']} ai ON ai.approval_request_id=ar.id AND ai.status='PENDING' AND ai.approver_wp_user_id=%d WHERE {$where} ORDER BY r.requested_at ASC",$entity,get_current_user_id())))];
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         }
         if(!$this->can('ews_manage_settings'))return null;
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the SQL is fixed text and prepare() fragments built in this function
         $rows=(array)$wpdb->get_results("{$select} {$from} WHERE {$where} ORDER BY r.requested_at ASC");
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         // An approval still open from before the workflow was switched off: its level, so the decision is not refused (3.31.122).
         $steps=$rows?$this->approval_shown_steps(array_map(function($r)use($entity){return ['vacation',$entity,(int)$r->id];},$rows)):[];
         foreach($rows as $r)$r->approval_step=$steps[$this->approval_request_key('vacation',$entity,(int)$r->id)]??0;
@@ -54,6 +58,7 @@ trait EWS_Leave_View_Trait {
     }
 
     private function vacation_content(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!is_user_logged_in())return $this->login_page();
         $this->ensure_leave_schema();
         global $wpdb;
@@ -63,7 +68,9 @@ trait EWS_Leave_View_Trait {
         $mine=[];$has_more=false;$show_all=sanitize_key($_GET['leave_history']??'')==='all';
         if($emp){
             $sql="SELECT r.*,lt.name type_name FROM {$wpdb->prefix}ews_leave_requests r JOIN {$wpdb->prefix}ews_leave_types lt ON lt.id=r.leave_type_id WHERE r.employee_id=%d ORDER BY r.requested_at DESC";
+            // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- the SQL is fixed text and prepare() fragments built in this function
             $rows=(array)$wpdb->get_results($wpdb->prepare($sql.($show_all?'':' LIMIT 7'),$emp->id));
+            // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
             // One extra row tells whether "View all" has anything more to show.
             if(!$show_all && count($rows)>6){$has_more=true;$rows=array_slice($rows,0,6);}
             foreach($rows as $r){
@@ -77,7 +84,7 @@ trait EWS_Leave_View_Trait {
         $early=$this->leave_early_form($emp);
         $pending_early=null;
         if($this->can('ews_manage_time')){
-            $pending_early=(array)$wpdb->get_results("SELECT r.*,e.name employee_name FROM {$wpdb->prefix}ews_early_leave_requests r JOIN {$this->employees} e ON e.id=r.employee_id WHERE r.status='Pending' ORDER BY r.requested_at ASC");
+            $pending_early=(array)$wpdb->get_results($wpdb->prepare("SELECT r.*,e.name employee_name FROM {$wpdb->prefix}ews_early_leave_requests r JOIN %i e ON e.id=r.employee_id WHERE r.status='Pending' ORDER BY r.requested_at ASC",$this->employees));
             foreach($pending_early as $r)$r->duration=$this->duration_label($r->leave_minutes);
         }
 
@@ -100,6 +107,7 @@ trait EWS_Leave_View_Trait {
             'working_days'=>array_values($this->working_days()),
             'post_url'=>admin_url('admin-post.php'),'empty'=>$this->leave_view_empty_state(),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     /** Leave in My requests (3.31.158): balances, asking to cancel, the leave history; only while My approvals is on. */
@@ -201,14 +209,14 @@ trait EWS_Leave_View_Trait {
         $emp=$this->current_employee();
         $mine=[];$summary=null;
         if($emp){
-            $mine=(array)$wpdb->get_results($wpdb->prepare("SELECT * FROM {$table} WHERE employee_id=%d ORDER BY requested_at DESC LIMIT 20",(int)$emp->id));
+            $mine=(array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE employee_id=%d ORDER BY requested_at DESC LIMIT 20",$table,(int)$emp->id));
             foreach($mine as $r){$r->duration=$this->duration_label($r->requested_minutes);$r->status_text=$this->status_label($r->status);}
             // The summary card: approved this month, and what is still waiting (any month).
             $month=current_time('Y-m');
             $sum=$wpdb->get_row($wpdb->prepare("SELECT COALESCE(SUM(CASE WHEN status='Approved' AND overtime_date BETWEEN %s AND %s THEN requested_minutes ELSE 0 END),0) approved,
                 COALESCE(SUM(CASE WHEN status='Pending' THEN 1 ELSE 0 END),0) waiting,COALESCE(SUM(CASE WHEN status='Pending' THEN requested_minutes ELSE 0 END),0) waiting_minutes,
                 COALESCE(SUM(CASE WHEN overtime_date BETWEEN %s AND %s THEN 1 ELSE 0 END),0) month_count
-                FROM {$table} WHERE employee_id=%d",$month.'-01',date('Y-m-t',strtotime($month.'-01')),$month.'-01',date('Y-m-t',strtotime($month.'-01')),(int)$emp->id));
+                FROM %i WHERE employee_id=%d",$month.'-01',gmdate('Y-m-t',strtotime($month.'-01')),$month.'-01',gmdate('Y-m-t',strtotime($month.'-01')),$table,(int)$emp->id));
             $summary=['month'=>date_i18n('F',strtotime($month.'-01')),'approved'=>$this->duration_label((int)($sum->approved??0)),'approved_minutes'=>(int)($sum->approved??0),
                 'waiting'=>(int)($sum->waiting??0),'waiting_time'=>$this->duration_label((int)($sum->waiting_minutes??0)),'month_count'=>(int)($sum->month_count??0)];
         }
@@ -216,9 +224,9 @@ trait EWS_Leave_View_Trait {
         $workflow=$this->approval_workflow('overtime');
         if($workflow && (int)$workflow->active===1 && \WorkforceOne\Approvals\Workflows::isLevels((string)$workflow->approval_mode)){
             $at=$this->approval_tables();
-            $approvals=['mine'=>true,'rows'=>(array)$wpdb->get_results($wpdb->prepare("SELECT r.*,e.name employee_name,ars.step_order,ars.id approval_step FROM {$table} r INNER JOIN {$this->employees} e ON e.id=r.employee_id INNER JOIN {$at['requests']} ar ON ar.entity_type='overtime_request' AND ar.entity_id=r.id INNER JOIN {$at['instances']} ars ON ars.approval_request_id=ar.id AND ars.status='PENDING' AND ars.approver_wp_user_id=%d WHERE r.status='Pending' ORDER BY r.requested_at ASC",get_current_user_id()))];
+            $approvals=['mine'=>true,'rows'=>(array)$wpdb->get_results($wpdb->prepare("SELECT r.*,e.name employee_name,ars.step_order,ars.id approval_step FROM %i r INNER JOIN %i e ON e.id=r.employee_id INNER JOIN %i ar ON ar.entity_type='overtime_request' AND ar.entity_id=r.id INNER JOIN %i ars ON ars.approval_request_id=ar.id AND ars.status='PENDING' AND ars.approver_wp_user_id=%d WHERE r.status='Pending' ORDER BY r.requested_at ASC",$table,$this->employees,$at['requests'],$at['instances'],get_current_user_id()))];
         }elseif($this->can('ews_manage_settings')){
-            $approvals=['mine'=>false,'rows'=>(array)$wpdb->get_results("SELECT r.*,e.name employee_name FROM {$table} r INNER JOIN {$this->employees} e ON e.id=r.employee_id WHERE r.status='Pending' ORDER BY r.requested_at ASC")];
+            $approvals=['mine'=>false,'rows'=>(array)$wpdb->get_results($wpdb->prepare("SELECT r.*,e.name employee_name FROM %i r INNER JOIN %i e ON e.id=r.employee_id WHERE r.status='Pending' ORDER BY r.requested_at ASC",$table,$this->employees))];
             // An approval still open from before the workflow was switched off: its level (3.31.122).
             $steps=$approvals['rows']?$this->approval_shown_steps(array_map(function($r){return ['overtime','overtime_request',(int)$r->id];},$approvals['rows'])):[];
             foreach($approvals['rows'] as $r)$r->approval_step=$steps[$this->approval_request_key('overtime','overtime_request',(int)$r->id)]??0;

@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app: Tasks (3.31.69; more in 3.31.70). The tasks by status: a board of three columns on a
  * computer (cards can be dragged to the next column), one list on a phone (In progress first). Each

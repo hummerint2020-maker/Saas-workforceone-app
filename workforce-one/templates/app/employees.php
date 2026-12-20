@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app → Employees (managers, 3.31.69): the active employees with search, and Add employee.
  * Teams, schedule, pay and the rest are set in wp-admin → Employees. Styles:

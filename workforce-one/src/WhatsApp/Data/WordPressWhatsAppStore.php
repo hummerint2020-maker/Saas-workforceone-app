@@ -22,6 +22,8 @@ final class WordPressWhatsAppStore implements WhatsAppStore
     private $exists = null;
     /** @var bool|null */
     private $tokensReady = null;
+    /** @var bool|null */
+    private $lidReady = null;
 
     public function __construct(\wpdb $db)
     {
@@ -536,5 +538,73 @@ KEY outbox_id (outbox_id)
         $out = [];
         foreach ((array) $this->db->get_results($this->db->prepare("SELECT status, COUNT(*) n FROM {$this->outbox} WHERE created_at>=%s OR status='queued' GROUP BY status", $since)) as $r) $out[(string) $r->status] = (int) $r->n;
         return $out;
+    }
+
+    // ------------------------------------------------------------------ Hidden numbers (3.31.181, docs/tasks/whatsapp-lid.md)
+
+    public function lidReady(): bool
+    {
+        if ($this->lidReady === null) $this->lidReady = $this->exists() && (string) $this->db->get_var($this->db->prepare("SHOW COLUMNS FROM {$this->contacts} LIKE %s", 'lid_hash')) === 'lid_hash';
+        return $this->lidReady;
+    }
+
+    public function ensureLid(): bool
+    {
+        // Only when the hidden-numbers switch is first turned on; never part of the contacts' CREATE TABLE, so W1 and W2 upgrades leave it out.
+        if (!$this->ensureSchema(true)) return false;
+        $this->lidReady = null;
+        // One statement each, as the other column upgrades here do (review: the SQLite integration translates these, not combined clauses).
+        $have = array_map('strval', (array) $this->db->get_col("SHOW COLUMNS FROM {$this->contacts}", 0));
+        if (!in_array('lid_hash', $have, true)) $this->db->query("ALTER TABLE {$this->contacts} ADD COLUMN lid_hash CHAR(64) NULL");
+        if (!in_array('linked_via', $have, true)) $this->db->query("ALTER TABLE {$this->contacts} ADD COLUMN linked_via VARCHAR(6) NULL");
+        $this->lidReady = null;
+        $keys = (array) $this->db->get_col("SHOW INDEX FROM {$this->contacts}", 2);
+        if ($this->lidReady() && !in_array('lid_hash', $keys, true)) $this->db->query("CREATE UNIQUE INDEX lid_hash ON {$this->contacts} (lid_hash)");
+        if ($this->lidReady() && !in_array('code_hash', $keys, true)) $this->db->query("CREATE INDEX code_hash ON {$this->contacts} (code_hash)");
+        $keys = (array) $this->db->get_col("SHOW INDEX FROM {$this->contacts}", 2);
+        return $this->lidReady() && in_array('lid_hash', $keys, true);
+    }
+
+    public function contactByLid(string $lidHash): ?object
+    {
+        if ($lidHash === '' || !$this->lidReady()) return null;
+        $r = $this->db->get_row($this->db->prepare("SELECT * FROM {$this->contacts} WHERE lid_hash=%s", $lidHash));
+        return $r ?: null;
+    }
+
+    public function contactsByCode(string $codeHash, string $notBefore): array
+    {
+        if ($codeHash === '' || !$this->lidReady()) return [];
+        return array_values((array) $this->db->get_results($this->db->prepare("SELECT * FROM {$this->contacts} WHERE code_hash=%s AND code_expires>=%s AND state='pending' AND number_hash IS NOT NULL LIMIT 2", $codeHash, $notBefore)));
+    }
+
+    public function codeTaken(string $codeHash, string $now, int $exceptUser): bool
+    {
+        if ($codeHash === '' || !$this->lidReady()) return false;
+        return (bool) $this->db->get_var($this->db->prepare("SELECT 1 FROM {$this->contacts} WHERE code_hash=%s AND code_expires>=%s AND user_id<>%d LIMIT 1", $codeHash, $now, $exceptUser));
+    }
+
+    public function releaseLid(string $lidHash, int $exceptUser): void
+    {
+        if ($lidHash === '' || !$this->lidReady()) return;
+        $this->db->query($this->db->prepare("UPDATE {$this->contacts} SET lid_hash=NULL, linked_via=NULL WHERE lid_hash=%s AND user_id<>%d AND state<>'confirmed'", $lidHash, $exceptUser));
+    }
+
+    public function inboundKindCount(string $kind, string $since): int
+    {
+        if (!$this->exists()) return 0;
+        return (int) $this->db->get_var($this->db->prepare("SELECT COUNT(*) FROM {$this->inbound} WHERE created_at>=%s AND kind=%s", $since, $kind));
+    }
+
+    public function lidLinkedCount(): int
+    {
+        if (!$this->lidReady()) return 0;
+        return (int) $this->db->get_var("SELECT COUNT(*) FROM {$this->contacts} WHERE state='confirmed' AND linked_via='lid'");
+    }
+
+    public function lidLinkedUsers(): array
+    {
+        if (!$this->lidReady()) return [];
+        return array_map('intval', (array) $this->db->get_col("SELECT user_id FROM {$this->contacts} WHERE state='confirmed' AND linked_via='lid'"));
     }
 }

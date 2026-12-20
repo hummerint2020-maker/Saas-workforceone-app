@@ -115,28 +115,40 @@ trait EWS_Approvals_Trait {
         // that person was the requester, and steps sent to administrators because the approver was the
         // requester and the workflow does not allow self-approval.
         foreach(['acted_by_wp_user_id'=>"BIGINT UNSIGNED NULL AFTER acted_at",'self_decision'=>"TINYINT(1) NOT NULL DEFAULT 0 AFTER acted_by_wp_user_id",'rerouted'=>"TINYINT(1) NOT NULL DEFAULT 0 AFTER self_decision"] as $col=>$def){
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             if(!$wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM {$t['instances']} LIKE %s",$col)))$wpdb->query("ALTER TABLE {$t['instances']} ADD COLUMN {$col} {$def}");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         }
         // 3.31.100: a level's condition (only when the request's amount is above it); on each step why it
         // was skipped, since when it waits, when its approver was reminded, how often it moved up and from whom.
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
         if(!$wpdb->get_var("SHOW COLUMNS FROM {$t['steps']} LIKE 'min_amount'"))$wpdb->query("ALTER TABLE {$t['steps']} ADD COLUMN min_amount DECIMAL(12,2) NULL AFTER resolver_value");
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         foreach(['skip_reason'=>"VARCHAR(20) NULL AFTER rerouted",'pending_since'=>"DATETIME NULL AFTER skip_reason",'reminded_at'=>"DATETIME NULL AFTER pending_since",'escalations'=>"TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER reminded_at",'escalated_from_wp_user_id'=>"BIGINT UNSIGNED NULL AFTER escalations"] as $col=>$def){
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             if(!$wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM {$t['instances']} LIKE %s",$col)))$wpdb->query("ALTER TABLE {$t['instances']} ADD COLUMN {$col} {$def}");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         }
 
         // 3.31.107: a level decided by a substitute while its approver is away: for whom (the manager), and which substitute row.
         foreach(['for_employee_id'=>"BIGINT UNSIGNED NULL AFTER escalated_from_wp_user_id",'substitute_id'=>"BIGINT UNSIGNED NULL AFTER for_employee_id"] as $col=>$def){
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             if(!$wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM {$t['instances']} LIKE %s",$col)))$wpdb->query("ALTER TABLE {$t['instances']} ADD COLUMN {$col} {$def}");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         }
         // 3.31.148: "who decided" is asked by person (the menu's My approvals check, the week's count). The column is added just above, so the key is too, here and not in the CREATE TABLE.
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
         $index_names=(array)$wpdb->get_col("SHOW INDEX FROM {$t['instances']}",2);
         if(!in_array('acted_by',$index_names,true))$wpdb->query("ALTER TABLE {$t['instances']} ADD KEY acted_by (acted_by_wp_user_id,acted_at)");
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         // 3.31.161 (Leave return): a leave may have a new cancellation round once the previous one is final, so the request is
         // unique per round. Every existing row is round 1. dbDelta never drops a key, so the old one goes here, once the new one
         // is in place (not on SQLite, whose composite keys cannot be swapped: a second round is then refused there).
         if(!(defined('DB_ENGINE') && DB_ENGINE==='sqlite')){
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             $req_keys=(array)$wpdb->get_col("SHOW INDEX FROM {$t['requests']}",2);
             if(in_array('entity_round',$req_keys,true) && in_array('entity_workflow',$req_keys,true))$wpdb->query("ALTER TABLE {$t['requests']} DROP INDEX entity_workflow");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         }
         $this->approval_seed_workflows();
         return true;
@@ -602,6 +614,7 @@ trait EWS_Approvals_Trait {
 
     /** wp-admin → Approval Workflows: the mode and approvers of each workflow in use, and supervisors. */
     public function admin_approval_workflows(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!current_user_can('manage_options'))wp_die('Access denied');
         global $wpdb;$t=$this->approval_tables();$this->ensure_approval_schema();
         $employees=(array)$this->people_active_list();
@@ -616,10 +629,10 @@ trait EWS_Approvals_Trait {
         foreach(\WorkforceOne\Approvals\Workflows::IN_USE as $key=>[$label,$supported]){
             if($key==='hr_letter' && !$this->hr_letters_enabled())continue;   // HR letters (HL3): the card only while letters are on
             if($key==='schedule_change' && !$this->sc_enabled())continue;   // schedule change requests (3.31.169): the same
-            $workflow=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$t['workflows']} WHERE workflow_key=%s LIMIT 1",$key));
+            $workflow=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE workflow_key=%s LIMIT 1",$t['workflows'],$key));
             $levels=[];
             for($i=1;$i<=\WorkforceOne\Approvals\Workflows::MAX_LEVELS;$i++)$levels[$i]=['resolver_type'=>'SUPERVISOR','resolver_value'=>'','min_amount'=>null];
-            if($workflow)foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM {$t['steps']} WHERE workflow_id=%d ORDER BY step_order",(int)$workflow->id)) as $st)$levels[(int)$st->step_order]=['resolver_type'=>$st->resolver_type,'resolver_value'=>$st->resolver_value,'min_amount'=>\WorkforceOne\Approvals\Workflows::minAmount($st->min_amount??null)];
+            if($workflow)foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE workflow_id=%d ORDER BY step_order",$t['steps'],(int)$workflow->id)) as $st)$levels[(int)$st->step_order]=['resolver_type'=>$st->resolver_type,'resolver_value'=>$st->resolver_value,'min_amount'=>\WorkforceOne\Approvals\Workflows::minAmount($st->min_amount??null)];
             $mode=strtoupper((string)($workflow->approval_mode??'NONE'));
             $active=$workflow&&(int)$workflow->active===1;
             $cards[$key]=['label'=>$label,'modes'=>$supported,'none_means'=>$W::NONE_MEANS[$key],'mode'=>in_array($mode,$supported,true)?$mode:$supported[0],'levels'=>$levels,
@@ -632,14 +645,15 @@ trait EWS_Approvals_Trait {
                 'hr_cases'=>$key==='attendance_correction'?$this->approval_correction_hr_cases():null];
         }
         $supervisors=$this->approval_supervisor_ids(array_map(function($e){return (int)$e->id;},$listed));
-        $self_decisions=(array)$wpdb->get_results("SELECT s.approval_request_id,s.step_order,s.decision,s.acted_at,w.name workflow_name,r.entity_type,r.entity_id,e.name employee_name
-            FROM {$t['instances']} s JOIN {$t['requests']} r ON r.id=s.approval_request_id JOIN {$t['workflows']} w ON w.id=r.workflow_id
-            LEFT JOIN {$this->employees} e ON e.id=r.requester_employee_id WHERE s.self_decision=1 ORDER BY s.acted_at DESC,s.id DESC LIMIT 50");
+        $self_decisions=(array)$wpdb->get_results($wpdb->prepare("SELECT s.approval_request_id,s.step_order,s.decision,s.acted_at,w.name workflow_name,r.entity_type,r.entity_id,e.name employee_name
+            FROM %i s JOIN %i r ON r.id=s.approval_request_id JOIN %i w ON w.id=r.workflow_id
+            LEFT JOIN %i e ON e.id=r.requester_employee_id WHERE s.self_decision=1 ORDER BY s.acted_at DESC,s.id DESC LIMIT 50",$t['instances'],$t['requests'],$t['workflows'],$this->employees));
         $error='';
         if(isset($_GET['approval_error'])){$error='Could not save approval configuration. Please verify the selected approvers.';$detail=sanitize_text_field(wp_unslash($_GET['approval_error_message']??''));if($detail!=='')$error.=' '.$detail;}
-        echo $this->render_template('admin/approvals',['cards'=>$cards,'not_in_use'=>\WorkforceOne\Approvals\Workflows::NOT_IN_USE,'mode_labels'=>\WorkforceOne\Approvals\Workflows::MODES,
+        $this->print_template('admin/approvals',['cards'=>$cards,'not_in_use'=>\WorkforceOne\Approvals\Workflows::NOT_IN_USE,'mode_labels'=>\WorkforceOne\Approvals\Workflows::MODES,
             'employees'=>$employees,'listed'=>$listed,'search'=>$sup_search,'paged'=>$sup_paged,'pages'=>$sup_pages,'total'=>$sup_total,'page_url'=>admin_url('admin.php?page=ews31-approvals'),'users'=>$users,'supervisors'=>$supervisors,'saved'=>isset($_GET['approval_saved']),'error'=>$error,'self_decisions'=>$self_decisions,
             'settings'=>$this->approval_settings(),'resolver_labels'=>$W::RESOLVER_LABELS,'self_rules'=>$W::SELF_RULES,'max_levels'=>$W::MAX_LEVELS]); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function approval_workflow_save(){
@@ -651,7 +665,7 @@ trait EWS_Approvals_Trait {
         $mode=strtoupper(sanitize_key($_POST['approval_mode']??'NONE'));$configs=[];$unit=$W::AMOUNT_UNITS[$workflow_key]??'';
         if($mode==='PEER'){$configs[1]=['resolver_type'=>'TARGET_EMPLOYEE','resolver_value'=>0];}else{for($i=1;$i<=$W::MAX_LEVELS;$i++){if(!isset($_POST['level_'.$i.'_type']))continue;$type=strtoupper(sanitize_key($_POST['level_'.$i.'_type']));$value=0;if($type==='SPECIFIC_EMPLOYEE')$value=$this->approval_picked('level_'.$i.'_employee');elseif($type==='SPECIFIC_USER'){$value=$this->approval_picked('level_'.$i.'_user');if($value && !$this->site_has_user($value))$value=0;} /* a network: not this site's user = none picked (3.31.147) */
             // A level's condition (3.31.100): only for the workflows with an amount, and only when "If above" is chosen.
-            $min=$unit!=='' && sanitize_key($_POST['level_'.$i.'_when']??'')==='above'?$W::minAmount(wp_unslash($_POST['level_'.$i.'_min']??'')):null;
+            $min=$unit!=='' && sanitize_key($_POST['level_'.$i.'_when']??'')==='above'?$W::minAmount(wp_unslash($_POST['level_'.$i.'_min']??'')):null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- minAmount() reads a number
             $configs[$i]=['resolver_type'=>$type,'resolver_value'=>$value,'min_amount'=>$min];}}
         $ok=$this->approval_configure_workflow($workflow_key,$mode,$configs,$in_use[$workflow_key][1]);
         if(!is_wp_error($ok)){
@@ -693,8 +707,10 @@ trait EWS_Approvals_Trait {
 
     /** A Specific Employee / User approver: "Name · #id" from the pick list (3.31.71), or the plain id. */
     private function approval_picked($field){
-        if(isset($_POST[$field.'_ref']))return max(0,\WorkforceOne\Support\Picker::parse((string)wp_unslash($_POST[$field.'_ref'])));
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- called only from approval_workflow_save() and approval_settings_save(), after check_admin_referer()
+        if(isset($_POST[$field.'_ref']))return max(0,\WorkforceOne\Support\Picker::parse((string)wp_unslash($_POST[$field.'_ref']))); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Picker::parse() returns an id
         return absint($_POST[$field]??0);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
 }

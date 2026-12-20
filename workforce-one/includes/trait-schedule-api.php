@@ -31,7 +31,7 @@ trait EWS_Schedule_Api_Trait {
         global $wpdb;
         $dates=$period['dates'];
         $rows=[];
-        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT work_date,status FROM {$this->schedule} WHERE employee_id=%d AND work_date BETWEEN %s AND %s",$eid,$period['from'],$period['to'])) as $r)$rows[(string)$r->work_date]=(string)$r->status;
+        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT work_date,status FROM %i WHERE employee_id=%d AND work_date BETWEEN %s AND %s",$this->schedule,$eid,$period['from'],$period['to'])) as $r)$rows[(string)$r->work_date]=(string)$r->status;
         $leave=$this->company_leave_dates($period['from'],$period['to']);
         $requires=[];$hours=[];
         foreach($dates as $d){

@@ -55,7 +55,7 @@ final class PushEndpoint
     public static function check(string $url): array
     {
         if ($url === '' || strlen($url) > 2048 || preg_match('/[\s\x00-\x1f\x7f\\\\]/', $url)) return [self::BAD_URL, ''];
-        $p = parse_url($url);
+        $p = parse_url($url); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- a pure class that runs without WordPress (unit tests)
         if (!is_array($p) || empty($p['scheme']) || empty($p['host'])) return [self::BAD_URL, ''];
         if (strtolower($p['scheme']) !== 'https') return [self::NOT_HTTPS, ''];
         if (isset($p['user']) || isset($p['pass']) || strpos(substr($url, 8, strcspn($url, '/?#', 8)), '@') !== false) return [self::CREDENTIALS, ''];

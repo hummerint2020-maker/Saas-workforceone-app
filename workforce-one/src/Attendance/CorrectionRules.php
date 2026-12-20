@@ -12,7 +12,8 @@ if (!defined('ABSPATH')) exit;
  *   type        out | in | time | day          target   sign_in | sign_out (type "time")
  *   date, today, now (Y-m-d, Y-m-d, H:i)        time_in, time_out (H:i, '' when not given)
  *   in, out     the day's recorded Sign In / Sign Out (Y-m-d H:i:s) or null
- *   overnight   the shift ends after midnight   source   employee | hr
+ *   overnight   the shift ends after midnight   source   employee | hr | offline (3.31.183: an offline press for the manager;
+ *               its own limits, so no type switch, deadline, pending, photo or monthly limit)
  *   settings    Settings\CorrectionSettings::config()
  *   pending     another request for the day is waiting          month_count   requests this month
  *   reason, has_photo
@@ -49,16 +50,17 @@ final class CorrectionRules
         $s = $f['settings'];
         $type = (string) ($f['type'] ?? '');
         $hr = ($f['source'] ?? 'employee') === 'hr';
-        if (!in_array($type, ['out', 'in', 'time', 'day'], true) || (!$hr && empty($s['types'][$type]))) return 'type';
+        $off = ($f['source'] ?? 'employee') === 'offline';
+        if (!in_array($type, ['out', 'in', 'time', 'day'], true) || (!$hr && !$off && empty($s['types'][$type]))) return 'type';
         $date = (string) ($f['date'] ?? '');
         if (!self::isDate($date)) return 'date';
         if ($date > (string) $f['today']) return 'future';
-        if (!$hr && self::daysBetween($date, (string) $f['today']) > (int) $s['deadline_days']) return 'deadline';
-        if (!$hr && !empty($f['pending'])) return 'pending';
+        if (!$hr && !$off && self::daysBetween($date, (string) $f['today']) > (int) $s['deadline_days']) return 'deadline';
+        if (!$hr && !$off && !empty($f['pending'])) return 'pending';
         if (!$hr && (string) ($f['started'] ?? '') !== '' && $date < (string) $f['started']) return 'before_start';   // not yet an employee that day
         if (!$hr && !empty($f['no_work']) && empty($f['in']) && empty($f['out'])) return 'no_work';   // before the reason and the photo: nothing to correct
         if (trim((string) ($f['reason'] ?? '')) === '') return 'reason';
-        if (!$hr && ($s['photo'][$type] ?? 'off') === 'required' && empty($f['has_photo'])) return 'photo';
+        if (!$hr && !$off && ($s['photo'][$type] ?? 'off') === 'required' && empty($f['has_photo'])) return 'photo';
         $in = $f['in'] ?? null;
         $out = $f['out'] ?? null;
         $tin = (string) ($f['time_in'] ?? '');
@@ -92,7 +94,7 @@ final class CorrectionRules
         $latest = $p['out'] ?: $p['in'];
         // The final time, whatever its date (3.31.92): on an overnight shift yesterday's Sign Out is today.
         if ($latest && substr($latest, 0, 16) > (string) $f['today'] . ' ' . (string) $f['now']) return 'future_time';
-        if (!$hr && (int) $s['monthly_limit'] > 0 && (int) ($f['month_count'] ?? 0) >= (int) $s['monthly_limit'] && $s['above_limit'] === 'refuse') return 'limit';
+        if (!$hr && !$off && (int) $s['monthly_limit'] > 0 && (int) ($f['month_count'] ?? 0) >= (int) $s['monthly_limit'] && $s['above_limit'] === 'refuse') return 'limit';
         return '';
     }
 
@@ -113,7 +115,7 @@ final class CorrectionRules
         if ($type === 'time') $supersede = (string) $f['target'];
         $earlier = $type === 'time' && $f['target'] === 'sign_in' && $p['in'] < (string) $f['in'];
         $hr = ($f['source'] ?? 'employee') === 'hr';
-        $above = !$hr && (int) $s['monthly_limit'] > 0 && (int) ($f['month_count'] ?? 0) >= (int) $s['monthly_limit'];
+        $above = !$hr && ($f['source'] ?? 'employee') !== 'offline' && (int) $s['monthly_limit'] > 0 && (int) ($f['month_count'] ?? 0) >= (int) $s['monthly_limit'];
         return ['events' => $events, 'supersede' => $supersede, 'earlier' => $earlier, 'above_limit' => $above,
             'needs_hr' => !$hr && (($earlier && !empty($s['earlier_needs_hr'])) || ($above && $s['above_limit'] === 'hr'))];
     }
@@ -196,7 +198,7 @@ final class CorrectionRules
     public static function monthBounds(string $date): array
     {
         $month = substr($date, 0, 7);
-        return [$month . '-01', date('Y-m-t', strtotime($month . '-01'))];
+        return [$month . '-01', gmdate('Y-m-t', strtotime($month . '-01'))];
     }
 
     public static function isDate(string $d): bool

@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Sign In / Sign Out page. Rendered by EWS_Frontend_Trait::time_content().
  * Behaviour lives in assets/js/time.js (location gate, QR, break timer, live clock) and the Face
@@ -35,12 +36,14 @@
  * Templates only display prepared values; they do not call back into the plugin.
  * @var int    $face_photo_days     a photo is kept with each face check for this many days (0 = off, 3.31.92)
  * @var string $face_photo_viewers  hr_manager | hr
+ * @var string $time_success_note   the last Sign In / Out result, '' unless this site signed it (3.31.188)
+ * @var string $time_error_note     the same for a refusal
  */
 if (!defined('ABSPATH')) exit;
 use WorkforceOne\Ui\Icons;
 // phpcs:disable WordPress.Security.EscapeOutput -- Icons::svg() is static markup.
-if(isset($_GET['time_success']))echo '<div id="ews-time-flash" class="ews-notice ews-time-success">'.esc_html(wp_unslash($_GET['time_success'])).'</div>';
-if(isset($_GET['time_error']))echo '<div id="ews-time-flash" class="ews-notice ews-time-error">'.esc_html(wp_unslash($_GET['time_error'])).'</div>';
+if($time_success_note!=='')echo '<div id="ews-time-flash" class="ews-notice ews-time-success">'.esc_html($time_success_note).'</div>';
+if($time_error_note!=='')echo '<div id="ews-time-flash" class="ews-notice ews-time-error">'.esc_html($time_error_note).'</div>';
 $signed_in = isset($ev['sign_in']) || isset($ev['late_sign_in']);
 $needs_location = $working && $requires_location && !$signed_in && !isset($ev['sign_out']);
 // One main action at a time: Sign In before, Sign Out after; the other form stays in the page, hidden.
@@ -64,7 +67,7 @@ $pips = ['out' => 'clock', 'in' => 'check', 'break' => 'overtime', 'done' => 'lo
             <?php elseif(!$working): ?><div class="ews-time-block wfo-clock-empty"><div class="ews-time-icon"><?php echo Icons::svg('calendar', 30); ?></div><div class="ews-time-date"><?php echo esc_html(date_i18n('l, d F Y')); ?></div><h2><?php esc_html_e('Today is not a working day for you','workforce-one'); ?></h2><p><?php printf(/* translators: %s: today's schedule status */esc_html__('Your schedule today is %s. Sign In / Sign Out is only available on working days.','workforce-one'),'<strong>'.esc_html($sch?$sch->status:__('Not Set','workforce-one')).'</strong>'); ?></p></div>
             <?php else: [$st_icon, $st_tone] = Icons::forStatus((string) $sch->status); ?>
             <section class="wfo-clock-hero is-<?php echo esc_attr($clock_state); ?>" aria-label="<?php esc_attr_e('Today','workforce-one'); ?>">
-                <div class="wfo-clock-top"><span class="ews-time-date"><?php echo esc_html(date_i18n('l, d F Y')); ?></span><span class="wfo-clock-shift" dir="ltr"><?php echo esc_html($hours_start_label.' – '.$hours_end_label); ?></span></div>
+                <div class="wfo-clock-top"><span class="ews-time-date"><?php echo esc_html(date_i18n('l, d F Y')); ?></span><?php if(!empty($hours['ramadan'])): /* Ramadan working hours (3.31.186): today's times are the Ramadan ones */ ?><span class="wfo-clock-hours"><span class="wfo-clock-shift" dir="ltr"><?php echo esc_html($hours_start_label.' – '.$hours_end_label); ?></span><span class="wfo-rm-chip"><?php echo Icons::svg('sun', 12, 2); ?><?php esc_html_e('Ramadan hours','workforce-one'); ?></span></span><?php else: ?><span class="wfo-clock-shift" dir="ltr"><?php echo esc_html($hours_start_label.' – '.$hours_end_label); ?></span><?php endif; ?></div>
                 <div class="wfo-clock-face">
                     <div class="wfo-clock-avatar">
                         <svg class="wfo-clock-ring" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="<?php echo (int) $ring_r; ?>" class="wfo-ring-track"/><circle cx="100" cy="100" r="<?php echo (int) $ring_r; ?>" class="wfo-ring-fill" stroke-dasharray="<?php echo esc_attr(round($ring_c * $clock_progress, 1) . ' ' . round($ring_c, 1)); ?>"/></svg>
@@ -138,7 +141,7 @@ $pips = ['out' => 'clock', 'in' => 'check', 'break' => 'overtime', 'done' => 'lo
                 <?php elseif($break_data['remaining']>0): ?>
                     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="ews-break-form">
                         <?php wp_nonce_field('ews_break_start'); ?><input type="hidden" name="action" value="ews_break_start">
-                        <button class="ews-break-btn start" type="submit"><?php echo Icons::svg('overtime', 20); ?><span><?php esc_html_e('Start Break','workforce-one'); ?></span> <span class="wfo-btn-note"><?php echo esc_html(sprintf(__('%d min','workforce-one'),(int)$break_data['duration'])); ?></span></button>
+                        <button class="ews-break-btn start" type="submit"><?php echo Icons::svg('overtime', 20); ?><span><?php esc_html_e('Start Break','workforce-one'); ?></span> <span class="wfo-btn-note"><?php echo esc_html(sprintf(/* translators: %d: break length in minutes */ __('%d min','workforce-one'),(int)$break_data['duration'])); ?></span></button>
                     </form>
                 <?php else: ?>
                     <div class="ews-break-exhausted"><?php echo Icons::svg('check', 18, 2.4); ?><span><?php echo esc_html(sprintf(/* translators: %d: number of break sessions */__('You have used all %d break sessions available today.','workforce-one'),(int)$break_data['allowed'])); ?></span></div>
@@ -181,7 +184,7 @@ $pips = ['out' => 'clock', 'in' => 'check', 'break' => 'overtime', 'done' => 'lo
               <div class="ews-face-card" role="dialog" aria-modal="true">
                 <div class="ews-face-top"><div><h3><?php esc_html_e('Face Verification','workforce-one'); ?></h3><p><?php esc_html_e('Blink once and gently move your head. Face processing stays on this device.','workforce-one'); ?></p></div><button type="button" class="ews-face-close" id="ews-face-close" aria-label="<?php esc_attr_e('Close','workforce-one'); ?>"><?php echo Icons::svg('close', 20, 2); ?></button></div>
                 <div class="ews-face-stage"><video id="ews-face-video" autoplay muted playsinline></video><div class="ews-face-guide"></div></div>
-                <?php if (!empty($face_photo_days)): ?><p class="ews-face-photo-note" data-face-photo-note style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--wfo-primary-soft,#eceafd);font-size:13px;line-height:1.6"><?php echo Icons::svg('camera', 18); ?><span><?php echo esc_html(sprintf(
+                <?php if (!empty($face_photo_days)): ?><p class="ews-face-photo-note" data-face-photo-note style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--wfo-primary-soft,var(--wfo-violet-soft,#eceafd));font-size:13px;line-height:1.6"><?php echo Icons::svg('camera', 18); ?><span><?php echo esc_html(sprintf(
                     $face_photo_viewers === 'hr'
                         /* translators: %d: days */
                         ? __('A photo is kept with this Sign In. Only HR can see it, and it is deleted after %d days.', 'workforce-one')

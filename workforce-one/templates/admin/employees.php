@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin "Employees" page. Each table row is one update form: its fields point at the row's
  * <form> through the form="" attribute (a <form> cannot wrap table cells).
@@ -30,9 +31,8 @@
 if (!defined('ABSPATH')) exit;
 use WorkforceOne\Support\Picker;
 $options = static function (array $items, int $selected, string $none) {
-    $html = '<option value="0">' . esc_html($none) . '</option>';
-    foreach ($items as $value => $label) $html .= '<option value="' . (int) $value . '"' . selected($selected, (int) $value, false) . '>' . esc_html($label) . '</option>';
-    return $html;
+    echo '<option value="0">' . esc_html($none) . '</option>';
+    foreach ($items as $value => $label) { echo '<option value="' . (int) $value . '"'; selected($selected, (int) $value); echo '>' . esc_html($label) . '</option>'; }
 };
 $person = static function (int $id) use ($people) {
     return isset($people[$id]) ? Picker::label($people[$id]->name . ' (' . $people[$id]->domain_name . ')', $id) : '';
@@ -44,11 +44,11 @@ $department_names = [];
 foreach ($departments as $d) $department_names[(int) $d->id] = $d->name;
 $pager = static function () use ($paged, $pages, $total, $search, $page_url) {
     if ($pages < 2) { echo '<span class="displaying-num">' . esc_html(sprintf('%d employees', $total)) . '</span>'; return; }
-    $link = static function (int $n) use ($search, $page_url) { return esc_url(add_query_arg(array_filter(['paged' => $n > 1 ? $n : null, 's' => $search !== '' ? $search : null]), $page_url)); };
+    $link = static function (int $n) use ($search, $page_url) { return add_query_arg(array_filter(['paged' => $n > 1 ? $n : null, 's' => $search !== '' ? $search : null]), $page_url); };
     echo '<span class="displaying-num">' . esc_html(sprintf('%d employees', $total)) . '</span> <span class="pagination-links">';
-    echo $paged > 1 ? '<a class="button" href="' . $link($paged - 1) . '">&lsaquo; Previous</a> ' : '';
+    echo $paged > 1 ? '<a class="button" href="' . esc_url($link($paged - 1)) . '">&lsaquo; Previous</a> ' : '';
     echo '<span class="paging-input">' . esc_html(sprintf('Page %1$d of %2$d', $paged, $pages)) . '</span>';
-    echo $paged < $pages ? ' <a class="button" href="' . $link($paged + 1) . '">Next &rsaquo;</a>' : '';
+    echo $paged < $pages ? ' <a class="button" href="' . esc_url($link($paged + 1)) . '">Next &rsaquo;</a>' : '';
     echo '</span>';
 };
 ?>
@@ -68,9 +68,9 @@ $pager = static function () use ($paged, $pages, $total, $search, $page_url) {
     <p><input name="domain_name" required placeholder="Domain Name" style="width:100%"></p>
     <p><input type="email" name="email" required placeholder="Employee Email" style="width:100%"></p>
     <p><input name="wp_user_ref" list="ews-pick-users" autocomplete="off" placeholder="Link WordPress User (type to search)" style="width:100%"></p>
-    <p><select name="department_id" style="width:100%"><?php echo $options($department_names, 0, '-- No Department --'); ?></select></p>
+    <p><select name="department_id" style="width:100%"><?php $options($department_names, 0, '-- No Department --'); ?></select></p>
     <p><input name="supervisor_employee_ref" list="ews-pick-employees" autocomplete="off" placeholder="Direct Supervisor (type to search)" style="width:100%"></p>
-    <p><select name="default_shift_id" style="width:100%"><?php echo $options($shifts, 0, '-- Company Working Hours --'); ?></select></p>
+    <p><select name="default_shift_id" style="width:100%"><?php $options($shifts, 0, '-- Company Working Hours --'); ?></select></p>
     <p><label><input type="checkbox" name="attendance_enabled" value="1" checked> Attendance Tracking</label><br><small>Disable this for employees who should not have attendance tracking.</small></p>
     <details class="ews-ef-details"><summary><?php esc_html_e('Details for letters (optional)', 'workforce-one'); ?></summary>
         <p><input name="name_ar" dir="rtl" lang="ar" maxlength="190" placeholder="<?php esc_attr_e('Name in Arabic', 'workforce-one'); ?>" aria-label="<?php esc_attr_e('Name in Arabic', 'workforce-one'); ?>" style="width:100%"></p>
@@ -90,25 +90,25 @@ $pager = static function () use ($paged, $pages, $total, $search, $page_url) {
 <table class="widefat striped"><thead><tr><th>Name</th><?php if ($org): ?><th>Job Title</th><?php endif; ?><th>Domain Name</th><th>Email</th><th>WordPress User</th><th>Department</th><th>Supervisor</th><th>Teams</th><th>Default Shift</th><th>Attendance Tracking</th><th>Status</th><th>Action</th></tr></thead><tbody>
 <?php foreach ($employees as $e): $r = $e['row']; $id = (int) $r->id; $f = 'ews-employee-' . $id; ?>
     <tr<?php echo !(int) $r->active ? ' style="opacity:.72"' : ''; ?>>
-        <td><input form="<?php echo $f; ?>" name="name" value="<?php echo esc_attr($r->name); ?>" required></td>
-        <?php if ($org): ?><td><input form="<?php echo $f; ?>" name="job_title" list="ews-pick-titles" autocomplete="off" maxlength="120" value="<?php echo esc_attr((string) ($r->job_title ?? '')); ?>" placeholder="No job title" aria-label="<?php echo esc_attr('Job title of ' . $r->name); ?>"></td><?php endif; ?>
-        <td><input form="<?php echo $f; ?>" name="domain_name" value="<?php echo esc_attr($r->domain_name); ?>" required></td>
-        <td><input form="<?php echo $f; ?>" type="email" name="email" value="<?php echo esc_attr($r->email); ?>" required></td>
-        <td><input form="<?php echo $f; ?>" name="wp_user_ref" list="ews-pick-users" autocomplete="off" value="<?php echo esc_attr($user_label((int) $r->wp_user_id)); ?>" placeholder="Not linked" aria-label="<?php echo esc_attr('WordPress user of ' . $r->name); ?>"></td>
-        <td><select form="<?php echo $f; ?>" name="department_id"><?php echo $options($department_names, (int) ($r->department_id ?? 0), '-- No Department --'); ?></select></td>
-        <td><input form="<?php echo $f; ?>" name="supervisor_employee_ref" list="ews-pick-employees" autocomplete="off" value="<?php echo esc_attr($person((int) $e['supervisor_id'])); ?>" placeholder="No supervisor" aria-label="<?php echo esc_attr('Supervisor of ' . $r->name); ?>"></td>
-        <td><select form="<?php echo $f; ?>" name="team_ids[]" multiple size="3" style="min-width:180px">
+        <td><input form="<?php echo esc_attr($f); ?>" name="name" value="<?php echo esc_attr($r->name); ?>" required></td>
+        <?php if ($org): ?><td><input form="<?php echo esc_attr($f); ?>" name="job_title" list="ews-pick-titles" autocomplete="off" maxlength="120" value="<?php echo esc_attr((string) ($r->job_title ?? '')); ?>" placeholder="No job title" aria-label="<?php echo esc_attr('Job title of ' . $r->name); ?>"></td><?php endif; ?>
+        <td><input form="<?php echo esc_attr($f); ?>" name="domain_name" value="<?php echo esc_attr($r->domain_name); ?>" required></td>
+        <td><input form="<?php echo esc_attr($f); ?>" type="email" name="email" value="<?php echo esc_attr($r->email); ?>" required></td>
+        <td><input form="<?php echo esc_attr($f); ?>" name="wp_user_ref" list="ews-pick-users" autocomplete="off" value="<?php echo esc_attr($user_label((int) $r->wp_user_id)); ?>" placeholder="Not linked" aria-label="<?php echo esc_attr('WordPress user of ' . $r->name); ?>"></td>
+        <td><select form="<?php echo esc_attr($f); ?>" name="department_id"><?php $options($department_names, (int) ($r->department_id ?? 0), '-- No Department --'); ?></select></td>
+        <td><input form="<?php echo esc_attr($f); ?>" name="supervisor_employee_ref" list="ews-pick-employees" autocomplete="off" value="<?php echo esc_attr($person((int) $e['supervisor_id'])); ?>" placeholder="No supervisor" aria-label="<?php echo esc_attr('Supervisor of ' . $r->name); ?>"></td>
+        <td><select form="<?php echo esc_attr($f); ?>" name="team_ids[]" multiple size="3" style="min-width:180px">
             <?php foreach ($teams as $tm): ?><option value="<?php echo (int) $tm->id; ?>"<?php echo in_array((int) $tm->id, $e['team_ids'], true) ? ' selected' : ''; ?>><?php echo esc_html($tm->name . ((int) $tm->manager_employee_id === $id ? ' — Manager' : '')); ?></option><?php endforeach; ?>
         </select></td>
-        <td><select form="<?php echo $f; ?>" name="default_shift_id"><?php $row_shifts = $shifts; if (isset($all_shifts[(int) $r->default_shift_id])) $row_shifts[(int) $r->default_shift_id] = $all_shifts[(int) $r->default_shift_id]; echo $options($row_shifts, (int) $r->default_shift_id, 'Company Hours'); ?></select></td>
-        <td><label style="display:inline-flex;align-items:center;gap:5px"><input form="<?php echo $f; ?>" type="checkbox" name="attendance_enabled" value="1" <?php checked((int) ($r->attendance_enabled ?? 1), 1); ?>> Enabled</label><br><small>Attendance</small></td>
-        <td><select form="<?php echo $f; ?>" name="active" style="min-width:100px"><option value="1" <?php selected((int) $r->active, 1); ?>>Active</option><option value="0" <?php selected((int) $r->active, 0); ?>>Inactive</option></select>
-            <?php if (!(int) $r->active): ?><br><label><small>Last working day</small><br><input form="<?php echo $f; ?>" type="date" name="last_working_day" value="<?php echo esc_attr((string) ($r->last_working_day ?? '')); ?>" data-ews-last-day></label><?php endif; ?></td>
+        <td><select form="<?php echo esc_attr($f); ?>" name="default_shift_id"><?php $row_shifts = $shifts; if (isset($all_shifts[(int) $r->default_shift_id])) $row_shifts[(int) $r->default_shift_id] = $all_shifts[(int) $r->default_shift_id]; $options($row_shifts, (int) $r->default_shift_id, 'Company Hours'); ?></select></td>
+        <td><label style="display:inline-flex;align-items:center;gap:5px"><input form="<?php echo esc_attr($f); ?>" type="checkbox" name="attendance_enabled" value="1" <?php checked((int) ($r->attendance_enabled ?? 1), 1); ?>> Enabled</label><br><small>Attendance</small></td>
+        <td><select form="<?php echo esc_attr($f); ?>" name="active" style="min-width:100px"><option value="1" <?php selected((int) $r->active, 1); ?>>Active</option><option value="0" <?php selected((int) $r->active, 0); ?>>Inactive</option></select>
+            <?php if (!(int) $r->active): ?><br><label><small>Last working day</small><br><input form="<?php echo esc_attr($f); ?>" type="date" name="last_working_day" value="<?php echo esc_attr((string) ($r->last_working_day ?? '')); ?>" data-ews-last-day></label><?php endif; ?></td>
         <td style="white-space:nowrap">
-            <form id="<?php echo $f; ?>" method="post" action="<?php echo esc_url($post_url); ?>" style="display:inline"><input type="hidden" name="action" value="ews31_employee_update"><input type="hidden" name="id" value="<?php echo $id; ?>"><?php wp_nonce_field('ews31_employee_update'); ?><button class="button">Save</button></form>
+            <form id="<?php echo esc_attr($f); ?>" method="post" action="<?php echo esc_url($post_url); ?>" style="display:inline"><input type="hidden" name="action" value="ews31_employee_update"><input type="hidden" name="id" value="<?php echo (int) $id; ?>"><?php wp_nonce_field('ews31_employee_update'); ?><button class="button">Save</button></form>
             <a class="button" href="<?php echo esc_url(add_query_arg('employee_id', $id, $profile_url)); ?>">View Profile</a>
             <?php if ((int) $r->active): ?>
-            <form method="post" action="<?php echo esc_url($post_url); ?>" style="display:inline"><input type="hidden" name="action" value="ews31_employee_archive"><input type="hidden" name="id" value="<?php echo $id; ?>"><?php wp_nonce_field('ews31_employee_archive'); ?><label style="font-size:12px">Last working day <input type="date" name="last_working_day" value="<?php echo esc_attr($today); ?>" required title="Payroll pays them up to this day in months not closed yet" data-ews-last-day></label> <button class="button" data-ews-confirm-key="employee_delete" style="color:#b32d2e">Archive</button></form>
+            <form method="post" action="<?php echo esc_url($post_url); ?>" style="display:inline"><input type="hidden" name="action" value="ews31_employee_archive"><input type="hidden" name="id" value="<?php echo (int) $id; ?>"><?php wp_nonce_field('ews31_employee_archive'); ?><label style="font-size:12px">Last working day <input type="date" name="last_working_day" value="<?php echo esc_attr($today); ?>" required title="Payroll pays them up to this day in months not closed yet" data-ews-last-day></label> <button class="button" data-ews-confirm-key="employee_delete" style="color:#b32d2e">Archive</button></form>
             <?php endif; ?>
         </td>
     </tr>

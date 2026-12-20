@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin "Attendance Insights". Styles: assets/css/admin-attendance-insights.css;
  * drill-down drawer: assets/js/admin-attendance-insights.js (any button with data-names).
@@ -23,9 +24,9 @@
  */
 if (!defined('ABSPATH')) exit;
 $plan_style = ['Office' => ['🏢', 'ews-ai-office'], 'WFH' => ['🏠', 'ews-ai-wfh'], 'Leave' => ['🌴', 'ews-ai-leave'], 'Business Trip' => ['✈️', 'ews-ai-trip'], 'Other' => ['•', 'ews-ai-other'], 'Absent' => ['⚠️', 'ews-ai-absent-plan'], 'Not Set' => ['○', 'ews-ai-notset']];
-$focus_date_label = date('D, d M Y', strtotime($focus));
-$drill_attrs = static function (string $kind, string $label, string $date, array $names): string {
-    return 'data-kind="' . esc_attr($kind) . '" data-label="' . esc_attr($label) . '" data-date="' . esc_attr($date) . '" data-names="' . esc_attr(wp_json_encode(array_values($names))) . '"';
+$focus_date_label = gmdate('D, d M Y', strtotime($focus));
+$drill_attrs = static function (string $kind, string $label, string $date, array $names): void {
+    echo 'data-kind="' . esc_attr($kind) . '" data-label="' . esc_attr($label) . '" data-date="' . esc_attr($date) . '" data-names="' . esc_attr(wp_json_encode(array_values($names))) . '"';
 };
 $is_today = $focus === $today;
 ?>
@@ -54,36 +55,36 @@ $is_today = $focus === $today;
 <div class="ews-ai-card ews-ai-today-card"><div class="ews-ai-card-head"><h2>Attendance Overview · <?php echo esc_html($focus_label); ?></h2><p>Click any workforce or attendance count to see the employees behind it.</p></div><div class="ews-ai-card-body">
     <div class="ews-ai-today-grid">
     <?php foreach (\WorkforceOne\Attendance\Insights::PLAN_ROWS as $label): $names = $focus_drill['plan'][$label]; ?>
-        <button type="button" class="ews-ai-today-tile <?php echo esc_attr($plan_style[$label][1]); ?>" <?php echo $drill_attrs('planned', $label, $focus_date_label, $names); ?>><span class="ews-ai-today-icon"><?php echo esc_html($plan_style[$label][0]); ?></span><span><b><?php echo count($names); ?></b><small><?php echo esc_html($label); ?></small></span></button>
+        <button type="button" class="ews-ai-today-tile <?php echo esc_attr($plan_style[$label][1]); ?>" <?php $drill_attrs('planned', $label, $focus_date_label, $names); ?>><span class="ews-ai-today-icon"><?php echo esc_html($plan_style[$label][0]); ?></span><span><b><?php echo count($names); ?></b><small><?php echo esc_html($label); ?></small></span></button>
     <?php endforeach; ?>
     </div>
     <div class="ews-ai-today-divider"></div>
     <div class="ews-ai-today-attendance">
     <?php foreach ($focus_drill['actual'] as $label => $names): ?>
-        <button type="button" class="ews-ai-actual <?php echo esc_attr($label === 'Missing Sign-out' ? 'missing' : strtolower($label)); ?>" <?php echo $drill_attrs('actual', $label, $focus_date_label, $names); ?>><b><?php echo count($names); ?></b><span><?php echo esc_html($label); ?></span></button>
+        <button type="button" class="ews-ai-actual <?php echo esc_attr($label === 'Missing Sign-out' ? 'missing' : strtolower($label)); ?>" <?php $drill_attrs('actual', $label, $focus_date_label, $names); ?>><b><?php echo count($names); ?></b><span><?php echo esc_html($label); ?></span></button>
     <?php endforeach; ?>
     </div>
 </div></div>
 
 <div class="ews-ai-grid"><div>
     <div class="ews-ai-card"><div class="ews-ai-card-head"><h2>Daily Workforce Overview</h2><p>Planned distribution. Click any number to see the employees behind it.</p></div><div class="ews-ai-week"><table><thead><tr><th>Planned</th>
-        <?php foreach ($dates as $d): ?><th class="ews-ai-day-head"><strong><?php echo esc_html(date('D', strtotime($d))); ?></strong><small><?php echo esc_html(date('d M', strtotime($d))); ?></small><?php if ($d === $today): ?><em>Today</em><?php endif; ?></th><?php endforeach; ?>
+        <?php foreach ($dates as $d): ?><th class="ews-ai-day-head"><strong><?php echo esc_html(gmdate('D', strtotime($d))); ?></strong><small><?php echo esc_html(gmdate('d M', strtotime($d))); ?></small><?php if ($d === $today): ?><em>Today</em><?php endif; ?></th><?php endforeach; ?>
     </tr></thead><tbody>
     <?php foreach (\WorkforceOne\Attendance\Insights::PLAN_ROWS as $label): ?>
         <tr><td class="ews-ai-rowlabel"><?php echo esc_html($label); ?><span>Planned</span></td>
-        <?php foreach ($dates as $d): $names = $drill[$d]['plan'][$label]; ?><td><button type="button" class="ews-ai-count <?php echo esc_attr($plan_style[$label][1]); ?>" <?php echo $drill_attrs('planned', $label, date('D, d M Y', strtotime($d)), $names); ?>><?php echo count($names); ?></button></td><?php endforeach; ?>
+        <?php foreach ($dates as $d): $names = $drill[$d]['plan'][$label]; ?><td><button type="button" class="ews-ai-count <?php echo esc_attr($plan_style[$label][1]); ?>" <?php $drill_attrs('planned', $label, gmdate('D, d M Y', strtotime($d)), $names); ?>><?php echo count($names); ?></button></td><?php endforeach; ?>
         </tr>
     <?php endforeach; ?>
     </tbody></table></div></div>
     <div class="ews-ai-card ews-ai-secondary-today"><div class="ews-ai-card-head"><h2><?php echo $is_today ? 'Today’s Attendance' : 'Selected Day Attendance'; ?></h2><p><?php echo (int) $expected_focus; ?> employees are expected to sign in on <?php echo esc_html($is_today ? 'Today' : $focus_date_label); ?>.</p></div><div class="ews-ai-card-body"><div class="ews-ai-actual-list">
     <?php foreach (\WorkforceOne\Attendance\Insights::ACTUAL as $label): $names = $focus_drill['actual'][$label]; ?>
-        <button type="button" class="ews-ai-actual <?php echo esc_attr(strtolower($label)); ?>" <?php echo $drill_attrs('actual', $label, $focus_date_label, $names); ?>><b><?php echo count($names); ?></b><span><?php echo esc_html($label); ?></span></button>
+        <button type="button" class="ews-ai-actual <?php echo esc_attr(strtolower($label)); ?>" <?php $drill_attrs('actual', $label, $focus_date_label, $names); ?>><b><?php echo count($names); ?></b><span><?php echo esc_html($label); ?></span></button>
     <?php endforeach; ?>
     </div></div></div>
 </div><div>
     <div class="ews-ai-card"><div class="ews-ai-card-head"><h2>Workforce Distribution</h2><p>Planned location/status mix on the focus day.</p></div><div class="ews-ai-card-body">
     <?php foreach (['Office', 'WFH', 'Leave', 'Business Trip', 'Other'] as $label): $names = $focus_drill['plan'][$label]; ?>
-        <button type="button" class="ews-ai-attn" style="width:100%;border:0;background:#fff;cursor:pointer;text-align:left" <?php echo $drill_attrs('planned', $label, $focus_date_label, $names); ?>><span><strong><?php echo esc_html($plan_style[$label][0] . ' ' . $label); ?></strong><small>Planned employees</small></span><b><?php echo count($names); ?></b></button>
+        <button type="button" class="ews-ai-attn" style="width:100%;border:0;background:#fff;cursor:pointer;text-align:left" <?php $drill_attrs('planned', $label, $focus_date_label, $names); ?>><span><strong><?php echo esc_html($plan_style[$label][0] . ' ' . $label); ?></strong><small>Planned employees</small></span><b><?php echo count($names); ?></b></button>
     <?php endforeach; ?>
     </div></div>
     <div class="ews-ai-card"><div class="ews-ai-card-head"><h2>Requires Attention</h2><p>Employees with absence, lateness or incomplete sign-out in the selected week.</p></div><div class="ews-ai-card-body"><div class="ews-ai-attention">

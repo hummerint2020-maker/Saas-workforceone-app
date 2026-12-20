@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * My approvals → substitutes (3.31.107, mockup docs/mockups/substitutes/, screen 2): who the person
  * decides for now, and for a manager "I'll be away" (a substitute from a start to an end time) with

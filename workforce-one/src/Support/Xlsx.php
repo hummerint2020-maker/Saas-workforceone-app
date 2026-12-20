@@ -55,7 +55,7 @@ final class Xlsx
         $zip->addFromString('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF2FF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
         $zip->close();
         $data = (string) file_get_contents($tmp);
-        @unlink($tmp);
+        wp_delete_file($tmp);
         return $data;
     }
 
@@ -114,6 +114,7 @@ final class Xlsx
     /** @return list<list<string>>|null */
     private static function readCsv(string $path): ?array
     {
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- reads the uploaded CSV line by line with fgetcsv(); WP_Filesystem has no line reader
         $fh = @fopen($path, 'r');
         if (!$fh) return null;
         $first = (string) fgets($fh);
@@ -127,6 +128,7 @@ final class Xlsx
             $rows[] = array_map(static function ($v) { $v = (string) $v; return strpos($v, "'") === 0 ? substr($v, 1) : $v; }, $r);
             if (count($rows) > 20000) break;
         }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- reads the uploaded CSV line by line with fgetcsv(); WP_Filesystem has no line reader
         fclose($fh);
         // A file saved by Excel in Arabic Windows is not UTF-8.
         if (function_exists('mb_check_encoding')) {

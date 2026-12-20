@@ -15,7 +15,9 @@ trait EWS_My_Profile_Trait {
     private function my_profile_recent($employee_id,$today){
         global $wpdb;
         $days=[];
-        $rows=$wpdb->get_results($wpdb->prepare("SELECT work_date,event_type,event_at FROM {$this->time_logs} WHERE employee_id=%d AND work_date BETWEEN %s AND %s".$this->tl_live()." ORDER BY work_date DESC,event_at ASC",(int)$employee_id,date('Y-m-d',strtotime($today.' -6 days')),$today));
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; tl_live() is a fixed condition
+        $rows=$wpdb->get_results($wpdb->prepare("SELECT work_date,event_type,event_at FROM {$this->time_logs} WHERE employee_id=%d AND work_date BETWEEN %s AND %s".$this->tl_live()." ORDER BY work_date DESC,event_at ASC",(int)$employee_id,gmdate('Y-m-d',strtotime($today.' -6 days')),$today));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
         foreach((array)$rows as $r){
             $day=&$days[$r->work_date];
             if(!isset($day))$day=['in'=>null,'out'=>null];
@@ -31,12 +33,13 @@ trait EWS_My_Profile_Trait {
             if(!$in)$status='No Sign In';
             elseif(!$sign_out)$status='Incomplete';
             else $status=ProfileSummary::todayResult('Office',$this->sign_in_classification($in->event_at,(int)$employee_id),$in->event_type==='late_sign_in');
-            $out[]=['date'=>date('F j, Y',strtotime($date)),'in'=>$in?date_i18n('g:i A',strtotime($in->event_at)):'','out'=>$sign_out?date_i18n('g:i A',strtotime($sign_out->event_at)):'','total'=>$total,'status'=>$status];
+            $out[]=['date'=>gmdate('F j, Y',strtotime($date)),'in'=>$in?date_i18n('g:i A',strtotime($in->event_at)):'','out'=>$sign_out?date_i18n('g:i A',strtotime($sign_out->event_at)):'','total'=>$total,'status'=>$status];
         }
         return $out;
     }
 
     private function my_profile_content(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         global $wpdb;
         $emp=$this->current_employee();
         if(!$emp)return $this->ews_empty_state('Profile unavailable','Your Workforce One employee account is not linked to this login.');
@@ -57,7 +60,7 @@ trait EWS_My_Profile_Trait {
 
         $week=[];
         if($week_dates){
-            $rows=$wpdb->get_results($wpdb->prepare("SELECT work_date,status FROM {$this->schedule} WHERE employee_id=%d AND work_date BETWEEN %s AND %s",$eid,$week_dates[0],$week_dates[count($week_dates)-1]));
+            $rows=$wpdb->get_results($wpdb->prepare("SELECT work_date,status FROM %i WHERE employee_id=%d AND work_date BETWEEN %s AND %s",$this->schedule,$eid,$week_dates[0],$week_dates[count($week_dates)-1]));
             $map=[];foreach((array)$rows as $r)$map[$r->work_date]=(string)$r->status;
             foreach($week_dates as $d)$week[$d]=isset($holidays[$d])?'General Leave':($map[$d]??'Not Set');
         }
@@ -95,6 +98,7 @@ trait EWS_My_Profile_Trait {
                 'since'=>($since_day=\WorkforceOne\Employees\EmployeeDetailsRules::since(isset($emp->hire_date)?(string)$emp->hire_date:null,(string)($emp->created_at??'')))!==''?date_i18n('j M Y',strtotime($since_day)):'—'],
             'emp'=>$emp,'today'=>$today,'planned'=>$planned,'today_result'=>$today_result,'sign_in'=>$first_in?$first_in->event_at:'',
             'hours_label'=>$this->format_time_label($hours['start']).' – '.$this->format_time_label($hours['end']),
+            'hours_ramadan'=>!empty($hours['ramadan']),   // Ramadan working hours (3.31.186): today's are the Ramadan times
             'shift'=>$this->shift_for_employee($eid),'shift_next'=>$this->shift_upcoming($eid),'supervisor'=>$this->approval_related_employee($eid,'supervisor'),
             'team_label'=>$teams?implode(', ',array_map(function($x){return $x->name;},$teams)):'—',
             'week'=>$week,'recent'=>$this->my_profile_recent($eid,$today),'year'=>$year,'leave_balances'=>$leave_balances,
@@ -102,9 +106,11 @@ trait EWS_My_Profile_Trait {
             'display_image'=>$image_type==='photo'&&$image_url?$image_url:($image_type==='avatar'?$avatar_url:''),
             'initials'=>$initials!==''?$initials:'ME',
             'catalog'=>$catalog,'avatar_urls'=>$avatar_urls,'avatar_key'=>$avatar_key,
+            'theme'=>$this->app_theme(),'theme_post'=>admin_url('admin-post.php'),   // Dark mode (3.31.194): '' while off
             'profile_updated'=>sanitize_key($_GET['profile_updated']??''),'profile_error'=>sanitize_key($_GET['profile_error']??''),
             'password_updated'=>sanitize_key($_GET['password_updated']??''),'password_error'=>sanitize_key($_GET['password_error']??''),
             'urls'=>['schedule'=>$this->app_view_url('schedule'),'vacation'=>$this->app_view_url($this->leave_page_view()),'time'=>$this->app_view_url('time')],
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 }

@@ -49,17 +49,25 @@ trait EWS_Departments_Trait {
             KEY manager_employee(manager_employee_id),
             KEY active(active)
         ) {$c};");
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
         $has=$wpdb->get_var("SHOW COLUMNS FROM {$this->employees} LIKE 'department_id'");
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         if(!$has){
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             $wpdb->query("ALTER TABLE {$this->employees} ADD COLUMN department_id BIGINT UNSIGNED NULL AFTER default_shift_id");
             $wpdb->query("ALTER TABLE {$this->employees} ADD KEY department_id (department_id)");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         }
         $tt=$wpdb->prefix.'ews_teams';
         if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$tt))===$tt){
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             $has=$wpdb->get_var("SHOW COLUMNS FROM {$tt} LIKE 'department_id'");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             if(!$has){
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
                 $wpdb->query("ALTER TABLE {$tt} ADD COLUMN department_id BIGINT UNSIGNED NULL AFTER manager_employee_id");
                 $wpdb->query("ALTER TABLE {$tt} ADD KEY department_id (department_id)");
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             }
         }
     }
@@ -100,17 +108,19 @@ trait EWS_Departments_Trait {
 
     /** wp-admin → Departments: create / edit a department and its manager; archive empty ones. */
     public function admin_departments(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!current_user_can('manage_options')) wp_die('Access denied');
         $this->ensure_departments_schema();
         $edit_id=absint($_GET['department_id']??0);
         $departments=$this->services()->departments();
-        echo $this->render_template('admin/departments',[ // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+        $this->print_template('admin/departments',[
             'edit'=>$edit_id?$departments->byId($edit_id):null,
             'departments'=>$departments->adminList(),
             'employees'=>(array)$this->people_active_list(),
             'notice'=>isset($_GET['department_saved'])?'Department saved successfully.':(isset($_GET['department_deleted'])?'Department archived successfully.':''),
             'error'=>OrgRules::message('department',sanitize_key(wp_unslash($_GET['department_error']??''))),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function department_save(){

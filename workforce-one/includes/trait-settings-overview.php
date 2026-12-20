@@ -15,10 +15,11 @@ use WorkforceOne\Settings\SmartNudges;
 trait EWS_Settings_Overview_Trait {
 
     public function admin_settings_overview(){
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
             if(!current_user_can('manage_options')) wp_die('Access denied');
             $rows=$this->settings_overview_rows();
             $only_changed=!empty($_GET['changed']);
-            echo $this->render_template('admin/settings-overview',[
+            $this->print_template('admin/settings-overview',[
                 'rows'=>$only_changed?array_values(array_filter($rows,function($r){return $r['changed'];})):$rows,
                 'groups'=>Options::GROUPS,
                 'changed_count'=>count(array_filter($rows,function($r){return $r['changed'];})),
@@ -27,6 +28,7 @@ trait EWS_Settings_Overview_Trait {
                 'unregistered'=>$this->settings_overview_unregistered(),
                 'page_url'=>admin_url('admin.php?page=ews31-settings-overview'),
             ]);
+            // phpcs:enable WordPress.Security.NonceVerification.Recommended
         }
 
     public function settings_overview_export(){

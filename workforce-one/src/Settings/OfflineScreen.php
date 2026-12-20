@@ -125,7 +125,7 @@ final class OfflineScreen
     private static function clean($v, int $max, bool $multi): string
     {
         $v = is_scalar($v) ? (string) $v : '';
-        $v = strip_tags($v);
+        $v = strip_tags($v); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- a pure class that runs without WordPress (unit tests)
         $v = $multi ? (string) preg_replace("/[ \t]+/", ' ', str_replace("\r", '', $v)) : (string) preg_replace('/\s+/', ' ', $v);
         $v = (string) preg_replace("/\n{3,}/", "\n\n", $v);
         $v = trim($v);

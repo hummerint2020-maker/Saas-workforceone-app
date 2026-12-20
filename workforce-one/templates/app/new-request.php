@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * My requests → "+ New request" (3.31.105, owner-approved mockup docs/mockups/new-request/): a sheet
  * with the request types this person can ask for, each with a useful line, and each type's form in

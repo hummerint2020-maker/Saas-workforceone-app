@@ -188,7 +188,7 @@ final class Document
         $map = '';
         $lines = [];
         foreach ($this->used as $g => $c) {
-            $u = mb_convert_encoding(mb_chr($c, 'UTF-8'), 'UTF-16BE', 'UTF-8');
+            $u = Utf8::toUtf16be(Utf8::chr($c));
             $lines[] = sprintf('<%04X> <%s>', $g, strtoupper(bin2hex($u)));
         }
         foreach (array_chunk($lines, 100) as $chunk) $map .= count($chunk) . " beginbfchar\n" . implode("\n", $chunk) . "\nendbfchar\n";
@@ -198,6 +198,6 @@ final class Document
     /** A PDF text string in UTF-16 (for the document info). */
     private static function utf16(string $s): string
     {
-        return '<FEFF' . strtoupper(bin2hex(mb_convert_encoding($s, 'UTF-16BE', 'UTF-8'))) . '>';
+        return '<FEFF' . strtoupper(bin2hex(Utf8::toUtf16be($s))) . '>';
     }
 }

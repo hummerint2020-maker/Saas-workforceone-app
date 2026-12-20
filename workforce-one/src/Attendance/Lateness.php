@@ -33,8 +33,8 @@ final class Lateness
      */
     public static function dayOf(int $ts, string $start, string $end, bool $overnight): string
     {
-        $date = date('Y-m-d', $ts);
-        if ($overnight && $start > $end && date('H:i', $ts) <= $end) return date('Y-m-d', (int) strtotime($date . ' -1 day'));
+        $date = gmdate('Y-m-d', $ts);
+        if ($overnight && $start > $end && gmdate('H:i', $ts) <= $end) return gmdate('Y-m-d', (int) strtotime($date . ' -1 day'));
         return $date;
     }
 

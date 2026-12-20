@@ -126,7 +126,7 @@ final class LeaveFileRules
         $m = (int) substr($today, 5, 2) - $months;
         $d = (int) substr($today, 8, 2);
         while ($m < 1) { $m += 12; $y--; }
-        $last = (int) date('t', (int) mktime(12, 0, 0, $m, 1, $y));
+        $last = (int) gmdate('t', (int) mktime(12, 0, 0, $m, 1, $y));
         return sprintf('%04d-%02d-%02d', $y, $m, min($d, $last));
     }
 

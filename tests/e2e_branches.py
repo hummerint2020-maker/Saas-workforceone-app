@@ -35,7 +35,7 @@ def seed():
         $wpdb->insert($p.'ews_schedule',['employee_id'=>$eid,'work_date'=>'%(today)s','status'=>'Office']);
         // A manager in Ops with "Manage Employee Branches" only, and an employee in Sales.
         $mu=username_exists('brmgr')?:wp_create_user('brmgr','brmgrpass','brmgr@example.com'); $u=new WP_User($mu); $u->set_role('subscriber'); $u->add_cap('ews_manage_employee_branches');
-        $wpdb->query($wpdb->prepare("DELETE FROM {$p}ews_employees WHERE domain_name IN ('brmgr','salesguy')"));
+        $wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name IN ('brmgr','salesguy')");
         $wpdb->insert($p.'ews_employees',['name'=>'Branch Manager','domain_name'=>'brmgr','email'=>'brmgr@example.com','wp_user_id'=>$mu,'active'=>1,'attendance_enabled'=>1,'department_id'=>$ops]); $mgr=(int)$wpdb->insert_id;
         $wpdb->insert($p.'ews_employees',['name'=>'Sales Guy','domain_name'=>'salesguy','email'=>'salesguy@example.com','active'=>1,'attendance_enabled'=>1,'department_id'=>$sales]); $sg=(int)$wpdb->insert_id;
         echo wp_json_encode(['L'=>$L,'emp'=>$eid,'mgr'=>$mgr,'sales'=>$sg]);

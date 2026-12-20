@@ -85,10 +85,7 @@ private function face_signin_enabled(){ return (bool)$this->option('ews_feature_
         $employee_id=absint($employee_id);
         if(!$employee_id) return false;
         $table=$wpdb->prefix.'ews_face_profiles';
-        $payload=$wpdb->get_var($wpdb->prepare(
-            "SELECT face_template FROM {$table} WHERE employee_id=%d AND status='active' LIMIT 1",
-            $employee_id
-        ));
+        $payload=$wpdb->get_var($wpdb->prepare("SELECT face_template FROM %i WHERE employee_id=%d AND status='active' LIMIT 1",$table,$employee_id));
         return $payload?$this->face_decrypt_template($payload):false;
     }
 
@@ -107,9 +104,7 @@ private function face_signin_enabled(){ return (bool)$this->option('ews_feature_
             'status'=>'active',
             'updated_at'=>$now
         );
-        $existing=$wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM {$table} WHERE employee_id=%d LIMIT 1",$employee_id
-        ));
+        $existing=$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE employee_id=%d LIMIT 1",$table,$employee_id));
         if($existing){
             $ok=$wpdb->update($table,$data,array('employee_id'=>$employee_id));
         }else{

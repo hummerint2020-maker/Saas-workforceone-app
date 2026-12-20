@@ -50,9 +50,9 @@ trait EWS_Profile_Account_Trait {
             $user_id=get_current_user_id();
             $user=get_user_by('id',$user_id);
             if(!$user)wp_die('User account not found.');
-            $current=(string)wp_unslash($_POST['current_password']??'');
-            $new=(string)wp_unslash($_POST['new_password']??'');
-            $confirm=(string)wp_unslash($_POST['confirm_password']??'');
+            $current=(string)wp_unslash($_POST['current_password']??''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password is used as typed
+            $new=(string)wp_unslash($_POST['new_password']??''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password is used as typed
+            $confirm=(string)wp_unslash($_POST['confirm_password']??''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password is used as typed
             $redirect=remove_query_arg(['password_updated','password_error'],wp_get_referer()?:$this->app_home_url());
             $redirect=add_query_arg('ews_view','profile',$redirect);
             if(!wp_check_password($current,$user->user_pass,$user_id)){
@@ -106,7 +106,7 @@ trait EWS_Profile_Account_Trait {
                 $redirect=remove_query_arg(['profile_updated','profile_error'],wp_get_referer()?:$this->app_home_url());
                 wp_safe_redirect(add_query_arg(['ews_view'=>'profile','profile_error'=>'upload'],$redirect));exit;
             }
-            $file=$_FILES['profile_photo'];
+            $file=$_FILES['profile_photo']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- size, type and content are checked below
             if((int)$file['size']>2*1024*1024){
                 $redirect=remove_query_arg(['profile_updated','profile_error'],wp_get_referer()?:$this->app_home_url());
                 wp_safe_redirect(add_query_arg(['ews_view'=>'profile','profile_error'=>'size'],$redirect));exit;
@@ -135,7 +135,7 @@ trait EWS_Profile_Account_Trait {
                     $editor->resize(512,512,false);
                     $saved=$editor->save($uploaded['file']);
                     if(is_wp_error($saved)){
-                        @unlink($uploaded['file']);
+                        wp_delete_file($uploaded['file']);
                         $redirect=remove_query_arg(['profile_updated','profile_error'],wp_get_referer()?:$this->app_home_url());
                 wp_safe_redirect(add_query_arg(['ews_view'=>'profile','profile_error'=>'upload'],$redirect));exit;
                     }
@@ -164,7 +164,7 @@ trait EWS_Profile_Account_Trait {
             $path=wp_normalize_path(trailingslashit($uploads['basedir']).$relative);
             $root=wp_normalize_path(trailingslashit($uploads['basedir']));
             if(strpos($path,$root)!==0)return;
-            if(is_file($path))@unlink($path);
+            if(is_file($path))wp_delete_file($path);
         }
 
     private function employee_profile_defaults(){

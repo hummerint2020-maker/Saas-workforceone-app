@@ -30,7 +30,7 @@ trait EWS_Swap_Trait {
     private function swap_redirect($args=[]){
             $url=wp_get_referer();
             if(!$url || strpos($url,'admin-post.php')!==false)$url=$this->app_home_url();
-            $url=remove_query_arg(['action','apv_swap','swap_error','swap_sent','swap_done','leave_error','leave_sent','leave_done','leave_cancel_sent','early_error','time_success','time_error','break_success','break_error','overtime_sent','overtime_error','vacation_sent','vacation_error','vacation_done','vacation_rejected','saved','imported','grid_saved','time_reset','time_saved'],$url);
+            $url=remove_query_arg(['action','apv_swap','swap_error','swap_sent','swap_done','leave_error','leave_sent','leave_done','leave_cancel_sent','early_error','time_success','time_error','break_success','break_error','ews_note_sig','overtime_sent','overtime_error','vacation_sent','vacation_error','vacation_done','vacation_rejected','saved','imported','grid_saved','time_reset','time_saved'],$url);
             $url=add_query_arg('ews_view',$this->approvals_return_view('schedule'),$url);
             if($args)$url=add_query_arg($args,$url);
             wp_safe_redirect($url);
@@ -40,7 +40,9 @@ trait EWS_Swap_Trait {
     /** A Pending swap by id, optionally narrowed (e.g. "AND target_employee_id=%d"). */
     private function swap_pending_row($id,$extra_where='',...$extra_args){
             global $wpdb;$table=$this->ensure_swap_schema();
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function
             return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id=%d AND status='Pending' {$extra_where} LIMIT 1",$id,...$extra_args));
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
         }
 
     /**
@@ -69,7 +71,9 @@ trait EWS_Swap_Trait {
             if(!$ids||$wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$table))!==$table)return $out;
             foreach(array_chunk($ids,500) as $chunk){
                 $in=implode(',',$chunk);
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the IN list holds integers only
                 foreach((array)$wpdb->get_results("SELECT id,requester_employee_id,target_employee_id,requester_status,target_status FROM {$table} WHERE id IN ({$in})") as $r){
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                     $out[(int)$r->id][(int)$r->requester_employee_id]=[(string)$r->requester_status,(string)$r->target_status];
                     $out[(int)$r->id][(int)$r->target_employee_id]=[(string)$r->target_status,(string)$r->requester_status];
                 }
@@ -215,7 +219,7 @@ trait EWS_Swap_Trait {
     private function swap_open_on_day($date,$employee_id){
             global $wpdb;$table=$wpdb->prefix.'ews_schedule_swaps';   // the callers ensured the schema, outside any transaction
             $out=[];
-            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT id,requester_employee_id,target_employee_id,status FROM {$table} WHERE work_date=%s AND status IN ('Pending','Awaiting') AND (requester_employee_id=%d OR target_employee_id=%d)",(string)$date,(int)$employee_id,(int)$employee_id)) as $r)
+            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT id,requester_employee_id,target_employee_id,status FROM %i WHERE work_date=%s AND status IN ('Pending','Awaiting') AND (requester_employee_id=%d OR target_employee_id=%d)",$table,(string)$date,(int)$employee_id,(int)$employee_id)) as $r)
                 $out[]=[(int)$r->requester_employee_id,(int)$r->target_employee_id,(string)$r->status,(int)$r->id];
             return $out;
         }
@@ -312,7 +316,7 @@ trait EWS_Swap_Trait {
      */
     private function swap_admin_decide($id,$decision){
             global $wpdb;$table=$this->ensure_swap_schema();
-            $r=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id=%d AND status IN ('Pending','Awaiting') LIMIT 1",(int)$id));
+            $r=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d AND status IN ('Pending','Awaiting') LIMIT 1",$table,(int)$id));
             if(!$r)return Hub::ERROR;
             $approve=$decision==='approve';
             $ar=$r->status==='Awaiting'?$this->approval_find_request('shift_swap','schedule_swap',(int)$id):null;
@@ -356,7 +360,7 @@ trait EWS_Swap_Trait {
     /** Pending swaps for the wp-admin Requests page. */
     private function swap_pending_rows(){
             global $wpdb;$table=$this->ensure_swap_schema();
-            return (array)$wpdb->get_results("SELECT * FROM {$table} WHERE status IN ('Pending','Awaiting') ORDER BY created_at ASC");
+            return (array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE status IN ('Pending','Awaiting') ORDER BY created_at ASC",$table));
         }
 
     /**
@@ -465,7 +469,7 @@ trait EWS_Swap_Trait {
     public function swap_approver_decide($id,$decision,$note,$posted){
             if(!in_array($decision,['approve','reject'],true))return 'invalid';
             global $wpdb;$table=$this->ensure_swap_schema();
-            $r=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id=%d AND status='Awaiting' LIMIT 1",$id));
+            $r=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d AND status='Awaiting' LIMIT 1",$table,$id));
             if(!$r)return 'not_found';
             $ar=$this->approval_find_request('shift_swap','schedule_swap',$id);
             if($ar && $this->approval_level_moved(Hub::isOpenApproval((string)$ar->status)?(int)$ar->id:0,$posted))return 'moved';
@@ -487,11 +491,11 @@ trait EWS_Swap_Trait {
             if($this->swap_manager_mode()==='')return [];
             global $wpdb;$table=$this->ensure_swap_schema();$at=$this->approval_tables();
             $away=$this->approval_inbox_away();
-            return (array)$wpdb->get_results($wpdb->prepare("SELECT s.*,a.name requester_name,b.name target_name,st.id approval_step FROM {$table} s
-                INNER JOIN {$at['requests']} ar ON ar.entity_type='schedule_swap' AND ar.entity_id=s.id AND ar.status LIKE 'WAITING%%'
-                INNER JOIN {$at['instances']} st ON st.approval_request_id=ar.id AND st.status='PENDING' AND (st.approver_wp_user_id=%d OR (%d>0 AND st.for_employee_id=%d))
-                LEFT JOIN {$this->employees} a ON a.id=s.requester_employee_id LEFT JOIN {$this->employees} b ON b.id=s.target_employee_id
-                WHERE s.status='Awaiting' ORDER BY s.work_date ASC LIMIT 50",get_current_user_id(),$away,$away));
+            return (array)$wpdb->get_results($wpdb->prepare("SELECT s.*,a.name requester_name,b.name target_name,st.id approval_step FROM %i s
+                INNER JOIN %i ar ON ar.entity_type='schedule_swap' AND ar.entity_id=s.id AND ar.status LIKE %s
+                INNER JOIN %i st ON st.approval_request_id=ar.id AND st.status='PENDING' AND (st.approver_wp_user_id=%d OR (%d>0 AND st.for_employee_id=%d))
+                LEFT JOIN %i a ON a.id=s.requester_employee_id LEFT JOIN %i b ON b.id=s.target_employee_id
+                WHERE s.status='Awaiting' ORDER BY s.work_date ASC LIMIT 50",$table,$at['requests'],$wpdb->esc_like('WAITING').'%',$at['instances'],get_current_user_id(),$away,$away,$this->employees,$this->employees));
         }
 
     private function swap_requests_for_user($emp_id,$week_start=null,$week_end=null){
@@ -509,7 +513,9 @@ trait EWS_Swap_Trait {
                   WHERE {$where}
                   ORDER BY s.work_date DESC,s.id DESC
                   LIMIT 50";
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- the SQL is fixed text and prepare() fragments built in this function
             return $wpdb->get_results($wpdb->prepare($sql,...$args));
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared
         }
 
     /* ------------------------------------------------------------------ My approvals / My requests (3.31.103) */
@@ -517,7 +523,7 @@ trait EWS_Swap_Trait {
     /** A swap waiting for an approver (after the colleague accepted), for the My approvals inbox. @return array<string,mixed>|null */
     private function swap_approval_card($id,$light=false){
             global $wpdb;$table=$this->ensure_swap_schema();
-            $r=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id=%d AND status='Awaiting' LIMIT 1",(int)$id));
+            $r=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d AND status='Awaiting' LIMIT 1",$table,(int)$id));
             if(!$r)return null;
             if($light)return ['employee_id'=>(int)$r->requester_employee_id,'tone'=>'swap','since'=>(string)$r->created_at,'anchor'=>'apv-swap-'.(int)$id];   // no names for the counts (3.31.148)
             $r->requester_name=$this->people_name((int)$r->requester_employee_id);$r->target_name=$this->people_name((int)$r->target_employee_id);
@@ -535,7 +541,7 @@ trait EWS_Swap_Trait {
     private function swap_my_requests($employee_id,$limit=10){
             global $wpdb;$table=$this->ensure_swap_schema();
             $out=[];$today=current_time('Y-m-d');$inbox=$this->my_approvals_enabled();
-            $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT * FROM {$table} WHERE requester_employee_id=%d ORDER BY created_at DESC,id DESC LIMIT %d",(int)$employee_id,(int)$limit));
+            $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE requester_employee_id=%d ORDER BY created_at DESC,id DESC LIMIT %d",$table,(int)$employee_id,(int)$limit));
             $names=$this->people_brief_by_ids(array_map(function($r){return (int)$r->target_employee_id;},$rows));
             $levels=$this->swap_manager_mode()!=='';
             // Rejected swaps that reached the approvers (one query): the others were declined by the colleague.
@@ -586,10 +592,10 @@ trait EWS_Swap_Trait {
      */
     private function swap_peer_waiting($employee_id){
             global $wpdb;$table=$this->ensure_swap_schema();
-            return (array)$wpdb->get_results($wpdb->prepare("SELECT s.*,sa.status cur_a,sb.status cur_b FROM {$table} s
-                LEFT JOIN {$this->schedule} sa ON sa.employee_id=s.requester_employee_id AND sa.work_date=s.work_date
-                LEFT JOIN {$this->schedule} sb ON sb.employee_id=s.target_employee_id AND sb.work_date=s.work_date
-                WHERE s.target_employee_id=%d AND s.status='Pending' AND s.work_date>=%s ORDER BY s.created_at ASC LIMIT 50",(int)$employee_id,current_time('Y-m-d')));
+            return (array)$wpdb->get_results($wpdb->prepare("SELECT s.*,sa.status cur_a,sb.status cur_b FROM %i s
+                LEFT JOIN %i sa ON sa.employee_id=s.requester_employee_id AND sa.work_date=s.work_date
+                LEFT JOIN %i sb ON sb.employee_id=s.target_employee_id AND sb.work_date=s.work_date
+                WHERE s.target_employee_id=%d AND s.status='Pending' AND s.work_date>=%s ORDER BY s.created_at ASC LIMIT 50",$table,$this->schedule,$this->schedule,(int)$employee_id,current_time('Y-m-d')));
         }
 
     /**
@@ -631,13 +637,13 @@ trait EWS_Swap_Trait {
     /** Swaps this employee asked for that still wait (for the colleague or the approvers): the Schedule page's count. */
     private function swap_waiting_mine_count($employee_id){
             global $wpdb;$table=$this->ensure_swap_schema();
-            return (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$table} WHERE requester_employee_id=%d AND (status='Awaiting' OR (status='Pending' AND work_date>=%s))",(int)$employee_id,current_time('Y-m-d')));
+            return (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE requester_employee_id=%d AND (status='Awaiting' OR (status='Pending' AND work_date>=%s))",$table,(int)$employee_id,current_time('Y-m-d')));
         }
 
     /** A swap linked from a notification that no longer waits for this person: withdrawn | answered | past | other ('' when it still waits). */
     private function swap_state_for($id,$employee_id){
             global $wpdb;$table=$this->ensure_swap_schema();
-            $r=$wpdb->get_row($wpdb->prepare("SELECT status,work_date FROM {$table} WHERE id=%d AND (target_employee_id=%d OR requester_employee_id=%d)",(int)$id,(int)$employee_id,(int)$employee_id));
+            $r=$wpdb->get_row($wpdb->prepare("SELECT status,work_date FROM %i WHERE id=%d AND (target_employee_id=%d OR requester_employee_id=%d)",$table,(int)$id,(int)$employee_id,(int)$employee_id));
             if(!$r)return 'other';
             if($r->status==='Cancelled')return 'withdrawn';
             if($r->status==='Pending')return SwapInbox::waitsForPeer('Pending',(string)$r->work_date,current_time('Y-m-d'))?'':'past';
@@ -671,7 +677,7 @@ trait EWS_Swap_Trait {
             $dept=$emp?(int)($emp->department_id??0):0;
             if(!$emp || !$dept){$out['reason']='department';return $out;}
             $today=current_time('Y-m-d');$to=gmdate('Y-m-d',strtotime($today.' +13 days'));
-            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT work_date,status FROM {$this->schedule} WHERE employee_id=%d AND work_date BETWEEN %s AND %s ORDER BY work_date",(int)$emp->id,$today,$to)) as $r)
+            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT work_date,status FROM %i WHERE employee_id=%d AND work_date BETWEEN %s AND %s ORDER BY work_date",$this->schedule,(int)$emp->id,$today,$to)) as $r)
                 if(in_array((string)$r->status,SwapRules::SWAPPABLE,true))$out['days'][(string)$r->work_date]=(string)$r->status;
             if(!$out['days']){$out['reason']='days';return $out;}
             $ids=array_values(array_diff($this->people_department_member_ids($dept),[(int)$emp->id]));
@@ -680,9 +686,13 @@ trait EWS_Swap_Trait {
             foreach($this->team_ids_for_employee((int)$emp->id) as $tid)foreach($this->team_member_ids((int)$tid) as $m)$mates[(int)$m]=true;
             $ph=implode(',',array_fill(0,count($ids),'%d'));$dates=array_keys($out['days']);$dph=implode(',',array_fill(0,count($dates),'%s'));
             $st=[];
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare()
             foreach((array)$wpdb->get_results($wpdb->prepare("SELECT employee_id,work_date,status FROM {$this->schedule} WHERE employee_id IN ($ph) AND work_date IN ($dph)",array_merge($ids,$dates))) as $r)$st[(int)$r->employee_id][(string)$r->work_date]=(string)$r->status;
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
             $busy=[];
+            // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare()
             foreach((array)$wpdb->get_results($wpdb->prepare("SELECT requester_employee_id a,target_employee_id b,work_date,status FROM {$table} WHERE status IN ('Pending','Awaiting') AND work_date IN ($dph) AND (requester_employee_id=%d OR target_employee_id=%d)",array_merge($dates,[(int)$emp->id,(int)$emp->id]))) as $r){
+            // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
                 $busy[((int)$r->a===(int)$emp->id?(int)$r->b:(int)$r->a)][(string)$r->work_date]=true;
                 // A day this employee already has a swap on (asked, or accepted and waiting) is not offered (3.31.156, SW-b).
                 if(SwapRules::isCommitment((int)$emp->id,(int)$r->a,(int)$r->b,(string)$r->status))unset($out['days'][(string)$r->work_date]);

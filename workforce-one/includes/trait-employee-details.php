@@ -52,7 +52,9 @@ trait EWS_Employee_Details_Trait {
         $this->audit('employee_details_exported','settings',0,count($data).' employees');
         $date=current_time('Y-m-d');
         if(!Xlsx::available()){
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
             $csv=fopen('php://temp','w+');
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
             fwrite($csv,"\xEF\xBB\xBF");
             fputcsv($csv,$headers,',','"','\\');
             foreach($data as $r)fputcsv($csv,\WorkforceOne\Support\Csv::row($r),',','"','\\');
@@ -123,7 +125,7 @@ trait EWS_Employee_Details_Trait {
         }
         $error=sanitize_key($_GET['details_error']??''); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         $notice=sanitize_key($_GET['details_notice']??''); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
-        echo $this->render_template('admin/employee-details-import',[ // phpcs:ignore WordPress.Security.EscapeOutput -- the template escapes
+        $this->print_template('admin/employee-details-import',[
             'preview'=>$preview,'post_url'=>admin_url('admin-post.php'),'employees_url'=>admin_url('admin.php?page=ews31-employees'),
             'export_label'=>Xlsx::available()?__('Download the employees file (Excel)','workforce-one'):__('Download the employees file (CSV)','workforce-one'),
             'export_url'=>wp_nonce_url(admin_url('admin-post.php?action=ews31_employee_details_export'),'ews31_employee_details_export'),

@@ -107,11 +107,11 @@ trait EWS_Schedule_Planner_Trait {
         if($cfg['rotation']&&$history){   // the past weeks are read only to make a plan (review 9)
             $weeks=max(0,min(26,(int)apply_filters('ews_planner_rotation_weeks',8)));
             if($weeks){
-                $from=date('Y-m-d',strtotime($dates[0].' -'.(7*$weeks).' days'));$to=date('Y-m-d',strtotime($dates[0].' -1 day'));
+                $from=gmdate('Y-m-d',strtotime($dates[0].' -'.(7*$weeks).' days'));$to=gmdate('Y-m-d',strtotime($dates[0].' -1 day'));
                 $in['history_weeks']=$weeks;
                 foreach($this->services()->scheduleDays()->rowsBetween($from,$to) as $r){
                     $eid=(int)$r->employee_id;
-                    if(isset($people[$eid])&&in_array((string)$r->status,$t['office_statuses'],true)){$w=(int)date('w',strtotime((string)$r->work_date));$in['history'][$eid][$w]=($in['history'][$eid][$w]??0)+1;}
+                    if(isset($people[$eid])&&in_array((string)$r->status,$t['office_statuses'],true)){$w=(int)gmdate('w',strtotime((string)$r->work_date));$in['history'][$eid][$w]=($in['history'][$eid][$w]??0)+1;}
                 }
             }
         }
@@ -169,7 +169,7 @@ trait EWS_Schedule_Planner_Trait {
 
     /** Weeks that ended are dropped from the index. */
     private function sp_index_clean(array $index){
-        $cut=date('Y-m-d',strtotime(current_time('Y-m-d').' -7 days'));
+        $cut=gmdate('Y-m-d',strtotime(current_time('Y-m-d').' -7 days'));
         foreach(array_keys($index) as $w)if((string)$w<$cut)unset($index[$w]);
         return $index;
     }
@@ -182,6 +182,7 @@ trait EWS_Schedule_Planner_Trait {
      * @return array<string,mixed>|null
      */
     private function sp_attendance_view(array $dates,array $page_ids){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show; the only write clears this user's own planner draft when its days no longer match
         if(!$this->sp_enabled()||!$this->sp_admin()||!$dates)return null;
         $wk=$this->sp_week($dates[0]);
         $uid=get_current_user_id();
@@ -189,7 +190,7 @@ trait EWS_Schedule_Planner_Trait {
         $view=['mode'=>'bar','week'=>$dates[0],'wk'=>$wk,'types_ok'=>$t['office']!==''&&$t['home']!=='','post_url'=>admin_url('admin-post.php'),
             'message'=>$this->sp_message(sanitize_key($_GET['sp_msg']??''),absint($_GET['sp_n']??0),absint($_GET['sp_d']??0),absint($_GET['sp_s']??0)),'proposed'=>[],'om_override'=>[]];
         if($wk['current']){
-            [$next]=$this->week_dates_configured(date('Y-m-d',strtotime($dates[count($dates)-1].' +1 day')));
+            [$next]=$this->week_dates_configured(gmdate('Y-m-d',strtotime($dates[count($dates)-1].' +1 day')));
             $view['next']=$next&&$this->sp_week($next[0])['status']==='open'?['week'=>$next[0],'label'=>date_i18n('j M',strtotime($next[0])).' – '.date_i18n('j M',strtotime($next[count($next)-1]))]:null;
         }
         $draft=$this->sp_draft_get($uid,$dates[0]);
@@ -213,6 +214,7 @@ trait EWS_Schedule_Planner_Trait {
             'names'=>array_map(function($p){return $p['name'];},$in['people']),'depts'=>$this->people_department_names(),
             'gemini'=>$this->sp_gemini_on()&&$wk['status']==='open','last_batch'=>$draft['batches']?end($draft['batches']):null,
             'warn_text'=>function($w)use($in){return $this->sp_warning_text($w,array_map(function($p){return $p['name'];},$in['people']),$this->people_department_names());}]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     private function sp_assets(){
@@ -317,7 +319,7 @@ trait EWS_Schedule_Planner_Trait {
         nocache_headers();
         $fail=function($code,$status)use($json){
             if($json)wp_send_json(['ok'=>false,'error'=>$code],$status);
-            wp_die(esc_html__('This action is not available.','workforce-one'),'',['response'=>$status]);
+            wp_die(esc_html__('This action is not available.','workforce-one'),'',['response'=>(int)$status]);
         };
         if(!$this->sp_enabled())$fail('off',404);
         if(!is_user_logged_in())$fail('login',403);
@@ -327,11 +329,13 @@ trait EWS_Schedule_Planner_Trait {
 
     /** The week posted, checked: a planned week that is open. @return array<string,mixed> */
     private function sp_posted_week($json=false){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- called only from the planner's handlers, after sp_guard() checks the nonce
         $raw=sanitize_text_field(wp_unslash($_POST['week']??''));
         $wk=$this->valid_date($raw)?$this->sp_week($raw):['dates'=>[],'status'=>'none'];
         if(!$wk['dates']||$wk['dates'][0]!==$raw)$this->sp_done('expired',0,0,$json,400);
         if($wk['status']!=='open')$this->sp_done($wk['status']==='locked'?'locked':'past',0,0,$json,409);
         return $wk;
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** Back to the Attendance page with a result (or JSON). */
@@ -342,14 +346,17 @@ trait EWS_Schedule_Planner_Trait {
 
     /** Back where the form was, the previous result cleared. */
     private function sp_redirect(array $args){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- called only from the planner's handlers (through sp_done()), after sp_guard() checks the nonce
         // Back to the week that was posted (review 2: "Plan next week" from the current week shows next week's draft).
         $week=sanitize_text_field(wp_unslash($_POST['week']??''));
         if($this->valid_date($week)&&!isset($args['week']))$args=['ews_view'=>'attendance','week'=>$week]+$args;
         $u=remove_query_arg(['sp_msg','sp_n','sp_d','sp_s','grid_saved','grid_skipped','grid_invalid','grid_conflict','grid_locked','grid_leave','saved'],wp_get_referer()?:$this->app_home_url());
         wp_safe_redirect(add_query_arg($args,$u));exit;
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     public function sp_plan_handler(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the nonce is checked by sp_guard() on the first line
         $this->sp_guard();
         $wk=$this->sp_posted_week();
         $t=$this->sp_types();
@@ -381,9 +388,11 @@ trait EWS_Schedule_Planner_Trait {
         $check=PlanCheck::run($in,$plan['cells'],$plan['overs']);
         $this->audit('schedule_planner_planned','schedule',0,$wk['dates'][0].' | '.$n.' days proposed | '.count($check['warnings']).' warnings | attempt '.$attempt);
         $this->sp_done($same?'planned_same':'planned',$n);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     public function sp_discard_handler(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the nonce is checked by sp_guard() on the first line
         $this->sp_guard();
         $week=sanitize_text_field(wp_unslash($_POST['week']??''));
         $uid=get_current_user_id();
@@ -392,10 +401,12 @@ trait EWS_Schedule_Planner_Trait {
             $this->audit('schedule_planner_discarded','schedule',0,$week);
         }
         $this->sp_done('discarded');
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** A day of the draft changed by hand on the grid (JSON). */
     public function sp_edit_handler(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the nonce is checked by sp_guard() on the first line
         $this->sp_guard('ews_sp',true);
         $wk=$this->sp_posted_week(true);
         $uid=get_current_user_id();$week=$wk['dates'][0];
@@ -404,7 +415,7 @@ trait EWS_Schedule_Planner_Trait {
         $result=$this->ews_with_lock('sp_draft_'.$uid,function()use($uid,$week,$wk,$eid,$date,$status){
             $draft=$this->sp_draft_get($uid,$week);
             if(!$draft)return 'expired';
-            if((int)($_POST['rev']??0)!==(int)$draft['rev'])return 'stale';
+            if(intval(wp_unslash($_POST['rev']??0))!==(int)$draft['rev'])return 'stale'; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- inside sp_edit_handler(), after sp_guard()
             if(!PlanDraft::has($draft,$eid,$date)){
                 // A day taken out of the draft ("Not set") may come back while it is still free (review 7).
                 $in=$this->sp_input($wk,(int)$draft['attempt']);
@@ -416,6 +427,7 @@ trait EWS_Schedule_Planner_Trait {
         },'busy',5);
         if(!is_array($result))$this->sp_done($result,0,0,true,409);
         wp_send_json(['ok'=>true,'rev'=>(int)$result['rev'],'html'=>$this->sp_panel_html($this->sp_attendance_view($wk['dates'],[]))]);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** The days no longer free leave the draft; the rest and the changes made by hand stay. */
@@ -437,10 +449,11 @@ trait EWS_Schedule_Planner_Trait {
     }
 
     public function sp_apply_handler(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the nonce is checked by sp_guard() on the first line
         $this->sp_guard();
         $wk=$this->sp_posted_week();
         $uid=get_current_user_id();$week=$wk['dates'][0];
-        $rev=(int)($_POST['rev']??0);
+        $rev=intval(wp_unslash($_POST['rev']??0));
         // The draft's lock too (review 6): a change saved in another tab meanwhile is never lost by applying an older draft.
         $result=$this->ews_with_lock('sp_apply_'.$week,function()use($uid,$wk,$week,$rev){return $this->ews_with_lock('sp_draft_'.$uid,function()use($uid,$wk,$week,$rev){
             $draft=$this->sp_draft_get($uid,$week);
@@ -468,10 +481,12 @@ trait EWS_Schedule_Planner_Trait {
         if($result['code']!=='applied'&&!in_array($result['code'],['expired','stale'],true))$this->audit('schedule_planner_apply_refused','schedule',0,$week.' | '.$result['code'].' | '.$result['n']);
         if($result['code']==='applied')$this->sp_redirect(['sp_msg'=>'applied','sp_n'=>$result['n']]);
         $this->sp_done($result['code'],(int)$result['n']);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** Ask Gemini to change the draft (docs/tasks/schedule-planner.md §5). */
     public function sp_ask_handler(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the ajax flag only picks the reply format; sp_guard() checks the nonce on the next line
         $json=!empty($_POST['ajax']);   // from the page's script: the answer comes back without reloading the page (3.31.171)
         $this->sp_guard('ews_sp',$json);
         if(!$this->sp_gemini_on())$this->sp_done('ai_key',0,0,$json,409);
@@ -481,7 +496,7 @@ trait EWS_Schedule_Planner_Trait {
         if($text===''||mb_strlen($text)>GeminiContract::MAX_SENTENCE)$this->sp_done('ai_text',0,0,$json,400);
         $draft=$this->sp_draft_get($uid,$week);
         if(!$draft)$this->sp_done('expired',0,0,$json,409);
-        if((int)($_POST['rev']??0)!==(int)$draft['rev'])$this->sp_done('stale',0,0,$json,409);
+        if(intval(wp_unslash($_POST['rev']??0))!==(int)$draft['rev'])$this->sp_done('stale',0,0,$json,409);
         $out=$this->ews_with_lock('sp_ask_'.$uid,function()use($uid,$wk,$week,$draft,$text){
             $in=$this->sp_input($wk,(int)$draft['attempt']);
             $cells=PlanDraft::statuses($draft);
@@ -553,6 +568,7 @@ trait EWS_Schedule_Planner_Trait {
         },['busy',0,0,0],0);
         if($json)$this->sp_json_result($wk,$out[0],$out[1],$out[2],$out[3]);
         $this->sp_done($out[0],$out[1],$out[2],false,200,[],$out[3]);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /**
@@ -584,6 +600,7 @@ trait EWS_Schedule_Planner_Trait {
 
     /** Clear the conversation with Gemini (owner, 2026-11-29): its questions and answers go, the days it changed stay in the draft. */
     public function sp_chat_reset_handler(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the ajax flag only picks the reply format; sp_guard() checks the nonce on the next line
         $json=!empty($_POST['ajax']);
         $this->sp_guard('ews_sp',$json);
         if(!$this->sp_gemini_on())$this->sp_done('ai_key',0,0,$json,409);
@@ -592,7 +609,7 @@ trait EWS_Schedule_Planner_Trait {
         $out=$this->ews_with_lock('sp_draft_'.$uid,function()use($uid,$week){
             $draft=$this->sp_draft_get($uid,$week);
             if(!$draft)return 'expired';
-            if((int)($_POST['rev']??0)!==(int)$draft['rev'])return 'stale';
+            if(intval(wp_unslash($_POST['rev']??0))!==(int)$draft['rev'])return 'stale'; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- inside the planner handler, after sp_guard()
             if(!$draft['batches'])return 'chat_cleared';
             $this->sp_draft_put($uid,PlanDraft::clearBatches($draft));
             $this->audit('planner_gemini_chat_cleared','schedule',0,$week.' | '.count($draft['batches']).' messages');
@@ -600,9 +617,11 @@ trait EWS_Schedule_Planner_Trait {
         },'busy',5);
         if($json)$this->sp_json_result($wk,$out);
         $this->sp_done($out);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     public function sp_undo_handler(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the ajax flag only picks the reply format; sp_guard() checks the nonce on the next line
         $json=!empty($_POST['ajax']);
         $this->sp_guard('ews_sp',$json);
         if(!$this->sp_gemini_on())$this->sp_done('ai_key',0,0,$json,409);
@@ -612,7 +631,7 @@ trait EWS_Schedule_Planner_Trait {
         $out=$this->ews_with_lock('sp_draft_'.$uid,function()use($uid,$week,$batch){
             $draft=$this->sp_draft_get($uid,$week);
             if(!$draft)return ['expired',0];
-            if((int)($_POST['rev']??0)!==(int)$draft['rev'])return ['stale',0];
+            if(intval(wp_unslash($_POST['rev']??0))!==(int)$draft['rev'])return ['stale',0]; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- inside sp_undo_handler(), after sp_guard()
             $r=PlanDraft::undoBatch($draft,$batch);
             if(!$r['found'])return ['expired',0];
             $this->sp_draft_put($uid,$r['draft']);
@@ -621,12 +640,14 @@ trait EWS_Schedule_Planner_Trait {
         },['busy',0],5);
         if($json)$this->sp_json_result($wk,$out[0],$out[1]);
         $this->sp_done($out[0],$out[1]);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /* ------------------------------------------------------------------ the people: preferred days (app) and their own number (admin) */
 
     /** My Profile's card (null unless the planner and preferred days are on and the person's attendance is tracked). @param object $emp */
     private function sp_my_prefs_view($emp){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->sp_enabled()||!$emp)return null;
         $cfg=$this->sp_settings();
         if(!$cfg['prefs']||!$this->employee_attendance_enabled((int)$emp->id))return null;
@@ -634,6 +655,7 @@ trait EWS_Schedule_Planner_Trait {
         $this->sp_assets_profile();
         return ['prefs'=>PlannerPrefs::decode($row['prefs']??null),'days'=>$this->working_days(),'names'=>$this->working_day_names(),
             'office_days'=>$row['office_days']??$cfg['office_days'],'post_url'=>admin_url('admin-post.php'),'saved'=>sanitize_key($_GET['profile_updated']??'')==='prefs'];
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     private function sp_assets_profile(){
@@ -643,6 +665,7 @@ trait EWS_Schedule_Planner_Trait {
     }
 
     public function sp_prefs_save_handler(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the nonce is checked by sp_guard() on the first line
         $this->sp_guard('ews_sp_prefs');
         $emp=$this->current_employee();
         if(!$emp||!$this->sp_settings()['prefs']||!$this->employee_attendance_enabled((int)$emp->id))wp_die(esc_html__('This action is not available.','workforce-one'),'',['response'=>403]);
@@ -651,19 +674,23 @@ trait EWS_Schedule_Planner_Trait {
         $this->audit('planner_prefs_saved','employee',(int)$emp->id,$prefs);
         $u=remove_query_arg(['profile_updated','profile_error'],wp_get_referer()?:$this->app_home_url());
         wp_safe_redirect(add_query_arg(['ews_view'=>'profile','profile_updated'=>'prefs'],$u));exit;
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** The employee's profile in wp-admin: their own number of office days (administrators) and their preferred days. @return array<string,mixed>|null */
     private function sp_profile_view($employee_id){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->sp_enabled())return null;
         $row=$this->sp_people_store()->one((int)$employee_id);
         $names=$this->working_day_names();$prefs=PlannerPrefs::decode($row['prefs']??null);$words=[];
         foreach($prefs as $w=>$c)$words[]=$names[$w].' '.($c==='o'?__('office','workforce-one'):__('home','workforce-one'));
         return ['default'=>$this->sp_settings()['office_days'],'own'=>$row['office_days']??null,'prefs'=>$words,'can'=>$this->sp_admin(),
             'working'=>count($this->working_days()),'post_url'=>admin_url('admin-post.php'),'saved'=>isset($_GET['sp_saved']),'error'=>isset($_GET['sp_error'])];
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function sp_employee_save_handler(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the nonce is checked by sp_guard() on the first line
         $this->sp_guard();
         $eid=absint($_POST['employee_id']??0);
         $back=admin_url('admin.php?page=ews31-employee-profile&employee_id='.$eid);
@@ -675,6 +702,7 @@ trait EWS_Schedule_Planner_Trait {
             $this->audit('planner_office_days_saved','employee',$eid,($old===null?'default':$old).' → '.($days===null?'default':$days));
         }
         wp_safe_redirect(add_query_arg('sp_saved',1,$back).'#ews-planner');exit;
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /* ------------------------------------------------------------------ Feature Configuration */

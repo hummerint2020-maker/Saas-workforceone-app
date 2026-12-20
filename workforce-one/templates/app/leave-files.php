@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Leave attachments (3.31.174, docs/tasks/leave-attachments.md; mockups docs/mockups/leave-attachments/): a leave's files on its
  * approval card (My approvals, the Leave page), before Approve and Reject, and on the employee's own request (My requests) with

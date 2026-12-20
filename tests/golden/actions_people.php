@@ -15,7 +15,7 @@ $call = function ($name, ...$args) use ($o) { $m = new ReflectionMethod($o, $nam
 $sql = [];
 add_filter('query', function ($q) use (&$sql) {
     $q = preg_replace('/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/', 'T', $q);
-    $sql[] = trim(preg_replace('/\s+/', ' ', $q));
+    $sql[] = str_replace("`", "", trim(preg_replace('/\s+/', ' ', $q)));   // table names sent through %i come back in backticks; the query is the same
     return $q;
 }, 1);
 $norm = function ($v) use (&$norm) {

@@ -139,4 +139,33 @@ interface WhatsAppStore
 
     /** @return array<string,int> status => messages since $since */
     public function outboxCounts(string $since): array;
+
+    // ------------------------------------------------------------------ Hidden numbers (3.31.181, docs/tasks/whatsapp-lid.md)
+
+    /** Whether the contacts table has the hidden-number columns (made only when that switch is first turned on). */
+    public function lidReady(): bool;
+
+    /** Adds lid_hash, linked_via and the code_hash key to the contacts table. */
+    public function ensureLid(): bool;
+
+    /** The contact a hidden WhatsApp id is linked to. */
+    public function contactByLid(string $lidHash): ?object;
+
+    /** Contacts waiting for START (never one already confirmed) with this code, not expired before $notBefore (UTC); at most 2 (two means the code is ambiguous). @return list<object> */
+    public function contactsByCode(string $codeHash, string $notBefore): array;
+
+    /** Whether another person holds this code, still valid at $now (UTC). */
+    public function codeTaken(string $codeHash, string $now, int $exceptUser): bool;
+
+    /** Takes a hidden id away from anyone else who is not confirmed. */
+    public function releaseLid(string $lidHash, int $exceptUser): void;
+
+    /** Received messages of a kind since a time, from anyone. */
+    public function inboundKindCount(string $kind, string $since): int;
+
+    /** Confirmed people linked by the code alone. */
+    public function lidLinkedCount(): int;
+
+    /** User ids of the confirmed people linked by the code alone. @return list<int> */
+    public function lidLinkedUsers(): array;
 }

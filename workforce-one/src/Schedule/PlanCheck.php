@@ -37,7 +37,7 @@ final class PlanCheck
                 $stats['proposed']++;
                 $k = WeekPlanner::kind($in, (string) $st);
                 if ($k === 'office') $stats['office']++; elseif ($k === 'home') $stats['home']++; else $stats['other']++;
-                $pref = $in['prefs'][$eid][(int) date('w', strtotime($d . ' 12:00:00'))] ?? '';
+                $pref = $in['prefs'][$eid][(int) gmdate('w', strtotime($d . ' 12:00:00'))] ?? '';
                 if ($pref === 'o' || $pref === 'h') {
                     $stats['prefs_total']++;
                     if (($pref === 'o' && $k === 'office') || ($pref === 'h' && $k === 'home')) $met++;

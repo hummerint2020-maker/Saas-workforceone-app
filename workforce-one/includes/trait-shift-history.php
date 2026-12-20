@@ -66,10 +66,10 @@ trait EWS_Shift_History_Trait {
     /** The history as it is on update: one period per employee, one version per shift, from the beginning. */
     private function shift_history_seed(){
         global $wpdb;$t=$this->shift_history_tables();$now=current_time('mysql');$from=ShiftPeriods::BEGINNING;
-        if(!(int)$wpdb->get_var("SELECT COUNT(*) FROM {$t['periods']}")){
+        if(!(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i",$t['periods']))){
             foreach($this->people_all_shift_ids() as $eid=>$sid)$wpdb->insert($t['periods'],['employee_id'=>$eid,'shift_id'=>$sid,'from_date'=>$from,'to_date'=>null,'reason'=>'','created_by'=>0,'created_at'=>$now]);
         }
-        $have=array_map('intval',(array)$wpdb->get_col("SELECT DISTINCT shift_id FROM {$t['versions']}"));
+        $have=array_map('intval',(array)$wpdb->get_col($wpdb->prepare("SELECT DISTINCT shift_id FROM %i",$t['versions'])));
         $raw=get_option('ews_shifts');
         foreach(is_array($raw)?$raw:[] as $s){
             $id=absint($s['id']??0);
@@ -130,7 +130,7 @@ trait EWS_Shift_History_Trait {
     private function shift_versions_all(){
         if(self::$ews_shift_versions_cache!==null)return self::$ews_shift_versions_cache;
         global $wpdb;$t=$this->shift_history_tables();$out=[];
-        $rows=$wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$t['versions']))===$t['versions']?(array)$wpdb->get_results("SELECT * FROM {$t['versions']} ORDER BY shift_id,from_date"):[];
+        $rows=$wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$t['versions']))===$t['versions']?(array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i ORDER BY shift_id,from_date",$t['versions'])):[];
         foreach($rows as $r)$out[(int)$r->shift_id][]=['from'=>(string)$r->from_date,'start'=>(string)$r->start_time,'end'=>(string)$r->end_time,'grace'=>(int)$r->grace,'sign_in_cutoff_minutes'=>(int)$r->sign_in_cutoff_minutes,'overnight'=>(int)$r->overnight];
         return self::$ews_shift_versions_cache=$out;
     }
@@ -184,8 +184,10 @@ trait EWS_Shift_History_Trait {
         foreach($ids as $id)self::$ews_shift_periods_cache[$id]=[];
         foreach(array_chunk($ids,500) as $chunk){
             $ph=implode(',',array_fill(0,count($chunk),'%d'));
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare()
             foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM {$t['periods']} WHERE employee_id IN ($ph) ORDER BY from_date",$chunk)) as $r)
                 self::$ews_shift_periods_cache[(int)$r->employee_id][]=['id'=>(int)$r->id,'from'=>(string)$r->from_date,'to'=>$r->to_date!==null&&$r->to_date!==''?(string)$r->to_date:null,'shift_id'=>(int)$r->shift_id,'reason'=>(string)$r->reason,'created_by'=>(int)$r->created_by,'created_at'=>(string)$r->created_at];
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
         }
     }
 
@@ -251,14 +253,16 @@ trait EWS_Shift_History_Trait {
             $n=$wpdb->update($t['periods'],['shift_id'=>$shift_id,'reason'=>$why,'created_by'=>$by,'created_at'=>$now],['id'=>$plan['replace'],'from_date'=>$from]);
             if($n===false)return $fail('save');
             // 0 rows: the same values (MySQL counts changed rows only), or the period is gone.
-            if($n===0 && !$wpdb->get_var($wpdb->prepare("SELECT id FROM {$t['periods']} WHERE id=%d AND from_date=%s",(int)$plan['replace'],$from)))return $fail('changed');
+            if($n===0 && !$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE id=%d AND from_date=%s",$t['periods'],(int)$plan['replace'],$from)))return $fail('changed');
         }else{
             if($plan['close']){
                 $was=null;foreach($periods as $p)if((int)$p['id']===(int)$plan['close'])$was=$p['to'];
                 // Already ending there (a save that failed half way before 3.31.119): nothing to close. MySQL counts changed rows only.
+                // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- the SQL is fixed text and prepare() fragments built in this function
                 $n=$was===$plan['close_to']?1:$wpdb->query($was===null
-                    ?$wpdb->prepare("UPDATE {$t['periods']} SET to_date=%s WHERE id=%d AND to_date IS NULL",$plan['close_to'],(int)$plan['close'])
-                    :$wpdb->prepare("UPDATE {$t['periods']} SET to_date=%s WHERE id=%d AND to_date=%s",$plan['close_to'],(int)$plan['close'],$was));
+                    ?$wpdb->prepare("UPDATE %i SET to_date=%s WHERE id=%d AND to_date IS NULL",$t['periods'],$plan['close_to'],(int)$plan['close'])
+                    :$wpdb->prepare("UPDATE %i SET to_date=%s WHERE id=%d AND to_date=%s",$t['periods'],$plan['close_to'],(int)$plan['close'],$was));
+                // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
                 if($n===false)return $fail('save');
                 if($n!==1)return $fail('changed');   // closed or changed by someone else at the same moment
             }
@@ -292,7 +296,7 @@ trait EWS_Shift_History_Trait {
         global $wpdb;$t=$this->shift_history_tables();
         if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$t['periods']))!==$t['periods'])return;
         $this->shift_history_check_once();
-        foreach((array)$wpdb->get_col($wpdb->prepare("SELECT DISTINCT employee_id FROM {$t['periods']} WHERE from_date<=%s AND from_date>=%s",$today,gmdate('Y-m-d',strtotime($today.' -7 days')))) as $eid)$this->shift_sync_current((int)$eid);
+        foreach((array)$wpdb->get_col($wpdb->prepare("SELECT DISTINCT employee_id FROM %i WHERE from_date<=%s AND from_date>=%s",$t['periods'],$today,gmdate('Y-m-d',strtotime($today.' -7 days')))) as $eid)$this->shift_sync_current((int)$eid);
     }
 
     /**
@@ -303,7 +307,7 @@ trait EWS_Shift_History_Trait {
         if(get_option('ews_shift_history_checked') || !add_option('ews_shift_history_checked',time(),'','no'))return;   // add_option: one request does it
         global $wpdb;$t=$this->shift_history_tables();
         $by=[];
-        foreach((array)$wpdb->get_results("SELECT employee_id,from_date,to_date FROM {$t['periods']} ORDER BY employee_id,from_date") as $r)
+        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT employee_id,from_date,to_date FROM %i ORDER BY employee_id,from_date",$t['periods'])) as $r)
             $by[(int)$r->employee_id][]=['from'=>(string)$r->from_date,'to'=>$r->to_date!==null&&$r->to_date!==''?(string)$r->to_date:null];
         foreach($by as $eid=>$periods){
             $p=ShiftPeriods::problems($periods);
@@ -330,9 +334,11 @@ trait EWS_Shift_History_Trait {
             if($plan['extend'])foreach($periods as $x)if((int)$x['id']===(int)$plan['extend'])$was=$x['to'];
             // The period before still open (overlapping data from before 3.31.119): it already covers those days.
             if($plan['extend'] && $was!==null && $was!==$plan['to']){
+                // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- the SQL is fixed text and prepare() fragments built in this function
                 $n=$wpdb->query($plan['to']===null
-                    ?$wpdb->prepare("UPDATE {$t['periods']} SET to_date=NULL WHERE id=%d AND to_date=%s",(int)$plan['extend'],$was)
-                    :$wpdb->prepare("UPDATE {$t['periods']} SET to_date=%s WHERE id=%d AND to_date=%s",$plan['to'],(int)$plan['extend'],$was));
+                    ?$wpdb->prepare("UPDATE %i SET to_date=NULL WHERE id=%d AND to_date=%s",$t['periods'],(int)$plan['extend'],$was)
+                    :$wpdb->prepare("UPDATE %i SET to_date=%s WHERE id=%d AND to_date=%s",$t['periods'],$plan['to'],(int)$plan['extend'],$was));
+                // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
                 if($n===false)return $fail('save');
                 if($n!==1)return $fail('changed');
             }
@@ -387,11 +393,13 @@ trait EWS_Shift_History_Trait {
 
     /** For the Employee Profile: the periods, newest first, ready to show. @return array<string,mixed> */
     private function shift_history_view($employee_id){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         $names=[0=>__('Company working hours','workforce-one')];
         foreach($this->shifts() as $s)$names[(int)$s['id']]=$s['name'];
         $today=current_time('Y-m-d');$rows=[];
         foreach(array_reverse($this->shift_periods_of((int)$employee_id)) as $p){
             $h=$this->working_hours((int)$employee_id,$p['to']!==null&&$p['to']<$today?$p['to']:max($p['from'],$today));
+            if(!empty($h['ramadan'])){$h['start']=$h['base_start'];$h['end']=$h['base_end'];}   // the shift's own times, not Ramadan's (3.31.186)
             $rows[]=['id'=>$p['id'],'from'=>$p['from']===ShiftPeriods::BEGINNING?'':$p['from'],'to'=>(string)$p['to'],'shift'=>$names[$p['shift_id']]??('#'.$p['shift_id']),
                 'times'=>$this->format_time_label($h['start']).' – '.$this->format_time_label($h['end']).' · '.sprintf(/* translators: %d: minutes */__('grace %d min','workforce-one'),(int)$h['grace']),
                 'by'=>$p['created_by']&&($u=get_userdata($p['created_by']))?(string)$u->display_name:'','when'=>$p['created_by']?date_i18n(get_option('date_format'),strtotime($p['created_at'])):'',
@@ -404,6 +412,7 @@ trait EWS_Shift_History_Trait {
             'busy'=>__('This employee\'s shift is being saved by someone else. Try again in a moment.','workforce-one')];
         return ['rows'=>$rows,'shifts'=>$names,'today'=>$today,'can_past'=>$this->can('ews_manage_settings'),
             'notice'=>$done!==''?['type'=>'success','text'=>$done==='removed'?__('The upcoming change was removed.','workforce-one'):__('Shift saved.','workforce-one')]:($error!==''?['type'=>'error','text'=>$msg[$error]??$msg['date']]:null)];
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     /** For the employee's own profile: an upcoming shift change ("From 1 Nov: Evening"), or null. */

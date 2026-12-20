@@ -65,6 +65,7 @@ trait EWS_Core_Trait {
 
     private function invalidate_working_hours_runtime_cache(){
             self::$ews_working_hours_cache=[];
+            self::$ews_ramadan_state=null;   // Ramadan working hours (3.31.186)
             self::$ews_shift_versions_cache=null;
         }
 
@@ -140,9 +141,11 @@ function current_employee(){
      */
     /** The query values a server-side list search keeps (Ui\ListPage, 3.31.71): the view, the week, the page. @return array<string,string> */
     private function list_keep_args($view){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         $out=['ews_view'=>(string)$view];
         foreach(['page_id','p','week','scope','branch'] as $k)if(isset($_GET[$k])&&is_scalar($_GET[$k])&&$_GET[$k]!=='')$out[$k]=sanitize_text_field(wp_unslash((string)$_GET[$k]));
         return $out;
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     private function render_template($name,array $vars=[]){
@@ -152,6 +155,18 @@ function current_employee(){
             ob_start();
             include $file;
             return ob_get_clean();
+        }
+
+    /**
+     * Prints a template where render_template's HTML used to be echoed (3.31.189, Plugin Check: escaping at the point of output).
+     * The same file, variables and scope as render_template ($name, $vars and $file included), printed as it runs: each template
+     * escapes its own output, so no whole HTML string is echoed unescaped.
+     */
+    private function print_template($name,array $vars=[]){
+            $file=dirname(__DIR__).'/templates/'.$name.'.php';
+            if(!is_file($file))return;
+            extract($vars,EXTR_SKIP);
+            include $file;
         }
 
     private function location_distance_meters($lat1,$lon1,$lat2,$lon2){
@@ -171,6 +186,7 @@ function current_employee(){
         }
 
     public function prevent_dynamic_page_cache(){
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- only decides whether the page may be cached
             // Workforce One frontend pages are user-specific and contain live state
             // (authentication, attendance, notifications, requests, schedules, etc.).
             // Never allow a page cache to serve one user's rendered page to another user.
@@ -186,6 +202,7 @@ function current_employee(){
             if(!defined('DONOTMINIFY'))define('DONOTMINIFY',true);
             if(function_exists('nocache_headers'))nocache_headers();
             $GLOBALS['ews31_dynamic_no_cache']=true;
+            // phpcs:enable WordPress.Security.NonceVerification.Recommended
         }
 
         public function send_dynamic_no_cache_headers(){
@@ -238,6 +255,29 @@ function current_employee(){
         }
 
     private function valid_date($d){if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$d))return false;[$y,$m,$day]=array_map('intval',explode('-',$d));return checkdate($m,$day,$y);}
+
+    /*
+     * Result notes whose text travels in the address (time_success, time_error, break_success, break_error; 3.31.188).
+     * The address also carries a signature over the key, the text and the person, so a link someone else wrote
+     * cannot put its own words on this site's Sign In page. The text in the address is unchanged.
+     */
+    /** @return array<string,string> the query args for the note $key saying $text */
+    private function flash_args($key,$text){
+            $text=sanitize_text_field((string)$text);
+            return [$key=>rawurlencode($text),'ews_note_sig'=>$this->flash_sig($key,$text)];
+        }
+    private function flash_sig($key,$text){
+            return substr(wp_hash('ews_note|'.$key.'|'.$text.'|'.get_current_user_id(),'nonce'),0,20);
+        }
+    /** The note $key in this address when this site signed it for the person signed in, else ''. */
+    private function flash_text($key){
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only; the signature checks where the text came from
+            if(!isset($_GET[$key],$_GET['ews_note_sig']))return '';
+            $text=sanitize_text_field(wp_unslash($_GET[$key]));
+            $sig=sanitize_key(wp_unslash($_GET['ews_note_sig']));
+            // phpcs:enable WordPress.Security.NonceVerification.Recommended
+            return $text!=='' && hash_equals($this->flash_sig($key,$text),$sig)?$text:'';
+        }
 
     /** @var string " · from WhatsApp" while a decision from WhatsApp runs (3.31.179); '' otherwise, and the row is as before. */
     private $audit_channel='';

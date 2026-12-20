@@ -133,7 +133,9 @@ trait EWS_System_Health_Trait {
         $quiet=$wpdb->suppress_errors(true);
         $ok=true;
         foreach(['hourly','daily'] as $k){
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; column names and expressions come from fixed lists in the code
             $wpdb->get_results("SELECT {$cols} FROM {$t[$k]} LIMIT 0");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             if($wpdb->last_error!=='')$ok=false;
         }
         $wpdb->suppress_errors($quiet);
@@ -172,11 +174,11 @@ trait EWS_System_Health_Trait {
             'split'=>$schema===HealthSettings::SCHEMA,'ext_calls'=>0,'ext_us'=>0,'http'=>[]];
         // Sample: the share chosen; always a heavy operation asked by a signed-in person, and every cron request (queries are written
         // only for a plugin job that ran). Never because of what an anonymous request asks for.
-        $script=isset($_SERVER['SCRIPT_NAME'])?basename((string)$_SERVER['SCRIPT_NAME']):'';
+        $script=isset($_SERVER['SCRIPT_NAME'])?basename(sanitize_text_field(wp_unslash($_SERVER['SCRIPT_NAME']))):'';
         $action=$script==='admin-post.php' && isset($_REQUEST['action'])?sanitize_key(wp_unslash($_REQUEST['action'])):'';   // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only names the request
         $signed_in=defined('LOGGED_IN_COOKIE') && isset($_COOKIE[LOGGED_IN_COOKIE]);
         $always=wp_doing_cron() || ($signed_in && $action!=='' && Routes::alwaysSampled('post:'.$action));
-        if($always || mt_rand(1,10000)<=$rate*100){
+        if($always || mt_rand(1,10000)<=$rate*100){   // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_mt_rand -- runs while the plugins load, before WordPress defines the pluggable wp_rand()
             if(!defined('SAVEQUERIES')){define('SAVEQUERIES',true);$this->health['sampled']=true;$this->health['own_sq']=true;}
             elseif(SAVEQUERIES)$this->health['sampled']=true;   // the site already records them: only read
         }
@@ -306,7 +308,7 @@ trait EWS_System_Health_Trait {
     /** The classified name of this request (docs/tasks/system-health.md §2.5). */
     private function health_route(){
         if(wp_doing_cron())return 'cron:other';
-        $script=isset($_SERVER['SCRIPT_NAME'])?basename((string)$_SERVER['SCRIPT_NAME']):'';
+        $script=isset($_SERVER['SCRIPT_NAME'])?basename(sanitize_text_field(wp_unslash($_SERVER['SCRIPT_NAME']))):'';
         $f=['script'=>$script,'is_admin'=>is_admin()];
         if(!empty($this->health['rest']))$f+=['rest_route'=>$this->health['rest']['route'],'rest_method'=>$this->health['rest']['method']];
         if($script==='admin-post.php'){
@@ -415,7 +417,7 @@ trait EWS_System_Health_Trait {
         $inc=['n'=>1,'sampled'=>$sampled?1:0,'failed'=>$failed?1:0,'fatal'=>$fatal?1:0,'ms_sum'=>max(0,$ms),'b'.Stats::bucket(max(0,$ms))=>1,'q_sum'=>$nq,'pq_sum'=>$pq,'pq_us_sum'=>$pq_us,'pq_n'=>$sampled?1:0,'mem_sum'=>$mem,'mem_n'=>1,'err'=>$errors];
         if($split && !empty($this->health['split']))$inc+=$this->health_split_inc($route,max(0,$ms),$split);
         $max=['ms_max'=>max(0,$ms),'q_max'=>$nq,'mem_max'=>$mem,'mem_pct_max'=>$mem_pct];
-        $this->health_upsert($this->health_tables()['hourly'],['route'=>substr($route,0,120),'hour'=>$hour,'slot'=>mt_rand(0,3),'version'=>substr((string)EWS_VERSION,0,20)],$inc,$max,['last_at'=>gmdate('Y-m-d H:i:s')]);
+        $this->health_upsert($this->health_tables()['hourly'],['route'=>substr($route,0,120),'hour'=>$hour,'slot'=>wp_rand(0,3),'version'=>substr((string)EWS_VERSION,0,20)],$inc,$max,['last_at'=>gmdate('Y-m-d H:i:s')]);
     }
 
     /**
@@ -456,14 +458,18 @@ trait EWS_System_Health_Trait {
         $where=[];
         foreach($keys as $c=>$v){$where[]="`{$c}`=".(is_int($v)?'%d':'%s');$args[]=$v;}
         $sql="UPDATE {$table} SET ".implode(',',$sets).' WHERE '.implode(' AND ',$where);
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- the SQL is fixed text and prepare() fragments built in this function
         $changed=$wpdb->query($wpdb->prepare($sql,$args));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared
         if($changed)return;
         $row=$keys+$inc+$max+$set+$init;
         $wpdb->suppress_errors(true);
         $ok=$wpdb->insert($table,$row);
         $wpdb->suppress_errors(false);
         if(!$ok){
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- the SQL is fixed text and prepare() fragments built in this function
             $wpdb->query($wpdb->prepare($sql,$args));
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared
             if($wpdb->last_error!=='')$this->health['broken']=true;   // the table is missing: stop trying on this request
         }
     }
@@ -507,7 +513,7 @@ trait EWS_System_Health_Trait {
         if(!$this->health_enabled())return;
         if((string)get_option('ews_health_schema','')!==HealthSettings::SCHEMA)$this->ensure_health_schema();
         global $wpdb;
-        $lastday=(string)$wpdb->get_var("SELECT MAX(day) FROM {$this->health_tables()['daily']}");
+        $lastday=(string)$wpdb->get_var($wpdb->prepare("SELECT MAX(day) FROM %i",$this->health_tables()['daily']));
         $from=$lastday!==''?max(gmdate('Y-m-d',time()-6*86400),gmdate('Y-m-d',strtotime($lastday.' UTC')-86400)):gmdate('Y-m-d',time()-6*86400);
         $refused='';$batched=false;
         for($t=strtotime($from.' UTC');$t<=time();$t+=86400){   // days missed while cron was off included
@@ -540,7 +546,9 @@ trait EWS_System_Health_Trait {
         global $wpdb;
         $t=$this->health_tables();$cols=$this->health_sum_columns();
         $sum=implode(',',array_map(function($c){return "SUM({$c}) {$c}";},$cols));
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; column names and expressions come from fixed lists in the code
         $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT route,version,{$sum},MAX(ms_max) ms_max,MAX(q_max) q_max,MAX(mem_max) mem_max,MAX(mem_pct_max) mem_pct_max FROM {$t['hourly']} WHERE hour>=%s AND hour<=%s GROUP BY route,version",$day.' 00:00:00',$day.' 23:59:59'),ARRAY_A);
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         if(!$rows)return ['refused'=>'','batched'=>false];
         usort($rows,function($a,$b){return [$a['route'],0]<=>[$b['route'],0] ?: version_compare((string)$a['version'],(string)$b['version']);});   // older release first
         // The day's rows are replaced together (3.31.119): a write that fails keeps the rows of before (rebuilt at the next hourly run).
@@ -563,12 +571,16 @@ trait EWS_System_Health_Trait {
             $values=[];
             foreach($chunk as $row){
                 $parts=[];
+                // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- column names and expressions come from fixed lists in the code
                 foreach($cols as $c)$parts[]=$wpdb->prepare(in_array($c,['day','route','version','last_at'],true)?'%s':'%d',$row[$c]);
+                // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
                 $values[]='('.implode(',',$parts).')';
             }
             $sql="INSERT INTO {$t['daily']} (`".implode('`,`',$cols).'`) VALUES '.implode(',',$values);
             $quiet=$wpdb->suppress_errors(true);
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- the SQL is fixed text and prepare() fragments built in this function
             $ok=$wpdb->query($sql);
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared
             $wpdb->suppress_errors($quiet);
             if($ok!==false){$batched=true;continue;}
             if($refused==='')$refused=(string)$wpdb->last_error;   // shown on the Scheduled jobs tab (health_rollup())
@@ -576,7 +588,7 @@ trait EWS_System_Health_Trait {
         }
         $out=['refused'=>$refused,'batched'=>$batched];
         if(!$tx)return $out;
-        if($bad){$wpdb->query('ROLLBACK');error_log('Workforce One: the system health rows of '.$day.' could not be rebuilt; the previous ones are kept');}   // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- diagnostic data
+        if($bad){$wpdb->query('ROLLBACK');if(defined('WP_DEBUG')&&WP_DEBUG)error_log('Workforce One: the system health rows of '.$day.' could not be rebuilt; the previous ones are kept');}   // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- diagnostic data
         elseif($wpdb->query('COMMIT')===false)$wpdb->query('ROLLBACK');
         return $out;
     }
@@ -590,12 +602,16 @@ trait EWS_System_Health_Trait {
             'queries'=>['day',gmdate('Y-m-d',time()-min(30,$keep)*86400)],'errors'=>['day',gmdate('Y-m-d',time()-min(30,$keep)*86400)] ];
         foreach($cut as $k=>[$col,$before]){
             for($i=0;$i<25;$i++){
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; column names and expressions come from fixed lists in the code
                 $ids=array_map('intval',(array)$wpdb->get_col($wpdb->prepare("SELECT id FROM {$t[$k]} WHERE {$col}<%s ORDER BY id LIMIT 2000",$before)));
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                 if(!$ids)break;
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the IN list holds integers only
                 $wpdb->query("DELETE FROM {$t[$k]} WHERE id IN (".implode(',',$ids).')');
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
             }
         }
-        $rows=0;foreach($t as $table)$rows+=(int)$wpdb->get_var("SELECT COUNT(*) FROM {$table}");
+        $rows=0;foreach($t as $table)$rows+=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i",$table));
         update_option('ews_health_full',$rows>300000?1:0,false);
     }
 
@@ -604,7 +620,7 @@ trait EWS_System_Health_Trait {
         if(!$this->health_can_change())wp_die('Access denied');
         check_admin_referer('ews_health_purge');
         global $wpdb;
-        foreach($this->health_tables() as $table)$wpdb->query("DELETE FROM {$table}");
+        foreach($this->health_tables() as $table)$wpdb->query($wpdb->prepare("DELETE FROM %i",$table));
         foreach(['ews_health_findings','ews_health_alerts','ews_health_cron_last'] as $o)update_option($o,[],false);
         update_option('ews_health_full',0,false);
         $this->audit('health_data_deleted','system_health',0,'Collected System health data deleted');
@@ -632,7 +648,9 @@ trait EWS_System_Health_Trait {
         $hist=function($r){$h=[];for($i=0;$i<Stats::BUCKETS;$i++)$h[]=(int)$r['b'.$i];return $h;};
         $routes=[];
         $cols=implode(',',$this->health_sum_columns());
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; column names and expressions come from fixed lists in the code
         foreach((array)$wpdb->get_results($wpdb->prepare("SELECT route,day,version,{$cols},ms_max,mem_pct_max FROM {$t['daily']} WHERE day>=%s ORDER BY day,id",$day(9)),ARRAY_A) as $r){
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             $route=(string)$r['route'];$recent=$r['day']>=$day(2);$week=$r['day']>=$day(6);
             $x=$routes[$route]??null;
             if(!$x)$x=['n'=>0,'failed'=>0,'fatal'=>0,'hist'=>Stats::empty(),'ms_max'=>0,'pq_sum'=>0,'pq_n'=>0,'mem_pct'=>0,'max_repeat'=>0,'repeat_caller'=>'','rh'=>Stats::empty(),'rn'=>0,'bh'=>Stats::empty(),'bn'=>0,'rv'=>'','bv'=>'']+array_fill_keys($this->health_split_columns(),0);
@@ -651,13 +669,15 @@ trait EWS_System_Health_Trait {
             $routes[$route]['version']=$x['rv']!==$x['bv']?$x['rv']:'';
         }
         $queries=[];
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix
         foreach((array)$wpdb->get_results($wpdb->prepare("SELECT route,caller,MAX(us_max) us_max,MAX(max_repeat) max_repeat FROM {$t['queries']} WHERE day>=%s AND caller<>'' GROUP BY route,caller",$day(6)),ARRAY_A) as $q){
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             $ms=(int)round((int)$q['us_max']/1000);
             if(isset($routes[$q['route']]) && (int)$q['max_repeat']>$routes[$q['route']]['max_repeat']){$routes[$q['route']]['max_repeat']=(int)$q['max_repeat'];$routes[$q['route']]['repeat_caller']=(string)$q['caller'];}
             $queries[]=['route'=>(string)$q['route'],'caller'=>(string)$q['caller'],'ms_max'=>$ms];
         }
         $errors=[];
-        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT file,line,message,SUM(n) n FROM {$t['errors']} GROUP BY fp,file,line,message HAVING MIN(first_at)>=%s ORDER BY SUM(n) DESC LIMIT 20",gmdate('Y-m-d H:i:s',time()-86400)),ARRAY_A) as $e)$errors[]=['file'=>(string)$e['file'],'line'=>(int)$e['line'],'message'=>(string)$e['message'],'n'=>(int)$e['n']];
+        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT file,line,message,SUM(n) n FROM %i GROUP BY fp,file,line,message HAVING MIN(first_at)>=%s ORDER BY SUM(n) DESC LIMIT 20",$t['errors'],gmdate('Y-m-d H:i:s',time()-86400)),ARRAY_A) as $e)$errors[]=['file'=>(string)$e['file'],'line'=>(int)$e['line'],'message'=>(string)$e['message'],'n'=>(int)$e['n']];
         $last=get_option('ews_health_cron_last',[]);$last=is_array($last)?$last:[];$cron=[];
         // A job late at two summaries in a row is late; one late only now is usually waiting for the cron run this summary is part of.
         $seen=get_option('ews_health_late',[]);$seen=is_array($seen)?$seen:[];$now_late=[];
@@ -684,6 +704,7 @@ trait EWS_System_Health_Trait {
         $named=['app:default'=>__('App: Dashboard','workforce-one'),'rest:other'=>__('API: WordPress and other plugins','workforce-one'),'post:other'=>__('Actions: WordPress and other plugins','workforce-one'),
             'cron:other'=>__('Jobs: WordPress and other plugins','workforce-one'),'other:admin'=>__('Other wp-admin pages','workforce-one'),'other:front'=>__('Other pages of the site','workforce-one')];
         if(isset($named[$route]))return $named[$route];
+        // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- Navigation::DEFAULTS' labels, in the .po
         if(strpos($route,'app:')===0){$v=substr($route,4);$d=\WorkforceOne\Settings\Navigation::DEFAULTS[$v]['label']??null;return $d?sprintf(/* translators: %s: a page of the employee app */__('App: %s','workforce-one'),__($d,'workforce-one')):__('App: other page','workforce-one');}
         if(strpos($route,'cron:')===0)return sprintf(/* translators: %s: a scheduled job */__('Job: %s','workforce-one'),substr($route,5));
         return $route;
@@ -814,7 +835,9 @@ trait EWS_System_Health_Trait {
         $args=[$from];
         if($only!==''){$sql.=' AND route=%s';$args[]=$only;}
         $out=[];
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- the SQL is fixed text and prepare() fragments built in this function
         foreach((array)$wpdb->get_results($wpdb->prepare($sql.' GROUP BY route',$args),ARRAY_A) as $r){
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
             $n=max(1,(int)$r['n']);$h=[];for($i=0;$i<Stats::BUCKETS;$i++)$h[]=(int)$r['b'.$i];
             $out[(string)$r['route']]=['route'=>(string)$r['route'],'n'=>(int)$r['n'],'failed'=>(int)$r['failed'],'fatal'=>(int)$r['fatal'],'err'=>(int)$r['err'],'ms_max'=>(int)$r['ms_max'],'cost'=>(int)$r['ms_sum'],
                 'p50'=>Stats::percentile($h,0.5,(int)$r['ms_max']),'p95'=>Stats::percentile($h,0.95,(int)$r['ms_max']),'q_avg'=>(int)round((int)$r['q_sum']/$n),
@@ -833,7 +856,9 @@ trait EWS_System_Health_Trait {
         global $wpdb;
         $t=$this->health_tables();$cols=implode(',',array_map(function($i){return 'b'.$i;},range(0,Stats::BUCKETS-1)));
         $acc=[];
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; column names and expressions come from fixed lists in the code
         foreach((array)$wpdb->get_results($wpdb->prepare("SELECT day,version,n,q_sum,ms_max,{$cols} FROM {$t['daily']} WHERE route=%s AND day>=%s ORDER BY day,id",$route,gmdate('Y-m-d',time()-($days-1)*86400)),ARRAY_A) as $r){
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             $h=[];for($i=0;$i<Stats::BUCKETS;$i++)$h[]=(int)$r['b'.$i];
             $d=(string)$r['day'];
             $a=&$acc[$d];
@@ -890,20 +915,20 @@ trait EWS_System_Health_Trait {
         $tab=sanitize_key($_GET['tab']??'overview');
         if(!in_array($tab,['overview','route','jobs','queries','errors','settings'],true))$tab='overview';
         if($tab==='route' && !isset($_GET['route']))$tab='overview';   // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        $days=in_array((int)($_GET['days']??7),[1,7,30,90],true)?(int)($_GET['days']??7):7;
+        $days=intval(wp_unslash($_GET['days']??7));if(!in_array($days,[1,7,30,90],true))$days=7;
         $areas=['','wp-admin','App','Actions','API','Jobs','Other'];
-        $area=isset($_GET['area']) && in_array((string)wp_unslash($_GET['area']),$areas,true)?(string)wp_unslash($_GET['area']):'';
+        $area=sanitize_text_field(wp_unslash($_GET['area']??''));if(!in_array($area,$areas,true))$area='';
         $sort=sanitize_key($_GET['sort']??'cost');
-        $route=isset($_GET['route'])?preg_replace('/[^A-Za-z0-9_:\-\/{} .]/','',(string)wp_unslash($_GET['route'])):'';
+        $route=isset($_GET['route'])?preg_replace('/[^A-Za-z0-9_:\-\/{} .]/','',(string)wp_unslash($_GET['route'])):''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only route characters are kept
         $done=sanitize_key($_GET['health_done']??'');
         // phpcs:enable
         $vars=['on'=>$on,'tab'=>$tab,'days'=>$days,'area'=>$area,'areas'=>$areas,'sort'=>$sort,'route'=>$route,'base'=>admin_url('admin.php?page=ews31-system-health'),'features_url'=>admin_url('admin.php?page=ews31-features#ews-system-health'),
             'can_change'=>$this->health_can_change(),'post_url'=>admin_url('admin-post.php'),'settings'=>$this->health_settings(),'done'=>$done,'findings'=>[],'rows'=>[],'facts'=>[],'jobs'=>[],'queries'=>[],'errors'=>[],'detail'=>null,
             'rate'=>HealthSettings::rate($this->option('ews_health_sample_rate')),'retention'=>HealthSettings::retention($this->option('ews_health_retention_days')),'full'=>(bool)$this->option('ews_health_full'),'multisite'=>is_multisite(),
             'seconds'=>function($ms){return $this->health_seconds($ms);},'label'=>function($r){return $this->health_route_label($r);},'spark'=>function($v,$m=[]){return $this->health_spark($v,$m);}];
-        if(!$on){echo $this->render_template('admin/system-health',$vars);return;}
-        $rows=0;foreach($t as $table)$rows+=(int)$wpdb->get_var("SELECT COUNT(*) FROM {$table}");
-        $first=(string)$wpdb->get_var("SELECT MIN(day) FROM {$t['daily']}")?:(string)$wpdb->get_var("SELECT MIN(hour) FROM {$t['hourly']}");
+        if(!$on){$this->print_template('admin/system-health',$vars);return;}
+        $rows=0;foreach($t as $table)$rows+=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i",$table));
+        $first=(string)$wpdb->get_var($wpdb->prepare("SELECT MIN(day) FROM %i",$t['daily']))?:(string)$wpdb->get_var($wpdb->prepare("SELECT MIN(hour) FROM %i",$t['hourly']));
         $vars['facts']=['since'=>$first!==''?date_i18n(get_option('date_format'),strtotime($first.' UTC')):'—','rows'=>$rows,'rollup'=>(int)get_option('ews_health_rollup_at',0),
             'detail_off'=>defined('SAVEQUERIES') && !SAVEQUERIES];
         if($tab==='overview'){
@@ -916,7 +941,9 @@ trait EWS_System_Health_Trait {
             $order=['cost'=>function($a,$b){return $b['cost']<=>$a['cost'];},'runs'=>function($a,$b){return $b['n']<=>$a['n'];},'slow'=>function($a,$b){return $b['p95']<=>$a['p95'];},'name'=>function($a,$b){return strcmp($a['route'],$b['route']);}];
             uasort($stats,$order[$sort]??$order['cost']);
             $acc=[];   // route => day => [histogram, max, version]: a day split by a release is one point
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; column names and expressions come from fixed lists in the code
             foreach((array)$wpdb->get_results($wpdb->prepare("SELECT route,day,version,ms_max,".implode(',',array_map(function($i){return 'b'.$i;},range(0,Stats::BUCKETS-1)))." FROM {$t['daily']} WHERE day>=%s ORDER BY day,id",gmdate('Y-m-d',time()-13*86400)),ARRAY_A) as $d){
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
                 $h=[];for($i=0;$i<Stats::BUCKETS;$i++)$h[]=(int)$d['b'.$i];
                 $a=&$acc[$d['route']][$d['day']];
                 $a=['h'=>Stats::merge($a['h']??Stats::empty(),$h),'max'=>max((int)($a['max']??0),(int)$d['ms_max']),'version'=>(string)$d['version']];
@@ -937,18 +964,18 @@ trait EWS_System_Health_Trait {
             if($stat){$hs=$this->health_settings();$stat['slow_limit']=Routes::heavy($route)?(int)$hs['heavy_ms']:(int)$hs['slow_ms'];}
             $vars['detail']=['stat'=>$stat,'chart_time'=>$this->health_chart(['typical'=>array_column($d,'p50'),'slow (1 in 20)'=>array_column($d,'p95')],array_map(function($k){return date_i18n('j M',strtotime($k));},array_keys($d)),$marks,'ms'),
                 'chart_q'=>$this->health_chart([__('queries per load','workforce-one')=>array_column($d,'q')],array_map(function($k){return date_i18n('j M',strtotime($k));},array_keys($d)),$marks,'n')];
-            $vars['queries']=(array)$wpdb->get_results($wpdb->prepare("SELECT caller,shape,SUM(n) n,SUM(requests) requests,SUM(us_sum) us_sum,MAX(us_max) us_max,MAX(max_repeat) max_repeat FROM {$t['queries']} WHERE route=%s AND day>=%s GROUP BY caller,shape ORDER BY SUM(us_sum) DESC LIMIT 30",$route,gmdate('Y-m-d',time()-29*86400)),ARRAY_A);
-            $vars['errors']=(array)$wpdb->get_results($wpdb->prepare("SELECT level,file,line,message,SUM(n) n,MAX(last_at) last_at FROM {$t['errors']} WHERE route=%s AND day>=%s GROUP BY level,file,line,message ORDER BY SUM(n) DESC LIMIT 30",$route,gmdate('Y-m-d',time()-29*86400)),ARRAY_A);
+            $vars['queries']=(array)$wpdb->get_results($wpdb->prepare("SELECT caller,shape,SUM(n) n,SUM(requests) requests,SUM(us_sum) us_sum,MAX(us_max) us_max,MAX(max_repeat) max_repeat FROM %i WHERE route=%s AND day>=%s GROUP BY caller,shape ORDER BY SUM(us_sum) DESC LIMIT 30",$t['queries'],$route,gmdate('Y-m-d',time()-29*86400)),ARRAY_A);
+            $vars['errors']=(array)$wpdb->get_results($wpdb->prepare("SELECT level,file,line,message,SUM(n) n,MAX(last_at) last_at FROM %i WHERE route=%s AND day>=%s GROUP BY level,file,line,message ORDER BY SUM(n) DESC LIMIT 30",$t['errors'],$route,gmdate('Y-m-d',time()-29*86400)),ARRAY_A);
         }elseif($tab==='queries'){
-            $vars['queries']=(array)$wpdb->get_results($wpdb->prepare("SELECT route,caller,shape,SUM(n) n,SUM(requests) requests,SUM(us_sum) us_sum,MAX(us_max) us_max,MAX(max_repeat) max_repeat FROM {$t['queries']} WHERE day>=%s GROUP BY route,caller,shape ORDER BY SUM(us_sum) DESC LIMIT 50",gmdate('Y-m-d',time()-29*86400)),ARRAY_A);
+            $vars['queries']=(array)$wpdb->get_results($wpdb->prepare("SELECT route,caller,shape,SUM(n) n,SUM(requests) requests,SUM(us_sum) us_sum,MAX(us_max) us_max,MAX(max_repeat) max_repeat FROM %i WHERE day>=%s GROUP BY route,caller,shape ORDER BY SUM(us_sum) DESC LIMIT 50",$t['queries'],gmdate('Y-m-d',time()-29*86400)),ARRAY_A);
         }elseif($tab==='errors'){
-            $vars['errors']=(array)$wpdb->get_results($wpdb->prepare("SELECT level,file,line,message,SUM(n) n,MIN(first_at) first_at,MAX(last_at) last_at FROM {$t['errors']} WHERE day>=%s GROUP BY level,file,line,message ORDER BY MAX(last_at) DESC LIMIT 100",gmdate('Y-m-d',time()-29*86400)),ARRAY_A);
+            $vars['errors']=(array)$wpdb->get_results($wpdb->prepare("SELECT level,file,line,message,SUM(n) n,MIN(first_at) first_at,MAX(last_at) last_at FROM %i WHERE day>=%s GROUP BY level,file,line,message ORDER BY MAX(last_at) DESC LIMIT 100",$t['errors'],gmdate('Y-m-d',time()-29*86400)),ARRAY_A);
         }elseif($tab==='jobs'){
             $last=get_option('ews_health_cron_last',[]);$last=is_array($last)?$last:[];
             foreach(Routes::CRON_HOOKS as $hook){
                 $r='cron:'.$hook;$info=$this->health_cron_info($hook);$next=$info['next'];
-                $day=$wpdb->get_row($wpdb->prepare("SELECT SUM(n) n,SUM(failed) failed FROM {$t['hourly']} WHERE route=%s AND hour>=%s",$r,gmdate('Y-m-d H:i:s',time()-86400)),ARRAY_A);
-                $week=$wpdb->get_var($wpdb->prepare("SELECT SUM(failed) FROM {$t['daily']} WHERE route=%s AND day>=%s",$r,gmdate('Y-m-d',time()-6*86400)));
+                $day=$wpdb->get_row($wpdb->prepare("SELECT SUM(n) n,SUM(failed) failed FROM %i WHERE route=%s AND hour>=%s",$t['hourly'],$r,gmdate('Y-m-d H:i:s',time()-86400)),ARRAY_A);
+                $week=$wpdb->get_var($wpdb->prepare("SELECT SUM(failed) FROM %i WHERE route=%s AND day>=%s",$t['daily'],$r,gmdate('Y-m-d',time()-6*86400)));
                 $st=$this->health_route_stats(7,$r)[$r]??null;
                 $overdue=$next && $next<time()?(int)floor((time()-$next)/60):0;
                 $status=!$next?(in_array($hook,Routes::QUEUE_HOOKS,true)?'idle':'none'):(!empty($last[$hook]) && empty($last[$hook]['ok'])?'failed':($overdue>(int)$vars['settings']['cron_late_min']?'overdue':'ok'));
@@ -958,6 +985,6 @@ trait EWS_System_Health_Trait {
             $ie=get_option('ews_health_insert_error',null);
             $vars['insert_error']=is_array($ie)&&!empty($ie['error'])?['at'=>(int)($ie['at']??0),'error'=>(string)$ie['error']]:null;
         }
-        echo $this->render_template('admin/system-health',$vars);
+        $this->print_template('admin/system-health',$vars);
     }
 }

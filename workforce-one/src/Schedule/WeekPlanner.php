@@ -91,7 +91,7 @@ final class WeekPlanner
             $dayCount[$d]++;
         };
         $score = function (int $eid, string $d) use ($in, &$dayCount, $open, $people): float {
-            $w = (int) date('w', strtotime($d . ' 12:00:00'));
+            $w = (int) gmdate('w', strtotime($d . ' 12:00:00'));
             $s = 0.0;
             $pref = $in['options']['prefs'] ? ($in['prefs'][$eid][$w] ?? '') : '';
             // ±10: above everything else together, "Plan again" included, so a preferred day always wins (review 3.31.171).
@@ -100,7 +100,7 @@ final class WeekPlanner
             elseif ($in['options']['rotation'] && $in['history_weeks'] > 0) {
                 $h = $in['history'][$eid] ?? [];
                 $sum = 0;
-                foreach ($open as $od) $sum += (int) ($h[(int) date('w', strtotime($od . ' 12:00:00'))] ?? 0);
+                foreach ($open as $od) $sum += (int) ($h[(int) gmdate('w', strtotime($od . ' 12:00:00'))] ?? 0);
                 $mean = $open ? $sum / count($open) : 0;
                 $s += 2 * ($mean - (int) ($h[$w] ?? 0)) / max(1, $in['history_weeks']);
             }

@@ -138,10 +138,10 @@ trait EWS_Org_Moves_Trait {
         $employee_id=absint($_POST['employee_id']??0);
         $back=['page'=>'ews31-org-chart','focus'=>$employee_id];
         if(!$this->org_enabled())$this->org_redirect($back+['org_error'=>'off']);
-        $to=empty($_POST['no_manager'])?\WorkforceOne\Support\Picker::parse((string)wp_unslash($_POST['manager_ref']??'')):0;
+        $to=empty($_POST['no_manager'])?\WorkforceOne\Support\Picker::parse((string)wp_unslash($_POST['manager_ref']??'')):0; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Picker::parse() returns an id
         if(empty($_POST['no_manager']) && !$to)$this->org_redirect($back+['org_error'=>'manager']);
         $date=sanitize_text_field(wp_unslash($_POST['effective_date']??''));
-        $reason=MoveRules::reason(wp_unslash($_POST['reason']??''));
+        $reason=MoveRules::reason(wp_unslash($_POST['reason']??'')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- MoveRules::reason() cleans it
         $code=$this->org_move_check($employee_id,$to,$date,$reason,true);
         if($code)$this->org_redirect($back+['org_error'=>$code]);
         if(MoveRules::isScheduled($date,current_time('Y-m-d'))){

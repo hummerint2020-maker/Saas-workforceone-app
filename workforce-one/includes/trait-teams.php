@@ -87,11 +87,12 @@ trait EWS_Teams_Trait {
 
     /** wp-admin → Teams: create / edit a team (department, manager, members); archive teams. */
     public function admin_teams(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!current_user_can('manage_options'))wp_die('Access denied');
         $this->ensure_teams_schema(); $this->ensure_departments_schema();
         $teams=$this->services()->teams();
         $edit_id=absint($_GET['team_id']??0); $edit=$edit_id?$teams->activeById($edit_id):null;
-        echo $this->render_template('admin/teams',[ // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+        $this->print_template('admin/teams',[
             'edit'=>$edit,
             'selected'=>$edit?$teams->memberIds((int)$edit->id):[],
             'teams'=>$teams->adminList(),
@@ -100,6 +101,7 @@ trait EWS_Teams_Trait {
             'notice'=>isset($_GET['team_saved'])?'Team saved successfully.':(isset($_GET['team_deleted'])?'Team archived successfully.':''),
             'error'=>OrgRules::message('team',sanitize_key(wp_unslash($_GET['team_error']??''))),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function team_save(){

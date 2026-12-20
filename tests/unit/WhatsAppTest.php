@@ -2,6 +2,7 @@
 use PHPUnit\Framework\TestCase;
 use WorkforceOne\WhatsApp\Codes;
 use WorkforceOne\WhatsApp\Eligibility;
+use WorkforceOne\WhatsApp\LidSettings;
 use WorkforceOne\WhatsApp\LogFilter;
 use WorkforceOne\WhatsApp\LogRow;
 use WorkforceOne\WhatsApp\MessageText;
@@ -123,6 +124,11 @@ final class WhatsAppTest extends TestCase
         $this->assertSame(['m1', 'm9', 'm11'], array_column($p['items'], 'id'));
         $this->assertSame('+201001234567', $p['items'][0]['from']);
         $this->assertNull($p['items'][1]['from']);   // a hidden number cannot be matched
+        $this->assertNull($p['items'][1]['lid'], 'too short to be a hidden id');
+        $q = UmGateway::parseInbound((string) json_encode(['data' => [['id' => 'h1', 'interlocutor' => '214748364712345@lid'] + $base]]), 'acc_1');
+        $this->assertSame('lid:214748364712345', $q['items'][0]['lid'], 'its hidden id, read only while hidden-number linking is on (3.31.181)');
+        $this->assertNull($q['items'][0]['from']);
+        $this->assertNull($p['items'][0]['lid'], 'a number has no hidden id');
         $this->assertSame('2026-12-05T10:02:00Z', $p['items'][2]['at']);
         $this->assertNull(UmGateway::parseInbound('<html>', 'acc_1'));
 
@@ -395,5 +401,31 @@ final class WhatsAppTest extends TestCase
         $f = LogFilter::fromQuery(['period' => 'custom', 'from' => '2026-02-31', 'to' => '2027-01-01'], '2026-12-05', $k);
         $this->assertSame(['2026-11-29', '2026-12-05'], [$f['from'], $f['to']]);   // an impossible date and the future
         $this->assertSame('7', LogFilter::fromQuery(['period' => 'year'], '2026-12-05', $k)['period']);
+    }
+
+    /** Hidden numbers (3.31.181, docs/tasks/whatsapp-lid.md). */
+    public function testHiddenIds(): void
+    {
+        $this->assertSame('lid:123456789', PhoneNumber::hiddenId('123456789@lid'));
+        $this->assertSame('lid:123456789', PhoneNumber::hiddenId(' 123456789:12@lid '), 'the device suffix is dropped');
+        foreach (['abc@lid', '@lid', '1234@lid', '123456789@s.whatsapp.net', '+201001234567', '', str_repeat('1', 25) . '@lid', '12345@lid.x'] as $bad) {
+            $this->assertNull(PhoneNumber::hiddenId($bad), $bad);
+        }
+        $this->assertNull(PhoneNumber::normalise('123456789@lid'), 'still not a number');
+        $this->assertSame(20, Codes::LID_BAD_SITE_PER_HOUR);
+        $this->assertGreaterThan(Codes::BAD_PER_HOUR, Codes::LID_BAD_SITE_PER_HOUR);
+    }
+
+    public function testLidSettings(): void
+    {
+        $this->assertSame(['on' => 0, 'made' => 0, 'on_at' => 0], LidSettings::get(null));
+        $this->assertSame(['on' => 0, 'made' => 0, 'on_at' => 0], LidSettings::get('x'));
+        $this->assertSame(['on' => 1, 'made' => 1, 'on_at' => 50], LidSettings::get(['on' => '1', 'made' => 1, 'on_at' => '50']));
+        $off = LidSettings::get(null);
+        $this->assertSame(['on' => 1, 'made' => 1, 'on_at' => 100], LidSettings::fromPost(['wa_lid' => '1'], $off, 100, true));
+        $on = ['on' => 1, 'made' => 1, 'on_at' => 100];
+        $this->assertSame($on, LidSettings::fromPost(['wa_lid' => '1'], $on, 500, true), 'saved again: the first time stays');
+        $this->assertSame(['on' => 0, 'made' => 1, 'on_at' => 0], LidSettings::fromPost([], $on, 500, true), 'off: the columns stay made');
+        $this->assertSame(['on' => 0, 'made' => 0, 'on_at' => 0], LidSettings::fromPost([], $off, 500, false), 'never on: nothing made');
     }
 }

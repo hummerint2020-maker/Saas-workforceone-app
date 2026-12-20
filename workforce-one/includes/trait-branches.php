@@ -36,8 +36,10 @@ trait EWS_Branches_Trait {
         ) $c;");
         foreach([$this->schedule=>['location_id'=>'BIGINT UNSIGNED NULL'],$this->time_logs=>['location_id'=>'BIGINT UNSIGNED NULL','branch_flag'=>'VARCHAR(20) NULL']] as $table=>$cols){
             if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$table))!==$table)continue;
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
             $have=$wpdb->get_col("SHOW COLUMNS FROM {$table}",0);
             foreach($cols as $col=>$def)if(!in_array($col,$have,true))$wpdb->query("ALTER TABLE {$table} ADD COLUMN {$col} {$def}");
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         }
     }
 
@@ -45,7 +47,7 @@ trait EWS_Branches_Trait {
     private function branch_locations(){
         if(self::$ews_branch_locations===null){
             global $wpdb;self::$ews_branch_locations=[];
-            foreach((array)$wpdb->get_results("SELECT * FROM {$this->locations} WHERE active=1 ORDER BY name ASC") as $l)self::$ews_branch_locations[(int)$l->id]=$l;
+            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE active=1 ORDER BY name ASC",$this->locations)) as $l)self::$ews_branch_locations[(int)$l->id]=$l;
         }
         return self::$ews_branch_locations;
     }
@@ -70,7 +72,9 @@ trait EWS_Branches_Trait {
         $ids=array_values(array_unique(array_filter(array_map('intval',$employee_ids))));
         foreach(array_chunk($ids,500) as $chunk){
             $ph=implode(',',array_fill(0,count($chunk),'%d'));
+            // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare()
             foreach((array)$wpdb->get_results($wpdb->prepare("SELECT employee_id,location_id FROM {$wpdb->prefix}ews_employee_branches WHERE employee_id IN ($ph)",$chunk)) as $r)$out[(int)$r->employee_id][]=(int)$r->location_id;
+            // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
         }
         return $out;
     }
@@ -79,7 +83,7 @@ trait EWS_Branches_Trait {
     private function branch_planned_id($employee_id,$day){
         if($this->branch_settings()['mode']!=='schedule')return 0;
         global $wpdb;
-        $id=(int)$wpdb->get_var($wpdb->prepare("SELECT location_id FROM {$this->schedule} WHERE employee_id=%d AND work_date=%s LIMIT 1",(int)$employee_id,$day));
+        $id=(int)$wpdb->get_var($wpdb->prepare("SELECT location_id FROM %i WHERE employee_id=%d AND work_date=%s LIMIT 1",$this->schedule,(int)$employee_id,$day));
         return isset($this->branch_locations()[$id])?$id:0;
     }
 
@@ -141,7 +145,9 @@ trait EWS_Branches_Trait {
         $dph=implode(',',array_fill(0,count($days),'%s'));
         foreach(array_chunk(array_values(array_unique(array_map('intval',$employee_ids))),500) as $chunk){
             $eph=implode(',',array_fill(0,count($chunk),'%d'));
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare()
             foreach((array)$wpdb->get_results($wpdb->prepare("SELECT employee_id,work_date,location_id FROM {$this->schedule} WHERE location_id IS NOT NULL AND employee_id IN ($eph) AND work_date IN ($dph)",array_merge($chunk,$days))) as $r)$out[(int)$r->employee_id][$r->work_date]=(int)$r->location_id;
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
         }
         return $out;
     }
@@ -157,7 +163,9 @@ trait EWS_Branches_Trait {
             if(!in_array($branch_id,$mine,true)||!isset($this->branch_choices()[$branch_id]))return false;
             $id=$branch_id;
         }
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- table names are the plugin's own, built from $wpdb->prefix; the SET value is %d or NULL, chosen in code
         return (bool)$wpdb->query($wpdb->prepare("UPDATE {$this->schedule} SET location_id=".($id?'%d':'NULL')." WHERE employee_id=%d AND work_date=%s",...($id?[$id,(int)$employee_id,$date]:[(int)$employee_id,$date])));
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
     }
 
     /** May the current user change this employee's branches? Administrators always; with the permission, a manager for their department's people. */

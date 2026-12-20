@@ -782,7 +782,7 @@ New:
 - **N8:** Are the watermark line and the gateway's 30-day retention acceptable?
 - **N9:** Opt-in: the person types their number and sends START (proposal), or sends START only?
 - **N10:** Messages from unknown numbers: silence (proposal), or a single reply?
-- **N11:** Is it acceptable that a hidden number (LID) cannot link?
+- **N11:** Is it acceptable that a hidden number (LID) cannot link? → answered in 3.31.181: they link by the code alone, behind a switch (docs/tasks/whatsapp-lid.md).
 
 ## Owner's answers to §13 (cards, 2026-12-05) — binding
 - **N1:** a dedicated company number.

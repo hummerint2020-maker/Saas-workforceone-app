@@ -11,11 +11,24 @@ if (!defined('ABSPATH')) exit;
 final class Appearance
 {
     public const PRESETS = [
-        'indigo' => ['label' => 'Indigo Night', 'header_start' => '#13235B', 'header_end' => '#5B3FD9', 'highlight' => '#FFC83D', 'primary' => '#5B3FD9', 'font' => 'alexandria'],
-        'nile' => ['label' => 'Nile Teal', 'header_start' => '#0B3B3A', 'header_end' => '#11796C', 'highlight' => '#F2C14E', 'primary' => '#0F7C70', 'font' => 'cairo'],
-        'royal' => ['label' => 'Royal Blue', 'header_start' => '#0B2A6F', 'header_end' => '#2563EB', 'highlight' => '#FFFFFF', 'primary' => '#2563EB', 'font' => 'plex'],
-        'sunset' => ['label' => 'Sunset', 'header_start' => '#6B1730', 'header_end' => '#B8432A', 'highlight' => '#FFE3A3', 'primary' => '#C2410C', 'font' => 'tajawal'],
+        'indigo' => ['label' => 'Indigo Night', 'header_start' => '#13235B', 'header_end' => '#5B3FD9', 'highlight' => '#FFC83D', 'primary' => '#5B3FD9', 'font' => 'alexandria',
+            'dark' => ['bg' => '#0F1220', 'surface' => '#181C2E', 'ink' => '#E9EBF5', 'muted' => '#9AA0BC', 'line' => '#262B42', 'header_start' => '#0B1330', 'header_end' => '#3B2C8F']],
+        'nile' => ['label' => 'Nile Teal', 'header_start' => '#0B3B3A', 'header_end' => '#11796C', 'highlight' => '#F2C14E', 'primary' => '#0F7C70', 'font' => 'cairo',
+            'dark' => ['bg' => '#0C1414', 'surface' => '#152121', 'ink' => '#E6F0EE', 'muted' => '#93AAA6', 'line' => '#233534', 'header_start' => '#062221', 'header_end' => '#0B4F47']],
+        'royal' => ['label' => 'Royal Blue', 'header_start' => '#0B2A6F', 'header_end' => '#2563EB', 'highlight' => '#FFFFFF', 'primary' => '#2563EB', 'font' => 'plex',
+            'dark' => ['bg' => '#0D1220', 'surface' => '#161D30', 'ink' => '#E8EDF8', 'muted' => '#97A3BF', 'line' => '#25304A', 'header_start' => '#08193F', 'header_end' => '#173C93']],
+        'sunset' => ['label' => 'Sunset', 'header_start' => '#6B1730', 'header_end' => '#B8432A', 'highlight' => '#FFE3A3', 'primary' => '#C2410C', 'font' => 'tajawal',
+            'dark' => ['bg' => '#170F12', 'surface' => '#22181B', 'ink' => '#F3E8E8', 'muted' => '#B59DA0', 'line' => '#3A282C', 'header_start' => '#3E0D1B', 'header_end' => '#6E2718']],
     ];
+
+    /**
+     * Dark mode (3.31.194, docs/tasks/dark-mode.md): the colours wp-admin → Appearance can set for the dark
+     * theme. Empty = automatic (darkDefaults(): the preset's dark colours, or worked out from the brand).
+     */
+    public const DARK_FIELDS = ['dark_bg', 'dark_surface', 'dark_ink', 'dark_muted', 'dark_line', 'dark_primary', 'dark_header_start', 'dark_header_end', 'dark_highlight'];
+
+    /** Colours of the dark theme that are not set in Appearance: the status pairs read on the dark surfaces. */
+    public const DARK_STATUS = ['ok' => '#5BD39A', 'bad' => '#FF8FA6', 'warn' => '#FFC266', 'info' => '#8DB4FF', 'violet' => '#C3A8FF'];
 
     /** Bundled in assets/fonts/<key>/ (Arabic + Latin). 'variable' = one file covers every weight. */
     public const FONTS = [
@@ -69,6 +82,9 @@ final class Appearance
         'login_brand' => '1',
         'login_eye' => '1',
         'login_assist' => '0',          // Sign-in helpers (3.31.157, docs/tasks/login-assist.md): off by default
+        // Dark mode (3.31.194): '' = automatic.
+        'dark_bg' => '', 'dark_surface' => '', 'dark_ink' => '', 'dark_muted' => '', 'dark_line' => '',
+        'dark_primary' => '', 'dark_header_start' => '', 'dark_header_end' => '', 'dark_highlight' => '',
     ];
     public const LOGIN_BACKGROUNDS = ['theme' => 'Theme colours', 'color' => 'One colour', 'picture' => 'Picture'];
 
@@ -112,6 +128,7 @@ final class Appearance
             if (array_key_exists($f, $saved)) $out[$f] = (string) $saved[$f] === '0' ? '0' : '1';
         }
         if (array_key_exists('login_assist', $saved)) $out['login_assist'] = (string) $saved['login_assist'] === '1' ? '1' : '0';
+        foreach (self::DARK_FIELDS as $f) $out[$f] = self::hex($saved[$f] ?? '');
         return $out;
     }
 
@@ -162,12 +179,207 @@ final class Appearance
         if (!isset(self::PRESETS[$cfg['preset']]) ||!self::matchesPreset($cfg, $cfg['preset'])) {
             $cfg['preset'] = self::presetOf($cfg);
         }
+        $dark = self::darkFromPost($post, $prev, $cfg);
+        foreach (self::DARK_FIELDS as $f) $cfg[$f] = $dark['config'][$f];
+        $errors = array_merge($errors, $dark['errors']);
         // The login's own colour carries white text (logo line, help line).
         if (self::contrast($cfg['login_bg_color'], '#FFFFFF') < self::MIN_CONTRAST) {
             $errors[] = sprintf('Login background %s is too light for white text (%.1f : 1, needs %.1f). The previous colour was kept.', $cfg['login_bg_color'], self::contrast($cfg['login_bg_color'], '#FFFFFF'), self::MIN_CONTRAST);
             $cfg['login_bg_color'] = $prev['login_bg_color'];
         }
         return ['config' => $cfg, 'errors' => $errors];
+    }
+
+    /**
+     * The dark colours from the form. "Reset dark colours" (dark_reset=1) empties them all (automatic). A colour
+     * that leaves text hard to read is refused and the previous one kept, as for the light colours.
+     * @param array<string, mixed> $post
+     * @param array<string, string> $prev config() of the stored value
+     * @param array<string, string> $cfg  the new light settings (the automatic dark colours come from them)
+     * @return array{config: array<string, string>, errors: list<string>}
+     */
+    private static function darkFromPost(array $post, array $prev, array $cfg): array
+    {
+        $out = [];
+        $errors = [];
+        if ((string) ($post['dark_reset'] ?? '') === '1') {
+            foreach (self::DARK_FIELDS as $f) $out[$f] = '';
+            return ['config' => $out, 'errors' => []];
+        }
+        foreach (self::DARK_FIELDS as $f) {
+            if (!array_key_exists($f, $post)) { $out[$f] = $prev[$f]; continue; }
+            $raw = trim((string) $post[$f]);
+            $hex = self::hex($raw);
+            if ($raw !== '' && $hex === '') {
+                $errors[] = sprintf('%s: "%s" is not a colour like #1A2B3C. The previous colour was kept.', self::fieldLabel($f), $raw);
+                $hex = $prev[$f];
+            }
+            // The automatic colour typed in again is stored as automatic, so it follows later brand changes.
+            $out[$f] = $hex !== '' && strtoupper($hex) === strtoupper(self::darkDefaults($cfg)[substr($f, 5)]) ? '' : $hex;
+        }
+        // Each check: [the text's field, the background's field, what is read]. On a failure the colour that was set is
+        // refused (the text's first when both were) and the previous one kept; then the checks run again.
+        $checks = [
+            ['dark_ink', 'dark_bg', 'text on the page background'],
+            ['dark_ink', 'dark_surface', 'text on cards'],
+            ['dark_muted', 'dark_surface', 'grey text on cards'],
+            ['', 'dark_primary', 'white text on buttons'],
+            ['', 'dark_header_start', 'white text on the header'],
+            ['', 'dark_header_end', 'white text on the header'],
+            ['dark_header_start', 'dark_highlight', 'text on the highlight'],
+        ];
+        for ($round = 0; $round < 8; $round++) {
+            $p = self::darkPalette(array_merge($cfg, $out));
+            $failed = false;
+            foreach ($checks as [$fgField, $bgField, $what]) {
+                if ($bgField === 'dark_header_end' && $cfg['header_style'] === 'solid') continue;
+                $bg = $p[substr($bgField, 5)];
+                $fg = $bgField === 'dark_highlight' ? self::onColor($bg, $p['header_start']) : ($fgField !== '' ? $p[substr($fgField, 5)] : '#FFFFFF');
+                $ratio = self::contrast($fg, $bg);
+                if ($ratio >= self::MIN_CONTRAST) continue;
+                $f = $fgField !== '' && $out[$fgField] !== '' && $out[$fgField] !== $prev[$fgField] ? $fgField
+                    : ($out[$bgField] !== '' && $out[$bgField] !== $prev[$bgField] ? $bgField : '');
+                if ($f === '') {
+                    // Only colours that were already there (or automatic ones that followed a brand change): said, not refused.
+                    $errors[] = sprintf('The dark colours leave %s hard to read (%.1f : 1, needs %.1f). Please pick other dark colours.', $what, $ratio, self::MIN_CONTRAST);
+                    continue;
+                }
+                $errors[] = sprintf('%s %s leaves %s hard to read (%.1f : 1, needs %.1f). The previous colour was kept.', self::fieldLabel($f), $out[$f], $what, $ratio, self::MIN_CONTRAST);
+                $out[$f] = $prev[$f];
+                $failed = true;
+                break;
+            }
+            if (!$failed) break;
+        }
+        // The previous colours themselves may not pass against the new ones: then automatic.
+        $p = self::darkPalette(array_merge($cfg, $out));
+        if (self::contrast($p['ink'], $p['surface']) < self::MIN_CONTRAST || self::contrast($p['ink'], $p['bg']) < self::MIN_CONTRAST
+            || self::contrast($p['muted'], $p['surface']) < self::MIN_CONTRAST) {
+            $was = array_filter(['dark_bg', 'dark_surface', 'dark_ink', 'dark_muted'], static function ($f) use ($out) { return $out[$f] !== ''; });
+            foreach (['dark_bg', 'dark_surface', 'dark_ink', 'dark_muted'] as $f) $out[$f] = '';
+            if ($was) $errors[] = sprintf('The dark colours %s no longer read together with the new ones, so they were set back to automatic.', implode(', ', array_map([self::class, 'fieldLabel'], $was)));
+        }
+        return ['config' => $out, 'errors' => array_values(array_unique($errors))];
+    }
+
+    /**
+     * The automatic dark colours: the preset's when the light colours are a preset's, otherwise worked out from
+     * the brand (the same neutrals, the header colours darkened, the brand colour kept for buttons).
+     * @param array<string, string> $cfg config()
+     * @return array<string, string> bg, surface, ink, muted, line, primary, header_start, header_end, highlight
+     */
+    public static function darkDefaults(array $cfg): array
+    {
+        $c = self::config($cfg);
+        $preset = self::presetOf($c);
+        $base = self::PRESETS[$preset]['dark'] ?? null;
+        if ($base === null) {
+            $base = self::PRESETS['indigo']['dark'];
+            $base['header_start'] = self::mix($c['header_start'], '#000000', 0.45);
+            $base['header_end'] = self::mix($c['header_end'], '#000000', 0.45);
+        }
+        // The brand colour stays the button colour (it already carries white text, as the light theme checks).
+        $base['primary'] = $c['primary'];
+        $base['highlight'] = $c['highlight'];
+        return $base;
+    }
+
+    /**
+     * The dark colours in use: the ones set in Appearance over the automatic ones.
+     * @param array<string, string> $cfg config()
+     * @return array<string, string>
+     */
+    public static function darkPalette(array $cfg): array
+    {
+        $c = self::config($cfg);
+        $p = self::darkDefaults($c);
+        foreach (self::DARK_FIELDS as $f) {
+            if ($c[$f] !== '') $p[substr($f, 5)] = $c[$f];
+        }
+        return $p;
+    }
+
+    /**
+     * The dark theme's CSS (only printed while dark mode is on, includes/trait-dark-mode.php). It sets the
+     * tokens the stylesheets read (assets/css/app-*.css write var(--wfo-<role>,<light colour>)) for:
+     * - data-wfo-theme="dark" (the employee chose Dark);
+     * - data-wfo-theme="system" while the phone is set to dark.
+     * The attribute is on <html> (so windows added to <body> follow) and on the app's wrapper (for themes
+     * that drop it from <html>). Screen only: printing stays light.
+     * @param array<string, string> $cfg config()
+     */
+    public static function darkCss(array $cfg): string
+    {
+        $vars = '';
+        $legacy = '';
+        foreach (self::darkVars($cfg) as $k => $v) {
+            if (strpos($k, '--wfo-') === 0) $vars .= $k . ':' . $v . ';';
+            else $legacy .= $k . ':' . $v . ';';
+        }
+        $vars .= 'color-scheme:dark';
+        // The --wfo-* tokens on <html> too (windows added to <body>); the older stylesheet's own names (--ink, --bg...) only on
+        // the app, so a site theme that uses the same names keeps its own colours around the app.
+        $sel = static function (string $t, bool $html): string {
+            return implode(',', array_merge($html ? ['html[data-wfo-theme=' . $t . ']'] : [], [
+                'html[data-wfo-theme=' . $t . '] .ews-app.wfo-app',
+                '.ews-app.wfo-app[data-wfo-theme=' . $t . ']',
+                'html[data-wfo-theme=' . $t . '] .ews-login-wrap.wfo-login',
+                '.ews-login-wrap.wfo-login[data-wfo-theme=' . $t . ']',
+            ]));
+        };
+        $block = static function (string $t) use ($sel, $vars, $legacy): string {
+            return $sel($t, true) . '{' . $vars . '}' . $sel($t, false) . '{' . $legacy . '}';
+        };
+        return '@media screen{' . $block('dark') . '}'
+            . '@media screen and (prefers-color-scheme:dark){' . $block('system') . '}';
+    }
+
+    /**
+     * The dark tokens.
+     * @param array<string, string> $cfg config()
+     * @return array<string, string>
+     */
+    public static function darkVars(array $cfg): array
+    {
+        $c = self::config($cfg);
+        $p = self::darkPalette($c);
+        $solid = $c['header_style'] === 'solid';
+        $mid = self::mix($p['header_start'], $p['header_end'], 0.5);
+        // The brand colour as text on the dark cards: lightened until it reads.
+        $priInk = $p['primary'];
+        for ($i = 1; $i <= 10 && self::contrast($priInk, $p['surface']) < self::MIN_CONTRAST; $i++) $priInk = self::mix($p['primary'], '#FFFFFF', $i / 10);
+        $v = [
+            '--wfo-hero' => $solid ? $p['header_start'] : sprintf('linear-gradient(135deg,%s 0%%,%s 55%%,%s 100%%)', $p['header_start'], $mid, $p['header_end']),
+            '--wfo-hero-start' => $p['header_start'],
+            '--wfo-hero-mid' => $solid ? $p['header_start'] : $mid,
+            '--wfo-hl' => $p['highlight'],
+            '--wfo-hl-ink' => self::onColor($p['highlight'], $p['header_start']),
+            '--wfo-pri' => $p['primary'],
+            '--wfo-pri-dark' => self::mix($p['primary'], '#000000', 0.18),
+            '--wfo-pri-soft' => self::mix($p['primary'], $p['surface'], 0.78),
+            '--wfo-pri-ink' => $priInk,
+            '--wfo-on-pri' => '#FFFFFF',
+            '--wfo-bg' => $p['bg'],
+            '--wfo-surface' => $p['surface'],
+            '--wfo-surface-2' => self::mix($p['surface'], $p['ink'], 0.06),
+            '--wfo-ink' => $p['ink'],
+            '--wfo-ink-2' => self::mix($p['ink'], $p['muted'], 0.3),
+            '--wfo-muted' => $p['muted'],
+            '--wfo-muted-2' => $p['muted'],
+            '--wfo-line' => $p['line'],
+            '--wfo-line-2' => $p['line'],
+            '--wfo-line-strong' => self::mix($p['line'], $p['ink'], 0.18),
+            '--wfo-shadow' => '0 8px 24px rgba(0,0,0,.35)',
+        ];
+        foreach (self::DARK_STATUS as $k => $hex) {
+            $v['--wfo-' . $k] = $hex;
+            $v['--wfo-' . $k . '-soft'] = self::mix($hex, $p['surface'], 0.84);
+            $v['--wfo-' . $k . '-line'] = self::mix($hex, $p['surface'], 0.6);
+        }
+        // The older stylesheet's own names (assets/css/workforce-one.css).
+        $v += ['--ink' => $p['ink'], '--muted' => $p['muted'], '--line' => $p['line'], '--bg' => $p['bg'],
+            '--purple-soft' => $v['--wfo-pri-soft'], '--ews-ui-ink' => $p['ink']];
+        return $v;
     }
 
     /** The preset whose colours these are, or 'custom'. @param array<string, string> $cfg */
@@ -291,7 +503,9 @@ final class Appearance
 
     public static function fieldLabel(string $f): string
     {
-        return ['header_start' => 'Header colour (start)', 'header_end' => 'Header colour (end)', 'highlight' => 'Highlight colour', 'primary' => 'Main colour'][$f] ?? $f;
+        return ['header_start' => 'Header colour (start)', 'header_end' => 'Header colour (end)', 'highlight' => 'Highlight colour', 'primary' => 'Main colour',
+            'dark_bg' => 'Dark: page background', 'dark_surface' => 'Dark: cards', 'dark_ink' => 'Dark: text', 'dark_muted' => 'Dark: grey text', 'dark_line' => 'Dark: lines',
+            'dark_primary' => 'Dark: main colour', 'dark_header_start' => 'Dark: header colour (start)', 'dark_header_end' => 'Dark: header colour (end)', 'dark_highlight' => 'Dark: highlight colour'][$f] ?? $f;
     }
 
     /** @return array{0:int,1:int,2:int} */

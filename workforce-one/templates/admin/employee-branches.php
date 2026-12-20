@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee Branches (3.31.72): each employee's main branch and other branches. Shown on Work Locations
  * and, for a manager with "Manage Employee Branches", on its own page (their department only). 50 a
@@ -21,7 +22,7 @@
  */
 if (!defined('ABSPATH')) exit;
 $modes = ['single' => 'One branch: other branches are kept but not used until the mode changes.', 'any' => 'Any of their branches: an employee can sign in at their main branch or any other branch below.', 'schedule' => 'By the schedule: the Attendance planner can plan a day at any of these branches.'];
-$link = static function (int $n) use ($search, $page_url) { return esc_url(add_query_arg(array_filter(['paged' => $n > 1 ? $n : null, 's' => $search !== '' ? $search : null]), $page_url) . '#ews-employee-branches'); };
+$link = static function (int $n) use ($search, $page_url) { return add_query_arg(array_filter(['paged' => $n > 1 ? $n : null, 's' => $search !== '' ? $search : null]), $page_url) . '#ews-employee-branches'; };
 $nonce = wp_create_nonce('ews_employee_location_save_v321');
 ?>
 <p>Mode: <strong><?php echo esc_html($modes[$mode] ?? $mode); ?></strong> <a href="<?php echo esc_url($features_url); ?>">Change</a></p>
@@ -30,8 +31,8 @@ $nonce = wp_create_nonce('ews_employee_location_save_v321');
     <input type="search" name="s" value="<?php echo esc_attr($search); ?>" placeholder="Name or domain name" aria-label="Search employees">
     <button class="button">Search</button><?php if ($search !== ''): ?> <a class="button-link" href="<?php echo esc_url($page_url . '#ews-employee-branches'); ?>">Clear</a><?php endif; ?>
     <span style="margin-inline-start:auto"><?php echo esc_html(sprintf('%d employees', $total)); ?><?php if ($pages > 1): ?> · <?php echo esc_html(sprintf('Page %1$d of %2$d', $paged, $pages)); ?>
-        <?php if ($paged > 1): ?><a class="button" href="<?php echo $link($paged - 1); ?>">&lsaquo; Previous</a><?php endif; ?>
-        <?php if ($paged < $pages): ?><a class="button" href="<?php echo $link($paged + 1); ?>">Next &rsaquo;</a><?php endif; ?><?php endif; ?></span>
+        <?php if ($paged > 1): ?><a class="button" href="<?php echo esc_url($link($paged - 1)); ?>">&lsaquo; Previous</a><?php endif; ?>
+        <?php if ($paged < $pages): ?><a class="button" href="<?php echo esc_url($link($paged + 1)); ?>">Next &rsaquo;</a><?php endif; ?><?php endif; ?></span>
 </form>
 <table class="widefat striped"><thead><tr><th>Employee</th><th>Domain</th><th>Main Branch</th><th>Other Branches</th><th></th></tr></thead><tbody>
 <?php if (!$rows): ?><tr><td colspan="5"><?php echo $search !== '' ? 'No employee matches this search.' : 'No active employees configured.'; ?></td></tr><?php endif; ?>
@@ -46,7 +47,7 @@ $nonce = wp_create_nonce('ews_employee_location_save_v321');
             <?php foreach ($choices as $lid => $loc): ?><option value="<?php echo (int) $lid; ?>" <?php echo in_array((int) $lid, $mine, true) ? 'selected' : ''; ?>><?php echo esc_html($loc->name); ?></option><?php endforeach; ?>
         </select>
         <?php $hidden = array_diff($mine, array_keys($choices)); if ($hidden): ?><br><small>Also: <?php echo esc_html(implode(', ', array_map(static function ($id) use ($locations) { return isset($locations[$id]) ? $locations[$id]->name : '#' . $id; }, $hidden))); ?></small><?php endif; ?></td>
-        <td><form id="<?php echo esc_attr($f); ?>" method="post" action="<?php echo esc_url($post_url); ?>"><input type="hidden" name="_wpnonce" value="<?php echo esc_attr($nonce); ?>"><input type="hidden" name="action" value="ews_employee_location_save_v321"><input type="hidden" name="employee_id" value="<?php echo $eid; ?>"><input type="hidden" name="branches_form" value="1"><button class="button button-small">Save</button></form></td>
+        <td><form id="<?php echo esc_attr($f); ?>" method="post" action="<?php echo esc_url($post_url); ?>"><input type="hidden" name="_wpnonce" value="<?php echo esc_attr($nonce); ?>"><input type="hidden" name="action" value="ews_employee_location_save_v321"><input type="hidden" name="employee_id" value="<?php echo (int) $eid; ?>"><input type="hidden" name="branches_form" value="1"><button class="button button-small">Save</button></form></td>
     </tr>
 <?php endforeach; ?>
 </tbody></table>

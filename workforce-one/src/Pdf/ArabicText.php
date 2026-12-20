@@ -147,7 +147,7 @@ final class ArabicText
     public static function codepoints(string $text): array
     {
         $out = [];
-        foreach (preg_split('//u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $ch) $out[] = (int) mb_ord($ch, 'UTF-8');
+        foreach (preg_split('//u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $ch) $out[] = Utf8::ord($ch);
         return $out;
     }
 }

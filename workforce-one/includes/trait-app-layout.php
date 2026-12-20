@@ -16,10 +16,12 @@ trait EWS_App_Layout_Trait {
     private $app_header_greeting=null;
 
     public function app(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         // A daily worker's own page (mobile + PIN, no WordPress account): open without logging in.
         if(sanitize_key($_GET['ews_view']??'')==='worker')return $this->dw_worker_page();
         if(!is_user_logged_in())return $this->login_page();
         return $this->render_app_view(sanitize_key($_GET['ews_view']??'dashboard'));
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function app_forced_view($view){
@@ -48,6 +50,7 @@ trait EWS_App_Layout_Trait {
     }
 
     private function render_app_view($view){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         // A swap notification opened after the swap moved on, or the answer to the last swap waiting (3.31.124):
         // My approvals says so instead of the Dashboard.
         // The My approvals page reads every card in full, so the permission check below builds them once, in full, not light then full (3.31.148).
@@ -87,6 +90,7 @@ trait EWS_App_Layout_Trait {
         $titles=['pay'=>__('My Pay','workforce-one'),'dashboard'=>__('Dashboard','workforce-one'),'schedule'=>__('Schedule','workforce-one'),'time'=>__('Time','workforce-one'),'attendance'=>__('Attendance','workforce-one'),'employees'=>__('Employees','workforce-one'),'reports'=>__('Reports','workforce-one'),'attendance-insights'=>__('Attendance Insights','workforce-one'),'vacation'=>__('Leave','workforce-one'),'overtime'=>__('Overtime','workforce-one'),'corrections'=>__('Corrections','workforce-one'),'sites'=>__('My sites','workforce-one'),'payout'=>__('Payout','workforce-one'),'tasks'=>__('Tasks','workforce-one'),'notifications'=>__('Notifications','workforce-one'),'profile'=>__('My Profile','workforce-one'),'people'=>__('People','workforce-one'),'employee'=>__('Employee Profile','workforce-one'),'presence'=>__('Presence Verification','workforce-one'),'polls'=>__('Polls','workforce-one'),'team'=>__('My team','workforce-one'),'approvals'=>__('My approvals','workforce-one'),'requests'=>__('My requests','workforce-one')];
         // A colleague's profile belongs to People in the menu.
         return $this->layout($titles[$view]??ucwords(str_replace('-',' ',$view)),$content,$view==='employee'?'people':$view);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     /** Menu items from View Navigation, limited to the views this user may open. */
@@ -153,7 +157,7 @@ trait EWS_App_Layout_Trait {
         $clock=$bar['center']&&$emp?\WorkforceOne\Ui\MobileBar::clockState($this->today_events((int)$emp->id),true):'';
         $occ=$this->occasion_frame($active);   // Occasions (3.31.145): all '' while off
         return $this->render_template('app/layout',['occasion'=>$occ,
-            'title'=>$title,'body'=>$body,'active'=>$active,'skeleton'=>$this->skeleton_enabled(),'greeting'=>$this->app_header_greeting,'desktop_items'=>$desktop,'mobile_items'=>$mobile,'bar'=>$bar,'clock_state'=>$clock,
+            'title'=>$title,'body'=>$body,'active'=>$active,'skeleton'=>$this->skeleton_enabled(),'theme'=>$this->app_theme(),'greeting'=>$this->app_header_greeting,'desktop_items'=>$desktop,'mobile_items'=>$mobile,'bar'=>$bar,'clock_state'=>$clock,
             // The built-in tagline is translated; one typed in Appearance is shown as entered.
             'company_name'=>$look['company_name'],'app_name'=>$look['app_name'],'logo_url'=>$look['logo_url'],
             'tagline'=>$look['tagline']===\WorkforceOne\Settings\Appearance::DEFAULTS['tagline']?__('One Platform. One Team. One Goal.','workforce-one'):$look['tagline'],
@@ -177,10 +181,13 @@ trait EWS_App_Layout_Trait {
         $css=$faces.\WorkforceOne\Settings\Appearance::cssVars($cfg,'.wfo-login');
         if($cfg['login_bg']==='color')$css.='.wfo-login{--wfo-login-bg:'.$cfg['login_bg_color'].'}';
         if($cfg['login_bg']==='picture')$css.='.wfo-login{--wfo-login-bg:linear-gradient(rgba(10,16,40,.55),rgba(10,16,40,.75)),url("'.esc_url_raw($cfg['login_bg_image']).'") center/cover no-repeat '.$cfg['login_bg_color'].'}';
+        // Dark mode (3.31.194): the login follows the phone. On the app page the shell's style already carries it.
+        if(!wp_style_is('workforce-one-shell','enqueued'))$css.=$this->dark_mode_css();
         wp_add_inline_style('workforce-one-login',$css);
     }
 
     public function login_page(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- the sign-in page: the query values only pick the message shown and the validated return address
         wp_enqueue_style('workforce-one'); // already enqueued on the app page; needed for [employee_login] elsewhere
         $this->enqueue_login_assets();
         $cfg=$this->appearance();
@@ -188,9 +195,9 @@ trait EWS_App_Layout_Trait {
         $occ=$this->occasion_login();   // Occasions (3.31.145): all '' while off
         if(is_user_logged_in()){
             $url=remove_query_arg(['login','loggedout','login_error'])?:home_url('/');
-            return $this->render_template('app/login',['occasion'=>$occ,'signed_in'=>true,'brand'=>$brand,'cfg'=>$cfg,'open_url'=>$url,'logout_url'=>wp_logout_url(add_query_arg('loggedout','1',$url)),'form'=>'','lost_password_url'=>'','error'=>'','message'=>'','worker_url'=>'']);
+            return $this->render_template('app/login',['theme'=>$this->dark_mode_enabled()?'system':'','occasion'=>$occ,'signed_in'=>true,'brand'=>$brand,'cfg'=>$cfg,'open_url'=>$url,'logout_url'=>wp_logout_url(add_query_arg('loggedout','1',$url)),'form'=>'','lost_password_url'=>'','error'=>'','message'=>'','worker_url'=>'']);
         }
-        $redirect=esc_url_raw(remove_query_arg(['login_error','loggedout'],wp_unslash($_GET['redirect_to']??(get_permalink()?:home_url('/')))));
+        $redirect=esc_url_raw(remove_query_arg(['login_error','loggedout'],isset($_GET['redirect_to'])?sanitize_url(wp_unslash($_GET['redirect_to'])):(get_permalink()?:home_url('/'))));
         // Mark this form so a failed login comes back here (app_login_failed) instead of wp-login.php.
         $marker=function($html){return $html.'<input type="hidden" name="ews_app_login" value="1">';};
         add_filter('login_form_bottom',$marker);
@@ -212,12 +219,13 @@ trait EWS_App_Layout_Trait {
         // Logged out on purpose: a Sign In note and the schedule kept on this phone go too (3.31.118; the app page does it in its footer,
         // this login page may have none).
         $clear=isset($_GET['loggedout'])?"<script>try{localStorage.removeItem('ewsPendingAttempt');localStorage.removeItem('ewsOfflineSchedule');}catch(e){}</script>":'';
-        return $clear.$this->render_template('app/login',['occasion'=>$occ,
+        return $clear.$this->render_template('app/login',['theme'=>$this->dark_mode_enabled()?'system':'','occasion'=>$occ,
             'signed_in'=>false,'brand'=>$brand,'cfg'=>$cfg,'open_url'=>'','logout_url'=>'',
             'form'=>$form,'lost_password_url'=>$lost,'worker_url'=>$this->dw_self_anywhere()?$this->dw_worker_url():'',
             'error'=>!isset($_GET['login_error'])?'':($_GET['login_error']==='empty'?__('Please enter your username and password.','workforce-one'):__('The username or password is incorrect. Please try again.','workforce-one')),
             'message'=>isset($_GET['loggedout'])?__('You have been logged out successfully.','workforce-one'):'',
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     /**
@@ -225,19 +233,23 @@ trait EWS_App_Layout_Trait {
      * wp_login_failed for those two errors, so without this the person landed on wp-login.php.
      */
     public function app_login_empty($user){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- WordPress's own sign-in (wp_signon) has no nonce; only the app form's flag and its validated redirect are read
         if(empty($_POST['ews_app_login'])||!is_wp_error($user))return $user;
         if(!in_array($user->get_error_code(),['empty_username','empty_password'],true))return $user;   // the first code, as core's own wp_login_failed gate
         $back=wp_validate_redirect(esc_url_raw(wp_unslash($_POST['redirect_to']??'')),home_url('/'));
         wp_safe_redirect(add_query_arg('login_error','empty',remove_query_arg(['login_error','loggedout'],$back)));
         exit;
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** wp_login_failed: a failed login from the app's form goes back to the app with an error. */
     public function app_login_failed($username=''){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- WordPress's own sign-in (wp_signon) has no nonce; only the app form's flag and its validated redirect are read
         if(empty($_POST['ews_app_login']))return;
         $back=wp_validate_redirect(esc_url_raw(wp_unslash($_POST['redirect_to']??'')),home_url('/'));
         wp_safe_redirect(add_query_arg('login_error','1',remove_query_arg(['login_error','loggedout'],$back)));
         exit;
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     public function after_logout(){

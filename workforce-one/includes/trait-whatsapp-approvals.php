@@ -47,7 +47,8 @@ trait EWS_WhatsApp_Approvals_Trait {
     public function whatsapp_approval_scan(array $uids,$baseline=false){
         if(!$uids||!$this->whatsapp_w2_on())return [];
         $store=$this->whatsapp_store();$s=$this->whatsapp_approvals();$ws=$this->whatsapp_settings();$now=time();
-        $contacts=array_filter($store->contactsOf($uids),function($c){return !empty($c->approve)&&$c->state==='confirmed';});
+        $lidOff=$this->whatsapp_lid_made()&&!$this->whatsapp_lid_on();   // code-linked people get no prompt while their replies are not read (3.31.181)
+        $contacts=array_filter($store->contactsOf($uids),function($c)use($lidOff){return !empty($c->approve)&&$c->state==='confirmed'&&!($lidOff&&($c->linked_via??'')==='lid');});
         if(!$contacts)return [];
         $uids=array_keys($contacts);
         $rows=$this->services()->approvalReads()->waitingForUsers('vacation',['leave'],$uids);
@@ -143,15 +144,16 @@ trait EWS_WhatsApp_Approvals_Trait {
      * sent before the prompt expired, owner OQ9).
      * @param array<string,mixed> $m the received message (reply_to, reply_ext)
      */
-    private function whatsapp_command($c,array $m,$kind,$reason,$at,$now,$key){
+    private function whatsapp_command($c,array $m,$kind,$reason,$at,$now,$key,$fromHash=null){
         $store=$this->whatsapp_store();$uid=(int)$c->user_id;
+        $fromHash=$fromHash!==null?(string)$fromHash:(string)$c->number_hash;   // who sent it: the number's hash, or a hidden id's (3.31.181)
         // Someone who never turned it on: any other message, as in W1 (no how-to for an employee's "ok"; review W2, 3).
         if(empty($c->approve)){$store->updateInbound($key,['kind'=>'other']);return;}
         $store->updateInbound($key,['kind'=>$kind===ReplyParser::APPROVE?'approve':($kind===ReplyParser::REJECT?'reject':'unclear')]);
         if($c->state!=='confirmed')return;   // paused, stopped or waiting for START: nothing is sent to them
-        $once=function($what)use($store,$c,$key,$now,$uid){   // an answer that is not a decision: at most once an hour
+        $once=function($what)use($store,$key,$now,$uid,$fromHash){   // an answer that is not a decision: at most once an hour
             $store->updateInbound($key,['kind'=>'hint']);
-            if($store->inboundCount((string)$c->number_hash,'hint',$this->whatsapp_utc($now-3600))<=1)$this->whatsapp_decision_reply($uid,$what);
+            if($store->inboundCount($fromHash,'hint',$this->whatsapp_utc($now-3600))<=1)$this->whatsapp_decision_reply($uid,$what);
         };
         if($this->whatsapp_needs_reconfirm($c,$this->whatsapp_settings())){$once('app');return;}
         $t=$m['reply_to']!==''||$m['reply_ext']!==''?$store->tokenByReply($uid,[$m['reply_to'],$m['reply_ext']]):null;
@@ -160,6 +162,8 @@ trait EWS_WhatsApp_Approvals_Trait {
         if($kind===ReplyParser::OTHER){if($t->state==='open')$once('hint');return;}
         if($t->state!=='open'){$this->whatsapp_decision_reply($uid,in_array($t->state,['used','claimed'],true)?'already':($t->outcome==='moved'?'moved':($t->outcome==='decided'?'decided':'expired')));return;}
         $sent=$at?min($at,$now):$now;
+        // Linked by the code alone (owner O2): the typed number is unproven, so only the hidden id decides; the prompt stays open.
+        if(($c->linked_via??'')==='lid'&&!hash_equals((string)($c->lid_hash??''),$fromHash)){$this->whatsapp_decision_reply($uid,'expired');return;}
         if(!hash_equals((string)$t->number_hash,(string)$c->number_hash)){$store->updateToken((int)$t->id,['state'=>'void','outcome'=>'number']);$this->whatsapp_decision_reply($uid,'expired');return;}
         if(strtotime((string)$t->expires_at.' UTC')<=$sent){$store->updateToken((int)$t->id,['state'=>'expired','outcome'=>'expired']);$this->whatsapp_decision_reply($uid,'expired');return;}
         if(!$this->whatsapp_w2_on()||empty($c->approve)){$this->whatsapp_decision_reply($uid,'off');return;}
@@ -277,7 +281,10 @@ trait EWS_WhatsApp_Approvals_Trait {
 
     /** Whether My Profile shows the approvals line to this person: W2 on and they are, or were, an approver. */
     private function whatsapp_approvals_offer($uid){
-        return $this->whatsapp_w2_on()&&$this->services()->approvalReads()->hasAnyStep((int)$uid);
+        if(!$this->whatsapp_w2_on())return false;
+        // Linked by the code alone while hidden numbers are off: their replies are not read, so no approving (owner O1, 3.31.181).
+        if($this->whatsapp_lid_made()&&!$this->whatsapp_lid_on()&&(string)($this->whatsapp_store()->contactByUser((int)$uid)->linked_via??'')==='lid')return false;
+        return $this->services()->approvalReads()->hasAnyStep((int)$uid);
     }
 
     /** The person turns approving from WhatsApp on or off (My Profile, with the kinds). */

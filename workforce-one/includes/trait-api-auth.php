@@ -196,7 +196,7 @@ trait EWS_Api_Auth_Trait {
         if(isset(self::$api_token_cache[$hash]))return self::$api_token_cache[$hash];
         if(Tokens::kindOf($token,$this->api_site_id(),Tokens::ACCESS)===null)return self::$api_token_cache[$hash]=ErrorMap::TOKEN_INVALID;
         global $wpdb;$t=$this->api_tables();
-        $row=$wpdb->get_row($wpdb->prepare("SELECT k.id,k.device_id,k.user_id,k.expires_at,k.revoked_at,d.public_id,d.platform,d.model,d.app_version,d.created_at device_created_at,d.last_seen_at,d.revoked_at device_revoked_at,d.expires_at session_expires_at FROM {$t['tokens']} k JOIN {$t['devices']} d ON d.id=k.device_id WHERE k.token_hash=%s AND k.kind='access' LIMIT 1",$hash),ARRAY_A);
+        $row=$wpdb->get_row($wpdb->prepare("SELECT k.id,k.device_id,k.user_id,k.expires_at,k.revoked_at,d.public_id,d.platform,d.model,d.app_version,d.created_at device_created_at,d.last_seen_at,d.revoked_at device_revoked_at,d.expires_at session_expires_at FROM %i k JOIN %i d ON d.id=k.device_id WHERE k.token_hash=%s AND k.kind='access' LIMIT 1",$t['tokens'],$t['devices'],$hash),ARRAY_A);
         if(!$row)return self::$api_token_cache[$hash]=ErrorMap::TOKEN_INVALID;
         $status=Tokens::accessStatus(['expires_at'=>min($this->api_unix($row['expires_at']),$this->api_unix($row['session_expires_at'])),'revoked_at'=>$row['revoked_at'],'device_revoked_at'=>$row['device_revoked_at']],time());
         $map=[Tokens::DEVICE_REVOKED=>ErrorMap::DEVICE_REVOKED,Tokens::REVOKED=>ErrorMap::TOKEN_INVALID,Tokens::EXPIRED=>ErrorMap::TOKEN_EXPIRED];
@@ -229,7 +229,7 @@ trait EWS_Api_Auth_Trait {
      */
     private function api_account_gate(WP_User $user){
         global $wpdb;
-        $emp=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->employees} WHERE wp_user_id=%d ORDER BY active DESC, id ASC LIMIT 1",(int)$user->ID));
+        $emp=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE wp_user_id=%d ORDER BY active DESC, id ASC LIMIT 1",$this->employees,(int)$user->ID));
         if($emp && (int)$emp->active===1)return ['ok',$emp];
         if($emp)return [ErrorMap::ACCOUNT_DISABLED,null];
         if($this->api_user_is_ews_admin($user))return ['ok',null];
@@ -362,7 +362,9 @@ trait EWS_Api_Auth_Trait {
         $token=is_array($body)&&is_string($body['refresh_token']??null)?$body['refresh_token']:'';
         if(Tokens::kindOf($token,$this->api_site_id(),Tokens::REFRESH)===null)return $this->api_fail(ErrorMap::REFRESH_INVALID);
         global $wpdb;$t=$this->api_tables();$now=time();
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix
         $row=$wpdb->get_row($wpdb->prepare("SELECT k.id,k.device_id,k.user_id,k.expires_at,k.used_at,k.revoked_at,d.revoked_at device_revoked_at,d.expires_at session_expires_at FROM {$t['tokens']} k JOIN {$t['devices']} d ON d.id=k.device_id WHERE k.token_hash=%s AND k.kind='refresh' LIMIT 1",Tokens::hash($token,$this->api_secret())),ARRAY_A);
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         if(!$row)return $this->api_fail(ErrorMap::REFRESH_INVALID);
         $status=Tokens::refreshStatus(['expires_at'=>$this->api_unix($row['expires_at']),'used_at'=>$row['used_at'],'revoked_at'=>$row['revoked_at'],'device_revoked_at'=>$row['device_revoked_at'],'session_expires_at'=>$this->api_unix($row['session_expires_at'])],$now);
         if($status===Tokens::DEVICE_REVOKED)return $this->api_fail(ErrorMap::DEVICE_REVOKED);
@@ -373,9 +375,9 @@ trait EWS_Api_Auth_Trait {
         [$gate]=$this->api_account_gate($user);
         if($gate!=='ok'){$this->api_revoke_device((int)$row['device_id'],'account_disabled',(int)$user->ID);return $this->api_fail($gate);}
         // Rotation: exactly one request can use a refresh token; a second one (even concurrent) is a reuse.
-        $used=$wpdb->query($wpdb->prepare("UPDATE {$t['tokens']} SET used_at=%s WHERE id=%d AND used_at IS NULL AND revoked_at IS NULL",$this->api_utc($now),(int)$row['id']));
+        $used=$wpdb->query($wpdb->prepare("UPDATE %i SET used_at=%s WHERE id=%d AND used_at IS NULL AND revoked_at IS NULL",$t['tokens'],$this->api_utc($now),(int)$row['id']));
         if($used!==1)return $this->api_refresh_grace($row,$now);
-        $wpdb->query($wpdb->prepare("UPDATE {$t['tokens']} SET revoked_at=%s WHERE device_id=%d AND kind='access' AND revoked_at IS NULL",$this->api_utc($now),(int)$row['device_id']));
+        $wpdb->query($wpdb->prepare("UPDATE %i SET revoked_at=%s WHERE device_id=%d AND kind='access' AND revoked_at IS NULL",$t['tokens'],$this->api_utc($now),(int)$row['device_id']));
         return $this->api_refresh_issue($row,$user,$now);
     }
 
@@ -390,7 +392,7 @@ trait EWS_Api_Auth_Trait {
         // Refreshes happen every 15 minutes: one Audit Log row per device per day is enough.
         if($safe){
             // With the switch on, the day's row is claimed by one conditional UPDATE, so two refreshes at once write it once.
-            $claimed=$wpdb->query($wpdb->prepare("UPDATE {$t['devices']} SET refresh_audited_at=%s WHERE id=%d AND (refresh_audited_at IS NULL OR refresh_audited_at<=%s)",$this->api_utc($now),(int)$device['id'],$this->api_utc($now-DAY_IN_SECONDS)));
+            $claimed=$wpdb->query($wpdb->prepare("UPDATE %i SET refresh_audited_at=%s WHERE id=%d AND (refresh_audited_at IS NULL OR refresh_audited_at<=%s)",$t['devices'],$this->api_utc($now),(int)$device['id'],$this->api_utc($now-DAY_IN_SECONDS)));
             if($claimed===1)$this->api_audit($user->ID,'api_refresh',$device['id'],$user->user_login.' / '.$device['platform'].' '.$device['model'].' / ip='.$this->api_client_ip());
         }elseif($now-$this->api_unix($device['refresh_audited_at'])>=DAY_IN_SECONDS){
             $wpdb->update($t['devices'],['refresh_audited_at'=>$this->api_utc($now)],['id'=>(int)$device['id']],['%s'],['%d']);
@@ -406,9 +408,9 @@ trait EWS_Api_Auth_Trait {
      */
     private function api_refresh_grace(array $row,$now){
         global $wpdb;$t=$this->api_tables();
-        $used_at=$wpdb->get_var($wpdb->prepare("SELECT used_at FROM {$t['tokens']} WHERE id=%d",(int)$row['id']));
+        $used_at=$wpdb->get_var($wpdb->prepare("SELECT used_at FROM %i WHERE id=%d",$t['tokens'],(int)$row['id']));
         if($used_at && $now-$this->api_unix($used_at)<=Tokens::REFRESH_GRACE
-            && $wpdb->query($wpdb->prepare("UPDATE {$t['tokens']} SET revoked_at=%s WHERE id=%d AND revoked_at IS NULL",$this->api_utc($now),(int)$row['id']))===1){
+            && $wpdb->query($wpdb->prepare("UPDATE %i SET revoked_at=%s WHERE id=%d AND revoked_at IS NULL",$t['tokens'],$this->api_utc($now),(int)$row['id']))===1){
             $user=get_userdata((int)$row['user_id']);
             if($user){
                 [$gate]=$this->api_account_gate($user);
@@ -431,7 +433,9 @@ trait EWS_Api_Auth_Trait {
         $token=is_array($body)&&is_string($body['refresh_token']??null)?$body['refresh_token']:'';
         if(Tokens::kindOf($token,$this->api_site_id(),Tokens::REFRESH)===null)return $this->api_fail(ErrorMap::REFRESH_INVALID);
         global $wpdb;$t=$this->api_tables();$now=time();
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix
         $row=$wpdb->get_row($wpdb->prepare("SELECT k.id,k.device_id,k.user_id,k.expires_at,k.used_at,k.revoked_at,d.revoked_at device_revoked_at,d.created_at device_created_at,d.expires_at session_expires_at FROM {$t['tokens']} k JOIN {$t['devices']} d ON d.id=k.device_id WHERE k.token_hash=%s AND k.kind='refresh' LIMIT 1",Tokens::hash($token,$this->api_secret())),ARRAY_A);
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         if($row===null && $wpdb->last_error!=='')return $this->api_internal_error();
         if(!$row)return $this->api_fail(ErrorMap::REFRESH_INVALID);
         // The SELECT only routes the request; the UPDATEs below decide.
@@ -459,8 +463,8 @@ trait EWS_Api_Auth_Trait {
         if($status===Tokens::OK){
             // The access tokens issued before this refresh token end first, checked (3.31.118): a database error here is 500 and leaves the
             // refresh token unused. Only those: a pair another request issued from it a moment ago stays valid.
-            if($wpdb->query($wpdb->prepare("UPDATE {$t['tokens']} SET revoked_at=%s WHERE device_id=%d AND kind='access' AND revoked_at IS NULL AND id<%d",$this->api_utc($now),(int)$row['device_id'],(int)$row['id']))===false)return $this->api_internal_error();
-            $used=$wpdb->query($wpdb->prepare("UPDATE {$t['tokens']} SET used_at=%s WHERE id=%d AND used_at IS NULL AND revoked_at IS NULL",$this->api_utc($now),(int)$row['id']));
+            if($wpdb->query($wpdb->prepare("UPDATE %i SET revoked_at=%s WHERE device_id=%d AND kind='access' AND revoked_at IS NULL AND id<%d",$t['tokens'],$this->api_utc($now),(int)$row['device_id'],(int)$row['id']))===false)return $this->api_internal_error();
+            $used=$wpdb->query($wpdb->prepare("UPDATE %i SET used_at=%s WHERE id=%d AND used_at IS NULL AND revoked_at IS NULL",$t['tokens'],$this->api_utc($now),(int)$row['id']));
             if($used===false)return $this->api_internal_error();
             if($used===1)return $this->api_refresh_issue($row,$user,$now,true);
         }
@@ -470,12 +474,11 @@ trait EWS_Api_Auth_Trait {
     /** A use of an already used refresh token, with the switch on (3.31.114): one grace use, or the end of the device session. */
     private function api_refresh_grace_take(array $row,$user,$now){
         global $wpdb;$t=$this->api_tables();
-        $took=$wpdb->query($wpdb->prepare("UPDATE {$t['tokens']} SET grace_uses=grace_uses+1 WHERE id=%d AND kind='refresh' AND used_at IS NOT NULL AND used_at>=%s AND grace_uses<%d AND revoked_at IS NULL",
-            (int)$row['id'],$this->api_utc(Tokens::graceCutoff($now)),Tokens::REFRESH_GRACE_USES));
+        $took=$wpdb->query($wpdb->prepare("UPDATE %i SET grace_uses=grace_uses+1 WHERE id=%d AND kind='refresh' AND used_at IS NOT NULL AND used_at>=%s AND grace_uses<%d AND revoked_at IS NULL",$t['tokens'],(int)$row['id'],$this->api_utc(Tokens::graceCutoff($now)),Tokens::REFRESH_GRACE_USES));
         if($took===false)return $this->api_internal_error();
         if($took===1)return $this->api_refresh_issue($row,$user,$now,true);
         // Refused: was the device session ended meanwhile (logout, password change, an administrator)? Then it is not a theft.
-        $state=$wpdb->get_row($wpdb->prepare("SELECT d.revoked_at device_revoked_at FROM {$t['tokens']} k JOIN {$t['devices']} d ON d.id=k.device_id WHERE k.id=%d",(int)$row['id']),ARRAY_A);
+        $state=$wpdb->get_row($wpdb->prepare("SELECT d.revoked_at device_revoked_at FROM %i k JOIN %i d ON d.id=k.device_id WHERE k.id=%d",$t['tokens'],$t['devices'],(int)$row['id']),ARRAY_A);
         if(!$state)return $this->api_internal_error();
         if(!empty($state['device_revoked_at']))return $this->api_fail(ErrorMap::DEVICE_REVOKED);
         return $this->api_refresh_reused($row,true);
@@ -536,7 +539,7 @@ trait EWS_Api_Auth_Trait {
 
     public function api_me_devices($request){
         global $wpdb;$t=$this->api_tables();$s=self::$api_session;
-        $rows=$wpdb->get_results($wpdb->prepare("SELECT id,public_id,platform,model,app_version,created_at,last_seen_at FROM {$t['devices']} WHERE user_id=%d AND revoked_at IS NULL AND expires_at>%s ORDER BY last_seen_at DESC,id DESC",(int)$s['user_id'],$this->api_utc(time())),ARRAY_A);
+        $rows=$wpdb->get_results($wpdb->prepare("SELECT id,public_id,platform,model,app_version,created_at,last_seen_at FROM %i WHERE user_id=%d AND revoked_at IS NULL AND expires_at>%s ORDER BY last_seen_at DESC,id DESC",$t['devices'],(int)$s['user_id'],$this->api_utc(time())),ARRAY_A);
         $out=[];
         foreach((array)$rows as $r)$out[]=$this->api_device_view($r+['device_created_at'=>$r['created_at']],(int)$r['id']===(int)$s['device_id']);
         return $this->api_ok($out);
@@ -546,7 +549,7 @@ trait EWS_Api_Auth_Trait {
         global $wpdb;$t=$this->api_tables();$s=self::$api_session;
         $public=(string)$request->get_param('id');
         // Only the caller's own devices; anyone else's is "not found" (no hint that it exists).
-        $id=(int)$wpdb->get_var($wpdb->prepare("SELECT id FROM {$t['devices']} WHERE public_id=%s AND user_id=%d AND revoked_at IS NULL LIMIT 1",$public,(int)$s['user_id']));
+        $id=(int)$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE public_id=%s AND user_id=%d AND revoked_at IS NULL LIMIT 1",$t['devices'],$public,(int)$s['user_id']));
         if(!$id)return $this->api_fail(ErrorMap::NOT_FOUND);
         if($this->api_revoke_device($id,'revoked_by_user')===false)return $this->api_internal_error();   // 3.31.118
         $this->api_audit((int)$s['user_id'],'api_device_revoked',$id,$s['user']->user_login.' signed out a device'.($id===(int)$s['device_id']?' (this one)':''));
@@ -565,7 +568,7 @@ trait EWS_Api_Auth_Trait {
     private function api_device_create(WP_User $user,array $info,$now){
         global $wpdb;$t=$this->api_tables();
         // Signing in again on the same app installation replaces that installation's session.
-        foreach((array)$wpdb->get_col($wpdb->prepare("SELECT id FROM {$t['devices']} WHERE user_id=%d AND installation_id=%s AND revoked_at IS NULL",(int)$user->ID,$info['installation_id'])) as $old)
+        foreach((array)$wpdb->get_col($wpdb->prepare("SELECT id FROM %i WHERE user_id=%d AND installation_id=%s AND revoked_at IS NULL",$t['devices'],(int)$user->ID,$info['installation_id'])) as $old)
             if($this->api_revoke_device((int)$old,'replaced',0,true)===false)return null;   // checked (3.31.118): the caller rolls back
         $ok=$wpdb->insert($t['devices'],[
             'public_id'=>bin2hex(random_bytes(16)),'user_id'=>(int)$user->ID,'installation_id'=>$info['installation_id'],'platform'=>$info['platform'],
@@ -578,7 +581,7 @@ trait EWS_Api_Auth_Trait {
     /** @return array<string,mixed>|null */
     private function api_device($id){
         global $wpdb;
-        $row=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$this->api_tables()['devices']} WHERE id=%d",(int)$id),ARRAY_A);
+        $row=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$this->api_tables()['devices'],(int)$id),ARRAY_A);
         return $row?:null;
     }
 
@@ -613,12 +616,12 @@ trait EWS_Api_Auth_Trait {
      */
     private function api_revoke_device($device_id,$reason,$user_id=0,$strict=false){
         global $wpdb;$t=$this->api_tables();$now=$this->api_utc(time());
-        $n=$wpdb->query($wpdb->prepare("UPDATE {$t['devices']} SET revoked_at=%s,revoked_reason=%s WHERE id=%d AND revoked_at IS NULL",$now,substr((string)$reason,0,40),(int)$device_id));
+        $n=$wpdb->query($wpdb->prepare("UPDATE %i SET revoked_at=%s,revoked_reason=%s WHERE id=%d AND revoked_at IS NULL",$t['devices'],$now,substr((string)$reason,0,40),(int)$device_id));
         if($n===false)return false;
         $n=(int)$n;
         // The device row is the guard (every token check reads it): once it is ended the session has ended, even if its tokens could not
         // be marked too; they are refused anyway and deleted when they expire.
-        if($wpdb->query($wpdb->prepare("UPDATE {$t['tokens']} SET revoked_at=%s WHERE device_id=%d AND revoked_at IS NULL",$now,(int)$device_id))===false){
+        if($wpdb->query($wpdb->prepare("UPDATE %i SET revoked_at=%s WHERE device_id=%d AND revoked_at IS NULL",$t['tokens'],$now,(int)$device_id))===false){
             if($strict)return false;
             error_log('Workforce One: the tokens of device session '.(int)$device_id.' could not be marked revoked (the session itself has ended)');   // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- diagnostic only
         }
@@ -636,7 +639,7 @@ trait EWS_Api_Auth_Trait {
         global $wpdb;$t=$this->api_tables();$user_id=(int)$user_id;
         if(!$user_id)return 0;
         $wpdb->last_error='';
-        $ids=$wpdb->get_col($wpdb->prepare("SELECT id FROM {$t['devices']} WHERE user_id=%d AND revoked_at IS NULL",$user_id));
+        $ids=$wpdb->get_col($wpdb->prepare("SELECT id FROM %i WHERE user_id=%d AND revoked_at IS NULL",$t['devices'],$user_id));
         $failed=$wpdb->last_error!=='';
         $n=0;
         foreach((array)$ids as $id){$r=$this->api_revoke_device((int)$id,$reason);if($r===false)$failed=true;else $n+=$r;}
@@ -707,7 +710,7 @@ trait EWS_Api_Auth_Trait {
     /** @return array{window_start:int,count:int}|null */
     private function api_limit_row($bucket,$key){
         global $wpdb;
-        $r=$wpdb->get_row($wpdb->prepare("SELECT window_start,count FROM {$this->api_tables()['limits']} WHERE bucket=%s AND key_hash=%s LIMIT 1",$bucket,$key),ARRAY_A);
+        $r=$wpdb->get_row($wpdb->prepare("SELECT window_start,count FROM %i WHERE bucket=%s AND key_hash=%s LIMIT 1",$this->api_tables()['limits'],$bucket,$key),ARRAY_A);
         return $r?['window_start'=>$this->api_unix($r['window_start']),'count'=>(int)$r['count']]:null;
     }
 
@@ -716,7 +719,7 @@ trait EWS_Api_Auth_Trait {
         global $wpdb;$table=$this->api_tables()['limits'];
         $row=$this->api_limit_row($bucket,$key);
         if(LoginThrottle::count($row,$now)>0){
-            $wpdb->query($wpdb->prepare("UPDATE {$table} SET count=count+1 WHERE bucket=%s AND key_hash=%s",$bucket,$key));
+            $wpdb->query($wpdb->prepare("UPDATE %i SET count=count+1 WHERE bucket=%s AND key_hash=%s",$table,$bucket,$key));
             return $row['count']+1;
         }
         // A new window (the unique key makes a concurrent first failure update instead).
@@ -725,7 +728,7 @@ trait EWS_Api_Auth_Trait {
             $prev=$wpdb->suppress_errors(true);
             $ok=$wpdb->insert($table,['bucket'=>$bucket,'key_hash'=>$key,'window_start'=>$this->api_utc($now),'count'=>1],['%s','%s','%s','%d']);
             $wpdb->suppress_errors($prev);
-            if(!$ok){$wpdb->query($wpdb->prepare("UPDATE {$table} SET count=count+1 WHERE bucket=%s AND key_hash=%s",$bucket,$key));return (int)($this->api_limit_row($bucket,$key)['count']??1);}
+            if(!$ok){$wpdb->query($wpdb->prepare("UPDATE %i SET count=count+1 WHERE bucket=%s AND key_hash=%s",$table,$bucket,$key));return (int)($this->api_limit_row($bucket,$key)['count']??1);}
         }
         return 1;
     }
@@ -745,10 +748,14 @@ trait EWS_Api_Auth_Trait {
     public function api_auth_cleanup(){
         global $wpdb;$t=$this->api_tables();$now=time();
         $this->ensure_api_auth_schema();
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix
         $wpdb->query($wpdb->prepare("DELETE FROM {$t['tokens']} WHERE expires_at < %s",$this->api_utc($now-DAY_IN_SECONDS)));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $old=$this->api_utc($now-90*DAY_IN_SECONDS);
-        $wpdb->query($wpdb->prepare("DELETE FROM {$t['devices']} WHERE (revoked_at IS NOT NULL AND revoked_at < %s) OR expires_at < %s",$old,$old));
+        $wpdb->query($wpdb->prepare("DELETE FROM %i WHERE (revoked_at IS NOT NULL AND revoked_at < %s) OR expires_at < %s",$t['devices'],$old,$old));
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix
         $wpdb->query($wpdb->prepare("DELETE FROM {$t['limits']} WHERE window_start < %s",$this->api_utc($now-DAY_IN_SECONDS)));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         // Revokes that could not be written (3.31.118): the sessions from before the mark end now; the mark goes once they have.
         $key=$wpdb->get_blog_prefix().'ews_api_sessions_before';
         foreach((array)$wpdb->get_col($wpdb->prepare("SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key=%s",$key)) as $uid){
@@ -756,7 +763,7 @@ trait EWS_Api_Auth_Trait {
             $m=$this->api_sessions_mark((int)$uid);
             if(!$m){delete_user_meta((int)$uid,$key,$raw);continue;}
             $wpdb->last_error='';
-            $ids=$wpdb->get_col($wpdb->prepare("SELECT id FROM {$t['devices']} WHERE user_id=%d AND revoked_at IS NULL AND created_at<=%s",(int)$uid,$this->api_utc($m['before'])));
+            $ids=$wpdb->get_col($wpdb->prepare("SELECT id FROM %i WHERE user_id=%d AND revoked_at IS NULL AND created_at<=%s",$t['devices'],(int)$uid,$this->api_utc($m['before'])));
             $ok=$wpdb->last_error==='';   // the sessions could not be read: the mark stays
             foreach((array)$ids as $id)if($this->api_revoke_device((int)$id,$m['reason'])===false)$ok=false;
             // Only this mark: one written meanwhile (a later failed revoke) stays.

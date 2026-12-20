@@ -82,7 +82,7 @@ final class UmGateway
     /**
      * The received messages a page holds, after checking again what the query asked for: 1:1 WhatsApp chats on our account, typed
      * by the other person, not deleted, without media. The sender is the normalised number, or null when WhatsApp hides it.
-     * @return array{items:list<array{id:string,from:?string,text:string,at:string}>,pages:int}|null null: not a list
+     * @return array{items:list<array{id:string,from:?string,lid:?string,text:string,at:string,reply_to:string,reply_ext:string}>,pages:int}|null null: not a list
      */
     public static function parseInbound(string $body, string $accountId): ?array
     {
@@ -97,7 +97,9 @@ final class UmGateway
             if (!empty($m['attachments'])) continue;
             $at = (string) ($m['sentAt'] ?? '') ?: (string) ($m['createdAt'] ?? '');
             // reply_to / reply_ext: the message this one answers, when the person swiped it (W2 relies on it; checked first, owner 2026-12-06).
-            $items[] = ['id' => $m['id'], 'from' => PhoneNumber::normalise((string) ($m['interlocutor'] ?? '')), 'text' => (string) ($m['content'] ?? ''), 'at' => $at,
+            $from = PhoneNumber::normalise((string) ($m['interlocutor'] ?? ''));
+            // lid: the hidden WhatsApp id when there is no number (3.31.181); read only while hidden-number linking is on.
+            $items[] = ['id' => $m['id'], 'from' => $from, 'lid' => $from === null ? PhoneNumber::hiddenId((string) ($m['interlocutor'] ?? '')) : null, 'text' => (string) ($m['content'] ?? ''), 'at' => $at,
                 'reply_to' => is_scalar($m['replyToMessageId'] ?? null) ? (string) $m['replyToMessageId'] : '', 'reply_ext' => is_scalar($m['replyToExternalId'] ?? null) ? (string) $m['replyToExternalId'] : ''];
         }
         return ['items' => $items, 'pages' => max(1, (int) ($j['totalPages'] ?? 1))];

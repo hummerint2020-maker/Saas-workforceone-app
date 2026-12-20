@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Report Center → Attendance Summary. KPIs compared with the previous period of the same length;
  * every count links to the Daily Log days behind it. Sorting: assets/js/reports.js (data-ews-sortable).
@@ -57,7 +58,7 @@ $count = static function (int $n, int $employee, string $result) use ($drill): s
             <?php foreach ($trend as $date => $t):
                 $day_rate = $t['rate']; $h = $day_rate === null ? 2 : max(2, (int) $day_rate);
                 $level = $day_rate === null ? 'none' : ($day_rate >= 90 ? 'good' : ($day_rate >= 75 ? 'ok' : 'low')); ?>
-            <rect class="ews-rc-trend-bar <?php echo esc_attr($level); ?>" data-date="<?php echo esc_attr($date); ?>" data-rate="<?php echo $day_rate === null ? -1 : (int) $day_rate; ?>" x="<?php echo (int) ($i++ * ($bar + $gap) + $gap / 2); ?>" y="<?php echo 102 - $h; ?>" width="<?php echo (int) $bar; ?>" height="<?php echo (int) $h; ?>" rx="3"><title><?php echo esc_html(date_i18n('D d M', strtotime($date)) . ': ' . ($day_rate === null ? 'nobody expected' : $day_rate . '% · ' . $t['present'] . ' present, ' . $t['late'] . ' late, ' . $t['absent'] . ' absent')); ?></title></rect>
+            <rect class="ews-rc-trend-bar <?php echo esc_attr($level); ?>" data-date="<?php echo esc_attr($date); ?>" data-rate="<?php echo $day_rate === null ? -1 : (int) $day_rate; ?>" x="<?php echo (int) ($i++ * ($bar + $gap) + $gap / 2); ?>" y="<?php echo (int) (102 - $h); ?>" width="<?php echo (int) $bar; ?>" height="<?php echo (int) $h; ?>" rx="3"><title><?php echo esc_html(date_i18n('D d M', strtotime($date)) . ': ' . ($day_rate === null ? 'nobody expected' : $day_rate . '% · ' . $t['present'] . ' present, ' . $t['late'] . ' late, ' . $t['absent'] . ' absent')); ?></title></rect>
             <?php endforeach; ?>
         </svg>
         <div class="ews-rc-trend-axis"><span><?php echo esc_html(date_i18n('d M', strtotime((string) array_key_first($trend)))); ?></span><?php if (count($trend) > 1): ?><span><?php echo esc_html(date_i18n('d M', strtotime((string) array_key_last($trend)))); ?></span><?php endif; ?></div>

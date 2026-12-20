@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Leave attachments (3.31.174, owner 2026-11-30; mockup docs/mockups/leave-attachments/files-page): every leave that
  * has files, waiting and decided, for "See leave attachments" (HR) and site administrators. Opening a file goes through the same

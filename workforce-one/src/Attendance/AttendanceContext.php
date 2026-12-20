@@ -60,7 +60,7 @@ final class AttendanceContext
             'closeBreak' => function ($id, $end, $minutes) use ($breaks) { return $breaks->close((int) $id, $end, (int) $minutes); },
         ];
         $both = array_intersect_key($site, $assembled);
-        if ($both) throw new \InvalidArgumentException('AttendanceContext::assemble: the site must not supply ' . implode(', ', array_keys($both)) . ' (the Stores and ports do)');
+        if ($both) throw new \InvalidArgumentException('AttendanceContext::assemble: the site must not supply ' . implode(', ', array_keys($both)) . ' (the Stores and ports do)'); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- programmer error while wiring the context, never shown to a user
         return new self($site + $assembled);
     }
 
@@ -68,7 +68,7 @@ final class AttendanceContext
     public function __construct(array $callables)
     {
         $missing = array_diff(self::KEYS, array_keys($callables));
-        if ($missing) throw new \InvalidArgumentException('AttendanceContext is missing: ' . implode(', ', $missing));
+        if ($missing) throw new \InvalidArgumentException('AttendanceContext is missing: ' . implode(', ', $missing)); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- programmer error while wiring the context, never shown to a user
         $this->f = $callables;
     }
 

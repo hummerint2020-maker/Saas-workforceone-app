@@ -273,8 +273,8 @@ trait EWS_Substitutes_Trait {
             if(!$this->substitute_can_set_own($emp)){wp_safe_redirect($this->substitute_back(['sub_error'=>'access']));exit;}
             $manager_id=(int)$emp->id;$source='self';
         }
-        $starts=Substitutes::dateTime(wp_unslash($_POST['starts_at']??''));
-        $ends=Substitutes::dateTime(wp_unslash($_POST['ends_at']??''));
+        $starts=Substitutes::dateTime(sanitize_text_field(wp_unslash($_POST['starts_at']??'')));
+        $ends=Substitutes::dateTime(sanitize_text_field(wp_unslash($_POST['ends_at']??'')));
         $r=$this->substitute_create($manager_id,absint($_POST['substitute_employee_id']??0),$starts,$ends,$source,sanitize_text_field(wp_unslash($_POST['reason']??'')));
         wp_safe_redirect($this->substitute_back(is_int($r)?['sub_done'=>'saved']:['sub_error'=>$r]));exit;
     }
@@ -294,12 +294,14 @@ trait EWS_Substitutes_Trait {
 
     /** A notice for ?sub_done / ?sub_error. @return array{type:string,text:string}|null */
     private function substitute_notice(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         $done=sanitize_key($_GET['sub_done']??'');$error=sanitize_key($_GET['sub_error']??'');
         if($done!==''){
             $m=['saved'=>__('Substitute saved.','workforce-one'),'ended'=>__('Substitute ended. What still waits goes back to the manager.','workforce-one'),'cancelled'=>__('Substitute cancelled.','workforce-one')];
             return ['type'=>'ok','text'=>$m[$done]??$m['saved']];
         }
         return $error!==''?['type'=>'bad','text'=>$this->substitute_error_text($error)]:null;
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     /* ------------------------------------------------------------------ wp-admin */
@@ -311,7 +313,7 @@ trait EWS_Substitutes_Trait {
         $rows=$this->substitutes_enabled()?$this->services()->substitutes()->adminRows():[];
         foreach($rows as $r){$r->manager=$this->people_name((int)$r->manager_employee_id);$r->substitute=$this->people_name((int)$r->substitute_employee_id);$r->from=$this->substitute_when((string)$r->starts_at);$r->to=$this->substitute_when((string)$r->ends_at);}
         $people=$this->people_active_users();
-        echo $this->render_template('admin/substitutes',['on'=>$this->substitutes_enabled(),'rows'=>$rows,'people'=>$people,'notice'=>$this->substitute_notice(),
+        $this->print_template('admin/substitutes',['on'=>$this->substitutes_enabled(),'rows'=>$rows,'people'=>$people,'notice'=>$this->substitute_notice(),
             'post_url'=>admin_url('admin-post.php'),'features_url'=>admin_url('admin.php?page=ews31-features#ews-substitutes'),'settings'=>$this->substitute_settings()]);
     }
 }

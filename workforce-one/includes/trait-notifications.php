@@ -244,7 +244,7 @@ trait EWS_Notifications_Trait {
             $none=['sent'=>0,'failed'=>0,'errors'=>[]];
             if(!function_exists('curl_init')){
                 global $wpdb;$this->ensure_push_schema();
-                $n=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->push_table()} WHERE user_id=%d",$user_id));
+                $n=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE user_id=%d",$this->push_table(),$user_id));
                 return $n&&$this->notification_push_allowed(sanitize_key($type))?['sent'=>0,'failed'=>$n,'errors'=>['PHP cURL extension is not available.']]:$none;
             }
             $jobs=$this->push_jobs_for_user($user_id,$title,$message,$type,$entity_id,$url,$devices);
@@ -260,7 +260,9 @@ trait EWS_Notifications_Trait {
             global $wpdb;
             foreach(array_chunk($ids,500) as $chunk){
                 $ph=implode(',',array_fill(0,count($chunk),'%d'));
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare()
                 foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM {$this->push_table()} WHERE user_id IN ($ph) ORDER BY user_id ASC,updated_at DESC",$chunk)) as $r)$out[(int)$r->user_id][]=$r;
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
             }
             return $out;
         }
@@ -276,7 +278,7 @@ trait EWS_Notifications_Trait {
             if(!$this->notification_push_allowed($category))return $none;
             $this->ensure_push_schema();
             global $wpdb;
-            $rows=is_array($devices)&&isset($devices[(int)$user_id])?$devices[(int)$user_id]:$wpdb->get_results($wpdb->prepare("SELECT * FROM {$this->push_table()} WHERE user_id=%d ORDER BY updated_at DESC",$user_id));
+            $rows=is_array($devices)&&isset($devices[(int)$user_id])?$devices[(int)$user_id]:$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE user_id=%d ORDER BY updated_at DESC",$this->push_table(),$user_id));
             if(!$rows)return $none;
             $resolved_url=$url;
             if(!$resolved_url){
@@ -370,6 +372,7 @@ trait EWS_Notifications_Trait {
     }
 
     public function notifications_content(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!is_user_logged_in())return $this->login_page();
         $filter=sanitize_key($_GET['notification_tab']??'all');
         if(!in_array($filter,['all','unread'],true))$filter='all';
@@ -377,12 +380,12 @@ trait EWS_Notifications_Trait {
         // Newest first, grouped by day (the query puts unread first for the bell).
         usort($rows,function($a,$b){return strcmp((string)$b->created_at,(string)$a->created_at)?:((int)$b->id<=>(int)$a->id);});
         $today=current_time('Y-m-d');
-        $yesterday=date('Y-m-d',strtotime($today.' -1 day'));
+        $yesterday=gmdate('Y-m-d',strtotime($today.' -1 day'));
         $now=current_time('timestamp');
         $groups=[];
         foreach($rows as $n){
             $ts=strtotime((string)$n->created_at);
-            $day=date('Y-m-d',$ts);
+            $day=gmdate('Y-m-d',$ts);
             $key=$day===$today?'today':($day===$yesterday?'yesterday':'earlier');
             if($key==='today')$when=$now-$ts<60?__('Just now','workforce-one'):sprintf(/* translators: %s: time span like "5 mins" */__('%s ago','workforce-one'),human_time_diff($ts,$now));
             elseif($key==='yesterday')$when=sprintf(/* translators: %s: time */__('Yesterday · %s','workforce-one'),date_i18n(get_option('time_format')?:'H:i',$ts));
@@ -401,6 +404,7 @@ trait EWS_Notifications_Trait {
             'all_url'=>$all_url,'unread_url'=>add_query_arg('notification_tab','unread',$all_url),
             'post_url'=>admin_url('admin-post.php'),'push_key'=>(string)$this->get_vapid_public_key(),'push_nonce'=>wp_create_nonce('ews_push_subscription'),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function cleanup_notifications(){
@@ -508,11 +512,11 @@ trait EWS_Notifications_Trait {
     public function push_subscribe(){
         if(!is_user_logged_in())wp_die('You must be logged in.');
         check_admin_referer('ews_push_subscription');
-        [$row,$err]=$this->push_parse_subscription(wp_unslash($_POST['subscription']??''));
+        [$row,$err]=$this->push_parse_subscription(wp_unslash($_POST['subscription']??'')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON, push_parse_subscription() validates each field
         if(!$row)wp_die(esc_html($err),'',['response'=>400]);
         $this->ensure_push_schema();
         global $wpdb;$table=$this->push_table();
-        $id=(int)$wpdb->get_var($wpdb->prepare("SELECT id FROM {$table} WHERE endpoint_hash=%s",$row['endpoint_hash']));
+        $id=(int)$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE endpoint_hash=%s",$table,$row['endpoint_hash']));
         $row['user_id']=get_current_user_id();
         if($id)$wpdb->update($table,$row,['id'=>$id]);
         else{$row['created_at']=current_time('mysql');$wpdb->insert($table,$row);}
@@ -527,18 +531,20 @@ trait EWS_Notifications_Trait {
      * subscription the next time it is opened.
      */
     public function push_resubscribe(){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- sent by the service worker on pushsubscriptionchange, which has no page nonce; the old endpoint, known only to the device, identifies the row
         $old=esc_url_raw(wp_unslash((string)($_POST['old_endpoint']??'')));
         if(!$old)wp_send_json_error(['reason'=>'old_endpoint'],400);
-        [$row,$err]=$this->push_parse_subscription(wp_unslash($_POST['subscription']??''));
+        [$row,$err]=$this->push_parse_subscription(wp_unslash($_POST['subscription']??'')); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON, push_parse_subscription() validates each field
         if(!$row)wp_send_json_error(['reason'=>$err],400);
         $this->ensure_push_schema();
         global $wpdb;$table=$this->push_table();
-        $dev=$wpdb->get_row($wpdb->prepare("SELECT id,user_id FROM {$table} WHERE endpoint_hash=%s",hash('sha256',$old)));
+        $dev=$wpdb->get_row($wpdb->prepare("SELECT id,user_id FROM %i WHERE endpoint_hash=%s",$table,hash('sha256',$old)));
         if(!$dev)wp_send_json_error(['reason'=>'unknown'],404);
         // The new endpoint may already be saved (the app re-saved it first): keep one row.
-        $wpdb->query($wpdb->prepare("DELETE FROM {$table} WHERE endpoint_hash=%s AND id<>%d",$row['endpoint_hash'],(int)$dev->id));
+        $wpdb->query($wpdb->prepare("DELETE FROM %i WHERE endpoint_hash=%s AND id<>%d",$table,$row['endpoint_hash'],(int)$dev->id));
         $wpdb->update($table,$row,['id'=>(int)$dev->id]);
         wp_send_json_success(['subscribed'=>true]);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** How many devices the signed-in user has for push (the app re-saves its subscription when 0). */
@@ -546,7 +552,7 @@ trait EWS_Notifications_Trait {
         if(!$user_id)return 0;
         $this->ensure_push_schema();
         global $wpdb;
-        return (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$this->push_table()} WHERE user_id=%d",(int)$user_id));
+        return (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE user_id=%d",$this->push_table(),(int)$user_id));
     }
 
     public function push_unsubscribe(){
@@ -724,9 +730,12 @@ trait EWS_Notifications_Trait {
         $job=$this->push_prepare($row,$payload);
         if(isset($job['result']))return $job['result'];
         $t0=microtime(true);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_exec -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
         curl_exec($job['handle']);
         $this->health_external(microtime(true)-$t0,1);   // System health (3.31.150)
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_errno -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
         $out=$this->push_finish($job['handle'],curl_errno($job['handle']));
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_close -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
         curl_close($job['handle']);
         return $out;
     }
@@ -745,20 +754,28 @@ trait EWS_Notifications_Trait {
         if(!$queue)return $out;
         $t0=microtime(true);   // System health (3.31.150): the time spent waiting for the push services
         if(count($queue)===1||!function_exists('curl_multi_init')){
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_exec,WordPress.WP.AlternativeFunctions.curl_curl_errno,WordPress.WP.AlternativeFunctions.curl_curl_close -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
             foreach($queue as $k=>$ch){curl_exec($ch);$out[$k]=$this->push_finish($ch,curl_errno($ch));curl_close($ch);}
             $this->health_external(microtime(true)-$t0,count($queue));
             return $out;
         }
         foreach(array_chunk($queue,20,true) as $chunk){
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_multi_init -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
             $mh=curl_multi_init();
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_multi_add_handle -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
             foreach($chunk as $ch)curl_multi_add_handle($mh,$ch);
             $errno=[];
             do{
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_multi_exec -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
                 $status=curl_multi_exec($mh,$running);
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_multi_info_read -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
                 while($info=curl_multi_info_read($mh))foreach($chunk as $k=>$ch)if($ch===$info['handle'])$errno[$k]=(int)$info['result'];
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_multi_select -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
                 if($running&&curl_multi_select($mh,1.0)===-1)usleep(10000);
             }while($running&&$status===CURLM_OK);
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_errno,WordPress.WP.AlternativeFunctions.curl_curl_multi_remove_handle,WordPress.WP.AlternativeFunctions.curl_curl_close -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
             foreach($chunk as $k=>$ch){$out[$k]=$this->push_finish($ch,$errno[$k]??curl_errno($ch));curl_multi_remove_handle($mh,$ch);curl_close($ch);}
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_multi_close -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
             curl_multi_close($mh);
         }
         $this->health_external(microtime(true)-$t0,count($queue));
@@ -784,7 +801,9 @@ trait EWS_Notifications_Trait {
         if(!$jwt)return ['result'=>['ok'=>false,'error'=>'Unable to create VAPID token. Check OpenSSL and VAPID settings.']];
         $enc=$this->encrypt_webpush_payload($row,$payload);
         if(!$enc['ok']){ $this->push_debug('Encryption failed',['error'=>$enc['error']??'unknown']); return ['result'=>$enc]; }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_init -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
         $ch=curl_init($row->endpoint);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt_array -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
         curl_setopt_array($ch,[
             CURLOPT_POST=>true,
             CURLOPT_POSTFIELDS=>$enc['body'],
@@ -814,6 +833,7 @@ trait EWS_Notifications_Trait {
 
     /** The outcome of a finished push request. @return array<string,mixed> */
     private function push_finish($ch,$errno){
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_error,WordPress.WP.AlternativeFunctions.curl_curl_strerror,WordPress.WP.AlternativeFunctions.curl_curl_getinfo -- Web Push: the connection is pinned to the address checked above (CURLOPT_RESOLVE, HTTPS only, no redirects) and up to 20 pushes go at once with curl_multi; the WordPress HTTP API offers neither
         $error=$errno?(curl_error($ch)?:curl_strerror($errno)):'';$code=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
         if($errno){ $this->push_debug('cURL failed',['error'=>$error]); return ['ok'=>false,'error'=>'cURL error: '.$error]; }
         if($code>=200&&$code<300){ $this->push_debug('Push accepted',['code'=>$code]); return ['ok'=>true,'code'=>$code]; }
@@ -834,7 +854,7 @@ trait EWS_Notifications_Trait {
         check_admin_referer('ews_push_test');
         $this->ensure_push_schema();
         global $wpdb;
-        $count=(int)$wpdb->get_var("SELECT COUNT(*) FROM {$this->push_table()}");
+        $count=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i",$this->push_table()));
         $this->redirect(['page'=>'ews31-notifications','push_devices'=>$count]);
     }
 
@@ -844,7 +864,7 @@ trait EWS_Notifications_Trait {
         $this->notifications_save_vapid_subject();
         $this->ensure_push_schema();
         global $wpdb;
-        $rows=$wpdb->get_results("SELECT * FROM {$this->push_table()} ORDER BY updated_at DESC");
+        $rows=$wpdb->get_results($wpdb->prepare("SELECT * FROM %i ORDER BY updated_at DESC",$this->push_table()));
         $sent=0;$expired=0;$errors=[];
         foreach($rows as $row){
             $result=$this->send_push_payload($row,['title'=>'Workforce One','body'=>'This is a test notification.','url'=>add_query_arg('ews_view','notifications',$this->app_home_url())]);

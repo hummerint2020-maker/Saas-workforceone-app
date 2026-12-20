@@ -156,6 +156,8 @@ final class ConfigRules
             'hours_overnight' => 'Work End is before Work Start. Turn on "Allow Overnight Shift" if the workday crosses midnight.',
             'days_empty' => 'Select at least one working day.',
             'times_from' => 'Pick a valid day for the new times. Only HR can pick a past day.',
+            'ramadan_busy' => 'Ramadan times were not saved: another save of them was running. Try again (the rest was saved).',
+            'ramadan_times' => 'Ramadan times: enter both start and end as HH:MM (they cannot be the same), or leave both empty for the normal times. Nothing was saved.',
             'times_later' => 'New times are already saved from a later day. Pick that day or a later one.',
             'shift_invalid' => 'Each shift needs a valid start and end time (HH:MM) that are not the same.',
             'shift_overnight' => 'A shift that ends before it starts crosses midnight: tick Overnight for it.',

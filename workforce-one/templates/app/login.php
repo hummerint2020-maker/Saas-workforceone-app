@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * Employee app login (look C: a white card on the brand colour, a colour or a picture). Settings:
  * wp-admin → Appearance → Login screen. Styles: assets/css/app-login.css; the eye button:
@@ -15,6 +16,7 @@
  * @var string $logout_url
  * @var array{class:string,layer:string,card:string} $occasion  Occasions (3.31.145): all '' while off
  * @var string $worker_url                 daily workers' own sign-in ('' = hidden)
+ * @var string $theme                      Dark mode (3.31.194): 'system' while on (the login follows the phone), '' while off
  * Sign-in helpers (cfg login_assist, off by default): data-assist and its labels on the card; assets/js/login.js does the rest.
  */
 if (!defined('ABSPATH')) exit;
@@ -26,7 +28,7 @@ $title = $cfg['login_title'] !== '' ? $cfg['login_title'] : __('Welcome back', '
 $subtitle = $cfg['login_subtitle'] !== '' ? $cfg['login_subtitle'] : __('Sign in with your work account', 'workforce-one');
 $line = implode(' · ', array_filter([$brand['company_name'], $brand['tagline']]));
 ?>
-<div class="ews-login-wrap wfo-login is-bg-<?php echo esc_attr($cfg['login_bg'] . $occasion['class']); ?>">
+<div class="ews-login-wrap wfo-login is-bg-<?php echo esc_attr($cfg['login_bg'] . $occasion['class']); ?>"<?php if (!empty($theme)): ?> data-wfo-theme="<?php echo esc_attr($theme); ?>"<?php endif; ?>>
     <?php echo $occasion['layer']; // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?><div class="wfo-login-inner">
         <?php if ($brand['show']): ?>
         <div class="wfo-login-brand">

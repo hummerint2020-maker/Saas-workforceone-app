@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * A daily worker's own page (3.31.76, ?ews_view=worker): sign in with the mobile number and the PIN
  * the site manager gave him (no email, no WordPress account), then "I am at the site" for today

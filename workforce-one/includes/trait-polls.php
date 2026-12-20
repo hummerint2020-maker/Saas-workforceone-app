@@ -85,7 +85,7 @@ trait EWS_Polls_Trait {
     /** @return array{rows:array<int,object>,total:int} choices with votes and percentage (adding up to 100) */
     private function poll_results($poll_id){
         global $wpdb; $t=$this->polls_table_names();
-        $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT o.id,o.option_text,o.sort_order,COUNT(v.id) votes FROM {$t['options']} o LEFT JOIN {$t['votes']} v ON v.option_id=o.id AND v.poll_id=o.poll_id WHERE o.poll_id=%d GROUP BY o.id,o.option_text,o.sort_order ORDER BY o.sort_order ASC,o.id ASC",$poll_id));
+        $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT o.id,o.option_text,o.sort_order,COUNT(v.id) votes FROM %i o LEFT JOIN %i v ON v.option_id=o.id AND v.poll_id=o.poll_id WHERE o.poll_id=%d GROUP BY o.id,o.option_text,o.sort_order ORDER BY o.sort_order ASC,o.id ASC",$t['options'],$t['votes'],$poll_id));
         $votes=[];foreach($rows as $r)$votes[(int)$r->id]=(int)$r->votes;
         $pct=PollRules::percentages($votes);
         foreach($rows as $r)$r->percentage=$pct[(int)$r->id]??0;
@@ -95,7 +95,7 @@ trait EWS_Polls_Trait {
     /** The current employee's vote (option id) in a poll, 0 when none. */
     private function poll_my_choice($poll_id,$employee_id){
         global $wpdb; $t=$this->polls_table_names();
-        return (int)$wpdb->get_var($wpdb->prepare("SELECT option_id FROM {$t['votes']} WHERE poll_id=%d AND employee_id=%d LIMIT 1",$poll_id,$employee_id));
+        return (int)$wpdb->get_var($wpdb->prepare("SELECT option_id FROM %i WHERE poll_id=%d AND employee_id=%d LIMIT 1",$t['votes'],$poll_id,$employee_id));
     }
 
     /** What templates/app/poll-card.php shows for one poll and employee. */
@@ -113,7 +113,7 @@ trait EWS_Polls_Trait {
         }
         return [
             'id'=>(int)$poll->id,'question'=>(string)$poll->question,'description'=>(string)$poll->description,'state'=>$state,
-            'choices'=>(array)$wpdb->get_results($wpdb->prepare("SELECT id,option_text FROM {$t['options']} WHERE poll_id=%d ORDER BY sort_order ASC,id ASC",(int)$poll->id)),
+            'choices'=>(array)$wpdb->get_results($wpdb->prepare("SELECT id,option_text FROM %i WHERE poll_id=%d ORDER BY sort_order ASC,id ASC",$t['options'],(int)$poll->id)),
             'mine'=>$mine,'can_vote'=>$can_vote,'changing'=>$can_vote&&$mine>0,'results'=>$show?$this->poll_results((int)$poll->id):null,'note'=>$note,
             'closes'=>$state==='open'?PollRules::closesLabel($poll->ends_at?:null,$this->polls_now()):'',
             'anonymous'=>(bool)(int)$poll->anonymous,'nonce'=>wp_create_nonce('ews_poll_vote_'.$poll->id),'compact'=>$compact,
@@ -138,7 +138,7 @@ trait EWS_Polls_Trait {
     private function employee_polls_load($emp){
         global $wpdb; $t=$this->polls_table_names();
         $this->ensure_polls_schema();
-        $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT p.*,(SELECT COUNT(*) FROM {$t['votes']} v WHERE v.poll_id=p.id AND v.employee_id=%d) answered FROM {$t['polls']} p WHERE p.status IN ('active','archived') AND (p.audience_department_id IS NULL OR p.audience_department_id=%d) ORDER BY p.id DESC LIMIT 60",(int)$emp->id,(int)$emp->department_id));
+        $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT p.*,(SELECT COUNT(*) FROM %i v WHERE v.poll_id=p.id AND v.employee_id=%d) answered FROM %i p WHERE p.status IN ('active','archived') AND (p.audience_department_id IS NULL OR p.audience_department_id=%d) ORDER BY p.id DESC LIMIT 60",$t['votes'],(int)$emp->id,$t['polls'],(int)$emp->department_id));
         $open=[];$past=[];
         foreach($rows as $p){$s=$this->poll_state($p);if($s==='open')$open[]=$p;elseif($s==='closed'||$s==='archived')$past[]=$p;}
         usort($open,function($a,$b){return [(int)$a->answered,-(int)$a->id]<=>[(int)$b->answered,-(int)$b->id];});
@@ -167,6 +167,7 @@ trait EWS_Polls_Trait {
 
     /** The thank-you or error after a vote, for the poll it is about. @return array{type:string,text:string}|null */
     private function poll_flash($poll_id){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(absint($_GET['poll_id']??($_GET['poll_voted']??0))!==(int)$poll_id)return null;
         if(isset($_GET['poll_voted']))return ['type'=>'success','text'=>__('Thanks for voting!','workforce-one')];
         $code=sanitize_key($_GET['poll_error']??'');
@@ -174,10 +175,12 @@ trait EWS_Polls_Trait {
         $text=['closed'=>__('This poll is closed.','workforce-one'),'not_for_you'=>__('This poll is not for your department.','workforce-one'),
             'choice'=>__('Please choose one of the poll\'s choices.','workforce-one'),'already'=>__('You have already voted in this poll.','workforce-one')];
         return isset(PollRules::ERRORS[$code])?['type'=>'error','text'=>$text[$code]??PollRules::ERRORS[$code]]:null;
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     /** Employee app → Polls: open polls to answer and past polls with their results. */
     private function polls_content(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         $emp=$this->current_employee();
         if(!$emp)return $this->ews_empty_state('Employee profile required','Your account is not linked to an active employee.');
         [$open,$past]=$this->employee_polls($emp);
@@ -187,6 +190,7 @@ trait EWS_Polls_Trait {
         $about=absint($_GET['poll_id']??0);$listed=array_map(function($p){return (int)$p->id;},array_merge($open,$past));
         $error=$about&&!in_array($about,$listed,true)?($this->poll_flash($about)['text']??''):'';
         return $this->render_template('app/polls',['open'=>array_map($card,$open),'past'=>array_map($card,$past),'error'=>$error]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     /** Tell the poll's audience that it is open (once). */
@@ -210,11 +214,12 @@ trait EWS_Polls_Trait {
 
     /** wp-admin → Employee Polls: create / edit a poll, and the list with results and participation. */
     public function admin_polls(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_manage_settings')) wp_die('Access denied.');
         global $wpdb; $this->ensure_polls_schema(); $this->ensure_departments_schema(); $t=$this->polls_table_names();
         $departments=(array)$wpdb->get_results("SELECT id,name FROM {$wpdb->prefix}ews_departments WHERE active=1 ORDER BY name ASC");
         $dep_names=[];foreach($departments as $d)$dep_names[(int)$d->id]=$d->name;
-        $polls=(array)$wpdb->get_results("SELECT * FROM {$t['polls']} ORDER BY id DESC");
+        $polls=(array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i ORDER BY id DESC",$t['polls']));
         foreach($polls as $p){
             $p->state=$this->poll_state($p);$p->results=$this->poll_results((int)$p->id);
             $p->audience=(int)$p->audience_department_id?($dep_names[(int)$p->audience_department_id]??'Archived department'):'Everyone';
@@ -222,15 +227,16 @@ trait EWS_Polls_Trait {
             $p->links=[];
             foreach(['toggle','homepage','archive','export'] as $a)$p->links[$a]=wp_nonce_url(admin_url('admin-post.php?action=ews_poll_'.$a.'&poll_id='.(int)$p->id),'ews_poll_'.$a.'_'.$p->id,'ews_poll_nonce');
         }
-        $edit_id=absint($_GET['poll_id']??0); $edit=$edit_id?$wpdb->get_row($wpdb->prepare("SELECT * FROM {$t['polls']} WHERE id=%d",$edit_id)):null;
-        $choices=$edit?(array)$wpdb->get_col($wpdb->prepare("SELECT option_text FROM {$t['options']} WHERE poll_id=%d ORDER BY sort_order,id",$edit_id)):[];
+        $edit_id=absint($_GET['poll_id']??0); $edit=$edit_id?$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$t['polls'],$edit_id)):null;
+        $choices=$edit?(array)$wpdb->get_col($wpdb->prepare("SELECT option_text FROM %i WHERE poll_id=%d ORDER BY sort_order,id",$t['options'],$edit_id)):[];
         $code=sanitize_key($_GET['poll_error']??'');
-        echo $this->render_template('admin/polls',[ // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
-            'polls'=>$polls,'edit'=>$edit,'choices'=>$choices?:['',''],'locked'=>$edit&&(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$t['votes']} WHERE poll_id=%d",$edit_id))>0,
+        $this->print_template('admin/polls',[
+            'polls'=>$polls,'edit'=>$edit,'choices'=>$choices?:['',''],'locked'=>$edit&&(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE poll_id=%d",$t['votes'],$edit_id))>0,
             'departments'=>$departments,'visibility'=>PollRules::VISIBILITY,'states'=>PollRules::STATES,
             'notice'=>isset($_GET['poll_saved'])?'Poll saved successfully.'.(isset($_GET['notified'])?' '.absint($_GET['notified']).' employees were told it is open.':''):(isset($_GET['poll_status'])?'Poll visibility/status updated.':(isset($_GET['poll_deleted'])?'Poll archived. Its votes are kept and employees see it under past polls.':'')),
             'error'=>PollRules::ERRORS[$code]??'',
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     public function poll_save(){
@@ -238,11 +244,11 @@ trait EWS_Polls_Trait {
         check_admin_referer('ews_poll_save','ews_poll_nonce');
         global $wpdb; $this->ensure_polls_schema(); $t=$this->polls_table_names();
         $id=absint($_POST['poll_id']??0); $question=sanitize_text_field(wp_unslash($_POST['question']??'')); $description=sanitize_textarea_field(wp_unslash($_POST['description']??''));
-        $choices=[];foreach((isset($_POST['options'])&&is_array($_POST['options'])?wp_unslash($_POST['options']):[]) as $v){$v=sanitize_text_field($v);if($v!=='')$choices[]=$v;}
-        $date=function($k){$v=sanitize_text_field(wp_unslash($_POST[$k]??''));return $v!==''&&strtotime($v)?date('Y-m-d H:i:s',strtotime($v)):null;};
+        $choices=[];foreach((isset($_POST['options'])&&is_array($_POST['options'])?map_deep(wp_unslash($_POST['options']),'sanitize_text_field'):[]) as $v){$v=sanitize_text_field($v);if($v!=='')$choices[]=$v;}
+        $date=function($k){$v=sanitize_text_field(wp_unslash($_POST[$k]??''));return $v!==''&&strtotime($v)?gmdate('Y-m-d H:i:s',strtotime($v)):null;}; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- inside poll_save(), after check_admin_referer()
         $starts=$date('starts_at');$ends=$date('ends_at');
-        $votes=$id?(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$t['votes']} WHERE poll_id=%d",$id)):0;
-        $locked=$votes>0?(array)$wpdb->get_col($wpdb->prepare("SELECT option_text FROM {$t['options']} WHERE poll_id=%d ORDER BY sort_order ASC,id ASC",$id)):null;
+        $votes=$id?(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE poll_id=%d",$t['votes'],$id)):0;
+        $locked=$votes>0?(array)$wpdb->get_col($wpdb->prepare("SELECT option_text FROM %i WHERE poll_id=%d ORDER BY sort_order ASC,id ASC",$t['options'],$id)):null;
         $error=PollRules::saveError($question,$choices,$starts,$ends,$locked);
         if($error!=='')$this->polls_admin_redirect(['poll_error'=>$error]+($id?['poll_id'=>$id]:[]));
         $visibility=sanitize_key($_POST['results_visibility']??'after_vote');
@@ -252,7 +258,7 @@ trait EWS_Polls_Trait {
             'allow_change'=>!empty($_POST['allow_change'])?1:0,'anonymous'=>!empty($_POST['anonymous'])?1:0,'updated_at'=>$this->polls_now()];
         $is_new=!$id;
         if($id){
-            $current=$wpdb->get_row($wpdb->prepare("SELECT status FROM {$t['polls']} WHERE id=%d",$id));
+            $current=$wpdb->get_row($wpdb->prepare("SELECT status FROM %i WHERE id=%d",$t['polls'],$id));
             if($current&&$current->status==='archived')$data['status']='archived'; // an archived poll stays archived
             $wpdb->update($t['polls'],$data,['id'=>$id]);
             if($votes===0){$wpdb->delete($t['options'],['poll_id'=>$id],['%d']);foreach($choices as $i=>$text)$wpdb->insert($t['options'],['poll_id'=>$id,'option_text'=>$text,'sort_order'=>$i],['%d','%s','%d']);}
@@ -262,17 +268,17 @@ trait EWS_Polls_Trait {
         }
         $this->audit('poll_saved','poll',$id,($is_new?'Created':'Updated').' employee poll: '.$question);
         $args=['poll_saved'=>1];
-        if(!empty($_POST['notify'])){$notified=$this->poll_notify($wpdb->get_row($wpdb->prepare("SELECT * FROM {$t['polls']} WHERE id=%d",$id)));if($notified)$args['notified']=$notified;}
+        if(!empty($_POST['notify'])){$notified=$this->poll_notify($wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$t['polls'],$id)));if($notified)$args['notified']=$notified;}
         $this->polls_admin_redirect($args);
     }
 
     public function poll_toggle(){
         if(!$this->can('ews_manage_settings'))wp_die('Access denied.');$id=absint($_GET['poll_id']??0);check_admin_referer('ews_poll_toggle_'.$id,'ews_poll_nonce');global $wpdb;$t=$this->polls_table_names();
-        $wpdb->query($wpdb->prepare("UPDATE {$t['polls']} SET status=CASE WHEN status='active' THEN 'inactive' ELSE 'active' END, updated_at=%s WHERE id=%d",$this->polls_now(),$id));$this->polls_admin_redirect(['poll_status'=>1]);
+        $wpdb->query($wpdb->prepare("UPDATE %i SET status=CASE WHEN status='active' THEN 'inactive' ELSE 'active' END, updated_at=%s WHERE id=%d",$t['polls'],$this->polls_now(),$id));$this->polls_admin_redirect(['poll_status'=>1]);
     }
     public function poll_homepage(){
         if(!$this->can('ews_manage_settings'))wp_die('Access denied.');$id=absint($_GET['poll_id']??0);check_admin_referer('ews_poll_homepage_'.$id,'ews_poll_nonce');global $wpdb;$t=$this->polls_table_names();
-        $row=$wpdb->get_row($wpdb->prepare("SELECT show_homepage FROM {$t['polls']} WHERE id=%d",$id));$wpdb->update($t['polls'],['show_homepage'=>$row&&!empty($row->show_homepage)?0:1,'updated_at'=>$this->polls_now()],['id'=>$id],['%d','%s'],['%d']);$this->polls_admin_redirect(['poll_status'=>1]);
+        $row=$wpdb->get_row($wpdb->prepare("SELECT show_homepage FROM %i WHERE id=%d",$t['polls'],$id));$wpdb->update($t['polls'],['show_homepage'=>$row&&!empty($row->show_homepage)?0:1,'updated_at'=>$this->polls_now()],['id'=>$id],['%d','%s'],['%d']);$this->polls_admin_redirect(['poll_status'=>1]);
     }
     /** Archive: voting ends, votes are kept, and the poll's audience sees it under past polls. */
     public function poll_archive(){
@@ -283,18 +289,19 @@ trait EWS_Polls_Trait {
     /** CSV: votes per choice; for a named (not anonymous) poll also who voted for what. */
     public function poll_export(){
         if(!$this->can('ews_manage_settings'))wp_die('Access denied.');$id=absint($_GET['poll_id']??0);check_admin_referer('ews_poll_export_'.$id,'ews_poll_nonce');
-        global $wpdb;$t=$this->polls_table_names();$poll=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$t['polls']} WHERE id=%d",$id));if(!$poll)wp_die('Poll not found.');
+        global $wpdb;$t=$this->polls_table_names();$poll=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$t['polls'],$id));if(!$poll)wp_die('Poll not found.');
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         $f=fopen('php://temp','w+');
         fputcsv($f,\WorkforceOne\Support\Csv::row([(string)$poll->question]));
         fputcsv($f,['Choice','Votes','Percentage']);
         $res=$this->poll_results($id);foreach($res['rows'] as $r)fputcsv($f,\WorkforceOne\Support\Csv::row([$r->option_text,(int)$r->votes,$r->percentage.'%']));
         if(!(int)$poll->anonymous){
             fputcsv($f,[]);fputcsv($f,['Employee','Employee ID','Choice','Voted at']);
-            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT e.name,e.domain_name,o.option_text,v.voted_at FROM {$t['votes']} v JOIN {$this->employees} e ON e.id=v.employee_id JOIN {$t['options']} o ON o.id=v.option_id WHERE v.poll_id=%d ORDER BY e.name ASC",$id)) as $v)fputcsv($f,\WorkforceOne\Support\Csv::row([$v->name,$v->domain_name,$v->option_text,$v->voted_at]));
+            foreach((array)$wpdb->get_results($wpdb->prepare("SELECT e.name,e.domain_name,o.option_text,v.voted_at FROM %i v JOIN %i e ON e.id=v.employee_id JOIN %i o ON o.id=v.option_id WHERE v.poll_id=%d ORDER BY e.name ASC",$t['votes'],$this->employees,$t['options'],$id)) as $v)fputcsv($f,\WorkforceOne\Support\Csv::row([$v->name,$v->domain_name,$v->option_text,$v->voted_at]));
         }
         rewind($f);$csv=stream_get_contents($f);
         $this->audit('poll_export','poll',$id,(int)$poll->anonymous?'counts':'counts and voters');
-        nocache_headers();header('Content-Type:text/csv; charset=utf-8');header('Content-Disposition:attachment; filename=poll_'.$id.'.csv');echo "\xEF\xBB\xBF".$csv;exit;
+        nocache_headers();header('Content-Type:text/csv; charset=utf-8');header('Content-Disposition:attachment; filename=poll_'.$id.'.csv');echo "\xEF\xBB\xBF".$csv;exit; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a CSV file download, not HTML
     }
 
     /** Back to the page the vote came from (Dashboard or Polls), with the outcome. */
@@ -312,12 +319,12 @@ trait EWS_Polls_Trait {
         $this->ensure_polls_schema();
         global $wpdb;$t=$this->polls_table_names();
         $emp=$this->current_employee();
-        $poll=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$t['polls']} WHERE id=%d",$id));
+        $poll=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$t['polls'],$id));
         if(!$emp||!$poll)$this->poll_vote_redirect(['poll_error'=>'closed','poll_id'=>$id]);
         $mine=$this->poll_my_choice($id,(int)$emp->id);
         $error=PollRules::voteError($this->poll_state($poll),PollRules::inAudience($poll->audience_department_id?(int)$poll->audience_department_id:null,(int)$emp->department_id),$mine>0,(bool)(int)$poll->allow_change);
         $option=absint($_POST['option_id']??0);
-        if($error===''&&!$wpdb->get_var($wpdb->prepare("SELECT id FROM {$t['options']} WHERE id=%d AND poll_id=%d",$option,$id)))$error='choice';
+        if($error===''&&!$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE id=%d AND poll_id=%d",$t['options'],$option,$id)))$error='choice';
         if($error!=='')$this->poll_vote_redirect(['poll_error'=>$error,'poll_id'=>$id]);
         if($mine){
             if($mine!==$option){$wpdb->update($t['votes'],['option_id'=>$option,'voted_at'=>$this->polls_now()],['poll_id'=>$id,'employee_id'=>(int)$emp->id],['%d','%s'],['%d','%d']);$this->audit('poll_vote_changed','poll',$id,$emp->name.' changed their vote in employee poll #'.$id);}

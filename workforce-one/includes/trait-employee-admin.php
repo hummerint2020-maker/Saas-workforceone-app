@@ -29,30 +29,34 @@ trait EWS_Employee_Admin_Trait {
      * in the months not closed yet. Today when none (or an invalid date) is sent.
      */
     private function employee_last_working_day_input($fallback=''){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- called only from employee_update() and employee_archive(), after check_admin_referer()
         $d=sanitize_text_field(wp_unslash($_POST['last_working_day']??''));
-        if(preg_match('/^\d{4}-\d{2}-\d{2}$/',$d) && strtotime($d)!==false && date('Y-m-d',strtotime($d))===$d)return $d;
+        if(preg_match('/^\d{4}-\d{2}-\d{2}$/',$d) && strtotime($d)!==false && gmdate('Y-m-d',strtotime($d))===$d)return $d;
         return $fallback!==''?$fallback:current_time('Y-m-d');
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     /** Reads and validates the posted employee. @return array{0: array<string,mixed>, 1: ?string} */
     private function employee_admin_input($id,$old_department=null){
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- called only from employee_save() and employee_update(), after check_admin_referer()
         $in=[
             'name'=>sanitize_text_field(wp_unslash($_POST['name']??'')),
             'domain_name'=>sanitize_text_field(wp_unslash($_POST['domain_name']??'')),
             'email'=>sanitize_email(wp_unslash($_POST['email']??'')),
             // The page sends "Name · #id" from a pick list (3.31.71); other callers may still send the id.
-            'wp_user_id'=>isset($_POST['wp_user_ref'])?Picker::parse((string)wp_unslash($_POST['wp_user_ref'])):absint($_POST['wp_user_id']??0),
+            'wp_user_id'=>isset($_POST['wp_user_ref'])?Picker::parse((string)wp_unslash($_POST['wp_user_ref'])):absint($_POST['wp_user_id']??0), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Picker::parse() returns an id
             'default_shift_id'=>absint($_POST['default_shift_id']??0),
-            'supervisor_id'=>isset($_POST['supervisor_employee_ref'])?Picker::parse((string)wp_unslash($_POST['supervisor_employee_ref'])):absint($_POST['supervisor_employee_id']??0),
+            'supervisor_id'=>isset($_POST['supervisor_employee_ref'])?Picker::parse((string)wp_unslash($_POST['supervisor_employee_ref'])):absint($_POST['supervisor_employee_id']??0), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Picker::parse() returns an id
             'department_id'=>absint($_POST['department_id']??0),
             'attendance_enabled'=>isset($_POST['attendance_enabled'])?1:0,
             'team_ids'=>isset($_POST['team_ids'])&&is_array($_POST['team_ids'])?array_values(array_unique(array_filter(array_map('absint',$_POST['team_ids'])))):[],
             'active'=>isset($_POST['active'])&&in_array((string)$_POST['active'],['0','1'],true)?(int)$_POST['active']:1,
             // Job title (3.31.97, organization chart); a form without the field keeps the saved one (null).
-            'job_title'=>isset($_POST['job_title'])?\WorkforceOne\Settings\OrgChartSettings::title(wp_unslash($_POST['job_title'])):null,
+            'job_title'=>isset($_POST['job_title'])?\WorkforceOne\Settings\OrgChartSettings::title(wp_unslash($_POST['job_title'])):null, // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- OrgChartSettings::title() cleans it
         ];
         $this->ensure_departments_schema();$this->ensure_teams_schema();$this->ensure_approval_schema();
         return [$in,$this->services()->employees()->check($in,$in['email']!==''&&is_email($in['email']),$id,$old_department)];
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
     private function employee_admin_set_supervisor($id,$supervisor_id){
@@ -103,6 +107,7 @@ trait EWS_Employee_Admin_Trait {
     }
 
     public function admin_employees(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_manage_employees'))wp_die('Access denied');
         // Employees → Update details from a file (HR letters HL2).
         if(sanitize_key($_GET['view']??'')==='details-import'){$this->admin_employee_details_import();return;} // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a view, no change
@@ -132,7 +137,7 @@ trait EWS_Employee_Admin_Trait {
             $employees[]=['row'=>$r,'supervisor_id'=>$sup_ids[(int)$r->id]??0,'team_ids'=>$team_ids[(int)$r->id]??[]];
         }
         $error=sanitize_key($_GET['employee_error']??'');
-        echo $this->render_template('admin/employees',[
+        $this->print_template('admin/employees',[
             'employees'=>$employees,'people'=>$people,'teams'=>$teams,'users'=>$users,'search'=>$search,'paged'=>$paged,'pages'=>$pages,'total'=>$total,'page_url'=>admin_url('admin.php?page=ews31-employees'),'shifts'=>$shifts,'all_shifts'=>$all_shifts,
             'departments'=>$svc->pageDepartments(),
             'notice'=>EmployeeRules::noticeMessage(sanitize_key($_GET['employee_notice']??'')),
@@ -145,5 +150,6 @@ trait EWS_Employee_Admin_Trait {
             'titles'=>$this->org_enabled()?$svc->activeTitles():[],
             'profile_url'=>admin_url('admin.php?page=ews31-employee-profile'),'today'=>current_time('Y-m-d'),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 }

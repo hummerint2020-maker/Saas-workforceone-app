@@ -8,12 +8,12 @@ if (!empty($_SERVER['HTTP_X_E2E_FAIL_REFRESH'])) {
     $ews_e2e_fail = (string) $_SERVER['HTTP_X_E2E_FAIL_REFRESH'];
     add_filter('query', function ($q) use ($ews_e2e_fail) {
         $match = [
-            'winner' => '/^\s*UPDATE \S*ews_api_tokens SET used_at=.*used_at IS NULL/i',
-            'grace'  => '/^\s*UPDATE \S*ews_api_tokens SET grace_uses=grace_uses\+1/i',
+            'winner' => '/^\s*UPDATE \S*ews_api_tokens`? SET used_at=.*used_at IS NULL/i',
+            'grace'  => '/^\s*UPDATE \S*ews_api_tokens`? SET grace_uses=grace_uses\+1/i',
             'issue'  => '/^\s*INSERT INTO `?\S*ews_api_tokens/i',
-            'gate'   => '/^\s*SELECT \* FROM \S*ews_employees WHERE wp_user_id=\d+ ORDER BY active DESC/i',
-            'access' => '/^\s*UPDATE \S*ews_api_tokens SET revoked_at=.*kind=\'access\'/i',      // 3.31.118: older access tokens at a rotation
-            'device_revoke' => '/^\s*UPDATE \S*ews_api_devices SET revoked_at=/i',                // 3.31.118: ending the device session
+            'gate'   => '/^\s*SELECT \* FROM \S*ews_employees`? WHERE wp_user_id=\d+ ORDER BY active DESC/i',
+            'access' => '/^\s*UPDATE \S*ews_api_tokens`? SET revoked_at=.*kind=\'access\'/i',      // 3.31.118: older access tokens at a rotation
+            'device_revoke' => '/^\s*UPDATE \S*ews_api_devices`? SET revoked_at=/i',                // 3.31.118: ending the device session
         ];
         return isset($match[$ews_e2e_fail]) && preg_match($match[$ews_e2e_fail], $q) ? 'SELECT broken FROM no_such_table_e2e' : $q;
     });

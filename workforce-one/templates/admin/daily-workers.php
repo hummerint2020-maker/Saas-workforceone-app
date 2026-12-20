@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Daily Workers (3.31.76): the workers list (search by name, mobile or the full national
  * ID), a worker's profile (national ID masked; "Show" for "View national IDs", audited), add / edit,
@@ -216,9 +217,9 @@ $notices = ['day_saved' => __('Day saved. Each change is in the Changes tab with
                 <td><?php if ($r['elsewhere']): /* translators: %s: site */ echo esc_html(sprintf(__('At %s that day', 'workforce-one'), $r['elsewhere']->name));
                     elseif ($d_): echo esc_html($mark_label($d_->mark) . ((float) $d_->extra_hours > 0 ? ' +' . (float) $d_->extra_hours . 'h' : '') . ' · ' . $money($d_->amount)); ?><?php if ($r['pending']): ?> <span class="ews-dw-badge is-wait"><?php esc_html_e('Change waiting', 'workforce-one'); ?></span><?php endif; ?>
                     <?php else: echo '—'; endif; ?></td>
-                <td><select name="mark[<?php echo $id_; ?>]"<?php disabled($off); ?>><?php if (!$d_): ?><option value=""><?php esc_html_e('— Not recorded —', 'workforce-one'); ?></option><?php endif; ?>
+                <td><select name="mark[<?php echo (int) $id_; ?>]"<?php disabled($off); ?>><?php if (!$d_): ?><option value=""><?php esc_html_e('— Not recorded —', 'workforce-one'); ?></option><?php endif; ?>
                     <?php foreach (['in', 'half', 'out'] as $m_): ?><option value="<?php echo esc_attr($m_); ?>"<?php selected($d_ ? (string) $d_->mark : '', $m_); ?>><?php echo esc_html($mark_label($m_)); ?></option><?php endforeach; ?></select></td>
-                <td><input type="number" class="small-text" name="extra[<?php echo $id_; ?>]" min="0" max="12" step="0.5" value="<?php echo esc_attr((string) ($d_ ? (float) $d_->extra_hours : 0)); ?>"<?php disabled($off); ?>></td></tr>
+                <td><input type="number" class="small-text" name="extra[<?php echo (int) $id_; ?>]" min="0" max="12" step="0.5" value="<?php echo esc_attr((string) ($d_ ? (float) $d_->extra_hours : 0)); ?>"<?php disabled($off); ?>></td></tr>
         <?php endforeach; ?></tbody></table>
         <?php if ($today_open): ?><p class="description"><?php esc_html_e('Today is recorded by the site (the foreman or the workers). You can set it here after it is saved.', 'workforce-one'); ?></p><?php endif; ?>
         <?php if ($day_rows && !$paid && !$today_open): ?>

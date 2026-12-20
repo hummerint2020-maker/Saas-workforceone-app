@@ -1,0 +1,68 @@
+/* Feature Configuration, the new layout (3.31.185, docs/tasks/features-page-ui.md; mockups docs/mockups/features-tabs/).
+   Logical properties only: admin-features-tabs-rtl.css is the same file. */
+.wfo-ftabs{max-width:1000px}
+.wfo-ftabs [hidden]{display:none!important}
+.wfo-ftabs .fl-sum{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:14px 0 18px;padding:16px 20px;background:#fff;border:1px solid #dcdcde;border-radius:14px}
+.wfo-ftabs .fl-sum-big{font-size:22px;font-weight:700;color:#1d2327}.wfo-ftabs .fl-sum-big small{font-size:13px;font-weight:500;color:#646970;margin-inline-start:6px}
+.wfo-ftabs .fl-sum-bar{flex:1 1 160px;height:8px;border-radius:99px;background:#eef0f3;overflow:hidden}.wfo-ftabs .fl-sum-bar i{display:block;height:100%;background:#2271b1;border-radius:99px}
+.wfo-ftabs .fl-back{margin:0}.wfo-ftabs .fl-back .button-link{font-size:12px}
+.wfo-ftabs .fl-attn{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
+.wfo-ftabs .fl-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:600;text-decoration:none;background:#fcf0d9;color:#7a4b00}
+.wfo-ftabs .fl-chip .dashicons{font-size:16px;width:16px;height:16px}
+.wfo-ftabs .fl-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}
+.wfo-ftabs .fl-search{flex:1 1 260px;display:flex;align-items:center;gap:8px;padding:0 12px;min-height:40px;background:#fff;border:1px solid #8c8f94;border-radius:8px}
+.wfo-ftabs .fl-search:focus-within{border-color:#2271b1;box-shadow:0 0 0 1px #2271b1}
+.wfo-ftabs .fl-search input{border:0;box-shadow:none;flex:1;min-width:0;min-height:36px;background:none;outline:0}
+.wfo-ftabs .fl-tabs{display:none}
+.wfo-ftabs.is-js .fl-tabs{display:flex;gap:4px;border-bottom:1px solid #c3c4c7;margin:0 0 16px;overflow-x:auto;scrollbar-width:thin}
+.wfo-ftabs .fl-tab{flex:none;padding:9px 14px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;color:#2c3338;text-decoration:none;font-weight:600;font-size:13px;margin-bottom:-1px;background:#f6f7f7;white-space:nowrap}
+.wfo-ftabs .fl-tab[aria-selected=true]{background:#fff;border-color:#c3c4c7;color:#1d2327}
+.wfo-ftabs .fl-tab:focus{box-shadow:0 0 0 2px #2271b1;outline:0}
+.wfo-ftabs .fl-count{font-weight:500;color:#646970}
+.wfo-ftabs .fl-dot,.wfo-ftabs .fl-unsaved{display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-start:6px;vertical-align:middle}
+.wfo-ftabs .fl-dot{background:#d63638}.wfo-ftabs .fl-unsaved{background:#dba617}
+.wfo-ftabs .fl-panel-title{margin:22px 0 10px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#646970}
+.wfo-ftabs.is-js .fl-panel-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wfo-ftabs .fl-card{display:block;background:#fff;border:1px solid #dcdcde;border-radius:14px;margin:0 0 12px;scroll-margin-top:48px}
+.wfo-ftabs .fl-card.is-dirty{border-color:#dba617}.wfo-ftabs .fl-card.is-err{border-color:#d63638}
+.wfo-ftabs .fl-card.is-flash{box-shadow:0 0 0 3px rgba(34,113,177,.35)}
+.wfo-ftabs .fl-card:focus{outline:0}
+.wfo-ftabs .fl-body .wfo-feature-section{border-bottom:0}
+.wfo-ftabs .fl-sub{border-top:1px dashed #dcdcde}
+.wfo-ftabs .fl-ro{border:0;margin:0;padding:0;min-width:0}
+.wfo-ftabs .fl-ro .wfo-feature-section{opacity:.8}
+.wfo-ftabs .fl-card-foot{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px 12px;padding:12px 20px;border-top:1px solid #f0f0f1;background:#fbfbfc;border-radius:0 0 14px 14px}
+.wfo-ftabs .fl-state,.wfo-ftabs .fl-ro-note{margin-inline-end:auto;font-size:12px;color:#646970;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+.wfo-ftabs .fl-ro-note{font-weight:600;color:#50575e}.wfo-ftabs .fl-ro-note .dashicons{font-size:16px;width:16px;height:16px}
+.wfo-ftabs .fl-state.is-dirty{color:#7a4b00;font-weight:600}.wfo-ftabs .fl-state.is-saved{color:#1e6b3a;font-weight:600}.wfo-ftabs .fl-state.is-err{color:#8a1f1f;font-weight:600}
+.wfo-ftabs [aria-invalid=true]{border-color:#d63638!important;box-shadow:0 0 0 1px #d63638!important}
+.wfo-ftabs .fl-field-err{display:block;margin-top:6px;color:#8a1f1f;font-size:12px;font-weight:600}
+.wfo-ftabs .fl-confirm-box{margin:0 20px 12px;padding:10px 14px;border-radius:8px;background:#fcf0d9;color:#4d3100}
+.wfo-ftabs .fl-confirm-box ul{margin:6px 0;padding-inline-start:18px;list-style:disc}
+.wfo-ftabs .fl-results{margin:0 0 10px;font-size:13px;color:#50575e}
+.wfo-ftabs .fl-result-list{background:#fff;border:1px solid #dcdcde;border-radius:14px;overflow:hidden;margin:0 0 16px}
+.wfo-ftabs .fl-row{display:flex;align-items:center;gap:14px;width:100%;padding:14px 20px;border:0;border-bottom:1px solid #f0f0f1;background:none;text-align:start;cursor:pointer;font:inherit;color:inherit}
+.wfo-ftabs .fl-row:last-child{border-bottom:0}.wfo-ftabs .fl-row:hover,.wfo-ftabs .fl-row:focus{background:#f6f7f7;outline:0}
+.wfo-ftabs .fl-row b{flex:1;font-size:14px}.wfo-ftabs .fl-where{font-size:12px;color:#646970}
+.wfo-ftabs .fl-pill{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;background:#f0f0f1;color:#50575e}.wfo-ftabs .fl-pill.is-on{background:#e6f4ea;color:#1e6b3a}
+.wfo-ftabs .fl-dialog{border:0;border-radius:14px;padding:0;width:min(520px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.wfo-ftabs .fl-dialog::backdrop{background:rgba(29,35,39,.55)}
+.wfo-ftabs .fl-dialog h2{margin:0;padding:18px 20px 0;font-size:17px}
+.wfo-ftabs .fl-dialog-body{padding:10px 20px 4px;color:#3c434a;font-size:13px;line-height:1.6}
+.wfo-ftabs .fl-dialog-list{margin:8px 0;padding-inline-start:18px;list-style:disc}
+.wfo-ftabs .fl-dialog-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid #f0f0f1;margin-top:12px}
+.wfo-ftabs .button.fl-danger{background:#d63638;border-color:#d63638;color:#fff}
+.wfo-ftabs .button.fl-danger:hover,.wfo-ftabs .button.fl-danger:focus{background:#b32d2e;border-color:#b32d2e;color:#fff}
+/* A switch's look for the cards' own checkboxes (they stay real checkboxes). */
+.wfo-ftabs .wfo-feature-status input[type=checkbox]{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:99px;background:#c3c4c7;border:0;position:relative;cursor:pointer;margin:0;box-shadow:none}
+.wfo-ftabs .wfo-feature-status input[type=checkbox]::before{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;margin:0;float:none}
+.wfo-ftabs .wfo-feature-status input[type=checkbox]:checked{background:#2271b1}
+.wfo-ftabs .wfo-feature-status input[type=checkbox]:checked::before{inset-inline-start:19px;content:""}
+.wfo-ftabs .wfo-feature-status input[type=checkbox]:focus{box-shadow:0 0 0 2px #fff,0 0 0 4px #2271b1}
+.wfo-ftabs .wfo-feature-status input[type=checkbox]:disabled{opacity:.6;cursor:default}
+@media (max-width:782px){
+  .wfo-ftabs .fl-sum{padding:14px}
+  .wfo-ftabs .fl-card-foot{padding:12px 16px}
+  .wfo-ftabs .fl-card-foot .button{flex:1 1 auto;min-height:40px}
+}
+@media (prefers-reduced-motion:no-preference){.wfo-ftabs .fl-card{transition:border-color .2s,box-shadow .3s}}

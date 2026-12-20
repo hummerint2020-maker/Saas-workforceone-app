@@ -19,6 +19,7 @@ trait EWS_People_View_Trait {
     }
 
     private function people_content(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_view_people'))return $this->ews_empty_state('Access denied','People is not available for your account.');
         $search=sanitize_text_field(wp_unslash($_GET['people_search']??''));
         $team_id=absint($_GET['people_team']??0);
@@ -36,9 +37,11 @@ trait EWS_People_View_Trait {
             'teams'=>$svc->activeTeams(),
             'clear_url'=>remove_query_arg(['people_search','people_team'],$this->app_view_url('people')),   // app_view_url keeps the view's own filters
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
     private function employee_profile_content($employee_id=0){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); the only write clears a one-time notice
         $cfg=$this->employee_profile_settings();
         if(!$this->can('ews_view_people') || empty($cfg['enabled']))return $this->ews_empty_state('Profiles unavailable','Employee profiles are not available for your account.');
         if(!$employee_id)return $this->ews_empty_state('Employee not found','No employee was selected.');
@@ -76,5 +79,6 @@ trait EWS_People_View_Trait {
             'achievements'=>!empty($cfg['show_achievements']) && $this->achievements_enabled()?(array)$this->employee_achievements($eid):null,
             'recognition'=>$recognition,'back_url'=>$this->app_view_url('people'),'post_url'=>admin_url('admin-post.php'),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 }

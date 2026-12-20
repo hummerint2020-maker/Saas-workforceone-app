@@ -74,7 +74,7 @@ trait EWS_Leave_Files_Trait {
     /** A request bigger than post_max_size arrives with no fields at all: say so instead of "the link expired". */
     private function leave_files_too_big(){
         if(!$this->leave_files_on() || !empty($_POST))return false; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- only whether anything arrived
-        $len=(int)($_SERVER['CONTENT_LENGTH']??0);
+        $len=intval(wp_unslash($_SERVER['CONTENT_LENGTH']??0));
         $max=wp_convert_hr_to_bytes((string)ini_get('post_max_size'));
         return $len>0 && $max>0 && $len>$max;
     }
@@ -344,7 +344,7 @@ trait EWS_Leave_Files_Trait {
         if(!$this->leave_files_on() || !$this->can('ews_view_leave_files'))wp_die(esc_html__('Access denied','workforce-one'),'',['response'=>403]);
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- filters of a list
         $emp=absint($_GET['emp']??0);
-        $month=preg_match('/^\d{4}-\d{2}$/',(string)($_GET['month']??''))?(string)$_GET['month']:'';
+        $month=sanitize_text_field(wp_unslash($_GET['month']??''));if(!preg_match('/^\d{4}-\d{2}$/',$month))$month='';
         $page=max(1,absint($_GET['paged']??1));
         // phpcs:enable
         $per=50;
@@ -364,11 +364,11 @@ trait EWS_Leave_Files_Trait {
             }
             $st=(string)$r->status;
             $state=$st==='Cancelled' && (string)$r->cancellation_status!=='Approved'?'withdrawn':strtolower($st);
-            $rows[]=['employee'=>$names[(int)$r->employee_id]??sprintf(__('Employee #%d','workforce-one'),(int)$r->employee_id),'type'=>(string)$r->type_name,
+            $rows[]=['employee'=>$names[(int)$r->employee_id]??sprintf(/* translators: %d: employee ID */ __('Employee #%d','workforce-one'),(int)$r->employee_id),'type'=>(string)$r->type_name,
                 'days'=>$this->leave_day_range($r->start_date,$r->end_date),'state'=>$state,'state_label'=>['withdrawn'=>__('Withdrawn','workforce-one'),'pending'=>__('Waiting','workforce-one'),'approved'=>__('Approved','workforce-one'),'rejected'=>__('Rejected','workforce-one'),'cancelled'=>__('Cancelled','workforce-one')][$state]??$st,
                 'files'=>$live,'gone'=>$gone];
         }
-        echo $this->render_template('admin/leave-files',['rows'=>$rows,'total'=>$found['total'],'page'=>$page,'pages'=>max(1,(int)ceil($found['total']/$per)),
+        $this->print_template('admin/leave-files',['rows'=>$rows,'total'=>$found['total'],'page'=>$page,'pages'=>max(1,(int)ceil($found['total']/$per)),
             'emp'=>$emp,'month'=>$month,'months'=>$months,'employees'=>$this->people_active_list(),'page_url'=>admin_url('admin.php?page=ews31-leave-files'),
             // A tab of the Leaves page (owner, 2026-11-30): its tab bar, for whoever may open the Leaves page.
             'leaves_url'=>$this->can('ews_manage_settings')?admin_url('admin.php?page=ews31-leaves'):'','return_tabs'=>$this->leave_return_on(),'holiday_tab'=>$this->leave_holidays_on()]); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template

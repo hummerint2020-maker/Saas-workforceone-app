@@ -56,7 +56,8 @@ class Form(HTMLParser):
 def save_features(sess, **over):
     st, page, _ = sess.req(FEATURES)
     f = Form()
-    f.feed(page[page.index('<form method="post"'):])
+    at = page.find('value="ews31_features_save"')   # the page's own form (3.31.185: a one-line offer may come first)
+    f.feed(page[page.rindex('<form method="post"', 0, at):])
     out = [(k, v) for k, v in f.data if k not in over] + [(k, v) for k, v in over.items() if v is not None]
     st, body, h = sess.req('/wp-admin/admin-post.php', urllib.parse.urlencode(out).encode())
     return h.get('Location', '')

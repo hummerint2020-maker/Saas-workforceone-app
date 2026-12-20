@@ -93,6 +93,7 @@ trait EWS_Attendance_Grid_Trait {
     }
 
     private function attendance_content(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_manage_attendance'))return $this->ews_empty_state('Attendance unavailable','You do not have permission to manage attendance.');
         $sc=$this->attendance_scope(wp_unslash($_GET));
         $current_emp_id=$sc['current_emp_id'];$all_emps=$sc['all_emps'];$list=$sc['list'];$emps=$sc['matched'];$dates=$sc['dates'];$sun=$sc['sun'];
@@ -171,13 +172,14 @@ trait EWS_Attendance_Grid_Trait {
             'rate'=>Insights::rate($summary['Present'],$summary['Late'],$summary['Absent']),
             'statuses'=>$this->schedule_type_names(true),
             'message'=>GridRules::message(wp_unslash($_GET)),
-            'week'=>date('Y-m-d',$sun),'range'=>date('d',strtotime($dates[0])).' – '.date('d M Y',strtotime($week_end)),
-            'prev_url'=>add_query_arg(['ews_view'=>'attendance','week'=>date('Y-m-d',strtotime('-7 days',$sun))]),
-            'next_url'=>add_query_arg(['ews_view'=>'attendance','week'=>date('Y-m-d',strtotime('+7 days',$sun))]),
+            'week'=>gmdate('Y-m-d',$sun),'range'=>gmdate('d',strtotime($dates[0])).' – '.gmdate('d M Y',strtotime($week_end)),
+            'prev_url'=>add_query_arg(['ews_view'=>'attendance','week'=>gmdate('Y-m-d',strtotime('-7 days',$sun))]),
+            'next_url'=>add_query_arg(['ews_view'=>'attendance','week'=>gmdate('Y-m-d',strtotime('+7 days',$sun))]),
             'preview_token'=>$preview_token,'preview_rows'=>is_array($preview_rows)?$preview_rows:null,
             'preview_cancel_url'=>remove_query_arg('preview'),
             'sample_url'=>wp_nonce_url(admin_url('admin-post.php?action=ews31_att_sample'),'ews31_att_sample'),
             'post_url'=>admin_url('admin-post.php'),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 }

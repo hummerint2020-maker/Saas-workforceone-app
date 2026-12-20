@@ -30,7 +30,9 @@ trait EWS_Offline_Screen_Trait {
     /** What the page shows besides the texts: the app's name and colour (as on its icon) and where to go back to. */
     private function offline_page_vars(){
         $c=$this->offline_settings();
-        return [
+        // Dark mode (3.31.194): only while on, so the page and its revision are as before while off.
+        $dark=$this->dark_mode_enabled()?['dark'=>1]:[];
+        return $dark+[
             'texts'=>$c['texts'],'keep_note'=>$c['keep_note'],'schedule'=>$c['schedule'],
             'app_name'=>Manifest::NAME,'color'=>Manifest::THEME_COLOR,
             'app'=>Manifest::startUrl((string)$this->app_home_url()),
@@ -60,7 +62,7 @@ trait EWS_Offline_Screen_Trait {
             if(!$this->can('ews_manage_settings')||!in_array($preview,['off','press','down'],true))wp_die(esc_html__('Access denied','workforce-one'),'',['response'=>403]);
             nocache_headers();
             header('X-Robots-Tag: noindex');
-            echo $this->render_template('pwa/offline',['preview'=>$preview]+$this->offline_page_vars()); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+            $this->print_template('pwa/offline',['preview'=>$preview]+$this->offline_page_vars());
             exit;
         }
         if(!$this->offline_enabled()){
@@ -71,7 +73,7 @@ trait EWS_Offline_Screen_Trait {
         nocache_headers();
         header('Content-Type: text/html; charset=utf-8');
         header('X-Robots-Tag: noindex');
-        echo $this->render_template('pwa/offline',['preview'=>'']+$this->offline_page_vars()); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+        $this->print_template('pwa/offline',['preview'=>'']+$this->offline_page_vars());
         exit;
     }
 
@@ -101,7 +103,7 @@ trait EWS_Offline_Screen_Trait {
         $start=$this->attendance_day($eid);
         $end=gmdate('Y-m-d',(int)strtotime($start.' +6 days'));
         $rows=[];
-        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM {$this->schedule} WHERE employee_id=%d AND work_date BETWEEN %s AND %s",$eid,$start,$end)) as $r)$rows[(string)$r->work_date]=$r;
+        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i WHERE employee_id=%d AND work_date BETWEEN %s AND %s",$this->schedule,$eid,$start,$end)) as $r)$rows[(string)$r->work_date]=$r;
         $locs=$this->branch_locations();
         $h=$this->working_hours($eid);
         $out=[];
@@ -116,7 +118,9 @@ trait EWS_Offline_Screen_Trait {
                 if(!$lid && $this->schedule_type_requires_location($status))$lid=$this->branch_main_id($eid);
                 if($lid && isset($locs[$lid]))$place=(string)$locs[$lid]->name;
             }
-            $hours=$r && $this->schedule_type_requires_sign_in($status)?$h['start'].' – '.$h['end']:'';
+            // Ramadan working hours (3.31.186): each day its own times (the week can cross its first or last day).
+            $hd=$this->ramadan_any()?$this->working_hours($eid,$date):$h;
+            $hours=$r && $this->schedule_type_requires_sign_in($status)?$hd['start'].' – '.$hd['end']:'';
             $out[]=['date'=>$date,'day'=>gmdate('D',$t),'label'=>gmdate('D j M',$t),'status'=>$status,'place'=>$place,'hours'=>$hours];
         }
         return $out;

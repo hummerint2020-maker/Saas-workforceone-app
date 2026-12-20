@@ -34,13 +34,15 @@ trait EWS_Admin_Dashboard_Trait {
         $holidays=array_map(function($e){return $e->title;},(array)$this->company_calendar_events($today,$today));
         $rows=[];
         if(!$holidays){
-            $scheduled=(array)$wpdb->get_results($wpdb->prepare("SELECT e.id,e.name,e.domain_name,s.status FROM {$this->employees} e INNER JOIN {$this->schedule} s ON s.employee_id=e.id AND s.work_date=%s WHERE e.active=1 AND e.attendance_enabled=1 ORDER BY e.name ASC",$today));
+            $scheduled=(array)$wpdb->get_results($wpdb->prepare("SELECT e.id,e.name,e.domain_name,s.status FROM %i e INNER JOIN %i s ON s.employee_id=e.id AND s.work_date=%s WHERE e.active=1 AND e.attendance_enabled=1 ORDER BY e.name ASC",$this->employees,$this->schedule,$today));
             $expected=array_values(array_filter($scheduled,function($s){return $this->schedule_type_requires_sign_in($s->status);}));
             $first=[];
             if($expected){
                 $ids=array_map(function($s){return (int)$s->id;},$expected);
                 $ph=implode(',',array_fill(0,count($ids),'%d'));
+                // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare(); tl_live() is a fixed condition
                 foreach((array)$wpdb->get_results($wpdb->prepare("SELECT employee_id,event_type,event_at FROM {$this->time_logs} WHERE work_date=%s AND employee_id IN ($ph) AND event_type IN ('sign_in','late_sign_in')".$this->tl_live()." ORDER BY event_at ASC,id ASC",array_merge([$today],$ids))) as $ev){
+                // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
                     if(!isset($first[(int)$ev->employee_id]))$first[(int)$ev->employee_id]=$ev;
                 }
             }
@@ -51,7 +53,7 @@ trait EWS_Admin_Dashboard_Trait {
                 $rows[]=['name'=>$s->name,'domain'=>$s->domain_name,'schedule'=>$s->status,'status'=>$status,'label'=>TodayStatus::label($status)];
             }
         }
-        echo $this->render_template('admin/dashboard',[
+        $this->print_template('admin/dashboard',[
             'today_label'=>date_i18n('l, d M Y',strtotime($today)),'holidays'=>$holidays,'rows'=>$rows,
             'counts'=>TodayStatus::counts(array_column($rows,'status')),
             'report_url'=>admin_url('admin.php?page=ews31-time-report&start='.$today.'&end='.$today),
@@ -89,7 +91,9 @@ trait EWS_Admin_Dashboard_Trait {
             $ids=array_values($ids);
             $query=str_replace('{IDS}',implode(',',array_fill(0,count($ids),'%d')),$sql[$entity]);
             $wpdb->suppress_errors(true); // a module's table may not exist on older installs
+            // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- the SQL is fixed text and prepare() fragments built in this function
             $found=(array)$wpdb->get_results($wpdb->prepare($query,$ids));
+            // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared
             $wpdb->suppress_errors(false);
             foreach($found as $row)$targets[$entity.':'.(int)$row->id]=(string)$row->label;
         }
@@ -97,6 +101,7 @@ trait EWS_Admin_Dashboard_Trait {
     }
 
     public function admin_audit(){
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_view_audit_log'))wp_die('Access denied');
         global $wpdb;
         [$from,$to]=AuditFilters::range(sanitize_text_field(wp_unslash($_GET['audit_from']??'')),sanitize_text_field(wp_unslash($_GET['audit_to']??'')));
@@ -109,9 +114,13 @@ trait EWS_Admin_Dashboard_Trait {
         if($action!==''){$where[]='a.action = %s';$args[]=$action;}
         $condition=$where?' WHERE '.implode(' AND ',$where):'';
         $count_sql="SELECT COUNT(*) FROM {$this->audit} a".$condition;
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- the SQL is fixed text and prepare() fragments built in this function
         $total=(int)$wpdb->get_var($args?$wpdb->prepare($count_sql,$args):$count_sql);
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared
         $paging=AuditFilters::paging($total,absint($_GET['audit_page']??1));
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- table names are the plugin's own, built from $wpdb->prefix; the SQL is fixed text and prepare() fragments built in this function
         $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT a.*,u.user_login FROM {$this->audit} a LEFT JOIN {$wpdb->users} u ON u.ID=a.user_id{$condition} ORDER BY a.id DESC LIMIT %d OFFSET %d",array_merge($args,[AuditFilters::PER_PAGE,$paging['offset']])));
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
         $labels=$this->audit_target_labels($rows);
         $filters=array_filter(['page'=>'ews31-audit','audit_from'=>$from,'audit_to'=>$to,'audit_user'=>$user_id,'audit_action'=>$action]);
         $page_links=[];
@@ -120,12 +129,13 @@ trait EWS_Admin_Dashboard_Trait {
             for($i=max(1,$paging['page']-2);$i<=min($paging['pages'],$paging['page']+2);$i++)$page_links[]=['label'=>(string)$i,'url'=>add_query_arg($filters+['audit_page'=>$i],admin_url('admin.php')),'current'=>$i===$paging['page']];
             if($paging['page']<$paging['pages'])$page_links[]=['label'=>'Next »','url'=>add_query_arg($filters+['audit_page'=>$paging['page']+1],admin_url('admin.php')),'current'=>false];
         }
-        echo $this->render_template('admin/audit',[
+        $this->print_template('admin/audit',[
             'from'=>$from,'to'=>$to,'user_id'=>$user_id,'action'=>$action,'total'=>$total,'paging'=>$paging,'page_links'=>$page_links,
-            'users'=>(array)$wpdb->get_results("SELECT DISTINCT u.ID,u.user_login FROM {$this->audit} a INNER JOIN {$wpdb->users} u ON u.ID=a.user_id ORDER BY u.user_login ASC"),
-            'actions'=>(array)$wpdb->get_col("SELECT DISTINCT action FROM {$this->audit} ORDER BY action ASC"),
+            'users'=>(array)$wpdb->get_results($wpdb->prepare("SELECT DISTINCT u.ID,u.user_login FROM %i a INNER JOIN %i u ON u.ID=a.user_id ORDER BY u.user_login ASC",$this->audit,$wpdb->users)),
+            'actions'=>(array)$wpdb->get_col($wpdb->prepare("SELECT DISTINCT action FROM %i ORDER BY action ASC",$this->audit)),
             'rows'=>array_map(function($r)use($labels){return ['date'=>$r->created_at,'actor'=>$r->user_login?:'System','action'=>$r->action,'entity'=>$r->entity,'id'=>(int)$r->entity_id,'target'=>$labels[$r->entity.':'.(int)$r->entity_id]??'—','details'=>$r->details];},$rows),
             'reset_url'=>admin_url('admin.php?page=ews31-audit'),
         ]);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 }
