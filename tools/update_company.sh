@@ -34,6 +34,8 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 LOCKDOWN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lockdown/wfo-lockdown.php"
 [[ -f $LOCKDOWN ]] || die "lockdown plugin not found: $LOCKDOWN"
 for SLUG in "${SLUGS[@]}"; do
+  # Only a safe folder name is checked here (new_company.sh holds the 2-28 rule for new sites), so a site
+  # made before that rule can still be updated.
   [[ $SLUG =~ ^[a-z][a-z0-9-]{1,30}$ ]] || die "bad slug: $SLUG"
 done
 # One update at a time: two runs would share the same staging and backup folders.
