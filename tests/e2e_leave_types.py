@@ -11,7 +11,7 @@ Wipes Workforce One test data; never run against a real site.
 import json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from e2e_support import Session, check, d, ids, php, q, results, today, wp, HERE  # noqa: E402
+from e2e_support import Session, check, d, ids, in_year, php, q, results, today, wp, HERE  # noqa: E402
 
 wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
 EID = ids()['eid']
@@ -83,7 +83,8 @@ check('unplanned on the day only: yesterday is refused, today accepted', ask('Si
 clear()
 check('unplanned: a future day is fine too', ask('Casual', d(5)).get('leave_sent') == '1')
 clear()
-check('unplanned uses its own balance (6 days): 7 days is refused', ask('Casual', d(-2), d(4)).get('leave_error') == 'balance')
+k = in_year(-2, 7)   # 7 days in one year (in late December they move into January, still more than the 6)
+check('unplanned uses its own balance (6 days): 7 days is refused', ask('Casual', d(k), d(k + 6)).get('leave_error') == 'balance')
 check('...and the annual balance is untouched by unplanned leave', float(q("SELECT pending FROM {p}ews_leave_balances WHERE employee_id=%d AND leave_type_id=%d" % (EID, tid('Annual Leave')))[0]['pending']) == 0)
 
 st, page, _ = emp.req('/app/?ews_view=vacation')
