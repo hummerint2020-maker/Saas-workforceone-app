@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.31.197
+### Attendance (manager grid): two fixes from the page's UI review (owner, 2026-12-22: "صلّح الخطأين الأول")
+- **"Set…" and "Branch…" above a day changed people the team filter or the search had hidden**, and Save saved them. They now change
+  only the people on the screen. With no filter they change everyone, as before. (A long list is filtered on the server and was not affected.)
+- **The save bar and the days' names did not stay on the screen**: the app's frame and the table's card hid what overflows, so nothing
+  could stick. Now the save bar stays at the bottom of the screen once there is a change (with no change it is at the end of the list),
+  above the tab bar on a phone; on a computer the days' names stay at the top. A table wider than its card scrolls sideways as before,
+  and its header stays in the card.
+- Test: `tests/attendance_grid_browser.js`.
+
 ## 3.31.196
 ### Occasions: Christmas (owner, 2026-12-19; mockup `docs/mockups/occasions/christmas-moment`, `dash-christmas`)
 - A new card in Features → Occasions, before the New Year: "Christmas" (عيد الميلاد المجيد). One card for Dec 25 and Jan 7 (Coptic
