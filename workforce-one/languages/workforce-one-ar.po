@@ -13917,3 +13917,325 @@ msgstr "عيد الميلاد المجيد"
 
 msgid "Merry Christmas"
 msgstr "عيد ميلاد مجيد"
+
+msgid "%1$s employees · %2$s daily workers · version %3$s · mode applied: none"
+msgstr "%1$s موظف · %2$s عامل يومية · الإصدار %3$s · الوضع المطبّق: لا شيء"
+
+msgid "%1$s from %2$s"
+msgstr "%1$s ابتداءً من %2$s"
+
+msgid "%1$s · version %2$d"
+msgstr "%1$s · الإصدار %2$d"
+
+msgid "Above the plan (not enforced yet)"
+msgstr "أعلى من الباقة (غير مُطبَّق بعد)"
+
+msgid "Allowed"
+msgstr "مسموح"
+
+msgid "Ask HQ now"
+msgstr "اسأل HQ الآن"
+
+msgid "Blocked"
+msgstr "موقوف"
+
+msgid "Both WFO_HQ_LICENSE_KEY and WFO_HQ_LICENSE_KEY_FILE are set; keep only one."
+msgstr "تم ضبط WFO_HQ_LICENSE_KEY وWFO_HQ_LICENSE_KEY_FILE معًا؛ اترك واحدًا فقط."
+
+msgid "Current period ends"
+msgstr "نهاية الفترة الحالية"
+
+msgid "Differs (not enforced yet)"
+msgstr "مختلف (غير مُطبَّق بعد)"
+
+msgid "Failed checks in a row"
+msgstr "محاولات فاشلة متتالية"
+
+msgid "Feature"
+msgstr "الميزة"
+
+msgid "For information only: nothing is enforced in this version. The site works as it does today whatever HQ answers."
+msgstr "للعلم فقط: لا يُطبَّق أي شيء في هذا الإصدار. يعمل الموقع كما يعمل اليوم مهما كان رد HQ."
+
+msgid "Full"
+msgstr "كامل"
+
+msgid "HQ"
+msgstr "HQ"
+
+msgid "HQ answered and the licence was verified."
+msgstr "ردّ HQ وتم التحقق من الترخيص."
+
+msgid "HQ answered with a redirect, which is not followed"
+msgstr "ردّ HQ بتحويل إلى عنوان آخر، ولا يتم اتباعه"
+
+msgid "HQ answered, but the licence could not be verified"
+msgstr "ردّ HQ، لكن تعذّر التحقق من الترخيص"
+
+msgid "HQ asked to wait before the next check"
+msgstr "طلب HQ الانتظار قبل الفحص التالي"
+
+msgid "HQ asked to wait until"
+msgstr "طلب HQ الانتظار حتى"
+
+msgid "HQ could not be reached"
+msgstr "تعذّر الوصول إلى HQ"
+
+msgid "HQ gave an answer that could not be read"
+msgstr "ردّ HQ برد لا يمكن قراءته"
+
+msgid "HQ is unavailable for now"
+msgstr "HQ غير متاح حاليًا"
+
+msgid "HQ not reachable"
+msgstr "HQ غير متاح"
+
+msgid "HQ refused the licence key"
+msgstr "رفض HQ مفتاح الترخيص"
+
+msgid "HQ refused the request"
+msgstr "رفض HQ الطلب"
+
+msgid "HQ requires HTTPS"
+msgstr "يشترط HQ اتصال HTTPS"
+
+msgid "HQ says this key belongs to another site"
+msgstr "يقول HQ إن هذا المفتاح لموقع آخر"
+
+msgid "HQ was asked a moment ago. Try again in a minute."
+msgstr "تم سؤال HQ منذ لحظات. حاول مرة أخرى بعد دقيقة."
+
+msgid "HQ was asked: %s."
+msgstr "تم سؤال HQ: %s."
+
+msgid "HTTP %1$d %2$s"
+msgstr "HTTP %1$d %2$s"
+
+msgid "In the plan"
+msgstr "في الباقة"
+
+msgid "Last attempt"
+msgstr "آخر محاولة"
+
+msgid "Last check"
+msgstr "آخر فحص"
+
+msgid "Last good licence from HQ"
+msgstr "آخر ترخيص سليم من HQ"
+
+msgid "Last result code"
+msgstr "رمز آخر نتيجة"
+
+msgid "Licence key"
+msgstr "مفتاح الترخيص"
+
+msgid "Limit"
+msgstr "الحد"
+
+msgid "Limited"
+msgstr "محدود"
+
+msgid "Limits and features"
+msgstr "الحدود والمزايا"
+
+msgid "Mode HQ reports"
+msgstr "الوضع حسب HQ"
+
+msgid "Next check possible after %s"
+msgstr "الفحص التالي متاح بعد %s"
+
+msgid "Next step"
+msgstr "الخطوة التالية"
+
+msgid "No check yet"
+msgstr "لم يتم أي فحص بعد"
+
+msgid "No licence from HQ yet. The first scheduled check runs within an hour of turning this on."
+msgstr "لا يوجد ترخيص من HQ بعد. يتم أول فحص مجدول خلال ساعة من التشغيل."
+
+msgid "No licence key: set WFO_HQ_LICENSE_KEY_FILE (recommended) or WFO_HQ_LICENSE_KEY."
+msgstr "لا يوجد مفتاح ترخيص: اضبط WFO_HQ_LICENSE_KEY_FILE (مُستحسن) أو WFO_HQ_LICENSE_KEY."
+
+msgid "No trusted HQ signing key is set, so no licence can be verified."
+msgstr "لا يوجد مفتاح توقيع HQ موثوق، لذلك لا يمكن التحقق من أي ترخيص."
+
+msgid "Not checked yet"
+msgstr "لم يُفحص بعد"
+
+msgid "Not in the plan"
+msgstr "ليست في الباقة"
+
+msgid "Not verified"
+msgstr "غير موثّق"
+
+msgid "Nothing changes on this site; contact the Workforce One team with the technical details below."
+msgstr "لا يتغير شيء في هذا الموقع؛ تواصل مع فريق Workforce One وأرسل التفاصيل الفنية بالأسفل."
+
+msgid "Nothing changes on this site; the next scheduled check will try again."
+msgstr "لا يتغير شيء في هذا الموقع؛ سيحاول الفحص المجدول التالي مرة أخرى."
+
+msgid "OK, the licence was verified"
+msgstr "سليم، تم التحقق من الترخيص"
+
+msgid "On this site"
+msgstr "في هذا الموقع"
+
+msgid "On this site now"
+msgstr "في هذا الموقع الآن"
+
+msgid "Payment overdue"
+msgstr "دفعة متأخرة"
+
+msgid "Plan"
+msgstr "الباقة"
+
+msgid "Received"
+msgstr "تاريخ الاستلام"
+
+msgid "Refused"
+msgstr "مرفوض"
+
+msgid "Retry after a failed check"
+msgstr "إعادة محاولة بعد فحص فاشل"
+
+msgid "Schedule (every 12 hours)"
+msgstr "الجدولة (كل 12 ساعة)"
+
+msgid "Settings in wp-config.php"
+msgstr "الإعدادات في wp-config.php"
+
+msgid "Settings need fixing"
+msgstr "الإعدادات تحتاج إصلاحًا"
+
+msgid "Setup"
+msgstr "تجهيز"
+
+msgid "Started by"
+msgstr "بدأه"
+
+msgid "Subscription"
+msgstr "الاشتراك"
+
+msgid "Subscription status"
+msgstr "حالة الاشتراك"
+
+msgid "Suspended"
+msgstr "معلّق"
+
+msgid "Technical details"
+msgstr "التفاصيل الفنية"
+
+msgid "The PHP sodium extension is missing, so licences cannot be verified."
+msgstr "إضافة PHP sodium غير موجودة، لذلك لا يمكن التحقق من التراخيص."
+
+msgid "The \"Ask HQ now\" button"
+msgstr "زر «اسأل HQ الآن»"
+
+msgid "The check stopped because of an error on this site"
+msgstr "توقف الفحص بسبب خطأ في هذا الموقع"
+
+msgid "The licence key does not have the expected shape (43 characters)."
+msgstr "مفتاح الترخيص ليس بالشكل المتوقع (43 حرفًا)."
+
+msgid "The licence key file cannot be read."
+msgstr "تعذّرت قراءة ملف مفتاح الترخيص."
+
+msgid "The settings in wp-config.php need fixing"
+msgstr "الإعدادات في wp-config.php تحتاج إصلاحًا"
+
+msgid "This plugin's version number cannot be sent to HQ."
+msgstr "لا يمكن إرسال رقم إصدار هذه الإضافة إلى HQ."
+
+msgid "This server's clock differs from HQ's by about %d minutes. Ask your host to fix the server time."
+msgstr "ساعة هذا الخادم تختلف عن ساعة HQ بحوالي %d دقيقة. اطلب من الاستضافة ضبط وقت الخادم."
+
+msgid "This site's address (Settings → General) has no valid host."
+msgstr "عنوان هذا الموقع (الإعدادات ← عام) لا يحتوي على نطاق صالح."
+
+msgid "Trial"
+msgstr "تجربة"
+
+msgid "Trusted signing keys"
+msgstr "مفاتيح التوقيع الموثوقة"
+
+msgid "Valid until"
+msgstr "صالح حتى"
+
+msgid "WFO_HQ_ALLOW_HTTP is set: the licence key may travel without encryption. Use it for tests only and remove it on a live site."
+msgstr "تم ضبط WFO_HQ_ALLOW_HTTP: قد يُرسل مفتاح الترخيص بدون تشفير. استخدمه للاختبار فقط واحذفه من الموقع الفعلي."
+
+msgid "WFO_HQ_URL is not a valid address."
+msgstr "WFO_HQ_URL ليس عنوانًا صالحًا."
+
+msgid "WFO_HQ_URL must start with https://."
+msgstr "يجب أن يبدأ WFO_HQ_URL بـ https://."
+
+msgid "Waiting for setup"
+msgstr "في انتظار التجهيز"
+
+msgid "What was sent to HQ"
+msgstr "ما تم إرساله إلى HQ"
+
+msgid "Within the plan"
+msgstr "ضمن الباقة"
+
+msgid "error %s"
+msgstr "الخطأ %s"
+
+msgid "from a file"
+msgstr "من ملف"
+
+msgid "from wp-config.php"
+msgstr "من wp-config.php"
+
+msgid "it is signed with a key this site does not trust"
+msgstr "موقّع بمفتاح لا يثق به هذا الموقع"
+
+msgid "not set"
+msgstr "غير مضبوط"
+
+msgid "the licence answers another request"
+msgstr "الترخيص ردّ على طلب آخر"
+
+msgid "the licence content is not complete"
+msgstr "محتوى الترخيص غير مكتمل"
+
+msgid "the licence format is not known to this version"
+msgstr "صيغة الترخيص غير معروفة لهذا الإصدار"
+
+msgid "the licence has expired; check this server's clock"
+msgstr "انتهت صلاحية الترخيص؛ راجع ساعة الخادم"
+
+msgid "the licence is damaged"
+msgstr "الترخيص تالف"
+
+msgid "the licence is dated in the future; check this server's clock"
+msgstr "تاريخ الترخيص في المستقبل؛ راجع ساعة الخادم"
+
+msgid "the licence names another site"
+msgstr "الترخيص لموقع آخر"
+
+msgid "the signature does not match"
+msgstr "التوقيع غير مطابق"
+
+#. translators: %s: a number of features
+msgid "%s feature matches the plan."
+msgid_plural "%s features match the plan."
+msgstr[0] "لا توجد مزايا أخرى (%s) تطابق الباقة."
+msgstr[1] "ميزة واحدة (%s) تطابق الباقة."
+msgstr[2] "ميزتان (%s) تطابقان الباقة."
+msgstr[3] "%s مزايا تطابق الباقة."
+msgstr[4] "%s ميزة تطابق الباقة."
+msgstr[5] "%s ميزة تطابق الباقة."
+
+msgid "HQ asked to wait until %s before the next check."
+msgstr "طلب HQ الانتظار حتى %s قبل الفحص التالي."
+
+msgid "No plan"
+msgstr "لا توجد باقة"
+
+msgid "No subscription"
+msgstr "لا يوجد اشتراك"
+
+msgid "WFO_HQ_TRUSTED_KEYS is not a list, so the signing keys shipped with the plugin are used."
+msgstr "WFO_HQ_TRUSTED_KEYS ليس قائمة، لذلك تُستخدم مفاتيح التوقيع المرفقة مع الإضافة."

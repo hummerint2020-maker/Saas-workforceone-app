@@ -1,29 +1,10 @@
 {
  "_about": "What this release changes on purpose (tests/golden/run.py; owner decision 2026-10-27): the pages (by their pages.json url and options) that may differ from the base, the action traces (by key, with the reason) whose SQL, return or rows may differ, and the hook / admin-post / shortcode / REST names it adds. Everything else must stay the same. Empty for a move-only release; emptied again by the next release.",
- "release": "3.31.196",
- "pages": [
-  {
-   "url": "/wp-admin/admin.php?page=ews31-features",
-   "user": "admin",
-   "reason": "Christmas occasion (3.31.196): the Occasions card lists Christmas, before the New Year (the feature stays off by default; nothing starts by itself)"
-  },
-  {
-   "url": "/wp-admin/admin.php?page=ews31-features",
-   "user": "admin",
-   "options": {
-    "ews_feature_week_lock": 1
-   },
-   "reason": "Christmas occasion (3.31.196): the Occasions card lists Christmas, before the New Year (the feature stays off by default; nothing starts by itself)"
-  },
-  {
-   "url": "/wp-admin/admin.php?page=ews31-features",
-   "user": "admin",
-   "options": {
-    "ews_feature_features_tabs": 1
-   },
-   "reason": "Christmas occasion (3.31.196): the Occasions card lists Christmas, before the New Year (the feature stays off by default; nothing starts by itself)"
-  }
- ],
+ "release": "3.31.197",
+ "pages": [],
  "actions": {},
- "hooks_added": []
+ "hooks_added": [
+  "admin_post_ews_license_refresh",
+  "ews_license_tick"
+ ]
 }

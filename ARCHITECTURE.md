@@ -64,6 +64,7 @@ workforce-one/
     Organization/OrgRules.php, Hooks.php   department and team checks and messages
     Polls/PollRules.php, Hooks.php         poll state, audience, voting, results visibility, percentages
     Pwa/Manifest.php, Hooks.php            installable app: manifest and service-worker values (phones rely on them)
+    Licensing/Token.php, Licence.php, Config.php, Client.php, CheckBody.php, TrustedKeys.php  licensing, phase 4 (3.31.197): check in with Workforce One HQ, verify its signed licence, keep it (observe only; off without WFO_HQ_URL)
   includes/trait-*.php            legacy code; shrinks as modules move out
     shared building blocks (split out of trait-core.php in 3.31.32, code unchanged):
     trait-core.php            request caches, current employee, render_template(), plugin_url(), audit(), dates, schedule saves

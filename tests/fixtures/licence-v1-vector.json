@@ -1,0 +1,34 @@
+{
+    "_about": "Made by HQ's own classes (wfo-hq LicencePayload::toJson + Token::join) with the test-only seed 32 x 0x07; never a real key. The company plugin must accept it byte for byte.",
+    "kid": "test1",
+    "public_key": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+    "seed_hex": "0707070707070707070707070707070707070707070707070707070707070707",
+    "site": "acme.example.com",
+    "nonce": "KioqKioqKioqKioqKioqKg",
+    "now": 1798761660,
+    "token": "eyJ2IjoxLCJraWQiOiJ0ZXN0MSIsInN1YiI6ImFjbWUiLCJzaXRlIjoiYWNtZS5leGFtcGxlLmNvbSIsIm5vbmNlIjoiS2lvcUtpb3FLaW9xS2lvcUtpb3FLZyIsIm1vZGUiOiJmdWxsIiwic3RhdHVzIjoidHJpYWwiLCJuZXh0X21vZGUiOiJsaW1pdGVkIiwibmV4dF9hdCI6MTc5OTk3MTIwMCwicGxhbiI6ImJhc2ljIiwicGxhbl92ZXJzaW9uIjoxLCJsaW1pdHMiOnsibWF4X2VtcGxveWVlcyI6MjUsIm1heF9kYWlseV93b3JrZXJzIjoxMH0sImZlYXR1cmVzIjp7ImJyZWFrcyI6dHJ1ZSwid2hhdHNhcHAiOmZhbHNlfSwicGVyaW9kX2VuZCI6bnVsbCwiaWF0IjoxNzk4NzYxNjAwLCJleHAiOjE3OTkzNjY0MDB9.rJn6r_2BkxlEMpPg-czu10iMRtJswNLCIOemZXVvlv5sjut2rVbVBUWKUcwTVkqTlOzbjnrzlGC8lTQB0_YzCg",
+    "payload": {
+        "v": 1,
+        "kid": "test1",
+        "sub": "acme",
+        "site": "acme.example.com",
+        "nonce": "KioqKioqKioqKioqKioqKg",
+        "mode": "full",
+        "status": "trial",
+        "next_mode": "limited",
+        "next_at": 1799971200,
+        "plan": "basic",
+        "plan_version": 1,
+        "limits": {
+            "max_employees": 25,
+            "max_daily_workers": 10
+        },
+        "features": {
+            "breaks": true,
+            "whatsapp": false
+        },
+        "period_end": null,
+        "iat": 1798761600,
+        "exp": 1799366400
+    }
+}

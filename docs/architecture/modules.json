@@ -1109,7 +1109,9 @@
         "dw_lines",
         "dw_changes"
       ],
-      "api": []
+      "api": [
+        "dw_active_count"
+      ]
     },
     "engagement": {
       "label": "Engagement: achievements, recognition, polls, nudges settings",
@@ -1274,6 +1276,49 @@
           "moved": [],
           "traits_clean": [
             "system-messages"
+          ]
+        }
+      ]
+    },
+    "licensing": {
+      "label": "Licensing, phase 4: check in with Workforce One HQ, observe only (3.31.197); off without WFO_HQ_URL",
+      "traits": [
+        "licensing"
+      ],
+      "tables": [],
+      "api": [
+        "license_enabled",
+        "license_boot",
+        "license_config",
+        "license_tick",
+        "admin_subscription",
+        "license_refresh"
+      ],
+      "layered": [
+        {
+          "slice": "check",
+          "tables": [],
+          "moved": [],
+          "store": [
+            "workforce-one/src/Licensing/Data/ConstantsConfig.php",
+            "workforce-one/src/Licensing/Data/WordPressHttp.php",
+            "workforce-one/src/Licensing/Data/WordPressStateStore.php",
+            "workforce-one/src/Licensing/Data/SystemClock.php",
+            "workforce-one/src/Licensing/Data/SystemRandom.php"
+          ],
+          "services": [
+            "workforce-one/src/Licensing/Client.php",
+            "workforce-one/src/Licensing/Config.php",
+            "workforce-one/src/Licensing/Token.php",
+            "workforce-one/src/Licensing/TrustedKeys.php",
+            "workforce-one/src/Licensing/Licence.php",
+            "workforce-one/src/Licensing/CheckBody.php",
+            "workforce-one/src/Licensing/SiteHost.php",
+            "workforce-one/src/Licensing/Base64Url.php",
+            "workforce-one/src/Licensing/Outcome.php"
+          ],
+          "traits_clean": [
+            "licensing"
           ]
         }
       ]
