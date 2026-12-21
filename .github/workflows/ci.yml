@@ -216,7 +216,7 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_reports_2.py "$S"
       - name: AI on reports with Groq (Gemini stays the default; Groq needs a sealed key; the key only in its header; whole lists shown, 20 rows explained; Groq's refusals)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_groq.py "$S"
-      - name: Licensing, observe only (nothing at all without WFO_HQ_URL; a fake HQ: the check, every answer, the last good licence kept, nothing enforced)
+      - name: Licensing, observe only (nothing at all without WFO_HQ_URL; with a fake HQ the check, every answer, the last good licence kept, nothing enforced)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_licensing.py "$S"
       - name: AI on reports, better instructions (language, labels, Ramadan, clarifying question, suggestion, name choice)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_prompts.py "$S"
