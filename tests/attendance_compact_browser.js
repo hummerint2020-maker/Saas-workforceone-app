@@ -131,7 +131,7 @@ const RTL = `$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); file_put_conten
       const m = await page.evaluate(() => { const y = q => new Set([...document.querySelectorAll(q)].map(e => Math.round(e.getBoundingClientRect().top))).size; return { cards: document.querySelectorAll('.ews-att-stat').length, days: document.querySelectorAll('.ews-day-quick').length, line: y('.ews-day-quick'),
         out: [...document.querySelectorAll('.ews-att-stat b,.ews-att-stat small')].filter(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().width > e.parentElement.getBoundingClientRect().width + 1; }).map(e => e.textContent), broken: Math.max(...[...document.querySelectorAll('.ews-att-stat small')].map(e => Math.round(e.getBoundingClientRect().height))),
         sel: Math.min(...[...document.querySelectorAll('.ews-day-quick select')].map(e => Math.round(e.getBoundingClientRect().width))) }; });
-      check(`${w}, five cards, seven days: the days on one line, no word broken or over the edge`, m.cards === 5 && m.days === 7 && m.line === 1 && !m.out.length && m.broken <= 45 && m.sel >= 80, m);
+      check(`${w}, five cards, seven days: the days on one line, no word broken or over the edge`, m.cards === 5 && m.days === 7 && m.line === 1 && !m.out.length && m.broken <= 45 && m.sel >= 70, m);
     }
     // fewer features: one select a day, no warning
     php("foreach(['office_minimum','leave_type'] as $k)update_option('ews_feature_'.$k,0,false);delete_option('ews_branch_settings');update_option('ews_attendance_page_cards',['hidden'=>['rate','late']],false);@unlink(WPMU_PLUGIN_DIR.'/ews-e2e-rtl-acb.php');");

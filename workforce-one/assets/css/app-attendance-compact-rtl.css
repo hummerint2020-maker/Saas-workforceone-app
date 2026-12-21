@@ -23,6 +23,7 @@
 .wfo-app .wfo-att.wfo-att-compact .wfo-sp-bar-text>span:not(.wfo-sp-err){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wfo-app .wfo-att.wfo-att-compact .ews-att-control-title,.wfo-app .wfo-att.wfo-att-compact .wfo-sp-bar-text{position:relative}
 .wfo-app .wfo-att.wfo-att-compact .ews-att-control-title{flex:1 1 130px}
+.wfo-app .wfo-att.wfo-att-compact .ews-day-quick-actions{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
 .wfo-app .wfo-att.wfo-att-compact .ews-day-quick{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-content:start}
 .wfo-app .wfo-att.wfo-att-compact .ews-day-quick>label,
 .wfo-app .wfo-att.wfo-att-compact .ews-day-quick>select:only-of-type{grid-column:1/-1}
