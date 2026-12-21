@@ -39,6 +39,14 @@ trait EWS_Daily_Workers_Trait {
     /** A daily workers table: workers, sites, foremen, moves, days, sheets, advances, payouts, lines, changes. */
     private function dw_t($name){ global $wpdb; return $wpdb->prefix.'ews_dw_'.$name; }
 
+    /** Active daily workers, for the licence check (3.31.197). 0 while the tables were never made; never creates them. */
+    public function dw_active_count(){
+        global $wpdb;
+        $t=$this->dw_t('workers');
+        if($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($t)))!==$t)return 0;
+        return (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE status='active'",$t));
+    }
+
     /** A 32-byte key for one purpose, derived from the wp-config salts (never stored). */
     private function dw_key($purpose){
         $salt=defined('AUTH_SALT') && AUTH_SALT ? AUTH_SALT : wp_salt('auth');

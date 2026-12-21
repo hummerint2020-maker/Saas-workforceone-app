@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.31.197
+### Licensing, phase 4: check in with Workforce One HQ, observe only (HQ PLAN.md phase 4; design `docs/tasks/licensing-observe.md`, mockup `docs/mockups/subscription/`)
+Off unless `WFO_HQ_URL` is set in wp-config.php. Without it nothing is registered, scheduled, stored or sent: the site is exactly as before.
+**Nothing is enforced in this version**, whatever HQ answers.
+- wp-config.php: `WFO_HQ_URL` (the switch, https only), the licence key as `WFO_HQ_LICENSE_KEY` or a file in `WFO_HQ_LICENSE_KEY_FILE`
+  (recommended inside the private folder); `WFO_HQ_TRUSTED_KEYS` replaces the shipped signing keys (tests, or dropping a leaked key).
+  The key is never stored, logged or shown (only its first 8 characters, as HQ shows them).
+- Every 12 hours (WordPress's twicedaily, first run within the hour at a random minute) the site posts one check to
+  `/wp-json/wfo-hq/v1/license/check`: its host, a fresh nonce, the plugin version, active employees and daily workers, and
+  "mode applied: none". HQ's signed answer is verified exactly as HQ's `tools/verify-licence.php` does (Ed25519, strict base64url,
+  site, nonce, iat ≤ now + 10 min, exp) and kept in `ews_license_state`; a refusal is recorded in its own words and never replaces
+  the last good licence. After a first network or HQ failure in a row it tries once more (30 minutes or HQ's Retry-After, at most 6 hours).
+- The signing key HQ uses must be pasted into `src/Licensing/TrustedKeys.php`; until then HQ still records every check and the
+  site shows the answer as not verified.
+- Tests: `tests/unit/LicensingTokenTest.php` (including a licence made by HQ's own code, `tests/fixtures/licence-v1-vector.json`),
+  `tests/unit/LicensingClientTest.php`, `tests/e2e_licensing.py` with a fake HQ (`tests/e2e_licensing_mu.php`).
+
 ## 3.31.196
 ### Occasions: Christmas (owner, 2026-12-19; mockup `docs/mockups/occasions/christmas-moment`, `dash-christmas`)
 - A new card in Features → Occasions, before the New Year: "Christmas" (عيد الميلاد المجيد). One card for Dec 25 and Jan 7 (Coptic

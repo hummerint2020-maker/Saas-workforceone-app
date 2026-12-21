@@ -1,0 +1,34 @@
+/* Subscription page (licensing, phase 4). Logical properties only: the -rtl copy is identical. */
+.wfo-sub{max-width:960px}
+.wfo-sub-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0 8px}
+.wfo-sub-head h1{margin:0;padding:0}
+.wfo-sub-refresh{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.wfo-sub-refresh .button{display:inline-flex;align-items:center;gap:6px}
+.wfo-sub-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-weight:600;font-size:13px;border:1px solid currentColor}
+.wfo-sub-chip.is-ok{color:#0a7a3d;background:#edfaef}
+.wfo-sub-chip.is-warn,.wfo-sub-chip.is-down{color:#8a5a00;background:#fcf9e8}
+.wfo-sub-chip.is-bad,.wfo-sub-chip.is-config{color:#b32d2e;background:#fcf0f1}
+.wfo-sub-chip.is-idle{color:#50575e;background:#f6f7f7}
+.wfo-sub-note{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;margin:12px 0;border-inline-start:4px solid #72aee6;background:#f0f6fc}
+.wfo-sub-note p{margin:0}
+.wfo-sub-note.is-warn{border-inline-start-color:#dba617;background:#fcf9e8}
+.wfo-sub-note.is-bad{border-inline-start-color:#d63638;background:#fcf0f1}
+.wfo-sub-card{background:#fff;border:1px solid #c3c4c7;padding:4px 18px 14px;margin:14px 0}
+.wfo-sub-card h2{font-size:15px;margin:14px 0 8px}
+.wfo-sub-card h3{font-size:13px;margin:16px 0 6px}
+.wfo-sub-card.is-empty{display:flex;align-items:center;gap:12px;padding:18px}
+.wfo-sub-card.is-empty p{margin:0}
+.wfo-sub-dl{display:grid;grid-template-columns:minmax(160px,max-content) 1fr;gap:6px 18px;margin:0}
+.wfo-sub-dl dt{color:#50575e}
+.wfo-sub-dl dd{margin:0}
+.wfo-sub-dl ul{margin:0;padding-inline-start:18px;list-style:disc}
+.wfo-sub-table{margin-block:4px 8px}
+.wfo-sub-table .num{text-align:end}
+.wfo-sub-table tr.is-over td,.wfo-sub-table tr.is-diff td{background:#fcf9e8}
+.wfo-sub-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.wfo-sub-tag.is-warn{color:#8a5a00;background:#fcf3d0}
+.wfo-sub-tag.is-bad{color:#b32d2e;background:#fcf0f1}
+.wfo-sub-tech{margin:14px 0;background:#fff;border:1px solid #c3c4c7;padding:10px 18px}
+.wfo-sub-tech summary{cursor:pointer;font-weight:600}
+.wfo-sub-tech .wfo-sub-dl{margin-top:10px}
+@media (max-width:782px){.wfo-sub-dl{grid-template-columns:1fr}.wfo-sub-dl dd{margin-bottom:6px}}

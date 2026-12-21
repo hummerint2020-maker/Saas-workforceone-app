@@ -104,6 +104,7 @@ final class Options
         'ews_health_cron_last' => ['group' => 'system', 'label' => 'System health: last run of each scheduled job', 'kind' => 'grouped', 'default' => [], 'builtin' => 'empty', 'internal' => true],
         'ews_health_alerts' => ['group' => 'system', 'label' => 'System health: open alerts', 'kind' => 'grouped', 'default' => [], 'builtin' => 'empty', 'internal' => true],
         'ews_health_findings' => ['group' => 'system', 'label' => 'System health: the latest "Look at this first" list', 'kind' => 'grouped', 'default' => [], 'builtin' => 'empty', 'internal' => true],
+        'ews_license_state' => ['group' => 'system', 'label' => 'Licensing: the last check with Workforce One HQ and the last verified licence (only while WFO_HQ_URL is set)', 'kind' => 'grouped', 'default' => [], 'builtin' => 'empty', 'internal' => true],
         'ews_health_mail' => ['group' => 'system', 'label' => 'System health: emails sent today', 'kind' => 'grouped', 'default' => [], 'builtin' => 'empty', 'internal' => true],
         'ews_health_full' => ['group' => 'system', 'label' => 'System health: row limit reached', 'kind' => 'bool', 'default' => false, 'internal' => true],
         'ews_health_late' => ['group' => 'system', 'label' => 'System health: scheduled jobs that were late at the last summary', 'kind' => 'grouped', 'default' => [], 'builtin' => 'empty', 'internal' => true],

@@ -43,6 +43,11 @@ use WorkforceOne\Approvals\SubstituteService;
 use WorkforceOne\Approvals\Data\WordPressWorkflowStore;
 use WorkforceOne\Approvals\Data\WorkflowStore;
 use WorkforceOne\Approvals\WorkflowService;
+use WorkforceOne\Licensing\Client as LicenseClient;
+use WorkforceOne\Licensing\Data\SystemClock as LicenseClock;
+use WorkforceOne\Licensing\Data\SystemRandom as LicenseRandom;
+use WorkforceOne\Licensing\Data\WordPressHttp as LicenseHttp;
+use WorkforceOne\Licensing\Data\WordPressStateStore as LicenseStateStore;
 use WorkforceOne\People\Data\DepartmentStore;
 use WorkforceOne\People\Data\OrgMoveStore;
 use WorkforceOne\People\Data\PeopleStore;
@@ -205,6 +210,13 @@ final class Services
     public function people(): PeopleDirectory
     {
         if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new PeopleDirectory($this->peopleStore(), $this->peoplePorts->memo);
+        return $this->made[__FUNCTION__];
+    }
+
+    /** Licensing, phase 4 (3.31.197): one check with Workforce One HQ, observe only. */
+    public function licensing(): LicenseClient
+    {
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new LicenseClient(new LicenseHttp(), new LicenseStateStore(), new LicenseClock(), new LicenseRandom());
         return $this->made[__FUNCTION__];
     }
 
