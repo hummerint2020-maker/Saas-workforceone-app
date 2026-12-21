@@ -30,7 +30,7 @@ const SHOTS = process.env.OFFLINE_SHOTS || '';
     + " $wpdb->query($wpdb->prepare(\"DELETE FROM {$p}ews_schedule WHERE employee_id=%d\"," + EID + "));"
     + " $wpdb->insert($p.'ews_schedule',['employee_id'=>" + EID + ",'work_date'=>current_time('Y-m-d'),'status'=>'Office']);"
     + " $wpdb->insert($p.'ews_schedule',['employee_id'=>" + EID + ",'work_date'=>date('Y-m-d',strtotime(current_time('Y-m-d').' +1 day')),'status'=>'WFH']);"
-    + " update_option('ews_working_days',[0,1,2,3,4,5,6],false); update_option('ews_working_hours',['start'=>date('H:i',current_time('timestamp')-3600),'end'=>'23:59','normal_until'=>'23:59'],false);"
+    + " update_option('ews_working_days',[0,1,2,3,4,5,6],false); update_option('ews_working_hours',['start'=>date('H:i',max(strtotime(current_time('Y-m-d')),current_time('timestamp')-3600)),'end'=>'23:59','normal_until'=>'23:59'],false);"
     + " update_option('ews_signin_evidence',['attempts'=>1],false); delete_option('ews_offline_screen');");
 
   const browser = await chromium.launch();
