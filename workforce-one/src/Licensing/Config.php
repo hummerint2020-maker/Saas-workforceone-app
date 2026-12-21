@@ -23,6 +23,8 @@ final class Config
     /** @var string|null */ private $site;
     /** @var TrustedKeys */ private $trusted;
     /** @var bool */ private $allowHttp;
+    /** @var bool */ private $enforce = false;
+    /** @var string */ private $startMode = 'full';
 
     /**
      * @param array{url?:mixed, key?:mixed, key_file?:mixed, key_file_contents?:string|null, trusted?:mixed, allow_http?:bool, multisite?:bool, home?:string, sodium?:bool} $c
@@ -33,6 +35,9 @@ final class Config
         $url = isset($c['url']) && is_string($c['url']) ? trim($c['url']) : '';
         $self->enabled = $url !== '' && empty($c['multisite']);
         $self->allowHttp = !empty($c['allow_http']);
+        // Phase 5: WFO_HQ_ENFORCE === true applies the mode; without it the module only observes, as in phase 4.
+        $self->enforce = $self->enabled && ($c['enforce'] ?? false) === true;
+        $self->startMode = ($c['start_mode'] ?? null) === 'setup' ? 'setup' : 'full';
         $self->trusted = TrustedKeys::fromValues(isset($c['trusted']) && is_array($c['trusted']) ? $c['trusted'] : null);
         $self->site = SiteHost::fromUrl((string) ($c['home'] ?? ''));
         if (!$self->enabled) {
@@ -118,6 +123,12 @@ final class Config
     public function site(): ?string { return $this->site; }
 
     public function keys(): TrustedKeys { return $this->trusted; }
+
+    /** WFO_HQ_ENFORCE is true: the site applies the mode (phase 5). */
+    public function enforce(): bool { return $this->enforce; }
+
+    /** WFO_HQ_START_MODE: 'setup' for a new company until its first licence, otherwise 'full'. */
+    public function startMode(): string { return $this->startMode; }
 
     /** WFO_HQ_ALLOW_HTTP is set (tests only). */
     public function insecureTestMode(): bool { return $this->allowHttp; }

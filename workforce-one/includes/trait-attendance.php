@@ -475,7 +475,7 @@ trait EWS_Attendance_Trait {
     public function att_preview(){if(!$this->can('ews_manage_attendance'))wp_die('Access denied');check_admin_referer('ews31_att_preview');if(empty($_FILES['attendance_csv']['tmp_name']))wp_die('CSV required.');$p=$this->parse_csv($_FILES['attendance_csv']['tmp_name']); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the uploaded file's path; every row is validated
             if(isset($p['error']))wp_die(esc_html($p['error']));$t=wp_generate_uuid4();set_transient('ews31_preview_'.$t.'_'.get_current_user_id(),$p['rows'],15*MINUTE_IN_SECONDS);$this->redirect(['ews_view'=>'attendance','preview'=>$t]);}
 
-    public function att_import(){if(!$this->can('ews_manage_attendance'))wp_die('Access denied');check_admin_referer('ews31_att_import');$t=sanitize_text_field(wp_unslash($_POST['token']??''));$rows=get_transient('ews31_preview_'.$t.'_'.get_current_user_id());if(!is_array($rows))wp_die('Preview expired.');$ok=0;$bad=0;$locked=0;$on_leave=[];
+    public function att_import(){if(!$this->can('ews_manage_attendance'))wp_die('Access denied');check_admin_referer('ews31_att_import');$this->license_writes_or_die();$t=sanitize_text_field(wp_unslash($_POST['token']??''));$rows=get_transient('ews31_preview_'.$t.'_'.get_current_user_id());if(!is_array($rows))wp_die('Preview expired.');$ok=0;$bad=0;$locked=0;$on_leave=[];
             // Leave return (3.31.161): read again, a leave may have been approved since the preview.
             $valid=array_filter($rows,function($x){return !empty($x['valid']);});$ds=array_column($valid,'normalized_date');
             $held=$valid?$this->leave_held_days(array_map('intval',array_column($valid,'eid')),min($ds),max($ds)):[];

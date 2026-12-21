@@ -91,6 +91,8 @@ trait EWS_Api_Auth_Trait {
             ErrorMap::ACCOUNT_DISABLED=>__('Your account is not active in Workforce One.','workforce-one'),
             ErrorMap::ACCOUNT_NOT_LINKED=>__('Your account is not linked to an employee in Workforce One.','workforce-one'),
             ErrorMap::HTTPS_REQUIRED=>__('A secure connection (HTTPS) is required.','workforce-one'),
+            ErrorMap::SUBSCRIPTION_LIMITED=>__('This action is paused while the subscription is in limited mode.','workforce-one'),
+            ErrorMap::SUBSCRIPTION_BLOCKED=>__('The subscription is suspended.','workforce-one'),
             ErrorMap::VALIDATION_FAILED=>__('Some fields are missing or invalid.','workforce-one'),
             ErrorMap::NOT_FOUND=>__('Not found.','workforce-one'),
             ErrorMap::FORBIDDEN=>__('You do not have access to this.','workforce-one'),

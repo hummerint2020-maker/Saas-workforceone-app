@@ -6,6 +6,12 @@ use WorkforceOne\Licensing\CheckBody;
 use WorkforceOne\Licensing\Data\ConstantsConfig;
 use WorkforceOne\Licensing\Hooks as LicenseHooks;
 use WorkforceOne\Licensing\SubscriptionView;
+use WorkforceOne\Licensing\EffectiveMode;
+use WorkforceOne\Licensing\Policy;
+use WorkforceOne\Licensing\CronPolicy;
+use WorkforceOne\Licensing\Capacity;
+use WorkforceOne\Licensing\FeatureLocks;
+use WorkforceOne\Support\Lifecycle;
 use WorkforceOne\Settings\Options;
 
 /**
@@ -16,6 +22,13 @@ use WorkforceOne\Settings\Options;
  */
 trait EWS_Licensing_Trait {
 
+    /** @var \WorkforceOne\Licensing\Effective|null memo of license_effective() */
+    private $ews_license_effective=null;
+    /** @var list<string>|null memo of the plan-locked features */
+    private $ews_license_locked=null;
+    /** @var bool true while the stored choice is read past the plan lock (the Subscription page) */
+    private $ews_license_feature_raw=false;
+
     public function license_enabled(){ return ConstantsConfig::switchedOn(); }
 
     /** From the constructor. Off: only removes a leftover event (WFO_HQ_URL taken out). */
@@ -25,6 +38,10 @@ trait EWS_Licensing_Trait {
             return;
         }
         LicenseHooks::register($this);
+        if($this->license_config()->enforce()){
+            LicenseHooks::registerEnforcement($this,Lifecycle::CRON_HOOKS);
+            LicenseHooks::registerFeatureLocks($this,FeatureLocks::knownFrom(array_keys(Options::all())));
+        }
         if(!wp_next_scheduled('ews_license_tick')){
             // WordPress's own 12-hour schedule; the first check within the hour, at a random minute (random_int: wp_rand() is
             // pluggable, not loaded yet while plugins load) so the companies
@@ -33,18 +50,195 @@ trait EWS_Licensing_Trait {
         }
     }
 
-    public function license_config(){ return Config::fromValues(ConstantsConfig::values()); }
+    public function license_config(){
+        // Memoized per request: the setup does not change while a request runs.
+        static $config=null;
+        if($config===null)$config=Config::fromValues(ConstantsConfig::values());
+        return $config;
+    }
+
+    /** Phase 5: the mode the rules give now (docs/tasks/licensing-enforce.md §3), worked out once per request. */
+    public function license_effective(){
+        if($this->ews_license_effective===null){
+            $state=get_option('ews_license_state');
+            $this->ews_license_effective=EffectiveMode::decide($this->license_config(),is_array($state)?$state:[],time());
+        }
+        return $this->ews_license_effective;
+    }
+
+    /** The mode this request runs in: full unless the module is on and enforcing. Cheap while off: one defined() check. */
+    public function license_mode(){
+        if(!$this->license_enabled() || !$this->license_config()->enforce())return 'full';
+        return $this->license_effective()->applied();
+    }
+
+    /** Whether a scheduled job runs in the current mode (also for jobs started from a page, such as the tasks tick). */
+    public function license_job_runs($hook){
+        return CronPolicy::runs((string)$hook,$this->license_mode());
+    }
+
+    /**
+     * Seats of the plan's limits (docs/tasks/licensing-enforce.md §6): counts and runs $write under one lock. Unlimited while
+     * the module is off or only observing, or when the licence names no limit.
+     * @return mixed what $write returns, or 'seat_limit' | 'busy' | 'subscription'
+     */
+    public function license_seat_within($key,$adding,callable $write){
+        if(!$this->license_enabled() || !$this->license_config()->enforce())return $write();
+        if($this->license_mode()!=='full')return 'subscription';
+        $limit=$this->license_effective()->limit((string)$key);
+        if($limit===null)return $write();
+        return $this->ews_with_lock('capacity_'.$key,function()use($key,$adding,$limit,$write){
+            $active=$key==='max_daily_workers'?$this->dw_active_count():$this->services()->people()->activeCount();
+            if(!Capacity::allows((int)$active,(int)$adding,$limit))return 'seat_limit';
+            return $write();
+        },'busy',10);
+    }
+
+    /** Whether the plan turns this feature off (docs/tasks/licensing-enforce.md §7). False while off or observing. */
+    public function license_feature_locked($name){
+        if(!$this->license_enabled() || !$this->license_config()->enforce())return false;
+        if($this->ews_license_locked===null){
+            $e=$this->license_effective();
+            $this->ews_license_locked=$e->enforced?FeatureLocks::forcedOff($e->licence,FeatureLocks::knownFrom(array_keys(Options::all()))):[];
+        }
+        return in_array((string)$name,$this->ews_license_locked,true);
+    }
+
+    /** pre_option_ews_feature_<name>: '0' when the plan turns it off, otherwise false (carry on). */
+    public function license_feature_read($pre,$option=''){
+        if($this->ews_license_feature_raw)return $pre;
+        $name=substr((string)$option,strlen('ews_feature_'));
+        return $this->license_feature_locked($name)?'0':$pre;
+    }
+
+    /** pre_update_option_ews_feature_<name>: a locked feature keeps the stored value (update_option sees no change). */
+    public function license_feature_write($value,$old_value,$option=''){
+        $name=substr((string)$option,strlen('ews_feature_'));
+        return $this->license_feature_locked($name)?$old_value:$value;
+    }
+
+    /** Reads an option past the plan lock: the admin's stored choice. */
+    private function license_feature_raw($option){
+        $this->ews_license_feature_raw=true;
+        try{ return $this->option($option); }
+        finally{ $this->ews_license_feature_raw=false; }
+    }
+
+    /** A second layer for writes reached without admin-post (imports): stops unless the site runs in full mode. */
+    private function license_writes_or_die(){
+        $mode=$this->license_mode();
+        if($mode==='full')return;
+        wp_die(esc_html($mode==='limited'?__('This action is paused while the subscription is in limited mode.','workforce-one'):$this->license_closed_text($mode)),'',['response'=>403]);
+    }
+
+    /** admin_init 0: admin-post actions and plugin pages (docs/tasks/licensing-enforce.md §4.1). */
+    public function license_gate_admin(){
+        if(defined('WP_CLI') && WP_CLI)return;
+        $mode=$this->license_mode();
+        if($mode==='full')return;
+        global $pagenow;
+        if($pagenow==='admin-post.php' || wp_doing_ajax()){
+            $action=$_REQUEST['action']??null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- compared with a fixed list, exactly as core reads it
+            if(!Policy::allowsAction($mode,$action))$this->license_refuse($mode,is_string($action)?$action:'');
+            return;
+        }
+        $page=isset($_GET['page']) && is_string($_GET['page'])?sanitize_key(wp_unslash($_GET['page'])):''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which page is open
+        if(($mode==='blocked' || $mode==='setup') && strpos($page,'ews31')===0 && $page!=='ews31-subscription'){
+            if($this->can('ews_manage_settings')){
+                wp_safe_redirect(admin_url('admin.php?page=ews31-subscription'));
+                exit;
+            }
+            wp_die(esc_html($this->license_closed_text($mode)),'',['response'=>403]);
+        }
+    }
+
+    /** rest_request_before_callbacks 0: the plugin's own routes carry wfo_route (Api\Routes). */
+    public function license_gate_rest($response,$handler,$request){
+        if($response instanceof \WP_Error || !is_array($handler) || !isset($handler['wfo_route']))return $response;
+        $mode=$this->license_mode();
+        if(Policy::allowsRoute($mode,(string)$request->get_method(),(string)$handler['wfo_route']))return $response;
+        $limited=$mode==='limited';
+        if(($handler['wfo_kind']??'')==='native'){
+            return new \WP_Error($limited?'subscription_limited':'subscription_blocked',$limited?__('This action is paused while the subscription is in limited mode.','workforce-one'):__('The subscription is suspended.','workforce-one'),
+                ['status'=>403,'wfo_code'=>$limited?\WorkforceOne\Api\ErrorMap::SUBSCRIPTION_LIMITED:\WorkforceOne\Api\ErrorMap::SUBSCRIPTION_BLOCKED,'detail'=>$mode]);
+        }
+        return new \WP_Error($limited?'subscription_limited':'subscription_blocked',$limited?__('This action is paused while the subscription is in limited mode.','workforce-one'):__('The subscription is suspended.','workforce-one'),['status'=>403]);
+    }
+
+    /** Each scheduled job at the earliest priority: a job the mode does not run is removed for this request. */
+    public function license_gate_cron(){
+        $hook=current_action();
+        if(!$this->license_job_runs($hook))remove_all_actions($hook);
+    }
+
+    /** Refuses an admin-post action (docs/tasks/licensing-enforce.md §4.3). */
+    private function license_refuse($mode,$action){
+        $limited=$mode==='limited';
+        $code=$limited?'subscription_limited':'subscription_blocked';
+        $json=isset($_SERVER['HTTP_X_WFO_OFFLINE']) || wp_is_json_request() || wp_doing_ajax();
+        if($action==='ews_offline_press' && $json){
+            // The queued presses get an answer the app shows and drops, as when offline mode is off.
+            $body=json_decode((string)file_get_contents('php://input'),true);
+            $presses=is_array($body) && is_array($body['presses']??null)?array_slice($body['presses'],0,\WorkforceOne\Attendance\OfflinePressRules::QUEUE):[];
+            wp_send_json(['ok'=>true,'results'=>array_map(function($p){
+                $pl=is_array($p)?json_decode((string)($p['payload']??''),true):null;
+                return ['uuid'=>is_array($pl)?(string)($pl['uuid']??''):'','outcome'=>'subscription','message'=>__('Not recorded: the subscription is suspended.','workforce-one')];
+            },$presses)]);
+        }
+        if($json)wp_send_json(['ok'=>false,'error'=>$code],403);
+        $back=wp_get_referer();
+        if(!$back)$back=is_user_logged_in() && $this->can('ews_manage_settings')?admin_url('admin.php?page=ews31-subscription'):$this->app_home_url();
+        wp_safe_redirect(add_query_arg('wfo_sub',$limited?'limited':'blocked',$back),303);
+        exit;
+    }
+
+    /** The one line shown to someone who cannot open a page while the site is suspended or being prepared. */
+    private function license_closed_text($mode){
+        return $mode==='setup'?__('Your Workforce One site is being prepared. Please try again a little later.','workforce-one')
+                              :__("This company's Workforce One subscription is suspended. Please contact your administrator.",'workforce-one');
+    }
 
     /** The cron event (and its one retry). Never throws: a failure is recorded, the site carries on. */
     public function license_tick($why='cron'){
         if(!$this->license_enabled())return;
         try{
+            $before=$this->license_applied_record();
             $outcome=$this->services()->licensing()->check($this->license_config(),$this->license_facts(),$why==='retry'?'retry':'cron');
             if($outcome->retryAt!==null && !wp_next_scheduled('ews_license_tick',['retry'])){
                 wp_schedule_single_event($outcome->retryAt,'ews_license_tick',['retry']);
             }
+            $this->license_after_check($before);
         }catch(\Throwable $e){
             $this->license_internal_error($e);
+        }
+    }
+
+    /** @return string the mode the last check reported as applied ('' before the first) */
+    private function license_applied_record(){
+        $state=get_option('ews_license_state');
+        return is_array($state) && isset($state['applied']['mode'])?(string)$state['applied']['mode']:'';
+    }
+
+    /**
+     * Phase 5, after each check while enforcing: an Audit Log row when the applied mode changed, a check every hour while
+     * the site is not in full mode (or the next mode is less than 12 hours away), and one at the moment the result
+     * changes by itself (next_at, exp), so a payment made just before is seen at once.
+     */
+    private function license_after_check($before){
+        if(!$this->license_config()->enforce())return;
+        wp_cache_delete('ews_license_state','options');
+        $this->ews_license_effective=null;
+        $e=$this->license_effective();
+        $after=$this->license_applied_record();
+        if($after!=='' && $after!==$before){
+            $this->audit('license_mode','licensing',0,$before===''?'applied: '.$after:'applied: '.$before.' → '.$after);
+        }
+        $now=time();
+        if(($e->applied()!=='full' || ($e->nextAt!==null && $e->nextAt-$now<=43200)) && !wp_next_scheduled('ews_license_tick',['soon'])){
+            wp_schedule_single_event($now+HOUR_IN_SECONDS,'ews_license_tick',['soon']);
+        }
+        if($e->changesAt!==null && $e->changesAt>$now && !wp_next_scheduled('ews_license_tick',['at'])){
+            wp_schedule_single_event($e->changesAt+60,'ews_license_tick',['at']);
         }
     }
 
@@ -56,6 +250,8 @@ trait EWS_Licensing_Trait {
             'plugin_version' => EWS_VERSION,
             'wp'             => (string)get_bloginfo('version'),
             'php'            => CheckBody::cleanPhp(PHP_MAJOR_VERSION,PHP_MINOR_VERSION,PHP_RELEASE_VERSION),
+            // Phase 5: "none" while observing, the applied mode while enforcing.
+            'mode_applied'   => $this->license_config()->enforce()?$this->license_effective()->reported():'none',
         ];
     }
 
@@ -77,7 +273,7 @@ trait EWS_Licensing_Trait {
         $payload=isset($state['payload']['features']) && is_array($state['payload']['features'])?$state['payload']['features']:[];
         foreach(array_keys($payload) as $name){
             $option='ews_feature_'.sanitize_key((string)$name);
-            $features[(string)$name]=Options::has($option) && (bool)$this->option($option);
+            $features[(string)$name]=Options::has($option) && (bool)$this->license_feature_raw($option);
         }
         $view=SubscriptionView::build($state,$this->license_config(),$this->services()->people()->activeCount(),$this->dw_active_count(),$features,time());
         $labels=[];
@@ -103,8 +299,10 @@ trait EWS_Licensing_Trait {
             wp_safe_redirect(add_query_arg('license_done','wait',$back));exit;
         }
         try{
+            $before=$this->license_applied_record();
             $outcome=$this->services()->licensing()->check($this->license_config(),$this->license_facts(),'button');
             $done=$outcome->result;
+            if($done!=='wait')$this->license_after_check($before);
             // A first HQ failure from the button gets its one retry too, as from the schedule.
             if($outcome->retryAt!==null && !wp_next_scheduled('ews_license_tick',['retry'])){
                 wp_schedule_single_event($outcome->retryAt,'ews_license_tick',['retry']);

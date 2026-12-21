@@ -26,8 +26,10 @@ final class PeoplePorts
     public $users;
     /** @var OrgFeature */
     public $org;
+    /** @var Seats the plan's limit on active employees (3.31.198); unlimited unless the licensing module enforces */
+    public $seats;
 
-    public function __construct(PeopleMemo $memo, OrgClock $clock, Actor $actor, OrgApprovals $approvals, EmployeeChanged $changed, ShiftHistory $shifts, AppSessions $sessions, OpenAdvances $advances, WpUsers $users, OrgFeature $org)
+    public function __construct(PeopleMemo $memo, OrgClock $clock, Actor $actor, OrgApprovals $approvals, EmployeeChanged $changed, ShiftHistory $shifts, AppSessions $sessions, OpenAdvances $advances, WpUsers $users, OrgFeature $org, ?Seats $seats = null)
     {
         $this->memo = $memo;
         $this->clock = $clock;
@@ -39,5 +41,6 @@ final class PeoplePorts
         $this->advances = $advances;
         $this->users = $users;
         $this->org = $org;
+        $this->seats = $seats ?? new UnlimitedSeats();
     }
 }

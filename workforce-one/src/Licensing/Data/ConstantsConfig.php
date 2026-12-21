@@ -28,6 +28,8 @@ final class ConstantsConfig
             'key_file_contents' => is_string($file) && $file !== '' ? self::readKeyFile($file) : null,
             'trusted'           => defined('WFO_HQ_TRUSTED_KEYS') ? constant('WFO_HQ_TRUSTED_KEYS') : null,
             'allow_http'        => defined('WFO_HQ_ALLOW_HTTP') && constant('WFO_HQ_ALLOW_HTTP') === true,
+            'enforce'           => defined('WFO_HQ_ENFORCE') && constant('WFO_HQ_ENFORCE') === true,
+            'start_mode'        => defined('WFO_HQ_START_MODE') ? constant('WFO_HQ_START_MODE') : null,
             'multisite'         => is_multisite(),
             // The stored address, not home_url(): language plugins filter home_url() per request.
             'home'              => (string) get_option('home'),

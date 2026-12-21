@@ -28,7 +28,10 @@ final class CheckBody
         return $major . '.' . $minor . '.' . $release;
     }
 
-    public static function build(string $site, string $nonce, string $pluginVersion, int $employees, int $dailyWorkers, string $wp, string $php): string
+    /** What HQ accepts as mode_applied: "none" while observing (phase 4), the applied mode while enforcing (phase 5). */
+    public const APPLIED = ['none', 'full', 'limited', 'blocked', 'setup'];
+
+    public static function build(string $site, string $nonce, string $pluginVersion, int $employees, int $dailyWorkers, string $wp, string $php, string $modeApplied = self::MODE_APPLIED): string
     {
         $body = [
             'site'           => $site,
@@ -36,7 +39,7 @@ final class CheckBody
             'plugin_version' => $pluginVersion,
             'employees'      => max(0, min(self::MAX_COUNT, $employees)),
             'daily_workers'  => max(0, min(self::MAX_COUNT, $dailyWorkers)),
-            'mode_applied'   => self::MODE_APPLIED,
+            'mode_applied'   => in_array($modeApplied, self::APPLIED, true) ? $modeApplied : self::MODE_APPLIED,
         ];
         if (preg_match(self::PLATFORM_VERSION, $wp)) {
             $body['wp'] = $wp;

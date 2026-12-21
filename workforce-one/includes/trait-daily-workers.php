@@ -504,6 +504,9 @@ trait EWS_Daily_Workers_Trait {
             'hourly'=>__('The hourly rate cannot be negative.','workforce-one'),
             'mobile'=>__('The mobile number is not valid (8 to 15 digits).','workforce-one'),
             'mobile_taken'=>__('Another active worker has this mobile number.','workforce-one'),
+            'worker_limit'=>__('Your plan\'s limit of active daily workers is reached. Mark a worker "Do not rehire", or ask to upgrade the plan.','workforce-one'),
+            'busy'=>__('Someone else is adding a worker right now. Try again.','workforce-one'),
+            'subscription'=>__('Adding workers is paused while the subscription is in limited mode.','workforce-one'),
             'nid_digits'=>__('The national ID is not valid: it must contain digits only.','workforce-one'),
             'nid_length'=>__('The national ID is not valid: it must be 14 digits.','workforce-one'),
             'nid_century'=>__('The national ID is not valid: the first digit must be 2 or 3.','workforce-one'),
@@ -634,13 +637,20 @@ trait EWS_Daily_Workers_Trait {
             $row+=['nid_kind'=>$kind,'nid_enc'=>NationalId::seal($v,$this->dw_key('nid-seal')),'nid_hash'=>$hash,'nid_first'=>$p['first'],'nid_last'=>$p['last'],
                 'nid_length'=>$p['length'],'birth_date'=>$birth,'governorate'=>$gov];
         }
-        if($id){
-            if($wpdb->update($this->dw_t('workers'),$row,['id'=>(int)$id])===false)return ['error'=>'save'];
-            return ['id'=>(int)$id];
-        }
-        $row+=['created_by'=>get_current_user_id(),'created_at'=>$now,'status'=>'active'];
-        if($wpdb->insert($this->dw_t('workers'),$row)===false)return ['error'=>'save'];
-        return ['id'=>(int)$wpdb->insert_id];
+        $write=function()use($wpdb,$id,$row,$now){
+            if($id){
+                if($wpdb->update($this->dw_t('workers'),$row,['id'=>(int)$id])===false)return ['error'=>'save'];
+                return ['id'=>(int)$id];
+            }
+            $row+=['created_by'=>get_current_user_id(),'created_at'=>$now,'status'=>'active'];
+            if($wpdb->insert($this->dw_t('workers'),$row)===false)return ['error'=>'save'];
+            return ['id'=>(int)$wpdb->insert_id];
+        };
+        // A new worker, or one made active again: a seat of the plan's daily-worker limit (licensing, phase 5; no limit without it).
+        $old=$id && $full && ($row['status']??'')==='active'?$this->dw_worker($id):null;
+        if($id && !($old && (string)$old->status!=='active'))return $write();
+        $r=$this->license_seat_within('max_daily_workers',1,$write);
+        return is_array($r)?$r:['error'=>$r==='seat_limit'?'worker_limit':(string)$r];
     }
 
     /** A worker's code, shown instead of an account name. */

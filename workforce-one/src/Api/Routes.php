@@ -65,6 +65,7 @@ final class Routes
                 'methods' => $route['methods'],
                 'permission_callback' => self::access($route['access'], $plugin),
                 'wfo_kind' => $route['kind'],
+                'wfo_route' => $route['path'],   // the licensing Gate matches "METHOD path" (3.31.198)
             ];
             $args['callback'] = $route['kind'] === 'native'
                 // Native handlers return Response arrays; anything unexpected becomes INTERNAL_ERROR (never a trace).

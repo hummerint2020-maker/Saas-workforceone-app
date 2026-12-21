@@ -155,10 +155,10 @@ class EWS_Manager_V31_1 {
                SHOW COLUMNS/dbDelta checks on every front-end page request, which
                made navigation unnecessarily slow. */
             $this->prime_options();
+            $this->license_boot();   // Licensing (3.31.197; enforcement 3.31.198): does nothing without WFO_HQ_URL in wp-config.php. Before the features are read.
             $this->maybe_upgrade_schema();
             $this->health_boot();   // System health (3.31.110): does nothing while it is off
             $this->system_messages_boot();   // System messages (3.31.166): does nothing while it is off or nothing is edited
-            $this->license_boot();   // Licensing (3.31.197): does nothing without WFO_HQ_URL in wp-config.php
             add_action('init',[$this,'load_textdomain'],1);
             add_shortcode('employee_app',[$this,'app']);
             add_filter('template_include',[$this,'app_fullscreen_template'],99); // Appearance → Full-screen app page

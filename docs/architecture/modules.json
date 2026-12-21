@@ -1292,7 +1292,13 @@
         "license_config",
         "license_tick",
         "admin_subscription",
-        "license_refresh"
+        "license_refresh",
+        "license_mode",
+        "license_effective",
+        "license_job_runs",
+        "license_writes_or_die",
+        "license_seat_within",
+        "license_feature_locked"
       ],
       "layered": [
         {

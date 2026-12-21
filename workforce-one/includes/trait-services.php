@@ -33,6 +33,7 @@ use WorkforceOne\People\OrgApprovals;
 use WorkforceOne\People\OrgClock;
 use WorkforceOne\People\OrgFeature;
 use WorkforceOne\People\PeoplePorts;
+use WorkforceOne\People\Seats;
 use WorkforceOne\People\ShiftHistory;
 use WorkforceOne\People\WpUsers;
 use WorkforceOne\Platform\Permissions;
@@ -86,6 +87,7 @@ trait EWS_Services_Trait {
         $site_has_user=function($wp_user){return $this->site_has_user($wp_user);};   // a network: only this site's users (3.31.147)
         $advances_on=function(){return $this->advances_enabled();};
         $advance_left=function($employee){return $this->advance_left_for($employee);};
+        $seat_within=function($key,$adding,$write){ return $this->license_seat_within($key,$adding,$write); };   // licensing, phase 5 (3.31.198)
         $org_on=function(){return $this->org_enabled();};
         $title_required=function(){return $this->org_title_required();};
         return new Services($db,['schedule'=>$this->schedule_table_name(),'employees'=>$this->employees,'time_logs'=>$this->time_logs_table_name()],
@@ -144,6 +146,11 @@ trait EWS_Services_Trait {
                     public function __construct(callable $on,callable $title){ $this->on=$on; $this->title=$title; }
                     public function enabled(): bool { return (bool)($this->on)(); }
                     public function titleRequired(): bool { return (bool)($this->title)(); }
+                },
+                new class($seat_within) implements Seats {
+                    private $f;
+                    public function __construct(callable $f){ $this->f=$f; }
+                    public function within(string $limitKey, int $adding, callable $write){ return ($this->f)($limitKey,$adding,$write); }
                 }),
             new class($db) implements OnceClaim {
                 private $db;

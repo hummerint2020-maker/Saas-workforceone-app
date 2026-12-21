@@ -1,0 +1,251 @@
+"""Behaviour tests for licensing, phase 5 (3.31.198, docs/tasks/licensing-enforce.md): the site applies the mode HQ sends.
+
+Pins:
+- off: without WFO_HQ_URL no Gate, no feature filter; with WFO_HQ_URL but no WFO_HQ_ENFORCE the site only observes
+  (mode_applied "none", nothing refused);
+- full: everything works and HQ is told "full";
+- limited: plugin admin-post actions are refused unless listed (sign in/out, breaks, exports, viewing, own account
+  stay), REST writes are refused with SUBSCRIPTION_LIMITED while GETs work, imports and the tasks job stop, cron
+  jobs that serve attendance run; Ask HQ now works;
+- blocked: plugin pages lead to Subscription, REST refuses GETs too (but /meta), attendance actions are refused;
+- setup: a new company without a licence;
+- next_mode applies at next_at offline; a full licence past exp gives limited; a stored payload is never trusted;
+- capacity: the plan's employee limit refuses an add and a reactivation; two admins adding the last seat at once:
+  exactly one passes;
+- features: a feature the plan turns off reads 0, the stored choice stays, saving keeps it.
+
+Usage: WP_CLI="wp --path=/path/to/wp" python3 tests/e2e_licensing_enforce.py <state-dir>
+Needs tests/e2e_setup.php users (admin/admin, emp1/emp1pass) at http://127.0.0.1:8080, and WORKFORCE_ONE_API_ALLOW_HTTP
+as for tests/e2e_api_auth.py. Never run against a real site.
+"""
+import atexit, base64, json, os, re, sys, threading, time, urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from e2e_support import B, Session, check, php, q, results, wp, HERE  # noqa: E402
+
+wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
+OPTS = ['ews_e2e_hq', 'ews_e2e_hq_log', 'ews_e2e_hq_queue', 'ews_license_state', 'ews_e2e_hq_enforce', 'ews_e2e_hq_start']
+php("foreach(%s as $o) delete_option($o); wp_unschedule_hook('ews_license_tick');" % json.dumps(OPTS).replace('[', 'array(').replace(']', ')'))
+php("$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); copy('%s',$d.'/ews-e2e-licensing-mu.php');" % os.path.join(HERE, 'e2e_licensing_mu.php'))
+atexit.register(lambda: php("@unlink(WPMU_PLUGIN_DIR.'/ews-e2e-licensing-mu.php'); foreach(%s as $o) delete_option($o); wp_unschedule_hook('ews_license_tick');"
+                            % json.dumps(OPTS).replace('[', 'array(').replace(']', ')')))
+SUB = '/wp-admin/admin.php?page=ews31-subscription'
+API = B + '/wp-json/workforce-one/v1'
+
+
+def js(code):
+    out = php(code).splitlines()
+    return json.loads(out[-1]) if out else None
+
+
+def state():
+    return js("echo wp_json_encode(get_option('ews_license_state',null));") or {}
+
+
+def log():
+    return js("echo wp_json_encode(get_option('ews_e2e_hq_log',[]));") or []
+
+
+def queue(*items):
+    php("update_option('ews_e2e_hq_queue',json_decode(base64_decode('%s'),true),false); update_option('ews_e2e_hq_log',[],false);"
+        % base64.b64encode(json.dumps(list(items)).encode()).decode())
+
+
+def tick():
+    php("do_action_ref_array('ews_license_tick',[]);")
+
+
+def hq_says(**sign):
+    """HQ signs a licence with these fields; the site checks once and keeps it."""
+    queue({'sign': sign})
+    tick()
+
+
+def mode():
+    return js("$c=WorkforceOne\\Licensing\\Config::fromValues(WorkforceOne\\Licensing\\Data\\ConstantsConfig::values()); $s=get_option('ews_license_state');"
+              " $e=WorkforceOne\\Licensing\\EffectiveMode::decide($c,is_array($s)?$s:[],time()); echo wp_json_encode([$e->mode,$e->reason,$e->enforced,$e->applied()]);")
+
+
+def call(method, path, body=None, token=None):
+    h = {'Content-Type': 'application/json'}
+    if token:
+        h['Authorization'] = 'Bearer ' + token
+    r = urllib.request.Request(API + path, data=json.dumps(body).encode() if body is not None else None, headers=h, method=method)
+    try:
+        resp = urllib.request.urlopen(r)
+        return resp.status, json.loads(resp.read().decode() or 'null')
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode()
+        try:
+            return e.code, json.loads(raw)
+        except ValueError:
+            return e.code, raw
+
+
+def api_code(resp):
+    st, body = resp
+    return st, (body.get('error', {}).get('code') if isinstance(body, dict) and 'error' in body else 'ok')
+
+
+def gate(sess, action, **data):
+    """POSTs an admin-post action without a valid nonce: the Gate refuses it (303 with wfo_sub) or lets it reach its handler."""
+    st, qs, _ = sess.post(action, _wpnonce='e2e', **data)
+    return 'refused' if (st == 303 and 'wfo_sub' in qs) else 'passed'
+
+
+adm = Session('admin', 'admin')
+emp = Session('emp1', 'emp1pass')
+ctx = json.loads(php("""
+    $wpdb->insert($p.'ews_departments',['name'=>'Lic Ops '.wp_rand(1,999999),'code'=>'licops'.wp_rand(1,999999),'active'=>1]); $d=$wpdb->insert_id;
+    echo wp_json_encode(['d'=>$d]);""").splitlines()[-1])
+token = None
+st, body = call('POST', '/auth/login', {'username': 'emp1', 'password': 'emp1pass', 'device': {'installation_id': 'e2e-lic-0001', 'platform': 'android', 'model': 'X', 'app_version': '1.0.0'}})
+if st == 200:
+    token = body['data']['access_token']
+check('setup: the app API logs in emp1', bool(token), (st, body))
+
+# ------------------------------------------------------------------ off
+check('off: no feature filter without WFO_HQ_URL', js("echo wp_json_encode(has_filter('pre_option_ews_feature_tasks'));") is False)
+check('...an unlisted action reaches its handler', gate(adm, 'ews31_employee_save') == 'passed')
+
+# ------------------------------------------------------------------ observe: WFO_HQ_URL, no WFO_HQ_ENFORCE
+php("update_option('ews_e2e_hq',1,false);")
+hq_says(mode='limited', status='past_due')
+check('observe: HQ says limited, the site computes it but does not apply it', mode() == ['limited', 'licence', False, 'full'], mode())
+check('...nothing refused', gate(adm, 'ews31_employee_save') == 'passed' and api_code(call('POST', '/corrections', {}, token))[1] != 'SUBSCRIPTION_LIMITED')
+check('...HQ is told "none"', json.loads(log()[0]['body']).get('mode_applied') == 'none' if log() else False, log()[:1])
+check('...no feature filter while observing', js("echo wp_json_encode(has_filter('pre_option_ews_feature_tasks'));") is False)
+
+# ------------------------------------------------------------------ enforce: full
+php("update_option('ews_e2e_hq_enforce',1,false);")
+hq_says(mode='full', status='active')
+hq_says(mode='full', status='active')
+check('full: applied, and HQ is told "full"', mode()[3] == 'full' and json.loads(log()[0]['body']).get('mode_applied') == 'full', [mode(), log()[:1]])
+check('...an unlisted action works', gate(adm, 'ews31_employee_save') == 'passed')
+check('...the Gate is registered', js("echo wp_json_encode((bool)has_filter('rest_request_before_callbacks'));") is True)
+
+# ------------------------------------------------------------------ limited
+hq_says(mode='limited', status='past_due', next_mode='blocked', next_at_offset=40 * 86400)
+check('limited: applied', mode() == ['limited', 'licence', True, 'limited'], mode())
+n_emp = q("SELECT COUNT(*) AS n FROM {p}ews_employees")[0]['n']
+check('...an admin save is refused, back with wfo_sub=limited', gate(adm, 'ews31_employee_save', name='X', domain_name='lx', email='lx@example.com', department_id=ctx['d']) == 'refused'
+      and q("SELECT COUNT(*) AS n FROM {p}ews_employees")[0]['n'] == n_emp)
+for a in ['ews_leave_request', 'ews_overtime_request', 'ews_correction_request', 'ews_features_save', 'ews31_att_single', 'ews_brand_new_action']:
+    check('...refused in limited: %s' % a, gate(emp if 'request' in a else adm, a) == 'refused')
+for a in ['ews31_time_event', 'ews_break_start', 'ews_break_resume', 'ews31_report_download', 'ews31_time_csv', 'ews_notification_read', 'ews_profile_password_change', 'ews_license_refresh']:
+    check('...passes in limited: %s' % a, gate(emp if a in ('ews31_time_event', 'ews_break_start', 'ews_break_resume', 'ews_notification_read', 'ews_profile_password_change') else adm, a) == 'passed')
+check('...another plugin\'s action is not judged', gate(adm, 'some_other_plugin_action') == 'passed')
+st, body = call('GET', '/me', None, token)
+check('...REST: GET /me works', st == 200, (st, body))
+check('...REST: POST /corrections is refused with SUBSCRIPTION_LIMITED (403)', api_code(call('POST', '/corrections', {'date': '2026-01-01'}, token)) == (403, 'SUBSCRIPTION_LIMITED'))
+check('...REST: logout stays allowed', api_code(call('POST', '/auth/logout', {}, 'not-a-token'))[1] != 'SUBSCRIPTION_LIMITED')
+st, page, _ = adm.req(SUB)
+check('...the Subscription page opens', st == 200 and 'wfo-sub' in page, st)
+ran = js("$GLOBALS['ews_e2e_ran']=[]; foreach(['ews_tasks_tick','ews_auto_attendance_tick','ews_license_tick'] as $h){ add_action($h,function()use($h){$GLOBALS['ews_e2e_ran'][]=$h;},5); }"
+         " update_option('ews_e2e_hq_queue',[['sign'=>['mode'=>'limited','status'=>'past_due']]],false);"
+         " foreach(['ews_tasks_tick','ews_auto_attendance_tick','ews_license_tick'] as $h) do_action($h); echo wp_json_encode($GLOBALS['ews_e2e_ran']);")
+check('...cron: the tasks job is skipped, attendance and the licence check run', ran == ['ews_auto_attendance_tick', 'ews_license_tick'], ran)
+check('...an import is refused', gate(adm, 'ews_org_import_apply') == 'refused')
+audit = q("SELECT details FROM {p}ews_audit_log WHERE action='license_mode' ORDER BY id DESC LIMIT 1")
+check('...the Audit Log names the change of mode', bool(audit) and 'limited' in audit[0]['details'], audit)
+
+# ------------------------------------------------------------------ the stored payload is never trusted
+php("$s=get_option('ews_license_state'); $s['payload']['mode']='full'; update_option('ews_license_state',$s,false);")
+check('tampering: a payload edited to full changes nothing', mode()[0] == 'limited')
+php("$s=get_option('ews_license_state'); $s['token'][5]=$s['token'][5]==='A'?'B':'A'; update_option('ews_license_state',$s,false);")
+check('...a changed token gives limited (unverified), never blocked', mode()[:2] == ['limited', 'unverified'], mode())
+
+# ------------------------------------------------------------------ blocked
+hq_says(mode='blocked', status='suspended')
+check('blocked: applied', mode()[3] == 'blocked', mode())
+st, _, h = adm.req('/wp-admin/admin.php?page=ews31-employees')
+check('...a plugin page leads the admin to Subscription', st in (301, 302, 303) and 'ews31-subscription' in h.get('Location', ''), (st, h.get('Location')))
+check('...the Subscription page still opens', adm.req(SUB)[0] == 200)
+check('...sign in is refused', gate(emp, 'ews31_time_event') == 'refused')
+check('...exports pass', gate(adm, 'ews31_time_csv') == 'passed')
+check('...REST GET /me is refused (SUBSCRIPTION_BLOCKED)', api_code(call('GET', '/me', None, token)) == (403, 'SUBSCRIPTION_BLOCKED'))
+check('...REST GET /meta still answers', call('GET', '/meta')[0] == 200)
+queue({'sign': {'mode': 'full', 'status': 'active'}})
+st, qs, _ = adm.post('ews_license_refresh', _wpnonce=re.search(r'name="_wpnonce" value="([^"]+)"', adm.req(SUB)[1]).group(1))
+if qs.get('license_done') == 'wait':
+    php("$s=get_option('ews_license_state'); $s['attempt_at']-=120; update_option('ews_license_state',$s,false);")
+    st, qs, _ = adm.post('ews_license_refresh', _wpnonce=re.search(r'name="_wpnonce" value="([^"]+)"', adm.req(SUB)[1]).group(1))
+check('...Ask HQ now with HQ saying full brings everything back', qs.get('license_done') == 'ok' and mode()[3] == 'full', (qs, mode()))
+
+# ------------------------------------------------------------------ next_at offline, exp passed
+hq_says(mode='full', status='past_due', next_mode='limited', next_at_offset=2)
+check('next_at: full before it', mode()[3] == 'full')
+time.sleep(3)
+check('...limited at next_at, with no call to HQ', mode()[:2] == ['limited', 'scheduled'], mode())
+hq_says(mode='full', status='active', exp_offset=2)
+time.sleep(3)
+check('exp passed: full becomes limited (unconfirmed); attendance passes', mode()[:2] == ['limited', 'unconfirmed'] and gate(emp, 'ews31_time_event') == 'passed', mode())
+
+# ------------------------------------------------------------------ setup
+php("delete_option('ews_license_state'); update_option('ews_e2e_hq_start','setup',false);")
+check('setup: a new company without a licence', mode()[:2] == ['setup', 'awaiting_setup'], mode())
+check('...sign in is refused', gate(emp, 'ews31_time_event') == 'refused')
+php("delete_option('ews_e2e_hq_start');")
+check('first wait: an existing company with no licence stays full', mode()[:2] == ['full', 'first_wait'], mode())
+php("update_option('ews_license_state',['v'=>1,'since'=>time()-8*86400],false);")
+check('...limited after 7 days', mode()[:2] == ['limited', 'first_overdue'], mode())
+
+# ------------------------------------------------------------------ capacity
+active = int(q("SELECT COUNT(*) AS n FROM {p}ews_employees WHERE active=1")[0]['n'])
+hq_says(mode='full', status='active', limits={'max_employees': active + 1, 'max_daily_workers': 10})
+PAGE = '/wp-admin/admin.php?page=ews31-employees'
+
+
+def add_nonce(sess):
+    page = sess.req(PAGE)[1]
+    for form in re.findall(r'<form.*?</form>', page, re.S):
+        if 'value="ews31_employee_save"' in form:
+            m = re.search(r'name="_wpnonce" value="([^"]+)"', form)
+            if m:
+                return m.group(1)
+    return None
+
+
+seq = [0]
+
+
+def add(sess, nonce=None):
+    seq[0] += 1
+    n = seq[0]
+    return sess.post('ews31_employee_save', _wpnonce=nonce or add_nonce(sess), name='Seat %d' % n, domain_name='seat%d%d' % (n, int(time.time()) % 100000),
+                     email='seat%d@example.com' % n, department_id=ctx['d'], default_shift_id=0, attendance_enabled=1)[1]
+
+
+a, b = Session('admin', 'admin'), Session('admin', 'admin')
+na, nb = add_nonce(a), add_nonce(b)
+out = {}
+t1 = threading.Thread(target=lambda: out.__setitem__('a', add(a, na)))
+t2 = threading.Thread(target=lambda: out.__setitem__('b', add(b, nb)))
+t1.start(); t2.start(); t1.join(); t2.join()
+after = int(q("SELECT COUNT(*) AS n FROM {p}ews_employees WHERE active=1")[0]['n'])
+errors = sorted(r.get('employee_error', '') for r in out.values())
+check('capacity: two admins add the last seat at once, exactly one passes', after == active + 1 and errors in (['', 'seat_limit'], ['', 'busy']), (after, active, out))
+qs = add(adm)
+check('...the next add is refused with seat_limit', qs.get('employee_error') == 'seat_limit', qs)
+
+# ------------------------------------------------------------------ features
+tasks_before = js("echo wp_json_encode(get_option('ews_feature_tasks',null));")
+atexit.register(lambda: php("delete_option('ews_feature_tasks');" if tasks_before is None else "update_option('ews_feature_tasks',%s);" % json.dumps(tasks_before)))
+php("update_option('ews_feature_tasks',1);")
+hq_says(mode='full', status='active', features={'tasks': False, 'breaks': True})
+got = js("wp_cache_delete('ews_feature_tasks','options'); global $wpdb; echo wp_json_encode([get_option('ews_feature_tasks'), $wpdb->get_var(\"SELECT option_value FROM {$wpdb->options} WHERE option_name='ews_feature_tasks'\")]);")
+check('features: the plan turns tasks off; the stored choice stays 1', got == ['0', '1'], got)
+php("update_option('ews_feature_tasks',1); update_option('ews_feature_tasks',0);")
+got = js("global $wpdb; echo wp_json_encode($wpdb->get_var(\"SELECT option_value FROM {$wpdb->options} WHERE option_name='ews_feature_tasks'\"));")
+check('...saving does not change the stored choice', got == '1', got)
+hq_says(mode='full', status='active', features={'tasks': True})
+check('...allowed again: the choice comes back', js("wp_cache_delete('ews_feature_tasks','options'); echo wp_json_encode(get_option('ews_feature_tasks'));") in ('1', 1))
+
+# ------------------------------------------------------------------ off again
+php("delete_option('ews_e2e_hq_enforce');")
+check('WFO_HQ_ENFORCE removed: back to observing', mode()[2] is False and gate(adm, 'ews_brand_new_action') == 'passed')
+php("delete_option('ews_e2e_hq');")
+check('WFO_HQ_URL removed: no Gate', gate(adm, 'ews_brand_new_action') == 'passed')
+
+print('%d / %d' % (sum(results), len(results)))
+sys.exit(0 if all(results) else 1)
