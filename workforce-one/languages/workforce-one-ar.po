@@ -14227,3 +14227,15 @@ msgstr[2] "ميزتان (%s) تطابقان الباقة."
 msgstr[3] "%s مزايا تطابق الباقة."
 msgstr[4] "%s ميزة تطابق الباقة."
 msgstr[5] "%s ميزة تطابق الباقة."
+
+msgid "HQ asked to wait until %s before the next check."
+msgstr "طلب HQ الانتظار حتى %s قبل الفحص التالي."
+
+msgid "No plan"
+msgstr "لا توجد باقة"
+
+msgid "No subscription"
+msgstr "لا يوجد اشتراك"
+
+msgid "WFO_HQ_TRUSTED_KEYS is not a list, so the signing keys shipped with the plugin are used."
+msgstr "WFO_HQ_TRUSTED_KEYS ليس قائمة، لذلك تُستخدم مفاتيح التوقيع المرفقة مع الإضافة."

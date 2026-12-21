@@ -9,6 +9,7 @@
  * @var string               $done            the result of the last press of "Ask HQ now", or ''
  * @var string               $post_url
  * @var callable(int):string $when            a timestamp in the site's date and time format
+ * @var callable(string):string $day          a YYYY-MM-DD day in the site's date format
  */
 
 use WorkforceOne\Ui\Icons;
@@ -57,6 +58,7 @@ $problems = [
     'no_sodium'           => __('The PHP sodium extension is missing, so licences cannot be verified.', 'workforce-one'),
     'no_trusted_keys'     => __('No trusted HQ signing key is set, so no licence can be verified.', 'workforce-one'),
     'bad_plugin_version'  => __('This plugin\'s version number cannot be sent to HQ.', 'workforce-one'),
+    'bad_trusted_keys'    => __('WFO_HQ_TRUSTED_KEYS is not a list, so the signing keys shipped with the plugin are used.', 'workforce-one'),
 ];
 $modes = [
     'full' => __('Full', 'workforce-one'), 'limited' => __('Limited', 'workforce-one'),
@@ -66,7 +68,7 @@ $statuses = [
     'pending_setup' => __('Waiting for setup', 'workforce-one'), 'trial' => __('Trial', 'workforce-one'),
     'active' => __('Active', 'workforce-one'), 'past_due' => __('Payment overdue', 'workforce-one'),
     'limited' => __('Limited', 'workforce-one'), 'suspended' => __('Suspended', 'workforce-one'),
-    'cancelled' => __('Cancelled', 'workforce-one'),
+    'cancelled' => __('Cancelled', 'workforce-one'), 'none' => __('No subscription', 'workforce-one'),
 ];
 $triggers = [
     'cron' => __('Schedule (every 12 hours)', 'workforce-one'), 'retry' => __('Retry after a failed check', 'workforce-one'),
@@ -97,7 +99,10 @@ if ($result === 'unverified' && $v['reason'] !== '') {
 
 $notice = '';
 $notice_ok = false;
-if ($done === 'wait') {
+if ($done === 'wait' && (int) $v['retry_until'] > 0) {
+    /* translators: %s: a date and time */
+    $notice = sprintf(__('HQ asked to wait until %s before the next check.', 'workforce-one'), $when((int) $v['retry_until']));
+} elseif ($done === 'wait') {
     $notice = __('HQ was asked a moment ago. Try again in a minute.', 'workforce-one');
 } elseif ($done === 'ok') {
     $notice = __('HQ answered and the licence was verified.', 'workforce-one');
@@ -163,11 +168,15 @@ if ($done === 'wait') {
                 <dt><?php esc_html_e('Mode HQ reports', 'workforce-one'); ?></dt><dd><b><?php echo esc_html($word($modes, (string) $licence['mode'])); ?></b></dd>
                 <dt><?php esc_html_e('Subscription status', 'workforce-one'); ?></dt><dd><?php echo esc_html($word($statuses, (string) $licence['status'])); ?></dd>
                 <dt><?php esc_html_e('Plan', 'workforce-one'); ?></dt><dd><?php
-                    /* translators: 1: plan name, 2: plan version number */
-                    echo esc_html(sprintf(__('%1$s · version %2$d', 'workforce-one'), (string) $licence['plan'], (int) $licence['plan_version']));
+                    if ($licence['plan'] === null || (string) $licence['plan'] === '') {
+                        esc_html_e('No plan', 'workforce-one');
+                    } else {
+                        /* translators: 1: plan name, 2: plan version number */
+                        echo esc_html(sprintf(__('%1$s · version %2$d', 'workforce-one'), (string) $licence['plan'], (int) $licence['plan_version']));
+                    }
                 ?></dd>
-                <?php if ((int) $licence['period_end'] > 0): ?>
-                    <dt><?php esc_html_e('Current period ends', 'workforce-one'); ?></dt><dd><?php echo esc_html($when((int) $licence['period_end'])); ?></dd>
+                <?php if (is_string($licence['period_end']) && $licence['period_end'] !== ''): ?>
+                    <dt><?php esc_html_e('Current period ends', 'workforce-one'); ?></dt><dd><?php echo esc_html($day($licence['period_end'])); ?></dd>
                 <?php endif; ?>
                 <?php if ($licence['next_mode'] !== null): ?>
                     <dt><?php esc_html_e('Next step', 'workforce-one'); ?></dt><dd><?php

@@ -66,7 +66,7 @@ check('on: the 12-hour event is scheduled by the next request', scheduled() is T
 event = js("$e=wp_get_scheduled_event('ews_license_tick'); echo wp_json_encode([$e?$e->schedule:null,$e?$e->timestamp-time():null]);")
 check('...twice daily, the first run within the hour (+1 minute)', event[0] == 'twicedaily' and 0 <= event[1] <= 3700, event)
 
-queue({'sign': {'mode': 'full', 'status': 'trial', 'next_mode': 'limited', 'next_at': 1900000000}})
+queue({'sign': {'mode': 'full', 'status': 'trial', 'next_mode': 'limited', 'next_at': 1900000000, 'period_end': '2027-01-31'}})
 tick()
 lg, s = log(), state()
 req = lg[0] if lg else {}
@@ -96,6 +96,7 @@ def refresh_nonce(sess):
 
 st, page, _ = adm.req(SUB)
 check('page: the admin sees Subscription with the licence HQ sent', st == 200 and 'wfo-sub-chip is-ok' in page and 'Full' in page and 'Trial' in page, st)
+check('...the period end HQ sends as a day, shown as that day', 'January 31, 2027' in page)
 check('...the "nothing is enforced" band, the limits and the last check', 'nothing is enforced' in page and 'wfo-sub-table' in page and 'Last check' in page)
 check('...the menu item and the Settings tab', 'page=ews31-subscription' in adm.req('/wp-admin/admin.php?page=ews31-features')[1])
 check('...the key is not on the page, only its first characters', KEY not in page and KEY[:8] in page)

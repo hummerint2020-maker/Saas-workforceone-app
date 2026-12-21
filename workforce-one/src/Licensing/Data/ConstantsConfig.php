@@ -11,10 +11,10 @@ final class ConstantsConfig
 {
     public const MAX_KEY_FILE = 256;
 
-    /** True when the module may run at all: WFO_HQ_URL is a non-empty string and this is not multisite. */
+    /** True when the module may run at all: WFO_HQ_URL is a string that is not blank and this is not multisite. */
     public static function switchedOn(): bool
     {
-        return defined('WFO_HQ_URL') && is_string(constant('WFO_HQ_URL')) && constant('WFO_HQ_URL') !== '' && !is_multisite();
+        return defined('WFO_HQ_URL') && is_string(constant('WFO_HQ_URL')) && trim(constant('WFO_HQ_URL')) !== '' && !is_multisite();
     }
 
     /** @return array<string,mixed> */

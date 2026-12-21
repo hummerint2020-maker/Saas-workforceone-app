@@ -39,22 +39,36 @@ final class Client
     {
         $now = $this->clock->now();
         $blocking = $config->blocking();
+        if ($blocking === [] && (!$config->enabled() || $config->endpoint() === '')) {
+            $blocking = ['bad_url'];
+        }
         if ($blocking === [] && !CheckBody::pluginVersionOk($facts['plugin_version'])) {
             $blocking = ['bad_plugin_version'];
         }
         if ($blocking !== []) {
-            $this->finish($now, $trigger, ['result' => 'config', 'reason' => $blocking[0], 'http' => 0, 'hq_code' => ''], null, null);
+            $this->finish($now, $trigger, ['result' => 'config', 'reason' => $blocking[0], 'http' => 0, 'hq_code' => ''], null, null, false);
             return new Outcome('config', $blocking[0]);
         }
 
         $nonce = Base64Url::encode($this->random->bytes(16));
         $site = (string) $config->site();
-        // Claim the attempt first: a second press within a minute sees it and waits.
-        $claim = $this->store->load();
-        if ((int) ($claim['attempt_at'] ?? 0) <= $now) {
-            $claim['attempt_at'] = $now;
-            $claim['trigger'] = $trigger;
-            $this->store->save($this->versioned($claim));
+        // Claim the attempt first, in one locked step: a second press within a minute (or inside HQ's Retry-After) sees
+        // it and waits, and so does a press that raced this one.
+        $wait = false;
+        $this->store->update(function (array $state) use ($now, $trigger, &$wait): ?array {
+            if ($trigger === 'button' && !SubscriptionView::canAsk($state, $now)['allowed']) {
+                $wait = true;
+                return null;
+            }
+            if (!$this->mayWrite($state, $now)) {
+                return null;
+            }
+            $state['attempt_at'] = $now;
+            $state['trigger'] = $trigger;
+            return $this->versioned($state);
+        });
+        if ($wait) {
+            return new Outcome('wait', '');
         }
 
         $sent = ['employees' => $facts['employees'], 'daily_workers' => $facts['daily_workers'], 'plugin_version' => $facts['plugin_version']];
@@ -64,8 +78,6 @@ final class Client
             'Accept'        => 'text/plain',
         ], CheckBody::build($site, $nonce, $facts['plugin_version'], $facts['employees'], $facts['daily_workers'], $facts['wp'], $facts['php']));
 
-        $previous = $this->store->load();
-        $failures = (int) ($previous['failures'] ?? 0);
         $skew = null;
         $date = $response['headers']['date'] ?? '';
         if ($date !== '') {
@@ -73,24 +85,32 @@ final class Client
             $skew = $t !== false ? $t - $now : null;
         }
         $mapped = $this->map($response, $config, $site, $nonce, $now);
-        $retryAt = null;
-        if ($mapped['result'] === 'ok') {
-            $failures = 0;
-        } elseif ($mapped['result'] !== 'unverified') {
-            $failures++;
-            if ($failures === 1 && in_array($mapped['result'], ['network', 'unavailable', 'bad_response'], true)) {
-                $retryAt = $now + self::clamp($mapped['retry_after'], 1800, 21600);
-            }
-        }
         $fields = [
             'result' => $mapped['result'], 'reason' => $mapped['reason'], 'http' => $mapped['http'], 'hq_code' => $mapped['hq_code'],
-            'failures' => $failures, 'skew' => $skew, 'sent' => $sent,
+            'skew' => $skew, 'sent' => $sent,
         ];
         if ($mapped['result'] === 'rate_limited' || $mapped['result'] === 'unavailable') {
             $fields['retry_until'] = $now + self::clamp($mapped['retry_after'], 60, 86400);
         }
-        $this->finish($now, $trigger, $fields, $mapped['licence'], $mapped['licence'] !== null ? ['token' => $mapped['token'], 'nonce' => $nonce] : null);
+        $failures = $this->finish($now, $trigger, $fields, $mapped['licence'], $mapped['licence'] !== null ? ['token' => $mapped['token'], 'nonce' => $nonce] : null, true);
+        // One retry, after the first HQ failure in a row only, and only when this attempt was the one recorded.
+        $retryAt = null;
+        if ($failures === 1 && in_array($mapped['result'], ['network', 'unavailable', 'bad_response'], true)) {
+            $retryAt = $now + self::clamp($mapped['retry_after'], 1800, 21600);
+        }
         return new Outcome($mapped['result'], $mapped['reason'], $retryAt);
+    }
+
+    /**
+     * Whether an attempt made at $attemptAt may overwrite the stored result: not when a newer attempt is recorded,
+     * except a stored time more than 10 minutes ahead of now (the server clock was stepped back), which is stale.
+     *
+     * @param array<string,mixed> $state
+     */
+    private function mayWrite(array $state, int $attemptAt): bool
+    {
+        $stored = (int) ($state['attempt_at'] ?? 0);
+        return $stored <= $attemptAt || $stored > $this->clock->now() + Token::MAX_IAT_SKEW;
     }
 
     /**
@@ -156,31 +176,68 @@ final class Client
     }
 
     /**
-     * Merges this attempt into the stored state: the result only if no newer attempt was recorded meanwhile,
-     * the licence only if it is at least as new as the stored one.
+     * Merges this attempt into the stored state, in one locked step: the result only if no newer attempt was recorded
+     * meanwhile, the licence only if it is at least as new as the stored one. A config result clears what the last
+     * check sent and saw. Counts HQ failures in a row when $count.
      *
      * @param array<string,mixed> $fields
      * @param array{token:string, nonce:string}|null $proof
+     * @return int|null the failures in a row now stored, or null when this attempt's result was not recorded
      */
-    private function finish(int $attemptAt, string $trigger, array $fields, ?Licence $licence, ?array $proof): void
+    private function finish(int $attemptAt, string $trigger, array $fields, ?Licence $licence, ?array $proof, bool $count): ?int
     {
-        $state = $this->store->load();
-        if ((int) ($state['attempt_at'] ?? 0) <= $attemptAt) {
-            $state = array_merge($state, $fields, ['attempt_at' => $attemptAt, 'trigger' => $trigger]);
-            if (!isset($fields['retry_until'])) {
-                unset($state['retry_until']);
+        $failures = null;
+        $this->store->update(function (array $state) use ($attemptAt, $trigger, $fields, $licence, $proof, $count, &$failures): array {
+            if ($this->mayWrite($state, $attemptAt)) {
+                if ($count) {
+                    $n = (int) ($state['failures'] ?? 0);
+                    if ($fields['result'] === 'ok') {
+                        $n = 0;
+                    } elseif ($fields['result'] !== 'unverified') {
+                        $n++;
+                    }
+                    $fields['failures'] = $n;
+                    $failures = $n;
+                } else {
+                    unset($state['sent'], $state['skew']);
+                }
+                $state = array_merge($state, $fields, ['attempt_at' => $attemptAt, 'trigger' => $trigger]);
+                if (!isset($fields['retry_until'])) {
+                    unset($state['retry_until']);
+                }
             }
-        }
-        if ($licence !== null && $proof !== null) {
-            $stored = isset($state['payload']['iat']) && is_int($state['payload']['iat']) ? $state['payload']['iat'] : PHP_INT_MIN;
-            if ($licence->iat() >= $stored) {
-                $state['payload'] = $licence->toArray();
-                $state['token'] = $proof['token'];
-                $state['nonce'] = $proof['nonce'];
-                $state['ok_at'] = $attemptAt;
+            if ($licence !== null && $proof !== null) {
+                $stored = isset($state['payload']['iat']) && is_int($state['payload']['iat']) ? $state['payload']['iat'] : PHP_INT_MIN;
+                if ($licence->iat() >= $stored) {
+                    $state['payload'] = $licence->toArray();
+                    $state['token'] = $proof['token'];
+                    $state['nonce'] = $proof['nonce'];
+                    $state['ok_at'] = $attemptAt;
+                }
             }
-        }
-        $this->store->save($this->versioned($state));
+            return $this->versioned($state);
+        });
+        return $failures;
+    }
+
+    /**
+     * A failure inside this site's own code (the trait catches it): recorded under the same rules, class name only.
+     */
+    public function recordInternal(string $reason): void
+    {
+        $now = $this->clock->now();
+        $this->store->update(function (array $state) use ($now, $reason): ?array {
+            if (!$this->mayWrite($state, $now)) {
+                return null;
+            }
+            $state['attempt_at'] = $now;
+            $state['result'] = 'internal';
+            $state['reason'] = $reason;
+            $state['http'] = 0;
+            $state['hq_code'] = '';
+            unset($state['retry_until']);
+            return $this->versioned($state);
+        });
     }
 
     /**

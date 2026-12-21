@@ -55,7 +55,13 @@ final class LicensingClientTest extends TestCase
             private $t;
             public function __construct($t) { $this->t = $t; }
             public function load(): array { return $this->t->state; }
-            public function save(array $state): void { $this->t->state = $state; }
+            public function update(callable $change): bool
+            {
+                $next = $change($this->t->state);
+                if (!is_array($next)) return false;
+                $this->t->state = $next;
+                return true;
+            }
         };
         $clock = new class($now) implements Clock {
             private $n;
@@ -194,8 +200,9 @@ final class LicensingClientTest extends TestCase
         $this->assertSame(2, $this->state['failures']);
         $this->assertSame(self::NOW + 1800 + 86400, $this->state['retry_until'], 'at most a day');
         $this->answers = [$this->okAnswer()];
-        $this->client(self::NOW + 7200)->check(self::config(), self::facts(), 'button');
-        $this->assertSame([0, 'button'], [$this->state['failures'], $this->state['trigger']]);
+        $this->assertSame('wait', $this->client(self::NOW + 7200)->check(self::config(), self::facts(), 'button')->result, 'the button waits while HQ\'s Retry-After holds');
+        $this->client(self::NOW + 7200)->check(self::config(), self::facts(), 'cron');
+        $this->assertSame([0, 'cron'], [$this->state['failures'], $this->state['trigger']]);
         $this->assertArrayNotHasKey('retry_until', $this->state, 'a success clears the wait');
     }
 
@@ -234,5 +241,51 @@ final class LicensingClientTest extends TestCase
         $this->client(self::NOW)->check(self::config(), self::facts(), 'cron');
         $this->assertSame('full', $this->state['payload']['mode'], 'the newer licence stays');
         $this->assertSame([self::NOW + 100, 'button'], [$this->state['attempt_at'], $this->state['trigger']], 'the newer attempt stays the last one shown');
+    }
+
+    public function testAPressRacingAnotherWaitsInsideTheClaim(): void
+    {
+        $this->state = ['attempt_at' => self::NOW - 10, 'result' => 'ok'];
+        $outcome = $this->client()->check(self::config(), self::facts(), 'button');
+        $this->assertSame('wait', $outcome->result);
+        $this->assertSame([], $this->sent, 'HQ is not asked twice');
+        $this->assertSame(self::NOW - 10, $this->state['attempt_at']);
+    }
+
+    public function testAStoredAttemptFarAheadIsStale(): void
+    {
+        // The clock ran an hour fast during a check, then was corrected.
+        $this->state = ['attempt_at' => self::NOW + 3600, 'result' => 'ok', 'failures' => 0];
+        $this->answers = [['status' => 503], ['status' => 503]];
+        $first = $this->client()->check(self::config(), self::facts(), 'cron');
+        $this->assertSame([self::NOW, 'unavailable', 1], [$this->state['attempt_at'], $this->state['result'], $this->state['failures']], 'recorded, not hidden by the stale time');
+        $this->assertNotNull($first->retryAt);
+        $this->assertNull($this->client(self::NOW + 1800)->check(self::config(), self::facts(), 'retry')->retryAt, 'one retry only');
+        $this->assertSame(2, $this->state['failures']);
+    }
+
+    public function testANotRecordedAttemptSchedulesNoRetry(): void
+    {
+        $this->answers = [function (array $request): array {
+            $this->state['attempt_at'] = self::NOW + 100; // a newer attempt recorded meanwhile
+            return ['status' => 503];
+        }];
+        $this->assertNull($this->client()->check(self::config(), self::facts(), 'cron')->retryAt);
+    }
+
+    public function testABlankAddressSendsNothing(): void
+    {
+        $outcome = $this->client()->check(self::config(['url' => '   ']), self::facts(), 'cron');
+        $this->assertSame(['config', 'bad_url'], [$outcome->result, $outcome->reason]);
+        $this->assertSame([], $this->sent);
+    }
+
+    public function testAConfigResultClearsWhatTheLastCheckSent(): void
+    {
+        $this->state = ['attempt_at' => self::NOW - 100, 'sent' => ['employees' => 1], 'skew' => 900, 'failures' => 1];
+        $this->client()->check(self::config(['key' => 'short']), self::facts(), 'cron');
+        $this->assertArrayNotHasKey('sent', $this->state);
+        $this->assertArrayNotHasKey('skew', $this->state);
+        $this->assertSame(1, $this->state['failures'], 'a setup problem is not an HQ failure');
     }
 }

@@ -60,13 +60,11 @@ trait EWS_Licensing_Trait {
     }
 
     private function license_internal_error(\Throwable $e){
-        $state=get_option('ews_license_state');
-        $state=is_array($state)?$state:[];
-        $state['v']=1;
-        $state['attempt_at']=time();
-        $state['result']='internal';
-        $state['reason']=substr(preg_replace('/[^A-Za-z0-9_\\\\]/','',get_class($e)),0,80);
-        update_option('ews_license_state',$state,false);
+        try{
+            $this->services()->licensing()->recordInternal(substr((string)preg_replace('/[^A-Za-z0-9_\\\\]/','',get_class($e)),0,80));
+        }catch(\Throwable $ignored){
+            // nothing more to do: the site carries on
+        }
         if(defined('WP_DEBUG') && WP_DEBUG)error_log('Workforce One licensing: '.get_class($e)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions -- the class only, never the key or the token.
     }
 
@@ -89,7 +87,9 @@ trait EWS_Licensing_Trait {
         }
         $done=sanitize_key(wp_unslash($_GET['license_done']??'')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the outcome shown after the redirect, display only
         $this->print_template('admin/subscription',['v'=>$view,'feature_labels'=>$labels,'done'=>$done,'post_url'=>admin_url('admin-post.php'),
-            'when'=>function($t){ return $t>0?wp_date(get_option('date_format').' '.get_option('time_format'),(int)$t):'—'; }]);
+            'when'=>function($t){ return $t>0?wp_date(get_option('date_format').' '.get_option('time_format'),(int)$t):'—'; },
+            // HQ sends the period end as a day (YYYY-MM-DD), not a timestamp.
+            'day'=>function($d){ $x=\DateTimeImmutable::createFromFormat('!Y-m-d',(string)$d,wp_timezone()); return $x?wp_date(get_option('date_format'),$x->getTimestamp()):(string)$d; }]);
     }
 
     /** "Ask HQ now" (admin-post ews_license_refresh): one check, then back to the page. */
@@ -105,6 +105,10 @@ trait EWS_Licensing_Trait {
         try{
             $outcome=$this->services()->licensing()->check($this->license_config(),$this->license_facts(),'button');
             $done=$outcome->result;
+            // A first HQ failure from the button gets its one retry too, as from the schedule.
+            if($outcome->retryAt!==null && !wp_next_scheduled('ews_license_tick',['retry'])){
+                wp_schedule_single_event($outcome->retryAt,'ews_license_tick',['retry']);
+            }
         }catch(\Throwable $e){
             $this->license_internal_error($e);
             $done='internal';

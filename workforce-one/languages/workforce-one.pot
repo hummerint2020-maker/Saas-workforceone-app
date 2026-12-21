@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T00:57:39+00:00\n"
+"POT-Creation-Date: 2026-12-21T01:09:34+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -132,7 +132,7 @@ msgstr ""
 #: templates/admin/features.php:127
 #: templates/admin/features.php:470
 #: templates/admin/requests-reports.php:41
-#: templates/admin/subscription.php:75
+#: templates/admin/subscription.php:77
 #: templates/app/attendance-insights.php:83
 #: templates/app/attendance.php:128
 #: templates/app/attendance.php:142
@@ -265,7 +265,7 @@ msgstr ""
 
 #: includes/trait-admin-nav.php:60
 #: includes/trait-system-messages.php:42
-#: templates/admin/subscription.php:75
+#: templates/admin/subscription.php:77
 #: templates/app/dw-worker.php:30
 msgid "Daily workers"
 msgstr ""
@@ -308,7 +308,7 @@ msgstr ""
 
 #: includes/trait-admin-nav.php:67
 #: templates/admin/hr-letters.php:45
-#: templates/admin/subscription.php:201
+#: templates/admin/subscription.php:210
 #: templates/admin/system-health.php:175
 msgid "Features"
 msgstr ""
@@ -361,7 +361,7 @@ msgstr ""
 
 #: includes/trait-admin-nav.php:76
 #: includes/trait-admin.php:136
-#: templates/admin/subscription.php:112
+#: templates/admin/subscription.php:117
 msgid "Subscription"
 msgstr ""
 
@@ -568,7 +568,7 @@ msgstr ""
 #: includes/trait-hr-letters.php:248
 #: includes/trait-leave-files.php:368
 #: templates/admin/hr-letters.php:37
-#: templates/admin/subscription.php:69
+#: templates/admin/subscription.php:71
 #: templates/admin/substitutes.php:17
 #: templates/app/presence.php:21
 #: templates/app/report-ask.php:32
@@ -3507,7 +3507,7 @@ msgstr ""
 
 #. translators: 1: number of employees, 2: minimum
 #: includes/trait-frontend.php:196
-#: templates/admin/subscription.php:34
+#: templates/admin/subscription.php:35
 #: templates/admin/system-health.php:154
 #: templates/app/leave.php:47
 #: templates/app/office-minimum-managers.php:65
@@ -3985,7 +3985,7 @@ msgid "Completed"
 msgstr ""
 
 #: includes/trait-frontend.php:656
-#: templates/admin/subscription.php:179
+#: templates/admin/subscription.php:188
 #: templates/app/presence.php:21
 #: templates/app/requests.php:25
 msgid "Expired"
@@ -4927,7 +4927,7 @@ msgstr ""
 msgid "Cancellation waiting"
 msgstr ""
 
-#: includes/trait-licensing.php:75
+#: includes/trait-licensing.php:73
 #: includes/trait-licensing.php:99
 #: templates/app/attendance.php:171
 #: templates/app/insights-pulse.php:46
@@ -5308,7 +5308,7 @@ msgstr[1] ""
 #. translators: 1: department, 2: the reminder's title
 #. translators: 1: what HQ's answer was, 2: why it was not accepted
 #: includes/trait-office-minimum.php:379
-#: templates/admin/subscription.php:87
+#: templates/admin/subscription.php:89
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
@@ -5548,7 +5548,7 @@ msgstr ""
 
 #. translators: %d: metres
 #: includes/trait-offline-mode.php:536
-#: templates/admin/subscription.php:252
+#: templates/admin/subscription.php:261
 #: templates/app/correction-days.php:29
 msgid "none"
 msgstr ""
@@ -6134,7 +6134,7 @@ msgid "Delete all Workforce One data when the plugin is deleted"
 msgstr ""
 
 #: includes/trait-privacy.php:95
-#: templates/admin/subscription.php:210
+#: templates/admin/subscription.php:219
 #: templates/admin/tasks.php:16
 msgid "On"
 msgstr ""
@@ -8756,7 +8756,7 @@ msgstr ""
 
 #: templates/admin/corrections.php:143
 #: templates/admin/hr-letters.php:97
-#: templates/admin/subscription.php:210
+#: templates/admin/subscription.php:219
 #: templates/app/report-ask.php:35
 #: templates/app/report-ask.php:36
 msgid "Off"
@@ -8941,7 +8941,7 @@ msgstr ""
 #: templates/admin/daily-workers.php:149
 #: templates/admin/hr-letters.php:97
 #: templates/admin/hr-letters.php:106
-#: templates/admin/subscription.php:67
+#: templates/admin/subscription.php:69
 #: templates/app/my-profile.php:82
 msgid "Active"
 msgstr ""
@@ -9445,7 +9445,7 @@ msgid "New"
 msgstr ""
 
 #: templates/admin/employee-details-import.php:45
-#: templates/admin/subscription.php:228
+#: templates/admin/subscription.php:237
 #: templates/app/attendance.php:353
 #: templates/app/reports.php:58
 msgid "Result"
@@ -12526,425 +12526,443 @@ msgid_plural "%d files attached (administrators and HR can open them)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/subscription.php:19
+#: templates/admin/subscription.php:20
 msgid "OK, the licence was verified"
 msgstr ""
 
-#: templates/admin/subscription.php:20
+#: templates/admin/subscription.php:21
 msgid "HQ answered, but the licence could not be verified"
 msgstr ""
 
-#: templates/admin/subscription.php:21
+#: templates/admin/subscription.php:22
 msgid "HQ refused the licence key"
 msgstr ""
 
-#: templates/admin/subscription.php:22
+#: templates/admin/subscription.php:23
 msgid "HQ says this key belongs to another site"
 msgstr ""
 
-#: templates/admin/subscription.php:23
+#: templates/admin/subscription.php:24
 msgid "HQ requires HTTPS"
 msgstr ""
 
-#: templates/admin/subscription.php:24
+#: templates/admin/subscription.php:25
 msgid "HQ refused the request"
 msgstr ""
 
-#: templates/admin/subscription.php:25
+#: templates/admin/subscription.php:26
 msgid "HQ answered with a redirect, which is not followed"
 msgstr ""
 
-#: templates/admin/subscription.php:26
+#: templates/admin/subscription.php:27
 msgid "HQ could not be reached"
 msgstr ""
 
-#: templates/admin/subscription.php:27
+#: templates/admin/subscription.php:28
 msgid "HQ is unavailable for now"
 msgstr ""
 
-#: templates/admin/subscription.php:28
+#: templates/admin/subscription.php:29
 msgid "HQ asked to wait before the next check"
 msgstr ""
 
-#: templates/admin/subscription.php:29
+#: templates/admin/subscription.php:30
 msgid "HQ gave an answer that could not be read"
 msgstr ""
 
-#: templates/admin/subscription.php:30
+#: templates/admin/subscription.php:31
 msgid "The check stopped because of an error on this site"
 msgstr ""
 
-#: templates/admin/subscription.php:31
+#: templates/admin/subscription.php:32
 msgid "The settings in wp-config.php need fixing"
 msgstr ""
 
-#: templates/admin/subscription.php:34
+#: templates/admin/subscription.php:35
 msgid "Not verified"
 msgstr ""
 
-#: templates/admin/subscription.php:35
+#: templates/admin/subscription.php:36
 msgid "Refused"
 msgstr ""
 
-#: templates/admin/subscription.php:35
+#: templates/admin/subscription.php:36
 msgid "HQ not reachable"
 msgstr ""
 
-#: templates/admin/subscription.php:36
+#: templates/admin/subscription.php:37
 msgid "Settings need fixing"
 msgstr ""
 
-#: templates/admin/subscription.php:36
+#: templates/admin/subscription.php:37
 msgid "Not checked yet"
 msgstr ""
 
-#: templates/admin/subscription.php:39
+#: templates/admin/subscription.php:40
 msgid "the licence is damaged"
 msgstr ""
 
-#: templates/admin/subscription.php:40
+#: templates/admin/subscription.php:41
 msgid "it is signed with a key this site does not trust"
 msgstr ""
 
-#: templates/admin/subscription.php:41
+#: templates/admin/subscription.php:42
 msgid "the signature does not match"
 msgstr ""
 
-#: templates/admin/subscription.php:42
+#: templates/admin/subscription.php:43
 msgid "the licence format is not known to this version"
 msgstr ""
 
-#: templates/admin/subscription.php:43
+#: templates/admin/subscription.php:44
 msgid "the licence names another site"
 msgstr ""
 
-#: templates/admin/subscription.php:44
+#: templates/admin/subscription.php:45
 msgid "the licence answers another request"
 msgstr ""
 
-#: templates/admin/subscription.php:45
+#: templates/admin/subscription.php:46
 msgid "the licence is dated in the future; check this server's clock"
 msgstr ""
 
-#: templates/admin/subscription.php:46
+#: templates/admin/subscription.php:47
 msgid "the licence has expired; check this server's clock"
 msgstr ""
 
-#: templates/admin/subscription.php:47
+#: templates/admin/subscription.php:48
 msgid "the licence content is not complete"
 msgstr ""
 
-#: templates/admin/subscription.php:50
+#: templates/admin/subscription.php:51
 msgid "WFO_HQ_URL is not a valid address."
 msgstr ""
 
-#: templates/admin/subscription.php:51
+#: templates/admin/subscription.php:52
 msgid "WFO_HQ_URL must start with https://."
 msgstr ""
 
-#: templates/admin/subscription.php:52
+#: templates/admin/subscription.php:53
 msgid "No licence key: set WFO_HQ_LICENSE_KEY_FILE (recommended) or WFO_HQ_LICENSE_KEY."
 msgstr ""
 
-#: templates/admin/subscription.php:53
+#: templates/admin/subscription.php:54
 msgid "Both WFO_HQ_LICENSE_KEY and WFO_HQ_LICENSE_KEY_FILE are set; keep only one."
 msgstr ""
 
-#: templates/admin/subscription.php:54
+#: templates/admin/subscription.php:55
 msgid "The licence key does not have the expected shape (43 characters)."
 msgstr ""
 
-#: templates/admin/subscription.php:55
+#: templates/admin/subscription.php:56
 msgid "The licence key file cannot be read."
 msgstr ""
 
-#: templates/admin/subscription.php:56
+#: templates/admin/subscription.php:57
 msgid "This site's address (Settings → General) has no valid host."
 msgstr ""
 
-#: templates/admin/subscription.php:57
+#: templates/admin/subscription.php:58
 msgid "The PHP sodium extension is missing, so licences cannot be verified."
 msgstr ""
 
-#: templates/admin/subscription.php:58
+#: templates/admin/subscription.php:59
 msgid "No trusted HQ signing key is set, so no licence can be verified."
 msgstr ""
 
-#: templates/admin/subscription.php:59
+#: templates/admin/subscription.php:60
 msgid "This plugin's version number cannot be sent to HQ."
 msgstr ""
 
-#: templates/admin/subscription.php:62
+#: templates/admin/subscription.php:61
+msgid "WFO_HQ_TRUSTED_KEYS is not a list, so the signing keys shipped with the plugin are used."
+msgstr ""
+
+#: templates/admin/subscription.php:64
 msgid "Full"
 msgstr ""
 
-#: templates/admin/subscription.php:62
-#: templates/admin/subscription.php:68
+#: templates/admin/subscription.php:64
+#: templates/admin/subscription.php:70
 msgid "Limited"
 msgstr ""
 
-#: templates/admin/subscription.php:63
+#: templates/admin/subscription.php:65
 msgid "Blocked"
 msgstr ""
 
-#: templates/admin/subscription.php:63
+#: templates/admin/subscription.php:65
 msgid "Setup"
 msgstr ""
 
-#: templates/admin/subscription.php:66
+#: templates/admin/subscription.php:68
 msgid "Waiting for setup"
 msgstr ""
 
-#: templates/admin/subscription.php:66
+#: templates/admin/subscription.php:68
 msgid "Trial"
 msgstr ""
 
-#: templates/admin/subscription.php:67
+#: templates/admin/subscription.php:69
 msgid "Payment overdue"
 msgstr ""
 
-#: templates/admin/subscription.php:68
+#: templates/admin/subscription.php:70
 msgid "Suspended"
 msgstr ""
 
-#: templates/admin/subscription.php:72
+#: templates/admin/subscription.php:71
+msgid "No subscription"
+msgstr ""
+
+#: templates/admin/subscription.php:74
 msgid "Schedule (every 12 hours)"
 msgstr ""
 
-#: templates/admin/subscription.php:72
+#: templates/admin/subscription.php:74
 msgid "Retry after a failed check"
 msgstr ""
 
-#: templates/admin/subscription.php:73
+#: templates/admin/subscription.php:75
 msgid "The \"Ask HQ now\" button"
 msgstr ""
 
-#: templates/admin/subscription.php:84
+#: templates/admin/subscription.php:86
 msgid "No check yet"
 msgstr ""
 
 #. translators: %s: the network error code, e.g. http_request_failed
-#: templates/admin/subscription.php:92
+#: templates/admin/subscription.php:94
 #, php-format
 msgid "error %s"
 msgstr ""
 
 #. translators: 1: the HTTP status, 2: HQ's error code or nothing
-#: templates/admin/subscription.php:95
+#: templates/admin/subscription.php:97
 #, php-format
 msgid "HTTP %1$d %2$s"
 msgstr ""
 
-#: templates/admin/subscription.php:101
+#. translators: %s: a date and time
+#: templates/admin/subscription.php:104
+#, php-format
+msgid "HQ asked to wait until %s before the next check."
+msgstr ""
+
+#: templates/admin/subscription.php:106
 msgid "HQ was asked a moment ago. Try again in a minute."
 msgstr ""
 
-#: templates/admin/subscription.php:103
+#: templates/admin/subscription.php:108
 msgid "HQ answered and the licence was verified."
 msgstr ""
 
 #. translators: %s: what happened, e.g. "HQ could not be reached"
-#: templates/admin/subscription.php:107
+#: templates/admin/subscription.php:112
 #, php-format
 msgid "HQ was asked: %s."
 msgstr ""
 
 #. translators: %s: a date and time
-#: templates/admin/subscription.php:120
+#: templates/admin/subscription.php:125
 #, php-format
 msgid "Next check possible after %s"
 msgstr ""
 
-#: templates/admin/subscription.php:123
+#: templates/admin/subscription.php:128
 msgid "Ask HQ now"
 msgstr ""
 
-#: templates/admin/subscription.php:131
+#: templates/admin/subscription.php:136
 msgid "For information only: nothing is enforced in this version. The site works as it does today whatever HQ answers."
 msgstr ""
 
-#: templates/admin/subscription.php:134
+#: templates/admin/subscription.php:139
 msgid "WFO_HQ_ALLOW_HTTP is set: the licence key may travel without encryption. Use it for tests only and remove it on a live site."
 msgstr ""
 
-#: templates/admin/subscription.php:139
+#: templates/admin/subscription.php:144
 msgid "Settings in wp-config.php"
 msgstr ""
 
-#: templates/admin/subscription.php:145
+#: templates/admin/subscription.php:150
 msgid "Nothing changes on this site; contact the Workforce One team with the technical details below."
 msgstr ""
 
-#: templates/admin/subscription.php:147
+#: templates/admin/subscription.php:152
 msgid "Nothing changes on this site; the next scheduled check will try again."
 msgstr ""
 
 #. translators: %d: minutes
-#: templates/admin/subscription.php:153
+#: templates/admin/subscription.php:158
 #, php-format
 msgid "This server's clock differs from HQ's by about %d minutes. Ask your host to fix the server time."
 msgstr ""
 
-#: templates/admin/subscription.php:158
+#: templates/admin/subscription.php:163
 msgid "No licence from HQ yet. The first scheduled check runs within an hour of turning this on."
 msgstr ""
 
-#: templates/admin/subscription.php:161
+#: templates/admin/subscription.php:166
 msgid "Last good licence from HQ"
 msgstr ""
 
-#: templates/admin/subscription.php:163
+#: templates/admin/subscription.php:168
 msgid "Mode HQ reports"
 msgstr ""
 
-#: templates/admin/subscription.php:164
+#: templates/admin/subscription.php:169
 msgid "Subscription status"
 msgstr ""
 
-#: templates/admin/subscription.php:165
+#: templates/admin/subscription.php:170
 msgid "Plan"
 msgstr ""
 
+#: templates/admin/subscription.php:172
+msgid "No plan"
+msgstr ""
+
 #. translators: 1: plan name, 2: plan version number
-#: templates/admin/subscription.php:167
+#: templates/admin/subscription.php:175
 #, php-format
 msgid "%1$s · version %2$d"
 msgstr ""
 
-#: templates/admin/subscription.php:170
+#: templates/admin/subscription.php:179
 msgid "Current period ends"
 msgstr ""
 
-#: templates/admin/subscription.php:173
+#: templates/admin/subscription.php:182
 msgid "Next step"
 msgstr ""
 
 #. translators: 1: a mode, e.g. Limited, 2: a date and time
-#: templates/admin/subscription.php:175
+#: templates/admin/subscription.php:184
 #, php-format
 msgid "%1$s from %2$s"
 msgstr ""
 
-#: templates/admin/subscription.php:178
+#: templates/admin/subscription.php:187
 msgid "Valid until"
 msgstr ""
 
-#: templates/admin/subscription.php:180
+#: templates/admin/subscription.php:189
 msgid "Received"
 msgstr ""
 
-#: templates/admin/subscription.php:185
+#: templates/admin/subscription.php:194
 msgid "Limits and features"
 msgstr ""
 
-#: templates/admin/subscription.php:188
+#: templates/admin/subscription.php:197
 msgid "Limit"
 msgstr ""
 
-#: templates/admin/subscription.php:188
-#: templates/admin/subscription.php:204
+#: templates/admin/subscription.php:197
+#: templates/admin/subscription.php:213
 msgid "In the plan"
 msgstr ""
 
-#: templates/admin/subscription.php:188
+#: templates/admin/subscription.php:197
 msgid "On this site now"
 msgstr ""
 
-#: templates/admin/subscription.php:195
+#: templates/admin/subscription.php:204
 msgid "Above the plan (not enforced yet)"
 msgstr ""
 
-#: templates/admin/subscription.php:195
+#: templates/admin/subscription.php:204
 msgid "Within the plan"
 msgstr ""
 
-#: templates/admin/subscription.php:204
+#: templates/admin/subscription.php:213
 msgid "Feature"
 msgstr ""
 
-#: templates/admin/subscription.php:204
+#: templates/admin/subscription.php:213
 msgid "On this site"
 msgstr ""
 
-#: templates/admin/subscription.php:209
+#: templates/admin/subscription.php:218
 msgid "Allowed"
 msgstr ""
 
-#: templates/admin/subscription.php:209
+#: templates/admin/subscription.php:218
 msgid "Not in the plan"
 msgstr ""
 
-#: templates/admin/subscription.php:211
+#: templates/admin/subscription.php:220
 msgid "Differs (not enforced yet)"
 msgstr ""
 
 #. translators: %s: a number of features
-#: templates/admin/subscription.php:219
+#: templates/admin/subscription.php:228
 #, php-format
 msgid "%s feature matches the plan."
 msgid_plural "%s features match the plan."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/subscription.php:225
+#: templates/admin/subscription.php:234
 msgid "Last check"
 msgstr ""
 
-#: templates/admin/subscription.php:227
+#: templates/admin/subscription.php:236
 msgid "Last attempt"
 msgstr ""
 
-#: templates/admin/subscription.php:230
+#: templates/admin/subscription.php:239
 msgid "Started by"
 msgstr ""
 
-#: templates/admin/subscription.php:233
+#: templates/admin/subscription.php:242
 msgid "Failed checks in a row"
 msgstr ""
 
-#: templates/admin/subscription.php:236
+#: templates/admin/subscription.php:245
 msgid "HQ asked to wait until"
 msgstr ""
 
-#: templates/admin/subscription.php:239
+#: templates/admin/subscription.php:248
 msgid "What was sent to HQ"
 msgstr ""
 
 #. translators: 1: employees, 2: daily workers, 3: plugin version
-#: templates/admin/subscription.php:241
+#: templates/admin/subscription.php:250
 #, php-format
 msgid "%1$s employees · %2$s daily workers · version %3$s · mode applied: none"
 msgstr ""
 
-#: templates/admin/subscription.php:248
+#: templates/admin/subscription.php:257
 msgid "Technical details"
 msgstr ""
 
-#: templates/admin/subscription.php:250
+#: templates/admin/subscription.php:259
 msgid "HQ"
 msgstr ""
 
-#: templates/admin/subscription.php:251
+#: templates/admin/subscription.php:260
 msgid "Licence key"
 msgstr ""
 
-#: templates/admin/subscription.php:251
+#: templates/admin/subscription.php:260
 msgid "from a file"
 msgstr ""
 
-#: templates/admin/subscription.php:251
+#: templates/admin/subscription.php:260
 msgid "from wp-config.php"
 msgstr ""
 
-#: templates/admin/subscription.php:251
+#: templates/admin/subscription.php:260
 msgid "not set"
 msgstr ""
 
-#: templates/admin/subscription.php:252
+#: templates/admin/subscription.php:261
 msgid "Trusted signing keys"
 msgstr ""
 
-#: templates/admin/subscription.php:254
+#: templates/admin/subscription.php:263
 msgid "Last result code"
 msgstr ""
 

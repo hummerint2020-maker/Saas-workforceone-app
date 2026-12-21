@@ -73,6 +73,9 @@ final class Config
         if (empty($c['sodium'])) {
             $self->problems[] = 'no_sodium';
         }
+        if (isset($c['trusted']) && !is_array($c['trusted'])) {
+            $self->problems[] = 'bad_trusted_keys'; // not an array: the shipped list is used, and said so
+        }
         if ($self->trusted->kids() === []) {
             $self->problems[] = 'no_trusted_keys';
         }

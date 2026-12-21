@@ -21,7 +21,8 @@ final class TrustedKeys
     private function __construct(array $values)
     {
         foreach ($values as $kid => $encoded) {
-            if (!is_string($kid) || !preg_match('/^[a-z0-9]{1,16}$/D', $kid) || !is_string($encoded)) {
+            $kid = (string) $kid; // PHP turns an all-digit key such as '2027' into an integer
+            if (!preg_match('/^[a-z0-9]{1,16}$/D', $kid) || !is_string($encoded)) {
                 continue;
             }
             $raw = Base64Url::decode($encoded);
@@ -46,6 +47,6 @@ final class TrustedKeys
     /** @return list<string> */
     public function kids(): array
     {
-        return array_keys($this->keys);
+        return array_map('strval', array_keys($this->keys));
     }
 }

@@ -153,8 +153,8 @@ final class LicensingTokenTest extends TestCase
             $this->assertSame(array_keys(TrustedKeys::SHIPPED), $shipped, 'every shipped key is well formed');
         }
         $pub = Base64Url::encode(self::pair()[1]);
-        $keys = TrustedKeys::fromValues(['test1' => $pub, 'BAD' => $pub, 'short' => 'abc', 7 => $pub]);
-        $this->assertSame(['test1'], $keys->kids(), 'the override replaces the list, malformed entries dropped');
+        $keys = TrustedKeys::fromValues(['test1' => $pub, 'BAD' => $pub, 'short' => 'abc', '2027' => $pub, '' => $pub]);
+        $this->assertSame(['test1', '2027'], $keys->kids(), 'the override replaces the list, malformed entries dropped, an all-digit kid kept');
         $this->assertSame(self::pair()[1], $keys->bytes()['test1']);
     }
 }
