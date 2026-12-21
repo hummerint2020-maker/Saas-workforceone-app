@@ -202,7 +202,8 @@
         var wrap = form.querySelector('.ews-att-table-wrap'), table = wrap && wrap.querySelector('table');
         if (table && window.ResizeObserver) {
             var fit = function () { wrap.classList.toggle('is-fit', table.offsetWidth <= wrap.clientWidth); };
-            new ResizeObserver(fit).observe(wrap);
+            var seen = new ResizeObserver(fit);
+            seen.observe(wrap); seen.observe(table);   // a long status or branch name can make the table wider
             fit();
         }
 

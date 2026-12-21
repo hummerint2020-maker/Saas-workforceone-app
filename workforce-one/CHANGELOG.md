@@ -6,7 +6,7 @@
   only the people on the screen. With no filter they change everyone, as before. (A long list is filtered on the server and was not affected.)
 - **The save bar and the days' names did not stay on the screen**: the app's frame and the table's card hid what overflows, so nothing
   could stick. Now the save bar stays at the bottom of the screen once there is a change (with no change it is at the end of the list),
-  above the tab bar on a phone; on a computer the days' names stay at the top. A table wider than its card scrolls sideways as before,
+  above the tab bar on a phone (the "Add to Home Screen" banner steps aside while there are changes, it sat in the same place); on a computer the days' names stay at the top. A table wider than its card scrolls sideways as before,
   and its header stays in the card.
 - Test: `tests/attendance_grid_browser.js`.
 
