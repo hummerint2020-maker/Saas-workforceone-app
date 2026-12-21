@@ -14,6 +14,22 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from e2e_support import *  # noqa: F401,F403  (B, S, wp, php, q, check, Session, d, ids, today, ...)
 from e2e_support import results  # noqa: E402
 
+# A leave cannot span two calendar years and is charged to the balance of its own year, so every leave
+# below is placed in one year. In December (the last date used, about a month ahead, is already in
+# January) they all start on 1 January instead, and "this year" means that year.
+base = today if (today + datetime.timedelta(days=31)).year == today.year else datetime.date(today.year + 1, 1, 1)
+
+
+def d(days):  # noqa: F811  (the shared d() counts from today)
+    return (base + datetime.timedelta(days=days)).isoformat()
+
+
+def next_weekday(wp_dow, after=3):  # noqa: F811
+    x = base + datetime.timedelta(days=after)
+    while (x.isoweekday() % 7) != wp_dow:
+        x += datetime.timedelta(days=1)
+    return x
+
 
 def seed(approval=False, entitlement=21):
     wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
@@ -35,7 +51,7 @@ def type_id(name):
 
 
 def balance(year=None):
-    year = year or today.year
+    year = year or base.year
     rows = q("SELECT entitlement,used,pending FROM {p}ews_leave_balances WHERE employee_id=%d AND leave_type_id=%d AND leave_year=%d" % (ids()['eid'], type_id('Annual Leave'), year))
     return {k: float(v) for k, v in rows[0].items()} if rows else None
 
@@ -157,7 +173,7 @@ def run(mode_approval):
     check(tag + 'non-deducting leave is approved without touching the balance', leave(lid4)['status'] == 'Approved' and balance() == before, (leave(lid4), balance(), before))
 
     # leave is charged to the balance of the year it falls in
-    ny = today.year + 1
+    ny = base.year + 1
     this_year = balance()
     # What next year's balance holds already (in late December the leaves above, d(20) and on, fall in next year).
     ny0 = balance(ny) or {'entitlement': 21.0, 'used': 0.0, 'pending': 0.0}
@@ -193,16 +209,19 @@ def run(mode_approval):
 
     # requests created before this change were charged to the year they were submitted in
     if not mode_approval:
+        # Charged to the balance of the year it was submitted in (today's), for a leave the year after.
+        cy, ly = today.year, today.year + 1
         php("""$b=$wpdb->get_row("SELECT id FROM {$p}ews_leave_balances WHERE employee_id=%d AND leave_type_id=%d AND leave_year=%d");
+               if(!$b){ $wpdb->insert($p.'ews_leave_balances',['employee_id'=>%d,'leave_type_id'=>%d,'leave_year'=>%d,'entitlement'=>21,'used'=>0,'pending'=>0]); $b=(object)['id'=>$wpdb->insert_id]; }
                $wpdb->insert($p.'ews_leave_requests',['employee_id'=>%d,'leave_type_id'=>%d,'start_date'=>'%d-02-10','end_date'=>'%d-02-10','requested_days'=>1,'reason'=>'legacy','status'=>'Pending','requested_by'=>1,'requested_at'=>current_time('mysql')]);
                $wpdb->query("UPDATE {$p}ews_leave_balances SET pending=pending+1 WHERE id=".(int)$b->id);"""
-            % (ids()['eid'], annual, today.year, ids()['eid'], annual, ny, ny))
+            % (ids()['eid'], annual, cy, ids()['eid'], annual, cy, ids()['eid'], annual, ly, ly))
         lid6 = last_leave_id()
-        before_this, before_next = balance(), balance(ny)
+        before_this, before_next = balance(cy), balance(ly)
         adm.post('ews_vacation_request_respond', _wpnonce=n_respond, request_id=lid6, decision='approve')
         check(tag + 'legacy request is settled on the balance it was charged to',
-              leave(lid6)['status'] == 'Approved' and balance()['pending'] == before_this['pending'] - 1 and balance()['used'] == before_this['used'] + 1 and balance(ny) == before_next,
-              (balance(), before_this, balance(ny), before_next))
+              leave(lid6)['status'] == 'Approved' and balance(cy)['pending'] == before_this['pending'] - 1 and balance(cy)['used'] == before_this['used'] + 1 and balance(ly) == before_next,
+              (balance(cy), before_this, balance(ly), before_next))
 
 
 run(False)

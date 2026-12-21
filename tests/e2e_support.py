@@ -88,6 +88,14 @@ def d(days):
     return (today + datetime.timedelta(days=days)).isoformat()
 
 
+def in_year(a, n):
+    """The first offset from a whose n days d(a)..d(a+n-1) stay in one calendar year. A leave cannot span two (it is
+    charged to the balance of its year), so in late December a leave that would cross 1 January moves into January."""
+    while d(a)[:4] != d(a + n - 1)[:4]:
+        a += 1
+    return a
+
+
 def next_weekday(wp_dow, after=3):
     """Next date (at least `after` days ahead) whose WordPress weekday (0=Sunday) is wp_dow."""
     x = today + datetime.timedelta(days=after)

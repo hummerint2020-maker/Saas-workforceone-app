@@ -12,7 +12,7 @@ Wipes Workforce One test data; never run against a real site.
 import html, json, os, re, sys, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from e2e_support import Session, break_writes, check, d, php, q, results, wp, HERE  # noqa: E402
+from e2e_support import Session, break_writes, check, d, in_year, php, q, results, wp, HERE  # noqa: E402
 
 PAGE = '/wp-admin/admin.php?page=ews31-approvals'
 
@@ -124,7 +124,8 @@ st, page, _ = adm.req(PAGE)
 check('...the path shows the condition', 'only if above 3 days; skipped otherwise' in card(page, 'vacation'))
 
 clear()
-qs, lid = leave(emp, d(3), d(4))
+k = in_year(3, 2)   # a leave cannot cross 1 January
+qs, lid = leave(emp, d(k), d(k + 1))
 ar, st_ = steps(lid)
 check('2 days: level 3 (HR) is skipped, the direct manager decides first', ar and ar['status'] == 'WAITING_FOR_LEVEL_1' and [x['status'] for x in st_] == ['PENDING', 'WAITING', 'SKIPPED']
       and st_[2]['skip_reason'] == 'condition' and st_[0]['approver_wp_user_id'] == str(ids['mona_uid']) and st_[1]['approver_wp_user_id'] == str(ids['big_uid']) and st_[0]['pending_since'], (qs, ar, st_))
@@ -133,7 +134,8 @@ decide(S['big'], lid)
 ar, st_ = steps(lid)
 check('...manager, then the manager\'s manager approve: the leave is approved (HR never asked)', ar['status'] == 'APPROVED' and leave_status(lid) == 'Approved', (ar, st_))
 
-qs, lid = leave(emp, d(6), d(10))
+k = in_year(6, 5)
+qs, lid = leave(emp, d(k), d(k + 4))
 ar, st_ = steps(lid)
 check('5 days: all three levels, HR third', [x['status'] for x in st_] == ['PENDING', 'WAITING', 'WAITING'] and st_[2]['approver_wp_user_id'] == str(ids['hana_uid']), st_)
 decide(S['mona'], lid)
@@ -274,18 +276,20 @@ save('vacation', 'LEVEL_1', level_1_type='SUPERVISOR')
 clear()
 save('vacation', 'LEVEL_1', level_1_type='SUPERVISOR')
 qs, lid = leave(emp, d(3))
-bal0 = q("SELECT used,pending FROM {p}ews_leave_balances WHERE employee_id=%d AND leave_type_id=%d" % (ids['emp'], ids['type']))[0]
+# Every year's balance together: in late December d(3) is in January, charged to next year's balance.
+BAL = "SELECT COALESCE(SUM(used),0) used,COALESCE(SUM(pending),0) pending FROM {p}ews_leave_balances WHERE employee_id=%d AND leave_type_id=%d" % (ids['emp'], ids['type'])
+bal0 = q(BAL)[0]
 n = adm.admin_request_nonce('leave', lid)
 break_writes('ews_leave_balances')
 adm.req('/wp-admin/admin-post.php', {'action': 'ews31_requests_decision', '_wpnonce': n or 'x', 'request_type': 'leave', 'request_id': lid, 'decision': 'approve'})
 break_writes('')
 ar, st_ = steps(lid)
-bal1 = q("SELECT used,pending FROM {p}ews_leave_balances WHERE employee_id=%d AND leave_type_id=%d" % (ids['emp'], ids['type']))[0]
+bal1 = q(BAL)[0]
 check('Requests Hub: when saving the leave fails, the approval is not kept either (all or nothing)',
       ar['status'] == 'WAITING_FOR_LEVEL_1' and st_[0]['status'] == 'PENDING' and leave_status(lid) == 'Pending' and bal0 == bal1, (ar, st_, leave_status(lid), bal0, bal1))
 n = adm.admin_request_nonce('leave', lid)
 adm.req('/wp-admin/admin-post.php', {'action': 'ews31_requests_decision', '_wpnonce': n or 'x', 'request_type': 'leave', 'request_id': lid, 'decision': 'approve'})
-check('...and approving again works', steps(lid)[0]['status'] == 'APPROVED' and leave_status(lid) == 'Approved' and float(q("SELECT used FROM {p}ews_leave_balances WHERE employee_id=%d AND leave_type_id=%d" % (ids['emp'], ids['type']))[0]['used']) == 1)
+check('...and approving again works', steps(lid)[0]['status'] == 'APPROVED' and leave_status(lid) == 'Approved' and float(q(BAL)[0]['used']) == 1)
 
 php("update_option('ews_feature_overtime',1,false);")
 save('overtime', 'LEVEL_1', level_1_type='SUPERVISOR')
