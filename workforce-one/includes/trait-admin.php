@@ -87,6 +87,10 @@ trait EWS_Admin_Trait {
             wp_style_add_data('workforce-one-admin-payroll', 'rtl', 'replace');
             wp_enqueue_script('workforce-one-admin-organization', $this->plugin_url('assets/js/admin-organization.js'), [], EWS_ASSET_VERSION, true);
         }
+        if(substr((string)$hook_suffix,-strlen('ews31-subscription'))==='ews31-subscription'){
+            wp_enqueue_style('workforce-one-admin-subscription', $this->plugin_url('assets/css/admin-subscription.css'), ['workforce-one-ui'], EWS_ASSET_VERSION);
+            wp_style_add_data('workforce-one-admin-subscription', 'rtl', 'replace');
+        }
         if(substr((string)$hook_suffix,-strlen('ews31-settings-overview'))==='ews31-settings-overview'){
             wp_enqueue_style('workforce-one-admin-settings-overview', $this->plugin_url('assets/css/admin-settings-overview.css'), ['workforce-one-ui'], EWS_ASSET_VERSION);
             wp_style_add_data('workforce-one-admin-settings-overview', 'rtl', 'replace');
@@ -129,6 +133,7 @@ trait EWS_Admin_Trait {
             add_submenu_page('ews31','Payroll','Payroll','ews_manage_payroll','ews31-payroll',[$this,'admin_payroll']);
             if($this->health_can_view())add_submenu_page('ews31',__('System health','workforce-one'),__('System health','workforce-one'),'read','ews31-system-health',[$this,'admin_system_health']);   // 3.31.110
             if($this->system_messages_enabled())add_submenu_page('ews31',__('System messages','workforce-one'),__('System messages','workforce-one'),'ews_manage_messages','ews31-system-messages',[$this,'admin_system_messages']);   // 3.31.166, only while on
+            if($this->license_enabled())add_submenu_page('ews31',__('Subscription','workforce-one'),__('Subscription','workforce-one'),'ews_manage_settings','ews31-subscription',[$this,'admin_subscription']);   // 3.31.197, only with WFO_HQ_URL
             if($this->advances_can_pay())add_submenu_page('ews31','Advances','Advances','read','ews31-advances',[$this,'admin_advances']);   // 3.31.109: only who may pay them
             if($this->hr_letters_enabled() || get_option('ews_hr_letters_ever'))add_submenu_page('ews31',__('HR letters','workforce-one'),__('HR letters','workforce-one'),'ews_manage_hr_letters','ews31-hr-letters',[$this,'admin_hr_letters']);   // HL3: while on, or once letters were made
             if($this->whatsapp_log_can())add_submenu_page('ews31',__('WhatsApp log','workforce-one'),__('WhatsApp log','workforce-one'),'read','ews31-whatsapp-log',[$this,'admin_whatsapp_log']);   // 3.31.178, only while WhatsApp is on

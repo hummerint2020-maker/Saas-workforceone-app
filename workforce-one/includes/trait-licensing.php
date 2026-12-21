@@ -5,6 +5,8 @@ use WorkforceOne\Licensing\Config;
 use WorkforceOne\Licensing\CheckBody;
 use WorkforceOne\Licensing\Data\ConstantsConfig;
 use WorkforceOne\Licensing\Hooks as LicenseHooks;
+use WorkforceOne\Licensing\SubscriptionView;
+use WorkforceOne\Settings\Options;
 
 /**
  * Licensing, phase 4 (3.31.197, docs/tasks/licensing-observe.md; mockup docs/mockups/subscription/): the site checks in
@@ -66,5 +68,47 @@ trait EWS_Licensing_Trait {
         $state['reason']=substr(preg_replace('/[^A-Za-z0-9_\\\\]/','',get_class($e)),0,80);
         update_option('ews_license_state',$state,false);
         if(defined('WP_DEBUG') && WP_DEBUG)error_log('Workforce One licensing: '.get_class($e)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions -- the class only, never the key or the token.
+    }
+
+    /** wp-admin → Settings → Subscription: what HQ last said, and what this site sent (mockup docs/mockups/subscription/). */
+    public function admin_subscription(){
+        if(!$this->license_enabled() || !$this->can('ews_manage_settings'))wp_die(esc_html__('Not available.','workforce-one'),'',['response'=>403]);
+        $state=get_option('ews_license_state');
+        $state=is_array($state)?$state:[];
+        $features=[];
+        $payload=isset($state['payload']['features']) && is_array($state['payload']['features'])?$state['payload']['features']:[];
+        foreach(array_keys($payload) as $name){
+            $option='ews_feature_'.sanitize_key((string)$name);
+            $features[(string)$name]=Options::has($option) && (bool)$this->option($option);
+        }
+        $view=SubscriptionView::build($state,$this->license_config(),$this->services()->people()->activeCount(),$this->dw_active_count(),$features,time());
+        $labels=[];
+        foreach($view['features'] as $f){
+            $all=Options::all()['ews_feature_'.$f['name']]??null;
+            $labels[$f['name']]=is_array($all) && isset($all['label'])?(string)$all['label']:$f['name'];
+        }
+        $done=sanitize_key(wp_unslash($_GET['license_done']??'')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the outcome shown after the redirect, display only
+        $this->print_template('admin/subscription',['v'=>$view,'feature_labels'=>$labels,'done'=>$done,'post_url'=>admin_url('admin-post.php'),
+            'when'=>function($t){ return $t>0?wp_date(get_option('date_format').' '.get_option('time_format'),(int)$t):'—'; }]);
+    }
+
+    /** "Ask HQ now" (admin-post ews_license_refresh): one check, then back to the page. */
+    public function license_refresh(){
+        if(!$this->can('ews_manage_settings'))wp_die(esc_html__('Access denied','workforce-one'),'',['response'=>403]);
+        check_admin_referer('ews_license_refresh');
+        if(!$this->license_enabled())wp_die(esc_html__('Not available.','workforce-one'),'',['response'=>403]);
+        $back=admin_url('admin.php?page=ews31-subscription');
+        $state=get_option('ews_license_state');
+        if(!SubscriptionView::canAsk(is_array($state)?$state:[],time())['allowed']){
+            wp_safe_redirect(add_query_arg('license_done','wait',$back));exit;
+        }
+        try{
+            $outcome=$this->services()->licensing()->check($this->license_config(),$this->license_facts(),'button');
+            $done=$outcome->result;
+        }catch(\Throwable $e){
+            $this->license_internal_error($e);
+            $done='internal';
+        }
+        wp_safe_redirect(add_query_arg('license_done',$done,$back));exit;
     }
 }

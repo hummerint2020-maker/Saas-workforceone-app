@@ -1290,7 +1290,9 @@
         "license_enabled",
         "license_boot",
         "license_config",
-        "license_tick"
+        "license_tick",
+        "admin_subscription",
+        "license_refresh"
       ],
       "layered": [
         {

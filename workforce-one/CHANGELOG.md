@@ -12,10 +12,15 @@ Off unless `WFO_HQ_URL` is set in wp-config.php. Without it nothing is registere
   "mode applied: none". HQ's signed answer is verified exactly as HQ's `tools/verify-licence.php` does (Ed25519, strict base64url,
   site, nonce, iat ≤ now + 10 min, exp) and kept in `ews_license_state`; a refusal is recorded in its own words and never replaces
   the last good licence. After a first network or HQ failure in a row it tries once more (30 minutes or HQ's Retry-After, at most 6 hours).
+- Settings → Subscription (only when on; `ews_manage_settings`): the status, the "nothing is enforced" band, the last good licence
+  (mode, subscription status, plan, next step, valid until), the plan's limits against this site's counts and the features that
+  differ from this site's switches (all marked "not enforced yet"), the last check and what was sent, and technical details. The
+  "Ask HQ now" button (nonce, once a minute, never while HQ's Retry-After holds) makes one check and comes back with its result.
+  Arabic translation included.
 - The signing key HQ uses must be pasted into `src/Licensing/TrustedKeys.php`; until then HQ still records every check and the
   site shows the answer as not verified.
 - Tests: `tests/unit/LicensingTokenTest.php` (including a licence made by HQ's own code, `tests/fixtures/licence-v1-vector.json`),
-  `tests/unit/LicensingClientTest.php`, `tests/e2e_licensing.py` with a fake HQ (`tests/e2e_licensing_mu.php`).
+  `tests/unit/LicensingClientTest.php`, `tests/unit/LicensingViewTest.php`, `tests/e2e_licensing.py` (the page and the button too) with a fake HQ (`tests/e2e_licensing_mu.php`).
 
 ## 3.31.196
 ### Occasions: Christmas (owner, 2026-12-19; mockup `docs/mockups/occasions/christmas-moment`, `dash-christmas`)

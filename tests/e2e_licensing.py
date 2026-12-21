@@ -8,7 +8,7 @@ every refusal is recorded in its own words and never replaces the last good lice
 Usage: WP_CLI="wp --path=/path/to/wp" python3 tests/e2e_licensing.py <state-dir>
 Needs tests/e2e_setup.php users (admin/admin, emp1/emp1pass) at http://127.0.0.1:8080. Never run against a real site.
 """
-import atexit, base64, json, os, sys
+import atexit, base64, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from e2e_support import Session, check, php, results, wp, HERE  # noqa: E402
@@ -84,6 +84,40 @@ check('...the licence key stored nowhere', KEY not in php("echo wp_json_encode(g
     "echo wp_json_encode((int)$wpdb->get_var($wpdb->prepare(\"SELECT COUNT(*) FROM {$wpdb->options} WHERE option_value LIKE %s AND option_name NOT LIKE 'ews\\\\_e2e%%'\",'%THEKEY%')));".replace('THEKEY', KEY)))
 good_at = s.get('ok_at') if s else None
 
+# ------------------------------------------------------------------ the Subscription page and "Ask HQ now"
+SUB = '/wp-admin/admin.php?page=ews31-subscription'
+
+
+def refresh_nonce(sess):
+    st, page, _ = sess.req(SUB)
+    m = re.search(r'name="_wpnonce" value="([^"]+)"', page)
+    return m.group(1) if m else None
+
+
+st, page, _ = adm.req(SUB)
+check('page: the admin sees Subscription with the licence HQ sent', st == 200 and 'wfo-sub-chip is-ok' in page and 'Full' in page and 'Trial' in page, st)
+check('...the "nothing is enforced" band, the limits and the last check', 'nothing is enforced' in page and 'wfo-sub-table' in page and 'Last check' in page)
+check('...the menu item and the Settings tab', 'page=ews31-subscription' in adm.req('/wp-admin/admin.php?page=ews31-features')[1])
+check('...the key is not on the page, only its first characters', KEY not in page and KEY[:8] in page)
+st, _, _ = emp.req(SUB)
+check('...an employee is refused the page', st == 403, st)
+st, _, _ = emp.req('/wp-admin/admin-post.php', {'action': 'ews_license_refresh', '_wpnonce': 'x'})
+check('...and the button', st == 403, st)
+queue({'sign': {}})
+st, _, _ = adm.req('/wp-admin/admin-post.php', {'action': 'ews_license_refresh', '_wpnonce': 'wrong'})
+check('button: a wrong nonce is refused and HQ is not asked', st == 403 and log() == [], st)
+n = refresh_nonce(adm)
+st, q, _ = adm.post('ews_license_refresh', _wpnonce=n)
+check('...a press within a minute of the last check waits, HQ not asked', st == 302 and q.get('license_done') == 'wait' and log() == [], (st, q))
+check('...the page says so', 'Try again in a minute' in adm.req(SUB + '&license_done=wait')[1])
+php("$s=get_option('ews_license_state'); $s['attempt_at']-=120; update_option('ews_license_state',$s,false);")
+st, q, _ = adm.post('ews_license_refresh', _wpnonce=refresh_nonce(adm))
+check('...a press after a minute: one request to HQ, back on the page with the result', st == 302 and q.get('license_done') == 'ok' and len(log()) == 1
+      and (state() or {}).get('trigger') == 'button' and 'page=ews31-subscription' in adm.last_location, (st, q, len(log())))
+st, q, _ = adm.post('ews_license_refresh', _wpnonce=refresh_nonce(adm))
+check('...a second press right away waits', q.get('license_done') == 'wait' and len(log()) == 1, q)
+good_at = (state() or {}).get('ok_at')
+
 # ------------------------------------------------------------------ every refusal, in its own words; the last good licence stays
 cases = [
     ('401', {'status': 401, 'body': '{"code":"unauthorized","message":"Unauthorized.","data":{"status":401}}'}, 'unauthorized'),
@@ -118,9 +152,12 @@ s = state() or {}
 check('...the retry fails too: two failures, no second retry queued by it', s.get('result') == 'unavailable' and s.get('failures') == 2 and s.get('trigger') == 'retry', s)
 
 # ------------------------------------------------------------------ HQ says blocked: nothing changes
-queue({'sign': {'mode': 'blocked', 'status': 'suspended', 'limits': {'max_employees': 0, 'max_daily_workers': 0}, 'features': {'breaks': False}}})
+queue({'sign': {'mode': 'blocked', 'status': 'suspended', 'limits': {'max_employees': 0, 'max_daily_workers': 0}, 'features': {'breaks': False, 'tasks': True}}})
 tick()
 check('HQ says blocked: kept as reported', (state() or {}).get('payload', {}).get('mode') == 'blocked')
+st, page, _ = adm.req(SUB)
+check('...the page shows it, the limit above the plan and the feature that differs, as not enforced',
+      st == 200 and 'Blocked' in page and 'Suspended' in page and 'Above the plan (not enforced yet)' in page and 'Differs (not enforced yet)' in page, st)
 st, app, _ = emp.req('/app/')
 check('...the employee app works as before', st == 200 and 'ews_view' in app and 'blocked' not in app.lower(), st)
 st, emps, _ = adm.req('/wp-admin/admin.php?page=ews31-employees')
@@ -139,6 +176,10 @@ check('...the last state is kept (hidden)', (state() or {}).get('payload', {}).g
 queue({'sign': {}})
 tick()
 check('...and nothing is sent any more', log() == [])
+st, page, _ = adm.req(SUB)
+check('...the Subscription page is gone', st == 403 and 'wfo-sub' not in page, st)
+st, _, _ = adm.post('ews_license_refresh', _wpnonce='x')
+check('...and the button asks nothing', log() == [], st)
 
 print('%d / %d' % (sum(results), len(results)))
 sys.exit(0 if all(results) else 1)
