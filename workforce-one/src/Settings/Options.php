@@ -165,6 +165,7 @@ final class Options
         'ews_feature_office_minimum' => ['group' => 'features', 'label' => 'Office minimum', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_week_lock' => ['group' => 'features', 'label' => 'Week lock', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_features_tabs' => ['group' => 'features', 'label' => 'Feature Configuration: the new layout (tabs, search and a Save per section)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
+        'ews_feature_attendance_compact' => ['group' => 'features', 'label' => 'Attendance page: the compact layout (employee app)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_insights_pulse' => ['group' => 'features', 'label' => 'Attendance Insights: the Pulse look (employee app)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_dark_mode' => ['group' => 'features', 'label' => 'Dark mode in the employee app (each employee chooses Light, Dark or Same as phone)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_skeleton' => ['group' => 'features', 'label' => 'Skeleton loading (a grey outline of the next screen while it loads)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],

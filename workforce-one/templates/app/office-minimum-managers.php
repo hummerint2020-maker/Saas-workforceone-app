@@ -9,6 +9,7 @@
  * Included by templates/app/office-minimum.php. Styles: assets/css/app-attendance.css (.wfo-om-*, .wfo-mom-*).
  *
  * @var array<string,mixed> $om  om_attendance() with 'mgr' => [ids, teams, short, any]
+ * @var bool $compact  the Attendance page's compact layout (3.31.198)
  */
 if (!defined('ABSPATH')) exit;
 use WorkforceOne\Ui\Icons;
@@ -20,12 +21,22 @@ $plan_icon = static function (string $kind, string $status): string {
 $groups = ['office' => __('In the office', 'workforce-one'), 'wfh' => __('Working from home', 'workforce-one'), 'other' => __('Not in the office', 'workforce-one')];
 ?>
 <?php if ($om['mgr']['any']): ?>
+<?php if (!empty($compact)): /* one line; "Details" opens the same list (3.31.198). The sheets stay outside: a closed <details> cannot show a dialog. */ ?>
+<section class="wfo-om-banner wfo-omc" data-om-banner><details>
+    <summary><span class="wfo-om-ico"><?php echo Icons::svg('alert', 16, 2.2); ?></span><h3><?php echo esc_html(!empty($om['scope']['dept'])
+        ? sprintf(/* translators: 1: department, 2: number of days */ _n('%1$s: %2$d day below its minimum', '%1$s: %2$d days below its minimum', count($om['mgr']['any']), 'workforce-one'), $om['scope']['name'], count($om['mgr']['any']))
+        : sprintf(/* translators: %d: number of days */ _n('%d day below a minimum', '%d days below a minimum', count($om['mgr']['any']), 'workforce-one'), count($om['mgr']['any']))); ?></h3>
+        <span class="wfo-omc-days"><?php foreach ($om['mgr']['any'] as $d): ?><span class="wfo-om-pill"><?php echo esc_html($label($d)); ?></span><?php endforeach; ?></span>
+        <span class="wfo-omc-more"><?php esc_html_e('Details', 'workforce-one'); ?><?php echo Icons::svg('chevron', 14, 2.4); ?></span></summary>
+    <p><?php esc_html_e('This is only a warning: the schedule still saves.', 'workforce-one'); ?></p>
+<?php else: ?>
 <section class="wfo-om-banner" role="status" data-om-banner>
     <div class="wfo-om-banner-head"><span class="wfo-om-ico"><?php echo Icons::svg('alert', 20, 2.2); ?></span><div>
         <h3><?php echo esc_html(!empty($om['scope']['dept'])
             ? sprintf(/* translators: 1: department, 2: number of days */ _n('%1$s: %2$d day below its minimum', '%1$s: %2$d days below its minimum', count($om['mgr']['any']), 'workforce-one'), $om['scope']['name'], count($om['mgr']['any']))
             : sprintf(/* translators: %d: number of days */ _n('%d day below a minimum', '%d days below a minimum', count($om['mgr']['any']), 'workforce-one'), count($om['mgr']['any']))); ?></h3>
         <p><?php esc_html_e('This is only a warning: the schedule still saves.', 'workforce-one'); ?></p></div></div>
+<?php endif; ?>
     <ul>
     <?php foreach ($om['mgr']['any'] as $d): $day = $om['days'][$d]; $people = $day['short'] > 0; $mgr = !empty($day['mgr']) && $day['mgr']['short'] > 0; ?>
         <li><span class="wfo-om-pill"><?php echo esc_html($label($d)); ?></span>
@@ -35,7 +46,7 @@ $groups = ['office' => __('In the office', 'workforce-one'), 'wfh' => __('Workin
             <?php if ($mgr): ?><button type="button" class="wfo-om-link is-mgr" data-wfo-sheet="wfo-mom-<?php echo esc_attr($d); ?>"><?php echo Icons::svg('people', 15, 2.2); ?><?php esc_html_e('Managers', 'workforce-one'); ?></button><?php endif; ?></span></li>
     <?php endforeach; ?>
     </ul>
-</section>
+<?php echo !empty($compact) ? '</details></section>' : '</section>', "\n"; ?>
 <?php endif; ?>
 <?php $om_sheet_days = $om['short']; include __DIR__ . '/office-minimum-teams.php'; ?>
 <?php foreach ($om['days'] as $d => $om_day): if (!$om_day || empty($om_day['mgr'])) continue; $m = $om_day['mgr']; $ok = $m['short'] <= 0;

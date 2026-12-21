@@ -280,6 +280,7 @@
         "planner_people"
       ],
       "api": [
+        "attendance_compact_enabled",
         "company_leave_dates",
         "om_cfg",
         "week_lock_changes_on",

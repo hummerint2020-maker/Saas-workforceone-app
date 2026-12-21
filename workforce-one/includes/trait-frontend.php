@@ -365,6 +365,8 @@ trait EWS_Frontend_Trait {
             wp_style_add_data('workforce-one-team-page', 'rtl', 'replace');
             wp_register_style('workforce-one-attendance-page', $root.'assets/css/app-attendance.css', ['workforce-one'], $ver);
             wp_style_add_data('workforce-one-attendance-page', 'rtl', 'replace');
+            wp_register_style('workforce-one-attendance-compact', $root.'assets/css/app-attendance-compact.css', ['workforce-one-attendance-page'], $ver);   // 3.31.198, only while it is on
+            wp_style_add_data('workforce-one-attendance-compact', 'rtl', 'replace');
             wp_register_style('workforce-one-reports-page', $root.'assets/css/app-reports.css', ['workforce-one'], $ver);
             wp_style_add_data('workforce-one-reports-page', 'rtl', 'replace');
             wp_register_style('workforce-one-insights-page', $root.'assets/css/app-insights.css', ['workforce-one'], $ver);
@@ -409,7 +411,7 @@ trait EWS_Frontend_Trait {
             if($view==='polls'||$view==='dashboard')wp_enqueue_style('workforce-one-polls-page');
             if($view==='profile'||$view==='employee')wp_enqueue_style('workforce-one-profile-page');
             if($view==='people'||$view==='employee')wp_enqueue_style('workforce-one-people-page');
-            if($view==='attendance')wp_enqueue_style('workforce-one-attendance-page');
+            if($view==='attendance')wp_enqueue_style($this->attendance_compact_enabled()?'workforce-one-attendance-compact':'workforce-one-attendance-page');
             if($view==='team')wp_enqueue_style('workforce-one-team-page');
             if(in_array($view,['approvals','requests'],true) || $this->my_approvals_enabled())wp_enqueue_style('workforce-one-approvals-page');
             if($view==='reports')wp_enqueue_style('workforce-one-reports-page');

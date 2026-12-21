@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.31.198
+### Attendance (manager grid): the compact layout (owner, 2026-12-22; `docs/tasks/attendance-compact.md`, mockup `docs/mockups/attendance-compact`)
+- Features → "Attendance page: compact layout" (`ews_feature_attendance_compact`), **off by default**; off, the page's HTML is the same as before.
+- On: the cards in one row (three to a row on a phone, a tablet, and a small laptop when they do not fit), "Set…" and "Branch…" side by side, the
+  office minimum warning on one line with the short days ("Details" opens the same list), "Plan the week" on one line, the counters side by
+  side in the days' names. Days that have not come yet show their plan only (leave, holidays and "Not scheduled" keep their word). On a
+  phone words wrap instead of being cut. With all of the page's features on, the first employee starts about 550px higher on a laptop and
+  900px higher on a phone.
+- Nothing is removed and no rule changes: saving, the week lock, change requests, the planner and the counters are the same code.
+- New stylesheet `assets/css/app-attendance-compact.css` (loaded only while the switch is on). Test: `tests/attendance_compact_browser.js`.
+
 ## 3.31.197
 ### Attendance (manager grid): two fixes from the page's UI review (owner, 2026-12-22: "صلّح الخطأين الأول")
 - **"Set…" and "Branch…" above a day changed people the team filter or the search had hidden**, and Save saved them. They now change
