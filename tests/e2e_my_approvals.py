@@ -14,7 +14,7 @@ Wipes Workforce One test data; never run against a real site.
 import html, json, os, re, sys, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from e2e_support import Session, check, d, php, q, results, today, wp, HERE  # noqa: E402
+from e2e_support import Session, check, d, in_year, php, q, results, today, wp, HERE  # noqa: E402
 
 
 def session_nonce(s, uid, action):
@@ -98,7 +98,8 @@ def start_approval(key, entity, entity_id, emp_id):
 
 # ---------------------------------------------------------------- off by default
 save('vacation', 'LEVEL_2', level_1_type='SUPERVISOR', level_2_type='MANAGERS_MANAGER')
-lid = leave(emp, d(5), d(7))
+k = in_year(5, 3)   # a leave cannot cross 1 January
+lid = leave(emp, d(k), d(k + 2))
 pg = inbox(S['mona'])
 check('off by default: no My approvals page and no menu item; the Leave page as before', 'data-apv ' not in pg and 'ews_view=approvals' not in pg and 'data-apv-link' not in S['mona'].req('/app/?ews_view=vacation')[1])
 st, page, _ = adm.req('/wp-admin/admin.php?page=ews31-features')

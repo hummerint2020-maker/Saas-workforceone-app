@@ -204,12 +204,13 @@ check('...approved: the leave is cancelled, its last day back to the balance, no
 check('...the change row says so', changes(O) == [('1', 'Approved', d(2), d(2), 1.0)], changes(O))
 
 # The owner's scenario from the start: 3 days, back on day 2, then the last day.
-A, _ = make(5, 7)
-check('a 3-day leave: 3 days used', used() == 3.0 and snaps(A) == [d(5), d(6), d(7)], (used(), snaps(A)))
-ask(A, d(6))
+ka = in_year(5, 3)
+A, _ = make(ka, ka + 2)
+check('a 3-day leave: 3 days used', used() == 3.0 and snaps(A) == [d(ka), d(ka + 1), d(ka + 2)], (used(), snaps(A)))
+ask(A, d(ka + 1))
 decide(A, 'approve')
-check('back on day 2: the leave is day 1 only, 2 days back', row(A)['end_date'] == d(5) and float(row(A)['requested_days']) == 1.0 and used() == 1.0 and snaps(A) == [d(5)], (row(A), used(), snaps(A)))
-check('...the two days are not leave in the schedule any more', sched(d(6)) != 'Vacation' and sched(d(7)) != 'Vacation', (sched(d(6)), sched(d(7))))
+check('back on day 2: the leave is day 1 only, 2 days back', row(A)['end_date'] == d(ka) and float(row(A)['requested_days']) == 1.0 and used() == 1.0 and snaps(A) == [d(ka)], (row(A), used(), snaps(A)))
+check('...the two days are not leave in the schedule any more', sched(d(ka + 1)) != 'Vacation' and sched(d(ka + 2)) != 'Vacation', (sched(d(ka + 1)), sched(d(ka + 2))))
 ask(A)
 decide(A, 'approve')
 check('then the last day: cancelled, its day back too (0 used), never twice', row(A)['status'] == 'Cancelled' and used() == 0.0 and snaps(A) == [], (row(A), used()))

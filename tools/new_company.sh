@@ -54,7 +54,11 @@ step() { echo; echo "==> $*"; }
 
 [[ $EUID -eq 0 ]] || die "run as root (sudo)."
 [[ -n $SLUG && -n $NAME && -n $BASE && -n $EMAIL && -n $PLUGIN ]] || die "missing options; see --help."
-[[ $SLUG =~ ^[a-z][a-z0-9-]{1,30}$ ]] || die "slug: lowercase letters, digits and dashes, 2-31 chars, starting with a letter."
+# The same rule as HQ (wfo-hq Companies\Domain\Slug): the slug becomes the subdomain, the Linux user
+# wfo-<slug> and the database wfo_<slug>, which are capped at 32 characters, so the slug is 2-28.
+[[ $SLUG =~ ^[a-z][a-z0-9-]{1,27}$ && $SLUG != *- && $SLUG != *--* ]] \
+  || die "slug: 2-28 lowercase letters, digits and single dashes, starting with a letter and not ending with a dash."
+case "$SLUG" in www|hq|admin|api|app|mail|staging|test) die "slug: '$SLUG' is reserved; pick another.";; esac
 [[ -f $PLUGIN ]] || die "plugin zip not found: $PLUGIN"
 LOCKDOWN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lockdown/wfo-lockdown.php"
 [[ -f $LOCKDOWN ]] || die "lockdown plugin not found: $LOCKDOWN"
