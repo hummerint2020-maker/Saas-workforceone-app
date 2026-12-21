@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.31.198
+### Licensing, phase 5: the site applies the subscription's mode, limits and features (HQ PLAN.md phase 5; design `docs/tasks/licensing-enforce.md`, mockups `docs/mockups/subscription-enforce/`)
+Off unless `WFO_HQ_URL` **and** `WFO_HQ_ENFORCE` are set in wp-config.php. With `WFO_HQ_URL` alone the site only observes, as in 3.31.197
+(HQ is told "mode applied: none"). Without `WFO_HQ_URL` nothing is registered: the site is exactly as before.
+- The mode applied now is worked out on every request from the stored licence, verified again each time (an edited payload counts for
+  nothing): HQ's mode, or its next mode once `next_at` has passed (no call to HQ needed). A full licence past its `exp` (HQ unreachable for
+  7 days) gives **limited**, never suspended: an HQ outage never stops attendance. A licence that cannot be verified gives limited.
+  A new company (`WFO_HQ_START_MODE=setup`) shows "being prepared" until its first licence; an existing one with no licence yet stays full
+  for 7 days. With no trusted signing key nothing is enforced.
+- **Limited**: sign in/out, breaks, presence and daily-worker attendance, viewing, exports and the user's own account keep working; every
+  other plugin action (saves, decisions, imports, new requests including leave) is refused (deny by default, `src/Licensing/Policy.php`).
+  REST: reads work, writes answer 403 `SUBSCRIPTION_LIMITED`. Scheduled jobs that serve attendance run; the others wait (`CronPolicy`).
+- **Suspended** and **being prepared**: the app and the kiosk show a full page; plugin pages lead admins to Settings → Subscription, where
+  "Ask HQ now" and the exports stay. REST answers 403 `SUBSCRIPTION_BLOCKED` except `/meta` and logout.
+- The plan's limits on active employees and daily workers: adding or reactivating above them is refused; the count and the write happen under
+  one lock, so two admins adding the last seat at the same moment: only one passes. Existing employees above a limit stay.
+- A feature the plan does not include reads as off; the admin's own choice is kept and comes back when the plan allows it.
+- A check every hour while the site is not in full mode, one at the moment the mode changes by itself, and an Audit Log row when it changes.
+- Tests: `tests/unit/LicensingEffectiveModeTest.php`, `tests/unit/LicensingPolicyTest.php`, `tests/unit/EmployeeServiceTest.php` (seats),
+  `tests/e2e_licensing_enforce.py`.
+
 ## 3.31.197
 ### Licensing, phase 4: check in with Workforce One HQ, observe only (HQ PLAN.md phase 4; design `docs/tasks/licensing-observe.md`, mockup `docs/mockups/subscription/`)
 Off unless `WFO_HQ_URL` is set in wp-config.php. Without it nothing is registered, scheduled, stored or sent: the site is exactly as before.

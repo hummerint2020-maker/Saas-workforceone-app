@@ -218,6 +218,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_groq.py "$S"
       - name: Licensing, observe only (nothing at all without WFO_HQ_URL; with a fake HQ the check, every answer, the last good licence kept, nothing enforced)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_licensing.py "$S"
+      - name: Licensing, enforce (observe without WFO_HQ_ENFORCE; limited keeps attendance and pauses changes; blocked and setup; next_at offline; tampering; the last seat taken once; plan features)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_licensing_enforce.py "$S"
       - name: AI on reports, better instructions (language, labels, Ramadan, clarifying question, suggestion, name choice)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_prompts.py "$S"
       - name: WhatsApp notifications (off by default; a sealed key and a connected number; linking by START code from the typed number; neutral texts; summary, quiet hours; retries without duplicates; STOP)

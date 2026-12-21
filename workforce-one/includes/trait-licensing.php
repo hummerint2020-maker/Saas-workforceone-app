@@ -165,6 +165,44 @@ trait EWS_Licensing_Trait {
         return new \WP_Error($limited?'subscription_limited':'subscription_blocked',$limited?__('This action is paused while the subscription is in limited mode.','workforce-one'):__('The subscription is suspended.','workforce-one'),['status'=>403]);
     }
 
+    /**
+     * template_redirect 0 (§4.1): while suspended or being prepared the employee app and the kiosk show a full page,
+     * the kiosk's code answers 403. The PWA manifest, service worker and offline page stay as they are.
+     */
+    public function license_gate_front(){
+        $mode=$this->license_mode();
+        if($mode!=='blocked' && $mode!=='setup')return;
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- which page is shown; nothing is saved
+        if(isset($_GET['ews_kiosk']) && isset($_GET['kiosk_payload'])){
+            status_header(403);nocache_headers();header('Content-Type: text/plain; charset=utf-8');
+            echo 'subscription';
+            exit;
+        }
+        $kiosk=isset($_GET['ews_kiosk']);
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
+        if(!$kiosk && !$this->pwa_is_employee_app_page())return;
+        nocache_headers();status_header(403);header('Content-Type: text/html; charset=utf-8');header('X-Robots-Tag: noindex, nofollow');
+        $this->license_print_closed($mode,$kiosk);
+        exit;
+    }
+
+    /** The full page of a suspended or preparing site (templates/subscription-closed.php). */
+    private function license_print_closed($mode,$kiosk){
+        $this->print_template('subscription-closed',[
+            'mode'=>$mode,'kiosk'=>(bool)$kiosk,'company'=>(string)get_bloginfo('name'),
+            'css_url'=>$this->plugin_url('assets/css/subscription-closed'.(is_rtl()?'-rtl':'').'.css').'?ver='.rawurlencode(EWS_VERSION),
+            'logout_url'=>is_user_logged_in()?wp_logout_url():'',
+            'admin_url'=>!$kiosk && is_user_logged_in() && $this->can('ews_manage_settings')?admin_url('admin.php?page=ews31-subscription'):'',
+        ]);
+    }
+
+    /** For the app's shortcodes on any other page: the same message, inside the page, while suspended or being prepared. */
+    public function license_closed_box(){
+        $mode=$this->license_mode();
+        if($mode!=='blocked' && $mode!=='setup')return '';
+        return '<div class="ews-card" role="status" style="padding:24px;text-align:center"><p>'.esc_html($this->license_closed_text($mode)).'</p></div>';
+    }
+
     /** Each scheduled job at the earliest priority: a job the mode does not run is removed for this request. */
     public function license_gate_cron(){
         $hook=current_action();

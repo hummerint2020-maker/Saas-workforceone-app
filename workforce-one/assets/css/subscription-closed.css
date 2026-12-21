@@ -1,0 +1,11 @@
+/* Licensing, phase 5: the full page shown in place of the app and the kiosk while suspended or being prepared. Logical properties only: the -rtl copy is identical. */
+.wfo-closed-body{margin:0;font:15px/1.6 Alexandria,-apple-system,"Segoe UI",Tahoma,Roboto,sans-serif;color:#1d2327;background:#f6f7fb}
+.wfo-subpanel{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.wfo-subpanel-box{max-width:420px;width:100%;text-align:center;background:#fff;border-radius:16px;padding:32px 24px;box-shadow:0 6px 24px rgba(19,35,91,.08)}
+.wfo-subpanel-box h1{font-size:22px;margin:14px 0 8px}
+.wfo-subpanel-box p{color:#50575e;margin:0 0 10px}
+.wfo-subpanel.is-blocked .wfo-icon{color:#b32d2e}
+.wfo-subpanel.is-setup .wfo-icon{color:#2271b1}
+.wfo-subpanel-foot{font-size:12px}
+.wfo-subpanel-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;margin:6px 4px 0;border-radius:12px;border:1px solid #13235B;color:#13235B;text-decoration:none;font-weight:600}
+.wfo-subpanel-btn.is-primary{background:#13235B;color:#fff}

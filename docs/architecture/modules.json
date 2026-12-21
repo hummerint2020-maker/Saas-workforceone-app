@@ -1298,7 +1298,9 @@
         "license_job_runs",
         "license_writes_or_die",
         "license_seat_within",
-        "license_feature_locked"
+        "license_feature_locked",
+        "license_closed_box",
+        "license_gate_front"
       ],
       "layered": [
         {
