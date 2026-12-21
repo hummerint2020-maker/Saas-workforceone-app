@@ -18,7 +18,7 @@ const B = 'http://127.0.0.1:8080';
   const reset = () => php("global $wpdb; $p=$wpdb->prefix; $wpdb->query($wpdb->prepare(\"DELETE FROM {$p}ews_time_logs WHERE employee_id=%d\"," + EID + "));"
     + " $wpdb->query($wpdb->prepare(\"DELETE FROM {$p}ews_schedule WHERE employee_id=%d\"," + EID + "));"
     + " $wpdb->insert($p.'ews_schedule',['employee_id'=>" + EID + ",'work_date'=>current_time('Y-m-d'),'status'=>'Office']);"
-    + " update_option('ews_working_days',[0,1,2,3,4,5,6],false); update_option('ews_working_hours',['start'=>date('H:i',current_time('timestamp')-3600),'end'=>'23:59','normal_until'=>'23:59'],false);"
+    + " update_option('ews_working_days',[0,1,2,3,4,5,6],false); update_option('ews_working_hours',['start'=>date('H:i',max(strtotime(current_time('Y-m-d')),current_time('timestamp')-3600)),'end'=>'23:59','normal_until'=>'23:59'],false);"
     + " delete_option('ews_offline_screen'); update_option('ews_feature_face_signin',0); update_option('ews_presence_qr_signin',1);");   // face off (it would catch the press first); the QR window on the page   // a face check would catch the press first
   const signedIn = () => Number(php("global $wpdb; echo (int)$wpdb->get_var($wpdb->prepare(\"SELECT COUNT(*) FROM {$wpdb->prefix}ews_time_logs WHERE employee_id=%d AND event_type='sign_in'\"," + EID + "));"));
   const faceWas = php("echo (string)get_option('ews_feature_face_signin','');"), qrWas = php("echo (string)get_option('ews_presence_qr_signin','');");
