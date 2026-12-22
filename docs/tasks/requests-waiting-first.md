@@ -4,16 +4,19 @@ The owner chose "المنتظر أولًا" out of five proposals for the employ
 Mockup: `docs/mockups/requests-waiting-first/` (real page of the app; names and numbers are samples; `mock.js` holds the markup and CSS).
 
 ## Decisions (owner)
-1. Order: New request and the balances, "Waiting for a decision" (each: with whom, since when, step n of m, a progress bar),
+1. Order: the balances, "Waiting for a decision" (each: with whom, since when, step n of m, a progress bar),
    "Ready for you" (an HR letter to download), then "History" by month.
 2. Tapping a request opens it in place: the whole path, when it was sent, and its action (Withdraw, or Change the leave).
    Withdraw asks once more inside the same card.
-3. On a laptop the balances and New request are a side column; on a phone they are on top, the balances in one row.
+3. On a laptop the balances are a side column; on a phone they are on top, in one row.
 4. A request waiting longer than the limit set in Approval Workflows is shown late: red bar and the word "Late".
 5. History shows the last two months and a "Show older" button.
 6. A ready HR letter stays in "Ready for you" 14 days, then it is in History, still downloadable.
 7. Nothing is removed: filters (with Leave, which notification links use), notes, attachments, schedule change days, messages, paging.
-8. A switch in Features, off by default (the project's convention); off = the page as before.
+8. New request is a floating button at the bottom (idea 3 of four, `p-fab.jpg`), above the tab bar; it shrinks to its "+" while scrolling down.
+9. An HR letter to collect on paper is in "Ready for you" for the same 14 days, with where to collect it.
+10. "Late" follows the same rule as My approvals, also for a type with no limit typed.
+11. A switch in Features, off by default (the project's convention); off = the page as before.
 
 ## Design (architect, 2026-12-22)
 **Switch:** `ews_feature_requests_waiting_first` (bool, off), section `requests_waiting_first` (card `ews-requests-waiting-first`, Requests tab; the

@@ -562,17 +562,22 @@ trait EWS_Swap_Trait {
                 else $sub=sprintf(/* translators: %s: colleague's name */__('With %s','workforce-one'),$name);
                 $colleague=['order'=>0,'mark'=>'↔','label'=>$name!==''?$name:__('Colleague','workforce-one'),'who'=>'',
                     'state'=>$peer?'now':($r->status==='Pending'?'cancelled':'done'),'sub'=>$peer?__('Waiting for their answer','workforce-one'):($r->status==='Pending'?__('Did not answer','workforce-one'):__('Answered','workforce-one'))];
+                $wf=$this->requests_waiting_on();
                 $path=null;
                 if($peer){
                     $steps=[$colleague];
                     if($levels)$steps[]=['order'=>1,'state'=>'next','label'=>__('Approver','workforce-one'),'who'=>'','sub'=>__('After they accept','workforce-one')];
+                    // Waiting first (3.31.202) counts the steps: every level after the colleague, not only the next one.
+                    if($wf)for($i=2,$n=\WorkforceOne\Approvals\Workflows::levelCount($this->swap_manager_mode(),[]);$i<=$n;$i++)$steps[]=['order'=>$i]+$steps[1];
                     $path=['id'=>0,'level'=>0,'levels'=>0,'hours'=>0.0,'overdue'=>false,'moved_from'=>'','note'=>'','steps'=>$steps];
                 }
                 $out[]=['key'=>'swap-'.(int)$r->id,'tone'=>'swap','title'=>__('Shift swap','workforce-one').' · '.date_i18n('j M',strtotime((string)$r->work_date)),'sub'=>$sub,
                     'state'=>$state,'when'=>(string)$r->created_at,'approval'=>['shift_swap','schedule_swap',(int)$r->id],'id'=>(int)$r->id,
                     'withdraw'=>$inbox && SwapInbox::canWithdraw((string)$r->status,(string)$r->work_date,$today)?'swap':'',
                     'path'=>$path,'path_before'=>in_array($r->status,['Awaiting','Accepted','Approved','Rejected'],true) && (int)$r->responded_by?[$colleague]:[],
-                    'link'=>$inbox?'':add_query_arg('ews_view','schedule',$this->app_home_url())];
+                    'link'=>$inbox?'':add_query_arg('ews_view','schedule',$this->app_home_url())]
+                    +($wf?['name'=>$name!==''?sprintf(/* translators: %s: colleague's name */__('Swap with %s','workforce-one'),$name):__('Shift swap','workforce-one'),'line'=>date_i18n('D j M',strtotime((string)$r->work_date)),'detail'=>$sub,
+                        'since'=>(string)$r->created_at,'done_at'=>(string)($r->responded_at??'')]:[]);
             }
             return $out;
         }

@@ -101,6 +101,7 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
 <input type="hidden" name="insights_pulse_present" value="1">
 <input type="hidden" name="attendance_compact_present" value="1">
 <input type="hidden" name="attendance_hide_days_present" value="1">
+<input type="hidden" name="requests_waiting_first_present" value="1">
 
 <?php $mark('tasks'); ?><div class="wfo-feature-section"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Tasks</div><div class="wfo-feature-desc">Native Workforce One task management with personal tasks, manager assignment, priorities and due dates.</div></div>
@@ -168,6 +169,13 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
     <div><div class="wfo-feature-title"><?php esc_html_e('Corrections balance in My requests', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('"Your balance" at the top of My requests also shows how many attendance corrections are left this month, and what happens to the next one once none are left. Only while Attendance corrections and My approvals are on, and a monthly limit is set.', 'workforce-one'); ?></div></div>
     <input type="hidden" name="my_requests_cx_balance_present" value="1"><?php $switch('my_requests_cx_balance_enabled', $on['my_requests_cx_balance']); ?>
 </div></div>
+
+<?php $mark('requests_waiting_first'); ?><div class="wfo-feature-section" id="ews-requests-waiting-first"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('My requests: waiting first', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('A new look for My requests: the requests waiting for a decision on top, each with whom it is, since when and which step; then an HR letter ready to download or collect (14 days); then the history of the last two months, with "Show older". A request opens to its steps, Withdraw or Change the leave. Nothing is removed. Off: the page looks as it does today.', 'workforce-one'); ?></div></div>
+    <?php $switch('requests_waiting_first_enabled', $on['requests_waiting_first']); ?>
+</div>
+    <?php if ($on['requests_waiting_first'] && !$on['my_approvals']): ?><div class="notice notice-warning inline"><p><?php esc_html_e('My approvals and My requests is off, so this has no effect until it is on.', 'workforce-one'); ?></p></div><?php endif; ?>
+</div>
 
 <?php $mark('hub_reports'); ?><div class="wfo-feature-section" id="ews-hub-reports"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Requests Hub reports', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('A Reports tab on the Requests Hub: every request in every status, who decided it and when, with a CSV and Excel export. View only: requests are still decided on the first tab and in My approvals. Off, the Requests Hub is exactly as today.', 'workforce-one'); ?> <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-requests')); ?>"><?php esc_html_e('Requests Hub', 'workforce-one'); ?></a></div></div>

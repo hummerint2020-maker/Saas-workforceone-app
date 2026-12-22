@@ -822,6 +822,7 @@
       ],
       "api": [
         "approval_overdue_hours",
+        "requests_waiting_on",
         "approval_self_gate",
         "approval_waiting_on_supervisors",
         "approval_reassign_supervisor",
