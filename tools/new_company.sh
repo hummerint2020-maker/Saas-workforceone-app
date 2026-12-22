@@ -67,6 +67,11 @@ step() { echo; echo "==> $*"; }
 [[ $SLUG =~ ^[a-z][a-z0-9-]{1,27}$ && $SLUG != *- && $SLUG != *--* ]] \
   || die "slug: 2-28 lowercase letters, digits and single dashes, starting with a letter and not ending with a dash."
 case "$SLUG" in www|hq|admin|api|app|mail|staging|test) die "slug: '$SLUG' is reserved; pick another.";; esac
+# The name goes into the logins file, one "Label: value" per line, which check_site.py reads back: no line
+# breaks or other control characters, and at most 100 characters.
+[[ $NAME != *[[:cntrl:]]* ]] || die "name: no line breaks or other control characters."
+(( ${#NAME} <= 100 )) || die "name: at most 100 characters."
+[[ $EMAIL != *[[:cntrl:][:space:]]* ]] || die "email: no spaces or control characters."
 [[ -f $PLUGIN ]] || die "plugin zip not found: $PLUGIN"
 LOCKDOWN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lockdown/wfo-lockdown.php"
 [[ -f $LOCKDOWN ]] || die "lockdown plugin not found: $LOCKDOWN"

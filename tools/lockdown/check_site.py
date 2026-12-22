@@ -16,12 +16,14 @@ import http.cookiejar, re, ssl, sys, urllib.parse, urllib.request, subprocess, h
 if len(sys.argv) < 2: sys.exit(__doc__)
 SLUG=sys.argv[1]
 creds=open('/root/wfo-companies/%s.txt' % SLUG).read()
-B=re.search(r'App:\s*(https://[^/]+)', creds).group(1)
+# Each value is read from the start of its own line: the company name (line 1) can never pose as another field.
+B=re.search(r'^App:[ \t]*(https://[^/\s]+)', creds, re.M).group(1)
 SITE_USER='wfo-'+SLUG
 ROOT=glob.glob('/home/%s/htdocs/*/wp-config.php' % SITE_USER)[0].rsplit('/',1)[0]
 ctx=ssl._create_unverified_context() if '--insecure' in sys.argv else ssl.create_default_context()
-def field(label, after):  # value after a label inside a section
-    sec=creds.split(after,1)[1]; return re.search(label+r':\s*(\S+)', sec).group(1)
+def field(label, after):  # value after a label inside a section that starts a line
+    sec=re.split(r'^'+re.escape(after), creds, maxsplit=1, flags=re.M)[1]
+    return re.search(r'^[ \t]+'+label+r':[ \t]*(\S+)', sec, re.M).group(1)
 COMPANY=(field('User','Company login'), field('Password','Company login'))
 OPER=(field('User','Operator login'), field('Password','Operator login'))
 results=[]
