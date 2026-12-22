@@ -15,6 +15,7 @@
  * @var array<int,string> $people      everyone who can be chosen (without JavaScript; [] when over 500)
  * @var string $pick_url
  * @var bool $whatsapp
+ * @var bool $job_late                 the site's scheduled job has not run lately
  * @var string $today
  * @var string $now
  * @var string $level
@@ -67,6 +68,7 @@ $people_n = static function (int $n): string { return sprintf(_n('%s person', '%
         <div class="an-opt" data-an-if="an-imp"><?php $opt('calendar', 'an-by', __('Confirm by', 'workforce-one'), __('A reminder the day before to those who have not. Leave it empty for no date.', 'workforce-one')); ?><input type="date" id="an-by" name="confirm_by" min="<?php echo esc_attr($today); ?>" value="<?php echo esc_attr($val('confirm_by')); ?>"></div>
         <div class="an-opt"><?php $opt('clock', 'an-when', __('Send', 'workforce-one'), __('Now, or on a day and time you choose.', 'workforce-one')); ?><select id="an-when" name="send_when"><option value="now"><?php esc_html_e('Now', 'workforce-one'); ?></option><option value="later" <?php selected($val('send_at') !== ''); ?>><?php esc_html_e('Later', 'workforce-one'); ?></option></select></div>
         <div class="an-opt is-sub" data-an-if="an-when" data-an-is="later"><label for="an-at"><b><?php esc_html_e('Day and time', 'workforce-one'); ?></b></label><input type="datetime-local" id="an-at" name="send_at" min="<?php echo esc_attr($now); ?>" value="<?php echo esc_attr($val('send_at') !== '' ? substr(str_replace(' ', 'T', $val('send_at')), 0, 16) : ''); ?>"></div>
+        <?php if ($job_late): ?><p class="an-note" data-an-if="an-when" data-an-is="later"><?php esc_html_e('This site\'s scheduled jobs have not run for a while, so it may go later than its time, or not at all after a day. Tell the site\'s administrator.', 'workforce-one'); ?></p><?php endif; ?>
         <div class="an-opt"><?php $opt('history', 'an-until', __('Show until', 'workforce-one'), __('Then it leaves the list. The record of who read it stays. Leave it empty to keep it.', 'workforce-one')); ?><input type="date" id="an-until" name="show_until" min="<?php echo esc_attr($today); ?>" value="<?php echo esc_attr($val('show_until')); ?>"></div>
         <div class="an-opt" data-an-if="an-until"><?php $opt('people', 'an-new', __('New employees too', 'workforce-one'), __('Whoever joins the company before that day gets it too.', 'workforce-one')); ?><input type="checkbox" class="an-sw" id="an-new" name="new_too" value="1" <?php checked($val('new_too'), '1'); ?>></div>
 

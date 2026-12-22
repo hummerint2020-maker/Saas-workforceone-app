@@ -82,7 +82,7 @@ PRIMARY KEY  (id),
 UNIQUE KEY submit_token (submit_token),
 KEY status_send (status,send_at),
 KEY status_until (status,show_until),
-KEY author (author_user_id,status)
+KEY author (author_employee_id,status)
 ) {$c};");
         dbDelta("CREATE TABLE {$this->v} (
 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -210,9 +210,8 @@ KEY announcement_id (announcement_id)
         return $n;
     }
 
-    public function queue(int $id, string $todo, ?array $employeeIds, string $at): int
+    public function queue(int $id, string $todo, array $employeeIds, string $at): int
     {
-        if ($employeeIds === null) return (int) $this->db->query($this->db->prepare("UPDATE {$this->p} SET todo=%s,todo_at=%s WHERE announcement_id=%d AND state='in'", $todo, $at, $id));
         $n = 0;
         // Someone still waiting for the announcement itself keeps that: it is not turned into a reminder.
         foreach (array_chunk(array_values(array_unique(array_map('intval', $employeeIds))), 500) as $c) {
@@ -236,10 +235,11 @@ KEY announcement_id (announcement_id)
         return (bool) $this->db->get_var($this->db->prepare("SELECT id FROM {$this->p} WHERE todo IN ('new','again','remind') AND todo_at<=%s LIMIT 1", $now));
     }
 
-    public function claim(int $personId, string $todo, string $now, int $round): bool
+    public function claim(int $personId, string $todo, string $now, int $round): ?bool
     {
         $set = $todo === 'remind' ? $this->db->prepare("reminded_at=%s", $now) : $this->db->prepare("notified_at=%s,notified_round=%d", $now, $round);
-        return $this->db->query($this->db->prepare("UPDATE {$this->p} SET todo='',todo_at=NULL,{$set} WHERE id=%d AND todo=%s", $personId, $todo)) === 1;
+        $n = $this->db->query($this->db->prepare("UPDATE {$this->p} SET todo='',todo_at=NULL,{$set} WHERE id=%d AND todo=%s", $personId, $todo));
+        return $n === false ? null : $n === 1;
     }
 
     public function defer(int $personId, string $at): void
@@ -277,7 +277,7 @@ KEY announcement_id (announcement_id)
     public function link(int $id, array $users, string $now): int
     {
         $n = 0;
-        foreach ($users as $e => $u) $n += (int) $this->db->query($this->db->prepare("UPDATE {$this->p} SET state='in',user_id=%d,todo='new',todo_at=%s,added_at=%s WHERE announcement_id=%d AND employee_id=%d AND state='no_account'", $u, $now, $now, $id, $e));
+        foreach ($users as $e => $u) $n += (int) $this->db->query($this->db->prepare("UPDATE {$this->p} SET state='in',added_why='new',user_id=%d,todo='new',todo_at=%s,added_at=%s WHERE announcement_id=%d AND employee_id=%d AND state='no_account'", $u, $now, $now, $id, $e));
         return $n;
     }
 

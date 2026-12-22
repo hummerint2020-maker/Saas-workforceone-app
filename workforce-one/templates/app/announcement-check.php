@@ -39,7 +39,7 @@ $rest = count($no_account) - count($names);
             <?php if (!$n): ?><li class="is-warn"><?php echo Icons::svg('alert', 17, 2); ?><span><?php esc_html_e('Nobody would get it: no one you chose is active with an app account.', 'workforce-one'); ?></span></li><?php endif; ?>
         </ul>
         <?php if ($planned): ?>
-        <form method="post" action="<?php echo esc_url($post_url); ?>"><?php wp_nonce_field('ews_announce_withdraw_' . $a->id, '_wpnonce', false); ?><input type="hidden" name="action" value="ews_announce_withdraw"><input type="hidden" name="ann" value="<?php echo (int) $a->id; ?>">
+        <form method="post" action="<?php echo esc_url($post_url); ?>"><?php wp_nonce_field('ews_announce_withdraw_' . $a->id, '_wpnonce', false); ?><input type="hidden" name="action" value="ews_announce_withdraw"><input type="hidden" name="was" value="<?php echo esc_attr((string) $a->status); ?>"><input type="hidden" name="ann" value="<?php echo (int) $a->id; ?>">
             <p class="an-note"><?php esc_html_e('To change it, stop it first. It becomes a draft, and is not sent until you send it again.', 'workforce-one'); ?></p>
             <div class="an-two"><a class="an-gh" href="<?php echo esc_url($back_url); ?>"><?php esc_html_e('Back', 'workforce-one'); ?></a><button class="an-pri"><?php esc_html_e('Stop and change', 'workforce-one'); ?></button></div></form>
         <?php else: ?>

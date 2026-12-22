@@ -73,7 +73,7 @@ final class AnnouncementRules
             'show_until' => $post['show_until'] ?? '', 'new_too' => (int) $a->new_too, 'mode' => 'everyone'], (string) $a->scope, $now);
         $out = ['title' => $f['title'], 'body' => $f['body'], 'confirm_by' => $f['confirm_by'], 'show_until' => $f['show_until']];
         // A date already gone stays allowed when nothing asks people again; asking again needs one that is still ahead (or none).
-        if ($e === 'confirm_before_send' && !$again && $out['confirm_by'] === $a->confirm_by) $e = $out['show_until'] !== null && $out['show_until'] < substr($now, 0, 10) ? 'until_before_confirm' : '';
+        if ($e === 'confirm_before_send' && !$again && $out['confirm_by'] === $a->confirm_by) $e = self::datesError(['confirm_by' => null] + $f, $now);   // the other dates still count
         return [$out, $e];
     }
 

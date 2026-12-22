@@ -14244,8 +14244,8 @@ msgstr "تاريخ «يظهر حتى» يجب أن يكون اليوم أو بع
 msgid "\"New employees too\" needs a \"Show until\" date."
 msgstr "خيار «الموظفون الجدد أيضًا» يحتاج إلى تاريخ «يظهر حتى»."
 
-msgid "It was changed in the meantime. This is how it is now."
-msgstr "تم تعديله في هذه الأثناء. هذا هو وضعه الآن."
+msgid "It was changed in the meantime. Check it, then try again."
+msgstr "تغيّر في هذه الأثناء. راجعه ثم حاول مرة أخرى."
 
 msgid "The text changed since you opened it. Please read it again, then confirm."
 msgstr "تغيّر النص منذ أن فتحته. برجاء قراءته مرة أخرى ثم التأكيد."
@@ -14800,3 +14800,6 @@ msgstr[2] "شخصان (%s) قرآ النص كما كان."
 msgstr[3] "%s أشخاص قرأوا النص كما كان."
 msgstr[4] "%s شخصًا قرأوا النص كما كان."
 msgstr[5] "%s شخص قرأوا النص كما كان."
+
+msgid "This site's scheduled jobs have not run for a while, so it may go later than its time, or not at all after a day. Tell the site's administrator."
+msgstr "المهام المجدولة لهذا الموقع لم تعمل منذ فترة، فقد يُرسل بعد موعده، أو لا يُرسل إذا مرّ يوم. أبلغ مسؤول الموقع."

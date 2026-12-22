@@ -143,7 +143,7 @@ trait EWS_Settings_Pages_Trait {
     private function notification_recommended_labels(){
         $views=\WorkforceOne\Notifications\Links::CHOICES+['sites'=>'My sites','attendance'=>'Attendance planner'];
         // Short: the note under the table says that approvers' requests open their wp-admin page.
-        $special=['attendance'=>'Sign In / Out report','smart_nudge'=>'Set by each reminder','task'=>'The task','presence'=>'The presence check','signout_reminder'=>'Sign Out form'];
+        $special=['attendance'=>'Sign In / Out report','smart_nudge'=>'Set by each reminder','task'=>'The task','announcement'=>'The announcement','presence'=>'The presence check','signout_reminder'=>'Sign Out form'];
         $out=[];
         foreach(array_keys($this->notification_policy_categories()) as $k){
             $v=\WorkforceOne\Notifications\Links::view($k);

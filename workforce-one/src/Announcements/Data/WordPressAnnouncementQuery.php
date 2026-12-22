@@ -65,9 +65,10 @@ final class WordPressAnnouncementQuery implements AnnouncementQuery
         return is_object($r) ? $r : null;
     }
 
-    public function sentList(int $authorUserId, int $viewer, int $limit, int $offset): array
+    public function sentList(bool $all, int $employeeId, int $userId, int $limit, int $offset): array
     {
-        $w = $authorUserId > 0 ? $this->db->prepare('a.author_user_id=%d', $authorUserId) : $this->db->prepare("(a.status<>'draft' OR a.author_user_id=%d)", $viewer);
+        $w = $employeeId > 0 ? $this->db->prepare('a.author_employee_id=%d', $employeeId) : $this->db->prepare('(a.author_employee_id=0 AND a.author_user_id=%d)', $userId);
+        if ($all) $w = "(a.status<>'draft' OR {$w})";
         $rows = (array) $this->db->get_results($this->db->prepare("SELECT a.* FROM {$this->a} a WHERE {$w} ORDER BY FIELD(a.status,'draft','stopped','planned') DESC,COALESCE(a.sent_at,a.send_at,a.updated_at) DESC,a.id DESC LIMIT %d OFFSET %d", $limit, $offset));
         $ids = [];
         foreach ($rows as $r) { $r->done = 0; $r->total = 0; if ((string) $r->status === 'sent' || (string) $r->status === 'withdrawn') $ids[] = (int) $r->id; }
@@ -103,6 +104,11 @@ final class WordPressAnnouncementQuery implements AnnouncementQuery
         return (array) $this->db->get_results($this->db->prepare(
             "SELECT p.employee_id,p.user_id,p.notified_at,p.added_at FROM {$this->p} p JOIN {$this->e} e ON e.id=p.employee_id AND e.active=1
              LEFT JOIN {$this->r} r ON r.announcement_id=p.announcement_id AND r.employee_id=p.employee_id AND r.round=%d WHERE p.announcement_id=%d AND p.state='in' AND {$not}", $round, $id));
+    }
+
+    public function activeIds(int $id): array
+    {
+        return array_map('intval', (array) $this->db->get_col($this->db->prepare("SELECT p.employee_id FROM {$this->p} p JOIN {$this->e} e ON e.id=p.employee_id AND e.active=1 WHERE p.announcement_id=%d AND p.state='in'", $id)));
     }
 
     public function lastEmployeeId(): int

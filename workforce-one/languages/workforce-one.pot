@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T21:44:05+00:00\n"
+"POT-Creation-Date: 2026-12-22T22:00:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -52,7 +52,7 @@ msgstr ""
 #: includes/trait-app-layout.php:110
 #: includes/trait-system-messages.php:43
 #: templates/admin/features.php:365
-#: templates/app/announcement-form.php:55
+#: templates/app/announcement-form.php:56
 #: templates/app/report-ask.php:35
 msgid "People"
 msgstr ""
@@ -144,7 +144,7 @@ msgstr ""
 #: includes/trait-admin-nav.php:40
 #: templates/admin/features.php:343
 #: templates/admin/requests-reports.php:40
-#: templates/app/announcement-form.php:51
+#: templates/app/announcement-form.php:52
 msgid "Departments"
 msgstr ""
 
@@ -164,7 +164,7 @@ msgid "Org chart"
 msgstr ""
 
 #: includes/trait-admin-nav.php:43
-#: templates/app/announcement-form.php:51
+#: templates/app/announcement-form.php:52
 msgid "Branches"
 msgstr ""
 
@@ -871,7 +871,7 @@ msgstr ""
 
 #. translators: %d: number of requests
 #: includes/trait-admin-requests.php:398
-#: includes/trait-announcements.php:683
+#: includes/trait-announcements.php:705
 #: templates/admin/corrections.php:119
 #: templates/admin/corrections.php:126
 #: templates/admin/org-chart.php:45
@@ -893,7 +893,7 @@ msgstr ""
 
 #. translators: %s: time ago
 #: includes/trait-admin-requests.php:398
-#: includes/trait-announcements.php:683
+#: includes/trait-announcements.php:705
 #: templates/admin/corrections.php:81
 #: templates/admin/daily-workers.php:84
 #: templates/admin/daily-workers.php:113
@@ -1037,7 +1037,7 @@ msgstr ""
 
 #. translators: %d: months
 #: includes/trait-advances.php:133
-#: includes/trait-announcements.php:274
+#: includes/trait-announcements.php:285
 #: includes/trait-hr-letters.php:156
 #: includes/trait-schedule-change.php:71
 msgid "It could not be saved. Try again."
@@ -1498,85 +1498,83 @@ msgid "The weekly summary is off."
 msgstr ""
 
 #. translators: %s: the announcement's title
-#: includes/trait-announcements-send.php:90
+#: includes/trait-announcements-send.php:101
 #, php-format
 msgid "Changed, please confirm again: %s"
 msgstr ""
 
 #. translators: %s: the announcement's title
-#: includes/trait-announcements-send.php:90
+#: includes/trait-announcements-send.php:101
 #, php-format
 msgid "Changed: %s"
 msgstr ""
 
 #. translators: %s: the announcement's title
-#: includes/trait-announcements-send.php:93
+#: includes/trait-announcements-send.php:104
 #, php-format
 msgid "Please read and confirm: %s"
 msgstr ""
 
 #. translators: %s: the announcement's title
-#: includes/trait-announcements-send.php:93
+#: includes/trait-announcements-send.php:104
 #, php-format
 msgid "Not read yet: %s"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-announcements-send.php:95
+#: includes/trait-announcements-send.php:106
 #, php-format
 msgid "Confirm it by %s."
 msgstr ""
 
 #. translators: %s: the announcement's title
-#: includes/trait-announcements-send.php:106
+#: includes/trait-announcements-send.php:118
 #, php-format
 msgid "Not sent: %s"
 msgstr ""
 
 #. translators: %s: a time, e.g. 09:40
 #. translators: %s: time
-#: includes/trait-announcements.php:190
+#: includes/trait-announcements.php:202
 #: templates/app/approvals-overdue.php:36
 #, php-format
 msgid "Today, %s"
 msgstr ""
 
 #. translators: %s: time
-#: includes/trait-announcements.php:191
+#: includes/trait-announcements.php:203
 #: templates/app/approvals-overdue.php:37
 #: templates/app/notifications.php:21
 msgid "Yesterday"
 msgstr ""
 
 #. translators: 1: a day, 2: a time
-#: includes/trait-announcements.php:193
+#: includes/trait-announcements.php:205
 #, php-format
 msgid "%1$s, %2$s"
 msgstr ""
 
-#: includes/trait-announcements.php:201
+#: includes/trait-announcements.php:213
 #: templates/admin/leave-return.php:95
 #: templates/admin/requests-reports.php:39
-#: templates/app/announcement-form.php:46
+#: templates/app/announcement-form.php:47
 msgid "Everyone"
 msgstr ""
 
-#: includes/trait-announcements.php:201
-#: includes/trait-announcements.php:214
+#: includes/trait-announcements.php:213
 #: templates/app/new-request.php:109
 msgid "Your team"
 msgstr ""
 
-#: includes/trait-announcements.php:201
-#: includes/trait-announcements.php:214
+#: includes/trait-announcements.php:213
 msgid "Their team"
 msgstr ""
 
 #. translators: %s: number of people
-#: includes/trait-announcements.php:204
-#: includes/trait-announcements.php:247
+#: includes/trait-announcements.php:216
+#: includes/trait-announcements.php:258
 #: templates/app/announcement-check.php:23
-#: templates/app/announcement-form.php:32
+#: templates/app/announcement-form.php:33
 #, php-format
 msgid "%s person"
 msgid_plural "%s people"
@@ -1584,211 +1582,211 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of people
-#: includes/trait-announcements.php:205
+#: includes/trait-announcements.php:217
 #: templates/app/announcement-check.php:38
 msgid ", "
 msgstr ""
 
 #. translators: %s: number of people, e.g. "3 people"
-#: includes/trait-announcements.php:249
+#: includes/trait-announcements.php:260
 #, php-format
 msgid "%s on leave get it when they are back."
 msgstr ""
 
-#: includes/trait-announcements.php:250
+#: includes/trait-announcements.php:261
 msgid "Thank you. Your confirmation is saved."
 msgstr ""
 
 #. translators: %s: number of people, e.g. "52 people"
-#: includes/trait-announcements.php:252
+#: includes/trait-announcements.php:263
 #, php-format
 msgid "Sent to %s."
 msgstr ""
 
-#: includes/trait-announcements.php:253
+#: includes/trait-announcements.php:264
 msgid "Planned. It will be sent at its time."
 msgstr ""
 
-#: includes/trait-announcements.php:253
+#: includes/trait-announcements.php:264
 msgid "Saved as a draft. It will not be sent until you send it."
 msgstr ""
 
-#: includes/trait-announcements.php:254
+#: includes/trait-announcements.php:265
 msgid "The change is saved."
 msgstr ""
 
 #. translators: %s: number of people, e.g. "52 people"
-#: includes/trait-announcements.php:256
+#: includes/trait-announcements.php:267
 #, php-format
 msgid "The change is saved, and %s are asked again."
 msgstr ""
 
-#: includes/trait-announcements.php:257
+#: includes/trait-announcements.php:268
 msgid "Withdrawn. It is no longer in anyone's list."
 msgstr ""
 
-#: includes/trait-announcements.php:257
+#: includes/trait-announcements.php:268
 msgid "Stopped. It will not be sent."
 msgstr ""
 
 #. translators: %s: number of people, e.g. "12 people"
-#: includes/trait-announcements.php:259
+#: includes/trait-announcements.php:270
 #, php-format
 msgid "Reminded %s."
 msgstr ""
 
-#: includes/trait-announcements.php:265
+#: includes/trait-announcements.php:276
 msgid "Write a title."
 msgstr ""
 
-#: includes/trait-announcements.php:265
+#: includes/trait-announcements.php:276
 msgid "Write the text."
 msgstr ""
 
 #. translators: 1: letters of the title, 2: letters of the text
-#: includes/trait-announcements.php:267
+#: includes/trait-announcements.php:278
 #, php-format
 msgid "It is too long: up to %1$s letters for the title and %2$s for the text."
 msgstr ""
 
-#: includes/trait-announcements.php:268
+#: includes/trait-announcements.php:279
 msgid "Choose who gets it: a department, a branch or a person."
 msgstr ""
 
 #. translators: %s: a number of people
-#: includes/trait-announcements.php:268
+#: includes/trait-announcements.php:279
 #: templates/app/announcement-check.php:39
 msgid "Nobody would get it: no one you chose is active with an app account."
 msgstr ""
 
-#: includes/trait-announcements.php:269
+#: includes/trait-announcements.php:280
 msgid "A date is missing or not right. Choose it again."
 msgstr ""
 
-#: includes/trait-announcements.php:269
+#: includes/trait-announcements.php:280
 msgid "The time to send it has passed. Choose a later one, or send it now."
 msgstr ""
 
-#: includes/trait-announcements.php:270
+#: includes/trait-announcements.php:281
 msgid "\"Confirm by\" must be on or after the day it is sent."
 msgstr ""
 
-#: includes/trait-announcements.php:270
+#: includes/trait-announcements.php:281
 msgid "\"Show until\" must be on or after today, the day it is sent and \"Confirm by\"."
 msgstr ""
 
-#: includes/trait-announcements.php:271
+#: includes/trait-announcements.php:282
 msgid "\"New employees too\" needs a \"Show until\" date."
 msgstr ""
 
-#: includes/trait-announcements.php:272
-msgid "It was changed in the meantime. This is how it is now."
+#: includes/trait-announcements.php:283
+msgid "It was changed in the meantime. Check it, then try again."
 msgstr ""
 
-#: includes/trait-announcements.php:272
+#: includes/trait-announcements.php:283
 msgid "The text changed since you opened it. Please read it again, then confirm."
 msgstr ""
 
-#: includes/trait-announcements.php:273
+#: includes/trait-announcements.php:284
 #: includes/trait-daily-workers.php:519
 msgid "Nothing was changed."
 msgstr ""
 
-#: includes/trait-announcements.php:273
+#: includes/trait-announcements.php:284
 msgid "They were reminded less than a day ago. Try again tomorrow."
 msgstr ""
 
-#: includes/trait-announcements.php:273
+#: includes/trait-announcements.php:284
 msgid "Everyone has read it."
 msgstr ""
 
-#: includes/trait-announcements.php:274
+#: includes/trait-announcements.php:285
 #: includes/trait-frontend.php:247
 #: includes/trait-leave-files.php:490
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: includes/trait-announcements.php:274
+#: includes/trait-announcements.php:285
 msgid "This announcement is not available."
 msgstr ""
 
 #. translators: %s: the largest file size, e.g. "10 MB"
-#: includes/trait-announcements.php:276
+#: includes/trait-announcements.php:287
 #: templates/app/announcement-files.php:14
 #, php-format
 msgid "A file is larger than %s. Send a smaller copy."
 msgstr ""
 
-#: includes/trait-announcements.php:277
+#: includes/trait-announcements.php:288
 msgid "The files together were too large to send. Send smaller ones."
 msgstr ""
 
-#: includes/trait-announcements.php:278
+#: includes/trait-announcements.php:289
 msgid "The photo must be a JPG or PNG."
 msgstr ""
 
-#: includes/trait-announcements.php:278
+#: includes/trait-announcements.php:289
 msgid "The file must be a PDF."
 msgstr ""
 
-#: includes/trait-announcements.php:278
+#: includes/trait-announcements.php:289
 msgid "Only a photo (JPG or PNG) and a PDF can be attached."
 msgstr ""
 
-#: includes/trait-announcements.php:279
+#: includes/trait-announcements.php:290
 msgid "The photo is too large to open. Use a smaller one."
 msgstr ""
 
-#: includes/trait-announcements.php:279
+#: includes/trait-announcements.php:290
 #: includes/trait-leave-files.php:484
 msgid "A file could not be uploaded. Try again."
 msgstr ""
 
-#: includes/trait-announcements.php:324
+#: includes/trait-announcements.php:335
 msgid "This announcement was withdrawn."
 msgstr ""
 
-#: includes/trait-announcements.php:324
+#: includes/trait-announcements.php:335
 msgid "This announcement has ended."
 msgstr ""
 
-#: includes/trait-announcements.php:413
+#: includes/trait-announcements.php:428
 msgid "Its writer no longer had the permission to send it."
 msgstr ""
 
-#: includes/trait-announcements.php:413
+#: includes/trait-announcements.php:428
 msgid "Its writer had left."
 msgstr ""
 
-#: includes/trait-announcements.php:413
+#: includes/trait-announcements.php:428
 msgid "Its time passed more than a day before it could be sent."
 msgstr ""
 
-#: includes/trait-announcements.php:414
+#: includes/trait-announcements.php:429
 msgid "Nobody it was for was active with an app account."
 msgstr ""
 
-#: includes/trait-announcements.php:414
+#: includes/trait-announcements.php:429
 msgid "It was stopped before its time."
 msgstr ""
 
-#: includes/trait-announcements.php:429
+#: includes/trait-announcements.php:444
 msgid "(no title)"
 msgstr ""
 
 #. translators: %s: day and time
-#: includes/trait-announcements.php:430
+#: includes/trait-announcements.php:445
 #, php-format
 msgid "Sends %s"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-announcements.php:430
+#: includes/trait-announcements.php:445
 #, php-format
 msgid "Ended %s"
 msgstr ""
 
-#: includes/trait-announcements.php:642
+#: includes/trait-announcements.php:664
 #: includes/trait-corrections.php:202
 #: includes/trait-corrections.php:204
 #: includes/trait-daily-workers.php:464
@@ -1803,12 +1801,12 @@ msgstr ""
 msgid "File not found."
 msgstr ""
 
-#: includes/trait-announcements.php:679
-#: includes/trait-announcements.php:683
+#: includes/trait-announcements.php:701
+#: includes/trait-announcements.php:705
 msgid "Confirmed"
 msgstr ""
 
-#: includes/trait-announcements.php:679
+#: includes/trait-announcements.php:701
 #: includes/trait-whatsapp-log.php:114
 #: includes/trait-whatsapp-log.php:190
 #: templates/app/announcements-sent.php:26
@@ -1816,29 +1814,29 @@ msgid "Read"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-announcements.php:679
+#: includes/trait-announcements.php:701
 #: templates/app/announcement-reads.php:33
 msgid "Opened, not confirmed"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-announcements.php:679
+#: includes/trait-announcements.php:701
 #: templates/app/announcement-reads.php:33
 msgid "Not opened"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-announcements.php:679
+#: includes/trait-announcements.php:701
 #: templates/app/announcement-reads.php:33
 msgid "No app account"
 msgstr ""
 
-#: includes/trait-announcements.php:679
+#: includes/trait-announcements.php:701
 #: templates/admin/advances.php:45
 msgid "Left"
 msgstr ""
 
-#: includes/trait-announcements.php:683
+#: includes/trait-announcements.php:705
 #: includes/trait-daily-workers.php:1050
 #: templates/admin/daily-workers.php:137
 #: templates/admin/roles.php:42
@@ -1849,24 +1847,24 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: includes/trait-announcements.php:683
+#: includes/trait-announcements.php:705
 msgid "Employee ID"
 msgstr ""
 
-#: includes/trait-announcements.php:683
+#: includes/trait-announcements.php:705
 msgid "Opened"
 msgstr ""
 
-#: includes/trait-announcements.php:683
+#: includes/trait-announcements.php:705
 #: templates/admin/advances.php:60
 msgid "Asked"
 msgstr ""
 
-#: includes/trait-announcements.php:686
+#: includes/trait-announcements.php:708
 msgid "Confirmed an earlier text"
 msgstr ""
 
-#: includes/trait-announcements.php:686
+#: includes/trait-announcements.php:708
 msgid "Opened an earlier text"
 msgstr ""
 
@@ -2427,7 +2425,7 @@ msgstr ""
 #. translators: 1: page, 2: number of pages
 #: includes/trait-approvals.php:576
 #: templates/admin/system-health.php:153
-#: templates/app/announcement-form.php:73
+#: templates/app/announcement-form.php:75
 #: templates/app/announcement-preview.php:19
 #: templates/app/list-pager.php:19
 #: templates/app/whatsapp-card.php:52
@@ -3924,7 +3922,7 @@ msgstr ""
 #: templates/admin/org-chart.php:217
 #: templates/admin/org-chart.php:246
 #: templates/admin/substitutes.php:41
-#: templates/app/announcement-edit.php:31
+#: templates/app/announcement-edit.php:32
 #: templates/app/attendance.php:381
 #: templates/app/employee.php:85
 #: templates/app/my-profile.php:210
@@ -9920,7 +9918,7 @@ msgstr ""
 #: templates/admin/employee-details-import.php:45
 #: templates/admin/employee-profile.php:119
 #: templates/admin/org-chart.php:139
-#: templates/app/announcement-form.php:68
+#: templates/app/announcement-form.php:69
 #: templates/app/time.php:84
 msgid "Now"
 msgstr ""
@@ -9991,7 +9989,7 @@ msgstr ""
 #: templates/admin/substitutes.php:54
 #: templates/admin/system-health.php:190
 #: templates/admin/system-messages.php:122
-#: templates/app/announcement-edit.php:31
+#: templates/app/announcement-edit.php:32
 #: templates/app/my-profile.php:127
 #: templates/app/planner-prefs.php:26
 #: templates/app/substitutes-bar.php:56
@@ -10945,7 +10943,7 @@ msgstr ""
 #: templates/admin/hr-letters.php:160
 #: templates/admin/leave-return.php:62
 #: templates/admin/system-messages.php:127
-#: templates/app/announcement-form.php:73
+#: templates/app/announcement-form.php:75
 msgid "Preview"
 msgstr ""
 
@@ -12486,7 +12484,7 @@ msgstr ""
 #: templates/admin/leave-return.php:94
 #: templates/admin/requests-reports.php:34
 #: templates/admin/whatsapp-log.php:69
-#: templates/app/announcement-form.php:44
+#: templates/app/announcement-form.php:45
 #: templates/app/announcements-sent.php:26
 #: templates/app/dw-day.php:163
 #: templates/app/leave.php:77
@@ -14126,8 +14124,8 @@ msgid "Kind, time and title only; the notification's text is never shown."
 msgstr ""
 
 #: templates/admin/whatsapp-log.php:46
-#: templates/app/announcement-edit.php:25
-#: templates/app/announcement-form.php:41
+#: templates/app/announcement-edit.php:26
+#: templates/app/announcement-form.php:42
 #: templates/app/tasks.php:154
 msgid "Title"
 msgstr ""
@@ -14276,7 +14274,7 @@ msgstr ""
 #. translators: %s: number of announcements
 #: templates/app/announcement-card.php:17
 #: templates/app/announcement-check.php:32
-#: templates/app/announcement-form.php:66
+#: templates/app/announcement-form.php:67
 #: templates/app/announcement.php:16
 #: templates/app/announcements-sent.php:28
 #: templates/app/announcements.php:27
@@ -14320,7 +14318,7 @@ msgid "Read and confirm"
 msgstr ""
 
 #: templates/app/announcement-check.php:28
-#: templates/app/announcement-form.php:35
+#: templates/app/announcement-form.php:36
 #: templates/app/announcement-reads.php:36
 #: templates/app/announcements-top.php:21
 #: templates/app/schedule.php:252
@@ -14328,7 +14326,7 @@ msgid "Sent by you"
 msgstr ""
 
 #: templates/app/announcement-check.php:28
-#: templates/app/announcement-form.php:40
+#: templates/app/announcement-form.php:41
 #: templates/app/announcement-preview.php:16
 #: templates/app/announcements-top.php:22
 msgid "New announcement"
@@ -14444,39 +14442,39 @@ msgstr ""
 msgid "Plan it"
 msgstr ""
 
-#: templates/app/announcement-edit.php:20
+#: templates/app/announcement-edit.php:21
 msgid "Who has read it"
 msgstr ""
 
-#: templates/app/announcement-edit.php:24
+#: templates/app/announcement-edit.php:25
 msgid "Change a sent announcement"
 msgstr ""
 
-#: templates/app/announcement-edit.php:26
-#: templates/app/announcement-form.php:42
+#: templates/app/announcement-edit.php:27
+#: templates/app/announcement-form.php:43
 msgid "Text"
 msgstr ""
 
-#: templates/app/announcement-edit.php:28
-#: templates/app/announcement-form.php:67
+#: templates/app/announcement-edit.php:29
+#: templates/app/announcement-form.php:68
 msgid "Confirm by"
 msgstr ""
 
-#: templates/app/announcement-edit.php:29
-#: templates/app/announcement-form.php:70
+#: templates/app/announcement-edit.php:30
+#: templates/app/announcement-form.php:72
 msgid "Show until"
 msgstr ""
 
-#: templates/app/announcement-edit.php:30
+#: templates/app/announcement-edit.php:31
 msgid "Ask everyone to confirm again"
 msgstr ""
 
-#: templates/app/announcement-edit.php:30
+#: templates/app/announcement-edit.php:31
 msgid "Tell everyone it changed"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-edit.php:30
+#: templates/app/announcement-edit.php:31
 #, php-format
 msgid "%s person confirmed the text as it was."
 msgid_plural "%s people confirmed the text as it was."
@@ -14484,7 +14482,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-edit.php:30
+#: templates/app/announcement-edit.php:31
 #, php-format
 msgid "%s person read the text as it was."
 msgid_plural "%s people read the text as it was."
@@ -14492,12 +14490,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-edit.php:30
+#: templates/app/announcement-edit.php:31
 msgid "For a real change, turn it on; for a typing mistake, leave it off."
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-edit.php:31
+#: templates/app/announcement-edit.php:32
 msgid "Save and ask again"
 msgstr ""
 
@@ -14523,34 +14521,34 @@ msgstr ""
 msgid "Do not add: %s"
 msgstr ""
 
-#: templates/app/announcement-form.php:37
+#: templates/app/announcement-form.php:38
 msgid "Nobody reports to you in the organization chart yet, so there is nobody to write to. Ask HR to set who your team is."
 msgstr ""
 
-#: templates/app/announcement-form.php:37
+#: templates/app/announcement-form.php:38
 msgid "No other active employee has an app account yet."
 msgstr ""
 
-#: templates/app/announcement-form.php:40
+#: templates/app/announcement-form.php:41
 msgid "Your draft"
 msgstr ""
 
-#: templates/app/announcement-form.php:46
+#: templates/app/announcement-form.php:47
 msgid "All your team"
 msgstr ""
 
-#: templates/app/announcement-form.php:46
+#: templates/app/announcement-form.php:47
 msgid "Choose"
 msgstr ""
 
-#: templates/app/announcement-form.php:49
+#: templates/app/announcement-form.php:50
 msgid "Department, branch or name"
 msgstr ""
 
 #. translators: %s: a person's name
 #. translators: %s: file name
 #. translators: %s: step
-#: templates/app/announcement-form.php:56
+#: templates/app/announcement-form.php:57
 #: templates/app/leave-files.php:27
 #: templates/app/tasks.php:300
 #, php-format
@@ -14558,82 +14556,86 @@ msgid "Remove %s"
 msgstr ""
 
 #. translators: %s: a person's name
-#: templates/app/announcement-form.php:57
+#: templates/app/announcement-form.php:58
 msgid "Search above to add someone by name."
 msgstr ""
 
-#: templates/app/announcement-form.php:58
+#: templates/app/announcement-form.php:59
 msgid "Add people by name"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-form.php:59
+#: templates/app/announcement-form.php:60
 #, php-format
 msgid "%s person gets it"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-form.php:59
+#: templates/app/announcement-form.php:60
 #, php-format
 msgid "%s people get it"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-form.php:59
+#: templates/app/announcement-form.php:60
 #, php-format
 msgid "%s of them have no app account"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-form.php:60
+#: templates/app/announcement-form.php:61
 msgid "Someone in two of these gets it once."
 msgstr ""
 
-#: templates/app/announcement-form.php:66
+#: templates/app/announcement-form.php:67
 msgid "Everyone confirms they read it. It also goes by WhatsApp."
 msgstr ""
 
-#: templates/app/announcement-form.php:66
+#: templates/app/announcement-form.php:67
 msgid "Everyone confirms they read it."
 msgstr ""
 
-#: templates/app/announcement-form.php:67
+#: templates/app/announcement-form.php:68
 msgid "A reminder the day before to those who have not. Leave it empty for no date."
 msgstr ""
 
 #. translators: 1: file types, 2: megabytes
-#: templates/app/announcement-form.php:68
+#: templates/app/announcement-form.php:69
 #: templates/app/leave-files.php:34
 #: templates/app/planner.php:91
 #: templates/app/tasks.php:327
 msgid "Send"
 msgstr ""
 
-#: templates/app/announcement-form.php:68
+#: templates/app/announcement-form.php:69
 msgid "Now, or on a day and time you choose."
 msgstr ""
 
-#: templates/app/announcement-form.php:68
+#: templates/app/announcement-form.php:69
 msgid "Later"
 msgstr ""
 
-#: templates/app/announcement-form.php:69
+#: templates/app/announcement-form.php:70
 msgid "Day and time"
 msgstr ""
 
-#: templates/app/announcement-form.php:70
+#: templates/app/announcement-form.php:71
+msgid "This site's scheduled jobs have not run for a while, so it may go later than its time, or not at all after a day. Tell the site's administrator."
+msgstr ""
+
+#: templates/app/announcement-form.php:72
 msgid "Then it leaves the list. The record of who read it stays. Leave it empty to keep it."
 msgstr ""
 
-#: templates/app/announcement-form.php:71
+#: templates/app/announcement-form.php:73
 msgid "New employees too"
 msgstr ""
 
-#: templates/app/announcement-form.php:71
+#: templates/app/announcement-form.php:73
 msgid "Whoever joins the company before that day gets it too."
 msgstr ""
 
-#: templates/app/announcement-form.php:74
+#: templates/app/announcement-form.php:76
 msgid "Save as a draft"
 msgstr ""
 
@@ -14645,6 +14647,11 @@ msgstr ""
 #: templates/app/announcement-reads.php:33
 #, php-format
 msgid "On leave until %s"
+msgstr ""
+
+#: templates/app/announcement-reads.php:36
+#: templates/app/announcements-sent.php:23
+msgid "Everyone's"
 msgstr ""
 
 #. translators: %s: day and time
@@ -14815,10 +14822,6 @@ msgstr ""
 
 #: templates/app/announcements-sent.php:23
 msgid "Yours"
-msgstr ""
-
-#: templates/app/announcements-sent.php:23
-msgid "Everyone's"
 msgstr ""
 
 #: templates/app/announcements-sent.php:33

@@ -341,3 +341,24 @@ Switched off again: pages and card go, ticks, grants and records stay, planned o
 
 Not asked, the proposed default is used and told to the owner: the file, Confirm by and Show until can be changed after sending;
 files stay with the record.
+
+# Built (3.31.205)
+
+Differences from the design
+- The uploaded file's list thumbnail is 480 px, made with the photo; without an image library the photo itself is shown.
+- The audience is resolved just before the send transaction, not inside it: a gap of milliseconds; `rev` guards the announcement itself.
+- Drafts and planned ones are first in "Sent by you".
+- "Announcements for one person" is kept by employee (`ews_announce_grants`), as designed; ownership of an announcement too, so a new account keeps it.
+
+Review (13 findings, all handled)
+- Fixed: "Stop" pressed just after a planned one was sent no longer withdraws it; a batch undone by a database error sends none of its pushes or
+  WhatsApp lines, and is tried again a minute later; a refused change keeps what was typed; Roles shows the department and who left; ownership
+  follows the employee; "New employees too" always needs "Show until"; a planned one whose own last day passed is not sent and its writer is told;
+  no "late" date for someone reached after it; "Their team" for another manager's; a deleted draft's text becomes a new one; "asked again" counts
+  active people only; no HTML codes in a phone push; the form says when the site's scheduled jobs are late.
+- Accepted: the audience resolved just before the transaction (above).
+
+Performance (`tests/load/announcements.py`; 3,000 employees, 100 past announcements = 300,000 rows, the development machine)
+- Dashboard 52 ms with it on, 51 ms off, one query more; list 60 ms; form 86 ms; check 79 ms; "Sent by you" 274 ms; who has read it 120 ms.
+- Sending to 3,000: the button answers in 0.2 s; the rest go at about 700 a second. The five-minute job with nothing to do: 6 ms, 7 queries.
+- 200 people opening and confirming, 20 at once: 95% under 0.4 s, none lost.

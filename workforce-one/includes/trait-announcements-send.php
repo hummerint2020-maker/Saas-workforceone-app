@@ -39,12 +39,14 @@ trait EWS_Announcements_Send_Trait {
 
     /** Sends the waiting notifications, 50 at a time, until $deadline (or $batches). One run at a time; what is left goes with a job right after. */
     private function announce_dispatch($deadline,$batches=0){
-        $this->ews_with_lock('announce_send',function()use($deadline,$batches){
-            for($i=0;time()<$deadline && (!$batches || $i<$batches);$i++)if(!$this->announce_batch(50))break;
+        $failed=false;
+        $this->ews_with_lock('announce_send',function()use($deadline,$batches,&$failed){
+            for($i=0;time()<$deadline && (!$batches || $i<$batches);$i++){$r=$this->announce_batch(50);$failed=$r===null;if(!$r)break;}
         },null,0);
         if($this->announce_store()->outboxLeft(current_time('mysql'))){
-            if(!wp_next_scheduled('ews_announce_send'))wp_schedule_single_event(time(),'ews_announce_send');
-            if(!wp_doing_cron() && !(defined('DISABLE_WP_CRON') && DISABLE_WP_CRON) && function_exists('spawn_cron'))spawn_cron();
+            // After a database error, a minute later: never one try right after the other.
+            if(!wp_next_scheduled('ews_announce_send'))wp_schedule_single_event(time()+($failed?60:0),'ews_announce_send');
+            if(!$failed && !wp_doing_cron() && !(defined('DISABLE_WP_CRON') && DISABLE_WP_CRON) && function_exists('spawn_cron'))spawn_cron();
         }
     }
 
@@ -52,7 +54,7 @@ trait EWS_Announcements_Send_Trait {
         if($this->announce_on())$this->announce_dispatch(time()+25);
     }
 
-    /** @return bool whether there may be more */
+    /** @return bool|null whether there may be more; null: the database failed and nothing of it was kept */
     private function announce_batch($size){
         $store=$this->announce_store();$now=current_time('mysql');$today=substr($now,0,10);
         $rows=$store->outbox($now,$size);
@@ -65,43 +67,53 @@ trait EWS_Announcements_Send_Trait {
         $away=[];
         foreach($rows as $r)if((string)$r->todo==='remind')$away[]=(int)$r->employee_id;
         $away=$this->leave_approved_until($away,$today);
-        $this->announce_store()->begin();
-        foreach($rows as $r){
+        $this->push_flush();   // what this request had waiting before is not this batch's
+        if($this->whatsapp_on())$this->whatsapp_flush();
+        $ok=$store->begin();
+        foreach($ok?$rows:[] as $r){
             $a=$anns[(int)$r->announcement_id];$p=$people[(int)$r->employee_id]??null;$todo=(string)$r->todo;
             $live=$a && Rules::state($a,$today)==='live' && $p && (int)$p->wp_user_id;
             // On leave: asked again tomorrow morning, and so on until they are back.
             if($live && $todo==='remind' && isset($away[(int)$r->employee_id])){$store->defer((int)$r->id,Rules::addDays($today,1).' '.Rules::REMIND_AT.':00');continue;}
-            if(!$store->claim((int)$r->id,$todo,$now,$a?(int)$a->round:0) || !$live)continue;
+            $took=$store->claim((int)$r->id,$todo,$now,$a?(int)$a->round:0);
+            if($took===null){$ok=false;break;}
+            if(!$took || !$live)continue;
             if($this->announce_query()->done((int)$a->id,(int)$r->employee_id,(int)$a->round,(bool)(int)$a->important))continue;   // read in the meantime
-            $this->announce_tell((int)$p->wp_user_id,$a,$todo);
+            if(!$this->announce_tell((int)$p->wp_user_id,$a,$todo)){$ok=false;break;}
         }
-        if(!$this->announce_store()->commit())$this->announce_store()->rollback();
+        if(!$ok || !$store->commit()){
+            // A database error (a deadlock with another save): nothing of this batch is kept, so nothing of it may leave either. The next
+            // job sends it (review 2).
+            $store->rollback();self::$ews_push_queue=[];self::$ews_wa_queue=[];
+            return null;
+        }
         // This batch's pushes and WhatsApp lines leave now: a stop later loses none of them.
         $this->push_flush();
         if($this->whatsapp_on())$this->whatsapp_flush();
         return count($rows)>=$size;
     }
 
-    /** One person's notification, in their language. */
+    /** One person's notification, in their language. @return bool whether it was saved */
     private function announce_tell($uid,$a,$todo){
         $switched=switch_to_locale(get_user_locale($uid));
-        $imp=(bool)(int)$a->important;$title=(string)$a->title;$text=Rules::excerpt((string)$a->body);if(strpos($text,'<')!==false)$text=esc_html($text);
+        $imp=(bool)(int)$a->important;$title=(string)$a->title;$text=str_replace('<','‹',Rules::excerpt((string)$a->body));   // plain text: the phone shows it as it is
         /* translators: %s: the announcement's title */
         if($todo==='again')$title=sprintf($imp?__('Changed, please confirm again: %s','workforce-one'):__('Changed: %s','workforce-one'),$title);
         elseif($todo==='remind'){
             /* translators: %s: the announcement's title */
             $title=sprintf($imp?__('Please read and confirm: %s','workforce-one'):__('Not read yet: %s','workforce-one'),$title);
             /* translators: %s: a day */
-            if($imp && $a->confirm_by)$text=sprintf(__('Confirm it by %s.','workforce-one'),$this->announce_day($a->confirm_by));
+            if($imp && $a->confirm_by && (string)$a->confirm_by>=current_time('Y-m-d'))$text=sprintf(__('Confirm it by %s.','workforce-one'),$this->announce_day($a->confirm_by));
         }
-        $this->notify($uid,'announcement',$title,$text,['entity_id'=>(int)$a->id,'url'=>$this->announce_url(['ann'=>(int)$a->id]),'whatsapp'=>$imp]);
+        $id=$this->notify($uid,'announcement',$title,$text,['entity_id'=>(int)$a->id,'url'=>$this->announce_url(['ann'=>(int)$a->id]),'whatsapp'=>$imp]);
         if($switched)restore_previous_locale();
+        return $id>0 || !$this->notification_in_app_allowed('announcement');
     }
 
     /** Its writer hears why a planned one was not sent. */
     private function announce_tell_writer($a,$why){
-        $uid=(int)$a->author_user_id;
-        if(!$uid || !($this->people_employee_by_user($uid) || user_can($uid,'manage_options')))return;
+        $uid=$this->announce_author_uid($a);
+        if(!$uid)return;
         $switched=switch_to_locale(get_user_locale($uid));
         $this->notify($uid,'announcement',sprintf(/* translators: %s: the announcement's title */__('Not sent: %s','workforce-one'),(string)$a->title),$this->announce_stop_text($why),['entity_id'=>(int)$a->id,'url'=>$this->announce_url(['ann_tab'=>'sent']),'whatsapp'=>false]);
         if($switched)restore_previous_locale();
@@ -119,11 +131,12 @@ trait EWS_Announcements_Send_Trait {
     private function announce_send_planned(){
         $now=current_time('mysql');
         foreach($this->announce_store()->dueToSend($now) as $a){
-            $level=$this->announce_level_of((int)$a->author_user_id);
+            $uid=$this->announce_author_uid($a);$level=$this->announce_level_of($uid);
             $why='';
-            if(Rules::plannedLate((string)$a->send_at,$now))$why='late';
+            // Also when its own last day passed while the site was asleep: nobody would see it (review 7).
+            if(Rules::plannedLate((string)$a->send_at,$now) || ($a->show_until && (string)$a->show_until<substr($now,0,10)))$why='late';
             // Written for anyone, and its writer now has only their team: not sent, never silently made smaller.
-            elseif($level==='')$why=$this->people_employee_by_user((int)$a->author_user_id)?'permission':'left';
+            elseif($level==='')$why=$uid?'permission':'left';
             elseif((string)$a->scope==='all' && $level!=='all')$why='permission';
             if($why===''){
                 [$e]=$this->announce_send_now($a,(string)$a->scope,'planned');
@@ -145,7 +158,7 @@ trait EWS_Announcements_Send_Trait {
         foreach($open as $a){
             $id=(int)$a->id;$none=$q->withoutAccount($id);
             if($last<=(int)$a->last_employee_id && !$none)continue;
-            if((string)$a->scope==='team' && $this->announce_level_of((int)$a->author_user_id)==='')continue;   // its writer left, or may not any more
+            if((string)$a->scope==='team' && $this->announce_level_of($this->announce_author_uid($a))==='')continue;   // its writer left, or may not any more
             $all=$this->announce_people();
             $r=Audience::resolve(Audience::clean(json_decode((string)$a->audience,true)),array_filter($all,function($e)use($a){return $e>(int)$a->last_employee_id;},ARRAY_FILTER_USE_KEY),
                 (string)$a->scope==='all'?null:$this->announce_team_of((int)$a->author_employee_id),(int)$a->author_employee_id);

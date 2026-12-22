@@ -33,8 +33,8 @@ interface AnnouncementStore
     /** People already there are left as they are. @param list<array{employee_id:int,user_id:int,department_id:int,state:string}> $rows @return int|false rows added */
     public function addPeople(int $id, array $rows, string $why, string $todo, string $now);
 
-    /** The active people's "to tell" for this announcement. @param list<int>|null $employeeIds null: everyone it was sent to @return int people queued */
-    public function queue(int $id, string $todo, ?array $employeeIds, string $at): int;
+    /** The active people's "to tell" for this announcement. @param list<int> $employeeIds @return int people queued */
+    public function queue(int $id, string $todo, array $employeeIds, string $at): int;
 
     public function clearOutbox(int $id): void;
 
@@ -43,8 +43,8 @@ interface AnnouncementStore
 
     public function outboxLeft(string $now): bool;
 
-    /** Takes one out of the outbox; false when another run took it. */
-    public function claim(int $personId, string $todo, string $now, int $round): bool;
+    /** Takes one out of the outbox; false when another run took it, null when the database failed. */
+    public function claim(int $personId, string $todo, string $now, int $round): ?bool;
 
     public function defer(int $personId, string $at): void;
 

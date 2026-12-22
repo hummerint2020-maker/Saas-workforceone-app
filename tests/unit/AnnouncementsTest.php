@@ -52,6 +52,7 @@ final class AnnouncementsTest extends TestCase
         $this->assertSame('', R::editFromPost(['confirm_by' => ''] + $p, $a, true, self::NOW)[1]);
         $this->assertSame('confirm_before_send', R::editFromPost(['confirm_by' => '2026-12-21'] + $p, $a, false, self::NOW)[1], 'a new date must be ahead');
         $this->assertSame('until_before_confirm', R::editFromPost(['show_until' => '2026-12-01'] + $p, $a, false, self::NOW)[1]);
+        $this->assertSame('new_needs_until', R::editFromPost(['show_until' => ''] + $p, $a, false, self::NOW)[1], 'also behind an old Confirm by');
         $this->assertSame('new_needs_until', R::editFromPost(['show_until' => '', 'confirm_by' => ''] + $p, $a, false, self::NOW)[1]);
     }
 

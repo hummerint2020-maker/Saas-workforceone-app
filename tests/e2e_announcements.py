@@ -133,7 +133,7 @@ def main():
     check('off: the page opens the Dashboard', 'class="wfo-an' not in page(adm) and 'wfo-home' in page(emp))
     roles = '/wp-admin/admin.php?page=ews31-roles'
     check('off: the Roles page is as before', 'ews_announce' not in adm.req(roles)[1] and 'announce_grants' not in adm.req(roles)[1])
-    check('off: not on App menu or Notifications', 'announcements' not in adm.req('/wp-admin/admin.php?page=ews31-navigation')[1] and 'policy[announcement]' not in adm.req('/wp-admin/admin.php?page=ews31-notifications')[1])
+    check('off: not on App menu or Notifications', 'nav[announcements]' not in adm.req('/wp-admin/admin.php?page=ews31-navigation')[1] and 'policy[announcement]' not in adm.req('/wp-admin/admin.php?page=ews31-notifications')[1])
     bad = []
     for a in ('save', 'send', 'edit', 'withdraw', 'remind', 'confirm', 'export', 'file', 'pick'):
         st, b, h = adm.req('/wp-admin/admin-post.php?action=ews_announce_' + a)
@@ -247,6 +247,8 @@ def main():
     s = go(hr, {**base, 'body': 'Lost'})
     check('a page of before the change saves nothing', s.get('ann_error') == 'changed' and q("SELECT body FROM {p}ews_announcements WHERE id=%d" % a2)[0]['body'] == 'Three days', s)
     e = hidden(form(page(hr, ann=a2, ann_act='edit'), 'ews_announce_edit'))
+    s = go(hr, {**base, **e, 'body': 'Typed and refused', 'confirm_by': day(40)})
+    check('a refused change comes back with what was typed', s.get('ann_error') == 'until_before_confirm' and 'Typed and refused' in page(hr, ann=a2, ann_act='edit', ann_error='until_before_confirm') and 'Typed and refused' not in page(hr, ann=a2, ann_act='edit'), s)
     s = go(hr, {**base, **e, 'body': 'Four days', 'again': '1'})
     drain()
     check('ask again: everyone, a new round; the first confirmation stays', s.get('ann_done') == 'asked' and one(a2)['round'] == '2' and len(notes(ids['out'][1])) == before + 1 and 'confirm again' in notes(ids['out'][1])[-1]['title'] and 'data-home-announcement' in out.req('/app/')[1]
@@ -309,6 +311,21 @@ def main():
     a8 = planned(hr, 'Stopped by another')
     s = go(adm, hidden(form(page(adm, ann=a8, ann_act='reads'), 'ews_announce_withdraw')))
     check('someone else with "to anyone" stops a planned one; its writer is told', one(a8)['status'] == 'stopped' and any('Not sent: Stopped by another' == x['title'] for x in notes(ids['hr'][1])), s)
+    b1 = planned(hr, 'Sent meanwhile')
+    stop = hidden(form(page(hr, ann=b1, ann_act='reads'), 'ews_announce_withdraw'))
+    php("$wpdb->query(\"UPDATE {$p}ews_announcements SET send_at='\".current_time('mysql').\"' WHERE id=%d\");" % b1)
+    tick()
+    s = go(hr, stop)
+    check('"Stop" pressed just after it was sent does not withdraw it', one(b1)['status'] == 'sent' and s.get('ann_error') == 'changed', s)
+    b2 = planned(hr, 'Its last day passed')
+    php("$wpdb->query(\"UPDATE {$p}ews_announcements SET send_at='\".gmdate('Y-m-d H:i:s',strtotime(current_time('mysql').' UTC')-60).\"',show_until='%s' WHERE id=%d\");" % (day(-1), b2))
+    tick()
+    check('its own last day passed first: not sent, its writer told', one(b2)['stop_reason'] == 'late' and not people(b2))
+    b3 = planned(hr, 'New account')
+    u2 = php("$u=username_exists('anhr2')?:wp_create_user('anhr2','anhr2pass','anhr2@an.example.com');$wpdb->update($p.'ews_employees',['wp_user_id'=>$u],['id'=>%d]);$wpdb->query(\"UPDATE {$p}ews_announcements SET send_at='\".current_time('mysql').\"' WHERE id=%d\");echo $u;" % (ids['hr'][0], b3))
+    tick()
+    check('its writer has a new account: still theirs, and sent', one(b3)['status'] == 'sent' and 'New account' in listed(Session('anhr2', 'anhr2pass'), ann_tab='sent') and u2)
+    php("$wpdb->update($p.'ews_employees',['wp_user_id'=>%d],['id'=>%d]);" % (ids['hr'][1], ids['hr'][0]))
     a9 = planned(mgr, 'Manager leaves')
     php("""$wpdb->update($p.'ews_employees',['active'=>0],['id'=>%d]);$wpdb->query("UPDATE {$p}ews_announcements SET send_at='".current_time('mysql')."' WHERE id=%d");""" % (ids['mgr'][0], a9))
     tick()
@@ -323,6 +340,10 @@ def main():
     k = subprocess.run(WP + ['eval', """$n=0;add_filter('query',function($q)use(&$n){if(strpos($q,'INSERT INTO')===0 && strpos($q,'ews_notifications')!==false && ++$n===20)posix_kill(getmypid(),9);return $q;});do_action('ews_announce_send');"""], capture_output=True)
     mid = len(q("SELECT id FROM {p}ews_notifications WHERE title='Crowd'"))
     check('killed in the middle of the next 50: none of that batch is kept', k.returncode != 0 and mid == 50, (k.returncode, mid))
+    before_push = php("echo count((array)_get_cron_array());")
+    out_push = php("""$n=0;add_filter('query',function($q)use(&$n){return strpos($q,'INSERT INTO')===0 && strpos($q,'ews_notifications')!==false && ++$n===10?'SELECT broken FROM nowhere':$q;});$wpdb->suppress_errors(true);
+        $seen=0;add_action('schedule_event',function($e)use(&$seen){if($e && $e->hook==='ews_push_deliver')$seen++;return $e;});do_action('ews_announce_send');echo 'pushes='.$seen;""")
+    check('a database error in the middle: that batch is undone and none of its pushes leave', 'pushes=0' in out_push and len(q("SELECT id FROM {p}ews_notifications WHERE title='Crowd'")) == 50 and before_push, out_push)
     drain()
     c = q("SELECT user_id,COUNT(*) n FROM {p}ews_notifications WHERE title='Crowd' GROUP BY user_id")
     check('...then everyone has exactly one', len(c) == len(people(a10, "state='in'")) and all(int(x['n']) == 1 for x in c), len(c))
@@ -364,6 +385,10 @@ def main():
     # ---------------------------------------------------------------- WhatsApp: important ones only
     n = php("""$pol=\\WorkforceOne\\WhatsApp\\WhatsAppSettings::policy(null,['announcement','poll']);echo $pol['announcement'].$pol['poll'];""")
     check('WhatsApp has announcements on by default', n == '10', n)
+
+    php("$wpdb->update($p.'ews_employees',['active'=>0],['id'=>%d]);update_option('ews_announce_grants',[%d=>'all',%d=>'team'],true);" % (ids['out'][0], ids['hr'][0], ids['out'][0]))
+    g = adm.req(roles)[1]
+    check('Roles: who left and the department are shown beside a named person', 'the permission no longer works' in g and 'An Design' in g[g.index('ews-announce-grants'):])
 
     # ---------------------------------------------------------------- other settings pages keep what they had
     adm.req('/wp-admin/admin.php?page=ews31-navigation')

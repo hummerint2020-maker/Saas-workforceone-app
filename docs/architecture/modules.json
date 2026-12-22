@@ -1022,7 +1022,8 @@
         "notification_policy_categories",
         "notification_inbox",
         "push_devices_by_user",
-        "push_flush"
+        "push_flush",
+        "notification_in_app_allowed"
       ]
     },
     "tasks": {
