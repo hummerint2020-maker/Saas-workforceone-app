@@ -40,6 +40,14 @@ const TABLES = "['ews_approval_workflows','ews_approval_workflow_steps','ews_lea
     const open = async (q = '') => { await page.goto(B + '/app/?ews_view=approvals' + q, { waitUntil: 'load' }); await page.waitForTimeout(150); };
     const card = name => page.locator('.wfo-ao-card', { has: page.locator('b', { hasText: name }) });
 
+    // a tall and a wide photo stay inside their square, on a card and in the last decisions (owner, 2026-12-22, a screenshot)
+    await page.route('**/ao-photo-*.svg', r => { const [w, h] = /tall/.test(r.request().url()) ? [600, 1100] : [1100, 600]; r.fulfill({ contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#c63"/></svg>` }); });
+    php(`foreach(['aokarim'=>'tall','aosalma'=>'wide','aoomar'=>'tall','aodina'=>'wide'] as $u=>$k)$wpdb->update($p.'ews_employees',['profile_image_type'=>'photo','profile_image_url'=>'${B}/ao-photo-'.$k.'.svg'],['domain_name'=>$u]);`);
+    await page.setViewportSize({ width: 390, height: 760 }); await open(); await page.waitForTimeout(200);
+    const pics = await page.evaluate(() => [...document.querySelectorAll('.wfo-ao-av img')].map(i => { const a = i.getBoundingClientRect(), b = i.parentElement.getBoundingClientRect(); return [i.naturalWidth > 0, Math.round(a.width), Math.round(a.height), Math.round(a.top - b.top), Math.round(a.left - b.left), !!i.closest('[data-decision]')]; }));
+    check('photos of any shape fill their square and no more, on the cards and in the last decisions', pics.length >= 5 && pics.some(x => x[5]) && pics.some(x => !x[5]) && pics.every(x => x[0] && x[1] === 42 && x[2] === 42 && !x[3] && !x[4]), pics);
+    if (process.env.AO_SHOTS) await page.screenshot({ path: `${process.env.AO_SHOTS}/ao-photos.png`, fullPage: true });
+
     for (const mode of ['ltr', 'rtl', 'dark']) {
       if (mode === 'rtl') php(RTL);
       if (mode === 'dark') php("@unlink(WPMU_PLUGIN_DIR.'/ews-e2e-rtl-ao.php');update_option('ews_feature_dark_mode',1,false);$u=get_user_by('login','aomona');update_user_meta($u->ID,'ews_app_theme','dark');");

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.31.204
+### My approvals, overdue first: photos (owner, 2026-12-22, a screenshot)
+- A tall photo came out of its square and covered the request under it. A photo of any shape now fills the square and no more, on the cards
+  and in the last decisions. A new version, so a phone that kept the 3.31.203 styles loads these.
+
 ## 3.31.203
 ### My approvals: overdue first (owner, 2026-12-22; `docs/tasks/approvals-overdue-first.md`, mockup `docs/mockups/approvals-overdue-first`)
 - Features → "My approvals: overdue first" (`ews_feature_approvals_overdue_first`), **off by default**; off, nothing changes. It has effect
