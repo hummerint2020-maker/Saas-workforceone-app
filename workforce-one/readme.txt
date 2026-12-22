@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.198
+Stable tag: 3.31.199
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.199 =
+* Attendance: the row of days ("Set…" and "Branch…" above each day) can be hidden (Features → Attendance page: hide the row of days). Off by default, so it shows as today. The search and the filters stay.
 
 = 3.31.198 =
 * Attendance: a compact layout (Features → Attendance page: compact layout), off by default. The same page and features in less space, so the employees start much higher, on a computer and on a phone.

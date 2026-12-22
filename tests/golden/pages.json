@@ -32,6 +32,13 @@
     },
     {
       "user": "admin",
+      "url": "/app/?ews_view=attendance&week={week}",
+      "options": {
+        "ews_feature_attendance_hide_days": 1
+      }
+    },
+    {
+      "user": "admin",
       "url": "/app/?ews_view=attendance&week={week}&q=big+person+0"
     },
     {

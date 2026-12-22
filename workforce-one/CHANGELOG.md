@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.31.199
+### Attendance (manager grid): the row of days can be hidden (owner, 2026-12-22: "ضيف أوبشن إخفاء صف الأيام بس")
+- Features → "Attendance page: hide the row of days" (`ews_feature_attendance_hide_days`), **off by default**; off, the page's HTML is the same.
+- On: "Set…" and "Branch…" above the days go. The search, the team and branch filters and the department choice stay; a person's day is
+  changed from the list as before. On a phone, which has no table header, the office minimum counters stay above the list.
+- It hides the controls only: it is not a permission. Works with the compact layout on or off. Test: in `tests/attendance_compact_browser.js`.
+
 ## 3.31.198
 ### Attendance (manager grid): the compact layout (owner, 2026-12-22; `docs/tasks/attendance-compact.md`, mockup `docs/mockups/attendance-compact`)
 - Features → "Attendance page: compact layout" (`ews_feature_attendance_compact`), **off by default**; off, the page's HTML is the same as before.

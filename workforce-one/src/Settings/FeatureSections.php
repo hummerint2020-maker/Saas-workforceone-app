@@ -25,7 +25,7 @@ final class FeatureSections
     /** The classic page's hidden "*_present" fields at the top of its form (templates/admin/features.php); each belongs to one section. */
     public const PAGE_HIDDEN = ['corrections_present', 'daily_workers_present', 'office_minimum_present', 'week_lock_present', 'attendance_cards_present',
         'leave_type_present', 'att_page_cards_present', 'evidence_present', 'offline_present', 'org_present', 'my_approvals_present', 'app_api_present',
-        'substitutes_present', 'advances_present', 'hr_letters_present', 'health_present', 'system_messages_present', 'skeleton_present', 'dark_mode_present', 'insights_pulse_present', 'attendance_compact_present'];
+        'substitutes_present', 'advances_present', 'hr_letters_present', 'health_present', 'system_messages_present', 'skeleton_present', 'dark_mode_present', 'insights_pulse_present', 'attendance_compact_present', 'attendance_hide_days_present'];
 
     /**
      * A refused save's section and the fields to mark (3.31.185: the page marks them in red). [] fields: nothing on the page to mark.
@@ -67,7 +67,8 @@ final class FeatureSections
     public const SEARCH = [
         'tasks' => 'المهام مهمة تاسك tasks to-do', 'corrections' => 'تصحيح الحضور تصحيح نسيت البصمة corrections fix sign in out',
         'attendance_cards' => 'كروت الحضور attendance cards', 'leave_type' => 'نوع الإجازة الإجازات leave type',
-        'attendance_compact' => 'صفحة الحضور ترتيب مختصر attendance page compact layout', 'att_page_cards' => 'كروت صفحة الحضور attendance page cards', 'my_approvals' => 'موافقاتي طلباتي الموافقات الإجازات my approvals my requests leave return holidays',
+        'attendance_compact' => 'صفحة الحضور ترتيب مختصر attendance page compact layout',
+        'attendance_hide_days' => 'صفحة الحضور إخفاء صف الأيام تحديد الفرع attendance page hide row of days set branch', 'att_page_cards' => 'كروت صفحة الحضور attendance page cards', 'my_approvals' => 'موافقاتي طلباتي الموافقات الإجازات my approvals my requests leave return holidays',
         'hub_reports' => 'تقارير مركز الطلبات hub reports', 'advances' => 'السلف سلفة مرتب advances salary loan',
         'hr_letters' => 'خطابات HR خطاب شهادة letters certificate', 'occasions' => 'المناسبات عيد ميلاد تورتة occasions birthday cake founding',
         'app_api' => 'واجهة التطبيق API التطبيق app api refresh', 'health' => 'صحة النظام الأداء system health performance',
@@ -113,6 +114,9 @@ final class FeatureSections
         'attendance_compact' => ['card' => 'ews-attendance-compact', 'tab' => 'attendance', 'label' => 'Attendance page layout',
             'fields' => ['attendance_compact_present', 'attendance_compact_enabled'], 'required' => ['attendance_compact_present'],
             'options' => ['ews_feature_attendance_compact'], 'audited' => ['ews_feature_attendance_compact']],
+        'attendance_hide_days' => ['card' => 'ews-attendance-hide-days', 'tab' => 'attendance', 'label' => 'Attendance page: row of days',
+            'fields' => ['attendance_hide_days_present', 'attendance_hide_days_enabled'], 'required' => ['attendance_hide_days_present'],
+            'options' => ['ews_feature_attendance_hide_days'], 'audited' => ['ews_feature_attendance_hide_days']],
         'my_approvals' => ['card' => 'ews-my-approvals', 'tab' => 'requests', 'label' => 'My approvals and My requests',
             'fields' => ['my_approvals_present', 'my_approvals_enabled', 'my_requests_leave_present', 'my_requests_leave_enabled', 'leave_page_enabled',
                 'leave_return_present', 'leave_return_enabled', 'leave_holidays_present', 'leave_holidays_enabled',

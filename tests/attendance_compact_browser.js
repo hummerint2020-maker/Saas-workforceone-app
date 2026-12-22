@@ -16,7 +16,7 @@ const wp = (process.env.WP_CLI || 'wp').split(' ').filter(Boolean);
 const php = code => execFileSync(wp[0], wp.slice(1).concat(['eval', 'global $wpdb;$p=$wpdb->prefix;' + code])).toString().trim();
 let ok = 0, fail = 0;
 const check = (name, cond, extra) => { if (cond) { ok++; console.log('PASS ' + name); } else { fail++; console.log('FAIL ' + name + (extra !== undefined ? '  | ' + JSON.stringify(extra) : '')); } };
-const KEYS = ['attendance_compact', 'attendance_cards', 'leave_type', 'office_minimum', 'schedule_planner', 'week_lock', 'schedule_change'].map(k => 'ews_feature_' + k)
+const KEYS = ['attendance_compact', 'attendance_hide_days', 'attendance_cards', 'leave_type', 'office_minimum', 'schedule_planner', 'week_lock', 'schedule_change'].map(k => 'ews_feature_' + k)
   .concat(['ews_office_minimum', 'ews_branch_settings', 'ews_attendance_page_cards', 'ews_working_days', 'WPLANG']);
 const list = '[' + KEYS.map(k => `'${k}'`).join(',') + ']';
 const CLEAN = `foreach(['ews_schedule','ews_team_members','ews_employee_branches','ews_employee_locations_v321'] as $t)$wpdb->query("DELETE x FROM {$p}$t x JOIN {$p}ews_employees e ON e.id=x.employee_id WHERE e.domain_name LIKE 'acb%'");
@@ -29,7 +29,7 @@ const RTL = `$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); file_put_conten
   try {
     // next week, Sunday to Thursday: all of its days are still to come
     const week = php(CLEAN + `foreach(['attendance_cards','leave_type','office_minimum','schedule_planner'] as $k)update_option('ews_feature_'.$k,1,false);
-      foreach(['attendance_compact','week_lock','schedule_change'] as $k)update_option('ews_feature_'.$k,0,false);
+      foreach(['attendance_compact','attendance_hide_days','week_lock','schedule_change'] as $k)update_option('ews_feature_'.$k,0,false);
       delete_option('ews_attendance_page_cards');update_option('ews_working_days',[0,1,2,3,4],false);
       update_option('ews_office_minimum',['min'=>5000,'statuses'=>['Office'],'mgr'=>1,'mgr_min'=>1],false);
       update_option('ews_branch_settings',['mode'=>'schedule','allow_others'=>1],false);
@@ -124,6 +124,25 @@ const RTL = `$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); file_put_conten
       check(`${dir} phone: each day keeps its counters`, await page.locator('.ews-day-quick .wfo-om-day').first().isVisible() && await page.locator('.ews-day-quick .wfo-mom-day').first().isVisible());
       check(`${dir} phone: the filters keep their names for a screen reader`, await page.evaluate(() => [...document.querySelectorAll('.ews-att-filter>span')].every(e => getComputedStyle(e).display !== 'none' && e.textContent.trim())));
     }
+    // the row of days hidden (3.31.199), with either layout
+    const a0 = php('echo (int)$wpdb->get_var("SELECT MAX(id) FROM {$p}ews_audit_log");');
+    v = await (async () => { await page.setViewportSize({ width: 1366, height: 900 }); await page.goto(B + '/wp-admin/admin.php?page=ews31-features', { waitUntil: 'load' });
+      const off = !await page.locator('#ews-attendance-hide-days input[name=attendance_hide_days_enabled]').isChecked(); await save({ attendance_hide_days_present: 1, attendance_hide_days_enabled: 1 });
+      await save({});
+      return [off, php("echo (int)get_option('ews_feature_attendance_hide_days'),'|',(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$p}ews_audit_log WHERE action='attendance_hide_days_feature_update' AND id>$a0\");".replace('$a0', a0))]; })();
+    check('"hide the row of days" is off by default, saved from Features with one line in the Audit Log, and kept by a save without the card', v[0] && v[1] === '1|1', v);
+    for (const compact of [1, 0]) for (const w of [1366, 390]) {
+      php(`update_option('ews_feature_attendance_compact',${compact},false);`); await page.setViewportSize({ width: w, height: 900 }); await open();
+      const m = await page.evaluate(() => ({ set: document.querySelectorAll('[data-ews-fill-day],[data-ews-fill-branch]').length, row: !!(document.querySelector('.ews-day-quick-actions') || {}).offsetParent, count: [...document.querySelectorAll('.wfo-om-day')].filter(e => e.offsetParent).length,
+        search: !!document.getElementById('ews-att-search').offsetParent, filters: [...document.querySelectorAll('.ews-att-filter select')].filter(e => e.offsetParent).length, side: document.documentElement.scrollWidth - innerWidth }));
+      check(`row of days hidden, compact ${compact}, ${w}: no "Set…" or "Branch…"; the search, both filters and one counter a day stay`, m.set === 0 && m.row === (w === 390) && m.count === 5 && m.search && m.filters === 2 && m.side <= 0, m);
+      if (process.env.ACB_SHOTS) await page.screenshot({ path: `${process.env.ACB_SHOTS}/hide-${compact}-${w}.png` });
+    }
+    await page.locator('.wfo-attg-chip[data-ews-cell]').first().click(); await page.locator('.wfo-attg-picker-list [data-value="Business Trip"]').click();
+    check('...and a person\'s day is still changed from the list', await page.locator('.ews-att-day.is-changed').count() === 1);
+    php("update_option('ews_feature_office_minimum',0,false);"); await open();
+    check('...with no office minimum the row is gone on a phone too', await page.locator('.ews-day-quick').count() === 0 && await page.locator('#ews-att-search').isVisible());
+    php("update_option('ews_feature_office_minimum',1,false);update_option('ews_feature_attendance_hide_days',0,false);update_option('ews_feature_attendance_compact',1,false);");
     // five cards (Leave type off, the default), and seven working days
     php("update_option('ews_feature_leave_type',0,false);update_option('ews_working_days',[0,1,2,3,4,5,6],false);@unlink(WPMU_PLUGIN_DIR.'/ews-e2e-rtl-acb.php');");
     for (const w of [901, 1024, 1101, 1240, 1366]) {

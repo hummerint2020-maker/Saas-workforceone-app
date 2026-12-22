@@ -46,6 +46,7 @@
  * @var string[] $cards_shown  the cards to print, in order (3.31.152, AttendancePageCards::shown(); all five by default)
  * @var array{total:int,split:list<array{0:string,1:int}>,other:int,line:string}|null $leave_card  the Leave days card (3.31.152); null when Leave type is off
  * @var bool $compact  the compact layout (3.31.198, docs/tasks/attendance-compact.md); off: the page as before
+ * @var bool $hide_days  the row of days ("Set…", "Branch…") is hidden (3.31.199); a phone keeps its counters there
  * @var array<int,array<string,int>> $held  the days held by an approved leave (Leave return, 3.31.161): locked; [] when off
  */
 if (!defined('ABSPATH')) exit;
@@ -98,6 +99,7 @@ $stats_cls = (in_array('leave', $cards_shown, true) ? ' has-leave' : '') . (coun
 $leave_split = $leave_card ? (string) $leave_card['line'] : '';
 $plan_dots = ['office' => __('Office', 'workforce-one'), 'wfh' => __('WFH', 'workforce-one'), 'leave' => __('Leave', 'workforce-one'), 'trip' => __('Business Trip', 'workforce-one')];
 $compact = !empty($compact);
+$hide_days = !empty($hide_days);
 $wl_readonly = $week_lock && $week_lock['locked'] && !$week_lock['override'];
 // Change requests to HR (3.31.169): a final week is changed as before, and the changes go to HR as one request.
 $sc = $sc ?? null;
@@ -224,7 +226,7 @@ if ($sc_mode) $wl_readonly = false;
 
     <section class="ews-att-controls wfo-att-card">
         <div class="ews-att-control-head">
-            <div class="ews-att-control-title"><strong><?php esc_html_e('Schedule Controls', 'workforce-one'); ?></strong><span><?php echo $list['paged'] ? esc_html__('Set the planned schedule for everyone on this page on a specific day.', 'workforce-one') : esc_html__('Set the planned schedule for everyone on a specific day.', 'workforce-one'); ?></span></div>
+            <div class="ews-att-control-title"><strong><?php esc_html_e('Schedule Controls', 'workforce-one'); ?></strong><?php if (!$hide_days): ?><span><?php echo $list['paged'] ? esc_html__('Set the planned schedule for everyone on this page on a specific day.', 'workforce-one') : esc_html__('Set the planned schedule for everyone on a specific day.', 'workforce-one'); ?></span><?php endif; ?></div>
             <?php if ($list['paged']): // a long list: search (Enter) and team filter run on the server ?>
             <form method="get" class="ews-att-tools" data-ews-server-list><?php foreach ($list_keep as $k => $v): ?><input type="hidden" name="<?php echo esc_attr($k); ?>" value="<?php echo esc_attr($v); ?>"><?php endforeach; ?>
             <?php else: ?>
@@ -246,23 +248,25 @@ if ($sc_mode) $wl_readonly = false;
             </form>
             <?php endif; ?>
         </div>
-        <?php if (!empty($office_min['scope'])) include __DIR__ . '/office-minimum-scope.php'; /* by department (3.31.154) */ ?><div class="ews-day-quick-actions">
+        <?php if (!empty($office_min['scope'])) include __DIR__ . '/office-minimum-scope.php'; /* by department (3.31.154) */ ?><?php if (!$hide_days || $office_min): ?><div class="ews-day-quick-actions<?php echo $hide_days ? ' is-counts' : ''; ?>">
             <?php foreach ($dates as $i => $d): ?>
                 <div class="ews-day-quick <?php echo $d === $today ? 'is-today' : ''; ?>">
-                    <label for="wfo-fill-<?php echo (int) $i; ?>"><?php echo esc_html(date_i18n('D', strtotime($d))); ?><small><?php echo esc_html(date_i18n('d M', strtotime($d))); ?></small></label>
+                    <label<?php if (!$hide_days): ?> for="wfo-fill-<?php echo (int) $i; ?>"<?php endif; ?>><?php echo esc_html(date_i18n('D', strtotime($d))); ?><small><?php echo esc_html(date_i18n('d M', strtotime($d))); ?></small></label>
+<?php if (!$hide_days): ?>
                     <select id="wfo-fill-<?php echo (int) $i; ?>" data-ews-fill-day="<?php echo (int) $i; ?>"<?php echo $wl_readonly ? ' disabled' : ''; ?>>
                         <option value=""><?php esc_html_e('Set…', 'workforce-one'); ?></option>
                         <?php foreach ($statuses as $s): ?><option value="<?php echo esc_attr($s); ?>"><?php echo esc_html($s); ?></option><?php endforeach; ?>
                     </select>
+<?php endif; ?>
                     <?php if (!$compact) echo $om_counter($d); // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped above ?>
-                    <?php if ($branch): ?><select class="wfo-attg-fill-branch" data-ews-fill-branch="<?php echo (int) $i; ?>"<?php echo $wl_readonly ? ' disabled' : ''; ?> aria-label="<?php echo esc_attr(sprintf(/* translators: %s: day */ __('Branch for everyone on %s', 'workforce-one'), date_i18n('D d M', strtotime($d)))); ?>">
+                    <?php if ($branch && !$hide_days): ?><select class="wfo-attg-fill-branch" data-ews-fill-branch="<?php echo (int) $i; ?>"<?php echo $wl_readonly ? ' disabled' : ''; ?> aria-label="<?php echo esc_attr(sprintf(/* translators: %s: day */ __('Branch for everyone on %s', 'workforce-one'), date_i18n('D d M', strtotime($d)))); ?>">
                         <option value=""><?php esc_html_e('Branch…', 'workforce-one'); ?></option>
                         <option value="main"><?php esc_html_e('Their main branch', 'workforce-one'); ?></option>
                         <?php foreach ($branch['names'] as $bid => $bname): ?><option value="<?php echo (int) $bid; ?>"><?php echo esc_html($bname); ?></option><?php endforeach; ?>
                     </select><?php endif; ?><?php if ($compact) echo $om_counter($d); // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped above ?>
                 </div>
             <?php endforeach; ?>
-        </div>
+        </div><?php endif; echo "\n"; ?>
         <div class="ews-att-plan-legend"><?php foreach ($plan_dots as $k => $l): ?><span><i class="<?php echo esc_attr($k); ?>"></i> <?php echo esc_html($l); ?></span><?php endforeach; ?></div>
     </section>
 

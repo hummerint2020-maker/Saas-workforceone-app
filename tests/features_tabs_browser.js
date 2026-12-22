@@ -59,7 +59,7 @@ let loads = 0;   // a new query string each time: a link that changes only the #
     // ------------------------------------------------------------ tabs, links, search
     const selected = () => p.evaluate(() => (document.querySelector('.fl-tab[aria-selected="true"]') || {}).getAttribute('data-tab'));
     const visibleCards = () => p.evaluate(() => [].filter.call(document.querySelectorAll('.fl-card'), c => c.offsetParent !== null).map(c => c.getAttribute('data-section') || 'info'));
-    check('six tabs; the first is open and only its cards show', await p.locator('.fl-tab').count() === 6 && await selected() === 'attendance' && (await visibleCards()).every(s => ['corrections', 'attendance_cards', 'att_page_cards', 'attendance_compact', 'signin_attempts', 'presence', 'breaks', 'early_leave', 'face'].includes(s)), await visibleCards());
+    check('six tabs; the first is open and only its cards show', await p.locator('.fl-tab').count() === 6 && await selected() === 'attendance' && (await visibleCards()).every(s => ['corrections', 'attendance_cards', 'att_page_cards', 'attendance_compact', 'attendance_hide_days', 'signin_attempts', 'presence', 'breaks', 'early_leave', 'face'].includes(s)), await visibleCards());
     check('...and the page did not jump down', await p.evaluate(() => scrollY) === 0);
     await p.click('#fl-tab-people');
     check('a tab opens by click', await selected() === 'people' && (await visibleCards()).includes('tasks'));

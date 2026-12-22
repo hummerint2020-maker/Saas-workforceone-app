@@ -13926,3 +13926,12 @@ msgstr "نفس صفحة الحضور في مساحة أقل، فيبدأ الم�
 
 msgid "Attendance page layout"
 msgstr "ترتيب صفحة الحضور"
+
+msgid "Attendance page: hide the row of days"
+msgstr "صفحة الحضور: إخفاء صف الأيام"
+
+msgid "Takes \"Set…\" and \"Branch…\" above each day off the Attendance page, so a day is not set for everyone from there. The search and the filters stay, and each person's day is still changed from the list. On a phone the office minimum counters stay in their place. Off: the row shows, as it does today."
+msgstr "يزيل «تحديد…» و«الفرع…» من فوق كل يوم في صفحة الحضور، فلا يُحدَّد يوم للجميع من هناك. يبقى البحث والتصفية، ويبقى تغيير يوم كل شخص من القائمة. على الهاتف تبقى عدادات الحد الأدنى للمكتب في مكانها. عند الإيقاف: يظهر الصف كما هو اليوم."
+
+msgid "Attendance page: row of days"
+msgstr "صفحة الحضور: صف الأيام"
