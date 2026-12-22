@@ -18,11 +18,13 @@
 
     function files(box) {
         var err = $('[data-an-file-error]', box), max = +box.dataset.max;
+        // Together too: a form larger than the server takes arrives empty, and what was typed goes with it.
+        function total() { return $$('input[type=file]', box).reduce(function (n, i) { return n + (i.files && i.files[0] ? i.files[0].size : 0); }, 0); }
         $$('[data-an-file]', box).forEach(function (f) {
             var input = $('input[type=file]', f), name = $('[data-an-name]', f), clear = $('[data-an-clear]', f);
             function show() {
                 var x = input.files && input.files[0];
-                if (x && max && x.size > max) { input.value = ''; x = null; err.textContent = box.dataset.tooBig; err.hidden = false; } else err.hidden = true;
+                if (x && max && x.size > max) { input.value = ''; x = null; err.textContent = box.dataset.tooBig; err.hidden = false; } else if (x && +box.dataset.total && total() > +box.dataset.total) { input.value = ''; x = null; err.textContent = box.dataset.tooMany; err.hidden = false; } else err.hidden = true;
                 name.textContent = x ? x.name : name.dataset.empty;
                 clear.hidden = !x;
             }

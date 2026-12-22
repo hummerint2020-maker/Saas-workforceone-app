@@ -102,6 +102,7 @@ final class InboxMemoryStore implements InboxStore
         if (!$r || ($unreadOnly && $r->is_read)) return false;
         $r->is_read = 1; $r->read_at = $at; return true;
     }
+    public function markReadAbout(int $userId, string $entity, int $entityId, string $at): int { return 0; }
     public function markAllRead(int $userId, string $at): void { foreach ($this->records as $id => $r) $this->markRead($id, $userId, $at, true); }
     public function deleteBefore(string $cutoff): void {}
 }

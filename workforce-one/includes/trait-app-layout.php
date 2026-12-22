@@ -118,8 +118,10 @@ trait EWS_App_Layout_Trait {
             $item=array_merge($def,(isset($cfg[$key])&&is_array($cfg[$key]))?$cfg[$key]:[]);
             $desktop=sanitize_text_field((string)($item['label']??''))?:$def['label'];
             $mobile=sanitize_text_field((string)($item['mobile_label']??''))?:$def['mobile_label'];
+            // The narrow side menu may break this long word, with a hyphen (3.31.205).
+            $long=$key==='announcements' && $desktop==='Announcements' && $i18n[$desktop]==='Announcements';
             $items[]=['key'=>$key,'icon'=>$def['icon'],'url'=>$this->app_view_url($key),'count'=>$with_counts&&$key==='approvals'?$this->my_approvals_count():0,
-                'desktop_label'=>$i18n[$desktop]??$desktop,'mobile_label'=>$i18n[$mobile]??$mobile,
+                'desktop_label'=>$long?"Announce\u{AD}ments":($i18n[$desktop]??$desktop),'mobile_label'=>$i18n[$mobile]??$mobile,
                 'desktop_visible'=>!empty($item['desktop_visible']),'mobile_visible'=>!empty($item['mobile_visible']),
                 'desktop_order'=>(int)($item['desktop_order']??$def['desktop_order']),'mobile_order'=>(int)($item['mobile_order']??$def['mobile_order'])];
         }

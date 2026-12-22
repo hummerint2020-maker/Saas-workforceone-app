@@ -104,6 +104,8 @@ final class AnnouncementsTest extends TestCase
         $this->assertTrue(R::canRemind(null, self::NOW));
         $this->assertFalse(R::canRemind('2026-12-21 14:00:01', self::NOW));
         $this->assertTrue(R::canRemind('2026-12-21 14:00:00', self::NOW));
+        $this->assertFalse(R::canRemind(null, self::NOW, '2026-12-22 09:00:01'), 'not within an hour of sending');
+        $this->assertTrue(R::canRemind(null, self::NOW, '2026-12-22 09:00:00'));
         $this->assertFalse(R::plannedLate('2026-12-21 10:00:00', self::NOW));
         $this->assertTrue(R::plannedLate('2026-12-21 09:59:59', self::NOW));
         $this->assertSame('2027-01-01', R::addDays('2026-12-31', 1));

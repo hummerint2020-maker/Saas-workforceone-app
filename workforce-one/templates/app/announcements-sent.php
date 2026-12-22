@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) exit;
 use WorkforceOne\Ui\Icons;
 // phpcs:disable WordPress.Security.EscapeOutput -- Icons::svg() is static markup
 $tab_on = 'sent';
-$state = ['draft' => __('Draft', 'workforce-one'), 'planned' => __('Planned', 'workforce-one'), 'stopped' => __('Not sent', 'workforce-one'), 'ended' => __('Ended', 'workforce-one'), 'withdrawn' => __('Withdrawn', 'workforce-one')];
+$state = ['draft' => __('Draft', 'workforce-one'), 'planned' => __('Scheduled', 'workforce-one'), 'stopped' => __('Not sent', 'workforce-one'), 'ended' => __('Ended', 'workforce-one'), 'withdrawn' => __('Withdrawn', 'workforce-one')];
 ?>
 <div class="wfo-an">
     <?php include __DIR__ . '/announcements-top.php'; ?>
@@ -27,7 +27,7 @@ $state = ['draft' => __('Draft', 'workforce-one'), 'planned' => __('Planned', 'w
         <?php foreach ($rows as $r): $has = in_array($r['st'], ['live', 'ended', 'withdrawn'], true); ?>
         <a class="an-tr" href="<?php echo esc_url($r['url']); ?>"><span class="an-ti"><b dir="auto"><?php echo esc_html($r['title']); ?></b><?php if ($r['important']): ?><em class="an-k is-important"><?php esc_html_e('Important', 'workforce-one'); ?></em><?php endif; ?><?php if (isset($state[$r['st']])): ?><em class="an-k is-<?php echo esc_attr($r['st']); ?>"><?php echo esc_html($state[$r['st']]); ?></em><?php endif; ?><?php if ($r['by'] !== ''): ?><small dir="auto"><?php echo esc_html($r['by']); ?></small><?php endif; ?></span>
             <span class="an-c" dir="auto"><?php echo esc_html($r['to']); ?></span><span class="an-c"><?php echo esc_html($r['when']); ?></span>
-            <span class="an-c"><?php if ($has): ?><em class="an-mb" aria-hidden="true"><i style="width:<?php echo (int) $r['percent']; ?>%"></i></em><?php echo esc_html(number_format_i18n($r['done']) . ' / ' . number_format_i18n($r['total'])); ?><?php else: ?>—<?php endif; ?></span></a>
+            <span class="an-c"><?php if ($has): ?><em class="an-mb" aria-hidden="true"><i style="width:<?php echo (int) $r['percent']; ?>%"></i></em><bdi dir="ltr"><?php echo esc_html(number_format_i18n($r['done']) . ' / ' . number_format_i18n($r['total'])); ?></bdi><?php else: ?>—<?php endif; ?></span></a>
         <?php endforeach; ?>
     </div>
     <?php else: ?><div class="an-card an-empty"><?php echo Icons::svg('megaphone', 30, 1.8); ?><b><?php esc_html_e('Nothing sent yet', 'workforce-one'); ?></b><small><?php esc_html_e('Write the first one with "New announcement". You check who gets it before it goes.', 'workforce-one'); ?></small></div><?php endif; ?>

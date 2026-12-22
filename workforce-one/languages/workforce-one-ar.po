@@ -14803,3 +14803,24 @@ msgstr[5] "%s شخص قرأوا النص كما كان."
 
 msgid "This site's scheduled jobs have not run for a while, so it may go later than its time, or not at all after a day. Tell the site's administrator."
 msgstr "المهام المجدولة لهذا الموقع لم تعمل منذ فترة، فقد يُرسل بعد موعده، أو لا يُرسل إذا مرّ يوم. أبلغ مسؤول الموقع."
+
+msgid "It was sent less than an hour ago. Give them time, then remind them."
+msgstr "أُرسل قبل أقل من ساعة. أمهلهم قليلًا ثم ذكّرهم."
+
+msgid "The draft was deleted."
+msgstr "تم حذف المسودة."
+
+msgid "Delete the draft"
+msgstr "احذف المسودة"
+
+msgid "It was never sent. It is deleted with its files, and cannot come back."
+msgstr "لم يُرسل أبدًا. سيُحذف مع ملفاته ولا يمكن إرجاعه."
+
+msgid "Yes, delete it"
+msgstr "نعم، احذفه"
+
+msgid "You can remind them from an hour after it was sent."
+msgstr "يمكنك تذكيرهم بعد ساعة من الإرسال."
+
+msgid "Open the file"
+msgstr "افتح الملف"

@@ -265,7 +265,7 @@ trait EWS_Announcements_Trait {
             'edited'=>__('The change is saved.','workforce-one'),
             /* translators: %s: number of people, e.g. "52 people" */
             'asked'=>sprintf(__('The change is saved, and %s are asked again.','workforce-one'),$people),
-            'withdrawn'=>__('Withdrawn. It is no longer in anyone\'s list.','workforce-one'),'stopped'=>__('Stopped. It will not be sent.','workforce-one'),
+            'withdrawn'=>__('Withdrawn. It is no longer in anyone\'s list.','workforce-one'),'stopped'=>__('Stopped. It will not be sent.','workforce-one'),'deleted'=>__('The draft was deleted.','workforce-one'),
             /* translators: %s: number of people, e.g. "12 people" */
             'reminded'=>sprintf(__('Reminded %s.','workforce-one'),$people).$away];
         if(isset($ok[$done]))return ['type'=>'success','text'=>$ok[$done]];
@@ -281,7 +281,7 @@ trait EWS_Announcements_Trait {
             'confirm_before_send'=>__('"Confirm by" must be on or after the day it is sent.','workforce-one'),'until_before_confirm'=>__('"Show until" must be on or after today, the day it is sent and "Confirm by".','workforce-one'),
             'new_needs_until'=>__('"New employees too" needs a "Show until" date.','workforce-one'),
             'changed'=>__('It was changed in the meantime. Check it, then try again.','workforce-one'),'text_changed'=>__('The text changed since you opened it. Please read it again, then confirm.','workforce-one'),
-            'same'=>__('Nothing was changed.','workforce-one'),'reminded'=>__('They were reminded less than a day ago. Try again tomorrow.','workforce-one'),'nobody_left'=>__('Everyone has read it.','workforce-one'),
+            'same'=>__('Nothing was changed.','workforce-one'),'reminded'=>__('They were reminded less than a day ago. Try again tomorrow.','workforce-one'),'just_sent'=>__('It was sent less than an hour ago. Give them time, then remind them.','workforce-one'),'nobody_left'=>__('Everyone has read it.','workforce-one'),
             'access'=>__('You do not have permission to perform this action.','workforce-one'),'gone'=>__('This announcement is not available.','workforce-one'),'save'=>__('It could not be saved. Try again.','workforce-one'),
             /* translators: %s: the largest file size, e.g. "10 MB" */
             'files_size'=>sprintf(__('A file is larger than %s. Send a smaller copy.','workforce-one'),size_format($this->private_files_max_bytes())),
@@ -327,6 +327,7 @@ trait EWS_Announcements_Trait {
         if($id){
             $a=$q->one((int)$emp->id,$id);
             $st=$a?Rules::state($a,$today):'';
+            if($a)$this->notification_read_about('announcement',$id);   // however it was opened
             if($st==='live'){
                 // A browser fetching ahead has not shown it to anyone.
                 $purpose=strtolower((string)sanitize_text_field(wp_unslash(($_SERVER['HTTP_SEC_PURPOSE']??'').($_SERVER['HTTP_PURPOSE']??''))));
@@ -412,13 +413,13 @@ trait EWS_Announcements_Trait {
         foreach($rows as $r){$s=ReadStats::of($r,$imp);if(in_array($s,['opened','waiting','no_account'],true)){$r->read=$s;$wait[]=$r;}}
         usort($wait,function($x,$y){return [$x->read==='no_account',$x->read!=='opened']<=>[$y->read==='no_account',$y->read!=='opened'];});
         $until=$wait && $st==='live'?$this->leave_approved_until(array_map(function($r){return (int)$r->employee_id;},$wait),current_time('Y-m-d')):[];
-        $names=[];
-        foreach($wait as $r)$names[]=['name'=>(string)$r->name,'initials'=>\WorkforceOne\Employees\ProfileSummary::initials((string)$r->name),'tone'=>(int)$r->employee_id%5,'dept'=>(string)$r->department,'state'=>$r->read,
+        $names=['wait'=>[],'none'=>[]];
+        foreach($wait as $r)$names[$r->read==='no_account'?'none':'wait'][]=['name'=>(string)$r->name,'initials'=>\WorkforceOne\Employees\ProfileSummary::initials((string)$r->name),'tone'=>(int)$r->employee_id%5,'dept'=>(string)$r->department,'state'=>$r->read,
             'picture'=>$this->employee_picture_url($r),'leave'=>isset($until[(int)$r->employee_id])?$this->announce_day($until[(int)$r->employee_id]):''];
         $level=$base['level'];$may=function($w)use($level,$own,$st){return Rules::may($w,$level,$own,$st);};
         return $this->render_template('app/announcement-reads',$base+['a'=>$a,'v'=>$this->announce_with_files([$this->announce_view($a,$own)])[0],'st'=>$st,'own'=>$own,'sent_label'=>$a->sent_at?$this->announce_when($a->sent_at,true):($a->send_at?$this->announce_when($a->send_at,true):''),
-            'sum'=>ReadStats::summary($rows,$imp),'deps'=>ReadStats::byDepartment($rows,$imp),'wait'=>$names,'may'=>['edit'=>$may('edit'),'withdraw'=>$may('withdraw'),'remind'=>$may('remind'),'export'=>$may('export')],
-            'can_remind'=>Rules::canRemind($a->reminded_at?:null,current_time('mysql')),'reminded'=>$a->reminded_at?$this->announce_when($a->reminded_at,true):'','reason'=>$this->announce_stop_text((string)$a->stop_reason),
+            'sum'=>ReadStats::summary($rows,$imp),'deps'=>ReadStats::byDepartment($rows,$imp),'wait'=>$names['wait'],'none'=>$names['none'],'may'=>['edit'=>$may('edit'),'withdraw'=>$may('withdraw'),'remind'=>$may('remind'),'export'=>$may('export')],
+            'can_remind'=>Rules::canRemind($a->reminded_at?:null,current_time('mysql'),(string)$a->round_at),'just_sent'=>!Rules::canRemind(null,current_time('mysql'),(string)$a->round_at),'reminded'=>$a->reminded_at?$this->announce_when($a->reminded_at,true):'','reason'=>$this->announce_stop_text((string)$a->stop_reason),
             'until'=>$a->show_until?$this->announce_day($a->show_until):'','withdrawn'=>$a->withdrawn_at?$this->announce_when($a->withdrawn_at,true):'','edit_url'=>$this->announce_url(['ann'=>$id,'ann_act'=>'edit']),
             'export_url'=>wp_nonce_url(admin_url('admin-post.php?action=ews_announce_export&ann='.$id),'ews_announce_export_'.$id),'back_url'=>$own?$base['sent_url']:$this->announce_url(['ann_tab'=>'sent','ann_by'=>'all'])]);
     }
@@ -631,11 +632,21 @@ trait EWS_Announcements_Trait {
         $this->announce_back(['ann'=>$id,'ann_act'=>'reads','ann_done'=>'withdrawn']);
     }
 
+    /** One that was never sent, thrown away with its files. */
+    public function announce_discard_action(){
+        $a=$this->announce_guard('discard','plan');$id=(int)$a->id;
+        if(!$this->announce_store()->deleteDraft($id))$this->announce_back(['ann_tab'=>'sent','ann_error'=>'changed']);
+        $this->announce_drop_files([(int)$a->photo_id,(int)$a->pdf_id]);
+        $this->audit('announcement_draft_deleted','announcement',$id,'');
+        $this->announce_back(['ann_tab'=>'sent','ann_done'=>'deleted']);
+    }
+
     /** "Remind them": once in 20 hours; someone on leave gets it when they are back. */
     public function announce_remind_action(){
         $a=$this->announce_guard('remind','remind');$id=(int)$a->id;$now=current_time('mysql');$back=['ann'=>$id,'ann_act'=>'reads'];
         $ids=array_map(function($r){return (int)$r->employee_id;},$this->announce_query()->notDone($id,(int)$a->round,(bool)(int)$a->important));
         if(!$ids)$this->announce_back($back+['ann_error'=>'nobody_left']);
+        if(!Rules::canRemind(null,$now,(string)$a->round_at))$this->announce_back($back+['ann_error'=>'just_sent']);
         if(!$this->announce_store()->claimRemind($id,gmdate('Y-m-d H:i:s',strtotime($now.' UTC')-Rules::REMIND_HOURS*3600),$now,get_current_user_id()))$this->announce_back($back+['ann_error'=>'reminded']);
         $n=$this->announce_store()->queue($id,'remind',$ids,$now);
         $away=min($n,count($this->leave_approved_until($ids,substr($now,0,10))));

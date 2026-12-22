@@ -18,7 +18,7 @@ use WorkforceOne\Ui\Icons;
     <?php include __DIR__ . '/announcement-by.php'; ?>
     <?php if ($an['changed']): ?><p class="an-changed"><?php echo Icons::svg('history', 16, 2); ?><?php esc_html_e('The text was changed after it was first sent.', 'workforce-one'); ?></p><?php endif; ?>
     <div class="an-text" dir="auto"><?php echo wp_kses_post(make_clickable(wpautop(esc_html($an['body'])))); ?></div>
-    <?php if ($an['pdf']): ?><a class="an-file" href="<?php echo esc_url($an['pdf']['url']); ?>" target="_blank" rel="noopener"><span class="an-pdf" aria-hidden="true">PDF</span><span><b dir="auto"><?php echo esc_html($an['pdf']['name']); ?></b><small><?php echo esc_html($an['pdf']['size']); ?></small></span><em><?php esc_html_e('Open', 'workforce-one'); ?></em></a><?php endif; ?>
+    <?php if ($an['pdf']): ?><a class="an-file" href="<?php echo esc_url($an['pdf']['url']); ?>" target="_blank" rel="noopener"><span class="an-pdf" aria-hidden="true">PDF</span><span><b dir="auto"><?php echo esc_html($an['pdf']['name']); ?></b><small><?php echo esc_html($an['pdf']['size']); ?></small></span><em><?php esc_html_e('Open the file', 'workforce-one'); ?></em></a><?php endif; ?>
     <?php if ($an['important'] && $an['confirmed'] !== ''): ?>
     <p class="an-done"><?php echo Icons::svg('check', 18, 2.4); ?><?php echo esc_html(sprintf(/* translators: %s: day and time */ __('You confirmed it: %s', 'workforce-one'), $an['confirmed'])); ?></p>
     <?php elseif ($an['important']): ?>

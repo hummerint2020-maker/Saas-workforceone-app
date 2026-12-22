@@ -28,7 +28,7 @@ $rest = count($no_account) - count($names);
     <a class="an-back" href="<?php echo esc_url($back_url); ?>"><?php echo Icons::svg('chevron', 16, 2.2); ?><?php $planned ? esc_html_e('Sent by you', 'workforce-one') : esc_html_e('New announcement', 'workforce-one'); ?></a>
     <?php include __DIR__ . '/announcements-top.php'; ?>
     <div class="an-card an-form">
-        <h1><?php $planned ? esc_html_e('Planned', 'workforce-one') : esc_html_e('Check, then send', 'workforce-one'); ?></h1>
+        <h1><?php $planned ? esc_html_e('Scheduled', 'workforce-one') : esc_html_e('Check, then send', 'workforce-one'); ?></h1>
         <div class="an-prev"><?php if ($v['important']): ?><span class="an-tag"><?php echo Icons::svg('alert', 14, 2.2); ?><?php esc_html_e('Important', 'workforce-one'); ?></span><?php endif; ?><h3 dir="auto"><?php echo esc_html($v['title']); ?></h3><p dir="auto"><?php echo esc_html($v['excerpt']); ?></p><?php if ($v['photo'] || $v['pdf']): ?><small dir="auto"><?php echo esc_html(implode(' · ', array_filter([$v['photo']['name'] ?? '', $v['pdf']['name'] ?? '']))); ?></small><?php endif; ?></div>
         <ul class="an-sum">
             <li><?php echo Icons::svg('bell', 17, 2); ?><span><b><?php echo esc_html($people_n($n)); ?></b> · <?php echo esc_html($v['to']); ?><br><small><?php echo esc_html($send_label === '' ? __('A notification now', 'workforce-one') : sprintf(/* translators: %s: day and time */ __('A notification: %s', 'workforce-one'), $send_label)); ?></small></span></li>

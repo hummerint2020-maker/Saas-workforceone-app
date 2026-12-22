@@ -362,3 +362,7 @@ Performance (`tests/load/announcements.py`; 3,000 employees, 100 past announceme
 - Dashboard 52 ms with it on, 51 ms off, one query more; list 60 ms; form 86 ms; check 79 ms; "Sent by you" 274 ms; who has read it 120 ms.
 - Sending to 3,000: the button answers in 0.2 s; the rest go at about 700 a second. The five-minute job with nothing to do: 6 ms, 7 queries.
 - 200 people opening and confirming, 20 at once: 95% under 0.4 s, none lost.
+
+Tried by hand (owner: "جرب انت على السرفر عندك و شوف المشاكل"), fixed in 3.31.206: a poster cut in the reading page; the bell still counting one
+already read; people without an account inside "Not confirmed"; 4 / 10 shown as 10 / 4 in Arabic; "Remind them" possible seconds after sending; no way
+to delete a draft; narrow words beside a date on a phone; two files too large together losing the text; two Arabic words ("Open", "Planned").

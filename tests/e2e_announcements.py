@@ -201,6 +201,8 @@ def main():
     p = page(hr, ann=r['ann'], ann_act='new', ann_error='title')
     check('something missing: said, and nothing typed is lost', r.get('ann_error') == 'title' and 'Kept text' in p and 'Write a title' in p, r)
     check('a draft is its writer\'s alone', 'Kept text' not in page(adm, ann=r['ann'], ann_act='new') and 'Kept text' not in page(adm, ann=r['ann']))
+    s = go(hr, hidden(form(p, 'ews_announce_discard')))
+    check('a draft can be deleted', s.get('ann_done') == 'deleted' and not q("SELECT id FROM {p}ews_announcements WHERE id=%d" % int(r['ann'])), s)
     r = draft(hr, title='New policy <b>x</b>', body='First line\n\nhttps://example.com/a & b', important='1', confirm_by=day(3), show_until=day(30), new_too='1')
     p = page(hr, ann=r['ann'], ann_act='check')
     n = int(re.search(r'Send to ([\d,]+) p', p).group(1).replace(',', ''))
@@ -230,6 +232,7 @@ def main():
     s = go(out, c)
     check('confirmed; it leaves the Dashboard', s.get('ann_done') == 'confirmed' and 'data-home-announcement' not in out.req('/app/')[1] and 'You confirmed it' in page(out, ann=a2), s)
     page(out, ann=a3)
+    check('its notification is read too, though it was opened from the list', q("SELECT is_read FROM {p}ews_notifications WHERE user_id=%d AND entity_id=%d" % (ids['out'][1], a3))[0]['is_read'] == '1')
     check('an ordinary one is read by opening', 'ews_announce_confirm' not in page(out, ann=a3) and len(q("SELECT id FROM {p}ews_announcement_reads WHERE announcement_id=%d AND employee_id=%d" % (a3, ids['out'][0]))) == 1)
     p = page(hr, ann=a2, ann_act='reads')
     check('who has read it: 1 of all', '<b>1</b>' in p and ('of %d confirmed' % actives) in p.replace(',', ''), re.findall(r'an-big">.*?</div>', p))
@@ -258,7 +261,11 @@ def main():
     check('...also by a posted form', one(a2)['status'] == 'sent')
 
     # ---------------------------------------------------------------- remind
+    s = go(hr, hidden(form(page(hr, ann=a2, ann_act='reads'), 'ews_announce_remind')))
+    check('Remind them: not within an hour of asking', s.get('ann_error') == 'just_sent', s)
+    php("""$wpdb->query("UPDATE {$p}ews_announcements SET round_at=DATE_SUB(round_at,INTERVAL 2 HOUR) WHERE id=%d");""" % a2)
     p = page(hr, ann=a2, ann_act='reads')
+    check('...people without an account are counted apart', re.search(r'Not confirmed <i>(\d+)</i>', p).group(1) == re.sub(r'\D', '', re.search(r'of ([\d,]+) confirmed', p).group(1)) and 'no app account' in p, re.findall(r'Not confirmed <i>\d+|of [\d,]+ confirmed', p))
     php("""$wpdb->insert($p.'ews_leave_requests',['employee_id'=>%d,'start_date'=>'%s','end_date'=>'%s','status'=>'Approved','reason'=>'an-e2e']);""" % (ids['rep'][0], day(-1), day(2)))
     n0, n1 = len(notes(ids['sub'][1])), len(notes(ids['rep'][1]))
     s = go(hr, hidden(form(p, 'ews_announce_remind')))

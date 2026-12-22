@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.31.206
+### Announcements: tried by hand on a test site (owner, 2026-12-22)
+- A tall photo (a poster) is shown whole, not cut. Opening an announcement from the list also clears its notification in the bell.
+- Who has not read it: people without an app account are counted apart. Numbers like 4 / 10 read the right way in Arabic.
+- "Remind them" works from an hour after sending. A draft can be deleted.
+- On a phone a date is under its words, not in a narrow column beside them. Two files too large together are refused before sending, so
+  nothing typed is lost.
+
 ## 3.31.205
 ### Announcements (owner, 2026-12-22; `docs/tasks/announcements.md`, mockup `docs/mockups/announcements`)
 - Features → "Announcements" (`ews_feature_announcements`), **off by default**; off, nothing is read, no table exists and every page is as

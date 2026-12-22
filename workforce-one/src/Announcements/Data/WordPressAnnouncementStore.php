@@ -322,7 +322,7 @@ KEY announcement_id (announcement_id)
 
     public function deleteDraft(int $id): bool
     {
-        return $this->db->delete($this->a, ['id' => $id, 'status' => 'draft'], ['%d', '%s']) === 1;
+        return $this->db->query($this->db->prepare("DELETE FROM {$this->a} WHERE id=%d AND status IN ('draft','stopped')", $id)) === 1;
     }
 
     public function openToNew(string $today): array

@@ -97,6 +97,12 @@ const O = "['ews_feature_announcements','ews_announcements_made','ews_announce_g
     check('no department box is hidden once the search is empty', await nour.evaluate(() => [...document.querySelectorAll('.an-ck')].every(c => c.style.display !== 'none')));
     await nour.setInputFiles('[name=ann_photo]', { name: 'big.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(11 * 1048576) });
     check('a file too large is refused at once', await vis('[data-an-file-error]') && await nour.evaluate(() => document.querySelector('[name=ann_photo]').files.length) === 0);
+    await nour.evaluate(() => { document.querySelector('[data-an-files]').dataset.total = 1000; });
+    await nour.setInputFiles('[name=ann_photo]', { name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(700) });
+    await nour.setInputFiles('[name=ann_pdf]', { name: 'b.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(700) });
+    check('two files too large together: the second is refused, nothing typed is lost', await vis('[data-an-file-error]') && await nour.evaluate(() => document.querySelector('[name=ann_photo]').files.length === 1 && !document.querySelector('[name=ann_pdf]').files.length) && await nour.inputValue('[name=title]') === 'Browser');
+    await nour.locator('[data-an-clear]').first().click();
+    await nour.evaluate(() => { document.querySelector('[data-an-files]').dataset.total = 9e9; });
     await nour.setInputFiles('[name=ann_pdf]', { name: 'rules.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF') });
     await nour.press('[name=title]', 'Enter'); await nour.waitForURL(/ann_act=check/);
     const btn = await nour.locator('form .an-pri').textContent();

@@ -130,8 +130,10 @@ final class AnnouncementRules
         return $at !== '' && $now >= $at && substr($now, 0, 10) <= (string) $a->confirm_by;
     }
 
-    public static function canRemind(?string $last, string $now): bool
+    /** $roundAt: when it was sent, or asked again. Not within an hour of it: a press by mistake right after sending would tell everyone twice. */
+    public static function canRemind(?string $last, string $now, string $roundAt = ''): bool
     {
+        if ($roundAt !== '' && self::seconds($now) - self::seconds($roundAt) < 3600) return false;
         return !$last || self::seconds($now) - self::seconds($last) >= self::REMIND_HOURS * 3600;
     }
 

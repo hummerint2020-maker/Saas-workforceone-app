@@ -81,6 +81,7 @@ interface AnnouncementStore
     /** @return list<object> drafts nobody touched since $before */
     public function staleDrafts(string $before, int $limit): array;
 
+    /** One never sent: a draft, or a planned one that was stopped. */
     public function deleteDraft(int $id): bool;
 
     /** @return list<object> sent ones that take new employees and are still shown */
