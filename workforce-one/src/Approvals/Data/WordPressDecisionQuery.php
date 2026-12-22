@@ -70,7 +70,7 @@ final class WordPressDecisionQuery implements DecisionQuery
             return "NOT EXISTS (SELECT 1 FROM {$p}ews_approval_requests ar WHERE ar.entity_type='{$entity}' AND ar.entity_id=r.id AND ar.status<>'CANCELLED')";
         };
         $parts = [];
-        $add = function (string $table, int $kind, string $word, string $at, string $where, string $note = '0') use (&$parts, $u, $since, $limit) {
+        $add = function (string $table, int $kind, string $word, string $at, string $where, string $note = '0') use (&$parts, $since, $limit) {
             if (!$this->exists($table)) return;
             $parts[] = "(SELECT {$kind} AS k,r.id AS id,{$word} AS w,{$at} AS at,{$note} AS n FROM {$this->db->prefix}{$table} r WHERE {$at} IS NOT NULL AND {$where}"
                 . ($since !== '' ? $this->db->prepare(" AND {$at}>=%s", $since) : '') . $this->db->prepare(" ORDER BY {$at} DESC,r.id DESC LIMIT %d", $limit) . ')';
