@@ -22,7 +22,7 @@ final class Hq
     /** @return array{status: int, body: array<string, mixed>} */
     public function jobs(): array
     {
-        return $this->send('GET', '/agent/jobs?types=create', null);
+        return $this->send('GET', '/agent/jobs?types=create,resend_invite', null);
     }
 
     /** @return array{status: int, body: array<string, mixed>} */

@@ -50,10 +50,12 @@ class HQ:
     next_id = 100
 
 
-def add_job(slug, name=None, email=None):
+def add_job(slug, name=None, email=None, type_='create', payload=None):
     with HQ.lock:
         HQ.next_id += 1
-        HQ.jobs[HQ.next_id] = {'status': 'queued', 'payload': {'slug': slug, 'name': name or ('Company ' + slug), 'admin_email': email or (slug + '@example.com'), 'plan_code': 'basic'},
+        if payload is None:
+            payload = {'slug': slug} if type_ == 'resend_invite' else {'slug': slug, 'name': name or ('Company ' + slug), 'admin_email': email or (slug + '@example.com'), 'plan_code': 'basic'}
+        HQ.jobs[HQ.next_id] = {'status': 'queued', 'type': type_, 'payload': payload,
                                'claim': None, 'trace': None, 'started': False, 'result': None, 'claims': 0}
         return HQ.next_id
 
@@ -85,7 +87,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith('/wp-json/wfo-hq/v1/agent/jobs'):
             with HQ.lock:
                 queued = [i for i, j in sorted(HQ.jobs.items()) if j['status'] == 'queued']
-            self.answer(200, {'api': 1, 'jobs': [{'id': queued[0], 'type': 'create', 'queued_at': 'x'}] if queued else []})
+            self.answer(200, {'api': 1, 'jobs': [{'id': queued[0], 'type': HQ.jobs[queued[0]]['type'], 'queued_at': 'x'}] if queued else []})
         else:
             self.answer(404, {'code': 'no_route'})
 
@@ -107,8 +109,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self.answer(409, {'code': 'job_taken'})
                 job['status'], job['claims'] = 'claimed', job['claims'] + 1
                 job['claim'], job['trace'] = 'claim-%d-%d' % (jid, job['claims']), ('%032x' % (jid * 1000 + job['claims']))
-                return self.answer(200, {'api': 1, 'job': {'id': jid, 'type': 'create'}, 'claim_token': job['claim'], 'trace_id': job['trace'],
-                                         'claim_expires_at': 'x', 'renew_every': 300, 'payload': job['payload'], 'licence': {'key': KEY, 'prefix': KEY[:8]}})
+                answer = {'api': 1, 'job': {'id': jid, 'type': job['type']}, 'claim_token': job['claim'], 'trace_id': job['trace'],
+                          'claim_expires_at': 'x', 'renew_every': 300, 'payload': job['payload']}
+                if job['type'] == 'create':
+                    answer['licence'] = {'key': KEY, 'prefix': KEY[:8]}
+                return self.answer(200, answer)
             own = body.get('claim_token') == job['claim'] and body.get('trace_id') == job['trace']
             if action == 'renew':
                 if HQ.renew_status:
@@ -162,6 +167,30 @@ for s in preflight credentials site database wordpress private_dir hq_config plu
 done
 printf 'cert=%s\nprivate=ok\nuploads_php=blocked\nhq=connected\ndone=1\n' "$CERT" >> "$PROGRESS"
 '''.replace('__T__', T).replace('__KEY__', KEY))
+SUDO = T + '/sudo'
+open(SUDO, 'w').write('#!/bin/bash\n# Fake sudo: drops "-u user -H --" and runs the rest.\nwhile [[ $1 != -- ]]; do shift; done; shift; exec "$@"\n')
+WP = T + '/wp'
+open(WP, 'w').write(r'''#!/bin/bash
+# Fake WP-CLI for invite.php: records the run and answers as behaviour/invite-<slug> says.
+T=__T__
+for a in "$@"; do [[ $a == --path=* ]] && P=${a#--path=}; done
+SLUG=$(basename "$(dirname "$(dirname "$P")")"); SLUG=${SLUG#wfo-}
+echo run >> "$T/runs/invite-$SLUG"
+INVITE=ok; INVITE_SLEEP=0
+[[ -f $T/behaviour/invite-$SLUG ]] && source "$T/behaviour/invite-$SLUG"
+sleep "$INVITE_SLEEP"
+echo "result=$INVITE"
+'''.replace('__T__', T))
+for f in (SUDO, WP):
+    os.chmod(f, 0o755)
+
+
+def make_site(slug):
+    d = os.path.join(T, 'home', 'wfo-' + slug, 'htdocs', slug + '.wfo.example.com')
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, 'wp-config.php'), 'w').write('<?php')
+
+
 CHECK = T + '/check_site.py'
 open(CHECK, 'w').write('''import sys, os, time
 T = %r
@@ -179,7 +208,7 @@ def config(**over):
               'new_company_script': FAKE, 'check_site_script': CHECK, 'creds_dir': T + '/creds', 'home_root': T + '/home',
               'mysql_datadir': T + '/mysql', 'nginx_dir': T + '/nginx', 'operator_email': 'op@wfo.example.com', 'renew_every': '1',
               'max_create_per_hour': '100', 'max_create_per_day': '100',
-              'python': sys.executable}
+              'python': sys.executable, 'sudo': SUDO, 'wp': WP}
     values.update(over)
     path = T + '/agent.conf'
     with open(path, 'w') as f:
@@ -397,6 +426,37 @@ jx = add_job('blocked')
 check(agent() == 70 and HQ.jobs[jx]['status'] == 'queued', 'an unreadable state file: the agent stops (70) and claims nothing')
 os.remove(os.path.join(jobs_dir, '999.json'))
 HQ.jobs[jx]['status'] = 'done'
+
+# 7.3 invitations: the site's own WordPress sends the admin a link; nothing is sent twice.
+make_site('acme')
+ji = add_job('acme', type_='resend_invite')
+check(agent() == 0 and result_of(ji).get('result_code') == 'ok' and result_of(ji).get('site_url') == '' and runs('invite-acme') == 1,
+      'invite: ok, sent once, no site address in the result')
+check(not os.path.exists(os.path.join(jobs_dir, '%d.key' % ji)), 'an invite job has no licence key')
+jn = add_job('nosite', type_='resend_invite')
+agent()
+check(result_of(jn).get('result_code') == 'site_not_found' and runs('invite-nosite') == 0, 'invite for a site that is not on this server: site_not_found')
+make_site('nouser')
+open(T + '/behaviour/invite-nouser', 'w').write('INVITE=user_not_found\n')
+ju = add_job('nouser', type_='resend_invite')
+check(agent() == 1 and result_of(ju).get('result_code') == 'user_not_found' and result_of(ju).get('failed_step') == 'invite', 'the site has no such admin: user_not_found')
+jv = add_job('acme', type_='resend_invite', payload={'slug': 'acme', 'command': 'rm -rf /'})
+agent()
+check(result_of(jv).get('result_code') == 'invalid_payload' and runs('invite-acme') == 1, 'an invite payload with extra fields is refused, nothing sent')
+make_site('slowmail')
+open(T + '/behaviour/invite-slowmail', 'w').write('INVITE_SLEEP=4\n')
+jw = add_job('slowmail', type_='resend_invite')
+p = agent(wait=False)
+for _ in range(100):
+    if runs('invite-slowmail') == 1:
+        break
+    time.sleep(0.1)
+p.send_signal(signal.SIGKILL)
+p.wait()
+time.sleep(4.5)
+agent()
+check(result_of(jw).get('result_code') == 'mail_failed' and result_of(jw).get('failed_step') == 'interrupted' and runs('invite-slowmail') == 1,
+      'killed while sending: reported as interrupted, never sent a second time')
 
 # Local limit.
 cfg = config(max_create_per_hour='1')
