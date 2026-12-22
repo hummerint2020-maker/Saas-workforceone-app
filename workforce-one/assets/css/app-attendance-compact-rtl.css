@@ -23,7 +23,7 @@
 .wfo-app .wfo-att.wfo-att-compact .wfo-sp-bar-text>span:not(.wfo-sp-err){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wfo-app .wfo-att.wfo-att-compact .ews-att-control-title,.wfo-app .wfo-att.wfo-att-compact .wfo-sp-bar-text{position:relative}
 .wfo-app .wfo-att.wfo-att-compact .ews-att-control-title{flex:1 1 130px}
-.wfo-app .wfo-att.wfo-att-compact .ews-day-quick-actions{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+.wfo-app .wfo-att.wfo-att-compact .ews-day-quick-actions:not(.is-counts){grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
 .wfo-app .wfo-att.wfo-att-compact .ews-day-quick{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-content:start}
 .wfo-app .wfo-att.wfo-att-compact .ews-day-quick>label,
 .wfo-app .wfo-att.wfo-att-compact .ews-day-quick>select:only-of-type{grid-column:1/-1}
@@ -96,8 +96,8 @@
     .wfo-app .wfo-att.wfo-att-compact .ews-att-filter>span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     .wfo-app .wfo-att.wfo-att-compact .ews-att-filter select{width:100%;min-width:0;text-overflow:ellipsis}
     .wfo-app .wfo-att.wfo-att-compact .ews-att-control-head:not(:has(.ews-att-branch-filter)) .ews-att-filter{grid-column:1/-1}
-    .wfo-app .wfo-att.wfo-att-compact .ews-day-quick-actions{grid-template-columns:none;grid-auto-columns:minmax(222px,1fr)}
-    .wfo-app .wfo-att.wfo-att-compact .ews-day-quick-actions:not(:has(.wfo-attg-fill-branch)):not(:has(.wfo-mom-day)){grid-auto-columns:minmax(112px,1fr)}
+    .wfo-app .wfo-att.wfo-att-compact .ews-day-quick-actions:not(.is-counts){grid-template-columns:none;grid-auto-columns:minmax(222px,1fr)}
+    .wfo-app .wfo-att.wfo-att-compact .ews-day-quick-actions:not(.is-counts):not(:has(.wfo-attg-fill-branch)):not(:has(.wfo-mom-day)){grid-auto-columns:minmax(112px,1fr)}
     .wfo-app .wfo-att.wfo-att-compact .ews-day-quick>select,.wfo-app .wfo-att.wfo-att-compact .ews-day-quick>select.wfo-attg-fill-branch{padding-inline:8px 2px}
     .wfo-app .wfo-att.wfo-att-compact .ews-day-quick>.wfo-om-day,.wfo-app .wfo-att.wfo-att-compact .ews-day-quick>.wfo-mom-day{width:auto;margin:0}
     .wfo-app .wfo-att.wfo-att-compact .ews-day-quick>.wfo-om-day:nth-last-child(1){grid-column:1/-1}

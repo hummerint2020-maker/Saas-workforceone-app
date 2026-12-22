@@ -43,6 +43,6 @@ Not fixed: the new test does not clear a company holiday left by another suite (
 ## Hide the row of days (3.31.199; owner, 2026-12-22: "ضيف أوبشن إخفاء صف الأيام بس")
 - `ews_feature_attendance_hide_days`, a switch of its own in Features (Attendance tab), off by default, with either layout.
 - Hides "Set…", "Branch…" and the days' boxes. The search, the filters and the department choice stay.
-- On a phone there is no table header, so with the office minimum on the boxes stay with their counters only.
+- On a phone there is no table header, so with the office minimum on the boxes stay with their counters only, the whole week in one short row (3.31.200).
 - Hides controls, not a permission: a day is still changed from the list, one person at a time.
 - Review (read-only, 2026-12-22): fixed: a label for a field that is not there, the switch's description promised too much, the test now checks the Audit Log, a save without the card, and the page with no office minimum.

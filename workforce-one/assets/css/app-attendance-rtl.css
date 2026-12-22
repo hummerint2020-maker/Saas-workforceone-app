@@ -519,3 +519,16 @@ button.wfo-mom-day.is-btn:focus-visible{outline:2px solid #4F46E5;outline-offset
 .wfo-sc-hint{display:block;margin-top:4px;color:var(--wfo-muted-2,#6B7194);font-size:12px}
 .wfo-sc-sheet textarea{width:100%;box-sizing:border-box}
 .wfo-sc-sheet .wfo-sc-err{color:var(--wfo-bad,#8A1F1F);font-size:12.5px;margin:6px 0 0}
+
+/* "hide the row of days" on a phone */
+@media (max-width:700px){   /* the counters only (3.31.200): the whole week in one short row; it slides only when big numbers or seven days do not fit */
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts{grid-auto-columns:minmax(max-content,1fr);gap:4px}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:7px 3px;container-type:normal}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick label{flex-direction:column;align-items:center;gap:0;font-size:12px;line-height:1.25}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick label small{font-size:10px;white-space:nowrap}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-om-day,.wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-mom-day{width:auto;min-height:24px;margin:0;padding:0 2px;gap:1px;justify-content:center;font-size:10.5px;white-space:nowrap}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-mom-day{min-height:30px}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-om-day b,.wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-mom-day b{font-size:11.5px}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-icon{width:11px;height:11px}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-mom-day .wfo-icon:last-child{display:none}
+}

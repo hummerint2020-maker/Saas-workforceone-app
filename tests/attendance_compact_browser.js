@@ -131,11 +131,13 @@ const RTL = `$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); file_put_conten
       await save({});
       return [off, php("echo (int)get_option('ews_feature_attendance_hide_days'),'|',(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$p}ews_audit_log WHERE action='attendance_hide_days_feature_update' AND id>$a0\");".replace('$a0', a0))]; })();
     check('"hide the row of days" is off by default, saved from Features with one line in the Audit Log, and kept by a save without the card', v[0] && v[1] === '1|1', v);
+    php("$o=get_option('ews_office_minimum');$o['min']=100;update_option('ews_office_minimum',$o,false);");
     for (const compact of [1, 0]) for (const w of [1366, 390]) {
       php(`update_option('ews_feature_attendance_compact',${compact},false);`); await page.setViewportSize({ width: w, height: 900 }); await open();
       const m = await page.evaluate(() => ({ set: document.querySelectorAll('[data-ews-fill-day],[data-ews-fill-branch]').length, row: !!(document.querySelector('.ews-day-quick-actions') || {}).offsetParent, count: [...document.querySelectorAll('.wfo-om-day')].filter(e => e.offsetParent).length,
-        search: !!document.getElementById('ews-att-search').offsetParent, filters: [...document.querySelectorAll('.ews-att-filter select')].filter(e => e.offsetParent).length, side: document.documentElement.scrollWidth - innerWidth }));
-      check(`row of days hidden, compact ${compact}, ${w}: no "Set…" or "Branch…"; the search, both filters and one counter a day stay`, m.set === 0 && m.row === (w === 390) && m.count === 5 && m.search && m.filters === 2 && m.side <= 0, m);
+        search: !!document.getElementById('ews-att-search').offsetParent, filters: [...document.querySelectorAll('.ews-att-filter select')].filter(e => e.offsetParent).length, side: document.documentElement.scrollWidth - innerWidth,
+        fits: (r => !r.offsetParent || (r.scrollWidth <= r.clientWidth && r.offsetHeight <= 120) || [r.scrollWidth, r.clientWidth, r.offsetHeight])(document.querySelector('.ews-day-quick-actions')) }));
+      check(`row of days hidden, compact ${compact}, ${w}: no "Set…" or "Branch…"; the search, both filters and one counter a day stay; on a phone the week fits in one row`, m.fits === true && m.set === 0 && m.row === (w === 390) && m.count === 5 && m.search && m.filters === 2 && m.side <= 0, m);
       if (process.env.ACB_SHOTS) await page.screenshot({ path: `${process.env.ACB_SHOTS}/hide-${compact}-${w}.png` });
     }
     await page.locator('.wfo-attg-chip[data-ews-cell]').first().click(); await page.locator('.wfo-attg-picker-list [data-value="Business Trip"]').click();

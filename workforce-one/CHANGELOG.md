@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.31.200
+### Attendance on a phone, the row of days hidden: narrower counters (owner, 2026-12-22, a screenshot: "عريض جدا")
+- The days that keep only their counters were as wide as days with "Set…" and "Branch…", so two showed and the rest needed a slide. Now the
+  whole week is in one row, the managers' counter under the office's. It slides only when seven days or large numbers do not fit.
+
 ## 3.31.199
 ### Attendance (manager grid): the row of days can be hidden (owner, 2026-12-22: "ضيف أوبشن إخفاء صف الأيام بس")
 - Features → "Attendance page: hide the row of days" (`ews_feature_attendance_hide_days`), **off by default**; off, the page's HTML is the same.
