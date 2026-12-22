@@ -333,13 +333,11 @@ Switched off again: pages and card go, ticks, grants and records stay, planned o
 
 **Not in this release**: native app API endpoints, comments or reactions, formatted text, pinned announcements (`pin` in mock.js data is not drawn), several files, e-mail, a deletion screen, templates, teams as an audience, changing audience or importance after sending.
 
-## 11. Questions for the owner
+## 11. Questions, answered by the owner (2026-12-22)
+1. "People under them": the organization chart only, direct and indirect.
+2. The writer does not receive their own announcement and is not counted.
+3. "To anyone" people may see, remind, export and withdraw others' announcements, not change their text.
+4. "New employees too" is for people who join the company, not for someone who moves department.
 
-Building can go on with the proposed default in every case.
-
-1. **"People under them"**: only the organization chart (direct and indirect), or also a department's people for its set manager? *Default: organization chart only.* Many managers with no reports set would find nobody to write to, so ask this one first.
-2. **The writer** is in "Everyone": do they receive it and count? *Default: no; it is in "Sent by you".*
-3. **"To anyone" people** may see, remind, export and withdraw others' announcements. May they also change the text, which stays under the first writer's name? *Default: no.*
-4. **Edit after sending**: may the file, Confirm by and Show until be changed too? The mockup shows title and text only. *Default: yes; audience and Important stay fixed.*
-5. **New employees too** when someone moves into a chosen department later: do they get it? *Default: no, only people who join the company.*
-6. **Files** of ended announcements: keep with the record, or delete after some months? *Default: keep.*
+Not asked, the proposed default is used and told to the owner: the file, Confirm by and Show until can be changed after sending;
+files stay with the record.

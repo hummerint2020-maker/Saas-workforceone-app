@@ -1,6 +1,8 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
+use WorkforceOne\Support\UploadRules;
+
 /**
  * Private files: correction photos, task comment files, daily workers' photos (3.31.91).
  *
@@ -15,6 +17,9 @@ if (!defined('ABSPATH')) exit;
  * Behaviour: tests/e2e_private_files.py.
  */
 trait EWS_Private_Files_Trait {
+
+    /** @var array<string,array{0:string,1:bool}> files moved in by this request: key => [folder, saved with a committed row] */
+    private $private_files_staged = [];
 
     /** The base folder set for private files ('' = uploads). */
     private function private_files_base(){
@@ -68,7 +73,7 @@ trait EWS_Private_Files_Trait {
     private function private_files_move_legacy(){
         if($this->private_files_base()==='')return 0;
         $n=0;
-        foreach(['workforce-one-corrections','workforce-one-tasks','workforce-one-daily-workers','workforce-one-face-photos','workforce-one-letters','workforce-one-leave-files'] as $folder){
+        foreach(['workforce-one-corrections','workforce-one-tasks','workforce-one-daily-workers','workforce-one-face-photos','workforce-one-letters','workforce-one-leave-files','workforce-one-announcements'] as $folder){
             $old=$this->private_files_legacy_dir($folder);
             if(!is_dir($old) || is_link($old))continue;
             $new=$this->private_files_dir($folder);
@@ -160,5 +165,122 @@ trait EWS_Private_Files_Trait {
             /* translators: %s: the line to add */
             .sprintf(esc_html__('Or keep new files outside the website folder: add %s to wp-config.php (a folder the web server does not publish; include it in your backups).','workforce-one'),'<code>define(\'WFO_PRIVATE_DIR\', \'/home/…/workforce-one-private\');</code>')
             .'</li></ol><p><a class="button" href="'.esc_url($again).'">'.esc_html__('Check again','workforce-one').'</a></p></div>';
+    }
+
+    /* ------------------------------------------------------------------ uploads (from leave attachments, 3.31.205) */
+
+    /** The most one file can be on this server: 10 MB, or less when the host allows less. */
+    private function private_files_max_bytes(){
+        $m=UploadRules::MAX_BYTES;
+        foreach(['upload_max_filesize','post_max_size'] as $k){$v=wp_convert_hr_to_bytes((string)ini_get($k));if($v>0)$m=min($m,$v);}
+        return $m;
+    }
+
+    /**
+     * Checks each posted file and moves it to the private folder: the kind from its own bytes, the size, a photo's pixels; a photo
+     * is turned upright, made at most 2400 px and saved again without its EXIF (the place it was taken); a HEIC is turned into a
+     * JPEG when the server can. Any bad file refuses them all. Files not saved with a committed request are deleted when the
+     * request ends (private_files_cleanup()).
+     * @param list<array<string,mixed>> $files
+     * @return array{rows:list<array<string,mixed>>,error:string}
+     */
+    private function private_files_stage(array $files,$folder,$max_files){
+        if(count($files)>$max_files)return ['rows'=>[],'error'=>'files_count'];
+        $max=$this->private_files_max_bytes();
+        $checked=[];
+        foreach($files as $f){
+            if((int)$f['error']===UPLOAD_ERR_INI_SIZE || (int)$f['error']===UPLOAD_ERR_FORM_SIZE)return ['rows'=>[],'error'=>'files_size'];
+            if((int)$f['error']!==UPLOAD_ERR_OK || !is_uploaded_file((string)$f['tmp_name']))return ['rows'=>[],'error'=>'files_upload'];
+            $size=(int)@filesize((string)$f['tmp_name']); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+            if($size<=0)return ['rows'=>[],'error'=>'files_upload'];
+            if($size>$max)return ['rows'=>[],'error'=>'files_size'];
+            $head=(string)@file_get_contents((string)$f['tmp_name'],false,null,0,64); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+            $kind=UploadRules::sniff($head);
+            if($kind===null)return ['rows'=>[],'error'=>'files_kind'];
+            if($kind==='jpeg'||$kind==='png'){
+                $dim=@getimagesize((string)$f['tmp_name']); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+                if(!$dim || (int)$dim[0]<1 || (int)$dim[1]<1)return ['rows'=>[],'error'=>'files_kind'];
+                if((int)$dim[0]*(int)$dim[1]>UploadRules::MAX_PIXELS)return ['rows'=>[],'error'=>'files_pixels'];
+            }elseif($kind==='heic' && class_exists('Imagick')){
+                // Its size read without decoding it, before Imagick is asked to (review 3.31.174, 6).
+                try{$im=new \Imagick();$im->pingImage((string)$f['tmp_name']);$px=(int)$im->getImageWidth()*(int)$im->getImageHeight();$im->clear();}catch(\Throwable $e){$px=0;}
+                if($px>UploadRules::MAX_PIXELS)return ['rows'=>[],'error'=>'files_pixels'];
+            }
+            $checked[]=['f'=>$f,'kind'=>$kind];
+        }
+        $dir=$this->private_files_dir($folder);
+        if(!$this->private_files_staged)register_shutdown_function([$this,'private_files_cleanup']);
+        $rows=[];
+        foreach($checked as $c){
+            $kind=$c['kind'];
+            $key=wp_generate_password(32,false).'.'.UploadRules::extension($kind);
+            if(!@move_uploaded_file((string)$c['f']['tmp_name'],$dir.'/'.$key))return ['rows'=>[],'error'=>'files_upload']; // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,Generic.PHP.ForbiddenFunctions.Found
+            $this->private_files_staged[$key]=[$folder,false];
+            [$key,$kind]=$this->private_files_harden($folder,$dir,$key,$kind);
+            $size=(int)@filesize($dir.'/'.$key); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+            if($size<=0)return ['rows'=>[],'error'=>'files_upload'];
+            $rows[]=['file_key'=>$key,'kind'=>$kind,'orig_name'=>UploadRules::cleanName((string)$c['f']['name']),'size'=>$size];
+        }
+        return ['rows'=>$rows,'error'=>''];
+    }
+
+    /** A photo made safe to show (§7): upright, at most MAX_SIDE px, saved again, its EXIF / XMP / text left out. @return array{0:string,1:string} [key, kind] */
+    private function private_files_harden($folder,$dir,$key,$kind){
+        if($kind==='pdf')return [$key,$kind];
+        if(!function_exists('wp_get_image_editor'))require_once ABSPATH.'wp-admin/includes/image.php';
+        wp_raise_memory_limit('image');
+        $path=$dir.'/'.$key;
+        if($kind==='heic'){
+            // Kept as it is unless the server can read it (Imagick with HEIF); then it becomes a JPEG every browser shows.
+            if(!wp_image_editor_supports(['mime_type'=>'image/heic']))return [$key,$kind];
+            $ed=wp_get_image_editor($path);
+            if(is_wp_error($ed))return [$key,$kind];
+            $jpg=preg_replace('/\.heic$/','.jpg',$key);
+            $this->private_files_staged[$jpg]=[$folder,false];
+            if(method_exists($ed,'maybe_exif_rotate'))$ed->maybe_exif_rotate();
+            $sz=$ed->get_size();
+            if(max((int)$sz['width'],(int)$sz['height'])>UploadRules::MAX_SIDE)$ed->resize(UploadRules::MAX_SIDE,UploadRules::MAX_SIDE,false);
+            $ed->set_quality(85);
+            $r=$ed->save($dir.'/'.$jpg,'image/jpeg');
+            if(is_wp_error($r) || !is_file($dir.'/'.$jpg)){if(is_file($dir.'/'.$jpg))wp_delete_file($dir.'/'.$jpg);unset($this->private_files_staged[$jpg]);return [$key,$kind];}
+            if(!empty($r['path']) && $r['path']!==$dir.'/'.$jpg && is_file($r['path'])){@rename($r['path'],$dir.'/'.$jpg);} // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.rename_rename
+            wp_delete_file($path);
+            unset($this->private_files_staged[$key]);
+            $key=$jpg;$kind='jpeg';$path=$dir.'/'.$key;
+            $this->private_files_strip($path,$kind);
+            return [$key,$kind];
+        }
+        $ed=wp_get_image_editor($path);
+        if(!is_wp_error($ed)){
+            if(method_exists($ed,'maybe_exif_rotate'))$ed->maybe_exif_rotate();
+            $sz=$ed->get_size();
+            if(max((int)$sz['width'],(int)$sz['height'])>UploadRules::MAX_SIDE)$ed->resize(UploadRules::MAX_SIDE,UploadRules::MAX_SIDE,false);
+            $ed->set_quality(85);
+            $r=$ed->save($path,UploadRules::contentType($kind));
+            if(!is_wp_error($r) && !empty($r['path']) && $r['path']!==$path && is_file($r['path'])){@rename($r['path'],$path);} // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.rename_rename
+        }
+        // Whatever the library did (Imagick keeps EXIF when nothing was resized; no library at all), the metadata goes.
+        $this->private_files_strip($path,$kind);
+        return [$key,$kind];
+    }
+
+    private function private_files_strip($path,$kind){
+        $b=(string)@file_get_contents($path); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+        if($b==='')return;
+        $c=$kind==='jpeg'?UploadRules::stripJpegMeta($b):($kind==='png'?UploadRules::stripPngMeta($b):$b);
+        if($c!==$b)@file_put_contents($path,$c); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+    }
+
+    /** At the end of the request: files moved in but not saved with a committed request are deleted (a refused or failed save). */
+    public function private_files_cleanup(){
+        foreach($this->private_files_staged as $key=>[$folder,$committed]){
+            if(!$committed && UploadRules::validKey((string)$key))$this->private_files_delete($folder,(string)$key);
+        }
+        $this->private_files_staged=[];
+    }
+
+    /** After the transaction committed: these files stay. @param list<array<string,mixed>> $rows */
+    private function private_files_keep(array $rows){
+        foreach($rows as $r)$this->private_files_staged[(string)$r['file_key']]=['',true];
     }
 }
