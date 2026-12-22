@@ -109,6 +109,7 @@ trait EWS_Attendance_Trait {
             $d=$r->details;
             switch($r->code){
                 case AttendanceResult::ATTENDANCE_DISABLED: return __('Attendance tracking is disabled for your employee profile.','workforce-one');
+                case AttendanceResult::SUBSCRIPTION: return $this->license_closed_text($this->license_mode());
                 case LocationAssessment::QR_KIOSK_NO_COORDS: return __('This Kiosk location has no coordinates configured. Please contact your administrator.','workforce-one');
                 case LocationAssessment::QR_LOCATION_REQUIRED: return __('Location access is required for QR Sign In. Please allow Location Services and try again.','workforce-one');
                 case LocationAssessment::QR_OUTSIDE: return sprintf(/* translators: 1: work location name, 2: distance */__('You must be at %1$s to use QR Sign In. Distance: %2$s','workforce-one'),(string)($d['location_name']??''),$this->format_distance($d['distance']??null));

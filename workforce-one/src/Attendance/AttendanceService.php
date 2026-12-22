@@ -42,6 +42,7 @@ final class AttendanceService
     public function record(AttendanceCommand $cmd): AttendanceResult
     {
         $c = $this->ctx;
+        if (!$c->subscriptionOpen()) return AttendanceResult::failure(AttendanceResult::SUBSCRIPTION);
         $emp = $c->employee();
         if ($emp && !$c->attendanceEnabled((int) $emp->id)) return AttendanceResult::failure(AttendanceResult::ATTENDANCE_DISABLED);
         return $this->guarded($emp, 'attendance.' . $cmd->type, $cmd->idempotencyKey, $cmd->fingerprint(), function () use ($cmd, $emp) {
@@ -64,6 +65,7 @@ final class AttendanceService
     public function startBreak(?string $idempotencyKey = null): AttendanceResult
     {
         $c = $this->ctx;
+        if (!$c->subscriptionOpen()) return AttendanceResult::failure(AttendanceResult::SUBSCRIPTION);
         $enabled = $c->breakEnabled();
         $emp = $c->employee();
         $early = BreakRules::checkStart(['enabled' => $enabled, 'employee' => (bool) $emp, 'attendance_enabled' => $emp ? $c->attendanceEnabled((int) $emp->id) : false,
@@ -77,6 +79,7 @@ final class AttendanceService
     public function resumeBreak(?string $idempotencyKey = null): AttendanceResult
     {
         $c = $this->ctx;
+        if (!$c->subscriptionOpen()) return AttendanceResult::failure(AttendanceResult::SUBSCRIPTION);
         $enabled = $c->breakEnabled();
         $emp = $c->employee();
         $early = BreakRules::checkResume(['enabled' => $enabled, 'employee' => (bool) $emp, 'attendance_enabled' => $emp ? $c->attendanceEnabled((int) $emp->id) : false, 'open_break' => true]);

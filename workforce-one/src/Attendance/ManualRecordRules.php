@@ -62,6 +62,7 @@ final class ManualRecordRules
             'not_found' => 'Attendance record not found.',
             'save' => 'The attendance record could not be saved.',
             'scope' => 'This employee is not in your department.',
+            'subscription' => 'This action is paused while the subscription is in limited mode.',
         ];
         return $messages[$code] ?? 'The attendance record could not be saved.';
     }

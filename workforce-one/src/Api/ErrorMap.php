@@ -76,6 +76,7 @@ final class ErrorMap
         AttendanceResult::SAVE_FAILED => self::INTERNAL_ERROR,
         AttendanceResult::IDEMPOTENCY_CONFLICT => self::IDEMPOTENCY_CONFLICT,
         AttendanceResult::IN_PROGRESS => self::REQUEST_IN_PROGRESS,
+        AttendanceResult::SUBSCRIPTION => self::SUBSCRIPTION_BLOCKED,
         LocationAssessment::QR_LOCATION_REQUIRED => self::LOCATION_REQUIRED,
         LocationAssessment::QR_OUTSIDE => self::OUTSIDE_LOCATION,
         LocationAssessment::QR_KIOSK_NO_COORDS => self::LOCATION_NOT_CONFIGURED,

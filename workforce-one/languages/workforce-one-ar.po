@@ -14390,3 +14390,6 @@ msgstr "التجربة المجانية بتخلص يوم %s. بعدها الم�
 
 msgid "Your plan's limit of active daily workers is reached. Mark a worker \"Do not rehire\", or ask to upgrade the plan."
 msgstr "وصلت لحد العمالة اليومية النشطة في باقتك. علّم عامل «ما يتشغلش تاني»، أو اطلب ترقية الباقة."
+
+msgid "Not recorded: the site is being prepared."
+msgstr "ما اتسجّلش: الموقع بيتجهّز."

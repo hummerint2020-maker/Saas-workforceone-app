@@ -172,6 +172,7 @@ trait EWS_Time_Report_Trait {
         $date=sanitize_text_field(wp_unslash($_POST['work_date']??''));
         if(!$employee_id||!$this->valid_date($date))$this->time_report_redirect(['time_error'=>'invalid']);
         if(!$this->time_report_may_manage($employee_id))$this->time_report_redirect(['start'=>$date,'end'=>$date,'time_error'=>'scope']);
+        if(!$this->services()->manualRecords()->changesOpen())$this->time_report_redirect(['start'=>$date,'end'=>$date,'time_error'=>'subscription']);
         [$deleted,$break_deleted]=$this->services()->manualRecords()->reset($employee_id,$date);
         $this->time_report_redirect(['start'=>$date,'end'=>$date,'time_reset'=>$deleted,'break_reset'=>$break_deleted]);
     }

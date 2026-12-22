@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) exit;
 use WorkforceOne\Licensing\Config;
 use WorkforceOne\Licensing\CheckBody;
 use WorkforceOne\Licensing\Data\ConstantsConfig;
+use WorkforceOne\Licensing\Data\WordPressStateStore;
 use WorkforceOne\Licensing\Hooks as LicenseHooks;
 use WorkforceOne\Licensing\SubscriptionView;
 use WorkforceOne\Licensing\EffectiveMode;
@@ -63,7 +64,14 @@ trait EWS_Licensing_Trait {
     public function license_effective(){
         if($this->ews_license_effective===null){
             $state=get_option('ews_license_state');
-            $this->ews_license_effective=EffectiveMode::decide($this->license_config(),is_array($state)?$state:[],time());
+            $state=is_array($state)?$state:[];
+            $now=time();
+            if($this->license_config()->enforce() && !isset($state['enforce_since'])){
+                // The first request that enforces starts the 7 days of a site with no licence yet (once; under the state's lock).
+                (new WordPressStateStore())->update(function($s)use($now){ if(!isset($s['enforce_since']))$s['enforce_since']=$now; return $s; });
+                $state['enforce_since']=$now;
+            }
+            $this->ews_license_effective=EffectiveMode::decide($this->license_config(),$state,$now);
         }
         return $this->ews_license_effective;
     }
@@ -146,9 +154,15 @@ trait EWS_Licensing_Trait {
         $mode=$this->license_mode();
         if($mode==='full')return;
         global $pagenow;
-        if($pagenow==='admin-post.php' || wp_doing_ajax()){
-            $action=$_REQUEST['action']??null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- compared with a fixed list, exactly as core reads it
-            if(!Policy::allowsAction($mode,$action))$this->license_refuse($mode,is_string($action)?$action:'');
+        $script=isset($_SERVER['SCRIPT_FILENAME'])?basename((string)$_SERVER['SCRIPT_FILENAME']):''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- compared with a file name
+        $post=$pagenow==='admin-post.php' || $script==='admin-post.php';
+        if($post || wp_doing_ajax()){
+            // The action exactly as core fires it: admin-post.php sanitizes it, admin-ajax.php does not.
+            $raw=$_REQUEST['action']??''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- read as core reads it, compared with a fixed list
+            if(!is_scalar($raw))return;   // core refuses it itself
+            $action=$post?sanitize_text_field((string)$raw):(string)$raw;
+            if($action==='')return;       // no action: not the plugin's
+            if(!Policy::allowsAction($mode,$action))$this->license_refuse($mode,$action);
             return;
         }
         $page=isset($_GET['page']) && is_string($_GET['page'])?sanitize_key(wp_unslash($_GET['page'])):''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which page is open
@@ -182,6 +196,7 @@ trait EWS_Licensing_Trait {
         $mode=$this->license_mode();
         if($mode!=='blocked' && $mode!=='setup')return;
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- which page is shown; nothing is saved
+        if(isset($_GET['ews_kiosk']) && $this->presence_kiosk_authorized(absint($_GET['ews_kiosk']))==='')return;   // as today: the kiosk's own answer to a wrong key
         if(isset($_GET['ews_kiosk']) && isset($_GET['kiosk_payload'])){
             status_header(403);nocache_headers();header('Content-Type: text/plain; charset=utf-8');
             echo 'subscription';
@@ -289,9 +304,9 @@ trait EWS_Licensing_Trait {
             // The queued presses get an answer the app shows and drops, as when offline mode is off.
             $body=json_decode((string)file_get_contents('php://input'),true);
             $presses=is_array($body) && is_array($body['presses']??null)?array_slice($body['presses'],0,\WorkforceOne\Attendance\OfflinePressRules::QUEUE):[];
-            wp_send_json(['ok'=>true,'results'=>array_map(function($p){
+            wp_send_json(['ok'=>true,'results'=>array_map(function($p)use($mode){
                 $pl=is_array($p)?json_decode((string)($p['payload']??''),true):null;
-                return ['uuid'=>is_array($pl)?(string)($pl['uuid']??''):'','outcome'=>'subscription','message'=>__('Not recorded: the subscription is suspended.','workforce-one')];
+                return ['uuid'=>is_array($pl)?(string)($pl['uuid']??''):'','outcome'=>'subscription','message'=>$mode==='setup'?__('Not recorded: the site is being prepared.','workforce-one'):__('Not recorded: the subscription is suspended.','workforce-one')];
             },$presses)]);
         }
         if($json)wp_send_json(['ok'=>false,'error'=>$code],403);
@@ -337,17 +352,24 @@ trait EWS_Licensing_Trait {
         if(!$this->license_config()->enforce())return;
         wp_cache_delete('ews_license_state','options');
         $this->ews_license_effective=null;
+        $this->ews_license_locked=null;
         $e=$this->license_effective();
-        $after=$this->license_applied_record();
-        if($after!=='' && $after!==$before){
+        // The mode the site runs in now, after the reply (not the one it reported before it): the Subscription page's
+        // "Since", and an Audit Log row when it changed.
+        $after=$e->reported();
+        if($after!==$before){
+            $now=time();
+            (new WordPressStateStore())->update(function($s)use($after,$now){ $s['applied']=['mode'=>$after,'at'=>$now]; return $s; });
             $this->audit('license_mode','licensing',0,$before===''?'applied: '.$after:'applied: '.$before.' → '.$after);
         }
         $now=time();
         if(($e->applied()!=='full' || ($e->nextAt!==null && $e->nextAt-$now<=43200)) && !wp_next_scheduled('ews_license_tick',['soon'])){
             wp_schedule_single_event($now+HOUR_IN_SECONDS,'ews_license_tick',['soon']);
         }
-        if($e->changesAt!==null && $e->changesAt>$now && !wp_next_scheduled('ews_license_tick',['at'])){
-            wp_schedule_single_event($e->changesAt+60,'ews_license_tick',['at']);
+        if($e->changesAt!==null && $e->changesAt>$now){
+            $at=wp_next_scheduled('ews_license_tick',['at']);
+            if($at && $at>$e->changesAt+60){ wp_unschedule_event($at,'ews_license_tick',['at']); $at=false; }   // the change moved earlier
+            if(!$at)wp_schedule_single_event($e->changesAt+60,'ews_license_tick',['at']);
         }
     }
 
@@ -407,7 +429,7 @@ trait EWS_Licensing_Trait {
     private function license_exports(){
         $post=admin_url('admin-post.php');
         $today=current_time('Y-m-d');
-        $from=wp_date('Y-m-d',strtotime('-90 days',(int)current_time('timestamp')));
+        $from=wp_date('Y-m-d',time()-90*DAY_IN_SECONDS);
         return [
             [__('Employees','workforce-one'),wp_nonce_url(add_query_arg('action','ews31_employee_details_export',$post),'ews31_employee_details_export')],
             [__('Organization chart','workforce-one'),wp_nonce_url(add_query_arg('action','ews_org_export',$post),'ews_org_export')],

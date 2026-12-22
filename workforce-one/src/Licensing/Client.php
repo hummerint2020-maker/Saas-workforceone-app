@@ -210,10 +210,6 @@ final class Client
                 }
             }
             if (!isset($state['since'])) $state['since'] = $attemptAt;
-            if ($merged && $count && isset($fields['sent']['mode_applied']) && (($state['applied']['mode'] ?? null) !== $fields['sent']['mode_applied'])) {
-                // What the site reported as applied, and since when (phase 5: "Limited since …", the audit row).
-                $state['applied'] = ['mode' => $fields['sent']['mode_applied'], 'at' => $attemptAt];
-            }
             if ($licence !== null && $proof !== null) {
                 $stored = isset($state['payload']['iat']) && is_int($state['payload']['iat']) ? $state['payload']['iat'] : PHP_INT_MIN;
                 if ($licence->iat() >= $stored) {

@@ -19,10 +19,20 @@ final class AutoAttendanceServiceTest extends TestCase
         $this->w->days->add(7, self::DAY, 'Office');
     }
 
-    private function svc(): AutoAttendanceService
+    private function svc(?\WorkforceOne\Attendance\SubscriptionGate $gate = null): AutoAttendanceService
     {
         $w = $this->w;
-        return new AutoAttendanceService($w->rules, $w->logs, $w->breaks, $w->lock(), $w->dayService(), $w->peoplePort(), $w->site(), $w->auditPort(), $w->clock());
+        return new AutoAttendanceService($w->rules, $w->logs, $w->breaks, $w->lock(), $w->dayService(), $w->peoplePort(), $w->site(), $w->auditPort(), $w->clock(), $gate);
+    }
+
+    public function testASuspendedSubscriptionRecordsNoAutomaticEvent(): void
+    {
+        $r = $this->svc(new class implements \WorkforceOne\Attendance\SubscriptionGate {
+                public function attendanceOpen(): bool { return false; }
+                public function changesOpen(): bool { return false; }
+            })->event(7, self::DAY, 'sign_in', '09:00', $this->sch(), 4);
+        $this->assertSame(['ok' => false, 'reason' => 'subscription'], $r);
+        $this->assertSame([[], []], [$this->w->log, $this->w->logs->rows]);
     }
 
     private function sch(): object { return (object) ['status' => 'Office']; }

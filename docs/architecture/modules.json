@@ -463,7 +463,8 @@
         "branch_other_ids_bulk",
         "branch_planned_bulk",
         "branch_today",
-        "ews_v321_employee_locations_prime"
+        "ews_v321_employee_locations_prime",
+        "presence_kiosk_authorized"
       ]
     },
     "attendance": {
@@ -1302,7 +1303,8 @@
         "license_closed_box",
         "license_gate_front",
         "license_app_bar",
-        "license_features_locked"
+        "license_features_locked",
+        "license_closed_text"
       ],
       "layered": [
         {

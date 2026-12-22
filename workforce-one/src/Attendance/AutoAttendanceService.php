@@ -37,8 +37,12 @@ final class AutoAttendanceService
     /** @var Clock */
     private $clock;
 
-    public function __construct(AutoRuleStore $rules, TimeLogStore $logs, BreakStore $breaks, EmployeeLock $lock, ScheduleDayService $days, People $people, AttendanceSite $site, AuditLog $audit, Clock $clock)
+    /** @var SubscriptionGate */
+    private $subscription;
+
+    public function __construct(AutoRuleStore $rules, TimeLogStore $logs, BreakStore $breaks, EmployeeLock $lock, ScheduleDayService $days, People $people, AttendanceSite $site, AuditLog $audit, Clock $clock, ?SubscriptionGate $subscription = null)
     {
+        $this->subscription = $subscription ?? new OpenSubscription();
         $this->rules = $rules;
         $this->logs = $logs;
         $this->breaks = $breaks;
@@ -110,6 +114,7 @@ final class AutoAttendanceService
      */
     public function event(int $employeeId, string $date, string $type, string $targetTime, object $sch, int $ruleId, ?string $eventDate = null): array
     {
+        if (!$this->subscription->attendanceOpen()) return ['ok' => false, 'reason' => 'subscription'];
         $locked = $this->lock->lock($employeeId);
         try {
             return $this->eventLocked($employeeId, $date, $type, $targetTime, $sch, $ruleId, $eventDate);

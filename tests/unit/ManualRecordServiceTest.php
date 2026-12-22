@@ -21,10 +21,25 @@ final class ManualRecordServiceTest extends TestCase
         $this->w->days->add(7, self::DAY, 'Office');
     }
 
-    private function svc(): ManualRecordService
+    private function svc(?\WorkforceOne\Attendance\SubscriptionGate $gate = null): ManualRecordService
     {
         $w = $this->w;
-        return new ManualRecordService($w->logs, $w->breaks, $w->dayService(), $w->peoplePort(), $w->site(), $w->manualPort(), $w->auditPort());
+        return new ManualRecordService($w->logs, $w->breaks, $w->dayService(), $w->peoplePort(), $w->site(), $w->manualPort(), $w->auditPort(), $gate);
+    }
+
+    public function testOutsideFullModeNothingIsSavedOrReset(): void
+    {
+        $this->add(7, 'sign_in', self::DAY . ' 09:00:00');
+        $closed = new class implements \WorkforceOne\Attendance\SubscriptionGate {
+            public function attendanceOpen(): bool { return true; }
+            public function changesOpen(): bool { return false; }
+        };
+        $this->assertSame(['error' => 'subscription', 'id' => 0], $this->svc($closed)->save(0, 7, self::DAY, 'sign_out', self::DAY . ' 17:00:00', true, null, null, null, 'Sign Out', 1));
+        $this->assertSame([0, 0], $this->svc($closed)->reset(7, self::DAY));
+        $this->assertFalse($this->svc($closed)->changesOpen());
+        $this->assertTrue($this->svc()->changesOpen());
+        $this->assertCount(1, $this->w->logs->rows);
+        $this->assertCount(1, $this->w->audits);
     }
 
     private function add(int $emp, string $type, string $at, ?string $day = null, int $id = 0): array

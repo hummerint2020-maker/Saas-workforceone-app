@@ -610,6 +610,7 @@ trait EWS_Corrections_Trait {
         $s=$this->correction_settings();
         $m=[
             'disabled'=>__('Attendance corrections are switched off.','workforce-one'),
+            'subscription'=>__('This action is paused while the subscription is in limited mode.','workforce-one'),
             'employee'=>__('Your account is not linked to an employee.','workforce-one'),
             'type'=>__('This kind of correction is not available.','workforce-one'),
             'date'=>__('Choose a valid day.','workforce-one'),

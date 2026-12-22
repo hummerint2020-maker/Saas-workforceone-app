@@ -16,9 +16,12 @@ final class AttendancePorts
     public $evidence;
     /** @var CorrectionPorts */
     public $corrections;
+    /** @var SubscriptionGate */
+    public $subscription;
 
-    public function __construct(Idempotency $idempotency, AttendanceSite $site, ManualRecordSite $manual, EvidenceSite $evidence, CorrectionPorts $corrections)
+    public function __construct(Idempotency $idempotency, AttendanceSite $site, ManualRecordSite $manual, EvidenceSite $evidence, CorrectionPorts $corrections, ?SubscriptionGate $subscription = null)
     {
+        $this->subscription = $subscription ?? new OpenSubscription();
         $this->corrections = $corrections;
         $this->evidence = $evidence;
         $this->idempotency = $idempotency;

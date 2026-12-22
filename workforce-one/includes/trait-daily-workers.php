@@ -647,6 +647,7 @@ trait EWS_Daily_Workers_Trait {
             return ['id'=>(int)$wpdb->insert_id];
         };
         // A new worker, or one made active again: a seat of the plan's daily-worker limit (licensing, phase 5; no limit without it).
+        if(!$this->license_enabled() || !$this->license_config()->enforce())return $write();   // off and observing: as before, no extra query
         $old=$id && $full && ($row['status']??'')==='active'?$this->dw_worker($id):null;
         if($id && !($old && (string)$old->status!=='active'))return $write();
         $r=$this->license_seat_within('max_daily_workers',1,$write);

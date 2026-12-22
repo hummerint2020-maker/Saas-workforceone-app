@@ -16,6 +16,8 @@ final class AttendanceResult
     public const SAVE_FAILED = 'save_failed';
     public const IDEMPOTENCY_CONFLICT = 'idempotency_conflict';
     public const IN_PROGRESS = 'in_progress';
+    /** The subscription is suspended or the site is being prepared (3.31.198). */
+    public const SUBSCRIPTION = 'subscription';
 
     /** @var bool */
     public $ok;

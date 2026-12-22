@@ -27,7 +27,10 @@ final class EffectiveMode
             if ($config->startMode() === 'setup') {
                 return new Effective('setup', 'awaiting_setup', $enforce);
             }
-            $since = isset($state['since']) && is_int($state['since']) ? $state['since'] : $now;
+            // While enforcing, the 7 days count from the first request that enforced (enforce_since), so weeks of observing
+            // before WFO_HQ_ENFORCE was set do not use them up; while observing, from the first check (since).
+            $key = $enforce ? 'enforce_since' : 'since';
+            $since = isset($state[$key]) && is_int($state[$key]) ? $state[$key] : $now;
             $until = $since + self::FIRST_WAIT;
             return $now < $until ? new Effective('full', 'first_wait', $enforce, null, '', $until)
                                  : new Effective('limited', 'first_overdue', $enforce);

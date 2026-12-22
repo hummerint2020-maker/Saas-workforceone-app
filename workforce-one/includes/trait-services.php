@@ -5,6 +5,7 @@ use WorkforceOne\Approvals\AfterRequest;
 use WorkforceOne\Attendance\AttendancePorts;
 use WorkforceOne\Attendance\AttendanceSite;
 use WorkforceOne\Attendance\Idempotency;
+use WorkforceOne\Attendance\SubscriptionGate;
 use WorkforceOne\Attendance\CorrectionApprovals;
 use WorkforceOne\Attendance\CorrectionDecider;
 use WorkforceOne\Attendance\CorrectionFiles;
@@ -401,7 +402,13 @@ trait EWS_Services_Trait {
                 public function deletePhoto(string $key): void { ($this->call)('private_files_delete','workforce-one-face-photos',$key); }
                 public function sweepPhotos(int $olderThan): void { ($this->call)('evidence_sweep_orphans',$olderThan); }
             },
-            $this->correction_ports($call));
+            $this->correction_ports($call),
+            new class($call) implements SubscriptionGate {
+                private $call;
+                public function __construct(callable $call){ $this->call=$call; }
+                public function attendanceOpen(): bool { return !in_array(($this->call)('license_mode'),['blocked','setup'],true); }
+                public function changesOpen(): bool { return ($this->call)('license_mode')==='full'; }
+            });
     }
 
     /** The correction requests' ports (3.31.143): the plugin functions they reach by name until L5e3 moves the decisions. */

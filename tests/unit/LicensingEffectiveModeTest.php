@@ -117,11 +117,14 @@ final class LicensingEffectiveModeTest extends TestCase
     public function testNoLicenceYet(): void
     {
         $since = self::NOW - 100;
-        $this->assertSame(['full', 'first_wait', true], self::decide(['since' => $since]));
+        $this->assertSame(['full', 'first_wait', true], self::decide(['enforce_since' => $since]));
         $this->assertSame(['full', 'first_wait', true], self::decide([]), 'just switched on');
-        $this->assertSame($since + EffectiveMode::FIRST_WAIT, EffectiveMode::decide(self::config(), ['since' => $since], self::NOW)->changesAt);
-        $this->assertSame(['limited', 'first_overdue', true], self::decide(['since' => $since], $since + EffectiveMode::FIRST_WAIT));
-        $this->assertSame(['setup', 'awaiting_setup', true], self::decide(['since' => $since], self::NOW, self::config(['start_mode' => 'setup'])));
+        $this->assertSame($since + EffectiveMode::FIRST_WAIT, EffectiveMode::decide(self::config(), ['enforce_since' => $since], self::NOW)->changesAt);
+        $this->assertSame(['limited', 'first_overdue', true], self::decide(['enforce_since' => $since], $since + EffectiveMode::FIRST_WAIT));
+        $this->assertSame(['full', 'first_wait', true], self::decide(['since' => self::NOW - 30 * 86400, 'enforce_since' => $since]), 'weeks of observing do not use up the 7 days');
+        $this->assertSame(['full', 'first_wait', true], self::decide(['since' => self::NOW - 30 * 86400]), 'enforcing just switched on after observing');
+        $this->assertSame(['limited', 'first_overdue', false], self::decide(['since' => self::NOW - 30 * 86400], self::NOW, self::config(['enforce' => false])), 'observing counts from the first check');
+        $this->assertSame(['setup', 'awaiting_setup', true], self::decide(['enforce_since' => $since], self::NOW, self::config(['start_mode' => 'setup'])));
         $this->assertSame('full', self::config(['start_mode' => 'blocked'])->startMode(), 'only setup is accepted');
         $this->assertSame(['full', 'licence', true], self::decide(self::state(), self::NOW, self::config(['start_mode' => 'setup'])), 'the first licence ends setup');
     }
