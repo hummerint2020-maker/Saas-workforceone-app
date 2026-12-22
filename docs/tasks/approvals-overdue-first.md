@@ -14,3 +14,41 @@ Mockup: `docs/mockups/approvals-overdue-first/` (real page of the app; names and
 7. "Show older" goes back two months, as History in My requests.
 8. Nothing is removed: filters, Select (several at once), files, schedule change days, notes, notices, the substitute bar, the link to a request's page.
 9. A switch in Features, off by default (the project's convention); off = the page as before.
+
+## Design (architect, 2026-12-22)
+**Switch.** `ews_feature_approvals_overdue_first` (bool, off), section `approvals_overdue_first`, card `ews-approvals-overdue-first`, Requests tab (39 → 40
+sections). `approvals_overdue_on()` = My approvals on && the option; read only for `view=approvals` (render_app_view, approvals_content, the style
+enqueue), never in `my_approvals_items()` or a provider (golden action traces). `render_app_view` builds the items memo in the permission check, so the
+flag is set there first; the memo is rebuilt when it was made without faces. `$approvals_face` is true only around the card loops of a full build.
+
+**Card face.** One nested key `face` = kind, big, line, signals `[code,text,tone]`, quote; from variables each provider already has, no extra query.
+Leave: days / range; balance after, others away, office minimum. Cancellation: days back / from; balance, payroll closed, round. Overtime and early
+leave: duration / day. Correction: change / day. Swap: day / who works what. Schedule change: days / range, people, pills. Advance: amount / months.
+Letter: title / language, addressee; "Shows the salary". Face reset: no action, "Decide it on its page". The template adds moved_from, for, with, admins,
+legacy. `admins_hint` and the files stay visible; the full office note, the schedule days and the job go to Details. No `face`: `kind` and `what`.
+
+**Your last decisions.** Pure `src/Approvals/LastDecisions.php` (merge, dedupe, page, outcome); port `DecisionQuery` + `Data/WordPressDecisionQuery.php`.
+- A, engine steps (APPROVED, REJECTED): `acted_by = me`, and `acted_by IN (my substitutes' users) AND for_employee_id = me AND acted_by = approver`,
+  both on the index `acted_by(acted_by_wp_user_id,acted_at)`. Automatic and skipped levels have no `acted_by`.
+- B, decisions with no engine step: leave, overtime, early leave `reviewed_by=me`; cancellations `cancelled_by=me` or `ews_leave_changes.decided_by=me`;
+  corrections `decided_by=me` or `manager_by=me`; swap answers `responded_by=me` and the target; face reset `handled_by`. Kept only when there is no
+  engine request or it was CANCELLED (an automatic approval stores the requester as reviewer), except HR's step of a correction. Dropped: leaves an
+  administrator only recorded, days HR recorded, corrections the system closed.
+- First view: 30 keys a source, no date limit, cut to 5. Show older: from `WaitingFirst::cutoff()`, 500 keys a source, pages of 20. One row per request
+  and round, the newest decision. Only the rows shown are read in full, in batches per type.
+- Where it is now: "Now with X"; "Later rejected"; "Withdrawn by the employee". `approval_paths()` has the newest round only: another id, no path.
+- Shown: dates or amount, the decider's own note, the path, who decided when a substitute did. Never: balance, files, letter download, salary,
+  another level's note.
+- Not recoverable: cancellations rejected with no levels and Leave return off; earlier face resets; an accepted swap withdrawn later; the old
+  vacation requests table.
+- No index is added on the reviewer columns: a schema change would reach sites with the switch off.
+
+**Page.** New `templates/app/approvals-overdue.php`, `app-approvals-overdue.css` (+ rtl), `approvals-overdue.js`; `approvals.php` and `approvals.js`
+untouched. Reject opens a panel in the card: the note field is disabled until opened (one active `name="note"`), required by `note_required` and
+always for corrections (`cx_decide` refuses an empty reason); types that keep no note ask "Reject this request?". The panel replaces the "Are you
+sure?" dialog. Without JavaScript Reject posts directly and the server refuses an empty required note.
+
+**Tests.** Unit `LastDecisionsTest`, `e2e_approvals_overdue.py`, `approvals_overdue_browser.js`, golden pages with it on, and the old approval suites
+with it off.
+
+**Risks.** The memo built before the flag; automatic decisions shown as personal; two note fields; table scans in B on large sites.
