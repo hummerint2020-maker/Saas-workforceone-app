@@ -411,6 +411,9 @@ jobs:
         run: node tests/tasks_search_browser.js
       - name: Attendance cards in a browser
         run: WP_CLI="wp --path=$WP" S="$S" node tests/attendance_cards_browser.js
+
+      - name: Attendance grid in a browser (Set… and the filter, the save bar, the days' names)
+        run: WP_CLI="wp --path=$WP" node tests/attendance_grid_browser.js
       - name: Profile photo made smaller in the browser
         run: WP_CLI="wp --path=$WP" node tests/profile_photo_browser.js
       - name: WhatsApp card in a browser (number sent in the background, in place; one Leave line; readable buttons)
