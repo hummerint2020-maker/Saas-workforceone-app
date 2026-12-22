@@ -21,7 +21,7 @@ final class WhatsAppSettings
         'warmup_daily' => [1, 500], 'notify_ttl_hours' => [1, 72], 'alert_failed_daily' => [0, 500],
     ];
     /** The notification kinds that go to WhatsApp unless the administrator changes them (owner Q5). */
-    public const ON_BY_DEFAULT = ['leave', 'vacation', 'correction', 'swap', 'schedule', 'system', 'signout_reminder', 'smart_nudge'];
+    public const ON_BY_DEFAULT = ['leave', 'vacation', 'correction', 'swap', 'schedule', 'system', 'signout_reminder', 'smart_nudge', 'announcement'];   // announcement (3.31.205): the important ones only
     /**
      * Kinds added to the defaults after a site may have saved its WhatsApp column (owner, 2026-12-06: the Sign In / Out reminders,
      * for the employee to choose on My Profile). A column saved before them gets them on once; a column saved since keeps its choice.

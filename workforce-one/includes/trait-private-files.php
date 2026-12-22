@@ -271,6 +271,22 @@ trait EWS_Private_Files_Trait {
         if($c!==$b)@file_put_contents($path,$c); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
     }
 
+    /** A small copy of a staged photo beside it ({key}_t), for lists. Without an image library there is none and the photo itself is shown. @param array<string,mixed> $row */
+    private function private_files_thumb($folder,array $row,$side=480){
+        $key=(string)$row['file_key'];$t=UploadRules::thumbKey($key);
+        if($t===$key)return;
+        if(!function_exists('wp_get_image_editor'))require_once ABSPATH.'wp-admin/includes/image.php';
+        $dir=$this->private_files_dir($folder);
+        $ed=wp_get_image_editor($dir.'/'.$key);
+        if(is_wp_error($ed))return;
+        $this->private_files_staged[$t]=[$folder,false];
+        $sz=$ed->get_size();
+        if(max((int)$sz['width'],(int)$sz['height'])>$side)$ed->resize($side,$side,false);
+        $ed->set_quality(82);
+        $r=$ed->save($dir.'/'.$t,UploadRules::contentType((string)$row['kind']));
+        if(!is_wp_error($r) && !empty($r['path']) && $r['path']!==$dir.'/'.$t && is_file($r['path']))@rename($r['path'],$dir.'/'.$t); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.rename_rename
+    }
+
     /** At the end of the request: files moved in but not saved with a committed request are deleted (a refused or failed save). */
     public function private_files_cleanup(){
         foreach($this->private_files_staged as $key=>[$folder,$committed]){
@@ -282,5 +298,7 @@ trait EWS_Private_Files_Trait {
     /** After the transaction committed: these files stay. @param list<array<string,mixed>> $rows */
     private function private_files_keep(array $rows){
         foreach($rows as $r)$this->private_files_staged[(string)$r['file_key']]=['',true];
+        // Its thumbnail too (private_files_thumb()), when it has one.
+        foreach($rows as $r)$this->private_files_staged[UploadRules::thumbKey((string)$r['file_key'])]=['',true];
     }
 }

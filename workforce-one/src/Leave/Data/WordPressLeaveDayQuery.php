@@ -62,4 +62,15 @@ final class WordPressLeaveDayQuery implements LeaveDayQuery
         foreach ((array) $rows as $r) $out[(int) $r->employee_id][(string) $r->work_date] = (int) $r->id;
         return $out;
     }
+
+    public function approvedUntil(array $employeeIds, string $day): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $employeeIds))));
+        $out = [];
+        foreach (array_chunk($ids, 500) as $chunk) {
+            $rows = $this->db->get_results($this->db->prepare("SELECT employee_id,MAX(end_date) until FROM {$this->db->prefix}ews_leave_requests WHERE employee_id IN (" . implode(',', $chunk) . ") AND status='Approved' AND start_date<=%s AND end_date>=%s GROUP BY employee_id", $day, $day));
+            foreach ((array) $rows as $r) $out[(int) $r->employee_id] = (string) $r->until;
+        }
+        return $out;
+    }
 }

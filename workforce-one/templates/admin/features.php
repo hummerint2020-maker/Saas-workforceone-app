@@ -14,6 +14,7 @@
  * @var int[] $detector_sizes
  * @var array{attempts:int,attempt_days:int,alert:int,photo:int,photo_days:int,photo_viewers:string} $evidence  Settings\SignInEvidence (3.31.92)
  * @var array<string,mixed> $whatsapp  WhatsApp notifications (3.31.178): whatsapp_features_view()
+ * @var array{on:bool,exposed:bool,roles_url:string} $announcements  announcements (3.31.205)
  * @var array<string,mixed> $leave_files  leave attachments (3.31.174): on, months, choices, can, exposed, leaves_url, roles_url
  * @var array<string,mixed> $planner      schedule planner (3.31.170): on, gemini, settings, key (none|set|unreadable), can, sodium, types_ok
  * @var array<string,mixed> $ai           AI on reports (3.31.172): reports, summary, settings, key, can, roles_url
@@ -458,6 +459,13 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <tr><th scope="row"><?php esc_html_e('Leave types', 'workforce-one'); ?></th><td><p><?php esc_html_e('No type takes files until you choose one on the Leaves page: no files, optional, or required.', 'workforce-one'); ?> <a href="<?php echo esc_url($lfv['leaves_url']); ?>"><?php esc_html_e('Leaves', 'workforce-one'); ?></a></p></td></tr>
     <tr><th scope="row"><?php esc_html_e('Who sees the files', 'workforce-one'); ?></th><td><p><?php esc_html_e('The employee who sent it, the approvers on its path (and their substitutes), site administrators, and whoever has "See leave attachments" (the EWS Administrator role by default). A leave decided without approval levels: administrators and "See leave attachments" only.', 'workforce-one'); ?> <a href="<?php echo esc_url($lfv['roles_url']); ?>"><?php esc_html_e('Roles & Permissions', 'workforce-one'); ?></a></p></td></tr>
 </table></fieldset></div>
+
+<?php $mark('announcements'); /* announcements (3.31.205, docs/tasks/announcements.md) */ ?><div class="wfo-feature-section" id="ews-announcements"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Announcements', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('News from the company in the employee app: HR to anyone, a manager to the people under them. With a photo or a PDF, now or at a time you choose. An important one asks everyone to confirm they read it, waits on their Dashboard until they do, and also goes by WhatsApp when that is on. The writer sees who has read it. Off by default.', 'workforce-one'); ?> <?php esc_html_e('Who may write one:', 'workforce-one'); ?> <a href="<?php echo esc_url($announcements['roles_url']); ?>"><?php esc_html_e('Roles & Permissions', 'workforce-one'); ?></a></div></div>
+    <input type="hidden" name="announcements_present" value="1"><?php $switch('announcements_enabled', $announcements['on']); ?>
+</div>
+<?php if ($announcements['on'] && $announcements['exposed']): ?><div class="notice notice-warning inline"><p><?php esc_html_e('Private files can be opened by a direct link on this server, the photos and PDFs of announcements too. Fix it as the warning at the top of the page says.', 'workforce-one'); ?></p></div><?php endif; ?>
+</div>
 
 <?php $mark('whatsapp'); ?><?php $wa = $whatsapp; include __DIR__ . '/features-whatsapp.php'; /* WhatsApp notifications (3.31.178) */ ?>
 

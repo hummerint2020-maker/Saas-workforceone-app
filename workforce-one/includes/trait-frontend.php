@@ -160,7 +160,7 @@ trait EWS_Frontend_Trait {
                 'leave_error','leave_sent','leave_done','leave_cancel_sent','leave_cancel_error',
                 'early_error','time_success','time_error','break_success','break_error','ews_note_sig','overtime_sent','overtime_error','saved','imported','grid_saved',
                 'time_reset','time_saved','swap_error','swap_sent','swap_done','vacation_sent','vacation_error','vacation_done','vacation_rejected','profile_updated','profile_error','password_updated','password_error',
-                'cx','cx_date','dw_open'
+                'cx','cx_date','dw_open','ann','ann_act','ann_tab','ann_f','ann_by','ann_p'
             ];
             // In particular, edit_task is an instruction to render a task editor; keeping it while navigating to Leave/Attendance
             // causes Tasks to reopen the previously selected task when the user returns.
@@ -350,6 +350,9 @@ trait EWS_Frontend_Trait {
             wp_style_add_data('workforce-one-schedule-page', 'rtl', 'replace');
             wp_register_style('workforce-one-polls-page', $root.'assets/css/app-polls.css', ['workforce-one'], $ver);
             wp_style_add_data('workforce-one-polls-page', 'rtl', 'replace');
+            wp_register_style('workforce-one-announcements', $root.'assets/css/app-announcements.css', ['workforce-one'], $ver);   // 3.31.205: enqueued only while on
+            wp_style_add_data('workforce-one-announcements', 'rtl', 'replace');
+            wp_register_script('workforce-one-announcements', $root.'assets/js/announcements.js', [], $ver, true);
             wp_register_style('workforce-one-profile-page', $root.'assets/css/app-profile.css', ['workforce-one'], $ver);
             wp_style_add_data('workforce-one-profile-page', 'rtl', 'replace');
             wp_register_style('workforce-one-app-whatsapp', $root.'assets/css/app-whatsapp.css', ['workforce-one'], $ver);   // WhatsApp (3.31.178): enqueued only by its card
@@ -415,6 +418,7 @@ trait EWS_Frontend_Trait {
             if($view==='employees')wp_enqueue_style('workforce-one-employees-page');
             if($view==='notifications')wp_enqueue_style('workforce-one-notifications-page');
             if($view==='polls'||$view==='dashboard')wp_enqueue_style('workforce-one-polls-page');
+            if(($view==='announcements'||$view==='dashboard') && $this->announce_on())wp_enqueue_style('workforce-one-announcements');
             if($view==='profile'||$view==='employee')wp_enqueue_style('workforce-one-profile-page');
             if($view==='people'||$view==='employee')wp_enqueue_style('workforce-one-people-page');
             if($view==='attendance')wp_enqueue_style($this->attendance_compact_enabled()?'workforce-one-attendance-compact':'workforce-one-attendance-page');

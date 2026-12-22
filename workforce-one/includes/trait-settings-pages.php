@@ -20,8 +20,8 @@ trait EWS_Settings_Pages_Trait {
         foreach($this->role_defs() as $slug=>$def){
             $role=get_role($slug);
             $current=$role?(array)$role->capabilities:[];
-            foreach(array_keys($this->permission_defs()) as $cap){
-                $matrix[$slug][$cap]=RolePermissions::desired(is_array($saved[$slug]??null)?$saved[$slug]:null,$current,$cap,in_array($cap,$def['caps'],true));
+            foreach(array_keys($this->role_permission_defs()) as $cap){
+                $matrix[$slug][$cap]=RolePermissions::desired(is_array($saved[$slug]??null)?$saved[$slug]:null,$current,$cap,in_array($cap,$def['caps'],true) || in_array($cap,$this->announce_role_defaults()[$slug]??[],true));
             }
         }
         return $matrix;
@@ -59,10 +59,10 @@ trait EWS_Settings_Pages_Trait {
         if(!$this->can('ews_manage_roles'))wp_die('Access denied');
         // The AI permissions show only while an AI feature is on (3.31.172): with both off the page is as before.
         $this->print_template('admin/roles',[
-            'roles'=>$this->role_defs(),'permissions'=>array_diff_key($this->permission_defs(),array_flip(array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps()))),'matrix'=>$this->roles_matrix(),
+            'roles'=>$this->role_defs(),'permissions'=>array_diff_key($this->role_permission_defs(),array_flip(array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps(),$this->announce_hidden_caps()))),'matrix'=>$this->roles_matrix(),
             'saved'=>'saved'===sanitize_key(wp_unslash($_GET['roles_notice']??'')),
             'error'=>'lockout'===sanitize_key(wp_unslash($_GET['roles_error']??''))?'You cannot remove "Manage Roles & Permissions" from every role you hold: you would lose access to this page. Ask a WordPress administrator to make that change.':null,
-            'post_url'=>admin_url('admin-post.php'),
+            'post_url'=>admin_url('admin-post.php'),'announce'=>$this->announce_grants_view(),   // announcements (3.31.205): null while off
         ]);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
@@ -70,9 +70,9 @@ trait EWS_Settings_Pages_Trait {
     public function admin_roles_save(){
         if(!$this->can('ews_manage_roles'))wp_die('Access denied');
         check_admin_referer('ews31_roles_save');
-        $matrix=RolePermissions::fromPost(map_deep(wp_unslash($_POST['roles']??[]),'sanitize_text_field'),array_keys($this->role_defs()),array_keys($this->permission_defs()));
+        $matrix=RolePermissions::fromPost(map_deep(wp_unslash($_POST['roles']??[]),'sanitize_text_field'),array_keys($this->role_defs()),array_keys($this->role_permission_defs()));
         // Permissions not on the page (the AI ones while both AI features are off) keep what they are.
-        $hidden=array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps());   // and See leave attachments while that is off (3.31.174)
+        $hidden=array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps(),$this->announce_hidden_caps());   // and See leave attachments, announcements while those are off
         if($hidden){$now=$this->roles_matrix();foreach($matrix as $slug=>$caps)foreach($hidden as $cap)$matrix[$slug][$cap]=!empty($now[$slug][$cap]);}
         $page=admin_url('admin.php?page=ews31-roles');
         if(RolePermissions::locksOut($matrix,(array)wp_get_current_user()->roles,current_user_can('manage_options'))){
@@ -80,6 +80,7 @@ trait EWS_Settings_Pages_Trait {
         }
         $this->roles_apply($matrix);
         $this->audit('roles_permissions_update','role',0,'Updated EWS role permissions');
+        $page=add_query_arg($this->announce_grants_save(wp_unslash($_POST)),$page);   // one person's announcements permission (3.31.205): only while on
         wp_safe_redirect(add_query_arg('roles_notice','saved',$page));exit;
     }
 
@@ -122,7 +123,7 @@ trait EWS_Settings_Pages_Trait {
         if(!$this->can('ews_manage_settings'))wp_die('Access denied');
         check_admin_referer('ews_notification_policy_save');
         $kinds=array_keys($this->notification_policy_categories());
-        update_option('ews_notification_policy',NotificationSettings::policy(wp_unslash($_POST['policy']??[]),$kinds),false); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- NotificationSettings::policy() keeps known values only
+        update_option('ews_notification_policy',$this->announce_keep(NotificationSettings::policy(wp_unslash($_POST['policy']??[]),$kinds),'ews_notification_policy','announcement'),false); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- NotificationSettings::policy() keeps known values only
         // Where each kind opens (3.31.95). A form without the field (an older page) keeps the saved choices.
         $refused=[];
         if(isset($_POST['opens_present'])){

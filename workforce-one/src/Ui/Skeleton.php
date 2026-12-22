@@ -27,6 +27,7 @@ final class Skeleton
         'people' => 'list',
         'employees' => 'list',
         'polls' => 'list',
+        'announcements' => 'list',
         'sites' => 'list',
         'payout' => 'list',
     ];

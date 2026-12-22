@@ -10,6 +10,7 @@
  * @var int $unread
  * @var string $today_label
  * @var array<int,array{type?:string,icon:string,title:string,message:string}> $moments
+ * @var string $announce_html            an important announcement waiting for this person's confirmation (3.31.205), '' = none
  * @var string $poll_html                built by employee_poll_markup()
  * @var string $holiday                  today's company holiday ('' = none)
  * @var array<string,string> $urls       schedule, attendance, notifications, time
@@ -80,7 +81,7 @@ $nudge_icons = ['attendance' => 'clock', 'tasks' => 'tasks', 'leave' => 'leave',
         <div class="wfo-kpi"><span class="wfo-kpi-icon is-blue"><?php echo Icons::svg('wfh', 22); ?></span><div><div class="n"><?php echo (int) $snapshot['wfh']; ?></div><div class="l"><?php esc_html_e('WFH Today', 'workforce-one'); ?></div></div></div>
         <div class="wfo-kpi"><span class="wfo-kpi-icon is-amber"><?php echo Icons::svg('briefcase', 22); ?></span><div><div class="n"><?php echo (int) $snapshot['away']; ?></div><div class="l"><?php esc_html_e('Leave / Mission', 'workforce-one'); ?></div></div></div>
     </section>
-    <?php echo $ai_summary_html ?? ''; /* AI on reports (3.31.172): templates/app/ai-summary-card.php, '' while off */ else: ?>
+    <?php echo $announce_html, $ai_summary_html ?? ''; /* AI on reports (3.31.172): templates/app/ai-summary-card.php, '' while off */ else: ?>
     <section class="wfo-home-today" aria-label="<?php esc_attr_e('Today', 'workforce-one'); ?>">
         <div class="wfo-home-today-head">
             <div>
@@ -97,6 +98,7 @@ $nudge_icons = ['attendance' => 'clock', 'tasks' => 'tasks', 'leave' => 'leave',
         </div>
         <a class="wfo-home-action" href="<?php echo esc_url($urls['time']); ?>"><?php echo Icons::svg($sign_in !== '' ? 'clock' : 'login', 20, 2); ?><?php echo esc_html($sign_in !== '' ? __('View Attendance', 'workforce-one') : __('Sign In / Out', 'workforce-one')); ?></a>
     </section>
+    <?php echo $announce_html; ?>
 
     <?php if ($nudges): ?>
     <section class="wfo-home-nudges" aria-label="<?php esc_attr_e('Things that need your attention', 'workforce-one'); ?>">

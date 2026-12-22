@@ -66,6 +66,11 @@ trait EWS_Leave_Trait {
             return $this->leave_overlap((int)$employee_id,(string)$from,(string)$to);
         }
 
+    /** Who of these is on approved leave on a day => its last day (announcements' reminders, 3.31.205). @param list<int> $employee_ids @return array<int,string> */
+    private function leave_approved_until(array $employee_ids,$day){
+            return $employee_ids?$this->services()->leaveDays()->approvedUntil($employee_ids,(string)$day):[];
+        }
+
     /**
      * The type of each day of approved leave of these employees between $from and $to (3.31.152, the Attendance page's
      * Leave type): employee id => Y-m-d => the type's name ('' when the type is gone). One read; [] when it fails.
