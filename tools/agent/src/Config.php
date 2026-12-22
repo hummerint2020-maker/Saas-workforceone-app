@@ -81,6 +81,9 @@ final class Config
         if (!preg_match('/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/D', $values['base_domain'])) {
             throw new ConfigError('Config: base_domain is not a domain name.');
         }
+        if ($values['operator_email'] !== '' && !Validator::plainEmail($values['operator_email'])) {
+            throw new ConfigError('Config: operator_email must be a plain address (letters, digits and . _ % + - before the @).');
+        }
         foreach (['max_create_per_hour', 'max_create_per_day', 'script_timeout', 'renew_every'] as $number) {
             if (!ctype_digit($values[$number]) || (int) $values[$number] < 1) {
                 throw new ConfigError('Config: ' . $number . ' must be a whole number above 0.');

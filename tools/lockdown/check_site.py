@@ -44,16 +44,23 @@ def session(u,p):
 def wp(code):
     return subprocess.run(['sudo','-u',SITE_USER,'-H','--','wp','--path='+ROOT,'eval',code],capture_output=True,text=True).stdout.strip()
 DENIED=('not allowed','managed by Workforce One','Sorry, you are not','Cannot load')
+# A run stopped half-way can leave its test user: remove it first, so this run starts clean.
+wp('$u=get_user_by("login","sneaky"); if($u){require_once ABSPATH."wp-admin/includes/user.php"; wp_delete_user($u->ID);}')
 
 req,ok=session(*COMPANY); check('company login works', ok)
 st,dash,_=req('/wp-admin/')
 pages=sorted(set(html.unescape(x) for x in re.findall(r'href=["\'](?:https?://[^"\']+)?/?(?:wp-admin/)?(admin\.php\?page=ews[^"\'#]+)', dash)))
 check('Workforce One menu is visible to the company (%d pages)'%len(pages), len(pages)>=10, pages)
-bad=[]
+bad=[]; waiting=[]
 for pg in pages:
-    st,body,_=req('/wp-admin/'+pg)
+    st,body,hdrs=req('/wp-admin/'+pg)
+    # While HQ has the site "being prepared" (setup) or suspended, the plugin sends the company to its Subscription page.
+    if st in (301,302) and 'page=ews31-subscription' in (hdrs.get('Location') or hdrs.get('location') or ''): waiting.append(pg); continue
     if st!=200 or any(d in body for d in DENIED) or 'Fatal error' in body: bad.append((pg,st))
-check('every Workforce One admin page opens for the company', not bad, bad)
+check('every Workforce One admin page opens for the company'+(' (%d wait for the subscription)'%len(waiting) if waiting else ''), not bad, bad)
+if waiting:
+    st,body,_=req('/wp-admin/admin.php?page=ews31-subscription')
+    check('the Subscription page opens while the others wait for HQ', st==200 and 'Fatal error' not in body, st)
 st,body,_=req('/app/'); check('the employee app page opens', st==200 and 'Fatal error' not in body, st)
 for pg in ['plugins.php','plugin-install.php','plugin-editor.php','themes.php','theme-editor.php','customize.php','update-core.php','tools.php','import.php','site-health.php']:
     st,body,_=req('/wp-admin/'+pg)

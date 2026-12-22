@@ -78,8 +78,11 @@ case "$SLUG" in www|hq|admin|api|app|mail|staging|test) die "slug: '$SLUG' is re
 # The name goes into the logins file, one "Label: value" per line, which check_site.py reads back: no line
 # breaks or other control characters, and at most 100 characters.
 [[ $NAME != *[[:cntrl:]]* ]] || die "name: no line breaks or other control characters."
-(( ${#NAME} <= 100 )) || die "name: at most 100 characters."
-[[ $EMAIL != *[[:cntrl:][:space:]]* ]] || die "email: no spaces or control characters."
+# Counted in characters even without a UTF-8 locale (bash would count an Arabic name in bytes).
+NAME_CHARS=$(python3 -I -c 'import sys; print(len(sys.argv[1].encode("utf-8","surrogateescape").decode("utf-8","replace")))' "$NAME" 2>/dev/null || echo "${#NAME}")
+(( NAME_CHARS <= 100 )) || die "name: at most 100 characters."
+PLAIN_EMAIL='^[A-Za-z0-9][A-Za-z0-9._%+-]{0,63}@[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,24}$'
+[[ $EMAIL =~ $PLAIN_EMAIL ]] || die "email: a plain address only (letters, digits and . _ % + - before the @, starting with a letter or digit)."
 [[ -f $PLUGIN ]] || die "plugin zip not found: $PLUGIN"
 LOCKDOWN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lockdown/wfo-lockdown.php"
 [[ -f $LOCKDOWN ]] || die "lockdown plugin not found: $LOCKDOWN"
@@ -109,6 +112,7 @@ fi
 
 DOMAIN="$SLUG.$BASE"
 OPERATOR_EMAIL=${OPERATOR_EMAIL:-wfo-operator@$BASE}
+[[ $OPERATOR_EMAIL =~ $PLAIN_EMAIL ]] || die "--operator-email: a plain address only."
 [[ $OPERATOR_EMAIL != "$EMAIL" ]] || die "--operator-email must differ from the company email."
 SITE_USER="wfo-$SLUG"
 DB_NAME="wfo_${SLUG//-/_}"

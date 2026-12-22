@@ -85,39 +85,52 @@ final class Runner
         if ($pid <= 1) {
             return;
         }
-        if (function_exists('posix_kill')) {
-            @posix_kill(-$pid, 9); // the whole session (setsid made the child its leader)
-            @posix_kill($pid, 9);
+        if (!function_exists('posix_kill')) {
+            return;
         }
+        // Every process of the child's session, not only its process group: sudo can move its command to a group of its own.
+        foreach (glob('/proc/[0-9]*/stat') ?: [] as $file) {
+            $other = (int) basename(dirname($file));
+            if ($other !== $pid && self::field($other, 3) === (string) $pid) {
+                @posix_kill($other, 9);
+            }
+        }
+        @posix_kill(-$pid, 9);
+        @posix_kill($pid, 9);
     }
 
-    /** The process's start time in clock ticks (/proc/<pid>/stat field 22), '' when it is gone. */
-    private static function startTime(int $pid): string
+    /** A field of /proc/<pid>/stat counted from the state (0 = state, 1 = ppid, 2 = pgrp, 3 = session, 19 = start time). */
+    private static function field(int $pid, int $index): string
     {
         $stat = @file_get_contents('/proc/' . $pid . '/stat');
         if (!is_string($stat) || ($close = strrpos($stat, ')')) === false) {
             return '';
         }
-        $fields = explode(' ', trim(substr($stat, $close + 2)));
-        // After "pid (comm)" the fields start at 3 (state); field 22 is the 20th of these.
-        if (($fields[0] ?? '') === 'Z') {
-            return '';
-        }
-        return $fields[19] ?? '';
+        return explode(' ', trim(substr($stat, $close + 2)))[$index] ?? '';
+    }
+
+    /** The process's start time in clock ticks (/proc/<pid>/stat field 22), '' when it is gone. */
+    private static function startTime(int $pid): string
+    {
+        // After "pid (comm)" the fields start at 3 (state); field 22 is the 20th of these. A zombie counts as gone.
+        return self::field($pid, 0) === 'Z' ? '' : self::field($pid, 19);
     }
 
     /**
-     * A running process whose command line holds $argument (the job's progress file): finds the site script when the
-     * agent stopped between starting it and saving its pid.
+     * The site script itself when the agent stopped between starting it and saving its pid: a session leader whose
+     * command line holds $script and "--progress-file" followed by this job's progress file (so a "tail -f" of the
+     * file, or anything else, never matches).
      *
      * @return array{pid: int, start: string}|null
      */
-    public static function findByArgument(string $argument): ?array
+    public static function findByArgument(string $script, string $progressFile): ?array
     {
         foreach (glob('/proc/[0-9]*/cmdline') ?: [] as $file) {
             $cmd = @file_get_contents($file);
-            if (is_string($cmd) && in_array($argument, explode("\0", $cmd), true)) {
-                $pid = (int) basename(dirname($file));
+            $args = is_string($cmd) ? explode("\0", $cmd) : [];
+            $at = array_search('--progress-file', $args, true);
+            $pid = (int) basename(dirname($file));
+            if (in_array($script, $args, true) && $at !== false && ($args[$at + 1] ?? '') === $progressFile && self::field($pid, 3) === (string) $pid) {
                 $start = self::startTime($pid);
                 if ($start !== '') {
                     return ['pid' => $pid, 'start' => $start];

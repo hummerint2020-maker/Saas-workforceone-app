@@ -33,13 +33,21 @@ final class Validator
             return 'name';
         }
         $email = $payload['admin_email'];
-        if (strlen($email) > 190 || preg_match('/[^\x21-\x7E]/', $email) === 1 || filter_var($email, FILTER_VALIDATE_EMAIL) === false
-            || ($operatorEmail !== '' && strcasecmp($email, $operatorEmail) === 0)) {
+        if (!self::plainEmail($email) || ($operatorEmail !== '' && strcasecmp($email, $operatorEmail) === 0)) {
             return 'admin_email';
         }
         if (!preg_match('/^[a-z0-9_-]{1,32}$/D', $payload['plan_code'])) {
             return 'plan_code';
         }
         return null;
+    }
+
+    /**
+     * A plain address only: it reaches WP-CLI as an argument, where anything starting with "-" or holding shell-like
+     * characters (which FILTER_VALIDATE_EMAIL allows in the local part) must never get through.
+     */
+    public static function plainEmail(string $email): bool
+    {
+        return strlen($email) <= 190 && preg_match('/^[A-Za-z0-9][A-Za-z0-9._%+-]{0,63}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,24}$/D', $email) === 1;
     }
 }

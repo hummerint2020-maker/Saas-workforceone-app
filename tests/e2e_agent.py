@@ -163,7 +163,14 @@ done
 printf 'cert=%s\nprivate=ok\nuploads_php=blocked\nhq=connected\ndone=1\n' "$CERT" >> "$PROGRESS"
 '''.replace('__T__', T).replace('__KEY__', KEY))
 CHECK = T + '/check_site.py'
-open(CHECK, 'w').write('import sys,os\nf=%r\nsys.exit(int(open(f).read()) if os.path.exists(f) else 0)\n' % (T + '/check_exit'))
+open(CHECK, 'w').write('''import sys, os, time
+T = %r
+if os.path.exists(T + '/check_sleep'):
+    open(T + '/check_log', 'a').write('start %%f\\n' %% time.time())
+    time.sleep(3)
+    open(T + '/check_log', 'a').write('end %%f\\n' %% time.time())
+sys.exit(int(open(T + '/check_exit').read()) if os.path.exists(T + '/check_exit') else 0)
+''' % T)
 
 
 def config(**over):
@@ -239,6 +246,10 @@ for slug, name in [('bad1', 'Line\nApp: https://evil.tld'), ('bad2', '--rm -rf /
     jb = add_job(slug, name=name)
     agent()
     check(result_of(jb).get('result_code') == 'invalid_payload' and runs(slug) == 0, 'invalid payload refused without running: ' + slug)
+for slug, email in [('bad6', '--exec=`id`|@x.co'), ('bad7', '-x@example.com'), ('bad8', 'a$(id)@example.com')]:
+    jb = add_job(slug, email=email)
+    agent()
+    check(result_of(jb).get('result_code') == 'invalid_payload' and runs(slug) == 0, 'an option-like or shell-like email is refused: ' + email)
 jb = add_job('bad5', email='op@wfo.example.com')
 agent()
 check(result_of(jb).get('result_code') == 'invalid_payload', 'the operator\'s own email as the company email is refused')
@@ -297,7 +308,6 @@ p.send_signal(signal.SIGKILL)
 p.wait()
 check(state_of(js)['step'] == 'creating', 'killed mid-script: the state says creating')
 rc = agent()
-print('    (exit %s, result %s, runs %d)' % (rc, result_of(js), runs('survive')))
 check(result_of(js).get('result_code') == 'ok' and runs('survive') == 1, 'the script finished on its own; the next cycle reports ok; it ran once')
 
 # Agent and script both killed: interrupted at the last step, never run again.
@@ -319,11 +329,82 @@ HQ.jobs[jd]['status'] = 'queued'  # even if HQ offered it again, the agent refus
 agent()
 check(runs('dies') == 1, 'the script never runs twice for one company')
 
+HQ.jobs[jd]['status'] = 'done'
+
+# Agent killed between starting the script and saving its pid: the next cycle finds the script by its arguments
+# (not a "tail -f" of its progress file), waits for it, and reports ok; the script ran once.
+ja = add_job('nopid')
+with HQ.lock:
+    job = HQ.jobs[ja]
+    job['status'], job['claims'], job['started'] = 'running', 1, True
+    job['claim'], job['trace'] = 'claim-%d-1' % ja, '%032x' % (ja * 1000 + 1)
+jobs_dir = os.path.join(T, 'state', 'jobs')
+prog = os.path.join(jobs_dir, '%d.progress' % ja)
+keyf = os.path.join(jobs_dir, '%d.key' % ja)
+open(keyf, 'w').write(KEY + '\n')
+now = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+json.dump({'v': 1, 'job_id': ja, 'type': 'create', 'trace_id': job['trace'], 'claim_token': job['claim'], 'request_id': 'r', 'payload': job['payload'], 'slug': 'nopid',
+           'step': 'starting', 'steps': [{'step': s_, 'at': now} for s_ in ('claimed', 'validated', 'resources_checked', 'starting')], 'result': None, 'child': None},
+          open(os.path.join(jobs_dir, '%d.json' % ja), 'w'))
+open(prog, 'w').close()
+decoy = subprocess.Popen(['setsid', 'tail', '-f', prog], stdout=subprocess.DEVNULL)
+open(T + '/behaviour/nopid', 'w').write('SLEEP_AT=database\n')
+script = subprocess.Popen(['setsid', 'bash', FAKE, '--slug', 'nopid', '--license-key-file', keyf, '--progress-file', prog], stdout=subprocess.DEVNULL)
+time.sleep(0.5)
+agent()
+decoy.kill()
+script.wait()
+check(result_of(ja).get('result_code') == 'ok' and runs('nopid') == 1 and state_of(ja)['child']['pid'] == script.pid,
+      'killed before the pid was saved: the script is found by its arguments, waited for, ok, run once')
+
+# Agent killed while check_site.py runs: the next cycle lets the old checks end before it runs them again.
+open(T + '/check_sleep', 'w').write('1')
+jq = add_job('checkkill')
+p = agent(wait=False)
+for _ in range(200):
+    if state_of(jq) and state_of(jq).get('step') == 'checking' and os.path.exists(T + '/check_log'):
+        break
+    time.sleep(0.1)
+p.send_signal(signal.SIGKILL)
+p.wait()
+agent()
+os.remove(T + '/check_sleep')
+marks = [line.split() for line in open(T + '/check_log').read().split('\n') if line]
+check(result_of(jq).get('result_code') == 'ok' and [m[0] for m in marks] == ['start', 'end', 'start', 'end'],
+      'killed during check_site: the old checks end before new ones start (never two at once)')
+
+# HQ offers again a job this agent never started (its claim ran out meanwhile): the old state is put aside, the job
+# is claimed afresh, and the rest of the queue is not blocked.
+with HQ.lock:
+    HQ.jobs[jt]['status'], HQ.jobs[jt]['result'] = 'queued', None
+shutil.rmtree(T + '/home/wfo-taken')
+agent()
+check(result_of(jt).get('result_code') == 'ok' and runs('taken') == 1 and any(f.startswith('%d.json.' % jt) and f.endswith('.old') for f in os.listdir(jobs_dir)),
+      'a job offered again before it ever started is claimed afresh (old state kept aside)')
+
+# HQ no longer knows the job when the result comes back (404): set aside as a conflict, not retried forever.
+HQ.drop_results = 1
+jg = add_job('gone')
+agent()
+with HQ.lock:
+    del HQ.jobs[jg]
+agent()
+check(state_of(jg)['step'] == 'conflict' and runs('gone') == 1, 'a result HQ answers 404 to: conflict, nothing more is tried')
+
+# A state file that cannot be read stops the agent (it never takes new jobs past a job it cannot see).
+open(os.path.join(jobs_dir, '999.json'), 'w').write('{"cut')
+jx = add_job('blocked')
+check(agent() == 70 and HQ.jobs[jx]['status'] == 'queued', 'an unreadable state file: the agent stops (70) and claims nothing')
+os.remove(os.path.join(jobs_dir, '999.json'))
+HQ.jobs[jx]['status'] = 'done'
+
 # Local limit.
 cfg = config(max_create_per_hour='1')
 jm = add_job('limited')
 agent(cfg)
 check(HQ.jobs[jm]['status'] == 'queued', 'the local hourly limit stops new claims')
+agent()
+check(HQ.jobs[jm]['status'] == 'done' and runs('limited') == 1, 'without the limit the same job is taken')
 
 server.shutdown()
 if failures:

@@ -16,6 +16,12 @@ final class Agent
     public const EXIT_HQ = 2;
 
     private const DONE_STEPS = ['acknowledged', 'closed_by_hq', 'conflict'];
+    /** check_site.py's own limit, in seconds. */
+    private const CHECK_TIMEOUT = 600;
+    /** Before the script starts: HQ's claim runs out after 30 minutes, so after 2 hours with no "running" HQ has the job again. */
+    private const GIVE_UP_BEFORE_START = 7200;
+    /** A result HQ keeps refusing (not reachable is not a refusal) is set aside after 7 days, loudly. */
+    private const GIVE_UP_RESULT = 604800;
 
     private float $lastRenew = 0.0;
 
@@ -53,9 +59,16 @@ final class Agent
             return self::EXIT_OK;
         }
         $id = $job['id'];
-        if ($this->states->load($id) !== null) {
-            $this->log->error('HQ offered a job this agent already worked on; not claiming it again', '-', (string) $id);
-            return self::EXIT_OK;
+        $old = $this->states->load($id);
+        if ($old !== null) {
+            if (self::reached($old, 'starting')) {
+                $this->log->error('HQ offered a job whose site script this agent already started; not claiming it again (look at the job in HQ)', '-', (string) $id);
+                return self::EXIT_OK;
+            }
+            // HQ took the job back before anything ran (its claim ran out) and offers it again: claim it afresh.
+            // The resource checks still stop the script if anything exists for the company.
+            $this->log->info('HQ offered again a job this agent never started; putting the old state aside', '-', (string) $id);
+            $this->states->archive($id);
         }
         return $this->claim($id);
     }
@@ -109,8 +122,10 @@ final class Agent
         }
         $renew = $this->hq->renew($id, (string) $state['claim_token'], (string) $state['trace_id'], 'running');
         if ($renew['status'] !== 200) {
-            if ($renew['status'] === 409) {
-                $this->log->info('HQ took the job back before it started (' . (string) ($renew['body']['code'] ?? '') . '); nothing was run', (string) $state['trace_id'], (string) $id);
+            // Nothing has run. HQ refusing the job, or no answer long after its own claim ran out (HQ then queues the
+            // job again), ends this attempt and removes the licence key from the disk.
+            if (in_array($renew['status'], [404, 409, 422], true) || $this->age($state) > self::GIVE_UP_BEFORE_START) {
+                $this->log->info('HQ did not let the job start (' . $renew['status'] . ' ' . (string) ($renew['body']['code'] ?? '') . '); nothing was run', (string) $state['trace_id'], (string) $id);
                 $this->states->forget($id);
                 return self::EXIT_OK;
             }
@@ -132,12 +147,13 @@ final class Agent
             array_push($command, '--operator-email', $this->config->get('operator_email'));
         }
         $child = $this->runner->start($command, $this->outFile($id));
-        $state['child'] = ['pid' => $child['pid'], 'start' => $child['start']];
+        $state['child'] = ['pid' => $child['pid'], 'start' => $child['start'], 'at' => time()];
         $state = $this->states->step($state, 'creating');
         $this->log->info('site script started (pid ' . $child['pid'] . ')', (string) $state['trace_id'], (string) $id);
         $exit = $this->runner->wait($child, $this->config->int('script_timeout'), fn (): bool => $this->tick($state, 'running'));
         $this->log->info('site script ended: ' . ($exit === null ? 'timeout' : 'exit ' . $exit), (string) $state['trace_id'], (string) $id);
-        return $this->afterScript($state, $exit === null ? 'interrupted' : 'script_failed');
+        // A timeout, or a script killed by a signal (exit -1), did not fail on its own: it was stopped.
+        return $this->afterScript($state, $exit === null || $exit < 0 ? 'interrupted' : 'script_failed');
     }
 
     /**
@@ -173,11 +189,20 @@ final class Agent
                 return $this->finish($state, 'checks_failed', $step);
             }
         }
-        $exit = $this->runner->run(
-            [$this->config->get('python'), $this->config->get('check_site_script'), (string) $state['slug']],
-            $this->outFile($id),
-            600
-        );
+        // Checks left running by an earlier run of the agent finish (or are stopped) first: two at once would trip
+        // over each other's test user. Then they run again from the start.
+        $old = is_array($state['check_child'] ?? null) ? $state['check_child'] : [];
+        while (Runner::alive((int) ($old['pid'] ?? 0), (string) ($old['start'] ?? ''))) {
+            if (time() > (int) ($old['at'] ?? 0) + self::CHECK_TIMEOUT) {
+                $this->runner->kill((int) $old['pid']);
+                break;
+            }
+            usleep(500000);
+        }
+        $check = $this->runner->start([$this->config->get('python'), $this->config->get('check_site_script'), (string) $state['slug']], $this->outFile($id));
+        $state['check_child'] = ['pid' => $check['pid'], 'start' => $check['start'], 'at' => time()];
+        $this->states->save($state);
+        $exit = $this->runner->wait($check, self::CHECK_TIMEOUT, fn (): bool => $this->tick($state, 'checking'));
         if ($exit !== 0) {
             $this->log->error('check_site.py failed (' . ($exit === null ? 'timeout' : 'exit ' . $exit) . ')', (string) $state['trace_id'], (string) $id);
             return $this->finish($state, 'checks_failed', 'check_site');
@@ -223,9 +248,9 @@ final class Agent
             $this->log->error('HQ closed this job meanwhile; the result was not taken', (string) $state['trace_id'], (string) $id);
             return self::EXIT_FAILED_RESULT;
         }
-        if (in_array($answer['status'], [409, 422], true)) {
+        if (in_array($answer['status'], [404, 409, 422], true) || $this->age($state) > self::GIVE_UP_RESULT) {
             $this->states->step($state, 'conflict');
-            $this->log->error('HQ refused the result: ' . $answer['status'] . ' ' . $code . ' (look at the job in HQ)', (string) $state['trace_id'], (string) $id);
+            $this->log->error('HQ refused the result: ' . $answer['status'] . ' ' . $code . ' (look at the job in HQ; result ' . $result['result_code'] . ')', (string) $state['trace_id'], (string) $id);
             return self::EXIT_FAILED_RESULT;
         }
         $this->log->error('HQ answered ' . $answer['status'] . ' to the result; sending it again next time', (string) $state['trace_id'], (string) $id);
@@ -244,9 +269,9 @@ final class Agent
             case 'resources_checked':
                 return $this->create($state);
             case 'starting':
-                $found = Runner::findByArgument($this->states->progressFile($id));
+                $found = Runner::findByArgument($this->config->get('new_company_script'), $this->states->progressFile($id));
                 if ($found !== null) {
-                    $state['child'] = $found;
+                    $state['child'] = $found + ['at' => time()];
                     return $this->waitForOrphan($this->states->step($state, 'creating'));
                 }
                 if ($this->states->progress($id) === []) {
@@ -265,13 +290,18 @@ final class Agent
         return self::EXIT_OK;
     }
 
-    /** The script started by an earlier run of the agent: wait while it lives, then judge it by its progress file. @param array<string, mixed> $state */
+    /**
+     * The script started by an earlier run of the agent: wait while it lives, then judge it by its progress file.
+     *
+     * @param array<string, mixed> $state
+     */
     private function waitForOrphan(array $state): int
     {
         $child = is_array($state['child'] ?? null) ? $state['child'] : [];
         $pid = (int) ($child['pid'] ?? 0);
         $start = (string) ($child['start'] ?? '');
-        $deadline = time() + $this->config->int('script_timeout');
+        // Measured from when the script started, so a hung script is stopped even if the agent restarts many times.
+        $deadline = (int) ($child['at'] ?? time()) + $this->config->int('script_timeout');
         while (Runner::alive($pid, $start)) {
             if (time() > $deadline) {
                 $this->runner->kill($pid);
@@ -283,7 +313,11 @@ final class Agent
         return $this->afterScript($state, 'interrupted');
     }
 
-    /** Renews the claim every renew_every seconds while the script runs. Never stops the script. @param array<string, mixed> $state */
+    /**
+     * Renews the claim every renew_every seconds while the script runs. Never stops the script.
+     *
+     * @param array<string, mixed> $state
+     */
     private function tick(array $state, string $stage): bool
     {
         if (microtime(true) - $this->lastRenew < $this->config->int('renew_every')) {
@@ -299,6 +333,29 @@ final class Agent
             $this->log->error('renew failed: ' . $e->getMessage(), (string) $state['trace_id'], (string) $state['job_id']);
         }
         return true;
+    }
+
+    /** @param array<string, mixed> $state */
+    private static function reached(array $state, string $step): bool
+    {
+        foreach (is_array($state['steps'] ?? null) ? $state['steps'] : [] as $done) {
+            if (($done['step'] ?? '') === $step) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Seconds since the job was claimed.
+     *
+     * @param array<string, mixed> $state
+     */
+    private function age(array $state): int
+    {
+        $first = is_array($state['steps'] ?? null) ? ($state['steps'][0]['at'] ?? '') : '';
+        $at = strtotime((string) $first);
+        return $at === false ? 0 : time() - $at;
     }
 
     private function overLimit(): bool

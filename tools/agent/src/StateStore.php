@@ -32,8 +32,22 @@ final class StateStore
         if (!is_file($file)) {
             return null;
         }
-        $state = json_decode((string) file_get_contents($file), true);
-        return is_array($state) ? $state : null;
+        return $this->read($file);
+    }
+
+    /**
+     * Reads one state file. One that cannot be read is fatal: skipping it would drop a job that may have started.
+     *
+     * @return array<string, mixed>
+     */
+    private function read(string $file): array
+    {
+        $text = @file_get_contents($file);
+        $state = is_string($text) ? json_decode($text, true) : null;
+        if (!is_array($state) || !isset($state['job_id'], $state['step'])) {
+            throw new \RuntimeException('The state file ' . $file . ' cannot be read. Look at it by hand; the agent takes no new jobs meanwhile.');
+        }
+        return $state;
     }
 
     /** @param array<string, mixed> $state */
@@ -48,13 +62,15 @@ final class StateStore
             umask($old);
             throw new \RuntimeException('Cannot write ' . $tmp);
         }
-        fwrite($fh, (string) json_encode($state, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-        fflush($fh);
-        if (function_exists('fsync')) {
-            fsync($fh);
-        }
+        $json = json_encode($state, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
+        $written = fwrite($fh, $json);
+        $flushed = fflush($fh) && (!function_exists('fsync') || fsync($fh));
         fclose($fh);
         umask($old);
+        if ($written !== strlen($json) || !$flushed) {
+            @unlink($tmp); // a full disk: keep the last good state, never replace it with a cut one
+            throw new \RuntimeException('Cannot write ' . $tmp . ' (disk full?)');
+        }
         chmod($tmp, 0600);
         if (!rename($tmp, $file)) {
             throw new \RuntimeException('Cannot write ' . $file);
@@ -116,15 +132,30 @@ final class StateStore
         }
     }
 
+    /**
+     * Puts aside the state of a job that never reached the site script (HQ offered the job again after taking it
+     * back), so the job can be claimed again. Kept beside the others as <id>.json.<time>.old for the record.
+     */
+    public function archive(int $id): void
+    {
+        $file = $this->path($id, 'json');
+        if (is_file($file) && !rename($file, $file . '.' . gmdate('Ymd\THis') . '.old')) {
+            throw new \RuntimeException('Cannot put aside ' . $file);
+        }
+        foreach (['key', 'progress'] as $ext) {
+            $other = $this->path($id, $ext);
+            if (is_file($other)) {
+                unlink($other);
+            }
+        }
+    }
+
     /** @return list<array<string, mixed>> */
     public function all(): array
     {
         $out = [];
         foreach (glob($this->dir . '/*.json') ?: [] as $file) {
-            $state = json_decode((string) file_get_contents($file), true);
-            if (is_array($state) && isset($state['job_id'])) {
-                $out[] = $state;
-            }
+            $out[] = $this->read($file);
         }
         usort($out, static fn (array $a, array $b): int => (int) $a['job_id'] <=> (int) $b['job_id']);
         return $out;
