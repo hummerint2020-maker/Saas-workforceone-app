@@ -26,7 +26,7 @@ const TABLES = "['ews_approval_workflows','ews_approval_workflow_steps','ews_lea
   try {
     const seed = () => JSON.parse(run('eval-file', path.join(__dirname, 'approvals_overdue_seed.php')).split('\n').pop());
     seed();
-    php("update_option('ews_feature_approvals_overdue_first',1,false);update_option('ews_approval_reject_note',['overtime'=>1],false);");
+    php("update_option('ews_feature_approvals_overdue_first',1,false);update_option('ews_approval_reject_note',['overtime'=>1],false);delete_option('ews_confirm_global');delete_option('ews_confirmation_actions');");   // the "Are you sure?" dialogs as they come
     browser = await chromium.launch();
     const login = async js => {
       const ctx = await browser.newContext({ viewport: { width: 1366, height: 800 }, serviceWorkers: 'block', javaScriptEnabled: js });
