@@ -145,7 +145,20 @@ final class CorrectionRequestsTest extends TestCase
             public function __construct($t) { $this->t = $t; }
             public function now(): string { $this->t->j[] = 'now'; return '2026-11-07 12:00:00'; }
         };
-        return new CorrectionRequests($store, $query, new CorrectionPorts($site, $notices, $files, $approvals, $decider), $tx, $audit, $clock);
+        return new CorrectionRequests($store, $query, new CorrectionPorts($site, $notices, $files, $approvals, $decider), $tx, $audit, $clock, $this->gate);
+    }
+
+    /** @var \WorkforceOne\Attendance\SubscriptionGate|null */
+    private $gate = null;
+
+    public function testOutsideFullModeNoRequestIsMade(): void
+    {
+        $this->gate = new class implements \WorkforceOne\Attendance\SubscriptionGate {
+            public function attendanceOpen(): bool { return true; }
+            public function changesOpen(): bool { return false; }
+        };
+        $this->assertSame(['error' => 'subscription'], $this->create());
+        $this->assertSame([], $this->j, 'nothing is read or written');
     }
 
     private function create($emp = 'default', string $source = 'employee', $photo = null): array

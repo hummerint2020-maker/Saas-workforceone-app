@@ -20,6 +20,28 @@ final class Token
      */
     public static function verify(string $token, array $keys, string $site, string $nonce, int $now): array
     {
+        return self::check($token, $keys, $site, $nonce, $now);
+    }
+
+    /**
+     * The licence kept in ews_license_state, checked again on every request (phase 5): the same checks, except that
+     * iat and exp are not compared with the clock (EffectiveMode decides what an expired licence means). They must
+     * still be integers. The stored payload is never trusted: only what this returns.
+     *
+     * @param array<string,string> $keys kid => 32-byte public key
+     * @return array{ok:bool, reason:string, payload:array<string,mixed>}
+     */
+    public static function verifyStored(string $token, array $keys, string $site, string $nonce): array
+    {
+        return self::check($token, $keys, $site, $nonce, null);
+    }
+
+    /**
+     * @param array<string,string> $keys
+     * @return array{ok:bool, reason:string, payload:array<string,mixed>}
+     */
+    private static function check(string $token, array $keys, string $site, string $nonce, ?int $now): array
+    {
         $parts = explode('.', $token);
         if (count($parts) !== 2 || strlen($token) > self::MAX_LENGTH) {
             return self::refuse('malformed');
@@ -54,10 +76,10 @@ final class Token
         if (!isset($payload['nonce']) || !is_string($payload['nonce']) || !hash_equals($payload['nonce'], $nonce)) {
             return self::refuse('nonce_mismatch');
         }
-        if (!isset($payload['iat']) || !is_int($payload['iat']) || $payload['iat'] > $now + self::MAX_IAT_SKEW) {
+        if (!isset($payload['iat']) || !is_int($payload['iat']) || ($now !== null && $payload['iat'] > $now + self::MAX_IAT_SKEW)) {
             return self::refuse('iat_future');
         }
-        if (!isset($payload['exp']) || !is_int($payload['exp']) || $payload['exp'] <= $now) {
+        if (!isset($payload['exp']) || !is_int($payload['exp']) || ($now !== null && $payload['exp'] <= $now)) {
             return self::refuse('expired');
         }
         return ['ok' => true, 'reason' => '', 'payload' => $payload];

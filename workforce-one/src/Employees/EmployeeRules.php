@@ -54,6 +54,10 @@ final class EmployeeRules
             'not_found' => 'Employee not found.',
             'save' => 'The employee could not be saved. Please try again.',
             'teams' => 'Employee saved, but team membership could not be updated.',
+            // The plan's limit (licensing, phase 5)
+            'seat_limit' => 'Your plan\'s limit of active employees is reached. Archive an employee, or ask to upgrade the plan.',
+            'busy' => 'Someone else is adding an employee right now. Try again.',
+            'subscription' => 'Adding employees is paused while the subscription is in limited mode.',
             // The details for letters (HR letters HL2)
             'too_long' => 'The name in Arabic is too long (190 characters at most).',
             'bad_gender' => 'Gender must be male or female.',

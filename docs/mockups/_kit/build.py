@@ -238,7 +238,7 @@ def main():
     sys.path.insert(0, KIT)
     import build as module   # the screens import this file as "build", a second copy when run as a script
     module.Build.out, module.Build.assets = Build.out, Build.assets
-    import screens_corrections, screens_workers, screens_office, screens_weeklock, screens_schedulechange, screens_swapinbox, screens_attcards, screens_reasons, screens_hrletter, screens_empfields, screens_occasions, screens_leavetype, screens_mgrmin, screens_omdept, screens_mgrlist, screens_hubreports, screens_schedplanner, screens_aireports, screens_aireports2, screens_leavefiles, screens_whatsapp, screens_offline, screens_featureslayout, screens_featurestabs, screens_ramadan, screens_aiprompts, screens_subscription
+    import screens_corrections, screens_workers, screens_office, screens_weeklock, screens_schedulechange, screens_swapinbox, screens_attcards, screens_reasons, screens_hrletter, screens_empfields, screens_occasions, screens_leavetype, screens_mgrmin, screens_omdept, screens_mgrlist, screens_hubreports, screens_schedplanner, screens_aireports, screens_aireports2, screens_leavefiles, screens_whatsapp, screens_offline, screens_featureslayout, screens_featurestabs, screens_ramadan, screens_aiprompts, screens_subscription, screens_enforce
     screens_corrections.build()
     screens_workers.build()
     screens_office.build()
@@ -266,6 +266,7 @@ def main():
     screens_ramadan.build()
     screens_aiprompts.build()
     screens_subscription.build()
+    screens_enforce.build()
     # the start page: _kit/home.html (written without <html>/<head>, as the Artifact page is published)
     home = open(os.path.join(KIT, 'home.html')).read().replace('url(assets/', 'url(' + Build.assets.replace('../../../', '../../', 1))
     open(os.path.join(Build.out, 'index.html'), 'w').write('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'

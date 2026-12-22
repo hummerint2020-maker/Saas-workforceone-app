@@ -36,7 +36,8 @@ trait EWS_WhatsApp_Trait {
     public function whatsapp_on(){
         if($this->ews_wa_on===null){
             $all=wp_load_alloptions();
-            $this->ews_wa_on=!empty($all['ews_feature_whatsapp']) && $this->whatsapp_store()->exists();
+            // The plan lock too (licensing, phase 5): this reads the loaded options, past the pre_option filter.
+            $this->ews_wa_on=!empty($all['ews_feature_whatsapp']) && !$this->license_feature_locked('whatsapp') && $this->whatsapp_store()->exists();
         }
         return $this->ews_wa_on;
     }

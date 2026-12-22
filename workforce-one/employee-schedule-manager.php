@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Workforce One
  * Description: Workforce management platform for schedules, attendance, reporting and employee operations.
- * Version: 3.31.197
+ * Version: 3.31.198
  * Author: Wfoneapp.com
  * Author URI: https://wfoneapp.com
  * Text Domain: workforce-one
@@ -13,7 +13,7 @@
  * Copyright: (c) 2026 Wfoneapp.com. All rights reserved.
  */
 if (!defined('ABSPATH')) exit;
-if (!defined('EWS_VERSION')) define('EWS_VERSION', '3.31.197');
+if (!defined('EWS_VERSION')) define('EWS_VERSION', '3.31.198');
 // The version of the plugin's files in their addresses (?ver=) and in the app's offline cache (owner's test, 2026-11-30): the version
 // and the date of this file, so a build that keeps the version number (a test zip, a hotfix) still reaches every browser and the
 // installed app, instead of their copies of the old scripts. The version itself (the API, System Health) stays EWS_VERSION.
@@ -155,10 +155,10 @@ class EWS_Manager_V31_1 {
                SHOW COLUMNS/dbDelta checks on every front-end page request, which
                made navigation unnecessarily slow. */
             $this->prime_options();
+            $this->license_boot();   // Licensing (3.31.197; enforcement 3.31.198): does nothing without WFO_HQ_URL in wp-config.php. Before the features are read.
             $this->maybe_upgrade_schema();
             $this->health_boot();   // System health (3.31.110): does nothing while it is off
             $this->system_messages_boot();   // System messages (3.31.166): does nothing while it is off or nothing is edited
-            $this->license_boot();   // Licensing (3.31.197): does nothing without WFO_HQ_URL in wp-config.php
             add_action('init',[$this,'load_textdomain'],1);
             add_shortcode('employee_app',[$this,'app']);
             add_filter('template_include',[$this,'app_fullscreen_template'],99); // Appearance → Full-screen app page

@@ -87,6 +87,7 @@ trait EWS_Org_Import_Trait {
     public function org_import_apply(){
         if(!$this->can('ews_manage_employees'))wp_die(esc_html__('Access denied','workforce-one'));
         check_admin_referer('ews_org_import_apply');
+        $this->license_writes_or_die();   // licensing, phase 5: imports run in full mode only (nothing while the module is off)
         $back=['page'=>'ews31-org-chart'];
         $saved=get_transient($this->org_import_key());
         delete_transient($this->org_import_key());

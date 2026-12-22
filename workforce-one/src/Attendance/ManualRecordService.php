@@ -31,8 +31,12 @@ final class ManualRecordService
     /** @var AuditLog */
     private $audit;
 
-    public function __construct(TimeLogStore $logs, BreakStore $breaks, ScheduleDayService $days, People $people, AttendanceSite $site, ManualRecordSite $manual, AuditLog $audit)
+    /** @var SubscriptionGate */
+    private $subscription;
+
+    public function __construct(TimeLogStore $logs, BreakStore $breaks, ScheduleDayService $days, People $people, AttendanceSite $site, ManualRecordSite $manual, AuditLog $audit, ?SubscriptionGate $subscription = null)
     {
+        $this->subscription = $subscription ?? new OpenSubscription();
         $this->logs = $logs;
         $this->breaks = $breaks;
         $this->days = $days;
@@ -49,6 +53,7 @@ final class ManualRecordService
      */
     public function save(int $id, int $employeeId, string $workDate, string $type, ?string $eventAt, bool $dateValid, ?float $lat, ?float $lng, ?float $acc, string $label, int $actorId): array
     {
+        if (!$this->subscription->changesOpen()) return ['error' => 'subscription', 'id' => $id];
         $existing = $id ? $this->logs->idEmployee($id) : null;
         if ($id && !$existing) return ['error' => 'not_found', 'id' => $id];
         // Both the record's employee and the chosen one must be in the manager's department (3.31.90).
@@ -91,12 +96,19 @@ final class ManualRecordService
         return ['error' => null, 'id' => $id];
     }
 
+    /** Edits may be saved under the subscription (3.31.198). */
+    public function changesOpen(): bool
+    {
+        return $this->subscription->changesOpen();
+    }
+
     /**
      * Reset Day: deletes the employee's rows and breaks on a day, and the cron events of those breaks.
      * @return array{0:int,1:int} the time-log rows and the break rows deleted
      */
     public function reset(int $employeeId, string $date): array
     {
+        if (!$this->subscription->changesOpen()) return [0, 0];   // the page asks changesOpen() first and says why
         $deleted = $this->logs->deleteDay($employeeId, $date);
         // Breaks belong to the attendance day too: clear them (and their pending reminders).
         $this->site->ensureBreakTable();

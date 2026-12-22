@@ -5,6 +5,7 @@ use WorkforceOne\Approvals\AfterRequest;
 use WorkforceOne\Attendance\AttendancePorts;
 use WorkforceOne\Attendance\AttendanceSite;
 use WorkforceOne\Attendance\Idempotency;
+use WorkforceOne\Attendance\SubscriptionGate;
 use WorkforceOne\Attendance\CorrectionApprovals;
 use WorkforceOne\Attendance\CorrectionDecider;
 use WorkforceOne\Attendance\CorrectionFiles;
@@ -33,6 +34,7 @@ use WorkforceOne\People\OrgApprovals;
 use WorkforceOne\People\OrgClock;
 use WorkforceOne\People\OrgFeature;
 use WorkforceOne\People\PeoplePorts;
+use WorkforceOne\People\Seats;
 use WorkforceOne\People\ShiftHistory;
 use WorkforceOne\People\WpUsers;
 use WorkforceOne\Platform\Permissions;
@@ -86,6 +88,7 @@ trait EWS_Services_Trait {
         $site_has_user=function($wp_user){return $this->site_has_user($wp_user);};   // a network: only this site's users (3.31.147)
         $advances_on=function(){return $this->advances_enabled();};
         $advance_left=function($employee){return $this->advance_left_for($employee);};
+        $seat_within=function($key,$adding,$write){ return $this->license_seat_within($key,$adding,$write); };   // licensing, phase 5 (3.31.198)
         $org_on=function(){return $this->org_enabled();};
         $title_required=function(){return $this->org_title_required();};
         return new Services($db,['schedule'=>$this->schedule_table_name(),'employees'=>$this->employees,'time_logs'=>$this->time_logs_table_name()],
@@ -144,6 +147,11 @@ trait EWS_Services_Trait {
                     public function __construct(callable $on,callable $title){ $this->on=$on; $this->title=$title; }
                     public function enabled(): bool { return (bool)($this->on)(); }
                     public function titleRequired(): bool { return (bool)($this->title)(); }
+                },
+                new class($seat_within) implements Seats {
+                    private $f;
+                    public function __construct(callable $f){ $this->f=$f; }
+                    public function within(string $limitKey, int $adding, callable $write){ return ($this->f)($limitKey,$adding,$write); }
                 }),
             new class($db) implements OnceClaim {
                 private $db;
@@ -394,7 +402,13 @@ trait EWS_Services_Trait {
                 public function deletePhoto(string $key): void { ($this->call)('private_files_delete','workforce-one-face-photos',$key); }
                 public function sweepPhotos(int $olderThan): void { ($this->call)('evidence_sweep_orphans',$olderThan); }
             },
-            $this->correction_ports($call));
+            $this->correction_ports($call),
+            new class($call) implements SubscriptionGate {
+                private $call;
+                public function __construct(callable $call){ $this->call=$call; }
+                public function attendanceOpen(): bool { return !in_array(($this->call)('license_mode'),['blocked','setup'],true); }
+                public function changesOpen(): bool { return ($this->call)('license_mode')==='full'; }
+            });
     }
 
     /** The correction requests' ports (3.31.143): the plugin functions they reach by name until L5e3 moves the decisions. */

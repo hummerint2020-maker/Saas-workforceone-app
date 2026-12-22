@@ -64,10 +64,15 @@
  * @var array<string,mixed> $ramadan Ramadan working hours (3.31.186): ramadan_features_view()
  * @var callable(string):bool $opens whether a page this card links to is there for this person (3.31.185: a page that exists only
  *      while its feature is on, or for some people, is not linked to otherwise; it answered "not found")
+ * @var list<string> $plan_locked features the subscription's plan does not include (licensing, phase 5; [] while off)
  */
 if (!defined('ABSPATH')) exit;
-$switch = static function (string $name, bool $checked, string $label = 'Enabled') {
-    echo '<label class="wfo-feature-status"><input type="checkbox" name="' . esc_attr($name) . '" value="1" ' . checked($checked, true, false) . '> ' . esc_html($label) . '</label>';
+$switch = static function (string $name, bool $checked, string $label = 'Enabled') use ($plan_locked) {
+    // A feature outside the plan (licensing, phase 5): drawn off and disabled; the admin's choice is kept for later.
+    $feature = (string) preg_replace('/_enabled$/', '', $name);
+    $locked = in_array(['break' => 'breaks'][$feature] ?? $feature, $plan_locked, true);
+    echo '<label class="wfo-feature-status"><input type="checkbox" name="' . esc_attr($name) . '" value="1" ' . checked($checked, true, false) . disabled($locked, true, false) . '> ' . esc_html($label) . '</label>';
+    if ($locked) echo ' <span class="description wfo-sublock">' . esc_html__('Not included in your plan', 'workforce-one') . '</span>';
 };
 ?>
 <div class="wrap"><h1>Feature Configuration</h1>

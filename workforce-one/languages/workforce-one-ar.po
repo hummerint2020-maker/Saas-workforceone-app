@@ -14239,3 +14239,157 @@ msgstr "لا يوجد اشتراك"
 
 msgid "WFO_HQ_TRUSTED_KEYS is not a list, so the signing keys shipped with the plugin are used."
 msgstr "WFO_HQ_TRUSTED_KEYS ليس قائمة، لذلك تُستخدم مفاتيح التوقيع المرفقة مع الإضافة."
+
+msgid "%1$s active daily workers; your plan allows %2$s. Existing workers keep working; adding is paused."
+msgstr "عندك %1$s عامل يومية نشط، والباقة بتسمح بـ %2$s. العمال الحاليين شغالين عادي، والإضافة متوقفة."
+
+msgid "%1$s active employees; your plan allows %2$s. Existing employees keep working; adding is paused."
+msgstr "عندك %1$s موظف نشط، والباقة بتسمح بـ %2$s. الموظفين الحاليين شغالين عادي، والإضافة متوقفة."
+
+msgid "A new site waiting for its first licence"
+msgstr "موقع جديد مستني أول ترخيص"
+
+msgid "Adding paused"
+msgstr "الإضافة متوقفة"
+
+msgid "Adding workers is paused while the subscription is in limited mode."
+msgstr "إضافة العمال متوقفة طول ما الاشتراك في التشغيل المحدود."
+
+msgid "Applied now"
+msgstr "المطبّق دلوقتي"
+
+msgid "Applied on this site"
+msgstr "الوضع المطبّق على الموقع"
+
+msgid "As HQ reports it"
+msgstr "زي ما HQ بيقول"
+
+msgid "Being prepared"
+msgstr "الموقع بيتجهّز"
+
+msgid "Differs"
+msgstr "مختلف"
+
+msgid "For information only: nothing is enforced on this site. It works as it does today whatever HQ answers."
+msgstr "للعلم فقط: مفيش حاجة بتتطبّق على الموقع ده. الموقع شغال زي ما هو مهما كان رد HQ."
+
+msgid "HQ could not confirm the subscription for 7 days; attendance keeps working"
+msgstr "HQ ماقدرش يأكّد الاشتراك بقاله 7 أيام، والحضور شغال"
+
+msgid "Limited mode"
+msgstr "تشغيل محدود"
+
+msgid "Limited mode: the subscription is not paid. Sign in/out, breaks and exports keep working; changes are paused until payment."
+msgstr "تشغيل محدود: الاشتراك مش مدفوع. الحضور والانصراف والبريكات والتصدير شغالين، والتعديلات متوقفة لحد الدفع."
+
+msgid "Locked by plan"
+msgstr "مقفولة بالباقة"
+
+msgid "Next change"
+msgstr "اللي جاي"
+
+msgid "No licence arrived in the first 7 days"
+msgstr "ماوصلش ترخيص في أول 7 أيام"
+
+msgid "No licence yet; full for the first 7 days"
+msgstr "لسه مفيش ترخيص، والموقع كامل أول 7 أيام"
+
+msgid "No trusted HQ signing key: nothing is applied"
+msgstr "مفيش مفتاح توقيع HQ موثوق، فمفيش حاجة بتتطبّق"
+
+msgid "No trusted HQ signing key: nothing is applied."
+msgstr "مفيش مفتاح توقيع HQ موثوق، فمفيش حاجة بتتطبّق."
+
+msgid "Not included in your plan"
+msgstr "مش ضمن باقتك"
+
+msgid "Not recorded: the subscription is suspended."
+msgstr "ما اتسجّلش: الاشتراك موقوف."
+
+#. translators: 1: a date, 2: a number of days
+msgid "Payment is overdue. Limited mode starts on %1$s (in %2$s day)."
+msgid_plural "Payment is overdue. Limited mode starts on %1$s (in %2$s days)."
+msgstr[0] "الدفعة متأخرة. التشغيل المحدود هيبدأ يوم %1$s (بعد %2$s يوم)."
+msgstr[1] "الدفعة متأخرة. التشغيل المحدود هيبدأ يوم %1$s (بعد %2$s يوم)."
+msgstr[2] "الدفعة متأخرة. التشغيل المحدود هيبدأ يوم %1$s (بعد %2$s يوم)."
+msgstr[3] "الدفعة متأخرة. التشغيل المحدود هيبدأ يوم %1$s (بعد %2$s يوم)."
+msgstr[4] "الدفعة متأخرة. التشغيل المحدود هيبدأ يوم %1$s (بعد %2$s يوم)."
+msgstr[5] "الدفعة متأخرة. التشغيل المحدود هيبدأ يوم %1$s (بعد %2$s يوم)."
+
+msgid "Sign in / out, last 90 days (CSV)"
+msgstr "الحضور والانصراف، آخر 90 يوم (CSV)"
+
+msgid "Sign in/out, breaks, viewing and exports keep working; changes and new requests are paused."
+msgstr "الحضور والانصراف والبريكات والعرض والتصدير شغالين، والتعديلات والطلبات الجديدة متوقفة."
+
+msgid "Some features are paused for now. Sign In / Out works as usual."
+msgstr "بعض الخدمات متوقفة مؤقتًا. تسجيل الحضور والانصراف شغال عادي."
+
+msgid "Someone else is adding a worker right now. Try again."
+msgstr "حد تاني بيضيف عامل دلوقتي. جرّب تاني."
+
+msgid "Subscription suspended"
+msgstr "الاشتراك موقوف"
+
+msgid "The company's subscription is suspended, so no sign-ins are recorded here. Please contact your administrator."
+msgstr "اشتراك الشركة موقوف، فمش هيتسجّل حضور من هنا. كلّم الأدمن."
+
+msgid "The next step HQ announced has started"
+msgstr "الخطوة اللي HQ أعلن عنها بدأت"
+
+msgid "The saved licence could not be verified"
+msgstr "الترخيص المحفوظ ماقدرناش نتأكد منه"
+
+msgid "The saved subscription could not be verified, or none has arrived yet. Limited mode until the next successful check."
+msgstr "الاشتراك المحفوظ ماقدرناش نتأكد منه، أو لسه ماوصلش. تشغيل محدود لحد أول فحص ناجح."
+
+msgid "The site is being prepared. As soon as HQ confirms the subscription, the site starts by itself. You can press \"Ask HQ now\"."
+msgstr "الموقع بيتجهّز. أول ما HQ يأكّد الاشتراك، الموقع هيشتغل لوحده. تقدر تدوس «اسأل HQ الآن»."
+
+msgid "The site is suspended: employees cannot open the app or sign in. When the subscription is back, everything returns as it was."
+msgstr "الموقع موقوف: الموظفين مش هيقدروا يفتحوا التطبيق ولا يسجّلوا حضور. لما الاشتراك يرجع، كل حاجة بترجع زي ما كانت."
+
+msgid "The site will be suspended on %s."
+msgstr "الموقع هيتوقف يوم %s."
+
+msgid "The subscription is suspended."
+msgstr "الاشتراك موقوف."
+
+msgid "This action is paused while the subscription is in limited mode."
+msgstr "الإجراء ده متوقف دلوقتي لأن الاشتراك في التشغيل المحدود."
+
+msgid "This action is paused while the subscription is suspended."
+msgstr "الإجراء ده متوقف لأن الاشتراك موقوف."
+
+msgid "This company's Workforce One subscription is suspended. Please contact your administrator."
+msgstr "اشتراك الشركة في Workforce One موقوف. كلّم الأدمن عندكم."
+
+msgid "This kiosk is paused"
+msgstr "الجهاز ده متوقف"
+
+msgid "This site has not received its subscription yet. If none arrives by %s, limited mode starts."
+msgstr "الموقع لسه ماوصلوش الاشتراك. لو ماوصلش لحد %s، التشغيل المحدود هيبدأ."
+
+msgid "WFO_HQ_ENFORCE is not set. If it were, it would apply: %1$s (%2$s)."
+msgstr "WFO_HQ_ENFORCE مش متحط. لو كان متحط، كان هيطبّق: %1$s (%2$s)."
+
+msgid "We could not confirm the subscription with Workforce One since %s. Limited mode until the next successful check; attendance keeps working."
+msgstr "مش قادرين نتأكد من الاشتراك مع Workforce One من يوم %s. تشغيل محدود لحد أول فحص ناجح، والحضور شغال."
+
+msgid "Your Workforce One site is being prepared. Please try again a little later."
+msgstr "موقع Workforce One بتاعكم بيتجهّز. جرّب تاني بعد شوية."
+
+msgid "Your data"
+msgstr "بياناتك"
+
+msgid "Your data is kept as it is. You can download a copy at any time."
+msgstr "بياناتك محفوظة زي ما هي. تقدر تنزّل نسخة منها في أي وقت."
+
+msgid "Your free trial ends on %s. After that the site runs in limited mode."
+msgstr "التجربة المجانية بتخلص يوم %s. بعدها الموقع هيشتغل تشغيل محدود."
+
+msgid "Your plan's limit of active daily workers is reached. Mark a worker \"Do not rehire\", or ask to upgrade the plan."
+msgstr "وصلت لحد العمالة اليومية النشطة في باقتك. علّم عامل «ما يتشغلش تاني»، أو اطلب ترقية الباقة."
+
+msgid "Not recorded: the site is being prepared."
+msgstr "ما اتسجّلش: الموقع بيتجهّز."

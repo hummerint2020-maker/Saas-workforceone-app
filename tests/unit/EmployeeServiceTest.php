@@ -258,4 +258,36 @@ final class EmployeeServiceTest extends TestCase
         $this->assertSame('save', $r['error']);
         $this->assertSame([], array_merge($this->s->w->only('changed'), $this->s->w->only('sessions'), $this->s->w->only('audit')));
     }
+
+    /** Licensing, phase 5: adding and reactivating go through the plan's seats; nothing is written when refused. */
+    public function testSeatsGuardAddAndReactivationOnly(): void
+    {
+        $seats = new class implements \WorkforceOne\People\Seats {
+            /** @var list<string> */ public $calls = [];
+            /** @var string|null */ public $refuse = null;
+            public function within(string $limitKey, int $adding, callable $write)
+            {
+                $this->calls[] = $limitKey . ' ' . $adding;
+                return $this->refuse ?? $write();
+            }
+        };
+        $this->s->ports->seats = $seats;
+        $seats->refuse = 'seat_limit';
+        $this->assertSame('seat_limit', $this->svc->create($this->form()));
+        $this->assertSame([], $this->s->w->only('people insert'), 'refused: no row');
+        $this->assertFalse(isset($this->s->people->rows[501]));
+        $seats->refuse = null;
+        $this->assertNull($this->svc->create($this->form()));
+        $this->assertTrue(isset($this->s->people->rows[501]));
+        $this->assertSame(['max_employees 1', 'max_employees 1'], $seats->calls);
+
+        $seats->calls = [];
+        $this->svc->update(1, $this->old(), $this->form(['name' => 'Mona', 'domain_name' => 'd1', 'wp_user_id' => 11]), null);
+        $this->assertSame([], $seats->calls, 'active stays active: no seat taken');
+        $seats->refuse = 'busy';
+        $r = $this->svc->update(5, $this->old(['active' => '0', 'wp_user_id' => '15']), $this->form(['name' => 'OldBoss', 'domain_name' => 'd5', 'wp_user_id' => 15]), null);
+        $this->assertSame(['error' => 'busy', 'notice' => '', 'advance_left' => 0.0], $r, 'made active again: a seat');
+        $this->assertSame(['max_employees 1'], $seats->calls);
+        $this->assertSame('0', (string) $this->s->people->rows[5]->active, 'refused: the row is untouched');
+    }
 }

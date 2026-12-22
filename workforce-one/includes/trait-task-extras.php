@@ -302,6 +302,7 @@ trait EWS_Task_Extras_Trait {
         if($s['reminders'])$this->task_send_reminders();
     }
     private function tasks_tick_maybe(){
+        if(!$this->license_job_runs('ews_tasks_tick'))return;   // licensing, phase 5: the tasks job runs in full mode only
         if(get_transient('ews_tasks_tick_lock'))return;
         set_transient('ews_tasks_tick_lock',1,60);
         $this->tasks_tick();

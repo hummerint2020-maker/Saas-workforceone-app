@@ -34,3 +34,4 @@
 @media (max-width:782px){.wfo-sub-dl{grid-template-columns:1fr}.wfo-sub-dl dd{margin-bottom:6px}}
 .wfo-sub-note ul{margin:4px 0 0;padding-inline-start:18px;list-style:disc}
 .wfo-sub-note .wfo-icon,.wfo-sub-chip .wfo-icon{flex:none}
+.wfo-subexports{display:flex;flex-wrap:wrap;gap:8px}

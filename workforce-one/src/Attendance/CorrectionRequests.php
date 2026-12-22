@@ -30,8 +30,12 @@ final class CorrectionRequests
     /** @var Clock */
     private $clock;
 
-    public function __construct(CorrectionStore $store, CorrectionQuery $query, CorrectionPorts $ports, Transaction $tx, AuditLog $audit, Clock $clock)
+    /** @var SubscriptionGate */
+    private $subscription;
+
+    public function __construct(CorrectionStore $store, CorrectionQuery $query, CorrectionPorts $ports, Transaction $tx, AuditLog $audit, Clock $clock, ?SubscriptionGate $subscription = null)
     {
+        $this->subscription = $subscription ?? new OpenSubscription();
         $this->store = $store;
         $this->query = $query;
         $this->ports = $ports;
@@ -49,6 +53,7 @@ final class CorrectionRequests
      */
     public function create($emp, array $in, string $source, $photo, int $userId): array
     {
+        if (!$this->subscription->changesOpen()) return ['error' => 'subscription'];
         $site = $this->ports->site;
         $files = $this->ports->files;
         if (!$site->enabled()) return ['error' => 'disabled'];

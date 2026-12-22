@@ -116,6 +116,7 @@ final class AttendanceServiceTest extends TestCase
         ];
         // Branches (3.31.72): only when a test sets them; without them the assigned location decides, as before.
         if (array_key_exists('branches', $w)) $c['branches'] = function () use (&$w) { return $w['branches']; };
+        if (array_key_exists('subscription', $w)) $c['subscriptionOpen'] = function () use (&$w) { return $w['subscription']; };
         return new AttendanceService(new AttendanceContext($c));
     }
 
@@ -143,6 +144,17 @@ final class AttendanceServiceTest extends TestCase
         $this->assertSame(1, $this->w['achievements'], 'Sign Out evaluates achievements');
         $this->assertSame(S::ALREADY_SIGNED_OUT, $this->service()->signOut($this->cmd('sign_out'))->code);
         $this->assertSame(['lock', 'unlock', 'lock', 'unlock', 'lock', 'unlock', 'lock', 'unlock', 'lock', 'unlock'], $this->w['locks'], 'every attempt holds the lock and releases it');
+    }
+
+    public function testASuspendedSubscriptionRecordsNothingAndTakesNoLock(): void
+    {
+        $this->w['subscription'] = false;
+        $this->assertSame(R::SUBSCRIPTION, $this->service()->signIn($this->cmd('sign_in'))->code);
+        $this->assertSame(R::SUBSCRIPTION, $this->service()->startBreak()->code);
+        $this->assertSame(R::SUBSCRIPTION, $this->service()->resumeBreak()->code);
+        $this->assertSame([[], [], []], [$this->w['locks'], $this->w['logs'], $this->w['breaks']]);
+        $this->w['subscription'] = true;
+        $this->assertTrue($this->service()->signIn($this->cmd('sign_in'))->ok, 'open: as before');
     }
 
     public function testFailuresBeforeAnyWrite(): void

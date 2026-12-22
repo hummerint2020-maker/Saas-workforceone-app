@@ -52,6 +52,9 @@ final class ErrorMap
     public const REFRESH_REUSED = 'REFRESH_REUSED';
     public const DEVICE_REVOKED = 'DEVICE_REVOKED';
     public const HTTPS_REQUIRED = 'HTTPS_REQUIRED';
+    /** Licensing, phase 5 (3.31.198): the site's subscription is in limited mode, or suspended (or being prepared). */
+    public const SUBSCRIPTION_LIMITED = 'SUBSCRIPTION_LIMITED';
+    public const SUBSCRIPTION_BLOCKED = 'SUBSCRIPTION_BLOCKED';
 
     /**
      * Domain code → API code. BreakRules reuses the SignInRules / AttendanceResult strings for the same
@@ -73,6 +76,7 @@ final class ErrorMap
         AttendanceResult::SAVE_FAILED => self::INTERNAL_ERROR,
         AttendanceResult::IDEMPOTENCY_CONFLICT => self::IDEMPOTENCY_CONFLICT,
         AttendanceResult::IN_PROGRESS => self::REQUEST_IN_PROGRESS,
+        AttendanceResult::SUBSCRIPTION => self::SUBSCRIPTION_BLOCKED,
         LocationAssessment::QR_LOCATION_REQUIRED => self::LOCATION_REQUIRED,
         LocationAssessment::QR_OUTSIDE => self::OUTSIDE_LOCATION,
         LocationAssessment::QR_KIOSK_NO_COORDS => self::LOCATION_NOT_CONFIGURED,
@@ -94,7 +98,7 @@ final class ErrorMap
         self::VALIDATION_FAILED => 400, self::NOT_FOUND => 404, self::RATE_LIMITED => 429, self::INTERNAL_ERROR => 500,
         self::INVALID_CREDENTIALS => 401, self::TOKEN_MISSING => 401, self::TOKEN_INVALID => 401, self::TOKEN_EXPIRED => 401,
         self::REFRESH_INVALID => 401, self::REFRESH_REUSED => 401, self::DEVICE_REVOKED => 401,
-        self::ACCOUNT_DISABLED => 403, self::HTTPS_REQUIRED => 403,
+        self::ACCOUNT_DISABLED => 403, self::HTTPS_REQUIRED => 403, self::SUBSCRIPTION_LIMITED => 403, self::SUBSCRIPTION_BLOCKED => 403,
     ];
 
     /**

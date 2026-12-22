@@ -32,7 +32,7 @@ final class Client
     }
 
     /**
-     * @param array{employees:int, daily_workers:int, plugin_version:string, wp:string, php:string} $facts
+     * @param array{employees:int, daily_workers:int, plugin_version:string, wp:string, php:string, mode_applied?:string} $facts
      * @param string $trigger cron | retry | button
      */
     public function check(Config $config, array $facts, string $trigger): Outcome
@@ -65,18 +65,20 @@ final class Client
             }
             $state['attempt_at'] = $now;
             $state['trigger'] = $trigger;
+            if (!isset($state['since'])) $state['since'] = $now;   // the first attempt: starts the first-wait window (phase 5)
             return $this->versioned($state);
         });
         if ($wait) {
             return new Outcome('wait', '');
         }
 
-        $sent = ['employees' => $facts['employees'], 'daily_workers' => $facts['daily_workers'], 'plugin_version' => $facts['plugin_version']];
+        $applied = isset($facts['mode_applied']) && in_array($facts['mode_applied'], CheckBody::APPLIED, true) ? $facts['mode_applied'] : CheckBody::MODE_APPLIED;
+        $sent = ['employees' => $facts['employees'], 'daily_workers' => $facts['daily_workers'], 'plugin_version' => $facts['plugin_version'], 'mode_applied' => $applied];
         $response = $this->http->post($config->endpoint(), [
             'Authorization' => 'Bearer ' . (string) $config->key(),
             'Content-Type'  => 'application/json',
             'Accept'        => 'text/plain',
-        ], CheckBody::build($site, $nonce, $facts['plugin_version'], $facts['employees'], $facts['daily_workers'], $facts['wp'], $facts['php']));
+        ], CheckBody::build($site, $nonce, $facts['plugin_version'], $facts['employees'], $facts['daily_workers'], $facts['wp'], $facts['php'], $applied));
 
         $skew = null;
         $date = $response['headers']['date'] ?? '';
@@ -188,7 +190,8 @@ final class Client
     {
         $failures = null;
         $this->store->update(function (array $state) use ($attemptAt, $trigger, $fields, $licence, $proof, $count, &$failures): array {
-            if ($this->mayWrite($state, $attemptAt)) {
+            $merged = $this->mayWrite($state, $attemptAt);
+            if ($merged) {
                 if ($count) {
                     $n = (int) ($state['failures'] ?? 0);
                     if ($fields['result'] === 'ok') {
@@ -206,6 +209,7 @@ final class Client
                     unset($state['retry_until']);
                 }
             }
+            if (!isset($state['since'])) $state['since'] = $attemptAt;
             if ($licence !== null && $proof !== null) {
                 $stored = isset($state['payload']['iat']) && is_int($state['payload']['iat']) ? $state['payload']['iat'] : PHP_INT_MIN;
                 if ($licence->iat() >= $stored) {

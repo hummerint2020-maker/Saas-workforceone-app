@@ -321,6 +321,8 @@ final class Services
     /** Records Sign In / Sign Out and breaks for this request (3.31.137). Built fresh on each call: $site holds the request's closures. @param array<string,callable> $site */
     public function attendance(array $site): AttendanceService
     {
+        $gate = $this->attendancePorts->subscription;
+        $site += ['subscriptionOpen' => function () use ($gate) { return $gate->attendanceOpen(); }];
         return new AttendanceService(AttendanceContext::assemble($site, $this->timeLogStore(), $this->breakStore(), $this->employeeLock(), $this->attendancePorts->idempotency));
     }
 
@@ -492,7 +494,7 @@ final class Services
     /** Attendance correction requests (3.31.143): a new request, HR's own correction, the employee's withdrawal and the end-of-day reminder. */
     public function correctionRequests(): CorrectionRequests
     {
-        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new CorrectionRequests($this->correctionStore(), $this->correctionQuery(), $this->attendancePorts->corrections, $this->tx, $this->audit, $this->clock);
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new CorrectionRequests($this->correctionStore(), $this->correctionQuery(), $this->attendancePorts->corrections, $this->tx, $this->audit, $this->clock, $this->attendancePorts->subscription);
         return $this->made[__FUNCTION__];
     }
 
@@ -506,14 +508,14 @@ final class Services
     /** Auto Attendance (3.31.138): the tick, one automatic event, the bulk Sign Out and the rules page's saves. */
     public function autoAttendance(): AutoAttendanceService
     {
-        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new AutoAttendanceService($this->autoRuleStore(), $this->timeLogStore(), $this->breakStore(), $this->employeeLock(), $this->scheduleDays(), $this->people(), $this->attendancePorts->site, $this->audit, $this->clock);
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new AutoAttendanceService($this->autoRuleStore(), $this->timeLogStore(), $this->breakStore(), $this->employeeLock(), $this->scheduleDays(), $this->people(), $this->attendancePorts->site, $this->audit, $this->clock, $this->attendancePorts->subscription);
         return $this->made[__FUNCTION__];
     }
 
     /** The Sign In / Out report's manual add, edit and Reset Day (3.31.138). */
     public function manualRecords(): ManualRecordService
     {
-        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new ManualRecordService($this->timeLogStore(), $this->breakStore(), $this->scheduleDays(), $this->people(), $this->attendancePorts->site, $this->attendancePorts->manual, $this->audit);
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new ManualRecordService($this->timeLogStore(), $this->breakStore(), $this->scheduleDays(), $this->people(), $this->attendancePorts->site, $this->attendancePorts->manual, $this->audit, $this->attendancePorts->subscription);
         return $this->made[__FUNCTION__];
     }
 

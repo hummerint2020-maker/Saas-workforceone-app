@@ -103,6 +103,14 @@ final class EmployeeService
      */
     public function create(array $in): ?string
     {
+        // Within the plan's limit, counted and written under one lock (licensing, phase 5; no limit without it).
+        $r = $this->ports->seats->within('max_employees', 1, function () use ($in): ?string { return $this->insertNew($in); });
+        return $r === null ? null : (string) $r;
+    }
+
+    /** @param array<string,mixed> $in @return string|null */
+    private function insertNew(array $in): ?string
+    {
         $row = ['name' => $in['name'], 'domain_name' => $in['domain_name'], 'email' => $in['email'], 'wp_user_id' => $in['wp_user_id'], 'default_shift_id' => $in['default_shift_id'],
             'attendance_enabled' => $in['attendance_enabled'], 'department_id' => $in['department_id']] + ($in['job_title'] !== null && $in['job_title'] !== '' ? ['job_title' => $in['job_title']] : [])
             + (array) ($in['details'] ?? []);   // name_ar, gender, hire_date when filled (HR letters HL2)
@@ -126,6 +134,20 @@ final class EmployeeService
      * @return array{error:?string,notice:string,advance_left:float} error: where the old handler redirected with an error ('save' or 'teams')
      */
     public function update(int $id, object $old, array $in, ?string $lastDay): array
+    {
+        if ((int) $old->active === 0 && (int) $in['active'] === 1) {
+            // Made active again: a seat of the plan's limit (licensing, phase 5).
+            $r = $this->ports->seats->within('max_employees', 1, function () use ($id, $old, $in, $lastDay): array { return $this->updateNow($id, $old, $in, $lastDay); });
+            return is_array($r) ? $r : ['error' => (string) $r, 'notice' => '', 'advance_left' => 0.0];
+        }
+        return $this->updateNow($id, $old, $in, $lastDay);
+    }
+
+    /**
+     * @param array<string,mixed> $in
+     * @return array{error:?string,notice:string,advance_left:float}
+     */
+    private function updateNow(int $id, object $old, array $in, ?string $lastDay): array
     {
         $fail = function (string $code): array { return ['error' => $code, 'notice' => '', 'advance_left' => 0.0]; };
         // A new shift here counts from today; the days before keep the old one. Saved first and checked: a shift that could not be saved changes nothing else.

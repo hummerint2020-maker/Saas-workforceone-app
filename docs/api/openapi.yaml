@@ -75,6 +75,8 @@ components:
       - REFRESH_REUSED
       - DEVICE_REVOKED
       - HTTPS_REQUIRED
+      - SUBSCRIPTION_LIMITED
+      - SUBSCRIPTION_BLOCKED
       x-status:
         ACCOUNT_NOT_LINKED: 403
         ATTENDANCE_DISABLED: 403
@@ -110,6 +112,8 @@ components:
         REFRESH_REUSED: 401
         DEVICE_REVOKED: 401
         HTTPS_REQUIRED: 403
+        SUBSCRIPTION_LIMITED: 403
+        SUBSCRIPTION_BLOCKED: 403
       description: Stable machine code. A code keeps its meaning within v1; new codes may be added, so treat an unknown one as a generic failure
         and show the message.
     Error:

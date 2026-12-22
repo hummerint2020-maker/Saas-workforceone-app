@@ -54,6 +54,7 @@ trait EWS_Features_Trait {
         $om_tab=$this->features_om_tab();
         $error=sanitize_key($_GET['features_error']??'');
         return [
+            'plan_locked'=>$this->license_features_locked(),   // licensing, phase 5: [] while off
             'branch'=>$this->branch_settings(),'branch_count'=>count($this->branch_locations()),'locations_url'=>admin_url('admin.php?page=ews31-multi-locations'),
             'presence_minutes'=>\WorkforceOne\Settings\FeatureSettings::presenceMinutes($this->option('ews_presence_request_minutes')),
             'on'=>[

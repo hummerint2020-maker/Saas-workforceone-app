@@ -92,6 +92,7 @@ trait EWS_Employee_Details_Trait {
     public function employee_details_import_apply(){
         if(!$this->can('ews_manage_employees'))wp_die(esc_html__('Access denied','workforce-one'));
         check_admin_referer('ews31_employee_details_import_apply');
+        $this->license_writes_or_die();   // licensing, phase 5
         $back=['page'=>'ews31-employees','view'=>'details-import'];
         $saved=get_transient($this->employee_details_key());
         $token=sanitize_text_field(wp_unslash($_POST['preview']??''));

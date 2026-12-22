@@ -103,6 +103,7 @@ trait EWS_Breaks_Trait {
                 BreakRules::NO_OPEN_BREAK=>'No open break was found.',
                 BreakRules::SAVE_FAILED=>'Unable to start your break. Please try again.',
             ];
+            if($code===\WorkforceOne\Attendance\AttendanceResult::SUBSCRIPTION)return $this->license_closed_text($this->license_mode());
             return $m[$code]??'Unable to record this action.';
         }
 

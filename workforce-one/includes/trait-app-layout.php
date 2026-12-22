@@ -16,6 +16,8 @@ trait EWS_App_Layout_Trait {
     private $app_header_greeting=null;
 
     public function app(){
+        $closed=$this->license_closed_box();   // licensing, phase 5: '' unless suspended or being prepared
+        if($closed!=='')return $closed;
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         // A daily worker's own page (mobile + PIN, no WordPress account): open without logging in.
         if(sanitize_key($_GET['ews_view']??'')==='worker')return $this->dw_worker_page();
@@ -25,6 +27,8 @@ trait EWS_App_Layout_Trait {
     }
 
     public function app_forced_view($view){
+        $closed=$this->license_closed_box();
+        if($closed!=='')return $closed;
         if(!is_user_logged_in())return $this->login_page();
         return $this->render_app_view(sanitize_key($view));
     }
@@ -162,7 +166,7 @@ trait EWS_App_Layout_Trait {
             'company_name'=>$look['company_name'],'app_name'=>$look['app_name'],'logo_url'=>$look['logo_url'],
             'tagline'=>$look['tagline']===\WorkforceOne\Settings\Appearance::DEFAULTS['tagline']?__('One Platform. One Team. One Goal.','workforce-one'):$look['tagline'],
             'user_name'=>$emp?(string)$emp->name:wp_get_current_user()->display_name,
-            'notice_html'=>$this->ux_notice_from_query(),'bell_html'=>$this->notification_bell(),
+            'notice_html'=>$this->ux_notice_from_query().$this->license_app_bar(),'bell_html'=>$this->notification_bell(),
             'picture'=>$picture,'initials'=>($emp?ProfileSummary::initials((string)$emp->name):'')?:'ME',
             'home_url'=>$this->app_view_url('dashboard'),'profile_url'=>$this->app_view_url('profile'),'logout_url'=>$this->app_logout_url(),
         ]);

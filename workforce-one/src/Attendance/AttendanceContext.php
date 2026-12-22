@@ -30,7 +30,7 @@ final class AttendanceContext
     ];
 
     /** Entries a site may leave out (3.31.72: 'branches'; without it the assigned location decides, as before). */
-    public const OPTIONAL = ['branches'];
+    public const OPTIONAL = ['branches', 'subscriptionOpen'];
 
     /** @var array<string,callable> */
     private $f;
@@ -109,6 +109,11 @@ final class AttendanceContext
         if (!isset($this->f['branches'])) return null;
         $b = $this->call('branches', $employeeId);
         return is_array($b) ? $b : null;
+    }
+    /** Sign In / Out and breaks may be recorded under the subscription (3.31.198); a site that does not say is open. */
+    public function subscriptionOpen(): bool
+    {
+        return !isset($this->f['subscriptionOpen']) || (bool) $this->call('subscriptionOpen');
     }
     /** @return array{0:mixed,1:mixed,2:float} the company location settings: latitude, longitude, radius */
     public function defaultSite(): array { return (array) $this->call('defaultSite'); }
