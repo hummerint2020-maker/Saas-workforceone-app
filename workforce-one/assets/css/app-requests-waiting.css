@@ -18,6 +18,7 @@
 .wfo-app .wfo-rw-tx{flex:1 1 0;min-width:0}
 .wfo-app .wfo-rw-tx b{display:block;font-size:14.5px;font-weight:600;line-height:1.3;color:var(--wfo-ink);overflow-wrap:anywhere}
 .wfo-app .wfo-rw-tx small{display:block;font-size:12.5px;line-height:1.4;color:var(--wfo-muted);overflow-wrap:anywhere}
+.wfo-app .wfo-rw-tx :is(b,small),.wfo-app .wfo-rw-bal span{text-align:left}   /* dir=auto is for the order of the words, not for the side they are on */
 .wfo-app .wfo-rw-tx small.wfo-rw-bad{color:var(--wfo-bad,#A51D3E)}
 .wfo-app .wfo-rw .wfo-rw-get{color:var(--wfo-ink-2,#3B4466)}
 .wfo-app .wfo-rw .wfo-apv-state{max-width:42%;white-space:normal;text-align:center;line-height:1.25;padding-block:3px}
@@ -59,6 +60,9 @@
 .wfo-app .wfo-rw-ready{padding:14px;background:var(--wfo-ok-soft,#E6F7EF);box-shadow:none}
 .wfo-app .wfo-rw-dl{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:13px;background:var(--wfo-pri);color:var(--wfo-on-pri,#fff);font-size:13px;font-weight:600;text-decoration:none}
 
+.wfo-app .wfo-rw-rmore>summary{display:inline-flex;align-items:center;gap:2px;min-height:32px;margin:6px 0 -8px 49px;font-size:12.5px;font-weight:600;color:var(--wfo-ink-2,#3B4466)}
+.wfo-app .wfo-rw-rmore>.wfo-rw-more{margin-top:10px;padding:12px;border-radius:14px;background:var(--wfo-surface,#fff)}
+
 /* history */
 .wfo-app .wfo-rw-rows{overflow:hidden}
 .wfo-app .wfo-rw-rows article+article{border-top:1px solid var(--wfo-line)}
@@ -77,7 +81,7 @@
 .wfo-app .wfo-rw-side h3,.wfo-app .wfo-rw-side>p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wfo-app .wfo-rw-side{position:relative}
 .wfo-app .wfo-rw-bals{list-style:none;display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:minmax(84px,1fr);overflow-x:auto;scrollbar-width:none}
-.wfo-app .wfo-rw-bal{display:grid;grid-row:span 3;grid-template-rows:subgrid;min-width:0;margin:0;padding:0 11px}
+.wfo-app .wfo-rw-bal{display:grid;grid-row:span 3;grid-template-rows:subgrid;min-width:0;margin:0;padding:0 9px 0 11px}
 .wfo-app .wfo-rw-bal+.wfo-rw-bal{border-left:1px solid var(--wfo-line)}
 .wfo-app .wfo-rw-bal span{font-size:11.5px;font-weight:600;line-height:1.3;color:var(--wfo-ink-2,#3B4466)}
 .wfo-app .wfo-rw-bal b{font-size:18px;line-height:1.35;color:var(--wfo-ink)}
@@ -109,5 +113,6 @@
 .wfo-app .wfo-rw-fab span{max-width:200px;margin-left:8px;overflow:hidden;transition:max-width .2s ease,margin .2s ease,opacity .15s ease}
 .wfo-app .wfo-rw-fab.is-min span{max-width:0;margin-left:0;opacity:0}
 .wfo-app .wfo-rw .wfo-rw-fab:focus-visible{outline-offset:3px}
+body:has(.wfo-rw-fab) #ews-pwa-install{display:none!important}   /* the "Add to Home Screen" banner sits where the button is; it is on the other pages */
 @media (max-width:900px){.wfo-app .wfo-rw .wfo-rw-fab{right:16px;bottom:calc(108px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){.wfo-app .wfo-rw-fab span,.wfo-app .wfo-rw-chev .wfo-icon{transition:none}}

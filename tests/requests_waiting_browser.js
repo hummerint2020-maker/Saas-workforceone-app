@@ -20,7 +20,7 @@ const RTL = `$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); file_put_conten
 
 (async () => {
   run('eval-file', path.join(__dirname, 'e2e_setup.php'));
-  const was = php(`$w=['w'=>$wpdb->get_results("SELECT id,approval_mode,active FROM {$p}ews_approval_workflows",ARRAY_A)];foreach(${list} as $k)$w['o'][$k]=get_option($k,'__absent__');echo base64_encode(serialize($w));`);
+  const was = php(`$w=['w'=>$wpdb->get_results("SELECT id,approval_mode,active FROM {$p}ews_approval_workflows",ARRAY_A),'t'=>['ews_leave_types'=>$wpdb->get_results("SELECT * FROM {$p}ews_leave_types",ARRAY_A),'ews_leave_balances'=>$wpdb->get_results("SELECT * FROM {$p}ews_leave_balances",ARRAY_A)]];foreach(${list} as $k)$w['o'][$k]=get_option($k,'__absent__');echo base64_encode(serialize($w));`);
   const errors = []; let browser;
   try {
     const ids = JSON.parse(run('eval-file', path.join(__dirname, 'requests_waiting_seed.php')).split('\n').pop());
@@ -67,6 +67,7 @@ const RTL = `$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); file_put_conten
 
     // New request
     await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+    check('the "Add to Home Screen" banner does not cover it', await page.evaluate(() => { const b = document.getElementById('ews-pwa-install'); if (b) b.style.display = 'block'; const f = document.querySelector('.wfo-rw-fab').getBoundingClientRect(), e = document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2); return !!b && !!e.closest('.wfo-rw-fab'); }));
     const wide = (await box('.wfo-rw-fab')).w;
     await page.mouse.move(195, 300); for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 150); await page.waitForTimeout(80); } await page.waitForTimeout(350);
     const small = await box('.wfo-rw-fab'), tabs = await box('.wfo-tabbar');
@@ -89,7 +90,7 @@ const RTL = `$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); file_put_conten
   } finally {
     if (browser) await browser.close();
     php(`$w=unserialize(base64_decode('${was}'));foreach($w['o'] as $k=>$v){if($v==='__absent__')delete_option($k);else update_option($k,$v,false);}foreach($w['w'] as $x)$wpdb->update($p.'ews_approval_workflows',['approval_mode'=>$x['approval_mode'],'active'=>$x['active']],['id'=>$x['id']]);@unlink(WPMU_PLUGIN_DIR.'/ews-e2e-rtl-rw.php');$u=get_user_by('login','emp1');delete_user_meta($u->ID,'ews_app_theme');
-      foreach(['ews_leave_requests','ews_overtime_requests','ews_early_leave_requests','ews_attendance_corrections','ews_schedule_swaps','ews_hr_letters','ews_salary_advances','ews_advance_instalments','ews_approval_requests','ews_approval_steps'] as $t)$wpdb->query("DELETE FROM {$p}$t");$wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name LIKE 'rw%'");
+      foreach(['ews_leave_requests','ews_overtime_requests','ews_early_leave_requests','ews_attendance_corrections','ews_schedule_swaps','ews_hr_letters','ews_salary_advances','ews_advance_instalments','ews_approval_requests','ews_approval_steps'] as $t)$wpdb->query("DELETE FROM {$p}$t");foreach($w['t'] as $t=>$rows){$wpdb->query("DELETE FROM {$p}$t");foreach($rows as $r)$wpdb->insert($p.$t,$r);}$wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name LIKE 'rw%'");
       require_once ABSPATH.'wp-admin/includes/user.php';foreach(['rwmona','rwnour','rwkarim'] as $l)if($u=username_exists($l))wp_delete_user($u);`);
   }
   console.log('\n' + ok + ' passed, ' + fail + ' failed');

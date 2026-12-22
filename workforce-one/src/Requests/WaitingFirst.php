@@ -6,7 +6,8 @@ if (!defined('ABSPATH')) exit;
 /**
  * My requests, waiting first (3.31.202, docs/tasks/requests-waiting-first.md): which part of the page a request is in, and how far it is.
  * An item is a request as the page's providers give it (key, state, when, ...), with 'path' (approval_paths() with $times: each step
- * has 'at') and the keys the providers add for this page: since, done_at, ready_at, hr_step. Dates are "Y-m-d" or "Y-m-d H:i:s" in the
+ * has 'at') and the keys the providers add for this page: since, done_at, ready_at, hr_step, keep (an approved leave still to come: History shows it
+ * whenever it was asked for), late (waiting too long with no levels to say so). Dates are "Y-m-d" or "Y-m-d H:i:s" in the
  * site's time. Pure: no WordPress calls; codes and numbers only, the template writes the words.
  */
 final class WaitingFirst
@@ -60,7 +61,7 @@ final class WaitingFirst
             $steps[] = ['state' => 'now', 'who' => '', 'label' => (string) $item['hr_step'], 'at' => $since];
         }
         $n = self::now($steps);
-        if (!$n) return ['segments' => ['now'], 'n' => 0, 'm' => 0, 'who' => !$steps ? (string) ($item['hr_step'] ?? '') : '', 'since' => (string) ($item['since'] ?? ''), 'late' => false];
+        if (!$n) return ['segments' => ['now'], 'n' => 0, 'm' => 0, 'who' => !$steps ? (string) ($item['hr_step'] ?? '') : '', 'since' => (string) ($item['since'] ?? ''), 'late' => !empty($item['late'])];
         $step = $steps[$n - 1];
         $who = (string) ($step['who'] ?? '');
         $at = (string) ($step['at'] ?? '');
@@ -82,7 +83,7 @@ final class WaitingFirst
         foreach ($items as $it) {
             if ($it['state'] === 'waiting') $out['waiting'][] = $it;
             elseif (self::isReady($it, $today)) $out['ready'][] = $it;
-            elseif ($all || self::activity($it) >= $from) $out['history'][] = $it;
+            elseif ($all || !empty($it['keep']) || self::activity($it) >= $from) $out['history'][] = $it;
             else $out['older'] = true;
         }
         return $out;

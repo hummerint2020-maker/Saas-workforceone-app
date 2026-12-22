@@ -44,3 +44,12 @@ Leave in My requests on), and with the switch off: my_approvals, leave_requests,
 swap_inbox, schedule_change, advances, substitutes, query_batching, and the my_approvals, leave_change and hr_letters browsers.
 
 **Risks.** Extracting the forms changes the off page by a space; new keys leaking while off; "late" counts working hours while the card says days.
+
+## Review (2026-12-22, read-only)
+Fixed: a correction, advance or schedule change asked long ago and closed today left the page (`done_at` was missing); the "Add to Home Screen"
+banner covered New request (hidden on this page only); with Leave in My requests off a cancellation looked like a new leave; an approved leave
+still to come was behind "Show older"; a waiting request came again on a later page; a ready letter's number and path were not shown (Details);
+a request with no levels was never Late although My approvals counts it; the tests now put the leave types and balances back.
+Not fixed: "however old" holds within what is read of each type (40 leaves, 60 overtime, early leave, corrections and swaps, 20 advances and
+letters, 40 schedule changes; "Show older" has the rest); letters HR is still making are left out after the limit, so with more than 20 letters
+"Show older" may be missing or a page may shift by those.

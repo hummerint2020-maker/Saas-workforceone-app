@@ -44,6 +44,7 @@ final class WaitingFirstTest extends TestCase
     {
         $g = W::progress(self::item());
         $this->assertSame(['segments' => ['now'], 'n' => 0, 'm' => 0, 'who' => '', 'since' => '2026-12-20 10:00:00', 'late' => false], $g);
+        $this->assertTrue(W::progress(self::item(['late' => true]))['late']);
         $this->assertSame('', W::progress(self::item(['since' => '']))['since']);   // a cancellation: the leave's date is not its own
         $this->assertSame(0, W::progress(self::item([], [self::step('done', 'Mona')]))['n']);   // decided, and still waiting: nobody is named
     }
@@ -73,17 +74,18 @@ final class WaitingFirstTest extends TestCase
             self::item(['key' => 'decided-now', 'state' => 'rejected', 'when' => '2026-06-01 08:00:00'], [self::step('rejected', 'Mona', '2026-12-22 08:00:00')]),
             self::item(['key' => 'closed-now', 'state' => 'approved', 'when' => '2026-06-01 07:00:00', 'done_at' => '2026-11-30 08:00:00']),
             self::item(['key' => 'old', 'state' => 'approved', 'when' => '2026-10-31 23:59:59']), self::item(['key' => 'old-waiting', 'when' => '2025-01-01 08:00:00']),
+            self::item(['key' => 'to-come', 'state' => 'approved', 'when' => '2026-01-01 08:00:00', 'keep' => '1']),
         ];
         $keys = static function (array $l): array { return array_column($l, 'key'); };
         $g = W::group($i, self::T);
         $this->assertSame(['new-waiting', 'old-waiting'], $keys($g['waiting']));
         $this->assertSame(['ready'], $keys($g['ready']));
-        $this->assertSame(['recent', 'decided-now', 'closed-now'], $keys($g['history']));
+        $this->assertSame(['recent', 'decided-now', 'closed-now', 'to-come'], $keys($g['history']));
         $this->assertTrue($g['older']);
         $all = W::group($i, self::T, true);
-        $this->assertSame(['recent', 'decided-now', 'closed-now', 'old'], $keys($all['history']));
+        $this->assertSame(['recent', 'decided-now', 'closed-now', 'old', 'to-come'], $keys($all['history']));
         $this->assertFalse($all['older']);
-        $this->assertSame(['2026-11' => ['recent'], '2026-06' => ['decided-now', 'closed-now'], '2026-10' => ['old']], array_map($keys, W::months($all['history'])));
+        $this->assertSame(['2026-11' => ['recent'], '2026-06' => ['decided-now', 'closed-now'], '2026-10' => ['old'], '2026-01' => ['to-come']], array_map($keys, W::months($all['history'])));
         $this->assertSame(['waiting' => [], 'ready' => [], 'history' => [], 'older' => false], W::group([], self::T));
     }
 }

@@ -352,7 +352,7 @@ trait EWS_Schedule_Change_Trait {
                 'sub'=>implode(' · ',$sub),'state'=>$state[$st]??'waiting','state_label'=>$label,'when'=>(string)$r->requested_at,'note'=>$note,
                 'sc_days'=>$skipped?$this->sc_day_rows($skipped):[],'approval'=>['schedule_change','schedule_change',(int)$r->id],
                 'withdraw'=>$st==='pending'?'schedule':'','id'=>(int)$r->id]
-                +($this->requests_waiting_on()?['name'=>__('Schedule change','workforce-one'),'line'=>sprintf(/* translators: %s: number of days */_n('%s day','%s days',$n,'workforce-one'),number_format_i18n($n)).' · '.implode(' · ',$sub),'since'=>(string)$r->requested_at]:[]);
+                +($this->requests_waiting_on()?['name'=>__('Schedule change','workforce-one'),'line'=>sprintf(/* translators: %s: number of days */_n('%s day','%s days',$n,'workforce-one'),number_format_i18n($n)).' · '.implode(' · ',$sub),'since'=>(string)$r->requested_at,'done_at'=>(string)($r->decided_at??'')]:[]);
         }
         return $out;
     }

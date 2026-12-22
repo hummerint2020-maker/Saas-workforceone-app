@@ -104,7 +104,7 @@ trait EWS_Advances_Trait {
             foreach($ins as $i){if((int)$i->taken_run_id>0){$taken++;}else{$left+=(float)$i->amount;$due[]=$i;}}
             $state=['Pending'=>'waiting','Approved'=>'approved','Rejected'=>'rejected','Cancelled'=>'withdrawn'][$a->status]??($a->status==='Paid'?($due?'paying':'done'):'withdrawn');
             $out[]=['id'=>(int)$a->id,'amount'=>(float)$a->amount,'instalments'=>(int)$a->instalments,'reason'=>(string)$a->reason,'status'=>(string)$a->status,'requested_at'=>(string)$a->requested_at,
-                'paid_on'=>(string)$a->paid_on,'state'=>$state,'left'=>round($left,2),'taken'=>$taken,'count'=>count($ins),'schedule'=>$ins,'due'=>$due];
+                'paid_on'=>(string)$a->paid_on,'decided_at'=>(string)($a->decided_at??''),'state'=>$state,'left'=>round($left,2),'taken'=>$taken,'count'=>count($ins),'schedule'=>$ins,'due'=>$due];
         }
         return $out;
     }
@@ -276,7 +276,7 @@ trait EWS_Advances_Trait {
             $out[]=['key'=>'advance-'.$r['id'],'tone'=>'advance','title'=>__('Salary advance','workforce-one').' · '.$this->advance_money($r['amount']),'sub'=>$sub,'state'=>$state,'when'=>$r['requested_at'],
                 'approval'=>['salary_advance','salary_advance',$r['id']],'withdraw'=>$r['state']==='waiting'?'advance':'','id'=>$r['id'],
                 'schedule'=>in_array($r['state'],['paying','done'],true)?array_map(function($i){return ['month'=>(string)$i->month,'taken'=>(int)$i->taken_run_id>0];},$r['schedule']):[]]
-                +($this->requests_waiting_on()?['name'=>__('Salary advance','workforce-one'),'line'=>$this->advance_money($r['amount']).' · '.$sub,'since'=>$r['requested_at']]:[]);
+                +($this->requests_waiting_on()?['name'=>__('Salary advance','workforce-one'),'line'=>$this->advance_money($r['amount']).' · '.$sub,'since'=>$r['requested_at'],'done_at'=>(string)max($r['decided_at'],$r['paid_on'])]:[]);
         }
         return $out;
     }

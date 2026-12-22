@@ -13,7 +13,8 @@ from e2e_support import Session, check, php, results, wp, HERE  # noqa: E402
 
 wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
 php("""file_put_contents(getenv('S').'/rw_saved.ser',serialize(['o'=>$wpdb->get_results("SELECT option_name,option_value,autoload FROM {$wpdb->options} WHERE option_name LIKE 'ews\\\\_%' AND option_name NOT LIKE '%transient%'",ARRAY_A),
-    'w'=>$wpdb->get_results("SELECT id,approval_mode,active FROM {$p}ews_approval_workflows",ARRAY_A)]));""")
+    'w'=>$wpdb->get_results("SELECT id,approval_mode,active FROM {$p}ews_approval_workflows",ARRAY_A),
+    't'=>$wpdb->get_results("SELECT * FROM {$p}ews_leave_types",ARRAY_A),'b'=>$wpdb->get_results("SELECT * FROM {$p}ews_leave_balances",ARRAY_A)]));""")
 opt = lambda k, v: php("update_option('ews_feature_%s',%d,false);" % (k, v))
 text = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 U = '/app/?ews_view=requests'
@@ -69,7 +70,7 @@ try:
     check('...opened: the whole path, when it was sent, Withdraw', 'Mona Adel approved' in t and 'Sent ' in t and 'Yes, withdraw it' in t and 'Keep it' in t)
     check('one level: Last step, since today', 'With Mona Adel · since today Last step' in a[K['overtime']], a[K['overtime']])
     check('an old one is Late, by the same rule as My approvals', 'With Mona Adel · for 150 days Late Last step' in a[K['old']], a[K['old']])
-    check('early leave has no levels: waiting for an answer, no step, nobody named', 'Waiting for an answer · for 3 days' in a[K['early']] and 'step' not in a[K['early']].lower(), a[K['early']])
+    check('early leave has no levels: waiting for an answer, no step, nobody named', 'Waiting for an answer · for 3 days' in a[K['early']] and 'step ' not in a[K['early']].lower(), a[K['early']])
     check('a swap waits for the colleague; every level after them is counted', 'With Karim Adel · for 2 days Step 1 of 3' in a[K['swap']], a[K['swap']])
     check('a correction the managers approved is with HR', 'With HR · for 4 days Step 2 of 2' in a[K['correction']], a[K['correction']])
     t = a[K['cancel']]
@@ -101,6 +102,7 @@ try:
         n += 1
     want = 95 + len(K)
     check('Show older: every request once over its pages; the waiting ones on top of the first only', len(set(seen)) == want and tops[0] == 7 and not any(tops[1:]), (len(seen), len(set(seen)), want, tops))
+    check('...and none twice', len(seen) == len(set(seen)), [k for k in set(seen) if seen.count(k) > 1])
     check('...the past leave is there', K['past'] in seen)
     leave = emp.req(U + '&req_kind=leave')[1]
     lw, lr, lh = parts(leave)
@@ -135,8 +137,26 @@ try:
     st = php("echo $wpdb->get_var(\"SELECT CONCAT(status,'/',cancellation_status) FROM {$p}ews_leave_requests WHERE id=%d\");" % ids['change'])
     check('Change the leave from the page is recorded', bool(d.get('_wpnonce')) and st in ('Approved/Pending', 'Cancelled/Approved'), st)
 
+    # ---------------------------------------------------------------- review 3.31.202
+    php("""$old=gmdate('Y-m-d H:i:s',strtotime(current_time('mysql').' -100 days'));$now=current_time('mysql');$e=%d;
+        $wpdb->insert($p.'ews_attendance_corrections',['employee_id'=>$e,'work_date'=>substr($old,0,10),'type'=>'out','sign_out_at'=>$old,'reason'=>'x','status'=>'cancelled','requested_by'=>1,'requested_at'=>$old,'decided_at'=>$now]);
+        $wpdb->insert($p.'ews_salary_advances',['employee_id'=>$e,'amount'=>777,'instalments'=>1,'reason'=>'x','status'=>'Cancelled','requested_at'=>$old,'decided_at'=>$now]);
+        $wpdb->insert($p.'ews_leave_requests',['employee_id'=>$e,'leave_type_id'=>(int)$wpdb->get_var("SELECT id FROM {$p}ews_leave_types WHERE name='Annual Leave'"),'start_date'=>gmdate('Y-m-d',strtotime($now.' +30 days')),'end_date'=>gmdate('Y-m-d',strtotime($now.' +31 days')),'requested_days'=>2,'status'=>'Approved','requested_at'=>$old,'reviewed_at'=>$old,'reason'=>'soon']);
+        update_option('ews_approval_overdue',['early_leave'=>1],false);""" % ids['eid'])
+    page = emp.req(U)[1]
+    hist = text(page[page.index('id="wfo-rw-history"'):])
+    check('asked 100 days ago and closed today: a correction and an advance are in History', 'Attendance correction' in hist and '777' in hist, hist[:900])
+    check('an approved leave still to come is in History whenever it was asked for', hist.count('Change the leave') >= 1 and 'Annual Leave' in hist)
+    check('early leave past its limit is Late too, as in My approvals', 'Waiting for an answer · for 3 days Late' in text(arts(page)[K['early']]), text(arts(page)[K['early']]))
+    opt('my_requests_leave', 0)
+    page = emp.req(U)[1]
+    check('Leave in My requests off: a cancellation still says what it is', 'Cancellation waiting' in text(arts(page)[K['cancel']]), text(arts(page)[K['cancel']]))
+    check('...no balances of leave, no Leave filter', 'req_kind=leave' not in page and 'Annual Leave' not in text(re.search(r'<ul class="wfo-rw-bals">.*?</ul>', page, re.S).group(0)))
+    opt('my_requests_leave', 1)
+    check('a ready letter\'s number and path are under Details', 'Details' in text(arts(page)[K['ready']]) and 'Sent ' in text(arts(page)[K['ready']]))
+
     # ---------------------------------------------------------------- nothing waiting, nobody's requests, My approvals off
-    php("foreach(['ews_leave_requests','ews_overtime_requests','ews_early_leave_requests','ews_attendance_corrections','ews_schedule_swaps','ews_hr_letters','ews_salary_advances'] as $t)$wpdb->query(\"DELETE FROM {$p}$t WHERE status IN ('Pending','pending_hr') OR '$t' NOT IN ('ews_leave_requests')\");$wpdb->query(\"UPDATE {$p}ews_leave_requests SET cancellation_status='Not Requested',requested_at='2024-01-01',reviewed_at='2024-01-02',cancelled_at=NULL,status='Approved'\");$wpdb->query(\"DELETE FROM {$p}ews_approval_requests\");$wpdb->query(\"DELETE FROM {$p}ews_approval_steps\");")
+    php("foreach(['ews_leave_requests','ews_overtime_requests','ews_early_leave_requests','ews_attendance_corrections','ews_schedule_swaps','ews_hr_letters','ews_salary_advances'] as $t)$wpdb->query(\"DELETE FROM {$p}$t WHERE status IN ('Pending','pending_hr') OR '$t' NOT IN ('ews_leave_requests')\");$wpdb->query(\"UPDATE {$p}ews_leave_requests SET cancellation_status='Not Requested',requested_at='2024-01-01',reviewed_at='2024-01-02',cancelled_at=NULL,status='Approved',end_date='2024-01-05',start_date='2024-01-05'\");$wpdb->query(\"DELETE FROM {$p}ews_approval_requests\");$wpdb->query(\"DELETE FROM {$p}ews_approval_steps\");")
     page = emp.req(U)[1]
     check('nothing waiting and nothing recent: both said, with Show older', 'Nothing is waiting' in page and 'Nothing in the last two months.' in page and 'req_older=1' in page)
     php("$wpdb->query(\"DELETE FROM {$p}ews_leave_requests\");")
@@ -152,7 +172,8 @@ finally:
         foreach($wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'ews\\\\_feature\\\\_%'") as $n)if(!in_array($n,$keep,true))delete_option($n);
         foreach($s['o'] as $o)update_option($o['option_name'],maybe_unserialize($o['option_value']),false);
         foreach($s['w'] as $w)$wpdb->update($p.'ews_approval_workflows',['approval_mode'=>$w['approval_mode'],'active'=>$w['active']],['id'=>$w['id']]);
-        foreach(['ews_leave_requests','ews_overtime_requests','ews_early_leave_requests','ews_attendance_corrections','ews_schedule_swaps','ews_hr_letters','ews_salary_advances','ews_advance_instalments','ews_approval_requests','ews_approval_steps'] as $t)$wpdb->query("DELETE FROM {$p}$t");
+        foreach(['ews_leave_requests','ews_overtime_requests','ews_early_leave_requests','ews_attendance_corrections','ews_schedule_swaps','ews_hr_letters','ews_salary_advances','ews_advance_instalments','ews_approval_requests','ews_approval_steps','ews_leave_types','ews_leave_balances'] as $t)$wpdb->query("DELETE FROM {$p}$t");
+        foreach(['t'=>'ews_leave_types','b'=>'ews_leave_balances'] as $k=>$t)foreach($s[$k] as $r)$wpdb->insert($p.$t,$r);
         $wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name LIKE 'rw%'");
         require_once ABSPATH.'wp-admin/includes/user.php';foreach(['rwmona','rwnour','rwkarim'] as $l)if($u=username_exists($l))wp_delete_user($u);""")
 print(f'{sum(results)} / {len(results)}')

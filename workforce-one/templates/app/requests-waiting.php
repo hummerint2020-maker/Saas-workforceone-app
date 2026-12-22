@@ -111,6 +111,9 @@ $page_url = static function (int $n) use ($here, $filter): string { return add_q
         <?php foreach ($wf['ready'] as $it): ?>
         <article class="wfo-rw-box wfo-rw-ready tone-<?php echo esc_attr($it['tone']); ?>" data-req="<?php echo esc_attr($it['key']); ?>">
             <div class="wfo-rw-top"><?php echo $head($it, 20); ?><?php if (($it['note'] ?? '') !== ''): ?><small class="wfo-rw-get"><?php echo esc_html($it['note']); ?></small><?php endif; ?></span><?php if (($it['download'] ?? '') !== ''): ?><a class="wfo-rw-dl wfo-hl-dl" href="<?php echo esc_url($it['download']); ?>" target="_blank" rel="noopener" aria-label="<?php esc_attr_e('Download the letter (PDF)', 'workforce-one'); ?>"><?php echo Icons::svg('download', 16, 2.2); ?><?php esc_html_e('Download', 'workforce-one'); ?></a><?php endif; ?></div>
+            <details class="wfo-rw-rmore"><summary><?php esc_html_e('Details', 'workforce-one'); ?><?php echo $chev; ?></summary>
+                <?php $body(['download' => '', 'note' => ''] + $it, __('Who decided it', 'workforce-one')); ?>
+            </details>
         </article>
         <?php endforeach; ?>
         <?php endif; ?>

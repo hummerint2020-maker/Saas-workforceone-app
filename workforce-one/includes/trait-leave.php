@@ -1002,7 +1002,7 @@ trait EWS_Leave_Trait {
                 $state=$cancel?'waiting':(['Pending'=>'waiting','Approved'=>'approved','Rejected'=>'rejected'][$r->status]??($r->status==='Cancelled' && $r->cancellation_status!=='Approved'?'withdrawn':'cancelled'));
                 $out[]=['key'=>'leave-'.(int)$r->id,'tone'=>'leave','title'=>$r->type_name.' · '.$this->leave_day_range($r->start_date,$r->end_date),
                     'sub'=>$cancel?__('Cancellation asked','workforce-one'):'','state'=>$state,'when'=>(string)$r->requested_at,
-                    'approval'=>['vacation',$cancel?'leave_cancellation':'leave',(int)$r->id],'withdraw'=>$r->status==='Pending'?'leave':'','id'=>(int)$r->id]+$this->leave_waiting_first_keys($r,$cancel)+(isset($files[(int)$r->id])?['files'=>$files[(int)$r->id]]:[]);
+                    'approval'=>['vacation',$cancel?'leave_cancellation':'leave',(int)$r->id],'withdraw'=>$r->status==='Pending'?'leave':'','id'=>(int)$r->id]+$this->leave_waiting_first_keys($r,$cancel)+($cancel && $this->requests_waiting_on()?['state_label'=>__('Cancellation waiting','workforce-one')]:[])+(isset($files[(int)$r->id])?['files'=>$files[(int)$r->id]]:[]);
             }
             return $out;
         }
@@ -1039,15 +1039,16 @@ trait EWS_Leave_Trait {
                 'sub'=>$sub,'state'=>$s['state'],'state_label'=>$s['cancel_asked']?__('Cancellation waiting','workforce-one'):'','note'=>$note,'when'=>(string)$r->requested_at,
                 'approval'=>['vacation',$cancel_path&&!$this->leave_round_has_approval((int)$r->id)?'leave_round':($cancel_path?'leave_cancellation':'leave'),(int)$r->id],'withdraw'=>$r->status==='Pending'?'leave':($s['cancel_asked']?'leave_cancel':''),'cancel'=>$s['cancellable'],'id'=>(int)$r->id,
                 // "Change the leave" (3.31.158, owner): cancel all of it before it starts, or the day back at work (today or later).
-                'change'=>$this->leave_change_offer($r,$s,$today),'again'=>$this->leave_return_ask_on()]+$this->leave_waiting_first_keys($r,$s['cancel_asked']);
+                'change'=>$this->leave_change_offer($r,$s,$today),'again'=>$this->leave_return_ask_on()]+$this->leave_waiting_first_keys($r,$s['cancel_asked'],$sub);
         }
 
     /** What My requests, waiting first shows of a leave (3.31.202); [] while it is off. @return array<string,string> */
-    private function leave_waiting_first_keys($r,$cancel){
+    private function leave_waiting_first_keys($r,$cancel,$detail=''){
             if(!$this->requests_waiting_on())return [];
             // A cancellation's own date is on its approval, not here: 'since' stays empty rather than say the leave's.
             return ['name'=>(string)$r->type_name,'line'=>$this->leave_day_range($r->start_date,$r->end_date).' · '.sprintf(/* translators: %s: number of days */_n('%s day','%s days',(int)ceil((float)$r->requested_days),'workforce-one'),\WorkforceOne\Support\Format::number((float)$r->requested_days)),
-                'since'=>$cancel?'':(string)$r->requested_at,'done_at'=>(string)max((string)($r->reviewed_at??''),(string)($r->cancelled_at??'')),'sent_leave'=>$cancel?'1':''];
+                'since'=>$cancel?'':(string)$r->requested_at,'done_at'=>(string)max((string)($r->reviewed_at??''),(string)($r->cancelled_at??'')),'sent_leave'=>$cancel?'1':'','detail'=>$detail,
+                'keep'=>$r->status==='Approved' && (string)$r->end_date>=current_time('Y-m-d')?'1':''];   // still to come: it can be changed, so it stays in sight
         }
 
     /**

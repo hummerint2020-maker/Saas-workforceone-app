@@ -386,15 +386,35 @@ trait EWS_My_Approvals_Trait {
         $items=$sort(array_merge(...array_values($lists)));
         if(!$all){
             $g=WaitingFirst::group($this->requests_add_paths($items,true),$today);
+            $g['waiting']=$this->requests_waiting_late($g['waiting']);
             return ['older'=>$g['older'] || $full,'all'=>false,'kind'=>'','page'=>1,'more'=>false,'any'=>(bool)$items]+$g;
         }
         $pool=$kind!==''?$sort(array_merge($lists['leave'],$lists['early'])):$items;
         $cut=array_slice($pool,$per*($page-1),$per);
+        if($page>1){   // what the first page showed on top is not shown again
+            $shown=[];
+            foreach(['leave'=>40,'early'=>60,'overtime'=>60,'correction'=>60,'swap'=>60,'advance'=>20,'letter'=>20,'schedule'=>40] as $k=>$l)
+                foreach(array_slice($lists[$k]??[],0,$older || in_array($k,['leave','early'],true)?max($l,$per+1):$l) as $it)if($it['state']==='waiting' || WaitingFirst::isReady($it,$today))$shown[$it['key']]=true;
+            $cut=array_values(array_filter($cut,function($it)use($shown){return !isset($shown[$it['key']]);}));
+        }
         $res=['older'=>false,'all'=>true,'kind'=>$kind,'page'=>$page,'more'=>count($pool)>$per*$page,'any'=>(bool)$items];
-        if($page>1)return $res+['waiting'=>[],'ready'=>[],'history'=>$this->requests_add_paths($cut,true)];   // one still waiting stays in the list, with its state
+        if($page>1)return $res+['waiting'=>[],'ready'=>[],'history'=>$this->requests_add_paths($cut,true)];   // one still waiting that was not on the first page stays in the list, with its state
         $top=WaitingFirst::group($items,$today,true);
         $g=WaitingFirst::group($cut,$today,true);
-        return $res+['waiting'=>$this->requests_add_paths($top['waiting'],true),'ready'=>$this->requests_add_paths($top['ready'],true),'history'=>$this->requests_add_paths($g['history'],true)];
+        return $res+['waiting'=>$this->requests_waiting_late($this->requests_add_paths($top['waiting'],true)),'ready'=>$this->requests_add_paths($top['ready'],true),'history'=>$this->requests_add_paths($g['history'],true)];
+    }
+
+    /**
+     * Waiting requests with no level deciding them (early leave, a workflow "Not set yet") are late by the same count as their card in
+     * My approvals (my_approvals_legacy_items()): working hours since they were asked for. A swap waiting for the colleague is not.
+     * @param list<array<string,mixed>> $items @return list<array<string,mixed>>
+     */
+    private function requests_waiting_late(array $items){
+        $s=$this->approval_settings();$days=$this->working_days();$now=current_time('mysql');
+        foreach($items as &$it)if(empty($it['path']) && $it['tone']!=='swap' && ($it['since']??'')!=='')
+            $it['late']=\WorkforceOne\Approvals\WorkingHours::between((string)$it['since'],$now,$days,$s['day_start'],$s['day_end'])>=$this->approval_overdue_hours((string)$it['approval'][0]);
+        unset($it);
+        return $items;
     }
 
     /**

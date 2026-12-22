@@ -22,6 +22,16 @@
     "ews_feature_features_tabs": 1
    },
    "reason": "My requests, waiting first (3.31.202, docs/tasks/requests-waiting-first.md): off by default; the Features page shows its card in the Requests tab"
+  },
+  {
+   "url": "/app/?ews_view=requests",
+   "user": "gdreq",
+   "options": {
+    "ews_feature_my_approvals": 1,
+    "ews_feature_my_requests_leave": 1,
+    "ews_feature_requests_waiting_first": 1
+   },
+   "reason": "My requests, waiting first with its switch on (the base has no switch, so it shows the page as before)"
   }
  ],
  "actions": {
