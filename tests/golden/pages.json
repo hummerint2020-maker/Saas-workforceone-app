@@ -195,6 +195,23 @@
     },
     {
       "user": "gdreq",
+      "url": "/app/?ews_view=requests",
+      "options": {
+        "ews_feature_my_approvals": 1,
+        "ews_feature_my_requests_leave": 1
+      }
+    },
+    {
+      "user": "gdreq",
+      "url": "/app/?ews_view=requests",
+      "options": {
+        "ews_feature_my_approvals": 1,
+        "ews_feature_my_requests_leave": 1,
+        "ews_feature_requests_waiting_first": 1
+      }
+    },
+    {
+      "user": "gdreq",
       "url": "/app/?ews_view=requests&new=1",
       "options": {
         "ews_feature_my_approvals": 1,

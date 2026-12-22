@@ -340,6 +340,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_approval_engine.py "$S"
       - name: My approvals and My requests (off by default, the inbox, deciding there, a reason to reject, overdue, administrators, withdrawing)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_my_approvals.py "$S"
+      - name: My requests, waiting first (off by default; with whom, since when, which step; ready letters; two months and Show older)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_requests_waiting.py "$S"
       - name: My approvals, requests outside an approval workflow (QA 6)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_my_approvals_legacy.py "$S"
       - name: A substitute while a manager is away (off by default, routed "for" the manager, back on return, with a leave, I'll be away, HR)
@@ -391,6 +393,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" node tests/org_chart_browser.js
       - name: My approvals in a browser (approve several at once, a reason to reject, Arabic on a phone, My requests)
         run: WP_CLI="wp --path=$WP" node tests/my_approvals_browser.js
+      - name: My requests, waiting first in a browser (four widths, both directions, dark; keyboard; New request)
+        run: WP_CLI="wp --path=$WP" S="$S" node tests/requests_waiting_browser.js
       - name: Feature Configuration's new layout in a browser (tabs, search, a Save per card without a reload, the confirmation inside the page, someone else's save, view-only, no JavaScript, Arabic on a phone)
         run: WP_CLI="wp --path=$WP" FT_SHOTS="$S" node tests/features_tabs_browser.js
       - name: HR letters in a browser (the request sheet, approve and download, template chips, a phone)

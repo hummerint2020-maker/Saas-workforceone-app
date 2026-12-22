@@ -399,7 +399,9 @@ trait EWS_Overtime_Trait {
             foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM {$wpdb->prefix}ews_overtime_requests WHERE employee_id=%d ORDER BY requested_at DESC,id DESC LIMIT %d",(int)$employee_id,(int)$limit)) as $r){
                 $out[]=['key'=>'overtime-'.(int)$r->id,'tone'=>'overtime','title'=>__('Overtime','workforce-one').' · '.date_i18n('j M',strtotime((string)$r->overtime_date)).' · '.$this->duration_label((int)$r->requested_minutes),
                     'sub'=>"\u{2066}".substr((string)$r->start_time,0,5).'–'.substr((string)$r->end_time,0,5)."\u{2069}",'state'=>['Pending'=>'waiting','Approved'=>'approved','Rejected'=>'rejected','Cancelled'=>'withdrawn'][$r->status]??'cancelled','when'=>(string)$r->requested_at,
-                    'approval'=>['overtime','overtime_request',(int)$r->id],'withdraw'=>$r->status==='Pending'?'overtime':'','id'=>(int)$r->id];
+                    'approval'=>['overtime','overtime_request',(int)$r->id],'withdraw'=>$r->status==='Pending'?'overtime':'','id'=>(int)$r->id]
+                    +($this->requests_waiting?['name'=>__('Overtime','workforce-one'),'line'=>date_i18n('D j M',strtotime((string)$r->overtime_date)).' · '.$this->duration_label((int)$r->requested_minutes)." · \u{2066}".substr((string)$r->start_time,0,5)."\u{2060}–\u{2060}".substr((string)$r->end_time,0,5)."\u{2069}",
+                        'since'=>(string)$r->requested_at,'done_at'=>(string)($r->reviewed_at??'')]:[]);
             }
             return $out;
         }
@@ -415,7 +417,8 @@ trait EWS_Overtime_Trait {
             foreach((array)$wpdb->get_results($wpdb->prepare("SELECT * FROM {$wpdb->prefix}ews_early_leave_requests WHERE employee_id=%d ORDER BY requested_at DESC,id DESC LIMIT %d",(int)$employee_id,(int)$limit)) as $r){
                 $out[]=['key'=>'early-'.(int)$r->id,'tone'=>'early','title'=>__('Early leave','workforce-one').' · '.date_i18n('j M',strtotime((string)$r->work_date)).' · '.$this->duration_label((int)$r->leave_minutes),
                     'sub'=>'','state'=>['Pending'=>'waiting','Approved'=>'approved','Rejected'=>'rejected','Cancelled'=>'withdrawn'][$r->status]??'cancelled','when'=>(string)$r->requested_at,
-                    'approval'=>['early_leave','early_leave',(int)$r->id],'withdraw'=>$r->status==='Pending'?'early':'','id'=>(int)$r->id];
+                    'approval'=>['early_leave','early_leave',(int)$r->id],'withdraw'=>$r->status==='Pending'?'early':'','id'=>(int)$r->id]
+                    +($this->requests_waiting?['name'=>__('Early leave','workforce-one'),'line'=>date_i18n('D j M',strtotime((string)$r->work_date)).' · '.$this->duration_label((int)$r->leave_minutes),'since'=>(string)$r->requested_at,'done_at'=>(string)($r->reviewed_at??'')]:[]);
             }
             return $out;
         }

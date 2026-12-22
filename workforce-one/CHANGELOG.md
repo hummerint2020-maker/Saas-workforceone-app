@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.31.202
+### My requests: waiting first (owner, 2026-12-22; `docs/tasks/requests-waiting-first.md`, mockup `docs/mockups/requests-waiting-first`)
+- Features → "My requests: waiting first" (`ews_feature_requests_waiting_first`), **off by default**; off, the page's HTML is the same as
+  before. It has effect only while My approvals and My requests is on.
+- On: "Waiting for a decision" on top, each request with whom it is, since when, which step, and "Late" by the same rule as My approvals;
+  "Ready for you" with an HR letter to download or collect, for 14 days; then the history of this month and the one before, by month, and
+  "Show older" for all of it, 40 a page. A request opens in place to its levels, notes, files and what can be done with it. "New request"
+  floats at the bottom and shows only its "+" while the page goes down. The balances are one row on a phone, a column on a computer.
+- A request that still waits is on top however old it is (the page as it was shows the newest 40 only).
+- Withdraw, Change the leave and their rules are the same forms: they moved to `templates/app/request-action.php`, used by both layouts.
+- Rules: `src/Requests/WaitingFirst.php`. Tests: `tests/unit/WaitingFirstTest.php`, `tests/e2e_requests_waiting.py`, `tests/requests_waiting_browser.js`.
+
 ## 3.31.201
 ### Attendance: an arrow on the page's lists (owner, 2026-12-22: "ايوه ضيف السهم")
 - An iPhone shows no arrow on a list that has a border of its own, so "All teams" looked like a text field. The Team and Branch filters,

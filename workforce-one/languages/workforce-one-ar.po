@@ -13935,3 +13935,78 @@ msgstr "يزيل «تحديد…» و«الفرع…» من فوق كل يوم �
 
 msgid "Attendance page: row of days"
 msgstr "صفحة الحضور: صف الأيام"
+
+msgid "My requests: waiting first"
+msgstr "طلباتي: المنتظر أولًا"
+
+msgid "My requests, waiting first"
+msgstr "طلباتي، المنتظر أولًا"
+
+msgid "My requests, waiting first: My approvals is off"
+msgstr "طلباتي، المنتظر أولًا: موافقاتي متوقفة"
+
+msgid "A new look for My requests: the requests waiting for a decision on top, each with whom it is, since when and which step; then an HR letter ready to download or collect (14 days); then the history of the last two months, with \"Show older\". A request opens to its steps, Withdraw or Change the leave. Nothing is removed. Off: the page looks as it does today."
+msgstr "شكل جديد لصفحة طلباتي: الطلبات المنتظرة للقرار في الأعلى، وكل طلب عند من هو ومنذ متى وفي أي خطوة؛ ثم خطاب الموارد البشرية الجاهز للتنزيل أو الاستلام (14 يومًا)؛ ثم سجل آخر شهرين مع «عرض الأقدم». يُفتح الطلب على خطواته وسحبه أو تغيير الإجازة. لا يُحذف شيء. عند الإيقاف: تبقى الصفحة كما هي اليوم."
+
+msgid "My approvals and My requests is off, so this has no effect until it is on."
+msgstr "موافقاتي وطلباتي متوقفة، فلا أثر لهذا حتى تعمل."
+
+msgid "Ready for you"
+msgstr "جاهز لك"
+
+msgid "Nothing is waiting"
+msgstr "لا يوجد طلب منتظر"
+
+msgid "Every request has been decided."
+msgstr "تم البت في كل الطلبات."
+
+msgid "Waiting for an answer"
+msgstr "في انتظار الرد"
+
+msgid "since today"
+msgstr "منذ اليوم"
+
+msgid "since yesterday"
+msgstr "منذ أمس"
+
+msgid "Step %1$s of %2$s"
+msgstr "الخطوة %1$s من %2$s"
+
+msgid "Last step"
+msgstr "آخر خطوة"
+
+msgid "Who decided it"
+msgstr "من قرر الطلب"
+
+msgid "Sent %s"
+msgstr "أُرسل %s"
+
+msgid "Leave sent %s"
+msgstr "أُرسلت الإجازة %s"
+
+msgid "Keep it"
+msgstr "إبقاء الطلب"
+
+msgid "Show older"
+msgstr "عرض الأقدم"
+
+msgid "Nothing to show here."
+msgstr "لا يوجد ما يُعرض هنا."
+
+msgid "Nothing in the last two months."
+msgstr "لا يوجد شيء في آخر شهرين."
+
+msgid "Swap with %s"
+msgstr "تبديل مع %s"
+
+msgid "for %s day"
+msgid_plural "for %s days"
+msgstr[0] "منذ %s يوم"
+msgstr[1] "منذ %s يوم"
+msgstr[2] "منذ %s يوم"
+msgstr[3] "منذ %s أيام"
+msgstr[4] "منذ %s يومًا"
+msgstr[5] "منذ %s يوم"
+
+msgid "With %1$s"
+msgstr "عند %1$s"

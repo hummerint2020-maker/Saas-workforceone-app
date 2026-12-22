@@ -1,0 +1,118 @@
+/* Employee app → My requests, waiting first (3.31.202, docs/tasks/requests-waiting-first.md; mockup docs/mockups/requests-waiting-first/).
+   Loaded after app-approvals.css, only while ews_feature_requests_waiting_first is on; everything is under .wfo-rw. A request is a
+   <details>: words in its <summary>, what can be done inside. assets/css/app-requests-waiting-rtl.css is generated with rtlcss (README.md). */
+.wfo-app .wfo-rw{max-width:none;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-bottom:64px}
+.wfo-app .wfo-rw :is(h2,h3,h4,p,ul){margin:0;padding:0}
+.wfo-app .wfo-rw-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.wfo-app .wfo-rw-box{border-radius:var(--wfo-r-card,20px);background:var(--wfo-surface,#fff);box-shadow:var(--wfo-shadow)}
+.wfo-app .wfo-rw .wfo-rw-h{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font-size:16px;font-weight:700;line-height:1.3;color:var(--wfo-ink);outline:0;scroll-margin-top:16px}
+.wfo-app .wfo-rw .wfo-rw-h em{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#8A4F00);font-style:normal;font-size:12px}
+.wfo-app .wfo-rw .wfo-rw-month{margin:4px 4px -4px;font-size:12.5px;font-weight:600;color:var(--wfo-muted)}
+
+/* a request: its icon, two lines, and what is at the end */
+.wfo-app .wfo-rw [class*=tone-]{--tc:var(--wfo-pri)}
+.wfo-app .wfo-rw .tone-early{--tc:#7A4FD6}.wfo-app .wfo-rw .tone-overtime{--tc:#A3245B}.wfo-app .wfo-rw .tone-correction{--tc:#0B7D74}.wfo-app .wfo-rw .tone-swap{--tc:#D9480F}.wfo-app .wfo-rw .tone-advance{--tc:#0B7A4B}.wfo-app .wfo-rw .tone-letter{--tc:#2E6E8E}
+.wfo-app .wfo-rw-top{display:flex;align-items:center;gap:11px}
+.wfo-app .wfo-rw-ico{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--tc,var(--wfo-pri));background:color-mix(in srgb,var(--tc,var(--wfo-pri)) 12%,transparent)}
+[data-wfo-theme=dark] .wfo-rw-ico{color:color-mix(in srgb,var(--tc,var(--wfo-pri)) 50%,#fff);background:color-mix(in srgb,var(--tc,var(--wfo-pri)) 32%,transparent)}
+.wfo-app .wfo-rw-tx{flex:1 1 0;min-width:0}
+.wfo-app .wfo-rw-tx b{display:block;font-size:14.5px;font-weight:600;line-height:1.3;color:var(--wfo-ink);overflow-wrap:anywhere}
+.wfo-app .wfo-rw-tx small{display:block;font-size:12.5px;line-height:1.4;color:var(--wfo-muted);overflow-wrap:anywhere}
+.wfo-app .wfo-rw-tx :is(b,small),.wfo-app .wfo-rw-bal span{text-align:right}   /* dir=auto is for the order of the words, not for the side they are on */
+.wfo-app .wfo-rw-tx small.wfo-rw-bad{color:var(--wfo-bad,#A51D3E)}
+.wfo-app .wfo-rw .wfo-rw-get{color:var(--wfo-ink-2,#3B4466)}
+.wfo-app .wfo-rw .wfo-apv-state{max-width:42%;white-space:normal;text-align:center;line-height:1.25;padding-block:3px}
+.wfo-app .wfo-rw summary{list-style:none;cursor:pointer}
+.wfo-app .wfo-rw summary::-webkit-details-marker{display:none}
+.wfo-app .wfo-rw summary:focus-visible,.wfo-app .wfo-rw a:focus-visible,.wfo-app .wfo-rw button:focus-visible{outline:2px solid var(--wfo-pri);outline-offset:2px}
+.wfo-app .wfo-rw-chev{flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;color:var(--wfo-muted)}
+.wfo-app .wfo-rw-chev .wfo-icon{transform:rotate(90deg);transition:transform .15s ease}
+.wfo-app .wfo-rw details[open]>summary .wfo-rw-chev .wfo-icon{transform:rotate(-90deg)}
+
+/* waiting: how far it is */
+.wfo-app .wfo-rw-card>details>summary{display:block;padding:14px;border-radius:inherit}
+.wfo-app .wfo-rw-bar{display:flex;gap:5px;margin-top:12px}
+.wfo-app .wfo-rw-bar i{flex:1;height:6px;border-radius:9px;background:var(--wfo-line)}
+.wfo-app .wfo-rw-bar .is-done{background:#1E9E68}
+.wfo-app .wfo-rw-bar .is-now{background:linear-gradient(to left,#F2A93B 55%,var(--wfo-line) 55%)}
+.wfo-app .is-late .wfo-rw-bar .is-now{background:linear-gradient(to left,#D6334F 55%,var(--wfo-line) 55%)}
+.wfo-app .wfo-rw-with{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:7px;font-size:13px;color:var(--wfo-ink-2,#3B4466)}
+.wfo-app .wfo-rw-with>span{flex:1 1 0;min-width:140px}
+.wfo-app .wfo-rw-with small{font-size:12px;color:var(--wfo-muted)}
+.wfo-app .wfo-rw-late{padding:1px 9px;border-radius:99px;background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#A51D3E);font-size:11.5px;font-weight:700}
+
+/* opened */
+.wfo-app .wfo-rw-more{display:flex;flex-direction:column;gap:10px;padding:14px}
+.wfo-app .wfo-rw-card .wfo-rw-more{margin:0 14px;padding:14px 0;border-top:1px solid var(--wfo-line)}
+.wfo-app .wfo-rw-rows .wfo-rw-more{background:var(--wfo-bg)}
+.wfo-app .wfo-rw .wfo-rw-more h4{font-size:13px;font-weight:700;color:var(--wfo-ink)}
+.wfo-app .wfo-rw .wfo-apv-path li:last-child{padding-bottom:2px}
+.wfo-app .wfo-rw .wfo-rw-sent{font-size:12px;color:var(--wfo-muted)}
+.wfo-app .wfo-rw .wfo-rw-more .wfo-apv-btn{border-radius:12px;gap:6px}
+.wfo-app .wfo-rw .wfo-rw-more>details>summary.wfo-apv-btn{display:flex;width:100%;min-height:42px;box-sizing:border-box}
+.wfo-app .wfo-rw .wfo-rw-more>details:not(.wfo-lr-cancel)[open].has-keep>summary{display:none}
+.wfo-app .wfo-rw .wfo-apv-withdraw:not(.wfo-lr-cancel) form{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:0;padding:12px;border-radius:14px;background:var(--wfo-bad-soft,#FFE8EC)}
+.wfo-app .wfo-rw .wfo-apv-withdraw:not(.wfo-lr-cancel)[open]>summary{margin-bottom:8px}
+.wfo-app .wfo-rw .wfo-apv-withdraw form>p{grid-column:1/-1;font-size:13.5px;color:var(--wfo-bad,#A51D3E)}
+.wfo-app .wfo-rw .wfo-apv-withdraw form>button[type=submit].is-bad{border-color:#A51D3E;background:#A51D3E;color:#fff}
+
+/* ready */
+.wfo-app .wfo-rw-ready{padding:14px;background:var(--wfo-ok-soft,#E6F7EF);box-shadow:none}
+.wfo-app .wfo-rw-dl{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:13px;background:var(--wfo-pri);color:var(--wfo-on-pri,#fff);font-size:13px;font-weight:600;text-decoration:none}
+
+.wfo-app .wfo-rw-rmore>summary{display:inline-flex;align-items:center;gap:2px;min-height:32px;margin:6px 49px -8px 0;font-size:12.5px;font-weight:600;color:var(--wfo-ink-2,#3B4466)}
+.wfo-app .wfo-rw-rmore>.wfo-rw-more{margin-top:10px;padding:12px;border-radius:14px;background:var(--wfo-surface,#fff)}
+
+/* history */
+.wfo-app .wfo-rw-rows{overflow:hidden}
+.wfo-app .wfo-rw-rows article+article{border-top:1px solid var(--wfo-line)}
+.wfo-app .wfo-rw-rows article>details>summary{padding:11px 14px}
+.wfo-app .wfo-rw-rows article>details>summary:focus-visible{outline-offset:-3px}
+.wfo-app .wfo-rw .wfo-rw-none{padding:16px;color:var(--wfo-muted);font-size:13.5px}
+.wfo-app .wfo-rw-older,.wfo-app .wfo-rw-all a{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--wfo-line);border-radius:14px;background:var(--wfo-surface,#fff);color:var(--wfo-pri-ink,var(--wfo-pri));font-size:14px;font-weight:600;text-decoration:none}
+.wfo-app .wfo-rw-nil{display:flex;align-items:center;gap:11px;padding:14px;--tc:#0F6B43}
+.wfo-app .wfo-rw-empty{padding:36px 22px;text-align:center}
+.wfo-app .wfo-rw-empty .wfo-rw-ico{width:56px;height:56px;margin:0 auto 12px;border-radius:18px}
+.wfo-app .wfo-rw-empty strong{font-size:17px;color:var(--wfo-ink)}
+.wfo-app .wfo-rw .wfo-rw-empty p{margin-top:6px;font-size:13.5px;color:var(--wfo-muted)}
+
+/* the balances: one row on a phone, a column beside the requests on a computer */
+.wfo-app .wfo-rw-side{padding:12px 0}
+.wfo-app .wfo-rw-side h3,.wfo-app .wfo-rw-side>p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wfo-app .wfo-rw-side{position:relative}
+.wfo-app .wfo-rw-bals{list-style:none;display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:minmax(84px,1fr);overflow-x:auto;scrollbar-width:none}
+.wfo-app .wfo-rw-bal{display:grid;grid-row:span 3;grid-template-rows:subgrid;min-width:0;margin:0;padding:0 11px 0 9px}
+.wfo-app .wfo-rw-bal+.wfo-rw-bal{border-right:1px solid var(--wfo-line)}
+.wfo-app .wfo-rw-bal span{font-size:11.5px;font-weight:600;line-height:1.3;color:var(--wfo-ink-2,#3B4466)}
+.wfo-app .wfo-rw-bal b{font-size:18px;line-height:1.35;color:var(--wfo-ink)}
+.wfo-app .wfo-rw-bal small{font-size:10.5px;line-height:1.3;color:var(--wfo-muted)}
+.wfo-app .wfo-rw-bal i{display:none}
+.wfo-app .wfo-rw-bal:is(.is-hr,.is-refuse) b{color:var(--wfo-bad,#A51D3E)}
+@media (min-width:1001px){
+    .wfo-app .wfo-rw{grid-template-columns:minmax(0,1fr) 300px;gap:12px 20px;align-items:start}
+    .wfo-app .wfo-rw>.wfo-apv-toast{grid-column:1/-1}
+    .wfo-app .wfo-rw-main{grid-column:1;grid-row:2}
+    .wfo-app .wfo-rw:not(:has(>.wfo-apv-toast)){row-gap:0}
+    .wfo-app .wfo-rw-main:not(.wfo-rw-side~.wfo-rw-main){grid-column:1/-1}
+    .wfo-app .wfo-rw-main>.wfo-rw-h:first-child{margin-top:0}
+    .wfo-app .wfo-rw-side{grid-column:2;grid-row:2;padding:16px}
+    .wfo-app .wfo-rw-side h3,.wfo-app .wfo-rw-side>p{position:static;width:auto;height:auto;clip-path:none;white-space:normal}
+    .wfo-app .wfo-rw .wfo-rw-side h3{font-size:15px;color:var(--wfo-ink)}
+    .wfo-app .wfo-rw-bals{display:block;margin-top:6px!important}
+    .wfo-app .wfo-rw-bal{display:grid;grid-template-rows:none;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;gap:4px 6px;padding:10px 0}
+    .wfo-app .wfo-rw-bal+.wfo-rw-bal{border:0;border-top:1px solid var(--wfo-line)}
+    .wfo-app .wfo-rw-bal span{font-size:13px;font-weight:500}
+    .wfo-app .wfo-rw-bal b{margin:0;font-size:17px}
+    .wfo-app .wfo-rw-bal small{max-width:120px;font-size:11.5px}
+    .wfo-app .wfo-rw-bal i{display:block;grid-column:1/-1;height:5px;border-radius:9px;background:var(--wfo-bg);overflow:hidden}
+    .wfo-app .wfo-rw-bal u{display:block;height:100%;border-radius:9px;background:var(--wfo-pri)}
+}
+
+/* New request: at the bottom, wherever the page is scrolled; only its "+" while going down */
+.wfo-app .wfo-rw .wfo-rw-fab{position:fixed;left:28px;bottom:28px;z-index:90;display:flex;align-items:center;height:54px;margin:0;padding:0 17px;border:0;border-radius:18px;background:var(--wfo-pri);color:var(--wfo-on-pri,#fff);font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 12px 28px rgba(30,25,90,.34)}
+.wfo-app .wfo-rw-fab span{max-width:200px;margin-right:8px;overflow:hidden;transition:max-width .2s ease,margin .2s ease,opacity .15s ease}
+.wfo-app .wfo-rw-fab.is-min span{max-width:0;margin-right:0;opacity:0}
+.wfo-app .wfo-rw .wfo-rw-fab:focus-visible{outline-offset:3px}
+body:has(.wfo-rw-fab) #ews-pwa-install{display:none!important}   /* the "Add to Home Screen" banner sits where the button is; it is on the other pages */
+@media (max-width:900px){.wfo-app .wfo-rw .wfo-rw-fab{left:16px;bottom:calc(108px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.wfo-app .wfo-rw-fab span,.wfo-app .wfo-rw-chev .wfo-icon{transition:none}}

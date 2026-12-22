@@ -1,6 +1,8 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
+use WorkforceOne\Requests\WaitingFirst;
+
 /**
  * My approvals and My requests (3.31.103, owner decisions 2026-10-16, docs/tasks/approvals.md,
  * mockup docs/mockups/my-approvals/). Off by default (wp-admin → Features).
@@ -52,6 +54,12 @@ trait EWS_My_Approvals_Trait {
     private function my_requests_allowed(){
         return $this->my_approvals_enabled() && is_user_logged_in() && (bool)$this->current_employee();
     }
+
+    /** My requests, waiting first (3.31.202, docs/tasks/requests-waiting-first.md): only while My approvals and My requests is on. */
+    private function requests_waiting_on(){ return $this->my_approvals_enabled() && (bool)(int)$this->option('ews_feature_requests_waiting_first'); }
+
+    /** While that page collects its requests: each type's *_my_requests() adds what the page shows (name, line, since...). Any other reader gets what it got. */
+    private $requests_waiting=false;
 
     /** What decides a request of this kind, and how it reads (each module's own card). */
     private function my_approvals_card($entity_type,$entity_id,$light=false){
@@ -286,7 +294,7 @@ trait EWS_My_Approvals_Trait {
 
     /** A view's address without this page's own filters and results, for "All" and the filter chips. */
     private function my_approvals_clean_url($view){
-        return remove_query_arg(['apv_kind','apv_swap','apv_bulk','apv_asked','req_state','req_done','req_error','lf_done','lf_error','req_kind','req_page','leave_rejected','swap_done','swap_error','hl_sent','hl_error','hl_done','scd_done','scd_error'],$this->app_view_url($view));
+        return remove_query_arg(['apv_kind','apv_swap','apv_bulk','apv_asked','req_state','req_done','req_error','lf_done','lf_error','req_kind','req_page','req_older','leave_rejected','swap_done','swap_error','hl_sent','hl_error','hl_done','scd_done','scd_error'],$this->app_view_url($view));
     }
 
     /** App → My requests. */
@@ -298,7 +306,13 @@ trait EWS_My_Approvals_Trait {
         $kind=$lr && $emp && sanitize_key($_GET['req_kind']??'')==='leave'?'leave':''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         $page=$kind?max(1,absint($_GET['req_page']??1)):1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         $more_pages=false;
-        if($kind){
+        $wf=null;
+        if($emp && $this->requests_waiting_on()){
+            $older=$kind==='' && !empty($_GET['req_older']);
+            if($older)$page=max(1,absint($_GET['req_page']??1));
+            $wf=$this->requests_waiting_items((int)$emp->id,$kind,$older,$page);
+            $items=[];$more_pages=$wf['more'];
+        }elseif($kind){
             // One more than a page from each, from the start of the page: merged, the page is cut from the newest of both.
             $per=20;$n=$per*$page+1;
             $items=array_merge($this->leave_my_requests((int)$emp->id,$n),$this->early_leave_my_requests((int)$emp->id,$n));
@@ -311,15 +325,7 @@ trait EWS_My_Approvals_Trait {
         usort($items,function($a,$b){return strcmp((string)$b['when'],(string)$a['when']);});
         $items=array_slice($items,0,40);
         }
-        $paths=$this->approval_paths(array_map(function($it){return $it['approval'];},$items));   // one batch, not several queries per request
-        foreach($items as &$it){
-            [$wk,$et,$eid]=$it['approval'];
-            $it['path']=$paths[$this->approval_request_key($wk,$et,$eid)]??($it['path']??null);
-            if($it['path'] && !empty($it['path_before']) && (int)$it['path']['id'])$it['path']['steps']=array_merge($it['path_before'],$it['path']['steps']);
-            if(($it['note']??'')==='' && $it['path'] && $it['path']['note']!=='')$it['note']=$it['path']['note'];
-            elseif(isset($it['cancel']) && $it['path'] && $it['path']['note']!=='' && $it['path']['note']!==$it['note'])$it['note'].=' '.$it['path']['note'];   // a leave's note and the decider's reason (3.31.158)
-        }
-        unset($it);
+        $items=$this->requests_add_paths($items);
         $notice=null;
         if(isset($_GET['adv_sent']))$notice=['type'=>'success','text'=>__('Advance asked. You will be told when it is decided.','workforce-one')];
         elseif(isset($_GET['adv_error']))$notice=['type'=>'error','text'=>$this->advance_error_text(sanitize_key($_GET['adv_error']))];
@@ -335,10 +341,85 @@ trait EWS_My_Approvals_Trait {
         $base=$this->my_approvals_clean_url('requests');
         $leave=$lr && $emp?['balances'=>array_values((array)($new['types']??[])),'kind'=>$kind,'page'=>$page,'more'=>$more_pages,
             'all_url'=>$base,'leave_url'=>add_query_arg('req_kind','leave',$base),'shown'=>$this->leave_page_shown()]:null;
+        if($wf){
+            wp_enqueue_script('workforce-one-requests-waiting');
+            return $this->render_template('app/requests-waiting',['wf'=>$wf,'post_url'=>admin_url('admin-post.php'),'notice'=>$notice,'filter'=>sanitize_key($_GET['req_state']??''),'base_url'=>$base,
+                'new'=>$new,'open_new'=>!empty($_GET['new']),'leave'=>$leave,'cx_balance'=>$new['cx_balance']??null,'today'=>current_time('Y-m-d')]);
+        }
         return $this->render_template('app/requests',['items'=>$items,'post_url'=>admin_url('admin-post.php'),'notice'=>$notice,'filter'=>sanitize_key($_GET['req_state']??''),'base_url'=>$kind?add_query_arg('req_kind','leave',$base):$base, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
             'new'=>$new,'open_new'=>!empty($_GET['new']),'leave'=>$leave,
             'cx_balance'=>$kind===''?($new['cx_balance']??null):null]);   // not in the Leave filter // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
+    }
+
+    /**
+     * Each request's path and the decider's note, for My requests. $times: approval_paths()'s 'at' on each step (waiting first).
+     * @param list<array<string,mixed>> $items @return list<array<string,mixed>>
+     */
+    private function requests_add_paths(array $items,$times=false){
+        $paths=$this->approval_paths(array_map(function($it){return $it['approval'];},$items),null,$times);   // one batch, not several queries per request
+        foreach($items as &$it){
+            [$wk,$et,$eid]=$it['approval'];
+            $it['path']=$paths[$this->approval_request_key($wk,$et,$eid)]??($it['path']??null);
+            if($it['path'] && !empty($it['path_before']) && (int)$it['path']['id'])$it['path']['steps']=array_merge($it['path_before'],$it['path']['steps']);
+            if(($it['note']??'')==='' && $it['path'] && $it['path']['note']!=='')$it['note']=$it['path']['note'];
+            elseif(isset($it['cancel']) && $it['path'] && $it['path']['note']!=='' && $it['path']['note']!==$it['note'])$it['note'].=' '.$it['path']['note'];   // a leave's note and the decider's reason (3.31.158)
+        }
+        unset($it);
+        return $items;
+    }
+
+    /**
+     * My requests, waiting first (3.31.202): the requests of each part of the page. History shows the last two months; the Leave filter and
+     * "Show older" show everything, a page at a time (the same merge as the Leave filter's pages), and the waiting and ready ones stay
+     * on top of the first page.
+     * @return array{waiting:list<array<string,mixed>>,ready:list<array<string,mixed>>,history:list<array<string,mixed>>,older:bool,all:bool,kind:string,page:int,more:bool,any:bool}
+     */
+    private function requests_waiting_items($id,$kind,$older,$page){
+        $today=current_time('Y-m-d');$all=$kind!=='' || $older;$per=$kind!==''?20:WaitingFirst::PER_PAGE;$n=$all?$per*$page+1:0;
+        $o=$older?$n:0;   // "Show older" reads as far as its page from every type; the Leave filter from leave and early leave only
+        $lim=['leave'=>max(40,$n),'early'=>max(60,$n),'overtime'=>max(60,$o),'correction'=>max(60,$o),'swap'=>max(60,$o),'advance'=>max(20,$o),'letter'=>max(20,$o),'schedule'=>max(40,$o)];
+        $this->requests_waiting=true;
+        $lists=['leave'=>$this->leave_my_requests($id,$lim['leave']),'early'=>$this->early_leave_my_requests($id,$lim['early'])];
+        if($kind==='' || $page===1)$lists+=['overtime'=>$this->overtime_my_requests($id,$lim['overtime']),'correction'=>$this->cx_my_requests($id,$lim['correction']),'swap'=>$this->swap_my_requests($id,$lim['swap']),
+            'advance'=>$this->advance_my_requests($id,$lim['advance']),'letter'=>$this->hr_letter_my_requests($id,$lim['letter']),'schedule'=>$this->sc_my_requests($id,$lim['schedule'])];
+        $this->requests_waiting=false;
+        $full=false;
+        foreach($lists as $k=>$l)$full=$full || count($l)>=$lim[$k];
+        // Newest first, the same order on every page (ties by key), so nothing repeats or is skipped from one page to the next.
+        $sort=function(array $l){usort($l,function($a,$b){return strcmp((string)$b['when'],(string)$a['when'])?:(strcmp((string)$a['tone'],(string)$b['tone'])?:((int)$b['id']<=>(int)$a['id']));});return $l;};
+        $items=$sort(array_merge(...array_values($lists)));
+        if(!$all){
+            $g=WaitingFirst::group($this->requests_add_paths($items,true),$today);
+            $g['waiting']=$this->requests_waiting_late($g['waiting']);
+            return ['older'=>$g['older'] || $full,'all'=>false,'kind'=>'','page'=>1,'more'=>false,'any'=>(bool)$items]+$g;
+        }
+        $pool=$kind!==''?$sort(array_merge($lists['leave'],$lists['early'])):$items;
+        $cut=array_slice($pool,$per*($page-1),$per);
+        if($page>1){   // what the first page showed on top is not shown again
+            $shown=[];
+            foreach(['leave'=>40,'early'=>60,'overtime'=>60,'correction'=>60,'swap'=>60,'advance'=>20,'letter'=>20,'schedule'=>40] as $k=>$l)
+                foreach(array_slice($lists[$k]??[],0,$older || in_array($k,['leave','early'],true)?max($l,$per+1):$l) as $it)if($it['state']==='waiting' || WaitingFirst::isReady($it,$today))$shown[$it['key']]=true;
+            $cut=array_values(array_filter($cut,function($it)use($shown){return !isset($shown[$it['key']]);}));
+        }
+        $res=['older'=>false,'all'=>true,'kind'=>$kind,'page'=>$page,'more'=>count($pool)>$per*$page,'any'=>(bool)$items];
+        if($page>1)return $res+['waiting'=>[],'ready'=>[],'history'=>$this->requests_add_paths($cut,true)];   // one still waiting that was not on the first page stays in the list, with its state
+        $top=WaitingFirst::group($items,$today,true);
+        $g=WaitingFirst::group($cut,$today,true);
+        return $res+['waiting'=>$this->requests_waiting_late($this->requests_add_paths($top['waiting'],true)),'ready'=>$this->requests_add_paths($top['ready'],true),'history'=>$this->requests_add_paths($g['history'],true)];
+    }
+
+    /**
+     * Waiting requests with no level deciding them (early leave, a workflow "Not set yet") are late by the same count as their card in
+     * My approvals (my_approvals_legacy_items()): working hours since they were asked for. A swap waiting for the colleague is not.
+     * @param list<array<string,mixed>> $items @return list<array<string,mixed>>
+     */
+    private function requests_waiting_late(array $items){
+        $s=$this->approval_settings();$days=$this->working_days();$now=current_time('mysql');
+        foreach($items as &$it)if(empty($it['path']) && $it['tone']!=='swap' && ($it['since']??'')!=='')
+            $it['late']=\WorkforceOne\Approvals\WorkingHours::between((string)$it['since'],$now,$days,$s['day_start'],$s['day_end'])>=$this->approval_overdue_hours((string)$it['approval'][0]);
+        unset($it);
+        return $items;
     }
 
     /**
