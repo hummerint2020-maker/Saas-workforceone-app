@@ -166,7 +166,7 @@ trait EWS_App_Layout_Trait {
             'company_name'=>$look['company_name'],'app_name'=>$look['app_name'],'logo_url'=>$look['logo_url'],
             'tagline'=>$look['tagline']===\WorkforceOne\Settings\Appearance::DEFAULTS['tagline']?__('One Platform. One Team. One Goal.','workforce-one'):$look['tagline'],
             'user_name'=>$emp?(string)$emp->name:wp_get_current_user()->display_name,
-            'notice_html'=>$this->ux_notice_from_query(),'bell_html'=>$this->notification_bell(),
+            'notice_html'=>$this->ux_notice_from_query().$this->license_app_bar(),'bell_html'=>$this->notification_bell(),
             'picture'=>$picture,'initials'=>($emp?ProfileSummary::initials((string)$emp->name):'')?:'ME',
             'home_url'=>$this->app_view_url('dashboard'),'profile_url'=>$this->app_view_url('profile'),'logout_url'=>$this->app_logout_url(),
         ]);

@@ -10,6 +10,8 @@
  * @var string               $post_url
  * @var callable(int):string $when            a timestamp in the site's date and time format
  * @var callable(string):string $day          a YYYY-MM-DD day in the site's date format
+ * @var array{enforce:bool, mode:string, reason:string, enforced:bool, applied:string, next_mode:?string, next_at:?int, since:int} $applied  phase 5 (3.31.198)
+ * @var list<array{0:string,1:string}> $exports  label, url: the downloads that stay while suspended
  */
 
 use WorkforceOne\Ui\Icons;
@@ -133,7 +135,52 @@ if ($done === 'wait' && (int) $v['retry_until'] > 0) {
         <div class="notice <?php echo $notice_ok ? 'notice-success' : 'notice-warning'; ?> is-dismissible" role="status"><p><?php echo esc_html($notice); ?></p></div>
     <?php endif; ?>
 
-    <div class="wfo-sub-note is-info"><?php echo Icons::svg('info', 18, 2); // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?><p><?php esc_html_e('For information only: nothing is enforced in this version. The site works as it does today whatever HQ answers.', 'workforce-one'); ?></p></div>
+    <?php
+    $enforced = !empty($applied['enforced']);
+    $mode_words = ['full' => __('Full', 'workforce-one'), 'limited' => __('Limited mode', 'workforce-one'), 'blocked' => __('Suspended', 'workforce-one'), 'setup' => __('Being prepared', 'workforce-one')];
+    $reason_words = [
+        'licence' => __('As HQ reports it', 'workforce-one'), 'scheduled' => __('The next step HQ announced has started', 'workforce-one'),
+        'unconfirmed' => __('HQ could not confirm the subscription for 7 days; attendance keeps working', 'workforce-one'),
+        'unverified' => __('The saved licence could not be verified', 'workforce-one'), 'first_wait' => __('No licence yet; full for the first 7 days', 'workforce-one'),
+        'first_overdue' => __('No licence arrived in the first 7 days', 'workforce-one'), 'awaiting_setup' => __('A new site waiting for its first licence', 'workforce-one'),
+        'no_trusted_keys' => __('No trusted HQ signing key: nothing is applied', 'workforce-one'),
+    ];
+    $tone_of = ['full' => 'ok', 'limited' => 'warn', 'blocked' => 'bad', 'setup' => 'warn'];
+    ?>
+    <?php if (!$enforced): ?>
+    <div class="wfo-sub-note is-info"><?php echo Icons::svg('info', 18, 2); // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?><p><?php esc_html_e('For information only: nothing is enforced on this site. It works as it does today whatever HQ answers.', 'workforce-one'); ?></p></div>
+    <?php if (empty($applied['enforce']) && ($applied['mode'] ?? 'full') !== 'full'): ?>
+    <div class="wfo-sub-note is-info"><?php echo Icons::svg('info', 18, 2); // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?><p><?php
+        /* translators: 1: a mode (Limited mode, Suspended…), 2: why */
+        echo esc_html(sprintf(__('WFO_HQ_ENFORCE is not set. If it were, it would apply: %1$s (%2$s).', 'workforce-one'), $mode_words[$applied['mode']] ?? $applied['mode'], $reason_words[$applied['reason']] ?? $applied['reason']));
+    ?></p></div>
+    <?php elseif (!empty($applied['enforce']) && ($applied['reason'] ?? '') === 'no_trusted_keys'): ?>
+    <div class="wfo-sub-note is-bad"><?php echo Icons::svg('alert', 18, 2); // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?><p><?php esc_html_e('No trusted HQ signing key: nothing is applied.', 'workforce-one'); ?></p></div>
+    <?php endif; ?>
+    <?php else: ?>
+    <section class="wfo-sub-card wfo-sub-applied">
+        <h2><?php esc_html_e('Applied now', 'workforce-one'); ?></h2>
+        <dl class="wfo-sub-dl">
+            <dt><?php esc_html_e('Applied on this site', 'workforce-one'); ?></dt><dd><span class="wfo-sub-tag is-<?php echo esc_attr($tone_of[$applied['applied']] ?? 'warn'); ?>"><?php echo esc_html($mode_words[$applied['applied']] ?? $applied['applied']); ?></span></dd>
+            <dt><?php esc_html_e('Why', 'workforce-one'); ?></dt><dd><?php echo esc_html($reason_words[$applied['reason']] ?? $applied['reason']); ?></dd>
+            <?php if ((int) $applied['since'] > 0): ?><dt><?php esc_html_e('Since', 'workforce-one'); ?></dt><dd><?php echo esc_html($when((int) $applied['since'])); ?></dd><?php endif; ?>
+            <?php if ($applied['next_mode'] !== null && $applied['next_at'] !== null): ?>
+                <dt><?php esc_html_e('Next change', 'workforce-one'); ?></dt><dd><?php
+                    /* translators: 1: a mode, 2: a date and time */
+                    echo esc_html(sprintf(__('%1$s from %2$s', 'workforce-one'), $mode_words[$applied['next_mode']] ?? $applied['next_mode'], $when((int) $applied['next_at'])));
+                ?></dd>
+            <?php endif; ?>
+        </dl>
+        <?php if ($applied['applied'] === 'limited'): ?><p class="description"><?php esc_html_e('Sign in/out, breaks, viewing and exports keep working; changes and new requests are paused.', 'workforce-one'); ?></p><?php endif; ?>
+    </section>
+    <?php if ($applied['applied'] === 'blocked'): ?>
+    <div class="wfo-sub-note is-bad"><?php echo Icons::svg('alert', 18, 2); // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?><p><?php esc_html_e('The site is suspended: employees cannot open the app or sign in. When the subscription is back, everything returns as it was.', 'workforce-one'); ?></p></div>
+    <section class="wfo-sub-card"><h2><?php esc_html_e('Your data', 'workforce-one'); ?></h2><p><?php esc_html_e('Your data is kept as it is. You can download a copy at any time.', 'workforce-one'); ?></p>
+        <p class="wfo-subexports"><?php foreach ($exports as $x): ?><a class="button" href="<?php echo esc_url($x[1]); ?>"><?php echo esc_html($x[0]); ?></a> <?php endforeach; ?></p></section>
+    <?php elseif ($applied['applied'] === 'setup'): ?>
+    <section class="wfo-sub-card is-empty"><?php echo Icons::svg('site', 28, 1.6); // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?><p><?php esc_html_e('The site is being prepared. As soon as HQ confirms the subscription, the site starts by itself. You can press "Ask HQ now".', 'workforce-one'); ?></p></section>
+    <?php endif; ?>
+    <?php endif; ?>
 
     <?php if ($v['test_mode']): ?>
         <div class="wfo-sub-note is-bad"><?php echo Icons::svg('alert', 18, 2); // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?><p><?php esc_html_e('WFO_HQ_ALLOW_HTTP is set: the licence key may travel without encryption. Use it for tests only and remove it on a live site.', 'workforce-one'); ?></p></div>
@@ -201,7 +248,7 @@ if ($done === 'wait' && (int) $v['retry_until'] > 0) {
                             <td><?php echo esc_html($word($limit_labels, (string) $row['key'])); ?></td>
                             <td class="num"><?php echo esc_html(number_format_i18n((int) $row['limit'])); ?></td>
                             <td class="num"><?php echo esc_html(number_format_i18n((int) $row['now'])); ?></td>
-                            <td><?php if ($row['over']): ?><span class="wfo-sub-tag is-warn"><?php esc_html_e('Above the plan (not enforced yet)', 'workforce-one'); ?></span><?php else: esc_html_e('Within the plan', 'workforce-one'); endif; ?></td>
+                            <td><?php if ($row['over'] && $enforced): ?><span class="wfo-sub-tag is-bad"><?php esc_html_e('Adding paused', 'workforce-one'); ?></span><?php elseif ($row['over']): ?><span class="wfo-sub-tag is-warn"><?php esc_html_e('Above the plan (not enforced yet)', 'workforce-one'); ?></span><?php else: esc_html_e('Within the plan', 'workforce-one'); endif; ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
@@ -217,7 +264,7 @@ if ($done === 'wait' && (int) $v['retry_until'] > 0) {
                             <td><?php echo esc_html($feature_labels[$f['name']] ?? (string) $f['name']); ?></td>
                             <td><?php echo $f['plan'] ? esc_html__('Allowed', 'workforce-one') : esc_html__('Not in the plan', 'workforce-one'); ?></td>
                             <td><?php echo $f['site'] ? esc_html__('On', 'workforce-one') : esc_html__('Off', 'workforce-one'); ?></td>
-                            <td><span class="wfo-sub-tag is-warn"><?php esc_html_e('Differs (not enforced yet)', 'workforce-one'); ?></span></td>
+                            <td><?php if ($enforced && !$f['plan']): ?><span class="wfo-sub-tag is-bad"><?php esc_html_e('Locked by plan', 'workforce-one'); ?></span><?php else: ?><span class="wfo-sub-tag is-warn"><?php echo $enforced ? esc_html__('Differs', 'workforce-one') : esc_html__('Differs (not enforced yet)', 'workforce-one'); ?></span><?php endif; ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

@@ -11,6 +11,8 @@ use WorkforceOne\Licensing\Policy;
 use WorkforceOne\Licensing\CronPolicy;
 use WorkforceOne\Licensing\Capacity;
 use WorkforceOne\Licensing\FeatureLocks;
+use WorkforceOne\Licensing\Notices;
+use WorkforceOne\Ui\Icons;
 use WorkforceOne\Support\Lifecycle;
 use WorkforceOne\Settings\Options;
 
@@ -104,6 +106,13 @@ trait EWS_Licensing_Trait {
         return in_array((string)$name,$this->ews_license_locked,true);
     }
 
+    /** @return list<string> the features the plan turns off ([] while off or observing) */
+    public function license_features_locked(){
+        if(!$this->license_enabled() || !$this->license_config()->enforce())return [];
+        $this->license_feature_locked('');
+        return (array)$this->ews_license_locked;
+    }
+
     /** pre_option_ews_feature_<name>: '0' when the plan turns it off, otherwise false (carry on). */
     public function license_feature_read($pre,$option=''){
         if($this->ews_license_feature_raw)return $pre;
@@ -194,6 +203,68 @@ trait EWS_Licensing_Trait {
             'logout_url'=>is_user_logged_in()?wp_logout_url():'',
             'admin_url'=>!$kiosk && is_user_logged_in() && $this->can('ews_manage_settings')?admin_url('admin.php?page=ews31-subscription'):'',
         ]);
+    }
+
+    /** all_admin_notices 0: the bar on the plugin's pages, and on the Dashboard for admins (§8). */
+    public function license_admin_bar(){
+        $screen=function_exists('get_current_screen')?get_current_screen():null;
+        $id=$screen?(string)$screen->id:'';
+        $plugin_page=strpos($id,'ews31')!==false;
+        $admin=$this->can('ews_manage_settings');
+        if(!$plugin_page && !($id==='dashboard' && $admin))return;
+        echo $this->license_bar_html($admin); // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped in license_bar_html()
+    }
+
+    /** The bar above the app's content ('' in plain full mode, and always while off or observing). */
+    public function license_app_bar(){
+        if(!$this->license_enabled() || !$this->license_config()->enforce())return '';
+        return $this->license_bar_html(is_user_logged_in() && $this->can('ews_manage_settings'));
+    }
+
+    /** The notices (Notices::build) and the refusal line (wfo_sub), in words, escaped. */
+    private function license_bar_html($admin){
+        if(!$this->license_enabled() || !$this->license_config()->enforce())return '';
+        $e=$this->license_effective();
+        $counts=$admin?['employees'=>(int)$this->services()->people()->activeCount(),'daily_workers'=>(int)$this->dw_active_count()]:['employees'=>0,'daily_workers'=>0];
+        $items=Notices::build($e,$counts,time(),(bool)$admin);
+        $sub=isset($_GET['wfo_sub']) && is_string($_GET['wfo_sub'])?sanitize_key(wp_unslash($_GET['wfo_sub'])):''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the result shown after the redirect
+        if($sub==='limited' || $sub==='blocked')array_unshift($items,['code'=>'refused_'.$sub,'tone'=>'warn','args'=>[]]);
+        if(!$items)return '';
+        wp_enqueue_style('workforce-one-subscription-bar',$this->plugin_url('assets/css/subscription-bar.css'),[],EWS_VERSION);
+        wp_style_add_data('workforce-one-subscription-bar','rtl','replace');
+        $day=function($t){ return wp_date((string)get_option('date_format'),(int)$t); };
+        $page=admin_url('admin.php?page=ews31-subscription');
+        $html='';
+        foreach($items as $it){
+            $a=$it['args'];
+            $link='';
+            switch($it['code']){
+                case 'refused_limited': $text=__('This action is paused while the subscription is in limited mode.','workforce-one'); break;
+                case 'refused_blocked': $text=__('This action is paused while the subscription is suspended.','workforce-one'); break;
+                case 'limited_staff': $text=__('Some features are paused for now. Sign In / Out works as usual.','workforce-one'); break;
+                case 'limited_unpaid': $text=__('Limited mode: the subscription is not paid. Sign in/out, breaks and exports keep working; changes are paused until payment.','workforce-one'); $link=__('Subscription','workforce-one'); break;
+                /* translators: %s: a date */
+                case 'suspend_soon': $text=sprintf(__('The site will be suspended on %s.','workforce-one'),$day($a['at'])); break;
+                /* translators: %s: a date */
+                case 'unconfirmed': $text=sprintf(__('We could not confirm the subscription with Workforce One since %s. Limited mode until the next successful check; attendance keeps working.','workforce-one'),$day($a['since'])); $link=__('Ask HQ now','workforce-one'); break;
+                case 'unverified': $text=__('The saved subscription could not be verified, or none has arrived yet. Limited mode until the next successful check.','workforce-one'); $link=__('Ask HQ now','workforce-one'); break;
+                /* translators: %s: a date */
+                case 'first_wait': $text=sprintf(__('This site has not received its subscription yet. If none arrives by %s, limited mode starts.','workforce-one'),$day($a['at'])); $link=__('Subscription','workforce-one'); break;
+                /* translators: 1: a date, 2: a number of days */
+                case 'due_soon': $text=sprintf(_n('Payment is overdue. Limited mode starts on %1$s (in %2$s day).','Payment is overdue. Limited mode starts on %1$s (in %2$s days).',(int)$a['days'],'workforce-one'),$day($a['at']),number_format_i18n((int)$a['days'])); $link=__('Subscription','workforce-one'); break;
+                /* translators: %s: a date */
+                case 'trial_ending': $text=sprintf(__('Your free trial ends on %s. After that the site runs in limited mode.','workforce-one'),$day($a['at'])); $link=__('Subscription','workforce-one'); break;
+                /* translators: 1: active employees, 2: the plan's limit */
+                case 'over_employees': $text=sprintf(__('%1$s active employees; your plan allows %2$s. Existing employees keep working; adding is paused.','workforce-one'),number_format_i18n((int)$a['count']),number_format_i18n((int)$a['limit'])); break;
+                /* translators: 1: active daily workers, 2: the plan's limit */
+                case 'over_daily_workers': $text=sprintf(__('%1$s active daily workers; your plan allows %2$s. Existing workers keep working; adding is paused.','workforce-one'),number_format_i18n((int)$a['count']),number_format_i18n((int)$a['limit'])); break;
+                default: continue 2;
+            }
+            $icon=$it['tone']==='info'?'info':'alert';
+            $html.='<div class="wfo-subbar is-'.esc_attr($it['tone']).'" role="status">'.Icons::svg($icon,18,2).'<p>'.esc_html($text)
+                .($link!=='' && $admin?' <a href="'.esc_url($page).'">'.esc_html($link).'</a>':'').'</p></div>';
+        }
+        return $html!==''?'<div class="wfo-subbars">'.$html.'</div>':'';
     }
 
     /** For the app's shortcodes on any other page: the same message, inside the page, while suspended or being prepared. */
@@ -313,6 +384,9 @@ trait EWS_Licensing_Trait {
             $option='ews_feature_'.sanitize_key((string)$name);
             $features[(string)$name]=Options::has($option) && (bool)$this->license_feature_raw($option);
         }
+        // Phase 5: only the licence verified again now is shown (an edited payload counts for nothing).
+        $effective=$this->license_effective();
+        if(isset($state['payload']))$state['payload']=$effective->licence?$effective->licence->toArray():null;
         $view=SubscriptionView::build($state,$this->license_config(),$this->services()->people()->activeCount(),$this->dw_active_count(),$features,time());
         $labels=[];
         foreach($view['features'] as $f){
@@ -322,8 +396,24 @@ trait EWS_Licensing_Trait {
         $done=sanitize_key(wp_unslash($_GET['license_done']??'')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the outcome shown after the redirect, display only
         $this->print_template('admin/subscription',['v'=>$view,'feature_labels'=>$labels,'done'=>$done,'post_url'=>admin_url('admin-post.php'),
             'when'=>function($t){ return $t>0?wp_date(get_option('date_format').' '.get_option('time_format'),(int)$t):'—'; },
+            'applied'=>['enforce'=>$this->license_config()->enforce(),'mode'=>$effective->mode,'reason'=>$effective->reason,'enforced'=>$effective->enforced,
+                'applied'=>$effective->applied(),'next_mode'=>$effective->nextMode,'next_at'=>$effective->nextAt,'since'=>isset($state['applied']['at'])?(int)$state['applied']['at']:0],
+            'exports'=>$this->license_exports(),
             // HQ sends the period end as a day (YYYY-MM-DD), not a timestamp.
             'day'=>function($d){ $x=\DateTimeImmutable::createFromFormat('!Y-m-d',(string)$d,wp_timezone()); return $x?wp_date(get_option('date_format'),$x->getTimestamp()):(string)$d; }]);
+    }
+
+    /** The downloads that stay while suspended (each handler checks its own capability). @return list<array{0:string,1:string}> */
+    private function license_exports(){
+        $post=admin_url('admin-post.php');
+        $today=current_time('Y-m-d');
+        $from=wp_date('Y-m-d',strtotime('-90 days',(int)current_time('timestamp')));
+        return [
+            [__('Employees','workforce-one'),wp_nonce_url(add_query_arg('action','ews31_employee_details_export',$post),'ews31_employee_details_export')],
+            [__('Organization chart','workforce-one'),wp_nonce_url(add_query_arg('action','ews_org_export',$post),'ews_org_export')],
+            [__('Sign in / out, last 90 days (CSV)','workforce-one'),wp_nonce_url(add_query_arg(['action'=>'ews31_time_csv','start'=>$from,'end'=>$today],$post),'ews31_time_csv')],
+            [__('Settings','workforce-one'),wp_nonce_url(add_query_arg('action','ews_settings_export',$post),'ews_settings_export')],
+        ];
     }
 
     /** "Ask HQ now" (admin-post ews_license_refresh): one check, then back to the page. */

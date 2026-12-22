@@ -25,6 +25,7 @@ final class Hooks
         add_action('admin_init', [$plugin, 'license_gate_admin'], 0);
         add_filter('rest_request_before_callbacks', [$plugin, 'license_gate_rest'], 0, 3);
         add_action('template_redirect', [$plugin, 'license_gate_front'], 0);
+        add_action('all_admin_notices', [$plugin, 'license_admin_bar'], 0);
         foreach ($cronHooks as $hook) {
             add_action($hook, [$plugin, 'license_gate_cron'], PHP_INT_MIN);
         }

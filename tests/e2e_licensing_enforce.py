@@ -115,6 +115,7 @@ check('observe: HQ says limited, the site computes it but does not apply it', mo
 check('...nothing refused', gate(adm, 'ews31_employee_save') == 'passed' and api_code(call('POST', '/corrections', {}, token))[1] != 'SUBSCRIPTION_LIMITED')
 check('...HQ is told "none"', json.loads(log()[0]['body']).get('mode_applied') == 'none' if log() else False, log()[:1])
 check('...no feature filter while observing', js("echo wp_json_encode(has_filter('pre_option_ews_feature_tasks'));") is False)
+check('...the Subscription page says what it would apply', 'If it were, it would apply' in adm.req(SUB)[1])
 
 # ------------------------------------------------------------------ enforce: full
 php("update_option('ews_e2e_hq_enforce',1,false);")
@@ -123,6 +124,7 @@ hq_says(mode='full', status='active')
 check('full: applied, and HQ is told "full"', mode()[3] == 'full' and json.loads(log()[0]['body']).get('mode_applied') == 'full', [mode(), log()[:1]])
 check('...an unlisted action works', gate(adm, 'ews31_employee_save') == 'passed')
 check('...the Gate is registered', js("echo wp_json_encode((bool)has_filter('rest_request_before_callbacks'));") is True)
+check('...no bar in plain full mode', 'wfo-subbar' not in adm.req('/wp-admin/admin.php?page=ews31-employees')[1])
 
 # ------------------------------------------------------------------ limited
 hq_says(mode='limited', status='past_due', next_mode='blocked', next_at_offset=40 * 86400)
@@ -141,6 +143,12 @@ check('...REST: POST /corrections is refused with SUBSCRIPTION_LIMITED (403)', a
 check('...REST: logout stays allowed', api_code(call('POST', '/auth/logout', {}, 'not-a-token'))[1] != 'SUBSCRIPTION_LIMITED')
 st, page, _ = adm.req(SUB)
 check('...the Subscription page opens', st == 200 and 'wfo-sub' in page, st)
+check('...it shows what is applied now', 'Applied now' in page and 'Limited mode' in page)
+st, page, _ = adm.req('/wp-admin/admin.php?page=ews31-employees&wfo_sub=limited')
+check('...wp-admin: the bar and the refusal line', 'Limited mode: the subscription is not paid' in page and 'This action is paused while the subscription is in limited mode' in page)
+ids0 = json.load(open(os.path.join(sys.argv[1], 'ids.json')))
+st, page, _ = emp.req('/app/')
+check('...the app: a neutral line for the employee, and the app works', st == 200 and 'Some features are paused for now' in page and 'Limited mode: the subscription' not in page, st)
 ran = js("$GLOBALS['ews_e2e_ran']=[]; foreach(['ews_tasks_tick','ews_auto_attendance_tick','ews_license_tick'] as $h){ add_action($h,function()use($h){$GLOBALS['ews_e2e_ran'][]=$h;},5); }"
          " update_option('ews_e2e_hq_queue',[['sign'=>['mode'=>'limited','status'=>'past_due']]],false);"
          " foreach(['ews_tasks_tick','ews_auto_attendance_tick','ews_license_tick'] as $h) do_action($h); echo wp_json_encode($GLOBALS['ews_e2e_ran']);")
@@ -161,6 +169,8 @@ check('blocked: applied', mode()[3] == 'blocked', mode())
 st, _, h = adm.req('/wp-admin/admin.php?page=ews31-employees')
 check('...a plugin page leads the admin to Subscription', st in (301, 302, 303) and 'ews31-subscription' in h.get('Location', ''), (st, h.get('Location')))
 check('...the Subscription page still opens', adm.req(SUB)[0] == 200)
+page = adm.req(SUB)[1]
+check('...with the data downloads', 'Your data' in page and 'ews31_time_csv' in page and 'ews_settings_export' in page)
 check('...sign in is refused', gate(emp, 'ews31_time_event') == 'refused')
 check('...exports pass', gate(adm, 'ews31_time_csv') == 'passed')
 check('...REST GET /me is refused (SUBSCRIPTION_BLOCKED)', api_code(call('GET', '/me', None, token)) == (403, 'SUBSCRIPTION_BLOCKED'))
@@ -244,6 +254,7 @@ php("update_option('ews_feature_tasks',1);")
 hq_says(mode='full', status='active', features={'tasks': False, 'breaks': True})
 got = js("wp_cache_delete('ews_feature_tasks','options'); global $wpdb; echo wp_json_encode([get_option('ews_feature_tasks'), $wpdb->get_var(\"SELECT option_value FROM {$wpdb->options} WHERE option_name='ews_feature_tasks'\")]);")
 check('features: the plan turns tasks off; the stored choice stays 1', got == ['0', '1'], got)
+check('...the features page shows it locked', 'Not included in your plan' in adm.req('/wp-admin/admin.php?page=ews31-features')[1])
 php("update_option('ews_feature_tasks',1); update_option('ews_feature_tasks',0);")
 got = js("global $wpdb; echo wp_json_encode($wpdb->get_var(\"SELECT option_value FROM {$wpdb->options} WHERE option_name='ews_feature_tasks'\"));")
 check('...saving does not change the stored choice', got == '1', got)

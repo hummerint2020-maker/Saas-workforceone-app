@@ -5,6 +5,7 @@
  "actions": {},
  "hooks_added": [
   "admin_init",
+  "all_admin_notices",
   "pre_option_ews_feature_",
   "pre_update_option_ews_feature_",
   "rest_request_before_callbacks",

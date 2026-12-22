@@ -1300,7 +1300,9 @@
         "license_seat_within",
         "license_feature_locked",
         "license_closed_box",
-        "license_gate_front"
+        "license_gate_front",
+        "license_app_bar",
+        "license_features_locked"
       ],
       "layered": [
         {
