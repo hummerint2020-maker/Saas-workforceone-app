@@ -114,3 +114,10 @@ Known gap in the plugin: break escalations (`break_manager_user_ids()` in `inclu
 go to the EWS roles and WordPress Administrators only, so a Company Admin does not get them; add
 `wfo_company_admin` to that list.
 
+
+# Company sites on the server
+
+- `new_company.sh`: makes one company site (CloudPanel). Usually run by the agent, not by hand.
+- `update_company.sh`: updates the plugin on company sites, with a database copy first.
+- `remove_failed_company.sh`: removes what a failed site creation left, before HQ's "Cleaned up — retry".
+- `agent/`: the provisioning agent; its install guide is `agent/README.md`.
