@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.31.205
+### Announcements (owner, 2026-12-22; `docs/tasks/announcements.md`, mockup `docs/mockups/announcements`)
+- Features → "Announcements" (`ews_feature_announcements`), **off by default**; off, nothing is read, no table exists and every page is as
+  before. Turning it on makes five tables (`ews_announcements*`) and the folder `workforce-one-announcements`.
+- Who writes: two permissions on Roles & Permissions, "Announcements: to anyone" and "to their own team" (everyone under them in the
+  organization chart), by role or for one named person whatever their role is. They never open wp-admin. By default EWS Administrator has both
+  and EWS Manager the second; an untick is kept, also while the feature is off.
+- Writing: everyone, or departments, branches and people together (each person once); a photo and a PDF; important or not, Confirm by, a time to
+  send, Show until, new employees too; a draft is kept, a preview, then "Check, then send" with who has no app account and how many get WhatsApp.
+- Reading: a page in the menu, the unread ones marked; an important one waits on the Dashboard until "I have read and understood it".
+- After sending: who has read it by department and by name, "Remind them" (once in 20 hours), an export; changing the text, with "Ask everyone
+  to confirm again" (the earlier confirmations stay in the record); withdrawing. One reminder the day before Confirm by; nobody is reminded
+  while on leave.
+- Sending: the announcement and everyone it is for are saved at once; the notifications go in batches of 50, each saved with its claim, so a
+  stop midway sends nobody twice and forgets nobody. WhatsApp for important ones only, with a neutral line.
+- The checks of an uploaded file moved from leave attachments to `src/Support/UploadRules.php` and `trait-private-files.php` (no change there).
+- Tests: `tests/unit/AnnouncementsTest.php`, `tests/e2e_announcements.py`, `tests/announcements_browser.js`; performance with 3,000
+  employees: `tests/load/announcements.py`.
+
 ## 3.31.204
 ### My approvals, overdue first: photos (owner, 2026-12-22, a screenshot)
 - A tall photo came out of its square and covered the request under it. A photo of any shape now fills the square and no more, on the cards
