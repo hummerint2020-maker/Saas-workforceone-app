@@ -67,7 +67,6 @@
  * @var list<string> $plan_locked features the subscription's plan does not include (licensing, phase 5; [] while off)
  */
 if (!defined('ABSPATH')) exit;
-$plan_locked = isset($plan_locked) && is_array($plan_locked) ? $plan_locked : [];
 $switch = static function (string $name, bool $checked, string $label = 'Enabled') use ($plan_locked) {
     // A feature outside the plan (licensing, phase 5): drawn off and disabled; the admin's choice is kept for later.
     $feature = (string) preg_replace('/_enabled$/', '', $name);

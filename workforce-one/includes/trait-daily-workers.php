@@ -505,7 +505,7 @@ trait EWS_Daily_Workers_Trait {
             'mobile'=>__('The mobile number is not valid (8 to 15 digits).','workforce-one'),
             'mobile_taken'=>__('Another active worker has this mobile number.','workforce-one'),
             'worker_limit'=>__('Your plan\'s limit of active daily workers is reached. Mark a worker "Do not rehire", or ask to upgrade the plan.','workforce-one'),
-            'busy'=>__('Someone else is adding a worker right now. Try again.','workforce-one'),
+            'seat_busy'=>__('Someone else is adding a worker right now. Try again.','workforce-one'),
             'subscription'=>__('Adding workers is paused while the subscription is in limited mode.','workforce-one'),
             'nid_digits'=>__('The national ID is not valid: it must contain digits only.','workforce-one'),
             'nid_length'=>__('The national ID is not valid: it must be 14 digits.','workforce-one'),
@@ -651,7 +651,7 @@ trait EWS_Daily_Workers_Trait {
         $old=$id && $full && ($row['status']??'')==='active'?$this->dw_worker($id):null;
         if($id && !($old && (string)$old->status!=='active'))return $write();
         $r=$this->license_seat_within('max_daily_workers',1,$write);
-        return is_array($r)?$r:['error'=>$r==='seat_limit'?'worker_limit':(string)$r];
+        return is_array($r)?$r:['error'=>['seat_limit'=>'worker_limit','busy'=>'seat_busy'][$r]??(string)$r];
     }
 
     /** A worker's code, shown instead of an account name. */
