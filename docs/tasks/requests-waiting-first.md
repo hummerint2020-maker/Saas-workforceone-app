@@ -14,3 +14,30 @@ Mockup: `docs/mockups/requests-waiting-first/` (real page of the app; names and 
 6. A ready HR letter stays in "Ready for you" 14 days, then it is in History, still downloadable.
 7. Nothing is removed: filters (with Leave, which notification links use), notes, attachments, schedule change days, messages, paging.
 8. A switch in Features, off by default (the project's convention); off = the page as before.
+
+## Design (architect, 2026-12-22)
+**Switch:** `ews_feature_requests_waiting_first` (bool, off), section `requests_waiting_first` (card `ews-requests-waiting-first`, Requests tab; the
+Features count goes 38 → 39). In effect only while My approvals is on (`requests_waiting_on()`); the save compares the raw option. No schema change.
+
+**Data.** New item keys are added only while on (`name`, `line`, `since`, `done_at`, `ready_at`, `hr_step`), because the providers' output is pinned by
+`e2e_query_batching.py` and the golden action traces. `approval_paths($keys,$now,$times=false)`: with `$times` a step also has `at` (raw time). No
+extra query. Pure class `src/Requests/WaitingFirst.php`: `progress()`, `waitDays()`, `isReady()` (14 days), `activity()`, `group()`, `cutoff()`.
+- With whom: the `now` step's `who`, else its label. Since: its `at`, else the item's `since`. Step n of m: from the visible steps, without skipped
+  ones (`path.level` ignores the colleague's answer on a swap). Late: `path.overdue`, the same rule as My approvals.
+- No path (early leave, approvals off): "Waiting for an answer", one segment, never late. A correction with HR gets a last "HR" step. A
+  cancellation says "Leave sent …" (its `when` is the leave's date). A swap lists every level that comes after the colleague.
+
+**History.** Shown: items whose last activity is in this calendar month or the one before (not the sent date: one sent in September and decided today
+must show); month headings by sent date. No cut to 40 before grouping, so an old waiting request is never lost. `?req_older=1#wfo-rw-older` opens the
+whole history in pages of 40 (existing merge and `req_page`). Filters act on History only; `req_kind=leave`, `req_state=waiting`, `?new=1` and the
+notice keys keep working.
+
+**Template.** `templates/app/requests-waiting.php`; the withdraw form, the change form and the path become partials shared with `requests.php`
+(off must stay byte for byte; golden pages prove it). `<details>`/`<summary>` with text only in the summary, the action inside. New
+`app-requests-waiting.css` (+ rtl) and `requests-waiting.js` ("Keep it", focus), loaded only while on.
+
+**Tests.** `tests/unit/WaitingFirstTest.php`, `tests/e2e_requests_waiting.py`, `tests/requests_waiting_browser.js`, golden pages (on, and off with
+Leave in My requests on), and with the switch off: my_approvals, leave_requests, leave_return, leave_files, corrections_balance, hr_letters (2),
+swap_inbox, schedule_change, advances, substitutes, query_batching, and the my_approvals, leave_change and hr_letters browsers.
+
+**Risks.** Extracting the forms changes the off page by a space; new keys leaking while off; "late" counts working hours while the card says days.
