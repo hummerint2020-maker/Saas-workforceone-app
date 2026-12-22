@@ -29,9 +29,15 @@
 # Optional: --php 8.3 (default), --timezone Africa/Cairo (default), --admin-user admin (the company's
 # login; default admin), --operator-email you@yourcompany (default wfo-operator@<base>),
 # --wp-version 7.1.3 (default: latest).
+#
+# Subscription (licensing): --hq-url https://hq.example --license-key-file /root/acme.key connects the site
+# to HQ. Give both or neither. The key file holds the site's licence key as HQ showed it once (43 characters);
+# it is copied to <private folder>/hq-licence.key (owner the site user, mode 600) and never printed. The site
+# then applies the subscription (WFO_HQ_ENFORCE) and shows "Being prepared" until HQ sends its first licence
+# (WFO_HQ_START_MODE setup). Without these options the site works as before, with no subscription.
 set -euo pipefail
 
-SLUG='' NAME='' BASE='' EMAIL='' PLUGIN='' PHP=8.3 TZ_NAME=Africa/Cairo ADMIN_USER=admin WP_VERSION='' OPERATOR_EMAIL=''
+SLUG='' NAME='' BASE='' EMAIL='' PLUGIN='' PHP=8.3 TZ_NAME=Africa/Cairo ADMIN_USER=admin WP_VERSION='' OPERATOR_EMAIL='' HQ_URL='' LICENSE_KEY_FILE=''
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --slug) SLUG=$2; shift 2;;
@@ -44,6 +50,8 @@ while [[ $# -gt 0 ]]; do
     --admin-user) ADMIN_USER=$2; shift 2;;
     --wp-version) WP_VERSION=$2; shift 2;;
     --operator-email) OPERATOR_EMAIL=$2; shift 2;;
+    --hq-url) HQ_URL=$2; shift 2;;
+    --license-key-file) LICENSE_KEY_FILE=$2; shift 2;;
     -h|--help) sed -n '2,/^set -e/{/^set -e/!p}' "$0"; exit 0;;
     *) echo "Unknown option: $1" >&2; exit 1;;
   esac
@@ -65,6 +73,17 @@ LOCKDOWN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lockdown/wfo-lockdown.ph
 [[ $ADMIN_USER =~ ^[a-z0-9._-]{3,40}$ && $ADMIN_USER != wfo-operator ]] || die "admin user: 3-40 lowercase letters, digits, . _ -, and not wfo-operator."
 command -v clpctl >/dev/null || die "clpctl not found; install CloudPanel first."
 command -v openssl >/dev/null || die "openssl not found."
+# Subscription: both options or neither. The key is checked without ever being printed.
+if [[ -n $HQ_URL || -n $LICENSE_KEY_FILE ]]; then
+  [[ -n $HQ_URL && -n $LICENSE_KEY_FILE ]] || die "--hq-url and --license-key-file go together."
+  [[ $HQ_URL =~ ^https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$ ]] \
+    || die "--hq-url: an https:// address with a lowercase host, such as https://hq.example."
+  HQ_URL=${HQ_URL%/}
+  [[ -f $LICENSE_KEY_FILE && -r $LICENSE_KEY_FILE ]] || die "licence key file not found or not readable: $LICENSE_KEY_FILE"
+  [[ $(stat -c %s "$LICENSE_KEY_FILE") -le 200 ]] || die "licence key file: too large for a licence key."
+  [[ $(tr -d '[:space:]' < "$LICENSE_KEY_FILE") =~ ^[A-Za-z0-9_-]{43}$ ]] \
+    || die "licence key file: not a licence key (43 letters, digits, - or _, as HQ showed it)."
+fi
 
 DOMAIN="$SLUG.$BASE"
 OPERATOR_EMAIL=${OPERATOR_EMAIL:-wfo-operator@$BASE}
@@ -146,6 +165,18 @@ step "Private files folder outside the website: $PRIVATE_DIR"
 install -d -o "$SITE_USER" -g "$(id -gn "$SITE_USER")" -m 700 "$PRIVATE_DIR"
 case "$PRIVATE_DIR/" in "$ROOT_DIR/"*) die "private folder $PRIVATE_DIR is inside the website folder.";; esac
 wpc config set WFO_PRIVATE_DIR "$PRIVATE_DIR" --type=constant
+
+if [[ -n $HQ_URL ]]; then
+  step "Subscription: connecting to HQ ($HQ_URL)"
+  KEY_DEST="$PRIVATE_DIR/hq-licence.key"
+  # Only the key, without spaces or line ends; the site reads it with PHP running as the site user.
+  ( umask 077; tr -d '[:space:]' < "$LICENSE_KEY_FILE" > "$KEY_DEST" )
+  chown "$SITE_USER:$(id -gn "$SITE_USER")" "$KEY_DEST"; chmod 600 "$KEY_DEST"
+  wpc config set WFO_HQ_URL "$HQ_URL" --type=constant
+  wpc config set WFO_HQ_LICENSE_KEY_FILE "$KEY_DEST" --type=constant
+  wpc config set WFO_HQ_ENFORCE true --raw --type=constant
+  wpc config set WFO_HQ_START_MODE setup --type=constant
+fi
 # If CloudPanel limits PHP to some folders (open_basedir), the private folder must be one of them.
 POOL_CONF=$(grep -lE -- "^user[[:space:]]*=[[:space:]]*${SITE_USER}[[:space:]]*$" /etc/php/"$PHP"/fpm/pool.d/*.conf 2>/dev/null | head -1 || true)
 BASEDIR=$( [[ -n $POOL_CONF ]] && grep -E '^[[:space:]]*php_(admin_)?value\[open_basedir\]' "$POOL_CONF" | tail -1 | cut -d= -f2- | tr -d ' "'"'" || true)
@@ -230,6 +261,20 @@ else
   echo "  Usually open_basedir: in CloudPanel -> Sites -> $DOMAIN -> PHP Settings, allow $PRIVATE_DIR."
 fi
 
+SUBSCRIPTION="not connected (no --hq-url)"
+if [[ -n $HQ_URL ]]; then
+  step "Subscription: first check with HQ"
+  wpc cron event run ews_license_tick >/dev/null 2>&1 || true
+  # The result code only (ok, network, unverified, ...): never the key.
+  LIC=$(wpc eval '$s=get_option("ews_license_state"); echo is_array($s) && isset($s["result"]) ? preg_replace("/[^a-z_]/","",(string)$s["result"]) : "";' 2>/dev/null || true)
+  if [[ $LIC == ok ]]; then
+    SUBSCRIPTION="connected to $HQ_URL (first check ok)"
+  else
+    SUBSCRIPTION="connected to $HQ_URL; first check: ${LIC:-no answer}. The site shows \"Being prepared\" until HQ sends its licence."
+    echo "Note: $SUBSCRIPTION"
+  fi
+fi
+
 step "Checking that PHP cannot run from uploads"
 PROBE="wfo-probe-$(openssl rand -hex 6).php"
 echo '<?php echo "wfo-php-ran";' > "$ROOT_DIR/wp-content/uploads/$PROBE"
@@ -252,5 +297,6 @@ echo "  Operator:  $OPERATOR_USER (yours only; in the logins file)"
 echo "  Uploads:   PHP $UPLOADS_PHP"
 echo "  Private:   $PRIVATE_FILES  (back this folder up with the database)"
 echo "  HTTPS:     $CERT  (the camera and face sign-in need HTTPS)"
+echo "  HQ:        $SUBSCRIPTION"
 echo "  Logins saved in $CRED_FILE"
 echo "Next: in wp-admin → Workforce One, add the work locations, departments and employees."
