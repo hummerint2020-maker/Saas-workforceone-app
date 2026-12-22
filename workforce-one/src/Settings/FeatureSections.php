@@ -25,7 +25,7 @@ final class FeatureSections
     /** The classic page's hidden "*_present" fields at the top of its form (templates/admin/features.php); each belongs to one section. */
     public const PAGE_HIDDEN = ['corrections_present', 'daily_workers_present', 'office_minimum_present', 'week_lock_present', 'attendance_cards_present',
         'leave_type_present', 'att_page_cards_present', 'evidence_present', 'offline_present', 'org_present', 'my_approvals_present', 'app_api_present',
-        'substitutes_present', 'advances_present', 'hr_letters_present', 'health_present', 'system_messages_present', 'skeleton_present', 'dark_mode_present', 'insights_pulse_present', 'attendance_compact_present', 'attendance_hide_days_present', 'requests_waiting_first_present'];
+        'substitutes_present', 'advances_present', 'hr_letters_present', 'health_present', 'system_messages_present', 'skeleton_present', 'dark_mode_present', 'insights_pulse_present', 'attendance_compact_present', 'attendance_hide_days_present', 'requests_waiting_first_present', 'approvals_overdue_first_present'];
 
     /**
      * A refused save's section and the fields to mark (3.31.185: the page marks them in red). [] fields: nothing on the page to mark.
@@ -69,6 +69,7 @@ final class FeatureSections
         'attendance_cards' => 'كروت الحضور attendance cards', 'leave_type' => 'نوع الإجازة الإجازات leave type',
         'attendance_compact' => 'صفحة الحضور ترتيب مختصر attendance page compact layout',
         'requests_waiting_first' => 'طلباتي المنتظر أولا my requests waiting first history balance',
+        'approvals_overdue_first' => 'موافقاتي المتأخر أولا آخر قراراتي my approvals overdue first last decisions',
         'attendance_hide_days' => 'صفحة الحضور إخفاء صف الأيام تحديد الفرع attendance page hide row of days set branch', 'att_page_cards' => 'كروت صفحة الحضور attendance page cards', 'my_approvals' => 'موافقاتي طلباتي الموافقات الإجازات my approvals my requests leave return holidays',
         'hub_reports' => 'تقارير مركز الطلبات hub reports', 'advances' => 'السلف سلفة مرتب advances salary loan',
         'hr_letters' => 'خطابات HR خطاب شهادة letters certificate', 'occasions' => 'المناسبات عيد ميلاد تورتة occasions birthday cake founding',
@@ -130,6 +131,9 @@ final class FeatureSections
         'requests_waiting_first' => ['card' => 'ews-requests-waiting-first', 'tab' => 'requests', 'label' => 'My requests, waiting first',
             'fields' => ['requests_waiting_first_present', 'requests_waiting_first_enabled'], 'required' => ['requests_waiting_first_present'],
             'options' => ['ews_feature_requests_waiting_first'], 'audited' => ['ews_feature_requests_waiting_first']],
+        'approvals_overdue_first' => ['card' => 'ews-approvals-overdue-first', 'tab' => 'requests', 'label' => 'My approvals, overdue first',
+            'fields' => ['approvals_overdue_first_present', 'approvals_overdue_first_enabled'], 'required' => ['approvals_overdue_first_present'],
+            'options' => ['ews_feature_approvals_overdue_first'], 'audited' => ['ews_feature_approvals_overdue_first']],
         'hub_reports' => ['card' => 'ews-hub-reports', 'tab' => 'requests', 'label' => 'Requests Hub reports',
             'fields' => ['hub_reports_present', 'hub_reports_enabled'], 'required' => ['hub_reports_present'],
             'options' => ['ews_feature_hub_reports'], 'audited' => ['ews_feature_hub_reports']],

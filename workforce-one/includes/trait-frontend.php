@@ -362,6 +362,9 @@ trait EWS_Frontend_Trait {
             wp_register_style('workforce-one-requests-waiting', $root.'assets/css/app-requests-waiting.css', ['workforce-one-approvals-page'], $ver);   // 3.31.202, only while it is on
             wp_style_add_data('workforce-one-requests-waiting', 'rtl', 'replace');
             wp_register_script('workforce-one-requests-waiting', $root.'assets/js/requests-waiting.js', [], $ver, true);
+            wp_register_style('workforce-one-approvals-overdue', $root.'assets/css/app-approvals-overdue.css', ['workforce-one-approvals-page'], $ver);   // 3.31.203, only while it is on
+            wp_style_add_data('workforce-one-approvals-overdue', 'rtl', 'replace');
+            wp_register_script('workforce-one-approvals-overdue', $root.'assets/js/approvals-overdue.js', ['workforce-one-approvals'], $ver, true);
             wp_register_script('workforce-one-approvals', $root.'assets/js/approvals.js', [], $ver, true);
             wp_register_script('workforce-one-my-requests', $root.'assets/js/my-requests.js', ['workforce-one-sheet'], $ver, true);
             wp_register_script('workforce-one-hr-letters', $root.'assets/js/hr-letters.js', ['workforce-one-my-requests'], $ver, true);   // HL3: the HR letter form
@@ -417,6 +420,7 @@ trait EWS_Frontend_Trait {
             if($view==='attendance')wp_enqueue_style($this->attendance_compact_enabled()?'workforce-one-attendance-compact':'workforce-one-attendance-page');
             if($view==='team')wp_enqueue_style('workforce-one-team-page');
             if(in_array($view,['approvals','requests'],true) || $this->my_approvals_enabled())wp_enqueue_style('workforce-one-approvals-page');
+            if($view==='approvals' && $this->approvals_overdue_on())wp_enqueue_style('workforce-one-approvals-overdue');
             if($view==='requests' && $this->requests_waiting_on())wp_enqueue_style('workforce-one-requests-waiting');
             if($view==='reports')wp_enqueue_style('workforce-one-reports-page');
             if($view==='attendance-insights')wp_enqueue_style($this->insights_pulse_enabled()?'workforce-one-insights-pulse':'workforce-one-insights-page');

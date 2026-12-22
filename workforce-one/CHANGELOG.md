@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.31.204
+### My approvals, overdue first: photos (owner, 2026-12-22, a screenshot)
+- A tall photo came out of its square and covered the request under it. A photo of any shape now fills the square and no more, on the cards
+  and in the last decisions. A new version, so a phone that kept the 3.31.203 styles loads these.
+
+## 3.31.203
+### My approvals: overdue first (owner, 2026-12-22; `docs/tasks/approvals-overdue-first.md`, mockup `docs/mockups/approvals-overdue-first`)
+- Features → "My approvals: overdue first" (`ews_feature_approvals_overdue_first`), **off by default**; off, nothing changes. It has effect
+  only while My approvals and My requests is on.
+- On: Overdue, "Asked of you" (a colleague's swap), Waiting; each card shows what its decision needs (the days or the amount, the balance
+  after, others away, the office minimum, the reason, files); the levels, the full office note and the days of a schedule change are in
+  Details. The kinds show how many wait of each; on a computer they are a column beside the requests.
+- Reject asks inside the card, with "Keep it"; the reason is required for the types set so, and for corrections (their handler always did).
+- "Your last decisions": the last 5 requests the person decided, approved or rejected, with who has the request now; "Show older" for this
+  month and the one before, 20 a page. A substitute's decisions for the person are there with the substitute's name. Automatic decisions,
+  leaves HR recorded and corrections the system closed are not. The employee's reason, balance, files and salary are never shown there.
+- A person who decides without levels (HR) keeps the page while they decided something in the last two months.
+- Rules: `src/Approvals/LastDecisions.php`, `src/Approvals/Data/DecisionQuery.php`. Tests: `tests/unit/LastDecisionsTest.php`,
+  `tests/e2e_approvals_overdue.py`, `tests/approvals_overdue_browser.js`.
+
 ## 3.31.202
 ### My requests: waiting first (owner, 2026-12-22; `docs/tasks/requests-waiting-first.md`, mockup `docs/mockups/requests-waiting-first`)
 - Features → "My requests: waiting first" (`ews_feature_requests_waiting_first`), **off by default**; off, the page's HTML is the same as

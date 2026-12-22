@@ -211,6 +211,14 @@
       }
     },
     {
+      "user": "gdmgr",
+      "url": "/app/?ews_view=approvals",
+      "options": {
+        "ews_feature_my_approvals": 1,
+        "ews_feature_approvals_overdue_first": 1
+      }
+    },
+    {
       "user": "gdreq",
       "url": "/app/?ews_view=requests&new=1",
       "options": {

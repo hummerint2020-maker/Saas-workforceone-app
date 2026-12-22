@@ -263,7 +263,8 @@ trait EWS_Advances_Trait {
         if(trim((string)$a->reason)!=='')$facts[]=[__('Reason','workforce-one'),(string)$a->reason];
         return ['employee_id'=>(int)$a->employee_id,'tone'=>'advance','kind'=>__('Salary advance','workforce-one'),
             'what'=>sprintf(/* translators: 1: amount, 2: months, 3: each instalment */_n('%1$s over %2$d month (%3$s a month)','%1$s over %2$d months (%3$s a month)',(int)$a->instalments,'workforce-one'),$this->advance_money($a->amount),(int)$a->instalments,$this->advance_money($each)),
-            'facts'=>$facts,'since'=>(string)$a->requested_at,'action'=>'ews_advance_respond','nonce'=>'ews_advance_respond','fields'=>['advance_id'=>(int)$a->id]];
+            'facts'=>$facts,'since'=>(string)$a->requested_at,'action'=>'ews_advance_respond','nonce'=>'ews_advance_respond','fields'=>['advance_id'=>(int)$a->id]]
+            +($this->approvals_face?['face'=>['big'=>$this->advance_money($a->amount),'line'=>sprintf(/* translators: 1: months, 2: each instalment */_n('over %1$d month · %2$s a month','over %1$d months · %2$s a month',(int)$a->instalments,'workforce-one'),(int)$a->instalments,$this->advance_money($each)),'quote'=>trim((string)$a->reason)]]:[]);   // 3.31.203
     }
 
     /** For My requests. @return list<array<string,mixed>> */

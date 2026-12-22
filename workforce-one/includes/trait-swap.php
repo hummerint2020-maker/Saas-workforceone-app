@@ -534,7 +534,9 @@ trait EWS_Swap_Trait {
                 'facts'=>[[__('Day','workforce-one'),$day],[(string)$r->requester_name,$r->requester_status.' → '.$r->target_status],[(string)$r->target_name,$r->target_status.' → '.$r->requester_status]],'since'=>(string)$r->created_at,
                 'action'=>'ews_swap_decide','nonce'=>'ews_swap_decide_'.(int)$id,'fields'=>['swap_id'=>(int)$id],'anchor'=>'apv-swap-'.(int)$id,
                 // The colleague's answer before the levels, as in the path the requester sees (3.31.124).
-                'path_before'=>[['order'=>0,'mark'=>'↔','label'=>(string)$r->target_name,'who'=>'','state'=>'done','sub'=>__('Accepted','workforce-one')]]];
+                'path_before'=>[['order'=>0,'mark'=>'↔','label'=>(string)$r->target_name,'who'=>'','state'=>'done','sub'=>__('Accepted','workforce-one')]]]
+                +($this->approvals_face?['face'=>['big'=>$day,'line'=>$r->requester_name.': '.$this->swap_status_word((string)$r->target_status).' · '.$r->target_name.': '.$this->swap_status_word((string)$r->requester_status),
+                    'signals'=>[['check',sprintf(/* translators: %s: colleague's name */__('%s accepted','workforce-one'),$r->target_name),'']]]]:[]);   // 3.31.203: what each will work
         }
 
     /** The swaps an employee asked for, for My requests (withdrawn on the Schedule page, as today). @return list<array<string,mixed>> */
@@ -636,7 +638,9 @@ trait EWS_Swap_Trait {
                 'peer'=>true,'bulk'=>false,'item_key'=>'swap-'.(int)$r->id,'anchor'=>'apv-swap-'.(int)$r->id,'stale'=>$stale,'hint'=>$hint,
                 'decisions'=>['yes'=>$stale?null:['accept',__('Accept','workforce-one')],'no'=>['reject',__('Decline','workforce-one')]],
                 /* translators: %s: colleague's first name */
-                'trade'=>[[__('You will work','workforce-one'),$this->swap_status_word((string)$r->requester_status)],[sprintf(__('%s will work','workforce-one'),$first),$this->swap_status_word((string)$r->target_status)]]];
+                'trade'=>[[__('You will work','workforce-one'),$this->swap_status_word((string)$r->requester_status)],[sprintf(__('%s will work','workforce-one'),$first),$this->swap_status_word((string)$r->target_status)]]]
+                +($this->approvals_face?['face'=>['kind'=>__('Shift swap','workforce-one'),'big'=>$day,'line'=>__('You will work','workforce-one').': '.$this->swap_status_word((string)$r->requester_status).' · '.sprintf(__('%s will work','workforce-one'),$first).': '.$this->swap_status_word((string)$r->target_status),
+                    'signals'=>$hint!==''?[[$stale?'alert':'info',$hint,$stale?'warn':'']]:[]]]:[]);   // 3.31.203
         }
 
     /** Swaps this employee asked for that still wait (for the colleague or the approvers): the Schedule page's count. */

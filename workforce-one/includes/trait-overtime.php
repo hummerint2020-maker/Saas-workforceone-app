@@ -343,7 +343,8 @@ trait EWS_Overtime_Trait {
             if(trim((string)$r->reason)!=='')$facts[]=[__('Reason','workforce-one'),(string)$r->reason];
             return ['employee_id'=>(int)$r->employee_id,'tone'=>'overtime','kind'=>__('Overtime','workforce-one'),
                 'what'=>date_i18n('j M',strtotime((string)$r->overtime_date)).' · '.$span.' · '.$this->duration_label((int)$r->requested_minutes),'facts'=>$facts,'since'=>(string)$r->requested_at,
-                'action'=>'ews_overtime_request_respond','nonce'=>'ews_overtime_respond','fields'=>['request_id'=>(int)$id]];
+                'action'=>'ews_overtime_request_respond','nonce'=>'ews_overtime_respond','fields'=>['request_id'=>(int)$id]]
+                +($this->approvals_face?['face'=>['big'=>$this->duration_label((int)$r->requested_minutes),'line'=>date_i18n('D j M',strtotime((string)$r->overtime_date)).' · '.$span,'quote'=>trim((string)$r->reason)]]:[]);   // 3.31.203
         }
 
     /**
@@ -375,7 +376,8 @@ trait EWS_Overtime_Trait {
                 if(trim((string)$r->reason)!=='')$facts[]=[__('Reason','workforce-one'),(string)$r->reason];
                 $card=['employee_id'=>(int)$r->employee_id,'tone'=>'leave','kind'=>__('Early leave','workforce-one'),
                     'what'=>date_i18n('j M',strtotime((string)$r->work_date)).' · '.$this->duration_label((int)$r->leave_minutes),'facts'=>$facts,'since'=>(string)$r->requested_at,
-                    'action'=>'ews_early_leave_respond','nonce'=>'ews_early_leave_respond','fields'=>['request_id'=>(int)$r->id]];
+                    'action'=>'ews_early_leave_respond','nonce'=>'ews_early_leave_respond','fields'=>['request_id'=>(int)$r->id]]
+                    +($this->approvals_face?['face'=>['icon'=>'logout','big'=>$this->duration_label((int)$r->leave_minutes),'line'=>date_i18n('D j M',strtotime((string)$r->work_date)),'quote'=>trim((string)$r->reason)]]:[]);   // 3.31.203
                 $out[]=['key'=>['early_leave','early_leave',(int)$r->id],'card'=>$card,'employee_id'=>(int)$r->employee_id,'tone'=>'leave','since'=>(string)$r->requested_at,'wait'=>true,'allow'=>$allow,'active'=>false,
                     'who'=>__('Anyone who can manage Sign In / Out','workforce-one'),'why'=>__('Early leave has no approval workflow, so it is decided as before','workforce-one')];
             }

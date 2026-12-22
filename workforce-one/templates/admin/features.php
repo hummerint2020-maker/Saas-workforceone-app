@@ -102,6 +102,7 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
 <input type="hidden" name="attendance_compact_present" value="1">
 <input type="hidden" name="attendance_hide_days_present" value="1">
 <input type="hidden" name="requests_waiting_first_present" value="1">
+<input type="hidden" name="approvals_overdue_first_present" value="1">
 
 <?php $mark('tasks'); ?><div class="wfo-feature-section"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Tasks</div><div class="wfo-feature-desc">Native Workforce One task management with personal tasks, manager assignment, priorities and due dates.</div></div>
@@ -175,6 +176,13 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
     <?php $switch('requests_waiting_first_enabled', $on['requests_waiting_first']); ?>
 </div>
     <?php if ($on['requests_waiting_first'] && !$on['my_approvals']): ?><div class="notice notice-warning inline"><p><?php esc_html_e('My approvals and My requests is off, so this has no effect until it is on.', 'workforce-one'); ?></p></div><?php endif; ?>
+</div>
+
+<?php $mark('approvals_overdue_first'); ?><div class="wfo-feature-section" id="ews-approvals-overdue-first"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('My approvals: overdue first', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('A new look for My approvals: the overdue requests on top, then what a colleague asked of the person, then the rest. What a decision needs is on the card: the balance after, who else is away, the office minimum. Reject asks for the reason in the card. Under them, the person\'s last 5 decisions, with "Show older" for two months. Nothing is removed. Off: the page looks as it does today.', 'workforce-one'); ?></div></div>
+    <?php $switch('approvals_overdue_first_enabled', $on['approvals_overdue_first']); ?>
+</div>
+    <?php if ($on['approvals_overdue_first'] && !$on['my_approvals']): ?><div class="notice notice-warning inline"><p><?php esc_html_e('My approvals and My requests is off, so this has no effect until it is on.', 'workforce-one'); ?></p></div><?php endif; ?>
 </div>
 
 <?php $mark('hub_reports'); ?><div class="wfo-feature-section" id="ews-hub-reports"><div class="wfo-feature-head">

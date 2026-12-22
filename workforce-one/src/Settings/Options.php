@@ -168,6 +168,7 @@ final class Options
         'ews_feature_attendance_compact' => ['group' => 'features', 'label' => 'Attendance page: the compact layout (employee app)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_attendance_hide_days' => ['group' => 'features', 'label' => 'Attendance page: the row of days (Set…, Branch…) is hidden', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_requests_waiting_first' => ['group' => 'features', 'label' => 'My requests: waiting first (employee app)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
+        'ews_feature_approvals_overdue_first' => ['group' => 'features', 'label' => 'My approvals: overdue first (employee app)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_insights_pulse' => ['group' => 'features', 'label' => 'Attendance Insights: the Pulse look (employee app)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_dark_mode' => ['group' => 'features', 'label' => 'Dark mode in the employee app (each employee chooses Light, Dark or Same as phone)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_skeleton' => ['group' => 'features', 'label' => 'Skeleton loading (a grey outline of the next screen while it loads)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
