@@ -562,7 +562,7 @@ trait EWS_Swap_Trait {
                 else $sub=sprintf(/* translators: %s: colleague's name */__('With %s','workforce-one'),$name);
                 $colleague=['order'=>0,'mark'=>'↔','label'=>$name!==''?$name:__('Colleague','workforce-one'),'who'=>'',
                     'state'=>$peer?'now':($r->status==='Pending'?'cancelled':'done'),'sub'=>$peer?__('Waiting for their answer','workforce-one'):($r->status==='Pending'?__('Did not answer','workforce-one'):__('Answered','workforce-one'))];
-                $wf=$this->requests_waiting_on();
+                $wf=$this->requests_waiting;
                 $path=null;
                 if($peer){
                     $steps=[$colleague];

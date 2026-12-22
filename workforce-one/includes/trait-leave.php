@@ -1002,7 +1002,7 @@ trait EWS_Leave_Trait {
                 $state=$cancel?'waiting':(['Pending'=>'waiting','Approved'=>'approved','Rejected'=>'rejected'][$r->status]??($r->status==='Cancelled' && $r->cancellation_status!=='Approved'?'withdrawn':'cancelled'));
                 $out[]=['key'=>'leave-'.(int)$r->id,'tone'=>'leave','title'=>$r->type_name.' · '.$this->leave_day_range($r->start_date,$r->end_date),
                     'sub'=>$cancel?__('Cancellation asked','workforce-one'):'','state'=>$state,'when'=>(string)$r->requested_at,
-                    'approval'=>['vacation',$cancel?'leave_cancellation':'leave',(int)$r->id],'withdraw'=>$r->status==='Pending'?'leave':'','id'=>(int)$r->id]+$this->leave_waiting_first_keys($r,$cancel)+($cancel && $this->requests_waiting_on()?['state_label'=>__('Cancellation waiting','workforce-one')]:[])+(isset($files[(int)$r->id])?['files'=>$files[(int)$r->id]]:[]);
+                    'approval'=>['vacation',$cancel?'leave_cancellation':'leave',(int)$r->id],'withdraw'=>$r->status==='Pending'?'leave':'','id'=>(int)$r->id]+$this->leave_waiting_first_keys($r,$cancel)+($cancel && $this->requests_waiting?['state_label'=>__('Cancellation waiting','workforce-one')]:[])+(isset($files[(int)$r->id])?['files'=>$files[(int)$r->id]]:[]);
             }
             return $out;
         }
@@ -1044,7 +1044,7 @@ trait EWS_Leave_Trait {
 
     /** What My requests, waiting first shows of a leave (3.31.202); [] while it is off. @return array<string,string> */
     private function leave_waiting_first_keys($r,$cancel,$detail=''){
-            if(!$this->requests_waiting_on())return [];
+            if(!$this->requests_waiting)return [];
             // A cancellation's own date is on its approval, not here: 'since' stays empty rather than say the leave's.
             return ['name'=>(string)$r->type_name,'line'=>$this->leave_day_range($r->start_date,$r->end_date).' · '.sprintf(/* translators: %s: number of days */_n('%s day','%s days',(int)ceil((float)$r->requested_days),'workforce-one'),\WorkforceOne\Support\Format::number((float)$r->requested_days)),
                 'since'=>$cancel?'':(string)$r->requested_at,'done_at'=>(string)max((string)($r->reviewed_at??''),(string)($r->cancelled_at??'')),'sent_leave'=>$cancel?'1':'','detail'=>$detail,

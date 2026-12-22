@@ -1126,7 +1126,7 @@ trait EWS_Corrections_Trait {
                 'sub'=>$this->cx_change_text($c).($c->status==='pending_hr'?' · '.__('Waiting for HR','workforce-one'):''),'state'=>$state,'when'=>(string)$c->requested_at,
                 'approval'=>['attendance_correction','attendance_correction',(int)$c->id],'withdraw'=>in_array($c->status,['pending','pending_hr'],true)?'correction':'','id'=>(int)$c->id,
                 'note'=>$c->status==='rejected'?(string)$c->decision_note:'']
-                +($this->requests_waiting_on()?['name'=>__('Attendance correction','workforce-one'),'line'=>$this->cx_day_label((string)$c->work_date).' · '.$this->cx_change_text($c),'since'=>(string)$c->requested_at,'done_at'=>(string)($c->decided_at??''),
+                +($this->requests_waiting?['name'=>__('Attendance correction','workforce-one'),'line'=>$this->cx_day_label((string)$c->work_date).' · '.$this->cx_change_text($c),'since'=>(string)$c->requested_at,'done_at'=>(string)($c->decided_at??''),
                     'hr_step'=>$c->status==='pending_hr'?__('HR','workforce-one'):'']:[]);
         }
         return $out;

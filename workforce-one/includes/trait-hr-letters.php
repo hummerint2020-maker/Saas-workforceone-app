@@ -259,7 +259,7 @@ trait EWS_Hr_Letters_Trait {
                 'sub'=>implode(' · ',$sub),'state'=>$st['state'],'state_label'=>$words[$st['label']]??'','when'=>(string)$l->requested_at,'note'=>$note,
                 'approval'=>['hr_letter','hr_letter',(int)$l->id],'withdraw'=>(string)$l->status==='pending'?'letter':'','id'=>(int)$l->id,
                 'download'=>(string)$l->status==='issued'?$this->hr_letter_file_url((int)$l->id):'']
-                +($this->requests_waiting_on()?['name'=>$this->hr_letter_title($l),'line'=>((string)$l->language==='ar'?__('Arabic','workforce-one'):__('English','workforce-one')).' · '.$sub[0],'detail'=>implode(' · ',array_slice($sub,1)),
+                +($this->requests_waiting?['name'=>$this->hr_letter_title($l),'line'=>((string)$l->language==='ar'?__('Arabic','workforce-one'):__('English','workforce-one')).' · '.$sub[0],'detail'=>implode(' · ',array_slice($sub,1)),
                     'since'=>(string)$l->requested_at,'done_at'=>(string)max((string)($l->issued_at??''),(string)($l->decided_at??'')),'ready_at'=>in_array((string)$l->status,['issued','ready'],true)?(string)($l->issued_at??''):'']:[]);
         }
         return $out;

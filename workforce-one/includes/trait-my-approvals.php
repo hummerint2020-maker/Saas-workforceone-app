@@ -58,6 +58,9 @@ trait EWS_My_Approvals_Trait {
     /** My requests, waiting first (3.31.202, docs/tasks/requests-waiting-first.md): only while My approvals and My requests is on. */
     private function requests_waiting_on(){ return $this->my_approvals_enabled() && (bool)(int)$this->option('ews_feature_requests_waiting_first'); }
 
+    /** While that page collects its requests: each type's *_my_requests() adds what the page shows (name, line, since...). Any other reader gets what it got. */
+    private $requests_waiting=false;
+
     /** What decides a request of this kind, and how it reads (each module's own card). */
     private function my_approvals_card($entity_type,$entity_id,$light=false){
         // $light (3.31.148): the same guards, then only what the counts read (tone, employee, since); the detail queries run for the page.
@@ -376,9 +379,11 @@ trait EWS_My_Approvals_Trait {
         $today=current_time('Y-m-d');$all=$kind!=='' || $older;$per=$kind!==''?20:WaitingFirst::PER_PAGE;$n=$all?$per*$page+1:0;
         $o=$older?$n:0;   // "Show older" reads as far as its page from every type; the Leave filter from leave and early leave only
         $lim=['leave'=>max(40,$n),'early'=>max(60,$n),'overtime'=>max(60,$o),'correction'=>max(60,$o),'swap'=>max(60,$o),'advance'=>max(20,$o),'letter'=>max(20,$o),'schedule'=>max(40,$o)];
+        $this->requests_waiting=true;
         $lists=['leave'=>$this->leave_my_requests($id,$lim['leave']),'early'=>$this->early_leave_my_requests($id,$lim['early'])];
         if($kind==='' || $page===1)$lists+=['overtime'=>$this->overtime_my_requests($id,$lim['overtime']),'correction'=>$this->cx_my_requests($id,$lim['correction']),'swap'=>$this->swap_my_requests($id,$lim['swap']),
             'advance'=>$this->advance_my_requests($id,$lim['advance']),'letter'=>$this->hr_letter_my_requests($id,$lim['letter']),'schedule'=>$this->sc_my_requests($id,$lim['schedule'])];
+        $this->requests_waiting=false;
         $full=false;
         foreach($lists as $k=>$l)$full=$full || count($l)>=$lim[$k];
         // Newest first, the same order on every page (ties by key), so nothing repeats or is skipped from one page to the next.
