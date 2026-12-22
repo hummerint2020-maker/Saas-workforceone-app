@@ -35,9 +35,13 @@
 # it is copied to <private folder>/hq-licence.key (owner the site user, mode 600) and never printed. The site
 # then applies the subscription (WFO_HQ_ENFORCE) and shows "Being prepared" until HQ sends its first licence
 # (WFO_HQ_START_MODE setup). Without these options the site works as before, with no subscription.
+#
+# --progress-file /var/lib/wfo-agent/jobs/7.progress (used by tools/agent/wfo-agent.php): one "step=<id>" line as each
+# step starts, then the outcome of the checks (cert=, private=, uploads_php=, hq=) and "done=1" only when the script
+# reached its end. Nothing secret is written there.
 set -euo pipefail
 
-SLUG='' NAME='' BASE='' EMAIL='' PLUGIN='' PHP=8.3 TZ_NAME=Africa/Cairo ADMIN_USER=admin WP_VERSION='' OPERATOR_EMAIL='' HQ_URL='' LICENSE_KEY_FILE=''
+SLUG='' NAME='' BASE='' EMAIL='' PLUGIN='' PHP=8.3 TZ_NAME=Africa/Cairo ADMIN_USER=admin WP_VERSION='' OPERATOR_EMAIL='' HQ_URL='' LICENSE_KEY_FILE='' PROGRESS_FILE=''
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --slug) SLUG=$2; shift 2;;
@@ -52,6 +56,7 @@ while [[ $# -gt 0 ]]; do
     --operator-email) OPERATOR_EMAIL=$2; shift 2;;
     --hq-url) HQ_URL=$2; shift 2;;
     --license-key-file) LICENSE_KEY_FILE=$2; shift 2;;
+    --progress-file) PROGRESS_FILE=$2; shift 2;;
     -h|--help) sed -n '2,/^set -e/{/^set -e/!p}' "$0"; exit 0;;
     *) echo "Unknown option: $1" >&2; exit 1;;
   esac
@@ -59,7 +64,10 @@ done
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 step() { echo; echo "==> $*"; }
+progress() { [[ -z $PROGRESS_FILE ]] || printf '%s\n' "$1" >> "$PROGRESS_FILE"; }
 
+[[ -z $PROGRESS_FILE || ( $PROGRESS_FILE == /* && $PROGRESS_FILE != *..* ) ]] || die "--progress-file: an absolute path."
+progress step=preflight
 [[ $EUID -eq 0 ]] || die "run as root (sudo)."
 [[ -n $SLUG && -n $NAME && -n $BASE && -n $EMAIL && -n $PLUGIN ]] || die "missing options; see --help."
 # The same rule as HQ (wfo-hq Companies\Domain\Slug): the slug becomes the subdomain, the Linux user
@@ -132,6 +140,7 @@ if [[ -n $SERVER_IP && $DNS_IP != "$SERVER_IP" ]]; then
   echo "Warning: $DOMAIN resolves to '${DNS_IP:-nothing}', this server is $SERVER_IP. The site will be created, the certificate may fail."
 fi
 
+progress step=credentials
 SITE_PW=$(pw); DB_PW=$(pw); ADMIN_PW=$(pw); OPERATOR_PW=$(pw)
 OPERATOR_USER=wfo-operator
 mkdir -p "$CRED_DIR"; chmod 700 "$CRED_DIR"
@@ -157,16 +166,19 @@ EOF
 umask 022
 
 step "Creating the site $DOMAIN (PHP $PHP)"
+progress step=site
 clpctl site:add:php --domainName="$DOMAIN" --phpVersion="$PHP" --vhostTemplate='WordPress' \
   --siteUser="$SITE_USER" --siteUserPassword="$SITE_PW"
 [[ -d $ROOT_DIR ]] || die "expected site folder $ROOT_DIR was not created."
 
 step "Creating the database"
+progress step=database
 clpctl db:add --domainName="$DOMAIN" --databaseName="$DB_NAME" --databaseUserName="$DB_USER" --databaseUserPassword="$DB_PW"
 
 wpc() { sudo -u "$SITE_USER" -H -- wp --path="$ROOT_DIR" --quiet "$@"; }
 
 step "Installing WordPress"
+progress step=wordpress
 wpc core download --force ${WP_VERSION:+--version="$WP_VERSION"}
 wpc config create --dbname="$DB_NAME" --dbuser="$DB_USER" --dbpass="$DB_PW" --dbhost=127.0.0.1 --skip-check
 wpc config set DISABLE_WP_CRON true --raw
@@ -175,6 +187,7 @@ wpc config set FORCE_SSL_ADMIN true --raw
 wpc config set DISALLOW_FILE_EDIT true --raw
 
 step "Private files folder outside the website: $PRIVATE_DIR"
+progress step=private_dir
 # Only the site user (the user PHP runs as) can open it; nobody else on the server, and not the web.
 install -d -o "$SITE_USER" -g "$(id -gn "$SITE_USER")" -m 700 "$PRIVATE_DIR"
 case "$PRIVATE_DIR/" in "$ROOT_DIR/"*) die "private folder $PRIVATE_DIR is inside the website folder.";; esac
@@ -182,6 +195,7 @@ wpc config set WFO_PRIVATE_DIR "$PRIVATE_DIR" --type=constant
 
 if [[ -n $HQ_URL ]]; then
   step "Subscription: connecting to HQ ($HQ_URL)"
+  progress step=hq_config
   KEY_DEST="$PRIVATE_DIR/hq-licence.key"
   # Written by the site user (whose PHP reads it), so root never follows a link left in its folder; mode 600.
   # printf is a shell builtin: the key is in no process's arguments.
@@ -220,12 +234,14 @@ wpc plugin delete hello akismet 2>/dev/null || true
 wpc post delete 1 2 --force 2>/dev/null || true   # sample post and page
 
 step "Installing Workforce One"
+progress step=plugin
 TMP_ZIP=$(mktemp /tmp/workforce-one-XXXX.zip); cp "$PLUGIN" "$TMP_ZIP"; chmod 644 "$TMP_ZIP"
 wpc plugin install "$TMP_ZIP" --activate
 rm -f "$TMP_ZIP"
 wpc post create --post_type=page --post_status=publish --post_title=App --post_name=app --post_content='[employee_app]'
 
 step "Lockdown: Company Admin login, no code changes from wp-admin, code owned by root"
+progress step=lockdown
 install -d -m 755 "$ROOT_DIR/wp-content/mu-plugins"
 install -m 644 "$LOCKDOWN" "$ROOT_DIR/wp-content/mu-plugins/wfo-lockdown.php"
 wpc eval 'wfo_lockdown_sync_role();'
@@ -245,6 +261,7 @@ SUBSCRIPTION="not connected (no --hq-url)"
 if [[ -n $HQ_URL ]]; then
   # Before the cron job exists, so two checks cannot run side by side. Codes only (result, reason): never the key.
   step "Subscription: first check with HQ"
+  progress step=first_check
   wpc eval 'do_action("ews_license_tick");' >/dev/null 2>&1 || true
   # shellcheck disable=SC2016  # PHP, not shell
   LIC=$(wpc eval '$s=get_option("ews_license_state"); $s=is_array($s)?$s:[];
@@ -268,10 +285,12 @@ if [[ -n $HQ_URL ]]; then
 fi
 
 step "Real cron instead of WP-Cron (every minute)"
+progress step=cron
 CRON_LINE="* * * * * $(command -v wp) --path=$ROOT_DIR cron event run --due-now --quiet >/dev/null 2>&1"
 ( crontab -u "$SITE_USER" -l 2>/dev/null | grep -vF "$ROOT_DIR cron event run" || true; echo "$CRON_LINE" ) | crontab -u "$SITE_USER" -
 
 step "HTTPS certificate (Let's Encrypt)"
+progress step=certificate
 if clpctl lets-encrypt:install:certificate --domainName="$DOMAIN"; then
   CERT=ok
 else
@@ -280,6 +299,7 @@ else
 fi
 
 step "Checking the private files folder (as the website's PHP sees it)"
+progress step=private_check
 # The website runs on PHP-FPM, whose limits (open_basedir) do not apply to wp-cli, so the real test
 # is a tiny probe page, owned by root, that writes and deletes a file in the private folder.
 PRIV_PROBE="wfo-private-probe-$(openssl rand -hex 6).php"
@@ -304,6 +324,7 @@ else
 fi
 
 step "Checking that PHP cannot run from uploads"
+progress step=uploads_check
 PROBE="wfo-probe-$(openssl rand -hex 6).php"
 echo '<?php echo "wfo-php-ran";' > "$ROOT_DIR/wp-content/uploads/$PROBE"
 PROBE_OUT=$(curl -sk --max-time 10 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/wp-content/uploads/$PROBE" 2>/dev/null || true)
@@ -316,6 +337,13 @@ if [[ $PROBE_OUT == *wfo-php-ran* ]]; then
 else
   UPLOADS_PHP="blocked"
 fi
+
+# The outcome for the agent: codes only, then done=1 (written last, only here).
+progress "cert=$CERT"
+case "$PRIVATE_FILES" in "outside the website"*) progress private=ok;; "set ("*) progress private=unchecked;; *) progress private=bad;; esac
+[[ $UPLOADS_PHP == blocked ]] && progress uploads_php=blocked || progress uploads_php=runs
+case "$SUBSCRIPTION" in "connected to"*) progress hq=connected;; "HQ did not answer"*) progress hq=waiting;; "not connected (no"*) progress hq=none;; *) progress hq=failed;; esac
+progress done=1
 
 echo
 echo "Done: $NAME"

@@ -1,0 +1,2 @@
+# /etc/cron.d/wfo-agent: the Workforce One agent asks HQ for new company sites every minute (one run at a time).
+* * * * * root /usr/bin/php /opt/wfo-agent/tools/agent/wfo-agent.php --config /etc/wfo-agent.conf >/dev/null 2>&1

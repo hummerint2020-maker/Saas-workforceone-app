@@ -1,0 +1,23 @@
+; /etc/wfo-agent.conf for tools/agent/wfo-agent.php. Owner root, mode 600 (the agent refuses anything else).
+; Make it with:  sudo install -m 600 -o root -g root tools/agent/wfo-agent.conf.example /etc/wfo-agent.conf
+; then edit it with: sudo nano /etc/wfo-agent.conf
+
+; The HQ site (https only; the agent adds /wp-json/...).
+hq_url = "https://hq.example.com"
+; The token HQ showed once under Provisioning -> Agents.
+agent_token = "wfoa_REPLACE_WITH_THE_TOKEN_FROM_HQ"
+; Company sites are made at https://<slug>.<base_domain>.
+base_domain = "workforceone.example"
+; A zip of the workforce-one folder (cd /opt/wfo-agent && zip -r /root/workforce-one.zip workforce-one).
+plugin_zip = "/root/workforce-one.zip"
+; Your own address for the operator login on each site.
+operator_email = "you@yourcompany.example"
+
+; Optional (defaults shown).
+; php_version = "8.3"
+; admin_user = "admin"
+; max_create_per_hour = "5"
+; max_create_per_day = "20"
+; script_timeout = "2700"
+; new_company_script = "/opt/wfo-agent/tools/new_company.sh"
+; check_site_script = "/opt/wfo-agent/tools/lockdown/check_site.py"

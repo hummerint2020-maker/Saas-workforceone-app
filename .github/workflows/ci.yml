@@ -42,6 +42,8 @@ jobs:
         run: vendor/bin/phpcs --standard=phpcs.xml.dist
       - name: Unit tests
         run: vendor/bin/phpunit
+      - name: Provisioning agent against a fake HQ over HTTPS (tools/agent; the site script never runs twice)
+        run: python3 tests/e2e_agent.py
       - name: AI evaluation set builds and its expected plans validate (no network; docs/tasks/ai-prompts.md)
         run: php tests/ai_eval/run.php --dry
       - name: Translations complete
