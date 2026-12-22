@@ -29,9 +29,15 @@
 # Optional: --php 8.3 (default), --timezone Africa/Cairo (default), --admin-user admin (the company's
 # login; default admin), --operator-email you@yourcompany (default wfo-operator@<base>),
 # --wp-version 7.1.3 (default: latest).
+#
+# Subscription (licensing): --hq-url https://hq.example --license-key-file /root/acme.key connects the site
+# to HQ. Give both or neither. The key file holds the site's licence key as HQ showed it once (43 characters);
+# it is copied to <private folder>/hq-licence.key (owner the site user, mode 600) and never printed. The site
+# then applies the subscription (WFO_HQ_ENFORCE) and shows "Being prepared" until HQ sends its first licence
+# (WFO_HQ_START_MODE setup). Without these options the site works as before, with no subscription.
 set -euo pipefail
 
-SLUG='' NAME='' BASE='' EMAIL='' PLUGIN='' PHP=8.3 TZ_NAME=Africa/Cairo ADMIN_USER=admin WP_VERSION='' OPERATOR_EMAIL=''
+SLUG='' NAME='' BASE='' EMAIL='' PLUGIN='' PHP=8.3 TZ_NAME=Africa/Cairo ADMIN_USER=admin WP_VERSION='' OPERATOR_EMAIL='' HQ_URL='' LICENSE_KEY_FILE=''
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --slug) SLUG=$2; shift 2;;
@@ -44,6 +50,8 @@ while [[ $# -gt 0 ]]; do
     --admin-user) ADMIN_USER=$2; shift 2;;
     --wp-version) WP_VERSION=$2; shift 2;;
     --operator-email) OPERATOR_EMAIL=$2; shift 2;;
+    --hq-url) HQ_URL=$2; shift 2;;
+    --license-key-file) LICENSE_KEY_FILE=$2; shift 2;;
     -h|--help) sed -n '2,/^set -e/{/^set -e/!p}' "$0"; exit 0;;
     *) echo "Unknown option: $1" >&2; exit 1;;
   esac
@@ -65,6 +73,26 @@ LOCKDOWN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lockdown/wfo-lockdown.ph
 [[ $ADMIN_USER =~ ^[a-z0-9._-]{3,40}$ && $ADMIN_USER != wfo-operator ]] || die "admin user: 3-40 lowercase letters, digits, . _ -, and not wfo-operator."
 command -v clpctl >/dev/null || die "clpctl not found; install CloudPanel first."
 command -v openssl >/dev/null || die "openssl not found."
+# Subscription: both options or neither. The key is read once and checked without ever being printed (nor traced
+# under bash -x: the check is a pipe into grep -q).
+HQ_KEY=''
+if [[ -n $HQ_URL || -n $LICENSE_KEY_FILE ]]; then
+  [[ -n $HQ_URL && -n $LICENSE_KEY_FILE ]] || die "--hq-url and --license-key-file go together."
+  while [[ $HQ_URL == */ ]]; do HQ_URL=${HQ_URL%/}; done
+  LABEL='[a-z0-9]([a-z0-9-]*[a-z0-9])?'
+  [[ $HQ_URL =~ ^https://$LABEL(\.$LABEL)*(:([0-9]{1,5}))?(/[A-Za-z0-9._~-]+)*$ ]] \
+    || die "--hq-url: an https:// address with a lowercase host, such as https://hq.example."
+  [[ -z ${BASH_REMATCH[5]:-} || ( ${BASH_REMATCH[5]} -ge 1 && ${BASH_REMATCH[5]} -le 65535 ) ]] || die "--hq-url: the port must be 1-65535."
+  [[ $HQ_URL != */wp-json* && $HQ_URL != */wp-admin* ]] || die "--hq-url: the HQ site's address only (the plugin adds /wp-json/...)."
+  [[ -f $LICENSE_KEY_FILE && -r $LICENSE_KEY_FILE ]] || die "licence key file not found or not readable: $LICENSE_KEY_FILE"
+  KEY_SIZE=$(stat -L -c %s -- "$LICENSE_KEY_FILE" 2>/dev/null || true)
+  [[ -n $KEY_SIZE && $KEY_SIZE -le 200 ]] || die "licence key file: too large for a licence key."
+  [[ $(stat -L -c %a -- "$LICENSE_KEY_FILE") == ?00 ]] || echo "Note: $LICENSE_KEY_FILE can be read by other users; delete it once the site is made."
+  # The canonical encoding of 32 bytes, as the plugin checks it: 43 characters, the last one of 16.
+  tr -d '[:space:]' < "$LICENSE_KEY_FILE" | grep -qE '^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$' \
+    || die "licence key file: not a licence key (43 letters, digits, - or _, exactly as HQ showed it)."
+  { HQ_KEY=$(tr -d '[:space:]' < "$LICENSE_KEY_FILE"); } 2>/dev/null
+fi
 
 DOMAIN="$SLUG.$BASE"
 OPERATOR_EMAIL=${OPERATOR_EMAIL:-wfo-operator@$BASE}
@@ -146,6 +174,20 @@ step "Private files folder outside the website: $PRIVATE_DIR"
 install -d -o "$SITE_USER" -g "$(id -gn "$SITE_USER")" -m 700 "$PRIVATE_DIR"
 case "$PRIVATE_DIR/" in "$ROOT_DIR/"*) die "private folder $PRIVATE_DIR is inside the website folder.";; esac
 wpc config set WFO_PRIVATE_DIR "$PRIVATE_DIR" --type=constant
+
+if [[ -n $HQ_URL ]]; then
+  step "Subscription: connecting to HQ ($HQ_URL)"
+  KEY_DEST="$PRIVATE_DIR/hq-licence.key"
+  # Written by the site user (whose PHP reads it), so root never follows a link left in its folder; mode 600.
+  # printf is a shell builtin: the key is in no process's arguments.
+  { printf '%s\n' "$HQ_KEY" | sudo -u "$SITE_USER" -H -- sh -c 'umask 077; rm -f -- "$1"; cat > "$1"' _ "$KEY_DEST"; } 2>/dev/null \
+    || die "could not write $KEY_DEST as $SITE_USER."
+  HQ_KEY=''
+  wpc config set WFO_HQ_URL "$HQ_URL" --type=constant
+  wpc config set WFO_HQ_LICENSE_KEY_FILE "$KEY_DEST" --type=constant
+  wpc config set WFO_HQ_ENFORCE true --raw --type=constant
+  wpc config set WFO_HQ_START_MODE setup --type=constant
+fi
 # If CloudPanel limits PHP to some folders (open_basedir), the private folder must be one of them.
 POOL_CONF=$(grep -lE -- "^user[[:space:]]*=[[:space:]]*${SITE_USER}[[:space:]]*$" /etc/php/"$PHP"/fpm/pool.d/*.conf 2>/dev/null | head -1 || true)
 BASEDIR=$( [[ -n $POOL_CONF ]] && grep -E '^[[:space:]]*php_(admin_)?value\[open_basedir\]' "$POOL_CONF" | tail -1 | cut -d= -f2- | tr -d ' "'"'" || true)
@@ -193,6 +235,32 @@ lock_code() {
   chown -R "$SITE_USER:$SITE_USER" "$ROOT_DIR/wp-content/uploads"
 }
 lock_code
+
+SUBSCRIPTION="not connected (no --hq-url)"
+if [[ -n $HQ_URL ]]; then
+  # Before the cron job exists, so two checks cannot run side by side. Codes only (result, reason): never the key.
+  step "Subscription: first check with HQ"
+  wpc eval 'do_action("ews_license_tick");' >/dev/null 2>&1 || true
+  # shellcheck disable=SC2016  # PHP, not shell
+  LIC=$(wpc eval '$s=get_option("ews_license_state"); $s=is_array($s)?$s:[];
+    $c=WorkforceOne\Licensing\Config::fromValues(WorkforceOne\Licensing\Data\ConstantsConfig::values());
+    $k=function($v){return preg_replace("/[^a-z0-9_]/","",(string)$v);};
+    echo $k($s["result"]??"")," ",$k($s["reason"]??"")," ",empty($s["token"])?"no_licence":"licence"," ",in_array("no_trusted_keys",$c->problems(),true)?"no_trusted_keys":"keys";' 2>/dev/null || true)
+  read -r LIC_RESULT LIC_REASON LIC_TOKEN LIC_KEYS <<<"${LIC:-none none no_licence keys}"
+  if [[ $LIC_TOKEN == licence ]]; then
+    SUBSCRIPTION="connected to $HQ_URL (licence received)"
+  elif [[ $LIC_RESULT == network || $LIC_RESULT == unavailable || $LIC_RESULT == rate_limited ]]; then
+    SUBSCRIPTION="HQ did not answer yet ($LIC_RESULT); the site asks again by itself and shows \"Being prepared\" until then"
+    echo "Note: $SUBSCRIPTION"
+  else
+    SUBSCRIPTION="NOT CONNECTED - first check: ${LIC_RESULT:-none}/${LIC_REASON:-none}. Fix it, then press \"Ask HQ now\" on the Subscription page"
+    echo "WARNING: $SUBSCRIPTION"
+  fi
+  if [[ $LIC_KEYS == no_trusted_keys ]]; then
+    SUBSCRIPTION+="; nothing is applied: this plugin has no HQ signing key yet"
+    echo "Note: this plugin build has no HQ signing key, so nothing is applied on the site."
+  fi
+fi
 
 step "Real cron instead of WP-Cron (every minute)"
 CRON_LINE="* * * * * $(command -v wp) --path=$ROOT_DIR cron event run --due-now --quiet >/dev/null 2>&1"
@@ -252,5 +320,6 @@ echo "  Operator:  $OPERATOR_USER (yours only; in the logins file)"
 echo "  Uploads:   PHP $UPLOADS_PHP"
 echo "  Private:   $PRIVATE_FILES  (back this folder up with the database)"
 echo "  HTTPS:     $CERT  (the camera and face sign-in need HTTPS)"
+echo "  HQ:        $SUBSCRIPTION"
 echo "  Logins saved in $CRED_FILE"
 echo "Next: in wp-admin → Workforce One, add the work locations, departments and employees."

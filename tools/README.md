@@ -56,6 +56,15 @@ sudo bash tools/new_company.sh --slug acme --name "Acme Trading" \
 
 Needs CloudPanel installed and a DNS record `*.<base domain>` pointing to the VPS.
 
+To connect the site to HQ (the subscription), add `--hq-url https://hq.example --license-key-file /root/acme.key`.
+The key file holds the site's licence key as HQ showed it once. The script copies it to
+`<private folder>/hq-licence.key` (owner the site user, mode 600), sets `WFO_HQ_URL`,
+`WFO_HQ_LICENSE_KEY_FILE`, `WFO_HQ_ENFORCE` and `WFO_HQ_START_MODE setup` in `wp-config.php`, runs the first
+check and prints its result code, never the key. Make the key file without leaving the key in the shell
+history, for example `( umask 077; read -rs K; printf '%s\n' "$K" > /root/acme.key )` and paste the key, and
+delete it afterwards with `shred -u /root/acme.key`. Until HQ sends the first
+licence, the app shows "Being prepared". Without the two options the site has no subscription, as before.
+
 ## Lockdown of hosted sites
 
 Every site made by `new_company.sh` gets two logins (both in `/root/wfo-companies/<slug>.txt`):
