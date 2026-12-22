@@ -99,6 +99,8 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
 <input type="hidden" name="skeleton_present" value="1">
 <input type="hidden" name="dark_mode_present" value="1">
 <input type="hidden" name="insights_pulse_present" value="1">
+<input type="hidden" name="attendance_compact_present" value="1">
+<input type="hidden" name="attendance_hide_days_present" value="1">
 
 <?php $mark('tasks'); ?><div class="wfo-feature-section"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Tasks</div><div class="wfo-feature-desc">Native Workforce One task management with personal tasks, manager assignment, priorities and due dates.</div></div>
@@ -131,6 +133,16 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
     </fieldset>
     <p class="description"><?php esc_html_e('All shown by default, as today. A hidden card is only taken off the page; the numbers stay in the reports.', 'workforce-one'); ?></p>
 </div>
+
+<?php $mark('attendance_compact'); ?><div class="wfo-feature-section" id="ews-attendance-compact"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Attendance page: compact layout', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('The same Attendance page in less space, so the employees start higher: the cards in one row, "Set…" and "Branch…" side by side, the office minimum warning and Plan the week on one line each. Days that have not come yet show their plan only. Nothing is removed. Off: the page looks as it does today.', 'workforce-one'); ?></div></div>
+    <?php $switch('attendance_compact_enabled', $on['attendance_compact']); ?>
+</div></div>
+
+<?php $mark('attendance_hide_days'); ?><div class="wfo-feature-section" id="ews-attendance-hide-days"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Attendance page: hide the row of days', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Takes "Set…" and "Branch…" above each day off the Attendance page, so a day is not set for everyone from there. The search and the filters stay, and each person\'s day is still changed from the list. On a phone the office minimum counters stay in their place. Off: the row shows, as it does today.', 'workforce-one'); ?></div></div>
+    <?php $switch('attendance_hide_days_enabled', $on['attendance_hide_days']); ?>
+</div></div>
 
 <?php $mark('my_approvals'); ?><div class="wfo-feature-section" id="ews-my-approvals"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">My approvals and My requests</div><div class="wfo-feature-desc">One inbox in the app for every request waiting for a person's decision (leave, overtime, corrections, swaps, face reset), with its level, how long it has waited and the path, and approving several at once. Each employee also gets My requests, to follow their requests level by level and withdraw one still waiting. The approval lists inside each page stay. Who decides, the reason to reject and when a request is overdue: <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-approvals')); ?>">Approval Workflows</a>.</div></div>

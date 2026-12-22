@@ -27,6 +27,7 @@ npx rtlcss@4 assets/css/app-polls.css assets/css/app-polls-rtl.css
 npx rtlcss@4 assets/css/app-profile.css assets/css/app-profile-rtl.css
 npx rtlcss@4 assets/css/app-people.css assets/css/app-people-rtl.css
 npx rtlcss@4 assets/css/app-attendance.css assets/css/app-attendance-rtl.css
+npx rtlcss@4 assets/css/app-attendance-compact.css assets/css/app-attendance-compact-rtl.css
 npx rtlcss@4 assets/css/app-reports.css assets/css/app-reports-rtl.css
 npx rtlcss@4 assets/css/app-skeleton.css assets/css/app-skeleton-rtl.css
 npx rtlcss@4 assets/css/app-requests.css assets/css/app-requests-rtl.css

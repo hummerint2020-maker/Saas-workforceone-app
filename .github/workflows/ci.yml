@@ -414,6 +414,8 @@ jobs:
 
       - name: Attendance grid in a browser (Set… and the filter, the save bar, the days' names)
         run: WP_CLI="wp --path=$WP" node tests/attendance_grid_browser.js
+      - name: Attendance, the compact layout in a browser (off by default; same controls, four widths, both directions)
+        run: WP_CLI="wp --path=$WP" node tests/attendance_compact_browser.js
       - name: Profile photo made smaller in the browser
         run: WP_CLI="wp --path=$WP" node tests/profile_photo_browser.js
       - name: WhatsApp card in a browser (number sent in the background, in place; one Leave line; readable buttons)

@@ -1,5 +1,33 @@
 # Changelog
 
+## 3.31.201
+### Attendance: an arrow on the page's lists (owner, 2026-12-22: "ايوه ضيف السهم")
+- An iPhone shows no arrow on a list that has a border of its own, so "All teams" looked like a text field. The Team and Branch filters,
+  "Set…", "Branch…" and the department choice now draw their own arrow, the same on every device, light and dark, with either layout.
+
+## 3.31.200
+### Attendance on a phone, the row of days hidden: narrower counters (owner, 2026-12-22, a screenshot: "عريض جدا")
+- The days that keep only their counters were as wide as days with "Set…" and "Branch…", so two showed and the rest needed a slide. Now the
+  whole week is in one row, the managers' counter under the office's. It slides only when seven days or large numbers do not fit.
+
+## 3.31.199
+### Attendance (manager grid): the row of days can be hidden (owner, 2026-12-22: "ضيف أوبشن إخفاء صف الأيام بس")
+- Features → "Attendance page: hide the row of days" (`ews_feature_attendance_hide_days`), **off by default**; off, the page's HTML is the same.
+- On: "Set…" and "Branch…" above the days go. The search, the team and branch filters and the department choice stay; a person's day is
+  changed from the list as before. On a phone, which has no table header, the office minimum counters stay above the list.
+- It hides the controls only: it is not a permission. Works with the compact layout on or off. Test: in `tests/attendance_compact_browser.js`.
+
+## 3.31.198
+### Attendance (manager grid): the compact layout (owner, 2026-12-22; `docs/tasks/attendance-compact.md`, mockup `docs/mockups/attendance-compact`)
+- Features → "Attendance page: compact layout" (`ews_feature_attendance_compact`), **off by default**; off, the page's HTML is the same as before.
+- On: the cards in one row (three to a row on a phone, a tablet, and a small laptop when they do not fit), "Set…" and "Branch…" side by side, the
+  office minimum warning on one line with the short days ("Details" opens the same list), "Plan the week" on one line, the counters side by
+  side in the days' names. Days that have not come yet show their plan only (leave, holidays and "Not scheduled" keep their word). On a
+  phone words wrap instead of being cut. With all of the page's features on, the first employee starts about 550px higher on a laptop and
+  900px higher on a phone.
+- Nothing is removed and no rule changes: saving, the week lock, change requests, the planner and the counters are the same code.
+- New stylesheet `assets/css/app-attendance-compact.css` (loaded only while the switch is on). Test: `tests/attendance_compact_browser.js`.
+
 ## 3.31.197
 ### Attendance (manager grid): two fixes from the page's UI review (owner, 2026-12-22: "صلّح الخطأين الأول")
 - **"Set…" and "Branch…" above a day changed people the team filter or the search had hidden**, and Save saved them. They now change

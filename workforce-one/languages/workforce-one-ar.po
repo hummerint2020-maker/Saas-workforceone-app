@@ -13917,3 +13917,21 @@ msgstr "عيد الميلاد المجيد"
 
 msgid "Merry Christmas"
 msgstr "عيد ميلاد مجيد"
+
+msgid "Attendance page: compact layout"
+msgstr "صفحة الحضور: الترتيب المختصر"
+
+msgid "The same Attendance page in less space, so the employees start higher: the cards in one row, \"Set…\" and \"Branch…\" side by side, the office minimum warning and Plan the week on one line each. Days that have not come yet show their plan only. Nothing is removed. Off: the page looks as it does today."
+msgstr "نفس صفحة الحضور في مساحة أقل، فيبدأ الموظفون من مكان أعلى: الكروت في صف واحد، و«تحديد…» و«الفرع…» جنبًا إلى جنب، وتنبيه الحد الأدنى للمكتب و«خطّط الأسبوع» كل منهما في سطر واحد. الأيام التي لم تأتِ بعد تعرض خطتها فقط. لا يُحذف شيء. عند الإيقاف: تبقى الصفحة كما هي اليوم."
+
+msgid "Attendance page layout"
+msgstr "ترتيب صفحة الحضور"
+
+msgid "Attendance page: hide the row of days"
+msgstr "صفحة الحضور: إخفاء صف الأيام"
+
+msgid "Takes \"Set…\" and \"Branch…\" above each day off the Attendance page, so a day is not set for everyone from there. The search and the filters stay, and each person's day is still changed from the list. On a phone the office minimum counters stay in their place. Off: the row shows, as it does today."
+msgstr "يزيل «تحديد…» و«الفرع…» من فوق كل يوم في صفحة الحضور، فلا يُحدَّد يوم للجميع من هناك. يبقى البحث والتصفية، ويبقى تغيير يوم كل شخص من القائمة. على الهاتف تبقى عدادات الحد الأدنى للمكتب في مكانها. عند الإيقاف: يظهر الصف كما هو اليوم."
+
+msgid "Attendance page: row of days"
+msgstr "صفحة الحضور: صف الأيام"

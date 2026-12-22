@@ -1,0 +1,117 @@
+/* Employee app → manager Attendance grid, the compact layout (3.31.198, docs/tasks/attendance-compact.md; mockup
+   docs/mockups/attendance-compact/). Loaded after app-attendance.css, only while ews_feature_attendance_compact is on; every rule
+   is under .wfo-att-compact. The same page and features in less space above the table. Texts that name a control are hidden from
+   sight only, never from a screen reader. assets/css/app-attendance-compact-rtl.css is generated with rtlcss (assets/css/README.md). */
+
+/* the cards: one row, as many columns as there are cards */
+@media (min-width:901px){
+    .wfo-app .wfo-att.wfo-att-compact .wfo-att-stats.ews-att-summary{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-summary .ews-att-stat{padding-inline:12px}
+}
+
+@media (min-width:901px) and (max-width:1100px){   /* five cards do not fit on one line here, nor six below 1280: their words need the room */
+    .wfo-app .wfo-att.wfo-att-compact .wfo-att-stats.ews-att-summary:has(>:nth-child(5)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:901px) and (max-width:1279px){
+    .wfo-app .wfo-att.wfo-att-compact .wfo-att-stats.ews-att-summary:has(>:nth-child(6)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* schedule controls: one line under each day for "Set…" and "Branch…" */
+.wfo-app .wfo-att.wfo-att-compact .ews-att-controls{gap:12px}
+.wfo-app .wfo-att.wfo-att-compact .ews-att-plan-legend{display:none}   /* every day says its status in words */
+.wfo-app .wfo-att.wfo-att-compact .ews-att-control-title span,
+.wfo-app .wfo-att.wfo-att-compact .wfo-sp-bar-text>span:not(.wfo-sp-err){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wfo-app .wfo-att.wfo-att-compact .ews-att-control-title,.wfo-app .wfo-att.wfo-att-compact .wfo-sp-bar-text{position:relative}
+.wfo-app .wfo-att.wfo-att-compact .ews-att-control-title{flex:1 1 130px}
+.wfo-app .wfo-att.wfo-att-compact .ews-day-quick-actions:not(.is-counts){grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+.wfo-app .wfo-att.wfo-att-compact .ews-day-quick{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-content:start}
+.wfo-app .wfo-att.wfo-att-compact .ews-day-quick>label,
+.wfo-app .wfo-att.wfo-att-compact .ews-day-quick>select:only-of-type{grid-column:1/-1}
+.wfo-app .wfo-att.wfo-att-compact .ews-day-quick>select,
+.wfo-app .wfo-att.wfo-att-compact .ews-day-quick>select.wfo-attg-fill-branch{min-width:0;margin:0;text-overflow:ellipsis}
+@container (max-width:185px){.wfo-app .wfo-att.wfo-att-compact .ews-day-quick>select{grid-column:1/-1}}   /* a narrow day (six or seven days, a small screen): one above the other, so the days stay on one line */
+
+/* the office minimum warning: one line, "Details" opens the list */
+.wfo-app .wfo-att.wfo-att-compact .wfo-omc{margin:0;padding:0}
+.wfo-omc summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:9px 14px;border-radius:inherit;cursor:pointer;list-style:none}
+.wfo-omc summary::-webkit-details-marker{display:none}
+.wfo-omc summary:focus-visible{outline:2px solid var(--wfo-pri,#5B3FD9);outline-offset:2px}
+.wfo-omc summary .wfo-om-ico{width:28px;height:28px;border-radius:9px}
+.wfo-app .wfo-att.wfo-att-compact .wfo-omc h3{font-size:14px}
+.wfo-omc-days{display:flex;flex-wrap:wrap;gap:6px}
+.wfo-omc-days .wfo-om-pill{background:var(--wfo-surface,#fff);color:var(--wfo-bad,#A51D3E)}
+.wfo-omc-more{display:inline-flex;align-items:center;gap:5px;min-height:34px;margin-inline-start:auto;padding:0 12px;border-radius:10px;background:var(--wfo-surface,#fff);color:var(--wfo-pri-ink,var(--wfo-pri,#5B3FD9));font-size:12.5px;font-weight:700}
+.wfo-omc-more .wfo-icon{/*rtl:ignore*/transform:rotate(90deg);transition:transform .15s ease}
+.wfo-omc details[open] .wfo-omc-more .wfo-icon{/*rtl:ignore*/transform:rotate(-90deg)}
+.wfo-app .wfo-att.wfo-att-compact .wfo-omc details>p{margin:0;padding:0 14px}
+.wfo-omc details>ul{margin:10px 14px 14px}
+@media (prefers-reduced-motion:reduce){.wfo-omc-more .wfo-icon{transition:none}}
+
+/* Plan the week and the final week's banner */
+.wfo-app .wfo-att.wfo-att-compact .wfo-sp-bar{gap:8px 12px;padding:9px 14px}
+.wfo-app .wfo-att.wfo-att-compact .wfo-sp-bar-text b{font-size:14px}
+.wfo-app .wfo-att.wfo-att-compact .wfo-wl-banner{margin:0;padding:10px 14px}
+
+/* the table's header: the counters on one line, once (the days above keep theirs for the phone, where there is no header) */
+@media (min-width:701px){
+    .wfo-app .wfo-att.wfo-att-compact .ews-day-quick>.wfo-om-day,.wfo-app .wfo-att.wfo-att-compact .ews-day-quick>.wfo-mom-day{display:none}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-table th .wfo-om-day,.wfo-app .wfo-att.wfo-att-compact .ews-att-table th .wfo-mom-day{display:inline-flex;margin:4px 1px 0;padding-inline:7px;vertical-align:top}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-table th em{display:table;margin:4px auto 0}
+}
+
+@media (max-width:900px){
+    .wfo-app .wfo-att.wfo-att-compact .wfo-att-stats.ews-att-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .wfo-app .wfo-att.wfo-att-compact .wfo-att-stats.ews-att-summary.is-1{grid-template-columns:minmax(0,1fr)}
+    .wfo-app .wfo-att.wfo-att-compact .wfo-att-stats.ews-att-summary.is-2,
+    .wfo-app .wfo-att.wfo-att-compact .wfo-att-stats.ews-att-summary.is-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-summary .ews-att-stat.rate{grid-column:auto}
+}
+
+@media (min-width:701px) and (max-width:900px){   /* the search, the team and the branch on one line */
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-control-head{flex-direction:row;align-items:center;gap:8px}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-control-title{flex:1 1 100%}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-tools{flex:1 1 0;flex-wrap:nowrap;min-width:0}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-search{flex:1 1 0;min-width:120px}
+}
+
+@media (max-width:700px){
+    .wfo-app .wfo-att.wfo-att-compact .wfo-att-intro,
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-control-title{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .wfo-app .wfo-att.wfo-att-compact .wfo-att-top,.wfo-app .wfo-att.wfo-att-compact .ews-att-control-head{position:relative}
+
+    .wfo-app .wfo-att.wfo-att-compact .wfo-att-stats.ews-att-summary{gap:6px}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-summary .ews-att-stat{flex-direction:row;align-items:center;gap:7px;padding:8px;border-radius:14px}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-summary .ews-att-stat>span:first-child{width:26px;height:26px;border-radius:9px}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-summary .ews-att-stat>span:first-child svg{width:15px;height:15px}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-summary .ews-att-stat b{font-size:16px}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-summary .ews-att-stat small{margin:0;font-size:10.5px;line-height:1.2;white-space:normal;overflow-wrap:break-word}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-summary .ews-att-stat .wfo-lt-split,.wfo-att-compact .wfo-ac-card-go{display:none}
+
+    /* search on its line; the team and the branch under it, side by side */
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-control-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-tools{display:contents}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-search{grid-column:1/-1}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-branch-filter{min-width:0}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-filter{position:relative;min-width:0;flex:1 1 auto}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-filter>span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-filter select{width:100%;min-width:0;text-overflow:ellipsis}
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-control-head:not(:has(.ews-att-branch-filter)) .ews-att-filter{grid-column:1/-1}
+    .wfo-app .wfo-att.wfo-att-compact .ews-day-quick-actions:not(.is-counts){grid-template-columns:none;grid-auto-columns:minmax(222px,1fr)}
+    .wfo-app .wfo-att.wfo-att-compact .ews-day-quick-actions:not(.is-counts):not(:has(.wfo-attg-fill-branch)):not(:has(.wfo-mom-day)){grid-auto-columns:minmax(112px,1fr)}
+    .wfo-app .wfo-att.wfo-att-compact .ews-day-quick>select,.wfo-app .wfo-att.wfo-att-compact .ews-day-quick>select.wfo-attg-fill-branch{padding-inline:8px 2px}
+    .wfo-app .wfo-att.wfo-att-compact .ews-day-quick>.wfo-om-day,.wfo-app .wfo-att.wfo-att-compact .ews-day-quick>.wfo-mom-day{width:auto;margin:0}
+    .wfo-app .wfo-att.wfo-att-compact .ews-day-quick>.wfo-om-day:nth-last-child(1){grid-column:1/-1}
+
+    .wfo-app .wfo-att.wfo-att-compact .wfo-omc h3{flex:1 1 0;min-width:0}
+    .wfo-omc-days{order:3;flex:1 1 100%}
+    .wfo-app .wfo-att.wfo-att-compact .wfo-wl-text h3{font-size:14px}
+    .wfo-app .wfo-att.wfo-att-compact .wfo-wl-text p{font-size:12px;line-height:1.45}   /* kept: it says what a change to a final week does */
+
+    .wfo-app .wfo-att.wfo-att-compact .wfo-attg-chip:has(.wfo-attg-branch:not([hidden])){padding-inline:2px}
+    .wfo-app .wfo-att.wfo-att-compact .wfo-attg-chip .wfo-attg-branch{font-size:10.5px}
+
+    /* the words under and in a day wrap, they are not cut */
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-day .ews-att-result,.wfo-app .wfo-att.wfo-att-compact .ews-att-day .ews-att-result span,
+    .wfo-app .wfo-att.wfo-att-compact .ews-att-day .ews-att-result small{max-width:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+    .wfo-app .wfo-att.wfo-att-compact .wfo-attg-chip b,.wfo-app .wfo-att.wfo-att-compact .wfo-attg-chip .wfo-attg-branch{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.15}
+}

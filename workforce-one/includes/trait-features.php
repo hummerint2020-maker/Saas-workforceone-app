@@ -72,6 +72,8 @@ trait EWS_Features_Trait {
                 'skeleton'=>(bool)(int)$this->option('ews_feature_skeleton'),
                 'dark_mode'=>$this->dark_mode_enabled(),
                 'insights_pulse'=>$this->insights_pulse_enabled(),
+                'attendance_compact'=>$this->attendance_compact_enabled(),
+                'attendance_hide_days'=>$this->attendance_hide_days_enabled(),
                 'daily_workers'=>$this->dw_enabled(),
                 'office_minimum'=>$this->om_enabled(),
                 'week_lock'=>$this->week_lock_enabled(),
@@ -205,7 +207,7 @@ trait EWS_Features_Trait {
         $wa_status=(string)($wa['health']['status']??'');
         return [
             'tasks'=>$st($on['tasks']),'corrections'=>$st($on['corrections']),'attendance_cards'=>$st($on['attendance_cards']),'leave_type'=>$st($on['leave_type']),
-            'att_page_cards'=>$st(null),'my_approvals'=>$st($on['my_approvals']),'hub_reports'=>$st($on['hub_reports']),'advances'=>$st($on['advances']),
+            'att_page_cards'=>$st(null),'attendance_compact'=>$st($on['attendance_compact']),'attendance_hide_days'=>$st($on['attendance_hide_days']),'my_approvals'=>$st($on['my_approvals']),'hub_reports'=>$st($on['hub_reports']),'advances'=>$st($on['advances']),
             'hr_letters'=>$st($on['hr_letters'],[$on['hr_letters']&&!$d['hr_letters']['hr_set']?__('HR letters: HR is not set in Approval Workflows','workforce-one'):'',
                 $on['hr_letters']&&!$on['my_approvals']?__('HR letters: My approvals is off','workforce-one'):'']),
             'occasions'=>$st($on['occasions'],[!empty($d['occasions']['ended'])?__('Occasions: the occasion has ended','workforce-one'):'']),
@@ -414,6 +416,16 @@ trait EWS_Features_Trait {
         if(isset($post['skeleton_present']) && (bool)(int)$this->option('ews_feature_skeleton')!==$flag('skeleton_enabled')){
             update_option('ews_feature_skeleton',$flag('skeleton_enabled')?1:0,false);
             $this->audit('skeleton_feature_update','settings',0,$flag('skeleton_enabled')?'enabled':'disabled');
+        }
+        // The Attendance page's compact layout (3.31.198): written only when switched.
+        if(isset($post['attendance_compact_present']) && $this->attendance_compact_enabled()!==$flag('attendance_compact_enabled')){
+            update_option('ews_feature_attendance_compact',$flag('attendance_compact_enabled')?1:0,false);
+            $this->audit('attendance_compact_feature_update','settings',0,$flag('attendance_compact_enabled')?'enabled':'disabled');
+        }
+        // The Attendance page's row of days, hidden (3.31.199): written only when switched.
+        if(isset($post['attendance_hide_days_present']) && $this->attendance_hide_days_enabled()!==$flag('attendance_hide_days_enabled')){
+            update_option('ews_feature_attendance_hide_days',$flag('attendance_hide_days_enabled')?1:0,false);
+            $this->audit('attendance_hide_days_feature_update','settings',0,$flag('attendance_hide_days_enabled')?'enabled':'disabled');
         }
         // Attendance Insights, the Pulse look (3.31.195): written only when switched.
         if(isset($post['insights_pulse_present']) && $this->insights_pulse_enabled()!==$flag('insights_pulse_enabled')){
