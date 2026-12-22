@@ -98,7 +98,7 @@ $nudge_icons = ['attendance' => 'clock', 'tasks' => 'tasks', 'leave' => 'leave',
         </div>
         <a class="wfo-home-action" href="<?php echo esc_url($urls['time']); ?>"><?php echo Icons::svg($sign_in !== '' ? 'clock' : 'login', 20, 2); ?><?php echo esc_html($sign_in !== '' ? __('View Attendance', 'workforce-one') : __('Sign In / Out', 'workforce-one')); ?></a>
     </section>
-    <?php echo $announce_html; ?>
+<?php echo $announce_html; ?>
 
     <?php if ($nudges): ?>
     <section class="wfo-home-nudges" aria-label="<?php esc_attr_e('Things that need your attention', 'workforce-one'); ?>">

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T22:00:20+00:00\n"
+"POT-Creation-Date: 2026-12-22T22:05:37+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -576,7 +576,7 @@ msgstr ""
 #: includes/trait-corrections.php:592
 #: includes/trait-leave-files.php:261
 #: templates/admin/hr-letters.php:37
-#: templates/app/announcement-reads.php:40
+#: templates/app/announcement-reads.php:41
 #: templates/app/announcements-sent.php:19
 #: templates/app/report-ask.php:32
 #: templates/app/requests-waiting.php:26
@@ -1815,19 +1815,19 @@ msgstr ""
 
 #. translators: %s: a day
 #: includes/trait-announcements.php:701
-#: templates/app/announcement-reads.php:33
+#: templates/app/announcement-reads.php:34
 msgid "Opened, not confirmed"
 msgstr ""
 
 #. translators: %s: a day
 #: includes/trait-announcements.php:701
-#: templates/app/announcement-reads.php:33
+#: templates/app/announcement-reads.php:34
 msgid "Not opened"
 msgstr ""
 
 #. translators: %s: a day
 #: includes/trait-announcements.php:701
-#: templates/app/announcement-reads.php:33
+#: templates/app/announcement-reads.php:34
 msgid "No app account"
 msgstr ""
 
@@ -8694,7 +8694,7 @@ msgstr ""
 
 #: includes/trait-whatsapp-log.php:67
 #: includes/trait-whatsapp-log.php:192
-#: templates/app/announcement-reads.php:40
+#: templates/app/announcement-reads.php:41
 #: templates/app/announcements-sent.php:19
 msgid "Not sent"
 msgstr ""
@@ -9209,7 +9209,7 @@ msgstr ""
 #. translators: %s: number of people
 #: templates/admin/corrections.php:128
 #: templates/admin/org-chart.php:48
-#: templates/app/announcement-reads.php:48
+#: templates/app/announcement-reads.php:49
 msgid "No department"
 msgstr ""
 
@@ -11891,7 +11891,7 @@ msgstr[1] ""
 #. translators: %d: days
 #: templates/admin/features.php:556
 #: templates/admin/substitutes.php:17
-#: templates/app/announcement-reads.php:40
+#: templates/app/announcement-reads.php:41
 #: templates/app/announcements-sent.php:19
 msgid "Ended"
 msgstr ""
@@ -14265,7 +14265,7 @@ msgstr ""
 
 #. translators: %s: who it is for, e.g. "Everyone" or "Sales"
 #: templates/app/announcement-by.php:10
-#: templates/app/announcement-reads.php:42
+#: templates/app/announcement-reads.php:43
 #, php-format
 msgid "To: %s"
 msgstr ""
@@ -14301,7 +14301,7 @@ msgstr ""
 
 #. translators: %s: a day
 #: templates/app/announcement-card.php:23
-#: templates/app/announcement-reads.php:42
+#: templates/app/announcement-reads.php:43
 #: templates/app/announcement.php:26
 #, php-format
 msgid "Confirm by %s"
@@ -14319,7 +14319,7 @@ msgstr ""
 
 #: templates/app/announcement-check.php:28
 #: templates/app/announcement-form.php:36
-#: templates/app/announcement-reads.php:36
+#: templates/app/announcement-reads.php:37
 #: templates/app/announcements-top.php:21
 #: templates/app/schedule.php:252
 msgid "Sent by you"
@@ -14333,7 +14333,7 @@ msgid "New announcement"
 msgstr ""
 
 #: templates/app/announcement-check.php:31
-#: templates/app/announcement-reads.php:40
+#: templates/app/announcement-reads.php:41
 #: templates/app/announcements-sent.php:19
 #: templates/app/report-ask.php:54
 msgid "Planned"
@@ -14389,7 +14389,7 @@ msgstr ""
 
 #. translators: %s: a day
 #: templates/app/announcement-check.php:37
-#: templates/app/announcement-reads.php:42
+#: templates/app/announcement-reads.php:43
 #, php-format
 msgid "Shown until %s."
 msgstr ""
@@ -14644,129 +14644,129 @@ msgid "This is how it will look. It has not been sent."
 msgstr ""
 
 #. translators: %s: a day
-#: templates/app/announcement-reads.php:33
+#: templates/app/announcement-reads.php:34
 #, php-format
 msgid "On leave until %s"
 msgstr ""
 
-#: templates/app/announcement-reads.php:36
+#: templates/app/announcement-reads.php:37
 #: templates/app/announcements-sent.php:23
 msgid "Everyone's"
 msgstr ""
 
 #. translators: %s: day and time
-#: templates/app/announcement-reads.php:42
+#: templates/app/announcement-reads.php:43
 #, php-format
 msgid "Withdrawn: %s"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-reads.php:45
+#: templates/app/announcement-reads.php:46
 #, php-format
 msgid "of %s confirmed"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-reads.php:45
+#: templates/app/announcement-reads.php:46
 #, php-format
 msgid "of %s read it"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-reads.php:47
+#: templates/app/announcement-reads.php:48
 #, php-format
 msgid "%s confirmed"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-reads.php:47
+#: templates/app/announcement-reads.php:48
 #, php-format
 msgid "%s read it"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-reads.php:47
+#: templates/app/announcement-reads.php:48
 #, php-format
 msgid "%s opened only"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-reads.php:47
+#: templates/app/announcement-reads.php:48
 #, php-format
 msgid "%s not opened"
 msgstr ""
 
-#: templates/app/announcement-reads.php:50
+#: templates/app/announcement-reads.php:51
 msgid "Read the announcement"
 msgstr ""
 
-#: templates/app/announcement-reads.php:54
+#: templates/app/announcement-reads.php:55
 msgid "Not confirmed"
 msgstr ""
 
-#: templates/app/announcement-reads.php:54
+#: templates/app/announcement-reads.php:55
 msgid "Not read yet"
 msgstr ""
 
-#: templates/app/announcement-reads.php:55
+#: templates/app/announcement-reads.php:56
 msgid "Remind them"
 msgstr ""
 
 #. translators: %s: day and time
-#: templates/app/announcement-reads.php:56
+#: templates/app/announcement-reads.php:57
 #, php-format
 msgid "Last reminded: %s"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-reads.php:57
+#: templates/app/announcement-reads.php:58
 #, php-format
 msgid "%s more"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-reads.php:58
+#: templates/app/announcement-reads.php:59
 msgid "Everyone confirmed it"
 msgstr ""
 
 #. translators: %s: number of people
-#: templates/app/announcement-reads.php:58
+#: templates/app/announcement-reads.php:59
 msgid "Everyone has read it"
 msgstr ""
 
-#: templates/app/announcement-reads.php:60
+#: templates/app/announcement-reads.php:61
 msgid "Change it"
 msgstr ""
 
-#: templates/app/announcement-reads.php:60
+#: templates/app/announcement-reads.php:61
 msgid "Export the list"
 msgstr ""
 
-#: templates/app/announcement-reads.php:61
+#: templates/app/announcement-reads.php:62
 msgid "Change it and send again"
 msgstr ""
 
-#: templates/app/announcement-reads.php:62
+#: templates/app/announcement-reads.php:63
 msgid "Stop it"
 msgstr ""
 
-#: templates/app/announcement-reads.php:62
+#: templates/app/announcement-reads.php:63
 msgid "Withdraw it"
 msgstr ""
 
-#: templates/app/announcement-reads.php:62
+#: templates/app/announcement-reads.php:63
 msgid "It will not be sent, and its writer is told."
 msgstr ""
 
-#: templates/app/announcement-reads.php:62
+#: templates/app/announcement-reads.php:63
 msgid "It leaves everyone's list and cannot come back. The record of who read it stays."
 msgstr ""
 
-#: templates/app/announcement-reads.php:62
+#: templates/app/announcement-reads.php:63
 msgid "Yes, stop it"
 msgstr ""
 
-#: templates/app/announcement-reads.php:62
+#: templates/app/announcement-reads.php:63
 #: templates/app/request-action.php:22
 msgid "Yes, withdraw it"
 msgstr ""
