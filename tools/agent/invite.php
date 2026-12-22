@@ -1,9 +1,10 @@
 <?php
 /**
  * Run by the provisioning agent as the site user (phase 7.3):
- *   wp --path=<site> eval-file /opt/wfo-agent/tools/agent/invite.php <admin login>
+ *   wp --path=<site> eval-file /opt/wfo-agent/tools/agent/invite.php <admin login> <nonce>
  * Emails the company admin a link to set their password (WordPress's own "lost password" email), and prints one
- * line the agent reads: result=ok | user_not_found | not_company_admin | mail_failed. Changes nothing else.
+ * line the agent reads: "result=<ok | user_not_found | not_company_admin | mail_failed> <nonce>", with the word the
+ * agent gave for this run. Changes nothing else.
  */
 
 if (!defined('ABSPATH')) {
@@ -11,18 +12,22 @@ if (!defined('ABSPATH')) {
 }
 
 $wfo_login = isset($args[0]) ? (string) $args[0] : ''; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- $args is WP-CLI's
+$wfo_nonce = isset($args[1]) && preg_match('/^[a-f0-9]{16}$/D', (string) $args[1]) ? (string) $args[1] : ''; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+$wfo_say = static function (string $code) use ($wfo_nonce): void {
+    echo 'result=' . $code . ' ' . $wfo_nonce . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed word and a hex nonce, for the agent
+};
 $wfo_user = $wfo_login !== '' ? get_user_by('login', $wfo_login) : false;
 if (!$wfo_user) {
-    echo "result=user_not_found\n";
+    $wfo_say('user_not_found');
     return;
 }
 if (!in_array('wfo_company_admin', (array) $wfo_user->roles, true)) {
-    echo "result=not_company_admin\n";
+    $wfo_say('not_company_admin');
     return;
 }
 if (!function_exists('retrieve_password')) {
-    echo "result=mail_failed\n"; // WordPress before 5.7 kept it in wp-login.php; company sites run a current WordPress
+    $wfo_say('mail_failed'); // WordPress before 5.7 kept it in wp-login.php; company sites run a current WordPress
     return;
 }
 $wfo_sent = retrieve_password($wfo_user->user_login);
-echo $wfo_sent === true ? "result=ok\n" : "result=mail_failed\n";
+$wfo_say($wfo_sent === true ? 'ok' : 'mail_failed');

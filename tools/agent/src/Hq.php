@@ -19,10 +19,13 @@ final class Hq
     {
     }
 
-    /** @return array{status: int, body: array<string, mixed>} */
-    public function jobs(): array
+    /**
+     * @param list<string> $types the job types to ask for
+     * @return array{status: int, body: array<string, mixed>}
+     */
+    public function jobs(array $types): array
     {
-        return $this->send('GET', '/agent/jobs?types=create,resend_invite', null);
+        return $this->send('GET', '/agent/jobs?types=' . implode(',', array_intersect($types, ['create', 'resend_invite'])), null);
     }
 
     /** @return array{status: int, body: array<string, mixed>} */

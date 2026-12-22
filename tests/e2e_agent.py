@@ -7,7 +7,9 @@ recovery table; the rule checked everywhere: the site script never runs twice fo
 
     python3 tests/e2e_agent.py
 """
-import json, os, shutil, signal, ssl, subprocess, sys, tempfile, threading, time
+import json
+import urllib.parse
+import os, shutil, signal, ssl, subprocess, sys, tempfile, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,6 +50,8 @@ class HQ:
     drop_results = 0    # answer 503 to this many results
     renew_status = None  # force an answer to renews
     next_id = 100
+    polled = []         # the types asked for, per poll
+    claim_type = None   # answer claims with this type instead of the job's
 
 
 def add_job(slug, name=None, email=None, type_='create', payload=None):
@@ -85,8 +89,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self.auth():
             return
         if self.path.startswith('/wp-json/wfo-hq/v1/agent/jobs'):
+            types = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('types', ['create'])[0].split(',')
             with HQ.lock:
-                queued = [i for i, j in sorted(HQ.jobs.items()) if j['status'] == 'queued']
+                queued = [i for i, j in sorted(HQ.jobs.items()) if j['status'] == 'queued' and j['type'] in types]
+                HQ.polled.append(types)
             self.answer(200, {'api': 1, 'jobs': [{'id': queued[0], 'type': HQ.jobs[queued[0]]['type'], 'queued_at': 'x'}] if queued else []})
         else:
             self.answer(404, {'code': 'no_route'})
@@ -109,7 +115,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.answer(409, {'code': 'job_taken'})
                 job['status'], job['claims'] = 'claimed', job['claims'] + 1
                 job['claim'], job['trace'] = 'claim-%d-%d' % (jid, job['claims']), ('%032x' % (jid * 1000 + job['claims']))
-                answer = {'api': 1, 'job': {'id': jid, 'type': job['type']}, 'claim_token': job['claim'], 'trace_id': job['trace'],
+                answer = {'api': 1, 'job': {'id': jid, 'type': HQ.claim_type or job['type']}, 'claim_token': job['claim'], 'trace_id': job['trace'],
                           'claim_expires_at': 'x', 'renew_every': 300, 'payload': job['payload']}
                 if job['type'] == 'create':
                     answer['licence'] = {'key': KEY, 'prefix': KEY[:8]}
@@ -175,11 +181,15 @@ open(WP, 'w').write(r'''#!/bin/bash
 T=__T__
 for a in "$@"; do [[ $a == --path=* ]] && P=${a#--path=}; done
 SLUG=$(basename "$(dirname "$(dirname "$P")")"); SLUG=${SLUG#wfo-}
+[[ -n ${WP_CLI_CONFIG_PATH:-} && $* == *--skip-packages* ]] || { echo "WP-CLI config not switched off"; exit 9; }
 echo run >> "$T/runs/invite-$SLUG"
-INVITE=ok; INVITE_SLEEP=0
+INVITE=ok; INVITE_SLEEP=0; EXIT=0; EXTRA=''
 [[ -f $T/behaviour/invite-$SLUG ]] && source "$T/behaviour/invite-$SLUG"
 sleep "$INVITE_SLEEP"
-echo "result=$INVITE"
+NONCE=${@: -1}
+echo "result=$INVITE $NONCE"
+[[ -n $EXTRA ]] && echo "$EXTRA"
+exit $EXIT
 '''.replace('__T__', T))
 for f in (SUDO, WP):
     os.chmod(f, 0o755)
@@ -253,6 +263,7 @@ os.chmod(bad, 0o644)
 check(agent(bad) == 78, 'a config file others can read is refused (78)')
 check(agent(config(hq_url='http://127.0.0.1:%d' % PORT)) == 78, 'an http:// HQ address is refused (78)')
 check(agent(config(agent_token='nope')) == 78, 'a malformed token is refused (78)')
+check(agent(config(admin_user='--require=x')) == 78, 'an admin login that looks like an option is refused (78)')
 
 # Provisioning off, then the happy path.
 HQ.off = True
@@ -455,8 +466,43 @@ p.send_signal(signal.SIGKILL)
 p.wait()
 time.sleep(4.5)
 agent()
-check(result_of(jw).get('result_code') == 'mail_failed' and result_of(jw).get('failed_step') == 'interrupted' and runs('invite-slowmail') == 1,
-      'killed while sending: reported as interrupted, never sent a second time')
+check(result_of(jw).get('result_code') == 'ok' and runs('invite-slowmail') == 1,
+      'killed while sending: the site\'s own answer (ok) is read afterwards, never sent a second time')
+with HQ.lock:
+    HQ.jobs[jw]['status'], HQ.jobs[jw]['result'] = 'queued', None
+agent()
+check(runs('invite-slowmail') == 1 and HQ.jobs[jw]['status'] == 'queued', 'an invitation offered again after it was sent is refused')
+HQ.jobs[jw]['status'] = 'done'
+make_site('exitlate')
+open(T + '/behaviour/invite-exitlate', 'w').write('EXIT=255\n')
+je = add_job('exitlate', type_='resend_invite')
+agent()
+check(result_of(je).get('result_code') == 'ok', 'the email went but WP-CLI failed afterwards: still ok')
+make_site('forged')
+open(T + '/behaviour/invite-forged', 'w').write('INVITE=mail_failed\nEXTRA="result=ok"\n')
+jf2 = add_job('forged', type_='resend_invite')
+agent()
+check(result_of(jf2).get('result_code') == 'mail_failed', 'a second "result=ok" line without this run\'s word is ignored')
+HQ.claim_type = 'create'
+jt3 = add_job('acme', type_='resend_invite')
+agent()
+HQ.claim_type = None
+check(state_of(jt3) is None and runs('invite-acme') == 1, 'a claim answer of another type than the job list said: nothing is done')
+HQ.jobs[jt3]['status'] = 'done'
+HQ.renew_status = 409
+jr2 = add_job('acme', type_='resend_invite')
+agent()
+HQ.renew_status = None
+check(runs('invite-acme') == 1 and state_of(jr2) is None, 'HQ takes the invitation back before it goes: nothing sent')
+jb2 = add_job('Bad', type_='resend_invite', payload={'slug': '../etc'})
+agent()
+check(result_of(jb2).get('result_code') == 'invalid_payload', 'an invite payload with a bad slug is refused')
+HQ.polled.clear()
+cfg = config(max_invites_per_hour='1')
+ji2 = add_job('acme', type_='resend_invite')
+agent(cfg)
+check(HQ.jobs[ji2]['status'] == 'queued' and HQ.polled and 'resend_invite' not in HQ.polled[-1], 'the invitation limit: invitations are not asked for, new sites still are')
+HQ.jobs[ji2]['status'] = 'done'
 
 # Local limit.
 cfg = config(max_create_per_hour='1')

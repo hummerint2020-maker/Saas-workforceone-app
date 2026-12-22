@@ -21,3 +21,8 @@ operator_email = "you@yourcompany.example"
 ; script_timeout = "2700"
 ; new_company_script = "/opt/wfo-agent/tools/new_company.sh"
 ; check_site_script = "/opt/wfo-agent/tools/lockdown/check_site.py"
+; Invitations (phase 7.3): invite.php must be readable by every wfo-* site user (the agent folder 755, its files 644).
+; invite_script = "/opt/wfo-agent/tools/agent/invite.php"
+; max_invites_per_hour = "20"
+; sudo = "/usr/bin/sudo"
+; wp = "/usr/local/bin/wp"
