@@ -13,7 +13,9 @@ Mockup: `docs/mockups/approvals-overdue-first/` (real page of the app; names and
 6. What a substitute decided for the manager while away is listed too, with who decided it.
 7. "Show older" goes back two months, as History in My requests.
 8. Nothing is removed: filters, Select (several at once), files, schedule change days, notes, notices, the substitute bar, the link to a request's page.
-9. A switch in Features, off by default (the project's convention); off = the page as before.
+9. A person who decides without being a manager or in an approval path keeps the page while they decided something in the last two months.
+10. The employee's own reason is not shown in the last decisions: dates, the decision and the decider's own note only.
+11. A switch in Features, off by default (the project's convention); off = the page as before.
 
 ## Design (architect, 2026-12-22)
 **Switch.** `ews_feature_approvals_overdue_first` (bool, off), section `approvals_overdue_first`, card `ews-approvals-overdue-first`, Requests tab (39 → 40

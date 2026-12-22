@@ -283,7 +283,9 @@ trait EWS_Hr_Letters_Trait {
             'what'=>$this->hr_letter_title($f).' · '.((string)$f->language==='ar'?__('Arabic','workforce-one'):__('English','workforce-one')).' · '.sprintf(/* translators: %s: addressee */__('to %s','workforce-one'),(string)$f->addressee),
             'facts'=>$facts,'since'=>(string)$f->requested_at,'action'=>'ews_hr_letter_respond','nonce'=>'ews_hr_letter_respond','fields'=>['letter_id'=>(int)$f->id],
             'pills'=>(int)$f->with_salary?[[__('Shows the salary','workforce-one'),'is-warn']]:[],
-            'decisions'=>['yes'=>['approve',(string)$f->delivery==='pdf'?__('Approve and issue the letter','workforce-one'):__('Approve','workforce-one')],'no'=>['reject',__('Reject','workforce-one')]]];
+            'decisions'=>['yes'=>['approve',(string)$f->delivery==='pdf'?__('Approve and issue the letter','workforce-one'):__('Approve','workforce-one')],'no'=>['reject',__('Reject','workforce-one')]]]
+            +($this->approvals_face?['face'=>['big'=>$this->hr_letter_title($f),'line'=>((string)$f->language==='ar'?__('Arabic','workforce-one'):__('English','workforce-one')).' · '.sprintf(/* translators: %s: addressee */__('to %s','workforce-one'),(string)$f->addressee),
+                'signals'=>(int)$f->with_salary?[['cash',__('Shows the salary','workforce-one'),'warn']]:[],'quote'=>trim((string)$f->note)]]:[]);   // 3.31.203
     }
 
     /* ------------------------------------------------------------------ wp-admin → HR letters (Manage HR letters) */

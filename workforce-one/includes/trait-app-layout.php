@@ -54,7 +54,7 @@ trait EWS_App_Layout_Trait {
         // A swap notification opened after the swap moved on, or the answer to the last swap waiting (3.31.124):
         // My approvals says so instead of the Dashboard.
         // The My approvals page reads every card in full, so the permission check below builds them once, in full, not light then full (3.31.148).
-        if($view==='approvals')$this->my_approvals_full=true;
+        if($view==='approvals'){$this->my_approvals_full=true;$this->approvals_first=$this->approvals_overdue_on();}   // overdue first (3.31.203): the cards are built once, with their faces
         $swap_link=$view==='approvals' && (isset($_GET['apv_swap']) || isset($_GET['swap_done']) || isset($_GET['swap_error'])) && $this->my_approvals_enabled() && is_user_logged_in(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         if($view==='vacation' && !$this->leave_page_shown())$view=$this->leave_page_view();   // the Leave page switched off (3.31.158; the address itself is redirected first)
         if(!$swap_link && !$this->app_view_allowed($view))$view='dashboard';

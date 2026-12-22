@@ -128,8 +128,8 @@ total = len(re.findall(r'class="fl-card[^"]*"[^>]*data-on="[01]"', page)) + (1 i
 big = re.search(r'<div class="fl-sum-big"><span dir="ltr">(\d+) / (\d+)</span>', page)
 counts = [tuple(map(int, x)) for x in re.findall(r'<span class="fl-count" dir="ltr">(\d+)/(\d+)</span>', page)]
 sc_on = int(php("echo (int)get_option('ews_feature_schedule_change');").splitlines()[-1])   # inside the week lock's card
-check('the summary: N of 39 sections with a switch (Ramadan working hours made it 34, dark mode 35, Pulse 36, the compact Attendance page 37, its row of days 38, My requests waiting first 39), as the cards show them; the tabs add up to it',
-      big and int(big.group(2)) == 39 and int(big.group(1)) == on + sc_on and total == 39 and sum(a for a, _ in counts) == int(big.group(1)) and sum(b for _, b in counts) == 39,
+check('the summary: N of 40 sections with a switch (Ramadan working hours made it 34, dark mode 35, Pulse 36, the compact Attendance page 37, its row of days 38, My requests waiting first 39, My approvals overdue first 40), as the cards show them; the tabs add up to it',
+      big and int(big.group(2)) == 40 and int(big.group(1)) == on + sc_on and total == 40 and sum(a for a, _ in counts) == int(big.group(1)) and sum(b for _, b in counts) == 40,
       (big.groups() if big else None, counts, on, sc_on, total))
 
 # ---------------------------------------------------------------- without JavaScript

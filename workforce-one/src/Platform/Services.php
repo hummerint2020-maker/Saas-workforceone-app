@@ -638,6 +638,13 @@ final class Services
         return $this->made[__FUNCTION__];
     }
 
+    /** What a person decided, for "Your last decisions" (3.31.203). */
+    public function decisionQuery(): \WorkforceOne\Approvals\Data\DecisionQuery
+    {
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new \WorkforceOne\Approvals\Data\WordPressDecisionQuery($this->db);
+        return $this->made[__FUNCTION__];
+    }
+
     public function workflows(): WorkflowService
     {
         if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new WorkflowService($this->workflowStore(), $this->tx, $this->clock);

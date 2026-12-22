@@ -1095,7 +1095,8 @@ trait EWS_Corrections_Trait {
         if(trim((string)$c->reason)!=='')$facts[]=[__('Reason','workforce-one'),(string)$c->reason];
         return ['employee_id'=>(int)$c->employee_id,'tone'=>'correction','kind'=>__('Attendance correction','workforce-one'),
             'what'=>$this->cx_day_label((string)$c->work_date).' · '.$this->cx_change_text($c),'facts'=>$facts,'since'=>(string)$c->requested_at,
-            'action'=>'ews_correction_decide','nonce'=>'ews_correction_decide_'.(int)$id,'fields'=>['correction_id'=>(int)$id,'request_stage'=>'pending'],'link'=>add_query_arg('ews_view','corrections',$this->app_home_url())];
+            'action'=>'ews_correction_decide','nonce'=>'ews_correction_decide_'.(int)$id,'fields'=>['correction_id'=>(int)$id,'request_stage'=>'pending'],'link'=>add_query_arg('ews_view','corrections',$this->app_home_url())]
+            +($this->approvals_face?['face'=>['big'=>$this->cx_change_text($c),'line'=>$this->cx_day_label((string)$c->work_date),'quote'=>trim((string)$c->reason)]]:[]);   // 3.31.203
     }
 
     /**

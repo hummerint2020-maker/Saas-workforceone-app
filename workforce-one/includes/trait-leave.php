@@ -951,7 +951,24 @@ trait EWS_Leave_Trait {
                 // The office minimum warning, as on the Leave page (3.31.158, with Leave in My requests on).
                 'om'=>!$cancel && $this->my_requests_leave_on()?$this->om_leave_impact((int)$r->employee_id,(string)$r->start_date,(string)$r->end_date):null]
                 // Leave attachments (3.31.174): the files, before Approve and Reject; nothing while off.
-                +(!$cancel && $this->leave_files_on()?['files'=>$this->leave_files_for_card($r)]:[]);
+                +(!$cancel && $this->leave_files_on()?['files'=>$this->leave_files_for_card($r)]:[])
+                +($this->approvals_face?['face'=>$this->leave_approval_face($r,$cancel,$days_txt,$back_days,$back_from,$kept_until,$round?$round['n']:0,$left,$away)]:[]);
+        }
+
+    /**
+     * What My approvals, overdue first, shows of a leave (or its cancellation) before it is opened (3.31.203); from what the card already read.
+     * The office minimum is added by approvals_face_office(), from the card's own 'om'. @return array<string,mixed>
+     */
+    private function leave_approval_face($r,$cancel,$days_txt,$back_days,$back_from,$kept_until,$round,$left,$away){
+            $sig=[];$day=function($d){return date_i18n('D j M',strtotime((string)$d));};
+            if($kept_until!=='')$sig[]=['alert',__('Payroll closed for some of the days','workforce-one'),'warn'];
+            if($round>1)$sig[]=['alert',sprintf(/* translators: %d: how many times the leave was changed */__('Change %d of this leave','workforce-one'),$round),''];
+            if(!$cancel && $away)$sig[]=['people',sprintf(/* translators: %s: number of people */_n('%s other away','%s others away',(int)$away,'workforce-one'),number_format_i18n($away)),''];
+            if($left!==null && (int)$r->deduct_balance)$sig[]=['leave',sprintf(/* translators: %s: number of days */_n('%s day left after','%s days left after',(int)ceil(abs($left)),'workforce-one'),number_format_i18n($left,floor($left)==$left?0:1)),$left<0?'warn':''];
+            $face=['kind'=>(string)$r->type_name,'big'=>$days_txt,'line'=>$day($r->start_date).((string)$r->start_date===(string)$r->end_date?'':' – '.$day($r->end_date)),'signals'=>$sig,'quote'=>trim((string)$r->reason)];
+            if(!$cancel)return $face;
+            $back=$back_days!==null?sprintf(/* translators: %s: number of days */_n('%s day back','%s days back',(int)ceil($back_days),'workforce-one'),number_format_i18n($back_days,floor($back_days)==$back_days?0:1)):$days_txt;
+            return ['kind'=>__('Leave cancellation','workforce-one'),'big'=>$back,'line'=>(string)$r->type_name.' · '.($back_days!==null?sprintf(/* translators: %s: a day */__('from %s','workforce-one'),$day($back_from)):$face['line'])]+$face;
         }
 
     /**

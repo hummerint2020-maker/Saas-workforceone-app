@@ -61,6 +61,7 @@ trait EWS_Features_Trait {
                 'corrections'=>$this->corrections_enabled(),
                 'my_approvals'=>$this->my_approvals_enabled(),
                 'requests_waiting_first'=>(bool)(int)$this->option('ews_feature_requests_waiting_first'),
+                'approvals_overdue_first'=>(bool)(int)$this->option('ews_feature_approvals_overdue_first'),
                 'hub_reports'=>$this->hub_reports_enabled(),'my_requests_leave'=>(bool)$this->option('ews_feature_my_requests_leave'),'leave_return'=>(bool)$this->option('ews_feature_leave_return'),'leave_holidays'=>(bool)$this->option('ews_feature_leave_holidays'),'my_requests_cx_balance'=>(bool)$this->option('ews_feature_my_requests_cx_balance'),'leave_page'=>(bool)$this->option('ews_feature_leave_page'),
                 'app_api'=>$this->app_api_enabled(),
                 'api_refresh_safe'=>$this->api_refresh_safe_enabled(),
@@ -208,7 +209,7 @@ trait EWS_Features_Trait {
         $wa_status=(string)($wa['health']['status']??'');
         return [
             'tasks'=>$st($on['tasks']),'corrections'=>$st($on['corrections']),'attendance_cards'=>$st($on['attendance_cards']),'leave_type'=>$st($on['leave_type']),
-            'att_page_cards'=>$st(null),'attendance_compact'=>$st($on['attendance_compact']),'attendance_hide_days'=>$st($on['attendance_hide_days']),'requests_waiting_first'=>$st($on['requests_waiting_first'],[$on['requests_waiting_first']&&!$on['my_approvals']?__('My requests, waiting first: My approvals is off','workforce-one'):'']),'my_approvals'=>$st($on['my_approvals']),'hub_reports'=>$st($on['hub_reports']),'advances'=>$st($on['advances']),
+            'att_page_cards'=>$st(null),'attendance_compact'=>$st($on['attendance_compact']),'attendance_hide_days'=>$st($on['attendance_hide_days']),'requests_waiting_first'=>$st($on['requests_waiting_first'],[$on['requests_waiting_first']&&!$on['my_approvals']?__('My requests, waiting first: My approvals is off','workforce-one'):'']),'approvals_overdue_first'=>$st($on['approvals_overdue_first'],[$on['approvals_overdue_first']&&!$on['my_approvals']?__('My approvals, overdue first: My approvals is off','workforce-one'):'']),'my_approvals'=>$st($on['my_approvals']),'hub_reports'=>$st($on['hub_reports']),'advances'=>$st($on['advances']),
             'hr_letters'=>$st($on['hr_letters'],[$on['hr_letters']&&!$d['hr_letters']['hr_set']?__('HR letters: HR is not set in Approval Workflows','workforce-one'):'',
                 $on['hr_letters']&&!$on['my_approvals']?__('HR letters: My approvals is off','workforce-one'):'']),
             'occasions'=>$st($on['occasions'],[!empty($d['occasions']['ended'])?__('Occasions: the occasion has ended','workforce-one'):'']),
@@ -341,6 +342,11 @@ trait EWS_Features_Trait {
         if(isset($post['requests_waiting_first_present'])&&(bool)(int)$this->option('ews_feature_requests_waiting_first')!==$flag('requests_waiting_first_enabled')){
             update_option('ews_feature_requests_waiting_first',$flag('requests_waiting_first_enabled')?1:0,false);
             $this->audit('requests_waiting_first_feature_update','settings',0,$flag('requests_waiting_first_enabled')?'enabled':'disabled');
+        }
+        // My approvals, overdue first (3.31.203): the option itself, as above.
+        if(isset($post['approvals_overdue_first_present'])&&(bool)(int)$this->option('ews_feature_approvals_overdue_first')!==$flag('approvals_overdue_first_enabled')){
+            update_option('ews_feature_approvals_overdue_first',$flag('approvals_overdue_first_enabled')?1:0,false);
+            $this->audit('approvals_overdue_first_feature_update','settings',0,$flag('approvals_overdue_first_enabled')?'enabled':'disabled');
         }
         // Leave in My requests (3.31.158): the Leave page can be hidden only while leave is in My requests, so asking to cancel never disappears.
         if(isset($post['my_requests_leave_present'])){

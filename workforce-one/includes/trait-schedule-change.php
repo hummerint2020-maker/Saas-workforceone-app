@@ -295,7 +295,9 @@ trait EWS_Schedule_Change_Trait {
         if($tooOld)$pills[]=[sprintf(_n('%d day too far back','%d days too far back',$tooOld,'workforce-one'),$tooOld),'is-warn'];
         return ['employee_id'=>(int)$r->requester_employee_id,'tone'=>'schedule','kind'=>__('Schedule change','workforce-one'),'what'=>$what,'facts'=>$facts,'pills'=>$pills,
             'sc_days'=>$this->sc_day_rows($days),'since'=>(string)$r->requested_at,'action'=>'ews_schedule_change_decide','nonce'=>'ews_schedule_change_decide',
-            'fields'=>['request_id'=>(int)$r->id],'bulk'=>false,'decisions'=>['yes'=>['approve',__('Approve','workforce-one')],'no'=>['reject',__('Reject','workforce-one')]]];
+            'fields'=>['request_id'=>(int)$r->id],'bulk'=>false,'decisions'=>['yes'=>['approve',__('Approve','workforce-one')],'no'=>['reject',__('Reject','workforce-one')]]]
+            +($this->approvals_face?['face'=>['big'=>sprintf(/* translators: %s: number of days */_n('%s day','%s days',$n,'workforce-one'),number_format_i18n($n)),'line'=>$range.' · '.sprintf(/* translators: %d: people */_n('%d person','%d people',count($people),'workforce-one'),count($people)),
+                'signals'=>array_map(function($p){return ['alert',$p[0],'warn'];},$pills),'quote'=>trim((string)$r->reason)]]:[]);   // 3.31.203
     }
 
     /** The waiting requests on the Requests page (none while off: no query). @return list<array{request:object,days:object[]}> */

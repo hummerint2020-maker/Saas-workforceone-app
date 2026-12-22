@@ -14010,3 +14010,137 @@ msgstr[5] "منذ %s يوم"
 
 msgid "With %1$s"
 msgstr "عند %1$s"
+
+#, php-format
+msgid "%1$s: %2$d of %3$d in the office"
+msgstr "%1$s: %2$d من %3$d في المكتب"
+
+#, php-format
+msgid "%1$s: %2$d of %3$d managers in the office"
+msgstr "%1$s: %2$d من %3$d من المديرين في المكتب"
+
+#, php-format
+msgid "%s accepted"
+msgstr "%s وافق على التبديل"
+
+#, php-format
+msgid "%s will read this. Needed."
+msgstr "سيقرأ %s هذا السبب. مطلوب."
+
+#, php-format
+msgid "%s will read this. Optional."
+msgstr "سيقرأ %s هذا السبب. اختياري."
+
+#, php-format
+msgid "%s working h"
+msgstr "%s ساعة عمل"
+
+msgid "A new look for My approvals: the overdue requests on top, then what a colleague asked of the person, then the rest. What a decision needs is on the card: the balance after, who else is away, the office minimum. Reject asks for the reason in the card. Under them, the person's last 5 decisions, with \"Show older\" for two months. Nothing is removed. Off: the page looks as it does today."
+msgstr "شكل جديد لصفحة موافقاتي: الطلبات المتأخرة في الأعلى، ثم ما طلبه زميل من الشخص، ثم الباقي. ما يحتاجه القرار على البطاقة نفسها: الرصيد بعد الموافقة، ومن غيره في إجازة، والحد الأدنى في المكتب. والرفض يسأل عن السبب داخل البطاقة. وتحتها آخر 5 قرارات للشخص، مع \"عرض الأقدم\" لشهرين. لا يُحذف شيء. عند الإيقاف: تبقى الصفحة كما هي اليوم."
+
+msgid "Asked of you"
+msgstr "مطلوب ردك"
+
+msgid "Cancelled later"
+msgstr "أُلغي لاحقًا"
+
+#, php-format
+msgid "Decided by %s while you were away"
+msgstr "قرره %s أثناء غيابك"
+
+msgid "Declined"
+msgstr "اعتذرت"
+
+msgid "Job title"
+msgstr "المسمى الوظيفي"
+
+msgid "My approvals, overdue first: My approvals is off"
+msgstr "موافقاتي، المتأخر أولًا: موافقاتي متوقفة"
+
+msgid "My approvals: overdue first"
+msgstr "موافقاتي: المتأخر أولًا"
+
+#, php-format
+msgid "Now with %s"
+msgstr "الآن مع %s"
+
+msgid "Payroll closed for some of the days"
+msgstr "رواتب بعض الأيام مغلقة"
+
+msgid "Reject this request?"
+msgstr "رفض هذا الطلب؟"
+
+msgid "Rejected later"
+msgstr "رُفض لاحقًا"
+
+msgid "Show fewer"
+msgstr "عرض أقل"
+
+msgid "This request is no longer available."
+msgstr "هذا الطلب لم يعد متاحًا."
+
+#, php-format
+msgid "Today, %s"
+msgstr "اليوم، %s"
+
+msgid "Why do you reject it?"
+msgstr "ما سبب الرفض؟"
+
+msgid "Your last decisions"
+msgstr "آخر قراراتك"
+
+msgid "Your note"
+msgstr "ملاحظتك"
+
+msgid "Your substitute"
+msgstr "البديل عنك"
+
+#, php-format
+msgid "%s day left after"
+msgid_plural "%s days left after"
+msgstr[0] "يبقى %s يوم"
+msgstr[1] "يبقى %s يوم"
+msgstr[2] "يبقى %s يوم"
+msgstr[3] "تبقى %s أيام"
+msgstr[4] "يبقى %s يومًا"
+msgstr[5] "يبقى %s يوم"
+
+#, php-format
+msgid "%s other away"
+msgid_plural "%s others away"
+msgstr[0] "%s غيره في إجازة"
+msgstr[1] "%s غيره في إجازة"
+msgstr[2] "%s غيره في إجازة"
+msgstr[3] "%s غيره في إجازة"
+msgstr[4] "%s غيره في إجازة"
+msgstr[5] "%s غيره في إجازة"
+
+#, php-format
+msgid "Approve %s"
+msgid_plural "Approve %s"
+msgstr[0] "الموافقة على %s"
+msgstr[1] "الموافقة على %s"
+msgstr[2] "الموافقة على %s"
+msgstr[3] "الموافقة على %s"
+msgstr[4] "الموافقة على %s"
+msgstr[5] "الموافقة على %s"
+
+#, php-format
+msgid "You decided %s in the last 7 days."
+msgid_plural "You decided %s in the last 7 days."
+msgstr[0] "قررت في %s طلب خلال آخر 7 أيام."
+msgstr[1] "قررت في %s طلب خلال آخر 7 أيام."
+msgstr[2] "قررت في %s طلب خلال آخر 7 أيام."
+msgstr[3] "قررت في %s طلبات خلال آخر 7 أيام."
+msgstr[4] "قررت في %s طلبًا خلال آخر 7 أيام."
+msgstr[5] "قررت في %s طلب خلال آخر 7 أيام."
+
+#, php-format
+msgid "over %1$d month · %2$s a month"
+msgid_plural "over %1$d months · %2$s a month"
+msgstr[0] "على %1$d شهر · %2$s شهريًا"
+msgstr[1] "على %1$d شهر · %2$s شهريًا"
+msgstr[2] "على %1$d شهر · %2$s شهريًا"
+msgstr[3] "على %1$d أشهر · %2$s شهريًا"
+msgstr[4] "على %1$d شهرًا · %2$s شهريًا"
+msgstr[5] "على %1$d شهر · %2$s شهريًا"

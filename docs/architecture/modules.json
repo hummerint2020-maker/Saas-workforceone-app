@@ -823,6 +823,7 @@
       "api": [
         "approval_overdue_hours",
         "requests_waiting_on",
+        "approvals_overdue_on",
         "approval_self_gate",
         "approval_waiting_on_supervisors",
         "approval_reassign_supervisor",
@@ -965,6 +966,35 @@
                 "approval_requests",
                 "approval_workflows",
                 "employees"
+              ]
+            }
+          ],
+          "moved": [],
+          "traits_clean": []
+        },
+        {
+          "slice": "last_decisions",
+          "tables": [],
+          "store": [],
+          "services": [
+            "workforce-one/src/Approvals/LastDecisions.php"
+          ],
+          "reads": [
+            {
+              "file": "workforce-one/src/Approvals/Data/WordPressDecisionQuery.php",
+              "tables": [
+                "approval_requests",
+                "approval_steps",
+                "approval_substitutes",
+                "attendance_corrections",
+                "early_leave_requests",
+                "employees",
+                "leave_changes",
+                "leave_requests",
+                "overtime_requests",
+                "salary_advances",
+                "schedule_change_requests",
+                "schedule_swaps"
               ]
             }
           ],

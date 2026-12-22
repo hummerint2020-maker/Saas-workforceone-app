@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.202
+Stable tag: 3.31.203
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.203 =
+* My approvals: a new look, overdue first, with what each decision needs on its card and your last decisions under them (Features, off by default).
 
 = 3.31.202 =
 * My requests: a new look (Features → My requests: waiting first), off by default. The requests waiting for a decision are on top, each with whom it is, since when and which step; then an HR letter that is ready; then the last two months, with "Show older". "New request" is a button that stays on the screen.
