@@ -119,7 +119,7 @@ $older_url = static function (int $n) use ($base_url): string { return add_query
                     if ($facts): ?><dl class="wfo-ao-facts"><?php foreach ($facts as [$k, $v]): ?><div><dt><?php echo esc_html($k); ?></dt><dd dir="auto"><?php echo esc_html($v); ?></dd></div><?php endforeach; ?></dl><?php endif; ?>
                     <h3><?php esc_html_e('The path', 'workforce-one'); ?></h3>
 <?php include __DIR__ . '/request-path.php'; ?>
-                    <?php if ($keeps): ?><label class="wfo-apv-note"><span><?php echo $need ? esc_html__('Note (needed to reject)', 'workforce-one') : esc_html__('Note (optional)', 'workforce-one'); ?></span><textarea name="note" rows="2" maxlength="500" data-ao-note></textarea></label><?php endif; ?>
+                    <?php if ($keeps): ?><label class="wfo-apv-note"><span><?php echo $need ? esc_html__('Note (needed to reject)', 'workforce-one') : esc_html__('Note (optional)', 'workforce-one'); ?></span><textarea name="note" rows="2" maxlength="500" autocomplete="off" data-ao-note></textarea></label><?php endif; ?>
                     <?php if (!empty($it['link'])): ?><p class="wfo-apv-link"><a href="<?php echo esc_url($it['link']); ?>"><?php echo $can ? esc_html__('Open its page', 'workforce-one') : esc_html__('Decide it on its page', 'workforce-one'); ?></a></p><?php endif; ?>
                     </div>
                 </details>
@@ -138,7 +138,7 @@ $older_url = static function (int $n) use ($base_url): string { return add_query
                 <b id="<?php echo esc_attr($key); ?>-ask"><?php echo $keeps ? esc_html__('Why do you reject it?', 'workforce-one') : esc_html__('Reject this request?', 'workforce-one'); ?></b>
                 <?php if ($keeps): ?>
                 <small id="<?php echo esc_attr($key); ?>-tip"><?php echo esc_html(sprintf($need ? /* translators: %s: employee name */ __('%s will read this. Needed.', 'workforce-one') : /* translators: %s: employee name */ __('%s will read this. Optional.', 'workforce-one'), $it['name'])); ?></small>
-                <textarea name="note" rows="2" maxlength="500" disabled data-ao-why aria-labelledby="<?php echo esc_attr($key); ?>-ask" aria-describedby="<?php echo esc_attr($key); ?>-tip"></textarea>
+                <textarea name="note" rows="2" maxlength="500" autocomplete="off" disabled data-ao-why aria-labelledby="<?php echo esc_attr($key); ?>-ask" aria-describedby="<?php echo esc_attr($key); ?>-tip"></textarea>
                 <p class="wfo-apv-err" role="alert" data-ao-err hidden><?php esc_html_e('Write why you reject it first.', 'workforce-one'); ?></p>
                 <?php endif; ?>
                 <div class="wfo-ao-two"><button type="button" class="wfo-apv-btn" data-ao-keep><?php esc_html_e('Keep it', 'workforce-one'); ?></button><button type="submit" name="decision" value="<?php echo esc_attr($dec['no'][0]); ?>" class="wfo-apv-btn is-no" data-ao-go><?php echo esc_html($dec['no'][1]); ?></button></div>

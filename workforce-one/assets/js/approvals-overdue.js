@@ -15,7 +15,7 @@
         var p = parts(form);
         if (!p.panel) return;
         root.querySelectorAll('[data-ao-panel]:not([hidden])').forEach(function (o) { close(o.closest('form'), false); });
-        if (p.why) { p.why.disabled = false; p.why.value = p.note ? p.note.value : ''; }
+        if (p.why) { p.why.disabled = false; if (p.why.value === '' && p.note) p.why.value = p.note.value; }
         if (p.note) p.note.disabled = true;
         p.panel.hidden = false; p.foot.hidden = true;
         p.btn.setAttribute('aria-expanded', 'true');
@@ -24,13 +24,17 @@
     function close(form, back) {
         var p = parts(form);
         if (!p.panel || p.panel.hidden) return;
-        if (p.note) { p.note.disabled = false; p.note.value = p.why ? p.why.value : p.note.value; }
+        if (p.note) p.note.disabled = false;   // what was written about rejecting stays here: Approve must not send it
         if (p.why) p.why.disabled = true;
         if (p.err) p.err.hidden = true;
         p.panel.hidden = true; p.foot.hidden = false;
         p.btn.setAttribute('aria-expanded', 'false');
         if (back) p.btn.focus();
     }
+
+    // A reload can bring the fields back as they were (Firefox), with every question closed.
+    root.querySelectorAll('[data-ao-note]').forEach(function (n) { n.disabled = false; });
+    root.querySelectorAll('[data-ao-why]').forEach(function (n) { n.disabled = true; });
 
     // On the way down (capture), before the app's own dialog and its guard against a second press see the form.
     root.addEventListener('submit', function (e) {

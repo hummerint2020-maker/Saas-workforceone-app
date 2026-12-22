@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T13:13:18+00:00\n"
+"POT-Creation-Date: 2026-12-22T13:24:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -178,7 +178,7 @@ msgstr ""
 #: includes/trait-admin-nav.php:46
 #: includes/trait-app-layout.php:90
 #: includes/trait-app-layout.php:108
-#: includes/trait-my-approvals.php:258
+#: includes/trait-my-approvals.php:259
 #: templates/app/requests-waiting.php:43
 msgid "Corrections"
 msgstr ""
@@ -238,14 +238,14 @@ msgstr ""
 
 #: includes/trait-admin-nav.php:57
 #: includes/trait-admin.php:115
-#: includes/trait-my-approvals.php:258
+#: includes/trait-my-approvals.php:259
 #: templates/admin/features.php:194
 msgid "Advances"
 msgstr ""
 
 #: includes/trait-admin-nav.php:58
 #: includes/trait-admin.php:133
-#: includes/trait-my-approvals.php:258
+#: includes/trait-my-approvals.php:259
 #: includes/trait-system-messages.php:41
 #: templates/admin/features.php:207
 #: templates/admin/hr-letters.php:42
@@ -402,9 +402,9 @@ msgstr ""
 #: includes/trait-app-layout.php:90
 #: includes/trait-app-layout.php:108
 #: includes/trait-leave.php:948
-#: includes/trait-my-approvals.php:258
-#: includes/trait-my-approvals.php:374
-#: includes/trait-my-approvals.php:600
+#: includes/trait-my-approvals.php:259
+#: includes/trait-my-approvals.php:383
+#: includes/trait-my-approvals.php:609
 #: includes/trait-system-messages.php:39
 #: includes/trait-whatsapp.php:195
 #: templates/admin/leave-return.php:101
@@ -427,7 +427,7 @@ msgstr ""
 #: includes/trait-admin-requests.php:196
 #: includes/trait-leave.php:948
 #: includes/trait-leave.php:971
-#: includes/trait-my-approvals.php:374
+#: includes/trait-my-approvals.php:383
 #: templates/app/report-ask.php:41
 msgid "Leave cancellation"
 msgstr ""
@@ -436,9 +436,9 @@ msgstr ""
 #: includes/trait-admin-requests.php:326
 #: includes/trait-app-layout.php:90
 #: includes/trait-app-layout.php:108
-#: includes/trait-my-approvals.php:258
-#: includes/trait-my-approvals.php:374
-#: includes/trait-my-approvals.php:606
+#: includes/trait-my-approvals.php:259
+#: includes/trait-my-approvals.php:383
+#: includes/trait-my-approvals.php:615
 #: includes/trait-overtime.php:344
 #: includes/trait-overtime.php:402
 #: includes/trait-overtime.php:405
@@ -451,8 +451,8 @@ msgstr ""
 
 #: includes/trait-admin-requests.php:197
 #: includes/trait-admin-requests.php:326
-#: includes/trait-my-approvals.php:374
-#: includes/trait-my-approvals.php:604
+#: includes/trait-my-approvals.php:383
+#: includes/trait-my-approvals.php:613
 #: includes/trait-overtime.php:377
 #: includes/trait-overtime.php:420
 #: includes/trait-overtime.php:423
@@ -465,7 +465,7 @@ msgstr ""
 #. translators: %s: colleague's name
 #: includes/trait-admin-requests.php:197
 #: includes/trait-admin-requests.php:335
-#: includes/trait-my-approvals.php:375
+#: includes/trait-my-approvals.php:384
 #: includes/trait-swap.php:531
 #: includes/trait-swap.php:576
 #: includes/trait-swap.php:581
@@ -481,8 +481,8 @@ msgstr ""
 #: includes/trait-corrections.php:1096
 #: includes/trait-corrections.php:1126
 #: includes/trait-corrections.php:1130
-#: includes/trait-my-approvals.php:375
-#: includes/trait-my-approvals.php:609
+#: includes/trait-my-approvals.php:384
+#: includes/trait-my-approvals.php:618
 #: includes/trait-whatsapp.php:197
 #: templates/app/report-ask.php:42
 msgid "Attendance correction"
@@ -491,8 +491,8 @@ msgstr ""
 #: includes/trait-admin-requests.php:198
 #: includes/trait-admin-requests.php:356
 #: includes/trait-hr-letters.php:282
-#: includes/trait-my-approvals.php:375
-#: includes/trait-my-approvals.php:620
+#: includes/trait-my-approvals.php:384
+#: includes/trait-my-approvals.php:629
 #: templates/app/new-request.php:156
 msgid "HR letter"
 msgstr ""
@@ -500,10 +500,10 @@ msgstr ""
 #: includes/trait-admin-requests.php:198
 #: includes/trait-admin-requests.php:369
 #: includes/trait-face-reset.php:243
-#: includes/trait-my-approvals.php:258
-#: includes/trait-my-approvals.php:376
-#: includes/trait-my-approvals.php:621
-#: includes/trait-my-approvals.php:622
+#: includes/trait-my-approvals.php:259
+#: includes/trait-my-approvals.php:385
+#: includes/trait-my-approvals.php:630
+#: includes/trait-my-approvals.php:631
 #: templates/app/new-request.php:127
 msgid "Face reset"
 msgstr ""
@@ -603,7 +603,7 @@ msgstr ""
 
 #. translators: %s: employee name
 #: includes/trait-admin-requests.php:248
-#: includes/trait-my-approvals.php:363
+#: includes/trait-my-approvals.php:372
 #: templates/admin/requests-reports.php:41
 #, php-format
 msgid "%s (archived)"
@@ -716,7 +716,7 @@ msgstr ""
 
 #. translators: %s: the colleague in the swap
 #: includes/trait-admin-requests.php:336
-#: includes/trait-my-approvals.php:396
+#: includes/trait-my-approvals.php:405
 #, php-format
 msgid "with %s"
 msgstr ""
@@ -750,7 +750,7 @@ msgstr ""
 #: includes/trait-hr-letters.php:279
 #: includes/trait-hr-letters.php:283
 #: includes/trait-hr-letters.php:287
-#: includes/trait-my-approvals.php:399
+#: includes/trait-my-approvals.php:408
 #: templates/admin/hr-letters.php:39
 #: templates/admin/hr-letters.php:96
 msgid "Arabic"
@@ -765,7 +765,7 @@ msgstr ""
 #: includes/trait-hr-letters.php:279
 #: includes/trait-hr-letters.php:283
 #: includes/trait-hr-letters.php:287
-#: includes/trait-my-approvals.php:399
+#: includes/trait-my-approvals.php:408
 #: templates/admin/hr-letters.php:39
 #: templates/admin/hr-letters.php:96
 msgid "English"
@@ -818,7 +818,7 @@ msgid "Requests Hub reports are switched off."
 msgstr ""
 
 #: includes/trait-admin-requests.php:398
-#: includes/trait-my-approvals.php:376
+#: includes/trait-my-approvals.php:385
 #: templates/admin/requests-reports.php:54
 #: templates/app/report-ask.php:53
 msgid "Request"
@@ -827,9 +827,9 @@ msgstr ""
 #. translators: %s: employee name
 #. translators: %d: number of requests
 #: includes/trait-admin-requests.php:398
-#: includes/trait-my-approvals.php:173
-#: includes/trait-my-approvals.php:223
-#: includes/trait-my-approvals.php:363
+#: includes/trait-my-approvals.php:174
+#: includes/trait-my-approvals.php:224
+#: includes/trait-my-approvals.php:372
 #: includes/trait-schedule-view.php:94
 #: includes/trait-whatsapp-log.php:222
 #: templates/admin/advances.php:30
@@ -1045,7 +1045,7 @@ msgstr ""
 #: includes/trait-frontend.php:247
 #: includes/trait-frontend.php:270
 #: includes/trait-hr-letters.php:157
-#: includes/trait-my-approvals.php:434
+#: includes/trait-my-approvals.php:443
 #: includes/trait-schedule-change.php:72
 #: includes/trait-swap.php:166
 msgid "Write why you reject it, then reject it again."
@@ -1056,7 +1056,7 @@ msgstr ""
 #: includes/trait-frontend.php:247
 #: includes/trait-frontend.php:270
 #: includes/trait-hr-letters.php:158
-#: includes/trait-my-approvals.php:433
+#: includes/trait-my-approvals.php:442
 #: includes/trait-schedule-change.php:73
 #: includes/trait-swap.php:166
 msgid "This request moved to another approval level since you opened the page, so nothing was changed. Open it again to see where it is."
@@ -1075,7 +1075,7 @@ msgstr ""
 #: includes/trait-face-reset.php:255
 #: includes/trait-hr-letters.php:197
 #: includes/trait-hr-letters.php:211
-#: includes/trait-my-approvals.php:628
+#: includes/trait-my-approvals.php:637
 #: includes/trait-occasions.php:213
 #: includes/trait-schedule-change.php:217
 #: includes/trait-substitutes.php:263
@@ -1193,8 +1193,8 @@ msgstr ""
 #: includes/trait-advances.php:264
 #: includes/trait-advances.php:277
 #: includes/trait-advances.php:280
-#: includes/trait-my-approvals.php:375
-#: includes/trait-my-approvals.php:617
+#: includes/trait-my-approvals.php:384
+#: includes/trait-my-approvals.php:626
 #: templates/app/new-request.php:137
 msgid "Salary advance"
 msgstr ""
@@ -1232,7 +1232,7 @@ msgstr ""
 
 #. translators: %d: months
 #: includes/trait-advances.php:276
-#: includes/trait-my-approvals.php:400
+#: includes/trait-my-approvals.php:409
 #, php-format
 msgid "Over %d month"
 msgid_plural "Over %d months"
@@ -1985,7 +1985,7 @@ msgstr ""
 
 #: includes/trait-approvals.php:479
 #: includes/trait-corrections.php:1131
-#: includes/trait-my-approvals.php:359
+#: includes/trait-my-approvals.php:369
 #: templates/admin/corrections.php:85
 #: templates/admin/substitutes.php:19
 #: templates/app/corrections.php:70
@@ -2009,7 +2009,7 @@ msgid "Colleague"
 msgstr ""
 
 #: includes/trait-approvals.php:559
-#: includes/trait-my-approvals.php:169
+#: includes/trait-my-approvals.php:170
 #: templates/app/report-ask.php:70
 msgid "Administrators"
 msgstr ""
@@ -2028,7 +2028,7 @@ msgstr ""
 
 #. translators: %s: working hours
 #: includes/trait-approvals.php:573
-#: includes/trait-my-approvals.php:220
+#: includes/trait-my-approvals.php:221
 #, php-format
 msgid "Deciding now · waiting %s working hours"
 msgstr ""
@@ -2240,7 +2240,7 @@ msgid "%1$s asks to correct %2$s: %3$s."
 msgstr ""
 
 #: includes/trait-corrections.php:414
-#: includes/trait-my-approvals.php:71
+#: includes/trait-my-approvals.php:72
 msgid "Closed automatically: the day is now a leave, a holiday or a day off."
 msgstr ""
 
@@ -3387,7 +3387,7 @@ msgid "Face Reset Approval Required"
 msgstr ""
 
 #: includes/trait-face-reset.php:243
-#: includes/trait-my-approvals.php:402
+#: includes/trait-my-approvals.php:411
 msgid "Register the face again"
 msgstr ""
 
@@ -3850,7 +3850,7 @@ msgid "Shift Swap Submitted"
 msgstr ""
 
 #: includes/trait-frontend.php:259
-#: includes/trait-my-approvals.php:496
+#: includes/trait-my-approvals.php:505
 msgid "Your shift swap request has been submitted."
 msgstr ""
 
@@ -4062,7 +4062,7 @@ msgid "Attendance is not required for your employee profile."
 msgstr ""
 
 #: includes/trait-hr-letters.php:54
-#: includes/trait-my-approvals.php:399
+#: includes/trait-my-approvals.php:408
 #: templates/admin/hr-letters.php:153
 #: templates/app/attendance-insights.php:23
 #: templates/app/insights-pulse.php:36
@@ -4830,7 +4830,7 @@ msgstr ""
 #. translators: %s: number of days
 #: includes/trait-leave.php:940
 #: includes/trait-leave.php:1066
-#: includes/trait-my-approvals.php:382
+#: includes/trait-my-approvals.php:391
 #: includes/trait-schedule-change.php:299
 #: includes/trait-schedule-change.php:357
 #: includes/trait-whatsapp-approvals.php:115
@@ -5025,12 +5025,12 @@ msgid "Days in a closed payroll month stayed leave."
 msgstr ""
 
 #. translators: %s: working hours
-#: includes/trait-my-approvals.php:220
+#: includes/trait-my-approvals.php:221
 msgid "Deciding now"
 msgstr ""
 
 #. translators: %d: number of requests
-#: includes/trait-my-approvals.php:253
+#: includes/trait-my-approvals.php:254
 #, php-format
 msgid "All your approvals in one place · %d waiting"
 msgid_plural "All your approvals in one place · %d waiting"
@@ -5038,23 +5038,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of requests
-#: includes/trait-my-approvals.php:253
+#: includes/trait-my-approvals.php:254
 msgid "All your approvals in one place"
 msgstr ""
 
-#: includes/trait-my-approvals.php:258
+#: includes/trait-my-approvals.php:259
 msgid "Swaps"
 msgstr ""
 
-#: includes/trait-my-approvals.php:258
+#: includes/trait-my-approvals.php:259
 msgid "Schedule changes"
 msgstr ""
 
-#: includes/trait-my-approvals.php:365
+#: includes/trait-my-approvals.php:374
 msgid "Your substitute"
 msgstr ""
 
-#: includes/trait-my-approvals.php:376
+#: includes/trait-my-approvals.php:385
 #: includes/trait-schedule-change.php:296
 #: includes/trait-schedule-change.php:357
 #: templates/app/report-ask.php:43
@@ -5062,7 +5062,7 @@ msgid "Schedule change"
 msgstr ""
 
 #. translators: %d: number of requests
-#: includes/trait-my-approvals.php:415
+#: includes/trait-my-approvals.php:424
 #, php-format
 msgid "%d request approved."
 msgid_plural "%d requests approved."
@@ -5070,127 +5070,127 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of requests
-#: includes/trait-my-approvals.php:416
+#: includes/trait-my-approvals.php:425
 #, php-format
 msgid "%d could not be approved: open it to see why."
 msgid_plural "%d could not be approved: open them to see why."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-my-approvals.php:419
+#: includes/trait-my-approvals.php:428
 msgid "The advance was decided."
 msgstr ""
 
-#: includes/trait-my-approvals.php:421
+#: includes/trait-my-approvals.php:430
 msgid "The letter request was decided."
 msgstr ""
 
-#: includes/trait-my-approvals.php:424
+#: includes/trait-my-approvals.php:433
 msgid "The leave request was rejected, and the employee was told."
 msgstr ""
 
-#: includes/trait-my-approvals.php:426
+#: includes/trait-my-approvals.php:435
 msgid "You accepted: both schedules are updated."
 msgstr ""
 
-#: includes/trait-my-approvals.php:426
+#: includes/trait-my-approvals.php:435
 msgid "You accepted. It now goes to the approver."
 msgstr ""
 
-#: includes/trait-my-approvals.php:427
+#: includes/trait-my-approvals.php:436
 #: includes/trait-swap.php:163
 msgid "The swap was approved and both schedules were updated."
 msgstr ""
 
-#: includes/trait-my-approvals.php:428
+#: includes/trait-my-approvals.php:437
 msgid "Rejected, and they were told."
 msgstr ""
 
-#: includes/trait-my-approvals.php:429
+#: includes/trait-my-approvals.php:438
 msgid "The shift swap was updated."
 msgstr ""
 
-#: includes/trait-my-approvals.php:435
-#: includes/trait-my-approvals.php:436
+#: includes/trait-my-approvals.php:444
+#: includes/trait-my-approvals.php:445
 msgid "This swap is no longer waiting: it was withdrawn or already answered."
 msgstr ""
 
-#: includes/trait-my-approvals.php:437
+#: includes/trait-my-approvals.php:446
 #: includes/trait-swap.php:166
 msgid "The schedule changed after the swap request was created, so it can no longer be accepted."
 msgstr ""
 
-#: includes/trait-my-approvals.php:438
+#: includes/trait-my-approvals.php:447
 #: includes/trait-swap.php:166
 msgid "This day has already passed, so it can no longer be swapped."
 msgstr ""
 
-#: includes/trait-my-approvals.php:440
+#: includes/trait-my-approvals.php:449
 msgid "The shift swap could not be decided. Try again."
 msgstr ""
 
-#: includes/trait-my-approvals.php:448
+#: includes/trait-my-approvals.php:457
 msgid "This swap request is no longer waiting for your answer: it was withdrawn."
 msgstr ""
 
-#: includes/trait-my-approvals.php:449
+#: includes/trait-my-approvals.php:458
 msgid "This swap request is no longer waiting for your answer: it was already answered."
 msgstr ""
 
-#: includes/trait-my-approvals.php:450
+#: includes/trait-my-approvals.php:459
 msgid "This swap request is no longer waiting for your answer: its day has passed."
 msgstr ""
 
-#: includes/trait-my-approvals.php:492
+#: includes/trait-my-approvals.php:501
 msgid "Advance asked. You will be told when it is decided."
 msgstr ""
 
-#: includes/trait-my-approvals.php:494
+#: includes/trait-my-approvals.php:503
 msgid "Your letter is ready. Download it below."
 msgstr ""
 
-#: includes/trait-my-approvals.php:494
+#: includes/trait-my-approvals.php:503
 msgid "Letter asked. You will be told when it is decided."
 msgstr ""
 
-#: includes/trait-my-approvals.php:498
+#: includes/trait-my-approvals.php:507
 msgid "Face reset asked. Your current face is used until it is approved."
 msgstr ""
 
-#: includes/trait-my-approvals.php:498
+#: includes/trait-my-approvals.php:507
 msgid "Withdrawn. Nobody needs to decide it any more."
 msgstr ""
 
-#: includes/trait-my-approvals.php:499
+#: includes/trait-my-approvals.php:508
 msgid "The face reset could not be asked. Register your face first on the Sign In page."
 msgstr ""
 
-#: includes/trait-my-approvals.php:499
+#: includes/trait-my-approvals.php:508
 msgid "It was already decided, so it can no longer be withdrawn."
 msgstr ""
 
-#: includes/trait-my-approvals.php:499
+#: includes/trait-my-approvals.php:508
 msgid "It could not be withdrawn. Try again."
 msgstr ""
 
 #. translators: 1: days left, 2: leave type
-#: includes/trait-my-approvals.php:599
+#: includes/trait-my-approvals.php:608
 #, php-format
 msgid "%1$s %2$s left"
 msgstr ""
 
 #. translators: %s: hours
-#: includes/trait-my-approvals.php:604
+#: includes/trait-my-approvals.php:613
 #, php-format
 msgid "%s h left this month"
 msgstr ""
 
-#: includes/trait-my-approvals.php:606
+#: includes/trait-my-approvals.php:615
 msgid "Before or after work"
 msgstr ""
 
 #. translators: %d: requests left
-#: includes/trait-my-approvals.php:609
+#: includes/trait-my-approvals.php:618
 #, php-format
 msgid "%d left this month"
 msgid_plural "%d left this month"
@@ -5198,44 +5198,44 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: requests left
-#: includes/trait-my-approvals.php:609
+#: includes/trait-my-approvals.php:618
 msgid "A missing or wrong Sign In or Out"
 msgstr ""
 
 #. translators: %s: the colleague's schedule that day
-#: includes/trait-my-approvals.php:613
+#: includes/trait-my-approvals.php:622
 #: templates/app/new-request.php:110
 msgid "Swap with a colleague"
 msgstr ""
 
-#: includes/trait-my-approvals.php:613
+#: includes/trait-my-approvals.php:622
 msgid "An office day for a home day"
 msgstr ""
 
-#: includes/trait-my-approvals.php:613
+#: includes/trait-my-approvals.php:622
 msgid "You are not in a department yet"
 msgstr ""
 
-#: includes/trait-my-approvals.php:613
+#: includes/trait-my-approvals.php:622
 msgid "No office or home days in the next two weeks"
 msgstr ""
 
-#: includes/trait-my-approvals.php:613
+#: includes/trait-my-approvals.php:622
 msgid "Nobody else in your department"
 msgstr ""
 
 #. translators: 1: limit, 2: most instalments
-#: includes/trait-my-approvals.php:617
+#: includes/trait-my-approvals.php:626
 #: templates/app/new-request.php:139
 #, php-format
 msgid "Up to %1$s · back over up to %2$d months"
 msgstr ""
 
-#: includes/trait-my-approvals.php:621
+#: includes/trait-my-approvals.php:630
 msgid "If your face is not recognised"
 msgstr ""
 
-#: includes/trait-my-approvals.php:622
+#: includes/trait-my-approvals.php:631
 msgid "Already asked, waiting"
 msgstr ""
 

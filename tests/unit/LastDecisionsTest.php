@@ -70,6 +70,11 @@ final class LastDecisionsTest extends TestCase
         $this->assertSame('withdrawn', L::after('accepted', 'withdrawn'));
         $this->assertSame('cancelled', L::after('approved', 'Cancelled'));
         foreach (['Approved', 'Pending', 'Paid', ''] as $s) $this->assertSame('', L::after('approved', $s));
+        $this->assertSame('withdrawn', L::after('approved', 'Cancelled', 'CANCELLED'));   // while the next level had it
+        $this->assertSame('cancelled', L::after('approved', 'Cancelled', 'APPROVED'));    // approved, then cancelled
+        $this->assertSame('cancelled', L::after('approved', 'rejected', 'CANCELLED'));    // closed by the system
+        $this->assertSame('rejected', L::after('approved', '', 'REJECTED'));
+        $this->assertSame('', L::after('approved', '', 'WAITING_FOR_LEVEL_2'));
         $this->assertSame('', L::after('rejected', 'Rejected'));
         $this->assertSame('', L::after('declined', 'Rejected'));
     }

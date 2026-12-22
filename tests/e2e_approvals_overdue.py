@@ -22,7 +22,7 @@ SEED = os.path.join(HERE, 'approvals_overdue_seed.php')
 
 
 def seed(**env):
-    for k in ('AO_EMPTY', 'AO_NONE', 'AO_MANY'): os.environ.pop(k, None)
+    for k in ('AO_EMPTY', 'AO_NONE', 'AO_MANY', 'AO_MORE'): os.environ.pop(k, None)
     os.environ.update({k: str(v) for k, v in env.items()})
     return json.loads(wp('eval-file', SEED).splitlines()[-1])
 
@@ -152,6 +152,35 @@ try:
     t = text(dict(decisions(mona.req(U)[1])).get('schedule_swap-%d' % ids['swap'], ''))
     check('a swap accepted here', 'Accepted' in t, t)
 
+    # ---------------------------------------------------------------- the other ways a decision is stored (review)
+    ids = seed(AO_EMPTY=1, AO_MORE=1)
+    pg = mona.req(U + '&apv_older=1')[1]
+    M = decisions(pg); mk = [k for k, _ in M]; md = {k: text(v) for k, v in M}
+    rounds = [text(v) for k, v in M if k == 'leave_cancellation-%d' % ids['m_rounds']]
+    check('two rounds of a cancellation without levels are two decisions; the first is not "Rejected later" because of the second', len(rounds) == 2 and 'Rejected' in rounds[0] and 'Approved' in rounds[1] and 'later' not in rounds[1] and 'Withdrawn' not in rounds[1], rounds)
+    check('a cancellation with no round kept; never the one HR recorded', 'leave_cancellation-%d' % ids['m_cancel'] in mk and 'leave_cancellation-%d' % ids['m_round_hr'] not in mk, mk)
+    check('a schedule change with its note, an advance with its amount, a letter HR cancelled since', 'The week is planned' in md.get('schedule_change-%d' % ids['m_schedule'], '') and '4,500' in md.get('salary_advance-%d' % ids['m_advance'], '')
+          and 'Gym letter' in md.get('hr_letter-%d' % ids['m_letter'], '') and 'Cancelled later' in md.get('hr_letter-%d' % ids['m_letter'], '') and 'salary' not in md.get('hr_letter-%d' % ids['m_letter'], '').lower(), [md.get(k) for k in mk if k.split('-')[0] in ('schedule_change', 'salary_advance', 'hr_letter')])
+    t = md.get('leave-%d' % ids['m_withdrawn'], '')
+    check('withdrawn while the next level had it: says the employee withdrew it', 'Withdrawn by the employee' in t.split('Decided')[0] and 'Cancelled later' not in t, t)
+    check('decided without levels after its approval request was closed', 'overtime_request-%d' % ids['m_freed'] in mk)
+    check('closed by the system: in Arabic, or marked so on its level, is not her rejection', not {'attendance_correction-%d' % ids[k] for k in ('m_closed_ar', 'm_closed_mark')} & set(mk))
+    check('a face reset with no level, and one at a level once, with its path', mk.count('face_reset_request-%d' % ids['m_face']) == 1 and mk.count('face_reset_request-%d' % ids['m_face_level']) == 1 and 'Mona Adel approved' in md['face_reset_request-%d' % ids['m_face_level']], md.get('face_reset_request-%d' % ids['m_face_level']))
+    check('never a reason of these either', 'SECRET' not in ' '.join(v for _, v in M))
+    check('both stages of one correction, and a face reset at a level, count once each', 'You decided 2 in the last 7 days.' in text(pg), re.findall(r'You decided \d+[^<]*', pg))
+    check('the closed notes are the texts shipped', php("$n=WorkforceOne\\Approvals\\LastDecisions::CLOSED_NOTES;$mo=new MO();$mo->import_from_file(EWS_PLUGIN_DIR_T.'/languages/workforce-one-ar.mo');echo (int)($mo->translate($n[0])===$n[1]&&strpos(file_get_contents(EWS_PLUGIN_DIR_T.'/includes/trait-corrections.php'),$n[0])!==false);".replace('EWS_PLUGIN_DIR_T', "(WP_PLUGIN_DIR.'/workforce-one')")).splitlines()[-1] == '1')
+    # a swap accepted where swaps have no level (the real handler)
+    seed(AO_NONE=1); php("$wpdb->update($p.'ews_approval_workflows',['active'=>0],['workflow_key'=>'shift_swap']);")
+    pg = mona.req(U)[1]; b = form(named(pg, 'Youssef Hany'))
+    mona.req('/wp-admin/admin-post.php', dict(b, decision='accept'))
+    st = php("echo $wpdb->get_var(\"SELECT status FROM {$p}ews_schedule_swaps ORDER BY id DESC LIMIT 1\");").splitlines()[-1]
+    D = decisions(mona.req(U)[1])
+    check('a swap accepted with no level after it is there', st == 'Accepted' and len(D) == 1 and 'Accepted' in text(D[0][1]), (st, [text(v) for _, v in D]))
+    # one who decides without levels, and nothing for two months: the answer is kept, so the menu does not read the tables each time
+    q = """$u=get_user_by('login','aosara');wp_set_current_user($u->ID);$r=[];for($i=0;$i<2;$i++){$o=new EWS_Manager_V31_1();$m=new ReflectionMethod($o,'approvals_decided_lately');$m->setAccessible(true);$a=$wpdb->num_queries;$v=$m->invoke($o,$u->ID);$r[]=[(int)$v,$wpdb->num_queries-$a];}echo wp_json_encode($r);"""
+    r = json.loads(php(q).splitlines()[-1])
+    check('...and "no" is asked once, not on every page', r[0][0] == 0 and r[1][0] == 0 and r[1][1] <= 2 < r[0][1], r)
+
     # ---------------------------------------------------------------- few, many, none
     ids = seed(AO_NONE=1)
     pg = mona.req(U)[1]
@@ -174,7 +203,7 @@ try:
     opt('my_approvals', 0)
     check('My approvals off: no page, and Features says why', 'wfo-ao' not in mona.req(U)[1] and 'this has no effect until it is on' in re.search(r'id="ews-approvals-overdue-first".*?(?=<div class="wfo-feature-section")', adm.req('/wp-admin/admin.php?page=ews31-features')[1], re.S).group(0))
 finally:
-    for k in ('AO_EMPTY', 'AO_NONE', 'AO_MANY'): os.environ.pop(k, None)
+    for k in ('AO_EMPTY', 'AO_NONE', 'AO_MANY', 'AO_MORE'): os.environ.pop(k, None)
     php("""$x=unserialize(file_get_contents(getenv('S').'/ao_saved.ser'));$wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ews\\\\_%' AND option_name NOT LIKE '%transient%'");foreach($x['o'] as $r)$wpdb->insert($wpdb->options,$r);
         foreach(['w'=>'ews_approval_workflows','s'=>'ews_approval_workflow_steps','t'=>'ews_leave_types'] as $k=>$t){$wpdb->query("DELETE FROM {$p}$t");foreach($x[$k] as $r)$wpdb->insert($p.$t,$r);}
         foreach(['ews_leave_requests','ews_leave_balances','ews_overtime_requests','ews_early_leave_requests','ews_attendance_corrections','ews_schedule_swaps','ews_salary_advances','ews_hr_letters','ews_approval_requests','ews_approval_steps','ews_approval_substitutes','ews_schedule_change_requests','ews_schedule_change_days','ews_leave_changes','ews_employee_relationships'] as $t)if($wpdb->get_var("SHOW TABLES LIKE '{$p}$t'"))$wpdb->query("DELETE FROM {$p}$t");

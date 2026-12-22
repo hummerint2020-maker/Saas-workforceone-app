@@ -19,8 +19,8 @@ Mockup: `docs/mockups/approvals-overdue-first/` (real page of the app; names and
 
 ## Design (architect, 2026-12-22)
 **Switch.** `ews_feature_approvals_overdue_first` (bool, off), section `approvals_overdue_first`, card `ews-approvals-overdue-first`, Requests tab (39 → 40
-sections). `approvals_overdue_on()` = My approvals on && the option; read only for `view=approvals` (render_app_view, approvals_content, the style
-enqueue), never in `my_approvals_items()` or a provider (golden action traces). `render_app_view` builds the items memo in the permission check, so the
+sections). `approvals_overdue_on()` = My approvals on && the option; read for `view=approvals` (render_app_view, the style
+enqueue) and, in the menu, for someone with a deciding permission but no reports and no level; never in `my_approvals_items()` or a provider (golden action traces). `render_app_view` builds the items memo in the permission check, so the
 flag is set there first; the memo is rebuilt when it was made without faces. `$approvals_face` is true only around the card loops of a full build.
 
 **Card face.** One nested key `face` = kind, big, line, signals `[code,text,tone]`, quote; from variables each provider already has, no extra query.
@@ -54,3 +54,13 @@ sure?" dialog. Without JavaScript Reject posts directly and the server refuses a
 with it off.
 
 **Risks.** The memo built before the flag; automatic decisions shown as personal; two note fields; table scans in B on large sites.
+
+## Review (2026-12-22, read-only)
+Found sound: off, the cards and assets are as before; whose decisions are listed; what stays private; amounts; the SQL; the guard against a second press.
+Fixed: a swap accepted where swaps have no level (`Accepted`) was not listed; a reason written under Reject and then kept back could be sent as the
+note of Approve; an approved round of a cancellation was called "Rejected later" because of a later round; a correction the system closed was
+listed as the person's rejection when the closing note was in another language (now every language shipped, and the level's own mark); a request
+the employee withdrew while the next level had it said "Cancelled later"; "in the last 7 days" counted some decisions twice and stopped at 30;
+a face reset decided at a level was read twice; the menu's question for people without levels is kept (an hour for yes, five minutes for no);
+a reload in Firefox with the question open. Tests now cover each of these and every other way a decision is stored.
+Kept: with the switch off, someone with a deciding permission but no reports, no level and nothing waiting costs one read of the setting a page.

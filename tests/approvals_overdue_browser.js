@@ -71,9 +71,13 @@ const TABLES = "['ews_approval_workflows','ews_approval_workflow_steps','ews_lea
     check('...one note field is live', await karim.locator('form').evaluate(f => new FormData(f).getAll('note').length) === 1);
     if (process.env.AO_SHOTS) await page.screenshot({ path: `${process.env.AO_SHOTS}/ao-reject.png` });
     await karim.locator('[data-ao-keep]').click();
-    check('Keep it closes it and goes back to Reject; the note is kept', !await karim.locator('[data-ao-panel]').isVisible() && await karim.locator('[data-ao-reject]').evaluate(e => e === document.activeElement && e.getAttribute('aria-expanded') === 'false') && await karim.locator('[data-ao-note]').inputValue() === 'Too many away'
+    check('Keep it closes it and goes back to Reject; the note is as it was', !await karim.locator('[data-ao-panel]').isVisible() && await karim.locator('[data-ao-reject]').evaluate(e => e === document.activeElement && e.getAttribute('aria-expanded') === 'false') && await karim.locator('[data-ao-note]').inputValue() === 'Too many away'
       && await karim.locator('form').evaluate(f => new FormData(f).getAll('note').length) === 1);
-    await karim.locator('[data-ao-reject]').click(); await salma.locator('[data-ao-reject]').click();
+    await karim.locator('[data-ao-reject]').click(); await karim.locator('[data-ao-why]').fill('You were late three times'); await karim.locator('[data-ao-keep]').click();
+    check('what was written about rejecting is not sent with Approve', JSON.stringify(await karim.locator('form').evaluate(f => new FormData(f).getAll('note'))) === '["Too many away"]');
+    await karim.locator('[data-ao-reject]').click();
+    check('...and is still there if Reject is pressed again', await karim.locator('[data-ao-why]').inputValue() === 'You were late three times');
+    await salma.locator('[data-ao-reject]').click();
     check('one question at a time', !await karim.locator('[data-ao-panel]').isVisible() && await salma.locator('[data-ao-panel]').isVisible());
     await page.keyboard.press('Escape');
     check('Escape closes it', !await salma.locator('[data-ao-panel]').isVisible());

@@ -12,6 +12,7 @@ $o = new EWS_Manager_V31_1();
 foreach (['my_approvals', 'overtime', 'corrections', 'advances', 'hr_letters', 'week_lock', 'schedule_change', 'substitutes', 'my_requests_leave'] as $f) update_option('ews_feature_' . $f, 1, false);
 foreach (['ensure_leave_schema', 'ensure_overtime_schema', 'ensure_corrections_schema_once', 'ensure_swap_schema', 'ensure_approval_schema', 'advances_tables', 'hr_letters_enabled', 'leave_return_on', 'sc_enabled'] as $m)
     if (method_exists($o, $m)) { $r = new ReflectionMethod($o, $m); $r->setAccessible(true); $r->invoke($o); }
+WorkforceOne\Schedule\Data\ScheduleChangeSchema::create($wpdb);
 $today = current_time('Y-m-d');
 $day = static function (int $n, string $t = '') use ($today) { return gmdate('Y-m-d', strtotime($today . ' ' . ($n >= 0 ? '+' : '') . $n . ' days')) . ($t !== '' ? ' ' . $t : ''); };
 foreach (['ews_leave_requests', 'ews_leave_balances', 'ews_overtime_requests', 'ews_early_leave_requests', 'ews_attendance_corrections', 'ews_schedule_swaps', 'ews_salary_advances', 'ews_advance_instalments', 'ews_hr_letters', 'ews_approval_requests',
@@ -107,6 +108,37 @@ if (getenv('AO_EMPTY') !== '1' && getenv('AO_NONE') !== '1') {
     $ids['x_recorded'] = $leave('hana', 17, 17, 'Approved', $day(-1, '08:00:00'), ['requested_by' => $s, 'reviewed_by' => $s, 'reviewed_at' => $day(-1, '08:00:00')]);
     $ids['x_closed'] = $row('ews_attendance_corrections', ['employee_id' => $P['laila']['id'], 'work_date' => $day(-5), 'type' => 'out', 'reason' => 'x', 'status' => 'rejected', 'source' => 'employee', 'requested_by' => $P['laila']['uid'], 'requested_at' => $day(-5, '18:00:00'), 'decided_by' => $s, 'decided_at' => $day(-1, '09:00:00'), 'decision_note' => 'Closed automatically: the day is now a leave, a holiday or a day off.']);
     $ids['x_hr'] = $row('ews_attendance_corrections', ['employee_id' => $P['laila']['id'], 'work_date' => $day(-6), 'type' => 'out', 'sign_out_at' => $day(-6, '17:00:00'), 'reason' => 'x', 'status' => 'approved', 'source' => 'hr', 'requested_by' => $s, 'requested_at' => $day(-6, '18:00:00'), 'decided_by' => $s, 'decided_at' => $day(-1, '08:30:00')]);
+}
+if (getenv('AO_MORE') === '1') {   // the ways a decision is stored that the lists above do not have (review of 3.31.203); Mona's, 14 days ago
+    $m = $P['mona']['uid']; $at = static function (int $h) use ($day) { return $day(-14, sprintf('%02d:00:00', $h)); };
+    // two rounds of a cancellation with no level: the first approved, the second rejected since
+    $ids['m_rounds'] = $leave('karim', 20, 24, 'Approved', $day(-20, '08:00:00'), ['cancellation_status' => 'Rejected', 'reviewed_by' => $P['nour']['uid'], 'reviewed_at' => $day(-19, '08:00:00')]);
+    foreach ([[1, 'Approved', 8], [2, 'Rejected', 9]] as [$n, $st, $h]) $row('ews_leave_changes', ['leave_request_id' => $ids['m_rounds'], 'employee_id' => $P['karim']['id'], 'round' => $n, 'source' => 'employee', 'asked_from' => $day(23), 'status' => $st, 'end_before' => $day(24), 'requested_by' => $P['karim']['uid'], 'requested_at' => $day(-15), 'decided_by' => $m, 'decided_at' => $at($h)]);
+    $ids['m_round_hr'] = $leave('salma', 20, 21, 'Approved', $day(-20, '08:00:00'), ['cancellation_status' => 'Approved', 'cancelled_by' => $m, 'cancelled_at' => $at(10)]);   // HR recorded it: not a decision
+    $row('ews_leave_changes', ['leave_request_id' => $ids['m_round_hr'], 'employee_id' => $P['salma']['id'], 'round' => 1, 'source' => 'hr', 'asked_from' => $day(21), 'status' => 'Recorded', 'end_before' => $day(21), 'requested_by' => $m, 'requested_at' => $at(10), 'decided_by' => $m, 'decided_at' => $at(10)]);
+    $ids['m_cancel'] = $leave('omar', 25, 26, 'Cancelled', $day(-20, '08:00:00'), ['cancellation_status' => 'Approved', 'cancelled_by' => $m, 'cancelled_at' => $at(11)]);
+    $ids['m_schedule'] = $row('ews_schedule_change_requests', ['requester_employee_id' => $P['hana']['id'], 'requested_by' => $P['hana']['uid'], 'source' => 'manager', 'reason' => 'SECRET reason', 'status' => 'rejected', 'days' => 1, 'first_date' => $day(3), 'last_date' => $day(3), 'requested_at' => $day(-15), 'decided_by' => $m, 'decided_at' => $at(12), 'decision_note' => 'The week is planned']);
+    $ids['m_advance'] = $row('ews_salary_advances', ['employee_id' => $P['mostafa']['id'], 'amount' => 4500, 'instalments' => 1, 'reason' => 'SECRET reason', 'status' => 'Approved', 'requested_at' => $day(-15), 'decided_at' => $at(13)]);
+    $approve('salary_advance', 'salary_advance', $ids['m_advance'], 'mostafa', 'APPROVED', [['mona', 'SUPERVISOR', 'APPROVED', $at(13)]], $day(-15, '08:00:00'));
+    $ids['m_letter'] = $row('ews_hr_letters', ['employee_id' => $P['laila']['id'], 'requested_by' => $P['laila']['uid'], 'source' => 'employee', 'type_key' => 'other', 'type_label' => 'Other', 'other_text' => 'Gym letter', 'addressee' => 'Gym', 'language' => 'ar', 'status' => 'cancelled', 'with_salary' => 1, 'delivery' => 'upload', 'requested_at' => $day(-15), 'decided_at' => $at(14)]);
+    $approve('hr_letter', 'hr_letter', $ids['m_letter'], 'laila', 'APPROVED', [['mona', 'SUPERVISOR', 'APPROVED', $at(14)]], $day(-15, '08:00:00'));
+    // approved by her, withdrawn by the employee while Nour had it
+    $ids['m_withdrawn'] = $leave('dina', 28, 28, 'Cancelled', $day(-15, '08:00:00'), ['cancelled_by' => $P['dina']['uid'], 'cancelled_at' => $day(-13)]);
+    $approve('vacation', 'leave', $ids['m_withdrawn'], 'dina', 'CANCELLED', [['mona', 'SUPERVISOR', 'APPROVED', $at(15)], ['nour', 'SPECIFIC_USER', 'CANCELLED', '']], $day(-15, '08:00:00'));
+    // its approval request was closed with the workflow, then she decided without levels
+    $ids['m_freed'] = $row('ews_overtime_requests', ['employee_id' => $P['karim']['id'], 'overtime_date' => $day(-16), 'start_time' => '18:00:00', 'end_time' => '19:00:00', 'requested_minutes' => 60, 'reason' => 'x', 'status' => 'Approved', 'requested_by' => $P['karim']['uid'], 'requested_at' => $day(-16), 'reviewed_by' => $m, 'reviewed_at' => $at(16)]);
+    $approve('overtime', 'overtime_request', $ids['m_freed'], 'karim', 'CANCELLED', [['nour', 'SPECIFIC_USER', 'CANCELLED', '']], $day(-16, '08:00:00'));
+    // both stages of a correction at once: one decision; one the system closed while an Arabic reader's press found the day gone
+    $cx = static function (string $who, array $x) use ($row, $P, $day) { return $row('ews_attendance_corrections', $x + ['employee_id' => $P[$who]['id'], 'work_date' => $day(-16), 'type' => 'out', 'sign_out_at' => $day(-16, '17:00:00'), 'reason' => 'x', 'source' => 'employee', 'requested_by' => $P[$who]['uid'], 'requested_at' => $day(-15)]); };
+    $ids['m_both'] = $cx('omar', ['status' => 'approved', 'needs_hr' => 1, 'manager_by' => $m, 'manager_at' => $day(-1, '07:00:00'), 'decided_by' => $m, 'decided_at' => $day(-1, '07:00:01')]);
+    $ids['m_closed_ar'] = $cx('hana', ['status' => 'rejected', 'decided_by' => $m, 'decided_at' => $at(17), 'decision_note' => WorkforceOne\Approvals\LastDecisions::CLOSED_NOTES[1]]);
+    $ids['m_closed_mark'] = $cx('laila', ['status' => 'rejected', 'decided_by' => $m, 'decided_at' => $at(17), 'decision_note' => 'closed, in a language not shipped']);
+    $approve('attendance_correction', 'attendance_correction', $ids['m_closed_mark'], 'laila', 'CANCELLED', [['mona', 'SUPERVISOR', 'CANCELLED', '', ['skip_reason' => 'closed']]], $day(-15, '08:00:00'));
+    // face resets: with no level; at a level (its option names her too)
+    $ids['m_face'] = $P['salma']['id']; $ids['m_face_level'] = $P['karim']['id'];
+    update_option('ews_face_reset_requests', [$P['salma']['id'] => ['status' => 'approved', 'requested_at' => $day(-15), 'handled_by' => $m, 'handled_at' => $at(18)], $P['karim']['id'] => ['status' => 'approved', 'requested_at' => $day(-15), 'handled_by' => $m, 'handled_at' => $day(-1, '06:00:01')]], false);
+    $wf['face_reset'] = $wf['face_reset'] ?? 0;
+    $approve('face_reset', 'face_reset_request', $P['karim']['id'], 'karim', 'APPROVED', [['mona', 'SUPERVISOR', 'APPROVED', $day(-1, '06:00:00')]], $day(-15, '08:00:00'));
 }
 if ((int) getenv('AO_MANY')) for ($i = 0; $i < (int) getenv('AO_MANY'); $i++) {   // more of Mona's, for the paging and the number of queries
     $l = $leave(['karim', 'salma', 'omar', 'dina', 'hana'][$i % 5], -3, -3, 'Approved', $day(-20, '08:00:00'), ['reviewed_by' => $P['mona']['uid'], 'reviewed_at' => $day(-13, sprintf('09:%02d:00', $i % 60))]);

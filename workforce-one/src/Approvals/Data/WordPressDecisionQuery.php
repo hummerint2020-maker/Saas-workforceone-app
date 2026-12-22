@@ -92,13 +92,14 @@ final class WordPressDecisionQuery implements DecisionQuery
         // Corrections: the final decision (HR's own stage also after the levels), and the manager's before HR. Never what HR recorded or the system closed.
         $closed = '';
         foreach (array_unique(array_filter($closedNotes)) as $n) $closed .= $this->db->prepare(' AND COALESCE(r.decision_note,\'\')<>%s', $n);
+        $closed .= " AND NOT EXISTS (SELECT 1 FROM {$p}ews_approval_requests ar JOIN {$p}ews_approval_steps st ON st.approval_request_id=ar.id WHERE ar.entity_type='attendance_correction' AND ar.entity_id=r.id AND st.skip_reason='closed')";
         $hr = "(r.needs_hr=1 AND EXISTS (SELECT 1 FROM {$p}ews_approval_requests ar WHERE ar.entity_type='attendance_correction' AND ar.entity_id=r.id AND ar.status='APPROVED'))";
         $add('ews_attendance_corrections', 5, "IF(r.status='rejected',2,1)", 'r.decided_at', "r.decided_by={$u} AND r.source<>'hr' AND r.status IN ('approved','rejected') AND (" . $free('attendance_correction') . " OR {$hr}){$closed}", '1');
         $add('ews_attendance_corrections', 5, '1', 'r.manager_at', "r.manager_by={$u} AND r.source<>'hr' AND r.needs_hr=1 AND " . $free('attendance_correction'));
-        // Swaps: what the person answered a colleague, and one decided with no level.
+        // Swaps: what the person answered a colleague (Accepted: it had no level after them), and one decided with no level.
         if ($employeeId > 0) {
             $add('ews_schedule_swaps', 6, "IF(r.status='Rejected' AND r.decided_by IS NULL AND " . $free('schedule_swap') . ',4,3)', 'r.responded_at',
-                "r.target_employee_id=" . (int) $employeeId . " AND r.responded_by={$u} AND r.status IN ('Awaiting','Approved','Rejected')");
+                "r.target_employee_id=" . (int) $employeeId . " AND r.responded_by={$u} AND r.status IN ('Awaiting','Accepted','Approved','Rejected')");
         }
         $add('ews_schedule_swaps', 6, $word, 'r.decided_at', "r.decided_by={$u} AND r.status IN ('Approved','Rejected') AND " . $free('schedule_swap'));
         $add('ews_schedule_change_requests', 7, "IF(r.status='rejected',2,1)", 'r.decided_at', "r.decided_by={$u} AND r.requested_by<>{$u} AND r.source<>'hr' AND r.status IN ('approved','rejected') AND " . $free('schedule_change'), '1');

@@ -14,6 +14,8 @@ final class LastDecisions
     /** How many of each kind are read: first for the page, then for "Show older". */
     public const READ = 30;
     public const READ_ALL = 500;
+    /** What cx_close() writes on a correction the system closed: in the language of whoever's action closed it, so each language shipped. */
+    public const CLOSED_NOTES = ['Closed automatically: the day is now a leave, a holiday or a day off.', 'أُغلق تلقائيًا: أصبح اليوم إجازة أو عطلة أو يوم راحة.'];
 
     /**
      * Newest first, one row for each request (each round of it, when the engine keeps rounds); an answer to a colleague is its own row.
@@ -56,11 +58,15 @@ final class LastDecisions
     /**
      * What became of the request after the person said yes: '' (as they decided, or still going), rejected, withdrawn or cancelled.
      * @param string $status the request's own status, in its table's words
+     * @param string $engine the status of the approval request this decision was a level of, or '': closed while it waited for the next level is
+     *                       the employee withdrawing it, unless the system closed it (then the request itself says rejected)
      */
-    public static function after(string $decision, string $status): string
+    public static function after(string $decision, string $status, string $engine = ''): string
     {
         if (!in_array($decision, ['approved', 'accepted'], true)) return '';
         $s = strtolower($status);
+        if ($engine === 'REJECTED') return 'rejected';
+        if ($engine === 'CANCELLED') return $s === 'rejected' ? 'cancelled' : 'withdrawn';
         if ($s === 'rejected') return 'rejected';
         if ($s === 'withdrawn') return 'withdrawn';
         return $s === 'cancelled' ? 'cancelled' : '';

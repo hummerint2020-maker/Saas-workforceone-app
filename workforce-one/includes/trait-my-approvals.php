@@ -57,18 +57,19 @@ trait EWS_My_Approvals_Trait {
     /** My approvals, overdue first (3.31.203, docs/tasks/approvals-overdue-first.md): only while My approvals and My requests is on. */
     private function approvals_overdue_on(){ return $this->my_approvals_enabled() && (bool)(int)$this->option('ews_feature_approvals_overdue_first'); }
 
-    /** Whether this person decided a request with no level in the last two months. A yes is kept an hour: this is asked for the menu of every page. */
+    /** Whether this person decided a request with no level in the last two months. A yes is kept an hour, a no five minutes: this is asked for the menu of every page. */
     private function approvals_decided_lately($uid){
-        $key='ews_apv_lately_'.(int)$uid;
-        if(get_transient($key))return true;
-        $yes=(bool)$this->services()->decisionQuery()->direct((int)$uid,0,$this->approvals_closed_notes(),WaitingFirst::cutoff(current_time('Y-m-d')),1) || $this->approvals_face_decisions((int)$uid,WaitingFirst::cutoff(current_time('Y-m-d')));
-        if($yes)set_transient($key,1,HOUR_IN_SECONDS);
+        $key='ews_apv_lately_'.(int)$uid;$known=get_transient($key);
+        if($known!==false)return (bool)(int)$known;
+        $cut=WaitingFirst::cutoff(current_time('Y-m-d'));
+        $yes=(bool)$this->services()->decisionQuery()->direct((int)$uid,0,$this->approvals_closed_notes(),$cut,1) || $this->approvals_face_decisions((int)$uid,$cut);
+        set_transient($key,$yes?1:0,$yes?HOUR_IN_SECONDS:5*MINUTE_IN_SECONDS);   // opening My approvals clears it (approvals_content())
         return $yes;
     }
 
-    /** What the system writes when it closes a correction by itself (cx_close()), in English and in the site's and the reader's language. @return list<string> */
+    /** What the system writes when it closes a correction by itself (cx_close()), in the languages shipped and in this page's own. @return list<string> */
     private function approvals_closed_notes(){
-        return array_values(array_unique(['Closed automatically: the day is now a leave, a holiday or a day off.',__('Closed automatically: the day is now a leave, a holiday or a day off.','workforce-one')]));
+        return array_values(array_unique(array_merge(LastDecisions::CLOSED_NOTES,[__('Closed automatically: the day is now a leave, a holiday or a day off.','workforce-one')])));
     }
 
     /** @var bool The My approvals page being built is the new one: its cards carry their faces. */
@@ -267,19 +268,20 @@ trait EWS_My_Approvals_Trait {
         $kinds=$this->my_approvals_kinds();
         $present=[];foreach($items as $it)$present[$it['tone']]=true;
         $shown=array_values(array_filter($items,function($it)use($kind){return $kind===''||($kind==='late'?$it['path']['overdue']:$it['tone']===$kind);}));
-        $week=$this->services()->approvalReads()->decidedSince((int)get_current_user_id(),gmdate('Y-m-d H:i:s',current_time('timestamp')-7*DAY_IN_SECONDS));
+        $first=$this->approvals_first;
+        $week=$first?0:$this->services()->approvalReads()->decidedSince((int)get_current_user_id(),gmdate('Y-m-d H:i:s',current_time('timestamp')-7*DAY_IN_SECONDS));
         wp_enqueue_script('workforce-one-approvals');
         $this->leave_files_assets();   // leave attachments (3.31.174): the files on leave cards, only while on
         $subs=$this->substitute_app_data($this->current_employee());
         if(!empty($subs['can_set'])){wp_enqueue_style('workforce-one-requests');wp_enqueue_script('workforce-one-sheet');}
-        if($this->approvals_overdue_on()){
+        if($first){
             wp_enqueue_script('workforce-one-approvals-overdue');
             $counts=['late'=>0];foreach($items as $it){$counts[$it['tone']]=($counts[$it['tone']]??0)+1;if($it['path']['overdue'])$counts['late']++;}
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- paging
             $older=!empty($_GET['apv_older']);$page=$older?max(1,absint($_GET['apv_page']??1)):1;
             delete_transient('ews_apv_lately_'.(int)get_current_user_id());
             $last=$this->last_decisions($older,$page);
-            return $this->render_template('app/approvals-overdue',['subs'=>$subs,'items'=>$shown,'all'=>count($items),'counts'=>$counts,'week'=>$week+$last['week'],'kind'=>$kind,'kinds'=>array_intersect_key($kinds,$present),
+            return $this->render_template('app/approvals-overdue',['subs'=>$subs,'items'=>$shown,'all'=>count($items),'counts'=>$counts,'week'=>$this->last_decisions_week(),'kind'=>$kind,'kinds'=>array_intersect_key($kinds,$present),
                 'base_url'=>$this->my_approvals_clean_url('approvals'),'post_url'=>admin_url('admin-post.php'),'notice'=>$this->my_approvals_notice(),'bulk_max'=>20,
                 'focus'=>isset($_GET['apv_swap'])?'apv-swap-'.absint($_GET['apv_swap']):'', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
                 'last'=>$last]);
@@ -297,25 +299,33 @@ trait EWS_My_Approvals_Trait {
         foreach($this->face_reset_requests() as $eid=>$r){
             $at=(string)($r['handled_at']??'');
             if((int)($r['handled_by']??0)!==(int)$uid || $at==='' || ($since!=='' && $at<$since) || !in_array($r['status']??'',['approved','rejected'],true) || ($me && (int)$me->id===(int)$eid))continue;
-            $out[]=['type'=>'face_reset_request','id'=>(int)$eid,'decision'=>(string)$r['status'],'at'=>$at,'by'=>(int)$uid,'for'=>0,'approver'=>0,'request'=>0,'note'=>''];
+            $out[(int)$eid]=['type'=>'face_reset_request','id'=>(int)$eid,'decision'=>(string)$r['status'],'at'=>$at,'by'=>(int)$uid,'for'=>0,'approver'=>0,'request'=>0,'note'=>''];
         }
-        return $out;
+        // One decided at a level is read with the levels.
+        if($out)foreach($this->approval_find_requests(array_map(function($id){return ['face_reset','face_reset_request',$id];},array_keys($out))) as $ar)if((string)$ar->status!=='CANCELLED')unset($out[(int)$ar->entity_id]);
+        return array_values($out);
     }
 
     /**
      * "Your last decisions" (3.31.203): the last five requests this person decided, or, with $older, the last two months in pages. A substitute's
      * decisions for them are here too, with who took them. Only what a decider may still see: never the employee's reason, balance, files or salary.
-     * @return array{rows:list<array<string,mixed>>,older:bool,more:bool,all:bool,page:int,week:int} week: decided with no level in 7 days
+     * @return array{rows:list<array<string,mixed>>,older:bool,more:bool,all:bool,page:int}
      */
     private function last_decisions($older,$page){
         $uid=(int)get_current_user_id();$me=$this->current_employee();$eid=$me?(int)$me->id:0;
         $cut=WaitingFirst::cutoff(current_time('Y-m-d'));$since=$older?$cut:'';$n=$older?LastDecisions::READ_ALL:LastDecisions::READ;
         $q=$this->services()->decisionQuery();
-        $direct=array_merge($q->direct($uid,$eid,$this->approvals_closed_notes(),$since,$n),$this->approvals_face_decisions($uid,$since));
-        $rows=array_merge($q->levels($uid,$eid,$eid && $this->substitutes_enabled()?$q->substituteUsers($eid):[],$since,$n),$direct);
+        $rows=array_merge($q->levels($uid,$eid,$eid && $this->substitutes_enabled()?$q->substituteUsers($eid):[],$since,$n),
+            $q->direct($uid,$eid,$this->approvals_closed_notes(),$since,$n),$this->approvals_face_decisions($uid,$since));
         $res=LastDecisions::page(LastDecisions::merge($rows),(bool)$older,(int)$page,$cut);
-        $week=gmdate('Y-m-d H:i:s',current_time('timestamp')-7*DAY_IN_SECONDS);
-        return ['week'=>count(array_filter($direct,function($r)use($week){return $r['at']>=$week;})),'rows'=>$this->last_decisions_rows($res['rows'],$uid),'all'=>(bool)$older,'page'=>(int)$page]+$res;
+        return ['rows'=>$this->last_decisions_rows($res['rows'],$uid),'all'=>(bool)$older,'page'=>(int)$page]+$res;
+    }
+
+    /** How many requests this person decided in the last 7 days, each once whatever its levels; not their substitutes' decisions. */
+    private function last_decisions_week(){
+        $uid=(int)get_current_user_id();$me=$this->current_employee();$q=$this->services()->decisionQuery();
+        $from=gmdate('Y-m-d H:i:s',current_time('timestamp')-7*DAY_IN_SECONDS);$n=LastDecisions::READ_ALL;
+        return count(LastDecisions::merge(array_merge($q->levels($uid,0,[],$from,$n),$q->direct($uid,$me?(int)$me->id:0,$this->approvals_closed_notes(),$from,$n),$this->approvals_face_decisions($uid,$from))));
     }
 
     /**
@@ -357,11 +367,10 @@ trait EWS_My_Approvals_Trait {
             $yes=in_array($r['decision'],['approved','accepted'],true);
             $who=$yes && $path && ($path_ok || $r['decision']==='accepted')?LastDecisions::now($path):'';
             if($who==='' && $yes && $r['type']==='attendance_correction' && $d && (string)$d->status==='pending_hr')$who=__('HR','workforce-one');
-            $round=$r['type']==='leave_cancellation' && $r['request'] && !$path_ok;   // an earlier round: what became of the leave since says nothing of it
             $mine=(int)$r['by']===(int)$uid;
             $out[]=['key'=>$r['type'].'-'.(int)$r['id'],'gone'=>!$d,'decision'=>$r['decision'],'at'=>(string)$r['at'],
                 'name'=>$emp?((int)$emp->active?(string)$emp->name:sprintf(/* translators: %s: employee name */__('%s (archived)','workforce-one'),(string)$emp->name)):__('Employee','workforce-one'),
-                'picture'=>$emp?$this->employee_picture_url($emp):'','now'=>$who,'after'=>$round || $who!==''?'':LastDecisions::after($r['decision'],$t['status']),
+                'picture'=>$emp?$this->employee_picture_url($emp):'','now'=>$who,'after'=>$who!==''?'':LastDecisions::after($r['decision'],$t['status'],$path_ok?(string)$path['status']:''),
                 'by'=>$mine?'':(string)($by[(int)$r['by']]??__('Your substitute','workforce-one')),
                 'for'=>$mine && $r['for'] && (int)$r['approver']===(int)$uid && isset($away[(int)$r['for']])?(string)$away[(int)$r['for']]->name:'',
                 'note'=>$r['note']!==''?$r['note']:(!empty($r['own_note'])?trim((string)($d->decision_note??'')):''),'steps'=>$path_ok?$path:null]+$t;
@@ -385,7 +394,7 @@ trait EWS_My_Approvals_Trait {
                 $kind=(string)($d->type_name??'')?:$kind;$line=$days($d->requested_days).' · '.$this->approvals_face_range($d->start_date,$d->end_date);
                 break;
             case 'leave_cancellation':
-                $status=(string)$d->cancellation_status==='Rejected'?'Rejected':((string)$d->cancellation_status==='Withdrawn'?'Withdrawn':'');
+                $status='';   // the leave's own columns are of its newest round: only the path of this one says what became of it
                 $line=(string)($d->type_name??'').' · '.$this->approvals_face_range($d->start_date,$d->end_date);
                 break;
             case 'overtime_request': $tone=$icon='overtime';$line=date_i18n('D j M',strtotime((string)$d->overtime_date)).' · '.$this->duration_label((int)$d->requested_minutes);break;
@@ -395,7 +404,7 @@ trait EWS_My_Approvals_Trait {
                 $mate=$people[(int)$d->target_employee_id]??null;
                 if($mate && !in_array($decision,['accepted','declined'],true))$line.=' · '.sprintf(/* translators: %s: the colleague in the swap */__('with %s','workforce-one'),(string)$mate->name);
                 break;
-            case 'attendance_correction': $tone='correction';$icon='clock';$line=date_i18n('D j M',strtotime((string)$d->work_date)).' · '.$this->cx_change_text($d);break;
+            case 'attendance_correction': $tone='correction';$icon='clock';if($status==='cancelled')$status='withdrawn';$line=date_i18n('D j M',strtotime((string)$d->work_date)).' · '.$this->cx_change_text($d);break;
             case 'hr_letter': $tone='letter';$icon='file';$line=((string)$d->type_key==='other'?__('Other','workforce-one').': '.(string)$d->other_text:(string)$d->type_label).' · '.((string)$d->language==='ar'?__('Arabic','workforce-one'):__('English','workforce-one'));break;
             case 'salary_advance': $tone='advance';$icon='cash';$line=$this->advance_money($d->amount).' · '.sprintf(/* translators: %d: months */_n('Over %d month','Over %d months',(int)$d->instalments,'workforce-one'),(int)$d->instalments);break;
             case 'schedule_change': $tone='schedule';$icon='calendar';$line=$days($d->days).' · '.$this->approvals_face_range($d->first_date,$d->last_date);break;
