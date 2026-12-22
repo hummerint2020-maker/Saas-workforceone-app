@@ -14144,3 +14144,659 @@ msgstr[2] "على %1$d شهر · %2$s شهريًا"
 msgstr[3] "على %1$d أشهر · %2$s شهريًا"
 msgstr[4] "على %1$d شهرًا · %2$s شهريًا"
 msgstr[5] "على %1$d شهر · %2$s شهريًا"
+
+#, php-format
+msgid "Changed, please confirm again: %s"
+msgstr "تم تعديله، برجاء التأكيد من جديد: %s"
+
+#, php-format
+msgid "Changed: %s"
+msgstr "تم تعديله: %s"
+
+#, php-format
+msgid "Please read and confirm: %s"
+msgstr "برجاء القراءة والتأكيد: %s"
+
+#, php-format
+msgid "Not read yet: %s"
+msgstr "لم يُقرأ بعد: %s"
+
+#, php-format
+msgid "Confirm it by %s."
+msgstr "أكّده حتى %s."
+
+#, php-format
+msgid "Not sent: %s"
+msgstr "لم يُرسل: %s"
+
+#, php-format
+msgid "%1$s, %2$s"
+msgstr "%1$s، %2$s"
+
+msgid "Their team"
+msgstr "فريقه"
+
+msgid ", "
+msgstr "، "
+
+#, php-format
+msgid "%s on leave get it when they are back."
+msgstr "و%s في إجازة يصلهم عند عودتهم."
+
+msgid "Thank you. Your confirmation is saved."
+msgstr "شكرًا، تم حفظ تأكيدك."
+
+#, php-format
+msgid "Sent to %s."
+msgstr "تم الإرسال إلى %s."
+
+msgid "Planned. It will be sent at its time."
+msgstr "تمت الجدولة، وسيُرسل في موعده."
+
+msgid "Saved as a draft. It will not be sent until you send it."
+msgstr "تم الحفظ كمسودة، ولن يُرسل حتى ترسله أنت."
+
+msgid "The change is saved."
+msgstr "تم حفظ التعديل."
+
+#, php-format
+msgid "The change is saved, and %s are asked again."
+msgstr "تم حفظ التعديل، وطُلب التأكيد من جديد من %s."
+
+msgid "Withdrawn. It is no longer in anyone's list."
+msgstr "تم السحب، ولم يعد في قائمة أي شخص."
+
+msgid "Stopped. It will not be sent."
+msgstr "تم الإيقاف، ولن يُرسل."
+
+#, php-format
+msgid "Reminded %s."
+msgstr "تم تذكير %s."
+
+msgid "Write a title."
+msgstr "اكتب العنوان."
+
+msgid "Write the text."
+msgstr "اكتب النص."
+
+#, php-format
+msgid "It is too long: up to %1$s letters for the title and %2$s for the text."
+msgstr "النص طويل جدًا: العنوان حتى %1$s حرفًا والنص حتى %2$s حرف."
+
+msgid "Choose who gets it: a department, a branch or a person."
+msgstr "اختر من يصله: قسم أو فرع أو شخص."
+
+msgid "Nobody would get it: no one you chose is active with an app account."
+msgstr "لن يصل إلى أحد: لا يوجد بين من اخترتهم موظف نشط له حساب على التطبيق."
+
+msgid "A date is missing or not right. Choose it again."
+msgstr "يوجد تاريخ ناقص أو غير صحيح. اختره مرة أخرى."
+
+msgid "The time to send it has passed. Choose a later one, or send it now."
+msgstr "موعد الإرسال مرّ. اختر موعدًا بعده، أو أرسله الآن."
+
+msgid "\"Confirm by\" must be on or after the day it is sent."
+msgstr "تاريخ «التأكيد حتى» يجب أن يكون يوم الإرسال أو بعده."
+
+msgid "\"Show until\" must be on or after today, the day it is sent and \"Confirm by\"."
+msgstr "تاريخ «يظهر حتى» يجب أن يكون اليوم أو بعده، وألا يسبق يوم الإرسال أو «التأكيد حتى»."
+
+msgid "\"New employees too\" needs a \"Show until\" date."
+msgstr "خيار «الموظفون الجدد أيضًا» يحتاج إلى تاريخ «يظهر حتى»."
+
+msgid "It was changed in the meantime. This is how it is now."
+msgstr "تم تعديله في هذه الأثناء. هذا هو وضعه الآن."
+
+msgid "The text changed since you opened it. Please read it again, then confirm."
+msgstr "تغيّر النص منذ أن فتحته. برجاء قراءته مرة أخرى ثم التأكيد."
+
+msgid "They were reminded less than a day ago. Try again tomorrow."
+msgstr "تم تذكيرهم قبل أقل من يوم. حاول غدًا."
+
+msgid "Everyone has read it."
+msgstr "الجميع قرأه."
+
+msgid "This announcement is not available."
+msgstr "هذا الإعلان غير متاح."
+
+#, php-format
+msgid "A file is larger than %s. Send a smaller copy."
+msgstr "يوجد ملف أكبر من %s. أرسل نسخة أصغر."
+
+msgid "The files together were too large to send. Send smaller ones."
+msgstr "حجم الملفات معًا أكبر من المسموح. أرسل ملفات أصغر."
+
+msgid "The photo must be a JPG or PNG."
+msgstr "الصورة يجب أن تكون JPG أو PNG."
+
+msgid "The file must be a PDF."
+msgstr "الملف يجب أن يكون PDF."
+
+msgid "Only a photo (JPG or PNG) and a PDF can be attached."
+msgstr "يمكن إرفاق صورة (JPG أو PNG) وملف PDF فقط."
+
+msgid "The photo is too large to open. Use a smaller one."
+msgstr "الصورة أكبر من أن تُفتح. استخدم صورة أصغر."
+
+msgid "This announcement was withdrawn."
+msgstr "تم سحب هذا الإعلان."
+
+msgid "This announcement has ended."
+msgstr "انتهى هذا الإعلان."
+
+msgid "Its writer no longer had the permission to send it."
+msgstr "لم تعد لدى كاتبه صلاحية إرساله."
+
+msgid "Its writer had left."
+msgstr "كاتبه ترك العمل."
+
+msgid "Its time passed more than a day before it could be sent."
+msgstr "مرّ على موعده أكثر من يوم قبل أن يمكن إرساله."
+
+msgid "Nobody it was for was active with an app account."
+msgstr "لم يكن بين من كُتب لهم موظف نشط له حساب على التطبيق."
+
+msgid "It was stopped before its time."
+msgstr "تم إيقافه قبل موعده."
+
+msgid "(no title)"
+msgstr "(بدون عنوان)"
+
+#, php-format
+msgid "Sends %s"
+msgstr "يُرسل %s"
+
+#, php-format
+msgid "Ended %s"
+msgstr "انتهى %s"
+
+msgid "Confirmed"
+msgstr "تم التأكيد"
+
+msgid "Opened, not confirmed"
+msgstr "فتحه ولم يؤكد"
+
+msgid "Not opened"
+msgstr "لم يفتحه"
+
+msgid "No app account"
+msgstr "بدون حساب على التطبيق"
+
+msgid "Employee ID"
+msgstr "رقم الموظف"
+
+msgid "Opened"
+msgstr "وقت الفتح"
+
+msgid "Confirmed an earlier text"
+msgstr "أكّد نصًا سابقًا"
+
+msgid "Opened an earlier text"
+msgstr "فتح نصًا سابقًا"
+
+msgid "Announcements"
+msgstr "الإعلانات"
+
+msgid "Announcements: private files can be opened by a direct link"
+msgstr "الإعلانات: الملفات الخاصة تُفتح برابط مباشر"
+
+msgid "Announcement"
+msgstr "إعلان"
+
+msgid "there is an important announcement for you."
+msgstr "لديك إعلان مهم."
+
+msgid "please read an important announcement."
+msgstr "برجاء قراءة إعلان مهم."
+
+msgid "News from the company in the employee app: HR to anyone, a manager to the people under them. With a photo or a PDF, now or at a time you choose. An important one asks everyone to confirm they read it, waits on their Dashboard until they do, and also goes by WhatsApp when that is on. The writer sees who has read it. Off by default."
+msgstr "أخبار الشركة في تطبيق الموظف: الموارد البشرية لأي شخص، والمدير لمن تحته. مع صورة أو ملف PDF، الآن أو في موعد تختاره. الإعلان المهم يطلب من الجميع تأكيد قراءته، ويبقى على الشاشة الرئيسية حتى يؤكدوه، ويُرسل أيضًا على واتساب إن كان مفعّلًا. ويرى الكاتب من قرأه. مغلق افتراضيًا."
+
+msgid "Who may write one:"
+msgstr "من يمكنه الكتابة:"
+
+msgid "Private files can be opened by a direct link on this server, the photos and PDFs of announcements too. Fix it as the warning at the top of the page says."
+msgstr "يمكن فتح الملفات الخاصة برابط مباشر على هذا الخادم، ومنها صور الإعلانات وملفاتها. أصلح ذلك كما يوضح التحذير أعلى الصفحة."
+
+msgid "To anyone"
+msgstr "لأي شخص"
+
+msgid "To their own team"
+msgstr "لفريقه فقط"
+
+msgid "Give announcements to one person"
+msgstr "امنح صلاحية الإعلانات لشخص معيّن"
+
+msgid "Whatever their role is. They get announcements only; nothing else changes for them. \"Their own team\" is everyone under them in the organization chart."
+msgstr "مهما كان دوره. يحصل على الإعلانات فقط، ولا يتغير أي شيء آخر عنده. «فريقه» هم كل من تحته في الهيكل التنظيمي."
+
+msgid "That person was not found. Choose a name from the list."
+msgstr "لم يتم العثور على هذا الشخص. اختر اسمًا من القائمة."
+
+msgid "left: the permission no longer works"
+msgstr "ترك العمل: الصلاحية لم تعد تعمل"
+
+msgid "Search a name"
+msgstr "ابحث عن اسم"
+
+msgid "Permission"
+msgstr "الصلاحية"
+
+msgid "Add person"
+msgstr "أضف الشخص"
+
+#, php-format
+msgid "To: %s"
+msgstr "إلى: %s"
+
+msgid "Important"
+msgstr "مهم"
+
+#, php-format
+msgid "Late: it was due by %s"
+msgstr "متأخر: كان مطلوبًا حتى %s"
+
+#, php-format
+msgid "Confirm by %s"
+msgstr "التأكيد حتى %s"
+
+msgid "Read it"
+msgstr "اقرأه"
+
+msgid "Read and confirm"
+msgstr "اقرأ وأكّد"
+
+msgid "New announcement"
+msgstr "إعلان جديد"
+
+msgid "Check, then send"
+msgstr "راجع ثم أرسل"
+
+msgid "A notification now"
+msgstr "إشعار الآن"
+
+#, php-format
+msgid "A notification: %s"
+msgstr "إشعار: %s"
+
+#, php-format
+msgid "Also on WhatsApp: %s"
+msgstr "وعلى واتساب أيضًا: %s"
+
+#, php-format
+msgid "WhatsApp sends up to %s messages a day, so some get it later."
+msgstr "يرسل واتساب حتى %s رسالة في اليوم، لذلك يصل بعضهم لاحقًا."
+
+#, php-format
+msgid "They confirm by %s."
+msgstr "يؤكدون حتى %s."
+
+#, php-format
+msgid "A reminder on %s."
+msgstr "تذكير يوم %s."
+
+msgid "Too close for a reminder."
+msgstr "الموعد قريب جدًا، فلا يوجد تذكير."
+
+msgid "They confirm it, with no last day."
+msgstr "يؤكدونه بدون موعد أخير."
+
+#, php-format
+msgid "Shown until %s."
+msgstr "يظهر حتى %s."
+
+msgid "New employees get it too."
+msgstr "ويصل إلى الموظفين الجدد أيضًا."
+
+msgid "It does not reach them:"
+msgstr "لا يصل إليهم:"
+
+msgid "To change it, stop it first. It becomes a draft, and is not sent until you send it again."
+msgstr "لتعديله أوقفه أولًا. يصبح مسودة، ولا يُرسل حتى ترسله من جديد."
+
+msgid "Stop and change"
+msgstr "أوقفه وعدّله"
+
+msgid "A notification cannot be taken back. You can still change or withdraw the announcement."
+msgstr "لا يمكن استرجاع الإشعار بعد إرساله. لكن يمكنك تعديل الإعلان أو سحبه."
+
+#, php-format
+msgid "Send to %s"
+msgstr "أرسل إلى %s"
+
+msgid "Plan it"
+msgstr "جدوِله"
+
+msgid "Who has read it"
+msgstr "من قرأه"
+
+msgid "Change a sent announcement"
+msgstr "تعديل إعلان تم إرساله"
+
+msgid "Text"
+msgstr "النص"
+
+msgid "Confirm by"
+msgstr "التأكيد حتى"
+
+msgid "Show until"
+msgstr "يظهر حتى"
+
+msgid "Ask everyone to confirm again"
+msgstr "اطلب من الجميع التأكيد من جديد"
+
+msgid "Tell everyone it changed"
+msgstr "أبلغ الجميع أنه تغيّر"
+
+msgid "For a real change, turn it on; for a typing mistake, leave it off."
+msgstr "شغّله لو التغيير حقيقي، واتركه مغلقًا لو كان خطأ كتابة."
+
+msgid "Save and ask again"
+msgstr "احفظ واطلب من جديد"
+
+msgid "Photo and PDF"
+msgstr "صورة وملف PDF"
+
+msgid "PDF file"
+msgstr "ملف PDF"
+
+#, php-format
+msgid "Replace: %s"
+msgstr "استبدال: %s"
+
+#, php-format
+msgid "Do not add: %s"
+msgstr "لا تضف: %s"
+
+msgid "Nobody reports to you in the organization chart yet, so there is nobody to write to. Ask HR to set who your team is."
+msgstr "لا يوجد أحد تحتك في الهيكل التنظيمي بعد، فلا يوجد من تكتب له. اطلب من الموارد البشرية تحديد فريقك."
+
+msgid "No other active employee has an app account yet."
+msgstr "لا يوجد موظف نشط آخر له حساب على التطبيق بعد."
+
+msgid "Your draft"
+msgstr "مسودتك"
+
+msgid "All your team"
+msgstr "كل فريقك"
+
+msgid "Choose"
+msgstr "اختيار"
+
+msgid "Department, branch or name"
+msgstr "قسم أو فرع أو اسم"
+
+msgid "Search above to add someone by name."
+msgstr "ابحث بالأعلى لإضافة شخص بالاسم."
+
+msgid "Add people by name"
+msgstr "أضف أشخاصًا بالاسم"
+
+#, php-format
+msgid "%s person gets it"
+msgstr "يصل إلى %s شخص"
+
+#, php-format
+msgid "%s people get it"
+msgstr "يصل إلى %s من الأشخاص"
+
+#, php-format
+msgid "%s of them have no app account"
+msgstr "منهم %s بدون حساب على التطبيق"
+
+msgid "Someone in two of these gets it once."
+msgstr "من يكون في أكثر من اختيار يصله مرة واحدة."
+
+msgid "Everyone confirms they read it. It also goes by WhatsApp."
+msgstr "يؤكد الجميع أنهم قرأوه، ويُرسل أيضًا على واتساب."
+
+msgid "Everyone confirms they read it."
+msgstr "يؤكد الجميع أنهم قرأوه."
+
+msgid "A reminder the day before to those who have not. Leave it empty for no date."
+msgstr "تذكير قبلها بيوم لمن لم يؤكد. اتركه فارغًا لو بدون موعد."
+
+msgid "Now, or on a day and time you choose."
+msgstr "الآن، أو في يوم ووقت تختاره."
+
+msgid "Later"
+msgstr "لاحقًا"
+
+msgid "Day and time"
+msgstr "اليوم والوقت"
+
+msgid "Then it leaves the list. The record of who read it stays. Leave it empty to keep it."
+msgstr "بعده يختفي من القائمة، ويبقى سجل من قرأه. اتركه فارغًا ليبقى."
+
+msgid "New employees too"
+msgstr "الموظفون الجدد أيضًا"
+
+msgid "Whoever joins the company before that day gets it too."
+msgstr "يصل أيضًا إلى من ينضم إلى الشركة قبل ذلك اليوم."
+
+msgid "Save as a draft"
+msgstr "احفظ كمسودة"
+
+msgid "This is how it will look. It has not been sent."
+msgstr "هكذا سيظهر. لم يُرسل بعد."
+
+#, php-format
+msgid "On leave until %s"
+msgstr "في إجازة حتى %s"
+
+#, php-format
+msgid "Withdrawn: %s"
+msgstr "تم السحب: %s"
+
+#, php-format
+msgid "of %s confirmed"
+msgstr "من %s أكدوا"
+
+#, php-format
+msgid "of %s read it"
+msgstr "من %s قرأوه"
+
+#, php-format
+msgid "%s confirmed"
+msgstr "%s أكدوا"
+
+#, php-format
+msgid "%s read it"
+msgstr "%s قرأوه"
+
+#, php-format
+msgid "%s opened only"
+msgstr "%s فتحوه فقط"
+
+#, php-format
+msgid "%s not opened"
+msgstr "%s لم يفتحوه"
+
+msgid "Read the announcement"
+msgstr "اقرأ الإعلان"
+
+msgid "Not confirmed"
+msgstr "لم يؤكدوا"
+
+msgid "Not read yet"
+msgstr "لم يقرأوه بعد"
+
+msgid "Remind them"
+msgstr "ذكّرهم"
+
+#, php-format
+msgid "Last reminded: %s"
+msgstr "آخر تذكير: %s"
+
+#, php-format
+msgid "%s more"
+msgstr "%s آخرون"
+
+msgid "Everyone confirmed it"
+msgstr "الجميع أكّده"
+
+msgid "Everyone has read it"
+msgstr "الجميع قرأه"
+
+msgid "Change it"
+msgstr "عدّله"
+
+msgid "Export the list"
+msgstr "تصدير القائمة"
+
+msgid "Change it and send again"
+msgstr "عدّله وأرسله من جديد"
+
+msgid "Stop it"
+msgstr "أوقفه"
+
+msgid "Withdraw it"
+msgstr "اسحبه"
+
+msgid "It will not be sent, and its writer is told."
+msgstr "لن يُرسل، وسيُبلّغ كاتبه."
+
+msgid "It leaves everyone's list and cannot come back. The record of who read it stays."
+msgstr "يختفي من قائمة الجميع ولا يمكن إرجاعه. ويبقى سجل من قرأه."
+
+msgid "Yes, stop it"
+msgstr "نعم، أوقفه"
+
+#, php-format
+msgid "Photo: %s"
+msgstr "صورة: %s"
+
+msgid "Important · needs your OK"
+msgstr "مهم · مطلوب تأكيدك"
+
+msgid "The text was changed after it was first sent."
+msgstr "تم تعديل النص بعد إرساله أول مرة."
+
+#, php-format
+msgid "You confirmed it: %s"
+msgstr "أكدته: %s"
+
+msgid "Have you read it?"
+msgstr "هل قرأته؟"
+
+#, php-format
+msgid "%s sees who confirmed, and when."
+msgstr "يرى %s من أكّد ومتى."
+
+msgid "I have read and understood it"
+msgstr "قرأته وفهمته"
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Yours"
+msgstr "إعلاناتك"
+
+msgid "Everyone's"
+msgstr "إعلانات الجميع"
+
+msgid "Nothing sent yet"
+msgstr "لم يُرسل شيء بعد"
+
+msgid "Write the first one with \"New announcement\". You check who gets it before it goes."
+msgstr "اكتب أول إعلان من «إعلان جديد». تراجع من سيصله قبل إرساله."
+
+msgid "Show newer"
+msgstr "عرض الأحدث"
+
+msgid "For you"
+msgstr "لك"
+
+#, php-format
+msgid "Unread · %s"
+msgstr "غير مقروء · %s"
+
+msgid "Needs your OK"
+msgstr "مطلوب تأكيدك"
+
+msgid "Latest"
+msgstr "الأحدث"
+
+msgid "Unread:"
+msgstr "غير مقروء:"
+
+msgid "Important, confirmed"
+msgstr "مهم، تم تأكيده"
+
+msgid "You have read everything"
+msgstr "قرأت كل شيء"
+
+msgid "No important announcements"
+msgstr "لا توجد إعلانات مهمة"
+
+msgid "No announcements yet"
+msgstr "لا توجد إعلانات بعد"
+
+msgid "News from the company and from your manager appears here."
+msgstr "أخبار الشركة ومديرك تظهر هنا."
+
+msgid "Choose an announcement"
+msgstr "اختر إعلانًا"
+
+msgid "It opens here."
+msgstr "سيُفتح هنا."
+
+#, php-format
+msgid "%s person"
+msgid_plural "%s people"
+msgstr[0] "%s شخص"
+msgstr[1] "شخص واحد (%s)"
+msgstr[2] "شخصين (%s)"
+msgstr[3] "%s أشخاص"
+msgstr[4] "%s شخصًا"
+msgstr[5] "%s شخص"
+
+#, php-format
+msgid "%s person under them"
+msgid_plural "%s people under them"
+msgstr[0] "تحته %s شخص"
+msgstr[1] "تحته شخص واحد (%s)"
+msgstr[2] "تحته شخصان (%s)"
+msgstr[3] "تحته %s أشخاص"
+msgstr[4] "تحته %s شخصًا"
+msgstr[5] "تحته %s شخص"
+
+#, php-format
+msgid "and %s more"
+msgid_plural "and %s more"
+msgstr[0] "و%s غيرهم"
+msgstr[1] "و%s غيره"
+msgstr[2] "و%s غيرهما"
+msgstr[3] "و%s غيرهم"
+msgstr[4] "و%s غيرهم"
+msgstr[5] "و%s غيرهم"
+
+#, php-format
+msgid "%s person has no app account"
+msgid_plural "%s people have no app account"
+msgstr[0] "%s شخص بدون حساب على التطبيق"
+msgstr[1] "شخص واحد (%s) بدون حساب على التطبيق"
+msgstr[2] "شخصان (%s) بدون حساب على التطبيق"
+msgstr[3] "%s أشخاص بدون حساب على التطبيق"
+msgstr[4] "%s شخصًا بدون حساب على التطبيق"
+msgstr[5] "%s شخص بدون حساب على التطبيق"
+
+#, php-format
+msgid "%s person confirmed the text as it was."
+msgid_plural "%s people confirmed the text as it was."
+msgstr[0] "%s شخص أكدوا النص كما كان."
+msgstr[1] "شخص واحد (%s) أكّد النص كما كان."
+msgstr[2] "شخصان (%s) أكدا النص كما كان."
+msgstr[3] "%s أشخاص أكدوا النص كما كان."
+msgstr[4] "%s شخصًا أكدوا النص كما كان."
+msgstr[5] "%s شخص أكدوا النص كما كان."
+
+#, php-format
+msgid "%s person read the text as it was."
+msgid_plural "%s people read the text as it was."
+msgstr[0] "%s شخص قرأوا النص كما كان."
+msgstr[1] "شخص واحد (%s) قرأ النص كما كان."
+msgstr[2] "شخصان (%s) قرآ النص كما كان."
+msgstr[3] "%s أشخاص قرأوا النص كما كان."
+msgstr[4] "%s شخصًا قرأوا النص كما كان."
+msgstr[5] "%s شخص قرأوا النص كما كان."

@@ -29,7 +29,7 @@ php("""file_put_contents(getenv('S').'/announcements_saved.ser',serialize($wpdb-
 def restore():
     php("""foreach(""" + repr(TABLES).replace("'", '"') + """ as $t)$wpdb->query("DROP TABLE IF EXISTS {$p}$t");
         wp_clear_scheduled_hook('ews_announce_tick');wp_unschedule_hook('ews_announce_send');
-        foreach(['ews_feature_announcements','ews_announcements_made','ews_announce_grants'] as $o)delete_option($o);
+        foreach(['ews_feature_announcements','ews_announcements_made','ews_announce_grants','ews_frontend_navigation','ews_role_permissions'] as $o)delete_option($o);   // put back below when they were there
         foreach(unserialize(file_get_contents(getenv('S').'/announcements_saved.ser')) as $o)$wpdb->query($wpdb->prepare("INSERT INTO {$wpdb->options} (option_name,option_value,autoload) VALUES (%s,%s,%s) ON DUPLICATE KEY UPDATE option_value=VALUES(option_value),autoload=VALUES(autoload)",$o['option_name'],$o['option_value'],$o['autoload']));
         foreach(wp_roles()->role_objects as $r){$r->remove_cap('ews_announce_all');$r->remove_cap('ews_announce_team');}
         $wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name LIKE 'an%' AND email LIKE '%@an.example.com'");

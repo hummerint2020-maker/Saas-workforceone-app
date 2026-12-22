@@ -46,7 +46,7 @@ $people_n = static function (int $n): string { return sprintf(_n('%s person', '%
             <div class="an-seg"><label for="an-every"><?php echo $level === 'all' ? esc_html__('Everyone', 'workforce-one') : esc_html__('All your team', 'workforce-one'); ?></label><label for="an-choose"><?php esc_html_e('Choose', 'workforce-one'); ?></label></div>
             <p class="an-note an-when-every"><?php echo esc_html($people_n($total)); ?></p>
             <div class="an-panel">
-                <div class="an-find" data-an-find hidden><label class="screen-reader-text" for="an-q"><?php esc_html_e('A department, a branch or a name', 'workforce-one'); ?></label><span aria-hidden="true"><?php echo Icons::svg('search', 16, 2); ?></span><input type="search" id="an-q" autocomplete="off" placeholder="<?php esc_attr_e('A department, a branch or a name', 'workforce-one'); ?>"></div>
+                <div class="an-find" data-an-find hidden><label class="screen-reader-text" for="an-q"><?php esc_html_e('Department, branch or name', 'workforce-one'); ?></label><span aria-hidden="true"><?php echo Icons::svg('search', 16, 2); ?></span><input type="search" id="an-q" autocomplete="off" placeholder="<?php esc_attr_e('Department, branch or name', 'workforce-one'); ?>"></div>
                 <ul class="an-hits" data-an-hits hidden></ul>
                 <?php foreach (['departments' => [__('Departments', 'workforce-one'), $departments], 'branches' => [__('Branches', 'workforce-one'), $branches]] as $k => [$head, $list]): if (!$list) continue; ?>
                 <h4><?php echo esc_html($head); ?></h4>
