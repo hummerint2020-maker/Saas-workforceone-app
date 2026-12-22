@@ -116,8 +116,9 @@ const RTL = `$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); file_put_conten
           narrow: [...document.querySelectorAll('.ews-day-quick select')].map(e => Math.round(e.getBoundingClientRect().width)).sort((a, b) => a - b)[0],
           word: [...document.querySelectorAll('.ews-att-stat small')].map(e => Math.round(e.parentElement.getBoundingClientRect().width)).sort((a, b) => a - b)[0],
           line: innerWidth < 701 || new Set([...document.querySelectorAll('.ews-day-quick')].map(e => Math.round(e.getBoundingClientRect().top))).size === 1,
+          arrow: [...document.querySelectorAll('.ews-att-filter select,.ews-day-quick select')].every(e => /svg/.test(getComputedStyle(e).backgroundImage) && getComputedStyle(e).appearance === 'none' && parseFloat(getComputedStyle(e)[getComputedStyle(e).direction === 'rtl' ? 'paddingLeft' : 'paddingRight']) >= 20),
           title: document.querySelector('.ews-att-control-head').getBoundingClientRect().height }; });
-        check(`${dir} ${w}: no sideways scroll, no word cut, selects wide enough`, m.dir === dir && m.side <= 0 && m.x === 0 && !m.cut.length && m.narrow >= 80 && m.word >= 60 && m.line && m.title < 220, m);
+        check(`${dir} ${w}: no sideways scroll, no word cut, selects wide enough and with an arrow`, m.dir === dir && m.side <= 0 && m.x === 0 && !m.cut.length && m.narrow >= 80 && m.word >= 60 && m.line && m.arrow && m.title < 220, m);
         if (process.env.ACB_SHOTS) await page.screenshot({ path: `${process.env.ACB_SHOTS}/acb-${dir}-${w}.png` });
       }
       check(`${dir} phone: the employees start at least 600px higher`, before[390] - await first() >= 600, [before[390], await first()]);

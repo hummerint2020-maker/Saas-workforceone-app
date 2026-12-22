@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.200
+Stable tag: 3.31.201
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.201 =
+* Attendance: the Team and Branch filters, "Set…" and "Branch…" show an arrow on an iPhone too.
 
 = 3.31.200 =
 * Attendance on a phone, with the row of days hidden: the office minimum counters of the whole week fit in one short row, with no sideways scroll.

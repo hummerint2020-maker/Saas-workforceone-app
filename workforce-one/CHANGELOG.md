@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.31.201
+### Attendance: an arrow on the page's lists (owner, 2026-12-22: "ايوه ضيف السهم")
+- An iPhone shows no arrow on a list that has a border of its own, so "All teams" looked like a text field. The Team and Branch filters,
+  "Set…", "Branch…" and the department choice now draw their own arrow, the same on every device, light and dark, with either layout.
+
 ## 3.31.200
 ### Attendance on a phone, the row of days hidden: narrower counters (owner, 2026-12-22, a screenshot: "عريض جدا")
 - The days that keep only their counters were as wide as days with "Set…" and "Branch…", so two showed and the rest needed a slide. Now the

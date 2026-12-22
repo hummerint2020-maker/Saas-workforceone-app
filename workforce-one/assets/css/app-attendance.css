@@ -532,3 +532,7 @@ button.wfo-mom-day.is-btn:focus-visible{outline:2px solid #4F46E5;outline-offset
     .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-icon{width:11px;height:11px}
     .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-mom-day .wfo-icon:last-child{display:none}
 }
+
+/* the page's own arrow on its lists (3.31.201): an iPhone draws none on a list with a border of its own */
+.wfo-app .wfo-att.wfo-att .ews-att-filter select,.wfo-app .wfo-att.wfo-att .ews-day-quick>select,.wfo-app .wfo-att.wfo-att .wfo-omd-pick select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23737998' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:15px!important;padding-right:26px!important}
+.wfo-app .wfo-att.wfo-att .ews-day-quick>select{background-position:right 6px center!important;padding-right:20px!important}
