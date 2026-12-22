@@ -20,6 +20,7 @@
  * @var string $edit_url
  * @var string $export_url
  * @var string $back_url
+ * @var string $list_url
  * @var string $post_url
  */
 if (!defined('ABSPATH')) exit;
