@@ -19869,3 +19869,11 @@ msgstr ""
 #: templates/subscription-closed.php:24
 msgid "Subscription suspended"
 msgstr ""
+
+#: templates/admin/features.php:581
+msgid "Long-break alerts reach the company admin"
+msgstr ""
+
+#: templates/admin/features.php:581
+msgid "The alert for a break longer than the limit also reaches the company admin, in the app and on the phone. On a site we host, it no longer reaches the support account. Off: exactly as today."
+msgstr ""

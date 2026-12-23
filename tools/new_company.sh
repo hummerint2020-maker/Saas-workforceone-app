@@ -243,6 +243,8 @@ TMP_ZIP=$(mktemp /tmp/workforce-one-XXXX.zip); cp "$PLUGIN" "$TMP_ZIP"; chmod 64
 wpc plugin install "$TMP_ZIP" --activate
 rm -f "$TMP_ZIP"
 wpc post create --post_type=page --post_status=publish --post_title=App --post_name=app --post_content='[employee_app]'
+# Long-break alerts go to the company admin, never to the operator account (Workforce One 3.31.199; owner's choice, Dec 23 2026).
+wpc option update ews_feature_break_escalation_company_admin 1
 
 step "Lockdown: Company Admin login, no code changes from wp-admin, code owned by root"
 progress step=lockdown

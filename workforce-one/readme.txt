@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.198
+Stable tag: 3.31.199
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.199 =
+* Breaks: a new switch (off by default) sends the long-break alert to the company admin too; on a site we host it then no longer reaches the support account.
 
 = 3.31.198 =
 * Subscription (SaaS), phase 5: the site can apply the mode the subscription is in (limited mode keeps sign in/out, breaks and exports and pauses changes; suspended keeps the data downloads), the plan's employee and daily-worker limits and its features. Off unless WFO_HQ_URL and WFO_HQ_ENFORCE are set in wp-config.php.

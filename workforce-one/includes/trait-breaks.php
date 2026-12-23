@@ -50,6 +50,17 @@ trait EWS_Breaks_Trait {
         }
 
         private function break_manager_user_ids(){
+            // 3.31.199 (docs/tasks/employee-accounts.md §2b): with the switch on, the company admin gets the alert, and on a
+            // hosted site the Administrators (the operator's support account) no longer do. Off: the code below, as before.
+            if((bool)$this->option('ews_feature_break_escalation_company_admin')){
+                $hosted=defined('WFO_LOCKDOWN_VERSION');
+                $by=[];
+                foreach(\WorkforceOne\Attendance\BreakRecipients::roles(true,$hosted) as $role){
+                    $by[$role]=array_map('intval',wp_list_pluck(get_users(['role__in'=>[$role],'fields'=>['ID']]),'ID'));
+                }
+                $admins=$hosted?array_map('intval',wp_list_pluck(get_users(['role__in'=>['administrator'],'fields'=>['ID']]),'ID')):[];
+                return \WorkforceOne\Attendance\BreakRecipients::pick($by,true,$hosted,$admins);
+            }
             $ids=[];
             $users=get_users(['role__in'=>['ews_manager','ews_supervisor','ews_administrator'],'fields'=>['ID']]);
             foreach($users as $u)$ids[]=(int)$u->ID;

@@ -576,6 +576,10 @@ else esc_html_e('Ended', 'workforce-one');
         <div class="wfo-feature-desc">The manager alert always comes after the break duration.</div>
     </div>
     <?php $switch('break_enabled', $on['breaks']); ?>
+</div>
+<div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Long-break alerts reach the company admin', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('The alert for a break longer than the limit also reaches the company admin, in the app and on the phone. On a site we host, it no longer reaches the support account. Off: exactly as today.', 'workforce-one'); ?></div></div>
+    <input type="hidden" name="break_escalation_admin_present" value="1"><?php $switch('break_escalation_admin_enabled', $on['break_escalation_admin']); ?>
 </div></div>
 
 <?php $mark('early_leave'); ?><div class="wfo-feature-section">
