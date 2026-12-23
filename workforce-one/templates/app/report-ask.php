@@ -23,7 +23,7 @@ $labels = [
     'late' => __('Late', 'workforce-one'), 'absent' => __('Absent', 'workforce-one'), 'late_minutes' => __('Time late', 'workforce-one'),
     'early_minutes' => __('Early leave time', 'workforce-one'), 'missing_sign_out' => __('Missing Sign-out', 'workforce-one'),
     'leave_days' => __('Leave days', 'workforce-one'), 'approved_requests' => __('Approved requests', 'workforce-one'), 'pending_requests' => __('Pending requests', 'workforce-one'),
-    'commitment_rate' => __('Commitment', 'workforce-one'), 'worked_minutes' => __('Time worked', 'workforce-one'),
+    'attended' => __('Attended', 'workforce-one'), 'commitment_rate' => __('Commitment', 'workforce-one'), 'worked_minutes' => __('Time worked', 'workforce-one'),
     'on_leave' => __('On leave', 'workforce-one'), 'rate' => __('Attendance rate', 'workforce-one'),
 ];
 $any_more = !empty($more['requests']) || !empty($more['schedule']);
@@ -190,6 +190,7 @@ if (!empty($more['lock'])) $examples[] = __('What changed in this week after it 
             if (($r['metric'] ?? '') === 'commitment_rate') echo '<p class="wfo-ai-note">' . esc_html__('Commitment = days on time out of the days they had to come. Late and absent days lower it; leave is not counted.', 'workforce-one') . '</p>';
             if (in_array('until_today', $said, true)) echo '<p class="wfo-ai-note">' . esc_html__('Counted up to today: the rest of the period has not happened yet.', 'workforce-one') . '</p>';
             if (in_array('near_place', $said, true)) echo '<p class="wfo-ai-note">' . esc_html__('No department or team has exactly the name you wrote. This is the closest one.', 'workforce-one') . '</p>';
+            if (in_array('no_condition', $said, true)) echo '<p class="wfo-ai-note">' . esc_html__('Every waiting request is listed: the condition in the question was not applied.', 'workforce-one') . '</p>';
             if (in_array('own_department', $said, true)) echo '<p class="wfo-ai-note">' . esc_html__('Your reports have one department, so this is its own figure.', 'workforce-one') . '</p>';
             ?>
             <div class="wfo-ai-foot"><span><?php

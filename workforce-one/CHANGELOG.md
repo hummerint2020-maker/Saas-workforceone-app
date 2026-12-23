@@ -6,6 +6,9 @@
   rate leaves absence out, so someone absent half the month could come first. With the same rate, more days decide.
 - "Not committed" is the lowest first, whatever the AI picked. "Committed to the times" (بالمواعيد) stays the punctuality rate.
 - Time worked: who worked the most hours, and totals by department.
+- "Who came" (مين حضر) counts everyone who came; it used to leave out who came late. "Never absent" leaves out someone on leave the whole time.
+- The explanation of a long list no longer goes missing: the model's thinking used up the room for its words.
+- A ranking names who comes next with their figures, shows everyone equal in the last place, and "which department" shows them all.
 - Four more ready questions in the box. The two measures show only when asked about; the other tables keep their columns.
 
 ## 3.31.211

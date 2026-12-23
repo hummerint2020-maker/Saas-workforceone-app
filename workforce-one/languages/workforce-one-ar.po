@@ -15016,3 +15016,9 @@ msgstr "مين اشتغل ساعات أكتر الأسبوع اللي فات؟"
 
 msgid "Commitment = days on time out of the days they had to come. Late and absent days lower it; leave is not counted."
 msgstr "الالتزام = الأيام اللي جه فيها في ميعاده من الأيام المطلوب يحضر فيها. التأخير والغياب بيقللوه، والإجازة مش محسوبة."
+
+msgid "Every waiting request is listed: the condition in the question was not applied."
+msgstr "كل الطلبات المستنية ظاهرة: الشرط اللي في السؤال ما اتطبقش."
+
+msgid "Attended"
+msgstr "حضر"

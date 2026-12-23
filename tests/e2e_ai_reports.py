@@ -213,6 +213,18 @@ queue(reply(dict(pick, metric='worked_minutes', op='none', value=0, limit=1, sor
 st, j = ask(adm, 'Who worked the most hours that day?')
 d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
 check('time worked: the first, written as hours', (d2.get('headline') or {}).get('names') == ['Mona Manager'] and ' h' in d2['headline'].get('text', '') and 'commitment_rate' not in d2['rows'][0], d2.get('headline'))
+# Who came: on time or late; and "never absent" leaves out who was on leave all the time.
+queue(reply(dict(pick, metric='present')), reply({'answer': 'Four came.'}))
+st, j = ask(adm, 'مين حضر اليوم ده؟')
+d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
+check('who came: the late ones too', sorted(r['name'] for r in d2.get('rows', [])) == ['Lina Late', 'Mona Manager', 'Omar Ontime', 'Sam Sales'] and 'Attended</th>' in j.get('html', ''), d2.get('rows'))
+check('...the explanation has room for a long list', json.loads(sent()[1]['body'])['generationConfig']['maxOutputTokens'] == 4096)
+php("$wpdb->update($p.'ews_schedule',['status'=>'Vacation'],['employee_id'=>%d]);" % ids['ali'])
+queue(reply(dict(pick, metric='absent', op='eq', value=0)), reply({'answer': 'Four.'}))
+st, j = ask(adm, 'Who was never absent that day?')
+d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
+check('never absent: not someone who was on leave', 'Ali Absent' not in [r['name'] for r in d2.get('rows', [])] and d2.get('rows_total') == 4, d2.get('rows'))
+php("$wpdb->update($p.'ews_schedule',['status'=>'Office'],['employee_id'=>%d]);" % ids['ali'])
 queue(reply({'query': 'attendance_totals', 'metric': 'absent', 'group_by': 'department', 'op': 'gt', 'value': 1, 'period': 'custom', 'start': DAY, 'end': DAY}), reply({'answer': 'None.'}))
 st, j = ask(adm, 'Which departments had more than 1 absence?')
 d2 = data_of(sent()[1]) if len(sent()) == 2 else {}

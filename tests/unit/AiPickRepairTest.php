@@ -280,4 +280,63 @@ final class AiPickRepairTest extends TestCase
         foreach ([['worked_minutes', 40, 'مين اشتغل أكتر من 40 ساعة الأسبوع ده؟', 2400], ['worked_minutes', 2400, 'مين اشتغل أكتر من 40 ساعة؟', 2400], ['worked_minutes', 200, 'Who worked more than 200 hours?', 12000], ['late_minutes', 1, 'مين اتأخر أكتر من ساعة؟', 60], ['late_minutes', 30, 'مين اتأخر أكتر من 30 دقيقة؟', 30]] as [$m, $v, $q, $want])
             $this->assertSame([true, $want], [$this->plan(['query' => 'attendance_people', 'metric' => $m, 'op' => 'gt', 'value' => $v], $q)['ok'], $this->plan(['query' => 'attendance_people', 'metric' => $m, 'op' => 'gt', 'value' => $v], $q)['value']], $q);
     }
+
+    /** The second review of 3.31.212: a correct pick is never made worse. Today: Wednesday 23 December 2026. */
+    public function testACorrectPickStays(): void
+    {
+        $over = ['today' => '2026-12-23', 'departments' => ['d1' => 1, 'd2' => 2, 'd3' => 3], 'ranges' => ['today' => ['2026-12-23', '2026-12-23'], 'yesterday' => ['2026-12-22', '2026-12-22'], 'this_week' => ['2026-12-20', '2026-12-24'],
+            'last_week' => ['2026-12-13', '2026-12-17'], 'this_month' => ['2026-12-01', '2026-12-23'], 'last_month' => ['2026-11-01', '2026-11-30']],
+            'weeks' => ['last_week' => ['2026-12-13', '2026-12-17'], 'this_week' => ['2026-12-20', '2026-12-24'], 'next_week' => ['2026-12-27', '2026-12-31']]];
+        $run = function (array $pick, string $q, array $d = self::DEPTS, array $t = ['t1' => 'Field']) use ($over) {
+            $c = $this->ctx(true, $over); $f = R::fix($pick + ['query' => 'attendance_people', 'period' => 'this_month'], $c, $q, $d, $t);
+            return Q::validate($f['pick'], $c, $q) + ['notes' => $f['notes'], 'problem' => $f['problem'], 'op' => null, 'value' => null];
+        };
+        // 1. A condition with two numbers, or a number in words.
+        foreach (['مين التزامه أقل من ٨٠٪ في آخر ٣٠ يوم؟', 'Who had commitment below 80% in the last 30 days?', 'مين التزامه أقل من ٨٠٪ في شهر ١١؟', 'مين التزامه أقل من تمانين في المية؟'] as $q) {
+            $p = $run(['metric' => 'commitment_rate', 'op' => 'lt', 'value' => 80], $q);
+            $this->assertSame([true, 'lt', 80, PHP_INT_MAX], [$p['ok'], $p['op'], $p['value'], $p['display_limit']], $q);
+        }
+        // 2. A weekday that passed, in the plan and in attendance.
+        $day = function (array $pick, string $q) use ($run) { return $run($pick + ['query' => 'schedule_day', 'metric' => 'home', 'category' => 'home'], $q)['start']; };
+        $this->assertSame('2026-12-20', $day(['weekday' => 'sunday', 'period' => 'this_week'], 'مين اشتغل من البيت يوم الأحد؟'));
+        $this->assertSame('2026-12-20', $day(['weekday' => 'sunday', 'period' => 'this_week'], 'Who worked from home on Sunday?'));
+        $this->assertSame('2026-12-21', $day(['weekday' => 'monday', 'period' => 'this_week', 'metric' => 'office', 'category' => 'office'], 'مين حضر المكتب يوم الاتنين؟'));
+        $this->assertSame('2026-12-20', $day(['weekday' => 'sunday'], 'مين اشتغل من البيت الأحد اللي فات؟'));
+        $this->assertSame('2026-12-22', $day(['weekday' => 'tuesday', 'period' => 'last_week'], 'مين كان من البيت التلات اللي فات؟'));
+        $this->assertSame('2026-12-20', $day(['date' => '2026-12-27'], 'مين اشتغل من البيت يوم الأحد؟'));
+        $this->assertSame('2026-12-20', $day(['weekday' => 'sunday', 'period' => 'next_week'], 'مين اشتغل من البيت يوم الأحد؟'));
+        $this->assertSame('2026-12-27', $day(['date' => '2026-12-27'], 'مين هيشتغل من البيت يوم الأحد؟'));
+        $this->assertSame([5, 1], [$run(['metric' => 'commitment_rate', 'sort' => 'asc', 'limit' => 1], 'مين ماكانش ملتزم الشهر اللي فات؟')['display_limit'], $run(['metric' => 'commitment_rate', 'sort' => 'asc', 'limit' => 1], 'مين أكتر واحد مش ملتزم؟')['display_limit']]);
+        $this->assertSame('2026-12-27', $day(['weekday' => 'sunday', 'period' => 'this_week'], 'مين هيشتغل من البيت يوم الأحد؟'));
+        $this->assertSame('2026-12-17', $run(['metric' => 'absent', 'weekday' => 'thursday', 'period' => 'this_week'], 'مين غاب الخميس؟')['start']);
+        // 3. A longer department name.
+        foreach ([['IT', ['d1' => 'Sales', 'd3' => 'IT Business Analysis'], 'd3', 3], ['المبيعات', ['d1' => 'Sales & Marketing'], 'd1', 1], ['HR', ['d2' => 'HR & Admin'], 'd2', 2], ['الحسابات', ['d1' => 'Finance', 'd2' => 'Accounting'], 'd2', 2]] as [$w, $d, $ref, $id])
+            $this->assertSame([true, $id], [$run(['metric' => 'late', 'department' => $ref, 'place' => $w], 'x', $d)['ok'], $run(['metric' => 'late', 'department' => $ref, 'place' => $w], 'x', $d)['department'] ?? 0], $w);
+        $this->assertSame([3, ['near_place']], [$run(['metric' => 'late', 'place' => 'IT'], 'x', ['d1' => 'Sales', 'd3' => 'IT Business Analysis'])['department'], $run(['metric' => 'late', 'place' => 'IT'], 'x', ['d1' => 'Sales', 'd3' => 'IT Business Analysis'])['notes']]);
+        $this->assertSame('out_of_scope', $run(['metric' => 'late', 'department' => 'd1', 'place' => 'Marketing'], 'x', ['d1' => 'Sales'])['reason']);
+        // 4. "Every department" is not "every Sunday".
+        foreach (['غياب يوم الأحد في كل قسم', 'غياب يوم الأحد في كل الأقسام', 'Absences on Sunday for each department'] as $q) $this->assertSame(['', '2026-12-20'], [$run(['query' => 'attendance_totals', 'metric' => 'absent', 'group_by' => 'department', 'weekday' => 'sunday', 'period' => 'this_week'], $q)['problem'], $run(['query' => 'attendance_totals', 'metric' => 'absent', 'group_by' => 'department', 'weekday' => 'sunday', 'period' => 'this_week'], $q)['start']], $q);
+        $this->assertSame('day', $run(['metric' => 'absent', 'weekday' => 'sunday'], 'مين غاب كل يوم أحد؟')['problem']);
+        // 5. A condition that is not computed is said.
+        $p = $run(['query' => 'requests_overdue', 'metric' => 'waiting', 'op' => 'gt', 'value' => 3], 'طلبات مستنية أكتر من ٣ أيام عند مين؟');
+        $this->assertSame([true, '', ['no_condition']], [$p['ok'], $p['op'], $p['notes']]);
+        // 6. Who came, on time or late.
+        foreach (['مين حضر امبارح؟' => 'attended', 'مين وصل في الموعد امبارح؟' => 'present', 'meen geh fel ma3ad ennaharda?' => 'present', 'مين جه بدري النهارده؟' => 'present', 'Who came yesterday?' => 'attended'] as $q => $m) $this->assertSame($m, $run(['metric' => 'present', 'op' => 'gt', 'value' => 0], $q)['metric'], $q);
+        $this->assertSame(['attendance_trend', 'present'], [$run(['query' => 'attendance_trend', 'metric' => 'attended'], 'كام واحد حضر كل يوم؟')['query'], $run(['query' => 'attendance_trend', 'metric' => 'attended'], 'كام واحد حضر كل يوم؟')['metric']]);
+        $this->assertSame('commitment_rate', $run(['metric' => 'attended'], 'مين ملتزم بالحضور؟')['metric']);
+        $this->assertSame(9, Q::onAsk(['present' => 7, 'late' => 2])['attended']);
+        foreach (['مين جه بدري امبارح؟' => 'present', 'Who arrived early yesterday?' => 'present', 'مين مشي بدري امبارح؟' => 'early_minutes'] as $q => $m) $this->assertSame($m, $run(['metric' => 'early_minutes', 'op' => 'gt', 'value' => 0], $q)['metric'], $q);
+        // 7. The team, not also the department of the same name.
+        $p = $run(['query' => 'attendance_totals', 'metric' => 'late', 'team' => 't1', 'place' => 'فريق المبيعات'], 'تأخير فريق المبيعات', self::DEPTS, ['t1' => 'Sales']);
+        $this->assertSame([0, 'Field'], [$p['department'], $p['team']]);
+        // 8, 9, 10.
+        $this->assertSame('punctuality_rate', $run(['metric' => 'punctuality_rate'], 'meen aktar wa7ed moltazem bel mawa3id?')['metric']);
+        $this->assertSame('attendance_rate', $run(['query' => 'attendance_totals', 'metric' => 'attendance_rate'], 'نسبة الحضور والالتزام الشهر ده')['metric']);
+        foreach (['مين غاب بإذن الشهر ده؟', 'Who had an excused absence this month?'] as $q) $this->assertSame('leave_people', $run(['query' => 'leave_people', 'metric' => 'leave_days', 'op' => 'gt', 'value' => 0], $q)['query'], $q);
+        // 11. How many people, with a condition on a rate or on hours.
+        foreach ([['commitment_rate', 'lt', 50, 'كام موظف التزامه أقل من ٥٠؟', 50], ['attendance_rate', 'lt', 80, 'كام موظف نسبة حضوره أقل من ٨٠؟', 80], ['worked_minutes', 'gt', 40, 'كام موظف اشتغل أكتر من ٤٠ ساعة؟', 2400]] as [$m, $op, $v, $q, $want]) {
+            $p = $run(['query' => 'attendance_totals', 'metric' => $m, 'op' => $op, 'value' => $v], $q);
+            $this->assertSame(['attendance_people', $m, $op, $want], [$p['query'] ?? '', $p['metric'] ?? '', $p['op'], $p['value']], $q);
+        }
+    }
 }

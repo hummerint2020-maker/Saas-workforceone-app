@@ -222,11 +222,15 @@ trait EWS_Ai_Reports_Trait {
         $ranking=ReportQueries::ranking($plan,(string)$out['kind']);
         // A rate is ranked among those who have one: nobody expected at work is not "the lowest attendance".
         if(($ranking||$plan['op']!==''||$m==='commitment_rate')&&in_array($m,['attendance_rate','punctuality_rate','commitment_rate'],true)&&in_array($out['kind'],['people','groups'],true))$rows=array_values(array_filter($rows,function($r)use($m){return ($r['present']??0)+($r['late']??0)+($m!=='punctuality_rate'?($r['absent']??0):0)>0;}));
+        // The same for "never absent" and "the least late": someone on leave for the whole period did not come at all.
+        elseif(($ranking||$plan['op']!=='')&&$plan['family']==='attendance'&&in_array($out['kind'],['people','groups'],true))$rows=array_values(array_filter($rows,function($r)use($m){return ($r[$m]??0)!=0||($r['present']??0)+($r['late']??0)+($r['absent']??0)>0;}));
         // Commitment: with the same rate, more days decide it (every day on time for a month is more than one day), both ways.
         $commit=$m==='commitment_rate'?($plan['sort']==='asc'?function($r){return -(($r['late']??0)+($r['absent']??0));}:function($r){return $r['present']??0;}):function($r){return 0;};
         if($ranking&&$m==='commitment_rate'&&$plan['sort']==='asc')$rows=array_values(array_filter($rows,function($r)use($m){return $r[$m]<100;}));   // nobody is "not committed" at 100%
-        usort($rows,function($a,$b)use($m,$plan,$commit){
+        $exact=function($r)use($m){$n=($r['present']??0)+($r['late']??0)+($r['absent']??0);return $m==='commitment_rate'&&$n>0?($r['present']??0)/$n:0;};   // before rounding
+        usort($rows,function($a,$b)use($m,$plan,$commit,$exact){
             $c=($a[$m]??0)<=>($b[$m]??0);
+            if(!$c)$c=$exact($a)<=>$exact($b);
             if(!$c)$c=$commit($a)<=>$commit($b);
             if(!$c)$c=strcasecmp((string)$a['name'],(string)$b['name']);
             if(!$c)$c=($a['_employee']??0)<=>($b['_employee']??0);
@@ -239,9 +243,17 @@ trait EWS_Ai_Reports_Trait {
             // 3.31.211: who is first, with everyone who has the same figure; "the most" never shows one of several equal people.
             $out['_ranking']=true;$out['_order']=$plan['sort'];
             $first=$rows[0][$m]??0;
-            $ties=0;foreach($rows as $row){if(($row[$m]??0)!=$first||$commit($row)!=$commit($rows[0]))break;$ties++;}
+            $ties=0;foreach($rows as $row){if(($row[$m]??0)!=$first||($exact($row)===$exact($rows[0])&&$commit($row)!=$commit($rows[0])))break;   // shown as the same figure: equal
+                $ties++;}
             $out['_ties']=$ties;
+            if($out['kind']==='groups'&&($plan['display_limit']??0)===1)$plan['display_limit']=ReportQueries::MAX_ROWS;   // "which department": the first is the answer, the others are what it is compared with
             if(($first!=0||$plan['sort']==='asc')&&isset($plan['display_limit'])&&$plan['display_limit']<$ties)$plan['display_limit']=min($ties,ReportQueries::MAX_ROWS);
+            // "The top 3" with two people equal in third place shows both (a few more at most).
+            $n=(int)($plan['display_limit']??0);
+            if($n>$ties&&$n<count($rows)&&($rows[$n-1][$m]??0)!=0){
+                $more=0;while(isset($rows[$n+$more])&&($rows[$n+$more][$m]??0)==$rows[$n-1][$m])$more++;
+                if($more<=3)$plan['display_limit']=$n+$more;
+            }
         }
         return $this->air_list_result($out,$rows,$plan);
     }
@@ -261,6 +273,7 @@ trait EWS_Ai_Reports_Trait {
         $map=['attendance_rate'=>'Attendance rate','punctuality_rate'=>'Punctuality','present'=>'Present','late'=>'Late','absent'=>'Absent','late_minutes'=>'Late (min)',
             'early_minutes'=>'Early Leave (min)','missing_sign_out'=>'Missing Sign-out','leave_days'=>'Leave','approved_requests'=>'Leave requests','pending_requests'=>'Leave requests','rate'=>'Attendance rate'];
         $defs=[];foreach(array_unique(array_merge([$res['metric']],(array)$res['columns'])) as $k){$label=$map[$k]??'';if($label!==''&&isset($def[$label]))$defs[$k]=$def[$label];}
+        if($res['metric']==='attended')$defs['attended']='Days they came, on time or late.';
         if($res['metric']==='commitment_rate')$defs['commitment_rate']='Days on time out of the days they had to come (present, late and absent). Leave is not counted.';
         $data=$res;unset($data['kind'],$data['_person'],$data['_ranking'],$data['_ties'],$data['_order']);
         $data['displayed_rows']=count($res['rows']);
@@ -304,6 +317,8 @@ trait EWS_Ai_Reports_Trait {
             $top=$d['rows'][0];
             $same=array_slice((array)$d['rows'],0,$ties);
             $d['headline']=['what'=>'first in the ranking','metric'=>$m,'names'=>array_slice(array_column($same,'name'),0,5),'value'=>$top[$m]??0]+(isset($top[$m.'_text'])?['text'=>$top[$m.'_text']]:[])+($m==='commitment_rate'?['days_on_time'=>$top['present']??0,'days_late'=>$top['late']??0,'days_absent'=>$top['absent']??0]:[])+($ties>min(5,count($same))?['equal'=>$ties]:[]);
+            $next=[];foreach(array_slice((array)$d['rows'],$ties,4) as $r)$next[]=['name'=>(string)$r['name'],'value'=>$r[$m]??0]+(isset($r[$m.'_text'])?['text'=>$r[$m.'_text']]:[]);
+            if($next)$d['headline']['next']=$next;
         }elseif((in_array($kind,['people','groups'],true)&&!empty($d['filter']))||$kind==='list')$d['headline']=['what'=>'matching','value'=>(int)($d['rows_total']??0)];
         elseif($kind==='totals'&&is_array($d['totals']??null)&&isset($d['totals'][$d['metric']])){
             $m=(string)$d['metric'];
@@ -470,8 +485,8 @@ trait EWS_Ai_Reports_Trait {
             $explain.=' Present, absent and late totals count employee-days.';
             if(!empty($plan['all_expected_on_time']))$explain.=' Each matching employee arrived on time on every expected workday in the period.';
         }
-        if(!empty($res['_ranking']))$explain.=' This is a ranking: say who is first (every name in headline.names; if headline.equal is given, that many are equal) with their figure, not how many rows there are.';
-        $r2=time()<$deadline-10?$this->ai_ask_report($provider,$explain,$sent,ReportAnswer::schema(),$deadline):null;
+        if(!empty($res['_ranking']))$explain.=' This is a ranking: say who is first (every name in headline.names; if headline.equal is given, that many are equal) with their figure, not how many rows there are. A figure of 0 is still an answer here; say nobody only when headline.what says nobody. Never say there is nobody else, nor how many others there are. If headline.next is given, name those after the first, in order, each with their figure. Never describe the report or its table.';
+        $r2=time()<$deadline-10?$this->ai_ask_report($provider,$explain,$sent,ReportAnswer::schema(),$deadline,4096):null;   // 3.31.212: thinking counts too; at 1024 a list of ten names was cut and only the table showed
         $read=$r2&&!$r2['fail']?ReportAnswer::read($r2['json'],$sent):['text'=>'','status'=>$r2&&$r2['fail']?'failed':'late'];
         $chat=$this->air_chat();
         // The result is kept as shown (at most MAX_SHOWN rows), so the page never computes a report again to show it.

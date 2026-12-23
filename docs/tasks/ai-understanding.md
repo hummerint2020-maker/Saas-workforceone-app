@@ -323,3 +323,14 @@ rate. Time worked was added the same way. 15 questions were added to the evaluat
 Review of 3.31.212 (Opus, read only): 8 findings and one small one, all fixed: more ways of saying "not committed", a department called
 Compliance, conditions kept, hours read as minutes, comparisons not turned into lists, "how many are committed", people with no working
 days left out of rates, and the list of what is sent (Features) names the time worked.
+
+### Second review and a trial on a running site (owner: "review again", "and try it", 2026-12-23)
+
+Second Opus review of the whole branch: 12 findings, all fixed (`testACorrectPickStays`); 5 is answered by a note, since a condition on
+waiting requests is not computed.
+
+Trial: 12 made-up employees, November and December, through the plugin's own handler with the real `gemini-3.5-flash-lite`, against
+figures computed separately from the seed. The figures matched each time they were checked. What only the trial showed, all fixed: who came left out the late; a list
+of ten names came back without its words (thinking used the 1,024 tokens); "every day without absence" named someone on leave all month;
+one department shown and called the only one; "who worked from home on Sunday" read as next Sunday; "came early" read as left early;
+"there is nobody else" when there was; two departments at the same rounded rate, ordered by days.

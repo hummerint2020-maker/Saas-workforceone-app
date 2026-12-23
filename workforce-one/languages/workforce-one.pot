@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T20:30:20+00:00\n"
+"POT-Creation-Date: 2026-12-23T21:59:34+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -222,7 +222,7 @@ msgstr ""
 #: includes/trait-whatsapp.php:213
 #: templates/admin/features.php:424
 #: templates/app/corrections.php:104
-#: templates/app/report-ask.php:199
+#: templates/app/report-ask.php:200
 msgid "Schedule"
 msgstr ""
 
@@ -1310,141 +1310,141 @@ msgid_plural "The instalments come off your pay from %1$s, for %2$d months."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-ai-reports.php:543
+#: includes/trait-ai-reports.php:547
 msgid "Gemini's explanation could not be checked against the numbers (or Google did not answer in time), so only the plugin's own table is shown."
 msgstr ""
 
-#: includes/trait-ai-reports.php:544
+#: includes/trait-ai-reports.php:548
 msgid "The conversation was cleared."
 msgstr ""
 
-#: includes/trait-ai-reports.php:545
+#: includes/trait-ai-reports.php:549
 msgid "Write a question of up to 300 characters."
 msgstr ""
 
-#: includes/trait-ai-reports.php:546
+#: includes/trait-ai-reports.php:550
 msgid "You have used today's questions. You can ask again tomorrow."
 msgstr ""
 
-#: includes/trait-ai-reports.php:547
+#: includes/trait-ai-reports.php:551
 msgid "The site has used today's questions. You can ask again tomorrow."
 msgstr ""
 
-#: includes/trait-ai-reports.php:548
+#: includes/trait-ai-reports.php:552
 msgid "Your previous question is still being answered. Try again in a moment."
 msgstr ""
 
-#: includes/trait-ai-reports.php:549
+#: includes/trait-ai-reports.php:553
 msgid "There is nothing in your reports for this: no employees in your scope."
 msgstr ""
 
-#: includes/trait-ai-reports.php:550
+#: includes/trait-ai-reports.php:554
 msgid "No single employee in your reports matches that name. Choose the employee in the Reports filter."
 msgstr ""
 
-#: includes/trait-ai-reports.php:553
+#: includes/trait-ai-reports.php:557
 msgid "More than 5 employees in your reports match that name. Write the full name."
 msgstr ""
 
-#: includes/trait-ai-reports.php:554
+#: includes/trait-ai-reports.php:558
 msgid "That choice is no longer available. Ask the question again."
 msgstr ""
 
-#: includes/trait-ai-reports.php:555
+#: includes/trait-ai-reports.php:559
 msgid "Gemini could not tell what to look up. Try asking about attendance or leave, with a period, for example \"Who was late more than 3 times this month?\"."
 msgstr ""
 
-#: includes/trait-ai-reports.php:556
+#: includes/trait-ai-reports.php:560
 msgid "That is outside the reports you can see."
 msgstr ""
 
-#: includes/trait-ai-reports.php:557
+#: includes/trait-ai-reports.php:561
 msgid "This box answers questions about attendance, leave, requests and the schedule only."
 msgstr ""
 
-#: includes/trait-ai-reports.php:557
+#: includes/trait-ai-reports.php:561
 msgid "This box answers questions about attendance and leave numbers only."
 msgstr ""
 
-#: includes/trait-ai-reports.php:558
+#: includes/trait-ai-reports.php:562
 msgid "I can't answer about attendance, leave or requests that have not happened yet. About what is coming I can only tell you what is in the schedule, up to the end of next week."
 msgstr ""
 
-#: includes/trait-ai-reports.php:559
+#: includes/trait-ai-reports.php:563
 msgid "That day is not a working day."
 msgstr ""
 
-#: includes/trait-ai-reports.php:560
+#: includes/trait-ai-reports.php:564
 msgid "That period is too long for one answer. Ask about up to 3 months, or up to a month for the schedule."
 msgstr ""
 
-#: includes/trait-ai-reports.php:561
+#: includes/trait-ai-reports.php:565
 msgid "Changes to a final week are recorded only while the week lock is on."
 msgstr ""
 
-#: includes/trait-ai-reports.php:562
+#: includes/trait-ai-reports.php:566
 msgid "The Gemini key has reached Google's limit for now. Try again later."
 msgstr ""
 
-#: includes/trait-ai-reports.php:563
+#: includes/trait-ai-reports.php:567
 #: includes/trait-schedule-planner.php:304
 msgid "Google refused the API key. An administrator can paste a new key in Feature Configuration."
 msgstr ""
 
-#: includes/trait-ai-reports.php:564
+#: includes/trait-ai-reports.php:568
 #: includes/trait-schedule-planner.php:305
 msgid "The Gemini model is not available to this key."
 msgstr ""
 
-#: includes/trait-ai-reports.php:565
+#: includes/trait-ai-reports.php:569
 msgid "Google is busy right now. Try again in a moment."
 msgstr ""
 
-#: includes/trait-ai-reports.php:566
+#: includes/trait-ai-reports.php:570
 msgid "Google could not be reached in time. Try again."
 msgstr ""
 
-#: includes/trait-ai-reports.php:567
+#: includes/trait-ai-reports.php:571
 msgid "Gemini's answer could not be read. Try asking again."
 msgstr ""
 
-#: includes/trait-ai-reports.php:568
+#: includes/trait-ai-reports.php:572
 msgid "Questions about the reports are not available."
 msgstr ""
 
-#: includes/trait-ai-reports.php:569
+#: includes/trait-ai-reports.php:573
 msgid "The page has expired. Reload it and ask again."
 msgstr ""
 
-#: includes/trait-ai-reports.php:574
+#: includes/trait-ai-reports.php:578
 msgid "The report table is ready. A verified explanation is unavailable."
 msgstr ""
 
-#: includes/trait-ai-reports.php:575
+#: includes/trait-ai-reports.php:579
 msgid "Try naming a report measure and a time period."
 msgstr ""
 
-#: includes/trait-ai-reports.php:576
+#: includes/trait-ai-reports.php:580
 msgid "Groq reached its API limit. Try again later."
 msgstr ""
 
-#: includes/trait-ai-reports.php:577
+#: includes/trait-ai-reports.php:581
 msgid "Groq refused the API key. Update the key in Feature Configuration."
 msgstr ""
 
-#: includes/trait-ai-reports.php:578
+#: includes/trait-ai-reports.php:582
 msgid "The report model is unavailable for this Groq key."
 msgstr ""
 
-#: includes/trait-ai-reports.php:579
+#: includes/trait-ai-reports.php:583
 msgid "Groq is busy. Try again shortly."
 msgstr ""
 
-#: includes/trait-ai-reports.php:580
+#: includes/trait-ai-reports.php:584
 msgid "Could not reach Groq. Try again shortly."
 msgstr ""
 
-#: includes/trait-ai-reports.php:581
+#: includes/trait-ai-reports.php:585
 msgid "The Groq response could not be read. Try again."
 msgstr ""
 
@@ -1665,7 +1665,7 @@ msgstr[1] ""
 #: includes/trait-announcements.php:434
 #: templates/app/announcement-check.php:41
 #: templates/app/announcement-form.php:60
-#: templates/app/report-ask.php:218
+#: templates/app/report-ask.php:219
 msgid ", "
 msgstr ""
 
@@ -13980,7 +13980,7 @@ msgstr ""
 #: templates/admin/system-messages.php:151
 #: templates/app/corrections.php:50
 #: templates/app/corrections.php:106
-#: templates/app/report-ask.php:227
+#: templates/app/report-ask.php:228
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -15676,7 +15676,7 @@ msgid "Show more"
 msgstr ""
 
 #: templates/app/attendance.php:201
-#: templates/app/report-ask.php:230
+#: templates/app/report-ask.php:231
 msgid "Open in Reports"
 msgstr ""
 
@@ -18965,6 +18965,10 @@ msgid "Pending requests"
 msgstr ""
 
 #: templates/app/report-ask.php:26
+msgid "Attended"
+msgstr ""
+
+#: templates/app/report-ask.php:26
 msgid "Commitment"
 msgstr ""
 
@@ -19236,103 +19240,107 @@ msgid "No department or team has exactly the name you wrote. This is the closest
 msgstr ""
 
 #: templates/app/report-ask.php:193
+msgid "Every waiting request is listed: the condition in the question was not applied."
+msgstr ""
+
+#: templates/app/report-ask.php:194
 msgid "Your reports have one department, so this is its own figure."
 msgstr ""
 
-#: templates/app/report-ask.php:199
+#: templates/app/report-ask.php:200
 msgid "Leave & Balances"
 msgstr ""
 
-#: templates/app/report-ask.php:199
+#: templates/app/report-ask.php:200
 msgid "Requests report"
 msgstr ""
 
-#: templates/app/report-ask.php:199
+#: templates/app/report-ask.php:200
 msgid "Attendance Summary"
 msgstr ""
 
-#: templates/app/report-ask.php:200
+#: templates/app/report-ask.php:201
 msgid "now"
 msgstr ""
 
 #. translators: %s: a number, for example "more than 3"
-#: templates/app/report-ask.php:208
+#: templates/app/report-ask.php:209
 #, php-format
 msgid "more than %s"
 msgstr ""
 
 #. translators: %s: a number
-#: templates/app/report-ask.php:210
+#: templates/app/report-ask.php:211
 #, php-format
 msgid "at least %s"
 msgstr ""
 
 #. translators: %s: a number
-#: templates/app/report-ask.php:212
+#: templates/app/report-ask.php:213
 #, php-format
 msgid "less than %s"
 msgstr ""
 
 #. translators: %s: a number
-#: templates/app/report-ask.php:214
+#: templates/app/report-ask.php:215
 #, php-format
 msgid "at most %s"
 msgstr ""
 
 #. translators: %s: a number
-#: templates/app/report-ask.php:216
+#: templates/app/report-ask.php:217
 #, php-format
 msgid "exactly %s"
 msgstr ""
 
-#: templates/app/report-ask.php:217
+#: templates/app/report-ask.php:218
 msgid "lowest first"
 msgstr ""
 
-#: templates/app/report-ask.php:217
+#: templates/app/report-ask.php:218
 msgid "highest first"
 msgstr ""
 
 #. translators: %s: an earlier period, for example "01 Nov – 23 Nov 2026"
-#: templates/app/report-ask.php:221
+#: templates/app/report-ask.php:222
 #, php-format
 msgid "compared with %s"
 msgstr ""
 
-#: templates/app/report-ask.php:230
+#: templates/app/report-ask.php:231
 msgid "Open Requests"
 msgstr ""
 
-#: templates/app/report-ask.php:230
+#: templates/app/report-ask.php:231
 msgid "Open the week in Attendance"
 msgstr ""
 
-#: templates/app/report-ask.php:235
+#: templates/app/report-ask.php:236
 msgid "Groq is working on your question…"
 msgstr ""
 
-#: templates/app/report-ask.php:235
+#: templates/app/report-ask.php:236
 msgid "Gemini is working on it… This can take up to a minute."
 msgstr ""
 
-#: templates/app/report-ask.php:235
+#: templates/app/report-ask.php:236
 msgid "The question could not be sent. Try again."
 msgstr ""
 
-#: templates/app/report-ask.php:237
+#: templates/app/report-ask.php:238
 msgid "Your question"
 msgstr ""
 
-#: templates/app/report-ask.php:237
+#: templates/app/report-ask.php:238
 msgid "e.g. Who was absent more than 2 days last week?"
 msgstr ""
 
-#: templates/app/report-ask.php:238
+#: templates/app/report-ask.php:239
 msgid "Ask"
 msgstr ""
 
 #. translators: %d: questions left today
-#: templates/app/report-ask.php:241
+#: templates/app/report-ask.php:242
 #, php-format
 msgid "%d question left today."
 msgid_plural "%d questions left today."
@@ -19340,17 +19348,17 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: questions left today
-#: templates/app/report-ask.php:241
+#: templates/app/report-ask.php:242
 msgid "Sent to Groq: your question, report context and a sample of matching rows with names and figures."
 msgstr ""
 
 #. translators: %d: questions left today
-#: templates/app/report-ask.php:241
+#: templates/app/report-ask.php:242
 msgid "Sent to Google: your question, and the department and employee names in the answer with their numbers only."
 msgstr ""
 
 #. translators: %d: questions left today
-#: templates/app/report-ask.php:241
+#: templates/app/report-ask.php:242
 msgid "Sent to Google: your question, and the department and employee names in the report with their numbers only."
 msgstr ""
 

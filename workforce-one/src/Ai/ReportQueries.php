@@ -18,9 +18,9 @@ if (!defined('ABSPATH')) exit;
 final class ReportQueries
 {
     public const QUERIES = ['attendance_totals', 'attendance_people', 'attendance_trend', 'leave_totals', 'leave_people', 'none'];
-    public const ATTENDANCE = ['attendance_rate', 'punctuality_rate', 'present', 'late', 'absent', 'late_minutes', 'early_minutes', 'missing_sign_out', 'commitment_rate', 'worked_minutes'];
+    public const ATTENDANCE = ['attendance_rate', 'punctuality_rate', 'present', 'late', 'absent', 'late_minutes', 'early_minutes', 'missing_sign_out', 'attended', 'commitment_rate', 'worked_minutes'];
     /** 3.31.212: computed for a question about them only, so the other tables keep their columns. */
-    public const ON_ASK = ['commitment_rate', 'worked_minutes'];
+    public const ON_ASK = ['attended', 'commitment_rate', 'worked_minutes'];
     public const TREND = ['rate', 'present', 'late', 'absent'];
     public const LEAVE = ['leave_days', 'approved_requests', 'pending_requests'];
     public const PERIODS = ['today', 'yesterday', 'this_week', 'last_week', 'this_month', 'last_month', 'custom'];
@@ -90,7 +90,7 @@ final class ReportQueries
             . "STEPS\n"
             . "1. WHO or HOW MUCH? \"who\" (مين, من, meen) = a *_people query" . ($sc ? ' (or schedule_day with category)' : '') . ". A total, a rate, \"how many days\" (كام, نسبة) = *_totals. \"which department\" (أنهي قسم) or ranking departments = *_totals with group_by.\n"
             . "2. METRIC: always the thing the question asks about, one of those beside the chosen query. اتأخر, تأخير, latest employees = late (times). دقايق أو ساعات التأخير = late_minutes. غاب, غياب, absent = absent (a department absent \"how many days\" is absent too, never leave). "
-            . "مشي بدري = early_minutes. مسجلش انصراف, missed a sign-out = missing_sign_out. ملتزم, الالتزام, multazem, committed = commitment_rate (days on time out of the days they had to come); the most committed = sort desc, not committed (مش ملتزم, the least committed) = sort asc. الالتزام بالمواعيد, punctuality = punctuality_rate. ساعات الشغل, worked hours = worked_minutes (value in minutes: 40 hours = 2400). نسبة الحضور = attendance_rate. جه في ميعاده, who arrived on time = present. إجازة, أجازات, agazat, leave = leave_days. A leave request not approved yet (معلقة, متوافقش عليها) = pending_requests.\n"
+            . "مشي بدري = early_minutes. مسجلش انصراف, missed a sign-out = missing_sign_out. ملتزم, الالتزام, multazem, committed = commitment_rate (days on time out of the days they had to come); the most committed = sort desc, not committed (مش ملتزم, the least committed) = sort asc. الالتزام بالمواعيد, punctuality = punctuality_rate. ساعات الشغل, worked hours = worked_minutes (value in minutes: 40 hours = 2400). نسبة الحضور = attendance_rate. حضر, جه, attended, came = attended (on time or late). جه في ميعاده, who arrived on time = present. إجازة, أجازات, agazat, leave = leave_days. A leave request not approved yet (معلقة, متوافقش عليها) = pending_requests.\n"
             . "3. CONDITION: \"more than 3\" = op gt, value 3. \"at least 3\" = gte. \"3 times\" exactly = eq. \"never\" = eq 0. \"who was late, absent, missing a sign-out, has pending requests\" with no number = op gt, value 0. "
             . "A ranking (أكتر واحد, the most, top 5) has op none, sort desc and limit. A total has op none.\n"
             . "4. PERIOD: a preset when it fits. One day = date (YYYY-MM-DD), or weekday, with this_week or last_week when said. Other ranges = custom with start and end, at most 93 days, never after today" . ($sc ? ' except in the schedule, which reaches the end of next week (next_week)' : '') . '. '
@@ -102,7 +102,7 @@ final class ReportQueries
             . "WHEN NOT SURE\n"
             . "A sensible reading exists: choose it; the manager sees how the question was read. "
             . "Only when two readings give different answers and neither is likelier: query none, reason unclear, and one short question in clarify (at most 150 characters). Never ask twice in a row, and never name an employee.\n"
-            . 'No query fits (why, opinions, predictions, pay): query none, reason ' . implode(', ', array_merge(self::REASONS, $r || $sc ? ['future'] : [])) . ", and in suggestion one close question the queries can answer (at most 150 characters), with no names of people the manager did not write.\n\n"
+            . 'No query fits (why, opinions, predictions, pay): query none, reason ' . implode(', ', array_merge(self::REASONS, $r || $sc ? ['future'] : [])) . ", and in suggestion one close question the queries can answer, as the manager would ask it, ending with a question mark (at most 150 characters), with no names of people the manager did not write.\n\n"
             . "LANGUAGE\nlanguage is \"ar\" for Arabic letters and for Arabic written in Latin letters and digits (\"meen et2akhar el shahr da\"), else \"en\". Write clarify and suggestion in it; Arabic is Egyptian with Arabic-Indic digits.\n\n"
             . "EXAMPLES\n" . self::examplesText($ctx) . "\nFill every field. A field that does not apply is \"none\", \"\" or 0.\n" . self::ANSWER_ONLY;
     }
@@ -187,13 +187,13 @@ final class ReportQueries
     }
 
     /**
-     * The two measures no report has: commitment, days on time out of the days with an answer (late and absent both count against it;
+     * The measures no report has: attended (on time or late: "present" alone is on time only), commitment, days on time out of the days with an answer (late and absent both count against it;
      * leave and holidays do not count), and the time worked. @param array<string,mixed> $t EmployeeSummary's figures @return array<string,mixed>
      */
     public static function onAsk(array $t): array
     {
         $days = (int) ($t['present'] ?? 0) + (int) ($t['late'] ?? 0) + (int) ($t['absent'] ?? 0);
-        return $t + ['commitment_rate' => $days ? (int) round((int) ($t['present'] ?? 0) / $days * 100) : 0, 'worked_minutes' => max(0, (int) ($t['net_minutes'] ?? 0))];
+        return $t + ['attended' => (int) ($t['present'] ?? 0) + (int) ($t['late'] ?? 0), 'commitment_rate' => $days ? (int) round((int) ($t['present'] ?? 0) / $days * 100) : 0, 'worked_minutes' => max(0, (int) ($t['net_minutes'] ?? 0))];
     }
 
     /** A ranking ("who was late the most", "which department"): its first row is the answer, not how many rows there are. @param array<string,mixed> $plan */
@@ -244,7 +244,8 @@ final class ReportQueries
         }
         if (in_array($reason, ['unclear', 'out_of_scope', 'not_a_report_question', 'future'], true)) {
             $s = $clean($pick['suggestion'] ?? null);
-            if ($s !== '') return ['type' => 'suggest', 'text' => $s];
+            // It fills the box when pressed: a question, not "I can tell you ..." (3.31.212).
+            if ($s !== '' && (preg_match('/[?؟]\s*$/u', $s) || preg_match('/^(?:مين|كام|كم|انهي|أنهي|نسبة|إيه|من\s|ما\s|هل|who|how|which|what|when)\b/iu', $s))) return ['type' => 'suggest', 'text' => $s];
         }
         return $none;
     }
