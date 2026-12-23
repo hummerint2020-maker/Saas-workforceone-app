@@ -197,6 +197,9 @@ final class PickRepair
         }
         if (isset($pick['place']) && (in_array(ReportQueries::normaliseName($pick['place']), self::NO_PLACE, true)
             || ReportQueries::normaliseName($pick['place']) === ReportQueries::normaliseName((string) ($pick['employee_name'] ?? '')))) unset($pick['place']);
+        // A day or a period written where the place goes ("last Wednesday") is not a place.
+        if (isset($pick['place']) && preg_match('/^(?:يوم\s+)?(?:' . implode('|', self::DAY_WORDS) . '|' . implode('|', self::PERIOD_WORDS) . ')(?=$|\s)/u', ReportQueries::normaliseName($pick['place']))
+            && self::place($pick['place'], $departments + $teams, false) === '') unset($pick['place']);
         if (isset($pick['place'])) {
             $chosen = isset($pick['department']) || isset($pick['team']);
             if (($ref = self::place($pick['place'], $departments, false)) !== '') $pick['department'] = $ref;

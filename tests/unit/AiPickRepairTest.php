@@ -200,6 +200,7 @@ final class AiPickRepairTest extends TestCase
         // 6. The office is not a department.
         $this->assertTrue($this->plan(['query' => 'schedule_day', 'metric' => 'office', 'category' => 'office', 'period' => 'today', 'place' => 'المكتب'], 'مين في المكتب النهارده؟', true)['ok']);
         $this->assertTrue($pp(['place' => 'Mona', 'employee_name' => 'Mona'], 'Was Mona absent?')['ok']);
+        $this->assertSame([true, '2026-12-09'], array_values(array_intersect_key($pp(['place' => 'الأربع اللي فات', 'weekday' => 'wednesday', 'period' => 'custom', 'start' => '2026-12-02', 'end' => '2026-12-02'], 'مين غاب الأربع اللي فات؟'), ['ok' => 1, 'start' => 1])));
         // 7. A condition is never dropped in silence.
         $p = $this->plan(['query' => 'attendance_totals', 'metric' => 'late', 'op' => 'gt', 'value' => 3], 'كام موظف اتأخر أكتر من ٣ مرات؟');
         $this->assertSame(['attendance_people', 'gt', 3], [$p['query'], $p['op'], $p['value']]);

@@ -310,3 +310,7 @@ Left for later: §4 E's buttons, F, G, the thumbs-down of J, people's names (row
 
 Fixed: 1 to 13, 15, and 14 except one part. Not fixed: one single day "compared with the period before" is still compared with the day before it, not the same day of the week before.
 A name that matches only in part, or that the plugin does not know but the AI chose a department for, is answered with a note saying it is the closest one; a well-known department that is not in the list is refused.
+
+Measured again after these fixes, all 86 questions, same model: **84 right** (49 of the first 50, 21 of the 22, 14 of 14; the 14 are no longer fresh).
+The misses: "Top 5 latest employees in Q4" was answered by minutes late, not times late (left: both are fair readings, and the line under
+the answer says which); and "الأربع اللي فات" copied as a place (fixed, then asked again and right).
