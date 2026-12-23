@@ -44,7 +44,7 @@ $wfo_out('attendance', 'events today=' . (int) $wpdb->get_var($wpdb->prepare("SE
 $wfo_alerts = $wpdb->get_results($wpdb->prepare(
     "SELECT n.user_id, COUNT(*) AS c FROM {$wfo_p}ews_notifications n WHERE n.title = %s AND n.created_at >= %s GROUP BY n.user_id", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     'Extended Break Alert',
-    get_gmt_from_date($wfo_today . ' 00:00:00')
+    $wfo_today . ' 00:00:00' // created_at is the site's local time (current_time('mysql'))
 ), ARRAY_A);
 $wfo_to = ['company_admin' => 0, 'administrator' => 0, 'other' => 0];
 foreach ((array) $wfo_alerts as $wfo_row) {
@@ -54,7 +54,13 @@ foreach ((array) $wfo_alerts as $wfo_row) {
     $wfo_to[$wfo_key] += (int) $wfo_row['c'];
 }
 $wfo_out('break alerts', sprintf('today to company_admin=%d administrator=%d others=%d', $wfo_to['company_admin'], $wfo_to['administrator'], $wfo_to['other']));
-foreach (['ews_license_tick', 'ews_break_manager_escalation'] as $wfo_hook) {
-    $wfo_next = wp_next_scheduled($wfo_hook);
-    $wfo_out('next ' . str_replace(['ews_', '_manager_escalation'], ['', ''], $wfo_hook), $wfo_next ? gmdate('Y-m-d H:i', (int) $wfo_next) . ' UTC' : 'not scheduled');
+$wfo_next = wp_next_scheduled('ews_license_tick');
+$wfo_out('next licence', $wfo_next ? gmdate('Y-m-d H:i', (int) $wfo_next) . ' UTC' : 'not scheduled');
+// One break-alert event per open break, each with its own argument, so count them across the cron array.
+$wfo_breaks = [];
+foreach ((array) _get_cron_array() as $wfo_at => $wfo_hooks) {
+    foreach ((array) ($wfo_hooks['ews_break_manager_escalation'] ?? []) as $wfo_event) {
+        $wfo_breaks[] = (int) $wfo_at;
+    }
 }
+$wfo_out('break alerts due', $wfo_breaks === [] ? 'none' : count($wfo_breaks) . ', first ' . gmdate('Y-m-d H:i', min($wfo_breaks)) . ' UTC');
