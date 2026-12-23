@@ -18,3 +18,9 @@ Owner, 2026-12-24: use a UI skill as well. No skill by the name given ("ui sdk")
 one memorable thing per answer (the figure or the name) and the rest quiet; how the question was read is a sentence, not labels joined by
 dots; no card inside a card; motion only when the sheet opens; buttons say what they do ("Clear the conversation"); an empty sheet starts with
 questions to press.
+
+---
+
+# Technical design: 3.31.213' in t and 'Critical Files' in t: best=t
+s=best[best.index('# Technical design: 3.31.213'):]
+s=s.split('
