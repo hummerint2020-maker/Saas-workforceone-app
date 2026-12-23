@@ -14393,3 +14393,9 @@ msgstr "وصلت لحد العمالة اليومية النشطة في باقت
 
 msgid "Not recorded: the site is being prepared."
 msgstr "ما اتسجّلش: الموقع بيتجهّز."
+
+msgid "Long-break alerts reach the company admin"
+msgstr "تنبيهات البريك الطويل توصل لأدمن الشركة"
+
+msgid "The alert for a break longer than the limit also reaches the company admin, in the app and on the phone. On a site we host, it no longer reaches the support account. Off: exactly as today."
+msgstr "تنبيه البريك اللي عدّى الحد بيوصل كمان لأدمن الشركة، في البرنامج وعلى الموبايل. وفي المواقع اللي احنا مستضيفينها، مبيوصلش لحساب الدعم تاني. مقفولة: زي النهارده بالظبط."

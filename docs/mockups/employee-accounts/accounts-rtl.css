@@ -1,0 +1,28 @@
+/* Phase 9.4: the Account part of the Add Employee form, the Account column, the invitation email. Logical properties only. */
+.ea-account{margin:14px 0;padding:14px 16px;border:1px solid #dcdcde;border-radius:10px;background:#fff;max-width:640px}
+.ea-account h3{margin:0 0 6px;font-size:14px}
+.ea-account .ea-choice{display:block;margin:6px 0;line-height:1.5}
+.ea-account .ea-choice small{display:block;color:#646970;margin-inline-start:24px}
+.ea-account .ea-more{margin:8px 0 0 0;padding:10px 12px;background:#f6f7f7;border-radius:8px}
+.ea-note{display:flex;gap:8px;align-items:flex-start;margin:10px 0;padding:10px 12px;border-radius:8px;border:1px solid #c3c4c7;border-inline-start-width:4px;background:#fff;max-width:640px}
+.ea-note p{margin:0;line-height:1.6}
+.ea-note.is-info{border-inline-start-color:#72aee6;background:#f0f6fc}
+.ea-note.is-warn{border-inline-start-color:#dba617;background:#fcf9e8}
+.ea-note.is-bad{border-inline-start-color:#d63638;background:#fcf0f1}
+.ea-note.is-ok{border-inline-start-color:#00a32a;background:#edfaef}
+.ea-pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.ea-pill.is-ok{background:#e6f4ea;color:#1e6b3a}.ea-pill.is-wait{background:#f0f6fc;color:#135e96}
+.ea-pill.is-bad{background:#fde7e7;color:#8a1f1f}.ea-pill.is-off{background:#f0f0f1;color:#50575e}
+.ea-sub{display:block;color:#646970;font-size:12px;margin-top:3px}
+.ea-mail{max-width:560px;margin:24px auto;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:28px;font:15px/1.7 system-ui,sans-serif;color:#1d2327}
+.ea-mail h1{font-size:20px;margin:0 0 12px}.ea-mail .ea-btn{display:inline-block;margin:12px 0;padding:10px 18px;border-radius:8px;background:#2271b1;color:#fff;text-decoration:none;font-weight:600}
+.ea-mail small{color:#646970}
+.ea-feat{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;background:#fff;border:1px solid #dcdcde;border-radius:12px;margin:0 0 12px;max-width:760px}
+.ea-feat h3{margin:0;font-size:15px}.ea-feat p{margin:4px 0 0;color:#646970;line-height:1.5}
+.ea-toggle{width:38px;height:22px;border-radius:99px;background:#c3c4c7;position:relative;flex:none;margin-top:2px}
+.ea-toggle:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.ea-toggle.is-on{background:#2271b1}.ea-toggle.is-on:after{inset-inline-start:19px}
+.ea-alert{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(19,35,91,.08);margin:0 0 12px}
+.ea-alert b{display:block}.ea-alert p{margin:4px 0 0;color:#50575e;line-height:1.5}.ea-alert time{font-size:12px;color:#8c8f94}
+.ea-push{max-width:360px;margin:0 0 16px;padding:12px 14px;border-radius:14px;background:rgba(240,240,245,.95);box-shadow:0 4px 18px rgba(0,0,0,.12);font-size:14px}
+.ea-push b{display:block}

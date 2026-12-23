@@ -243,6 +243,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_lock.py "$S"
       - name: Company holidays are not leave days
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_holidays.py "$S"
+      - name: Long-break alerts reach the company admin (3.31.199)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_break_escalation.py "$S"
       - name: App frame, navigation and login (employee app)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_layout.py "$S"
       - name: Appearance (theme) and the app frame's phone bar

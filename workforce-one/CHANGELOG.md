@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.31.199
+### Long-break alerts reach the company admin (HQ PLAN.md 9.4; design `docs/tasks/employee-accounts.md` §2b, mockup `docs/mockups/employee-accounts/`)
+A new switch in Feature Configuration → Break Management, off by default. Off: the alert goes to the managers' roles and every
+Administrator, exactly as before.
+- On: the company admin (`wfo_company_admin`) gets the alert too, through the same channels (in the app, Web Push, WhatsApp if on).
+- On a site we host (the lockdown mu-plugin is loaded), the Administrators are left out: there the only Administrator is the
+  operator's support account, which until now received the names of every customer's staff.
+- Turning it on or off is written to the Audit Log. Limited mode still sends the alert.
+- On a hosted site only the operator can change it (the lockdown mu-plugin keeps the option), `new_company.sh` turns it on for
+  new companies and `update_company.sh` for the existing ones. It is never a plan feature (`FeatureLocks::LOCAL_ONLY`).
+- Tests: `tests/unit/BreakRecipientsTest.php`, `tests/e2e_break_escalation.py`.
+
 ## 3.31.198
 ### Licensing, phase 5: the site applies the subscription's mode, limits and features (HQ PLAN.md phase 5; design `docs/tasks/licensing-enforce.md`, mockups `docs/mockups/subscription-enforce/`)
 Off unless `WFO_HQ_URL` **and** `WFO_HQ_ENFORCE` are set in wp-config.php. With `WFO_HQ_URL` alone the site only observes, as in 3.31.197
