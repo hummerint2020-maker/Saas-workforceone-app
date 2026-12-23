@@ -318,6 +318,8 @@ final class PickRepair
         // "How many" is the count, not the names.
         if (!$who && $cat !== '' && preg_match('/(?:^|\s)كام\s|\bhow many\b|\bkam\b/u', $text)) { $pick['metric'] = $cat; unset($pick['category']); $cat = ''; }
         if ($who && $cat === '' && in_array($m, ReportQueries::CATEGORIES, true) && ($pick['group_by'] ?? 'none') === 'none') $pick['category'] = $m;
+        // The plan of a weekday with no week said is the coming one: "this week", filled in by the AI, would be the one that passed.
+        if (isset($pick['weekday']) && !isset($pick['date']) && ($pick['period'] ?? '') !== 'next_week' && !preg_match(self::WEEK, $text) && !preg_match(self::PASSED, $text)) unset($pick['period']);
         // "Who was in the office on Sunday" is the Sunday that passed.
         if (isset($pick['weekday']) && !isset($pick['date']) && !isset($pick['period']) && preg_match(self::WAS, $text)) {
             [$day] = self::day($pick, $ctx);

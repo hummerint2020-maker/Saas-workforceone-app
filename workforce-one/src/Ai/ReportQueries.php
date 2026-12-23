@@ -126,7 +126,7 @@ final class ReportQueries
         ['el ghiab kam el shahr da?', ['query' => 'attendance_totals', 'metric' => 'absent', 'op' => 'none', 'period' => 'this_month', 'language' => 'ar'], ''],
         ['أنهي قسم غيابه أكتر الشهر ده؟', ['query' => 'attendance_totals', 'metric' => 'absent', 'op' => 'none', 'group_by' => 'department', 'sort' => 'desc', 'period' => 'this_month', 'language' => 'ar'], 'admin'],
         ['طلبات متأخرة عند مين؟', ['query' => 'requests_overdue', 'metric' => 'overdue', 'op' => 'none', 'language' => 'ar'], 'requests'],
-        ['مين في المكتب يوم الأحد؟', ['query' => 'schedule_day', 'metric' => 'office', 'category' => 'office', 'weekday' => 'sunday', 'period' => 'this_week', 'language' => 'ar'], 'schedule'],
+        ['مين في المكتب يوم الأحد؟', ['query' => 'schedule_day', 'metric' => 'office', 'category' => 'office', 'weekday' => 'sunday', 'language' => 'ar'], 'schedule'],
     ];
 
     /** The examples as one sentence, for the instruction. @param array<string,mixed> $ctx */

@@ -129,6 +129,9 @@ final class AiPickRepairTest extends TestCase
     {
         $p = $this->plan(['query' => 'schedule_day', 'metric' => 'office', 'weekday' => 'sunday'], 'مين في المكتب يوم الأحد؟', true);
         $this->assertSame(['office', '2026-12-13'], [$p['category'], $p['start']]);
+        $this->assertSame('2026-12-13', $this->plan(['query' => 'schedule_day', 'metric' => 'office', 'weekday' => 'sunday', 'period' => 'this_week'], 'كام واحد هيكون في المكتب يوم الأحد؟', true)['start']);
+        $this->assertSame('2026-12-06', $this->plan(['query' => 'schedule_day', 'metric' => 'office', 'weekday' => 'sunday', 'period' => 'this_week'], 'مين كان في المكتب يوم الأحد؟', true)['start']);
+        $this->assertSame('2026-12-06', $this->plan(['query' => 'schedule_day', 'metric' => 'office', 'weekday' => 'sunday', 'period' => 'this_week'], 'مين في المكتب يوم الأحد الأسبوع ده؟', true)['start']);
         $p = $this->plan(['query' => 'schedule_day', 'metric' => 'office', 'weekday' => 'sunday'], 'مين كان في المكتب يوم الأحد؟', true);
         $this->assertSame('2026-12-06', $p['start']);
         $p = $this->plan(['query' => 'schedule_day', 'metric' => 'office', 'category' => 'office', 'weekday' => 'sunday'], 'كام واحد في المكتب يوم الأحد؟', true);
