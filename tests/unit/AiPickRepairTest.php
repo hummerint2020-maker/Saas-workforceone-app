@@ -172,4 +172,60 @@ final class AiPickRepairTest extends TestCase
         $this->assertSame('{"query":"attendance_people","value":3}', Q::safePick(['query' => 'attendance_people', 'metric' => 'salary of Mona', 'value' => 3, 'employee_name' => 'Mona', 'place' => 'x', 'start' => 'y'], $this->ctx()));
         $this->assertSame('', Q::safePick(['query' => 'none', 'reason' => 'unclear'], $this->ctx()));
     }
+
+    /** The review of 3.31.211: each question with the pick that was read wrongly. */
+    public function testTheReviewsQuestions(): void
+    {
+        $pp = function (array $pick, string $q, bool $more = true, array $over = []) { return $this->plan($pick + ['query' => 'attendance_people', 'metric' => 'absent', 'op' => 'gt', 'value' => 0], $q, $more, $over); };
+        // 1. A coming day is not the last one.
+        $p = $this->plan(['query' => 'leave_people', 'metric' => 'leave_days', 'weekday' => 'sunday', 'period' => 'next_week'], 'مين إجازة الأحد الجاي؟', true);
+        $this->assertSame(['schedule_people', '2026-12-13', '2026-12-13'], [$p['query'], $p['start'], $p['end']]);
+        $this->assertSame('2026-12-13', $this->plan(['query' => 'schedule_people', 'metric' => 'home_days', 'weekday' => 'sunday', 'period' => 'next_week'], 'مين هيشتغل من البيت يوم الأحد الجاي؟', true)['start']);
+        $this->assertSame('2026-12-13', $this->plan(['query' => 'leave_people', 'metric' => 'leave_days', 'weekday' => 'sunday'], 'Who will be on leave next Sunday?', true)['start']);
+        $this->assertSame('future', $pp(['weekday' => 'sunday'], 'مين غاب الأحد الجاي؟')['reason']);
+        $this->assertFalse($pp(['weekday' => 'sunday'], 'Who is absent next Sunday?', false)['ok']);
+        // 2. A date that was picked stays.
+        $this->assertSame('2026-11-05', $pp(['date' => '2026-11-05', 'weekday' => 'thursday'], 'مين غاب أول خميس في الشهر اللي فات؟')['start']);
+        $this->assertSame('2026-11-26', $pp(['date' => '2026-11-26', 'weekday' => 'thursday'], 'مين غاب الخميس قبل اللي فات؟')['start']);
+        // 3. Several days are not one.
+        foreach (['Who was absent on Sundays this month?', 'مين غاب أيام الأحد الشهر اللي فات؟', 'مين غاب كل أحد؟'] as $q) $this->assertSame('day', $pp(['weekday' => 'sunday', 'period' => 'this_month'], $q)['problem'], $q);
+        // 4. A limit or a comparison is not the period.
+        foreach (['كام يوم غاب أحمد لحد النهارده؟', 'How many absences did we have up to yesterday?', 'هل الغياب زاد عن الشهر اللي فات؟'] as $q)
+            $this->assertSame('2026-12-01', $this->plan(['query' => 'attendance_totals', 'metric' => 'absent', 'period' => 'this_month'], $q)['start'], $q);
+        // 5. Requests stay requests.
+        $p = $this->plan(['query' => 'requests_people', 'metric' => 'pending_requests', 'kind' => 'overtime', 'status' => 'waiting', 'op' => 'gt', 'value' => 0], 'مين عنده طلبات أوفرتايم مستنية؟', true);
+        $this->assertSame(['requests_people', 'waiting', 'overtime'], [$p['query'], $p['metric'], $p['kind']]);
+        $p = $this->plan(['query' => 'requests_totals', 'metric' => 'approved_requests', 'kind' => 'overtime'], 'كام طلب أوفرتايم اتوافق عليه؟', true);
+        $this->assertSame(['requests_totals', 'approved'], [$p['query'], $p['metric']]);
+        // 6. The office is not a department.
+        $this->assertTrue($this->plan(['query' => 'schedule_day', 'metric' => 'office', 'category' => 'office', 'period' => 'today', 'place' => 'المكتب'], 'مين في المكتب النهارده؟', true)['ok']);
+        $this->assertTrue($pp(['place' => 'Mona', 'employee_name' => 'Mona'], 'Was Mona absent?')['ok']);
+        // 7. A condition is never dropped in silence.
+        $p = $this->plan(['query' => 'attendance_totals', 'metric' => 'late', 'op' => 'gt', 'value' => 3], 'كام موظف اتأخر أكتر من ٣ مرات؟');
+        $this->assertSame(['attendance_people', 'gt', 3], [$p['query'], $p['op'], $p['value']]);
+        $p = $this->plan(['query' => 'attendance_totals', 'metric' => 'absent', 'op' => 'none', 'value' => 0], 'How many employees were absent this month?');
+        $this->assertSame(['attendance_people', 'gt', 0], [$p['query'], $p['op'], $p['value']]);
+        $p = $this->plan(['query' => 'attendance_totals', 'metric' => 'absent', 'group_by' => 'department', 'op' => 'gt', 'value' => 10], 'Which departments had more than 10 absences?');
+        $this->assertSame(['department', 'gt', 10, false], [$p['group_by'], $p['op'], $p['value'], Q::ranking($p, 'groups')]);
+        $this->assertSame(2, $this->plan(['query' => 'attendance_people', 'metric' => 'absent', 'op' => 'gt'], 'مين غاب أكتر من مرتين؟')['value']);
+        $this->assertSame('condition', $this->plan(['query' => 'attendance_people', 'metric' => 'absent', 'op' => 'gt'], 'مين غاب أكتر من اللازم؟')['problem']);
+        // 8. The negated forms.
+        foreach (['Who was absent no more than 3 days?' => 'lte', 'مين غاب مش أكتر من ٣ أيام؟' => 'lte', 'مين غاب ٣ أيام أو أكتر؟' => 'gte', 'Who was absent not less than 3 days?' => 'gte', 'مين غاب أكتر من ٣ أيام؟' => 'gt', 'Who was absent 3 days?' => 'eq'] as $q => $op)
+            $this->assertSame($op, $this->plan(['query' => 'attendance_people', 'metric' => 'absent', 'value' => 3], $q)['op'], $q);
+        // 9. Leave by its other words.
+        foreach (['كام يوم غياب مرضي الشهر ده؟', 'Vacation absences last month?', 'Which department has more leaves than absences?'] as $q) $this->assertSame('leave_totals', $this->plan(['query' => 'leave_totals', 'metric' => 'leave_days'], $q)['query'], $q);
+        // 10. The place that was written wins; a close one is said.
+        $of = function (array $pick, array $d, array $t = []) { return R::fix($pick + ['query' => 'attendance_totals', 'metric' => 'late'], $this->ctx(), 'x', $d, $t); };
+        $this->assertSame('t1', $of(['place' => 'Support'], ['d1' => 'Support Operations'], ['t1' => 'Support'])['pick']['team']);
+        $f = $of(['place' => 'Sales'], ['d1' => 'Sales Support']);
+        $this->assertSame(['d1', ['near_place']], [$f['pick']['department'], $f['notes']]);
+        $this->assertSame('d2', $of(['department' => 'd1', 'place' => 'الموارد البشرية'], self::DEPTS)['pick']['department']);
+        $this->assertSame('out_of_scope', $this->plan(['query' => 'attendance_totals', 'metric' => 'late', 'department' => 'd1', 'place' => 'Marketing'], 'x')['reason']);
+        $this->assertSame(['near_place'], $of(['department' => 'd1', 'place' => 'البيع بالجملة'], self::DEPTS)['notes']);
+        // 14, 15.
+        $this->assertSame(['2026-09-01', '2026-10-31'], Q::comparePeriod('custom', '2026-10-01', '2026-11-30', 'previous_month'));
+        $this->assertSame(['2026-11-29', '2026-12-03'], $this->plan(['query' => 'attendance_totals', 'metric' => 'late', 'period' => 'custom', 'start' => '2026-12-06', 'end' => '2026-12-10', 'compare' => 'previous_period'], 'x')['compare']);
+        $this->assertSame('early_minutes', $this->plan(['query' => 'attendance_people'], 'مين عمل انصراف مبكر؟')['metric']);
+        $this->assertSame([], $this->plan(['query' => 'attendance_people', 'metric' => 'absent', 'group_by' => 'department'], 'Who was absent the most?', false, ['admin' => false])['notes']);
+    }
 }

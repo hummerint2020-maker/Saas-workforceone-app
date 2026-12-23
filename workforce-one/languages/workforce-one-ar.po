@@ -14992,3 +14992,6 @@ msgstr "محسوبة لحد النهارده: باقي الفترة لسه ما�
 
 msgid "Your reports have one department, so this is its own figure."
 msgstr "التقارير عندك فيها قسم واحد، فده رقم القسم ده."
+
+msgid "No department or team has exactly the name you wrote. This is the closest one."
+msgstr "مفيش قسم أو فريق بالاسم اللي كتبته بالظبط. ده أقرب واحد."

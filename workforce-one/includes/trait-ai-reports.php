@@ -217,6 +217,10 @@ trait EWS_Ai_Reports_Trait {
     /** Sort matching rows before applying the user's requested list size. */
     private function air_rows(array $out,array $rows,array $plan){
         $m=$plan['metric'];
+        if($out['kind']==='groups'&&$plan['op']!=='')$rows=array_values(array_filter($rows,function($r)use($m,$plan){return ReportQueries::passes($r[$m]??0,$plan['op'],$plan['value']);}));
+        $ranking=ReportQueries::ranking($plan,(string)$out['kind']);
+        // A rate is ranked among those who have one: nobody expected at work is not "the lowest attendance".
+        if($ranking&&in_array($m,['attendance_rate','punctuality_rate'],true))$rows=array_values(array_filter($rows,function($r)use($m){return ($r['present']??0)+($r['late']??0)+($m==='attendance_rate'?($r['absent']??0):0)>0;}));
         usort($rows,function($a,$b)use($m,$plan){
             $c=($a[$m]??0)<=>($b[$m]??0);
             if(!$c)$c=strcasecmp((string)$a['name'],(string)$b['name']);
@@ -225,12 +229,13 @@ trait EWS_Ai_Reports_Trait {
         });
         foreach($rows as &$row)unset($row['_employee']);
         unset($row);
-        if($rows&&ReportQueries::ranking($plan,(string)$out['kind'])){
+        if($rows&&$ranking){
             // 3.31.211: who is first, with everyone who has the same figure; "the most" never shows one of several equal people.
-            $out['_ranking']=true;
+            $out['_ranking']=true;$out['_order']=$plan['sort'];
             $first=$rows[0][$m]??0;
             $ties=0;foreach($rows as $row){if(($row[$m]??0)!=$first)break;$ties++;}
-            if(isset($plan['display_limit'])&&$plan['display_limit']<$ties)$plan['display_limit']=min($ties,ReportQueries::MAX_ROWS);
+            $out['_ties']=$ties;
+            if($first!=0&&isset($plan['display_limit'])&&$plan['display_limit']<$ties)$plan['display_limit']=min($ties,ReportQueries::MAX_ROWS);
         }
         return $this->air_list_result($out,$rows,$plan);
     }
@@ -250,18 +255,19 @@ trait EWS_Ai_Reports_Trait {
         $map=['attendance_rate'=>'Attendance rate','punctuality_rate'=>'Punctuality','present'=>'Present','late'=>'Late','absent'=>'Absent','late_minutes'=>'Late (min)',
             'early_minutes'=>'Early Leave (min)','missing_sign_out'=>'Missing Sign-out','leave_days'=>'Leave','approved_requests'=>'Leave requests','pending_requests'=>'Leave requests','rate'=>'Attendance rate'];
         $defs=[];foreach(array_unique(array_merge([$res['metric']],(array)$res['columns'])) as $k){$label=$map[$k]??'';if($label!==''&&isset($def[$label]))$defs[$k]=$def[$label];}
-        $data=$res;unset($data['kind'],$data['_person'],$data['_ranking']);
+        $data=$res;unset($data['kind'],$data['_person'],$data['_ranking'],$data['_ties'],$data['_order']);
         $data['displayed_rows']=count($res['rows']);
+        if(!empty($res['_ranking']))unset($data['rows_total'],$data['displayed_rows']);   // who is first is the answer, not how many rows there are
         // The explanation gets 20 rows: the first of a list, the latest days of a trend (review 3.31.176, 5).
         $data['rows']=($res['kind']??'')==='trend'?array_slice($res['rows'],-ReportQueries::MAX_ROWS):array_slice($res['rows'],0,ReportQueries::MAX_ROWS);
-        return ['question'=>(string)$text,'language'=>$lang,'definitions'=>$defs]+$this->air_labels($data,(string)($res['kind']??''),$lang,!empty($res['_ranking']));
+        return ['question'=>(string)$text,'language'=>$lang,'definitions'=>$defs]+$this->air_labels($data,(string)($res['kind']??''),$lang,!empty($res['_ranking'])?(int)($res['_ties']??1):0,($res['_order']??'desc')==='desc');
     }
 
     /**
      * 3.31.191 (docs/tasks/ai-prompts.md items 1–2): the main number first ("headline"), and every date and duration written for the
      * reader in the answer's language (the AI copies them and never writes one). @param array<string,mixed> $d @return array<string,mixed>
      */
-    private function air_labels(array $d,$kind,$lang,$ranking=false){
+    private function air_labels(array $d,$kind,$lang,$ties=0,$most=true){
         $min=['late_minutes','early_minutes'];
         $mins=function($a)use($min,$lang){
             if(!is_array($a))return $a;
@@ -285,11 +291,12 @@ trait EWS_Ai_Reports_Trait {
         // The main number (review 3.31.191, 3): the people matching a condition, or a list's size; for a ranking or a group table its
         // first row, with whoever has the same figure (3.31.211).
         $m=(string)$d['metric'];
-        if($ranking&&isset($d['rows'][0]['name'])){
+        if($ties&&$most&&isset($d['rows'][0])&&($d['rows'][0][$m]??0)==0)$d['headline']=['what'=>'nobody: every figure is 0','metric'=>$m,'value'=>0];
+        elseif($ties&&isset($d['rows'][0]['name'])){
             $top=$d['rows'][0];
             $same=array_values(array_filter((array)$d['rows'],function($r)use($m,$top){return ($r[$m]??0)==($top[$m]??0);}));
-            $d['headline']=['what'=>'first in the ranking','metric'=>$m,'names'=>array_slice(array_column($same,'name'),0,5),'value'=>$top[$m]??0]+(isset($top[$m.'_text'])?['text'=>$top[$m.'_text']]:[])+(count($same)>5?['equal'=>count($same)]:[]);
-        }elseif(($kind==='people'&&!empty($d['filter']))||$kind==='list')$d['headline']=['what'=>'matching','value'=>(int)($d['rows_total']??0)];
+            $d['headline']=['what'=>'first in the ranking','metric'=>$m,'names'=>array_slice(array_column($same,'name'),0,5),'value'=>$top[$m]??0]+(isset($top[$m.'_text'])?['text'=>$top[$m.'_text']]:[])+($ties>min(5,count($same))?['equal'=>$ties]:[]);
+        }elseif((in_array($kind,['people','groups'],true)&&!empty($d['filter']))||$kind==='list')$d['headline']=['what'=>'matching','value'=>(int)($d['rows_total']??0)];
         elseif($kind==='totals'&&is_array($d['totals']??null)&&isset($d['totals'][$d['metric']])){
             $m=(string)$d['metric'];
             $d['headline']=['metric'=>$m,'value'=>$d['totals'][$m]]+(isset($d['totals'][$m.'_text'])?['text'=>$d['totals'][$m.'_text']]:[]);
@@ -426,8 +433,10 @@ trait EWS_Ai_Reports_Trait {
         $r=$ask($data,$deadline);
         if($r['fail']&&$r['fail']['error']!=='unreadable')return [$r,null,['ok'=>false,'reason'=>'unclear'],''];
         [$pick,$plan,$problem]=$read($r['json']);
+        if($r['json']===null&&!$r['fail'])$r['fail']=['error'=>'unreadable'];   // the answer was cut, not the question unclear
         if($problem===''||$deadline-time()<45)return [$r,$pick,$plan,''];
-        $why=['unreadable'=>'It was not complete JSON.','metric'=>'metric is missing, or does not belong to the query.','day'=>'date must be YYYY-MM-DD, or weekday a day of the week.',
+        $why=['unreadable'=>'It was not complete JSON.','metric'=>'metric is missing, or does not belong to the query.','day'=>'date must be YYYY-MM-DD, or weekday one day of the week; several days of one name cannot be asked together (then query none, reason out_of_scope).',
+            'condition'=>'op and value do not fit the query: a condition on people needs a *_people query, on departments group_by, and op needs its value.',
             'field'=>'A field has a value that is not allowed, or start and end are missing, reversed or more than 13 months ago.'][$problem];
         $r2=$ask($data+['try_again'=>['your_pick'=>is_array($r['json'])?$r['json']:null,'problem'=>$why]],time()+($provider==='gemini'?15:30));   // one request: no time is left for the first call's own tries
         [$pick2,$plan2,$problem2]=$r2['fail']?[null,[],'failed']:$read($r2['json']);

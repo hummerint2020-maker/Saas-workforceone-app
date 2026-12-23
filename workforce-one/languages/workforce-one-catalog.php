@@ -1918,6 +1918,7 @@ return [
 'No days recorded yet'=>['m'=>'attendance','r'=>['templates/app/correction-days.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'No days recorded yet.'=>['m'=>'daily_workers','r'=>['templates/admin/daily-workers.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'No department'=>['m'=>'attendance','r'=>['templates/admin/corrections.php','templates/admin/org-chart.php','templates/app/announcement-reads.php'],'n'=>3,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
+'No department or team has exactly the name you wrote. This is the closest one.'=>['m'=>'reports','r'=>['templates/app/report-ask.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'No email or account needed. The worker is added to %s from today.'=>['m'=>'daily_workers','r'=>['templates/app/dw-day.php'],'n'=>1,'c'=>'translators: %s: site','p'=>0,'j'=>0,'k'=>'ui'],
 'No email or account needed. The worker is in today\'s list for this site.'=>['m'=>'daily_workers','r'=>['includes/trait-daily-workers.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'No employee matches this search.'=>['m'=>'attendance','r'=>['templates/app/attendance.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],

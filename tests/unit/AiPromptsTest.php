@@ -66,6 +66,7 @@ final class AiPromptsTest extends TestCase
             $this->assertSame('STRING', $sch['properties']['suggestion']['type']);
             $this->assertContains('language', $sch['required']);
             $body = Groq::body('x', [], $sch);
+            $this->assertArrayNotHasKey('propertyOrdering', $body['response_format']['json_schema']['schema']);
             $this->assertSame('string', $body['response_format']['json_schema']['schema']['properties']['language']['type'] ?? 'string', 'Groq takes flat fields');
         }
         $this->assertSame('ar', Q::answerLanguage(['language' => 'ar'], 'meen et2akhar ennaharda?'));

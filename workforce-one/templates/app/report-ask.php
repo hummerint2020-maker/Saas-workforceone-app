@@ -186,6 +186,7 @@ if (!empty($more['lock'])) $examples[] = __('What changed in this week after it 
             }
             $said = (array) ($c['plan']['notes'] ?? []);
             if (in_array('until_today', $said, true)) echo '<p class="wfo-ai-note">' . esc_html__('Counted up to today: the rest of the period has not happened yet.', 'workforce-one') . '</p>';
+            if (in_array('near_place', $said, true)) echo '<p class="wfo-ai-note">' . esc_html__('No department or team has exactly the name you wrote. This is the closest one.', 'workforce-one') . '</p>';
             if (in_array('own_department', $said, true)) echo '<p class="wfo-ai-note">' . esc_html__('Your reports have one department, so this is its own figure.', 'workforce-one') . '</p>';
             ?>
             <div class="wfo-ai-foot"><span><?php

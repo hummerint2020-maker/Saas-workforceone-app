@@ -292,6 +292,7 @@ Measured on `gemini-3.5-flash-lite` (what the plugin picks for a new key) with s
 | | Before | After |
 |---|---|---|
 | The 50 questions of 3.31.191 | 19 of 42 answered (8 more: Google was busy) | 49 of 50 in one run; the one miss (eg-09) then fixed and passed |
+| 22 more, from §3 and with requests and the schedule | not measured | 22 of 22 |
 | 14 fresh questions, written after the work and asked once | not measured | 14 of 14 |
 
 The 50 questions were used while the rules were written, so their figure is flattering; the 14 fresh ones are the fairer sign, and a small one.
@@ -304,3 +305,8 @@ planner's retry without thinking was not added; Groq's own retry on 5xx was not 
 Added: "the weekday that is today" is asked by the plugin's rule, not the model's; the period named in the question wins over a different preset.
 
 Left for later: §4 E's buttons, F, G, the thumbs-down of J, people's names (row 25), groups compared (row 27), two departments (row 13).
+
+## Review (Opus, read only): 15 findings
+
+Fixed: 1 to 13, 15, and 14 except one part. Not fixed: one single day "compared with the period before" is still compared with the day before it, not the same day of the week before.
+A name that matches only in part, or that the plugin does not know but the AI chose a department for, is answered with a note saying it is the closest one; a well-known department that is not in the list is refused.

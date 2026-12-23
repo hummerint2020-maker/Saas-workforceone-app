@@ -169,11 +169,11 @@ check('...the box shows 3 questions, 17 left', j.get('html', '').count('class="w
 for name, r, code in [('a department that was not sent', reply({'query': 'attendance_totals', 'metric': 'late', 'department': 'd99'}), 'ai_scope'),
                       ('an unknown field', reply({'query': 'attendance_totals', 'sql': 'DROP TABLE x'}), 'ai_unclear'),
                       ('"none"', reply({'query': 'none', 'reason': 'not_a_report_question'}), 'ai_not_report'),
-                      ('an unfinished reply', reply({'query': 'attendance_totals'}, finish='MAX_TOKENS'), 'ai_unclear'),
+                      ('an unfinished reply', reply({'query': 'attendance_totals'}, finish='MAX_TOKENS'), 'ai_unreadable'),
                       ('an employee not in the reports', reply({'query': 'attendance_totals', 'metric': 'late', 'employee_name': 'Nobody Here'}), 'ai_person')]:
     queue(r)
     st, j = ask(adm, 'test ' + name)
-    n = 2 if code == 'ai_unclear' else 1   # 3.31.211: what could not be read or used is asked once more
+    n = 2 if code in ('ai_unclear', 'ai_unreadable') else 1   # 3.31.211: what could not be read or used is asked once more
     log = sent()
     check('refused, %s: %s, %d request(s), nothing explained' % (name, code, n), st == 409 and j.get('code') == code and len(log) == n, (st, j.get('code'), len(log)))
     if n == 2: check('...the second says why, with the same question', 'try_again' in data_of(log[1]) and data_of(log[1]).get('question') == 'test ' + name and 'try_again' not in data_of(log[0]), data_of(log[-1]))
@@ -197,6 +197,14 @@ queue(reply({'query': 'attendance_totals', 'metric': 'absent', 'group_by': 'depa
 st, j = ask(adm, 'Which department was absent the most?')
 d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
 check('which department: its name is the main point', (d2.get('headline') or {}).get('names') == ['Ops'], d2.get('headline'))
+queue(reply(dict(pick, metric='early_minutes', op='none', value=0, limit=1, sort='desc')), reply({'answer': 'Nobody.'}))
+st, j = ask(adm, 'Who left early the most that day?')
+d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
+check('a ranking where every figure is 0 names nobody', (d2.get('headline') or {}).get('what', '').startswith('nobody') and 'names' not in d2['headline'] and '_ties' not in d2, d2.get('headline'))
+queue(reply({'query': 'attendance_totals', 'metric': 'absent', 'group_by': 'department', 'op': 'gt', 'value': 1, 'period': 'custom', 'start': DAY, 'end': DAY}), reply({'answer': 'None.'}))
+st, j = ask(adm, 'Which departments had more than 1 absence?')
+d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
+check('departments with a condition: only those that meet it', d2.get('rows') == [] and (d2.get('headline') or {}).get('value') == 0, (d2.get('rows'), d2.get('headline')))
 queue(reply({'query': 'attendance_totals', 'metric': 'late', 'place': 'المبيعات', 'period': 'custom', 'start': DAY, 'end': DAY}), reply({'answer': 'مرة واحدة.'}))
 st, j = ask(adm, 'التأخير في المبيعات')
 d2 = data_of(sent()[1]) if len(sent()) == 2 else {}

@@ -186,8 +186,9 @@ final class ReportQueries
     /** A ranking ("who was late the most", "which department"): its first row is the answer, not how many rows there are. @param array<string,mixed> $plan */
     public static function ranking(array $plan, string $kind): bool
     {
+        if ($plan['op'] !== '' && !($plan['op'] === 'gt' && $plan['value'] === 0)) return false;
         if ($kind === 'groups') return true;
-        return $kind === 'people' && (int) ($plan['display_limit'] ?? PHP_INT_MAX) <= self::MAX_ROWS && ($plan['op'] === '' || ($plan['op'] === 'gt' && $plan['value'] === 0));
+        return $kind === 'people' && (int) ($plan['display_limit'] ?? PHP_INT_MAX) <= self::MAX_ROWS;
     }
 
     /** The language the answer is written in: the pick's when valid (Franco-Arabic is "ar"), else from the letters. @param array<string,mixed>|null $pick */
@@ -653,6 +654,8 @@ final class ReportQueries
         $whole = $first && $e === gmdate('Y-m-t', strtotime($s . ' 12:00'));
         if ($compare === 'previous_month' || $whole || ($first && $period === 'this_month')) {
             $b = self::monthBack($s);
+            $end = $s !== $e && $e === gmdate('Y-m-t', strtotime($e . ' 12:00'));   // to the end of a month: to the end of the one before
+            if ($end && !$whole) return [$b, gmdate('Y-m-t', strtotime(self::monthBack($e) . ' 12:00'))];
             return [$b, $whole ? gmdate('Y-m-t', strtotime($b . ' 12:00')) : self::monthBack($e)];
         }
         if (in_array($period, ['this_week', 'last_week'], true)) return [gmdate('Y-m-d', strtotime($s . ' 12:00') - 7 * 86400), gmdate('Y-m-d', strtotime($e . ' 12:00') - 7 * 86400)];
