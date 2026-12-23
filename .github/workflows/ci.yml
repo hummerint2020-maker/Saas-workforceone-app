@@ -403,6 +403,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" S="$S" node tests/approvals_overdue_browser.js
       - name: Announcements in a browser (four widths, both directions, dark; the writing form and its live count; no JavaScript)
         run: WP_CLI="wp --path=$WP" S="$S" node tests/announcements_browser.js
+      - name: A press is felt in a browser (buttons, links until the next page, forms show they are working, reduced motion)
+        run: WP_CLI="wp --path=$WP" S="$S" node tests/press_feedback_browser.js
       - name: Feature Configuration's new layout in a browser (tabs, search, a Save per card without a reload, the confirmation inside the page, someone else's save, view-only, no JavaScript, Arabic on a phone)
         run: WP_CLI="wp --path=$WP" FT_SHOTS="$S" node tests/features_tabs_browser.js
       - name: HR letters in a browser (the request sheet, approve and download, template chips, a phone)

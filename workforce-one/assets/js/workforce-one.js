@@ -50,7 +50,8 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
     function ewsIsTimeForm(f){var a=f.querySelector('input[name="action"]');return !!(a&&(a.value==="ews31_time_event"||a.value==="ews_presence_qr_signin"));}
     // The Sign In / Sign Out buttons have no type (a button in a form sends it): the guard looked only at type=submit, so a press
     // showed nothing and every later press was ignored without a word (3.31.192). Their forms count those buttons too.
-    function ewsSubmitters(form){return form.querySelectorAll(ewsIsTimeForm(form)?"button:not([type]),button[type=submit],input[type=submit]":"button[type=submit],input[type=submit]");}
+    // Every form since 3.31.207: a button without a type (Leave, Schedule, Attendance) said nothing when pressed (owner).
+    function ewsSubmitters(form){return form.querySelectorAll("button:not([type]),button[type=submit],input[type=submit]");}
     function ewsUnlock(form){
         form.dataset.ewsSubmitting="";
         ewsSubmitters(form).forEach(function(btn){
@@ -683,4 +684,22 @@ document.addEventListener("DOMContentLoaded",function(){if(document.querySelecto
     }
     document.addEventListener("touchend",end);
     document.addEventListener("touchcancel",end);
+})();
+/* A press is felt (3.31.207, owner): everything that can be pressed answers at once (app-shell.css, :active), and a link that opens
+   another page stays marked until that page is there, so a slow connection does not look like a missed tap. */
+(function(){
+    // iPhone Safari shows :active only on a page that listens to touches.
+    document.addEventListener("touchstart",function(){},{passive:true});
+    function clear(){document.querySelectorAll(".wfo-going").forEach(function(a){a.classList.remove("wfo-going");a.removeAttribute("aria-busy");});}
+    window.addEventListener("click",function(e){
+        if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!e.target.closest)return;
+        var a=e.target.closest("a[href]");
+        if(!a||!a.closest(".wfo-app")||a.hasAttribute("download")||(a.target&&a.target!=="_self"))return;
+        var u;try{u=new URL(a.href,location.href);}catch(x){return;}
+        // A file (an export, a PDF) opens no page, and a place on this page needs no wait.
+        if(u.origin!==location.origin||/\/admin-post\.php$/.test(u.pathname)||(u.hash&&u.pathname+u.search===location.pathname+location.search))return;
+        clear();a.classList.add("wfo-going");a.setAttribute("aria-busy","true");
+        setTimeout(clear,10000);
+    });
+    window.addEventListener("pageshow",clear);
 })();

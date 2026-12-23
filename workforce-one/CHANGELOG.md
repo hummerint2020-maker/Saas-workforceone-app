@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.31.207
+### A press is felt (owner, 2026-12-23: "any button I press does not make me feel I pressed it")
+- The whole employee app: a button, a menu item or a link gets a little smaller and darker while the finger is on it, on iPhone too. A link
+  that opens another page stays marked until that page is there, so a slow connection does not look like a missed tap. With "reduce motion" on,
+  only the dimming.
+- Buttons that send a form in Announcements, Leave, Schedule and Attendance showed nothing after a press: they show the spinner now, as the others.
+
 ## 3.31.206
 ### Announcements: tried by hand on a test site (owner, 2026-12-22)
 - A tall photo (a poster) is shown whole, not cut. Opening an announcement from the list also clears its notification in the bell.

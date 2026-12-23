@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.206
+Stable tag: 3.31.207
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.207 =
+* Every button and link in the employee app answers when it is pressed, and one that takes a while shows it is working.
 
 = 3.31.206 =
 * Announcements: a tall photo is shown whole, the bell clears when an announcement is read, numbers read the right way in Arabic, and a draft can be deleted.
