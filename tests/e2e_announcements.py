@@ -318,6 +318,13 @@ def main():
     a8 = planned(hr, 'Stopped by another')
     s = go(adm, hidden(form(page(adm, ann=a8, ann_act='reads'), 'ews_announce_withdraw')))
     check('someone else with "to anyone" stops a planned one; its writer is told', one(a8)['status'] == 'stopped' and any('Not sent: Stopped by another' == x['title'] for x in notes(ids['hr'][1])), s)
+    r = draft(hr, title='Withdrawn by another', body='x')
+    send(hr, r)
+    a8w = int(r['ann'])
+    go(adm, hidden(form(page(adm, ann=a8w, ann_act='reads'), 'ews_announce_withdraw')))
+    told = [x for x in notes(ids['hr'][1]) if x['title'] == 'Withdrawn: Withdrawn by another']
+    check('someone else withdraws a sent one; its writer is told once', one(a8w)['status'] == 'withdrawn' and len(told) == 1, told)
+    check('the second tab is "Sent" for who sees everyone\'s, "Sent by you" for a team writer', 'Sent by you' not in page(adm, ann_tab='sent') and 'Sent by you' in page(mgr, ann_tab='sent'))
     b1 = planned(hr, 'Sent meanwhile')
     stop = hidden(form(page(hr, ann=b1, ann_act='reads'), 'ews_announce_withdraw'))
     php("$wpdb->query(\"UPDATE {$p}ews_announcements SET send_at='\".current_time('mysql').\"' WHERE id=%d\");" % b1)
@@ -380,6 +387,7 @@ def main():
 
     # ---------------------------------------------------------------- withdraw, end
     s = go(hr, hidden(form(page(hr, ann=a11, ann_act='reads'), 'ews_announce_withdraw')))
+    check('its own writer withdrawing it gets no notification', not [x for x in notes(ids['hr'][1]) if x['title'].startswith('Withdrawn: With files')])
     check('withdrawn: out of the list, off the Dashboard, its photo closed, its notification says so', s.get('ann_done') == 'withdrawn' and 'With files' not in listed(rep) and rep.req(urls[0])[0] == 404 and 'was withdrawn' in page(rep, ann=a11), s)
     php("""$wpdb->query("UPDATE {$p}ews_announcements SET show_until='%s',new_too=0 WHERE id=%d");""" % (day(-1), a3))
     check('ended: the same, and the record stays', 'Twice' not in listed(out) and 'has ended' in page(out, ann=a3) and 'an-stats' in page(hr, ann=a3, ann_act='reads') and 'ews_announce_remind' not in page(hr, ann=a3, ann_act='reads'))

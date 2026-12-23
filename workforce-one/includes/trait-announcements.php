@@ -628,7 +628,8 @@ trait EWS_Announcements_Trait {
         }
         if(!$store->save($id,(int)$a->rev,['status'=>'withdrawn','withdrawn_at'=>$now,'withdrawn_by'=>get_current_user_id(),'updated_at'=>$now],['sent']))$this->announce_back(['ann'=>$id,'ann_act'=>'reads','ann_error'=>'changed']);
         $store->clearOutbox($id);
-        $this->audit('announcement_withdrawn','announcement',$id,'');
+        $this->audit('announcement_withdrawn','announcement',$id,$own?'':'withdrawn by another writer');
+        if(!$own)$this->announce_tell_writer($a,'withdrawn');
         $this->announce_back(['ann'=>$id,'ann_act'=>'reads','ann_done'=>'withdrawn']);
     }
 

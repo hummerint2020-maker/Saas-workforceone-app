@@ -115,7 +115,8 @@ trait EWS_Announcements_Send_Trait {
         $uid=$this->announce_author_uid($a);
         if(!$uid)return;
         $switched=switch_to_locale(get_user_locale($uid));
-        $this->notify($uid,'announcement',sprintf(/* translators: %s: the announcement's title */__('Not sent: %s','workforce-one'),(string)$a->title),$this->announce_stop_text($why),['entity_id'=>(int)$a->id,'url'=>$this->announce_url(['ann_tab'=>'sent']),'whatsapp'=>false]);
+        if($why==='withdrawn')$this->notify($uid,'announcement',sprintf(/* translators: %s: the announcement's title */__('Withdrawn: %s','workforce-one'),(string)$a->title),__('Someone who manages announcements withdrew it. It is no longer in anyone\'s list; who read it stays.','workforce-one'),['entity_id'=>(int)$a->id,'url'=>$this->announce_url(['ann'=>(int)$a->id,'ann_act'=>'reads']),'whatsapp'=>false]);
+        else $this->notify($uid,'announcement',sprintf(/* translators: %s: the announcement's title */__('Not sent: %s','workforce-one'),(string)$a->title),$this->announce_stop_text($why),['entity_id'=>(int)$a->id,'url'=>$this->announce_url(['ann_tab'=>'sent']),'whatsapp'=>false]);
         if($switched)restore_previous_locale();
     }
 

@@ -14824,3 +14824,10 @@ msgstr "يمكنك تذكيرهم بعد ساعة من الإرسال."
 
 msgid "Open the file"
 msgstr "افتح الملف"
+
+msgctxt "announcements tab"
+msgid "Sent"
+msgstr "المُرسلة"
+
+msgid "Someone who manages announcements withdrew it. It is no longer in anyone's list; who read it stays."
+msgstr "سحبه أحد المسؤولين عن الإعلانات. لم يعد في قائمة أحد، ويبقى سجل من قرأه."
