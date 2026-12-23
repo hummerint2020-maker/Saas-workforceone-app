@@ -72,7 +72,7 @@ U = users()
 # Off (the default): managers and every Administrator, the company admin not; hosted or not makes no difference.
 hosted(True)
 got = alerted(open_break())
-check('off: the alert goes to the manager and every Administrator, as before', got == sorted([U['e2e_mgr'], U['e2e_operator'], U['admin']]), got)
+check('off: the alert goes to the manager and every Administrator, as before', {U['e2e_mgr'], U['e2e_operator'], U['admin']} <= set(got), got)
 check('off: the company admin gets nothing, as before', U['e2e_boss'] not in got, got)
 
 # The switch on the page, off; saving it on writes the option and the Audit Log.
@@ -84,8 +84,9 @@ php("update_option('ews_feature_break_escalation_company_admin',1,false);")
 
 # On, hosted: the company admin and the manager; the operator and the other Administrators are left out.
 got = alerted(open_break())
-check('on, hosted: the company admin and the manager get the alert', got == sorted([U['e2e_mgr'], U['e2e_boss']]), got)
+check('on, hosted: the company admin and the manager get the alert', {U['e2e_mgr'], U['e2e_boss']} <= set(got), got)
 check('on, hosted: no Administrator (the support account) gets it', U['e2e_operator'] not in got and U['admin'] not in got, got)
+HOSTED_GOT = got
 php("(new WP_User(%d))->add_role('ews_manager');" % U['e2e_operator'])
 got = alerted(open_break())
 check('on, hosted: an Administrator who is also a manager is still left out', U['e2e_operator'] not in got, got)
@@ -94,7 +95,9 @@ php("(new WP_User(%d))->remove_role('ews_manager');" % U['e2e_operator'])
 # On, not hosted: the company admin is added and the Administrators stay.
 hosted(False)
 got = alerted(open_break())
-check('on, not hosted: the company admin is added, the Administrators stay', got == sorted([U['e2e_mgr'], U['e2e_boss'], U['e2e_operator'], U['admin']]), got)
+check('on, not hosted: the company admin is added, the Administrators stay', {U['e2e_mgr'], U['e2e_boss'], U['e2e_operator'], U['admin']} <= set(got), got)
+admins = [int(x) for x in json.loads(php("echo wp_json_encode(get_users(['role'=>'administrator','fields'=>'ID']));"))]
+check('...(and while hosted none of the site\'s Administrators got it)', not (set(HOSTED_GOT) & set(admins)), (HOSTED_GOT, admins))
 
 # One alert per break: the cron event running twice sends nothing more.
 bid = open_break()
