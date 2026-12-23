@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.199
+Stable tag: 3.31.200
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.200 =
+* Employees: a new switch (off by default) makes the account when you add an employee: an email invitation to set their own password, a password you give, an existing user, or none yet; the list shows each account and can send the invitation again.
 
 = 3.31.199 =
 * Breaks: a new switch (off by default) sends the long-break alert to the company admin too; on a site we host it then no longer reaches the support account.

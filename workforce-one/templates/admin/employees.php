@@ -27,6 +27,8 @@
  * @var bool $org              the organization chart is on (3.31.97): job titles are shown and edited
  * @var bool $title_required   a job title is required when adding an employee
  * @var string[] $titles       the job titles in use, suggested while typing
+ * @var bool $accounts         employee accounts by invitation are on and this person may create users (3.31.200)
+ * @var array<int,array{status:string,user:int,sent_at:int}> $account_status  employee id => the Account column (3.31.200)
  */
 if (!defined('ABSPATH')) exit;
 use WorkforceOne\Support\Picker;
@@ -67,7 +69,22 @@ $pager = static function () use ($paged, $pages, $total, $search, $page_url) {
     <?php if ($org): ?><p><input name="job_title" list="ews-pick-titles" autocomplete="off" maxlength="120" placeholder="<?php echo esc_attr($title_required ? 'Job Title' : 'Job Title (optional)'); ?>" aria-label="Job Title" style="width:100%"<?php echo $title_required ? ' required' : ''; ?>></p><?php endif; ?>
     <p><input name="domain_name" required placeholder="Domain Name" style="width:100%"></p>
     <p><input type="email" name="email" required placeholder="Employee Email" style="width:100%"></p>
+    <?php if (!empty($accounts)): ?>
+    <fieldset class="ews-account" style="border:1px solid #dcdcde;padding:10px 12px;margin:0 0 1em">
+        <legend><strong><?php esc_html_e('Account', 'workforce-one'); ?></strong></legend>
+        <p style="margin:.3em 0"><label><input type="radio" name="account_mode" value="invite" checked data-ews-account> <?php esc_html_e('Send an invitation by email', 'workforce-one'); ?></label><br><small><?php esc_html_e('They get a link to set their own password. The link works for 24 hours.', 'workforce-one'); ?></small></p>
+        <p style="margin:.3em 0"><label><input type="radio" name="account_mode" value="password" data-ews-account> <?php esc_html_e('Set a password now', 'workforce-one'); ?></label><br><small><?php esc_html_e('You give them the password yourself. It is not shown again after saving.', 'workforce-one'); ?></small></p>
+        <p style="margin:.3em 0"><label><input type="radio" name="account_mode" value="existing" data-ews-account> <?php esc_html_e('Link an existing user', 'workforce-one'); ?></label></p>
+        <p style="margin:.3em 0"><label><input type="radio" name="account_mode" value="none" data-ews-account> <?php esc_html_e('No account yet', 'workforce-one'); ?></label><br><small><?php esc_html_e('You can send the invitation later from the list.', 'workforce-one'); ?></small></p>
+        <p data-ews-account-for="invite password"><input name="account_login" autocomplete="off" maxlength="60" pattern="[a-z0-9][a-z0-9._\-]{1,58}[a-z0-9]" placeholder="<?php esc_attr_e('Login name (lowercase letters and digits)', 'workforce-one'); ?>" aria-label="<?php esc_attr_e('Login name', 'workforce-one'); ?>" style="width:100%"></p>
+        <p data-ews-account-for="password"><input type="password" name="account_password" autocomplete="new-password" minlength="12" placeholder="<?php esc_attr_e('Password (at least 12 characters)', 'workforce-one'); ?>" aria-label="<?php esc_attr_e('Password', 'workforce-one'); ?>" style="width:100%"></p>
+        <p data-ews-account-for="invite password"><label><input type="checkbox" name="account_link_existing" value="1"> <?php esc_html_e('If this email already belongs to a user on the site, link the employee to that user (their password and role are not changed)', 'workforce-one'); ?></label></p>
+        <p data-ews-account-for="existing"><input name="wp_user_ref" list="ews-pick-users" autocomplete="off" placeholder="Link WordPress User (type to search)" style="width:100%"></p>
+    </fieldset>
+    <script>(function(){var f=document.currentScript.parentNode;function show(){var m=(f.querySelector('[data-ews-account]:checked')||{}).value||'invite';f.querySelectorAll('[data-ews-account-for]').forEach(function(p){p.hidden=(' '+p.getAttribute('data-ews-account-for')+' ').indexOf(' '+m+' ')<0;});}f.addEventListener('change',show);show();})();</script>
+    <?php else: ?>
     <p><input name="wp_user_ref" list="ews-pick-users" autocomplete="off" placeholder="Link WordPress User (type to search)" style="width:100%"></p>
+    <?php endif; ?>
     <p><select name="department_id" style="width:100%"><?php $options($department_names, 0, '-- No Department --'); ?></select></p>
     <p><input name="supervisor_employee_ref" list="ews-pick-employees" autocomplete="off" placeholder="Direct Supervisor (type to search)" style="width:100%"></p>
     <p><select name="default_shift_id" style="width:100%"><?php $options($shifts, 0, '-- Company Working Hours --'); ?></select></p>
@@ -94,7 +111,13 @@ $pager = static function () use ($paged, $pages, $total, $search, $page_url) {
         <?php if ($org): ?><td><input form="<?php echo esc_attr($f); ?>" name="job_title" list="ews-pick-titles" autocomplete="off" maxlength="120" value="<?php echo esc_attr((string) ($r->job_title ?? '')); ?>" placeholder="No job title" aria-label="<?php echo esc_attr('Job title of ' . $r->name); ?>"></td><?php endif; ?>
         <td><input form="<?php echo esc_attr($f); ?>" name="domain_name" value="<?php echo esc_attr($r->domain_name); ?>" required></td>
         <td><input form="<?php echo esc_attr($f); ?>" type="email" name="email" value="<?php echo esc_attr($r->email); ?>" required></td>
-        <td><input form="<?php echo esc_attr($f); ?>" name="wp_user_ref" list="ews-pick-users" autocomplete="off" value="<?php echo esc_attr($user_label((int) $r->wp_user_id)); ?>" placeholder="Not linked" aria-label="<?php echo esc_attr('WordPress user of ' . $r->name); ?>"></td>
+        <td><input form="<?php echo esc_attr($f); ?>" name="wp_user_ref" list="ews-pick-users" autocomplete="off" value="<?php echo esc_attr($user_label((int) $r->wp_user_id)); ?>" placeholder="Not linked" aria-label="<?php echo esc_attr('WordPress user of ' . $r->name); ?>">
+            <?php if (!empty($accounts) && isset($account_status[$id])): $acc = $account_status[$id]; $labels = ['none' => __('No account', 'workforce-one'), 'linked' => __('Linked', 'workforce-one'), 'sent' => __('Invitation sent', 'workforce-one'), 'expired' => __('Link expired', 'workforce-one'), 'accepted' => __('Accepted', 'workforce-one')]; ?>
+            <br><small class="ews-account-state" data-account="<?php echo esc_attr($acc['status']); ?>"><?php echo esc_html($labels[$acc['status']] ?? ''); ?><?php if ($acc['status'] === 'sent' && $acc['sent_at']): ?> · <?php echo esc_html(sprintf(/* translators: %s: time since the invitation was sent, e.g. "2 hours" */ __('%s ago', 'workforce-one'), human_time_diff($acc['sent_at']))); ?><?php endif; ?></small>
+            <?php if ((int) $r->active && in_array($acc['status'], ['none', 'sent', 'expired'], true)): ?>
+            <br><button form="ews-invite-<?php echo (int) $id; ?>" class="button button-small" title="<?php echo esc_attr(sprintf(/* translators: %s: email address */ __('Goes to %s', 'workforce-one'), $r->email)); ?>"><?php echo esc_html($acc['status'] === 'none' ? __('Send invitation', 'workforce-one') : __('Resend invitation', 'workforce-one')); ?></button>
+            <?php endif; ?>
+            <?php endif; ?></td>
         <td><select form="<?php echo esc_attr($f); ?>" name="department_id"><?php $options($department_names, (int) ($r->department_id ?? 0), '-- No Department --'); ?></select></td>
         <td><input form="<?php echo esc_attr($f); ?>" name="supervisor_employee_ref" list="ews-pick-employees" autocomplete="off" value="<?php echo esc_attr($person((int) $e['supervisor_id'])); ?>" placeholder="No supervisor" aria-label="<?php echo esc_attr('Supervisor of ' . $r->name); ?>"></td>
         <td><select form="<?php echo esc_attr($f); ?>" name="team_ids[]" multiple size="3" style="min-width:180px">
@@ -115,5 +138,8 @@ $pager = static function () use ($paged, $pages, $total, $search, $page_url) {
 <?php endforeach; ?>
 <?php if (!$employees): ?><tr><td colspan="<?php echo $org ? 12 : 11; ?>"><?php echo $search !== '' ? 'No employee matches this search.' : 'No employees yet.'; ?></td></tr><?php endif; ?>
 </tbody></table>
+<?php if (!empty($accounts)): foreach ($employees as $e): $id = (int) $e['row']->id; if (!isset($account_status[$id]) || !(int) $e['row']->active) continue; ?>
+<form id="ews-invite-<?php echo (int) $id; ?>" method="post" action="<?php echo esc_url($post_url); ?>" hidden><input type="hidden" name="action" value="ews_employee_invite"><input type="hidden" name="employee_id" value="<?php echo (int) $id; ?>"><?php wp_nonce_field('ews_employee_invite_' . $id); ?></form>
+<?php endforeach; ?><p class="description"><?php esc_html_e('A new invitation cancels the old link. At least a minute between sends, and 5 a day.', 'workforce-one'); ?></p><?php endif; ?>
 <div class="tablenav bottom" style="height:auto"><?php $pager(); ?></div>
 </div>

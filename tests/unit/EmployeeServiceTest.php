@@ -290,4 +290,41 @@ final class EmployeeServiceTest extends TestCase
         $this->assertSame(['max_employees 1'], $seats->calls);
         $this->assertSame('0', (string) $this->s->people->rows[5]->active, 'refused: the row is untouched');
     }
+
+    /** Employee accounts (3.31.200): the user is made inside the seat, linked to the row, and taken away again when the row fails. */
+    public function testCreateWithAccount(): void
+    {
+        $seats = new class implements \WorkforceOne\People\Seats {
+            /** @var string|null */ public $refuse = null;
+            public function within(string $limitKey, int $adding, callable $write) { return $this->refuse ?? $write(); }
+        };
+        $this->s->ports->seats = $seats;
+        $made = []; $undone = [];
+        $make = function () use (&$made) { $made[] = 77; return 77; };
+        $undo = function (int $id) use (&$undone): void { $undone[] = $id; };
+
+        // A full plan: no user made, no row.
+        $seats->refuse = 'seat_limit';
+        $this->assertSame(['error' => 'seat_limit', 'user' => 0], $this->svc->createWithAccount($this->form(['wp_user_id' => 0]), $make, $undo));
+        $this->assertSame([], $made, 'refused before the user is made');
+        $this->assertSame([], $this->s->w->only('people insert'));
+
+        // Saved: the row carries the new user.
+        $seats->refuse = null;
+        $this->assertSame(['error' => null, 'user' => 77], $this->svc->createWithAccount($this->form(['wp_user_id' => 0]), $make, $undo));
+        $this->assertSame(77, (int) $this->s->people->rows[501]->wp_user_id);
+        $this->assertSame([], $undone);
+
+        // The row fails: the new user is taken away again.
+        $this->s->w->fail['people.insert'] = true;
+        $made = [];
+        $this->assertSame(['error' => 'save', 'user' => 0], $this->svc->createWithAccount($this->form(['wp_user_id' => 0, 'domain_name' => 'other']), $make, $undo));
+        $this->assertSame([77], $undone);
+
+        // The user cannot be made: its error, and no row.
+        unset($this->s->w->fail['people.insert']);
+        $undone = [];
+        $this->assertSame(['error' => 'login_taken', 'user' => 0], $this->svc->createWithAccount($this->form(['wp_user_id' => 0, 'domain_name' => 'third']), function () { return 'login_taken'; }, $undo));
+        $this->assertSame([], $undone);
+    }
 }

@@ -108,6 +108,44 @@ final class EmployeeService
         return $r === null ? null : (string) $r;
     }
 
+    /**
+     * Adds an employee with a new WordPress user (employee accounts, 3.31.200, docs/tasks/employee-accounts.md §2a): inside the plan's seat,
+     * the user first, then the row linked to it; a row that cannot be saved takes the new user away again, and a full plan makes no user.
+     * The invitation email is the caller's, after this returns.
+     *
+     * @param array<string,mixed> $in the cleaned and checked form (wp_user_id is replaced)
+     * @param callable():(int|string) $makeUser the new user's id, or an error code
+     * @param callable(int):void $undoUser removes the user made by $makeUser
+     * @return array{error:?string,user:int}
+     */
+    public function createWithAccount(array $in, callable $makeUser, callable $undoUser): array
+    {
+        $made = 0;
+        $r = $this->ports->seats->within('max_employees', 1, function () use ($in, $makeUser, $undoUser, &$made): ?string {
+            $user = $makeUser();
+            if (!is_int($user) || $user <= 0) return is_string($user) && $user !== '' ? $user : 'save';
+            $in['wp_user_id'] = $user;
+            $error = $this->insertNew($in);
+            if ($error !== null) { $undoUser($user); return $error; }
+            $made = $user;
+            return null;
+        });
+        return $r === null ? ['error' => null, 'user' => $made] : ['error' => (string) $r, 'user' => 0];
+    }
+
+    /**
+     * Links a new WordPress user to an active employee who has none (employee accounts, 3.31.200: "Send invitation" from the list).
+     * The caller holds the employee-account lock. False when the employee is gone, archived or already linked, or on a database error.
+     */
+    public function linkNewUser(int $id, int $userId): bool
+    {
+        $row = $this->store->byId($id, true);
+        if (!$row || (int) $row->wp_user_id !== 0 || $userId <= 0) return false;
+        if (!$this->store->updateFields($id, ['wp_user_id' => $userId])) return false;
+        $this->ports->changed->changed($id, $userId);
+        return true;
+    }
+
     /** @param array<string,mixed> $in @return string|null */
     private function insertNew(array $in): ?string
     {

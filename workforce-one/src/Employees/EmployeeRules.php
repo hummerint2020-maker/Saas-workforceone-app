@@ -63,13 +63,27 @@ final class EmployeeRules
             'bad_gender' => 'Gender must be male or female.',
             'bad_date' => 'The hiring date must be written as YYYY-MM-DD.',
             'future_date' => 'The hiring date is in the future.',
+            // Employee accounts (3.31.200)
+            'login_bad' => 'The login name must be 3 to 60 lowercase letters, digits, dots, dashes or underscores.',
+            'login_taken' => 'That login name is taken. Try another.',
+            'email_exists_unlinked' => 'This email belongs to an existing user on the site, not linked to any employee. Tick "Link the employee to the user who has this email" and add again, or use another email.',
+            'email_user_taken' => 'The user with this email is linked to another employee. Use another email.',
+            'email_operator' => 'This email is reserved for the support account. Use the employee\'s own email.',
+            'password_weak' => 'The password is too weak: at least 12 characters.',
+            'not_invited' => 'This employee\'s WordPress user was not made by an invitation, so there is nothing to send.',
+            'invite_accepted' => 'This employee has already set their password.',
+            'invite_too_soon' => 'An invitation was sent less than a minute ago. Wait a little and try again.',
+            'invite_daily_cap' => 'Five invitations were sent to this employee today. Try again tomorrow.',
         ];
         return $messages[$code] ?? 'The employee could not be saved.';
     }
 
     public static function noticeMessage(string $key): ?string
     {
-        $messages = ['added' => 'Employee added.', 'updated' => 'Employee updated.', 'archived' => 'Employee archived.'];
+        $messages = ['added' => 'Employee added.', 'updated' => 'Employee updated.', 'archived' => 'Employee archived.',
+            // Employee accounts (3.31.200)
+            'invite_sent' => 'The invitation was sent. The link works for 24 hours.',
+            'invite_failed' => 'The employee is saved, but the invitation email failed. Check that the site can send email, then press "Resend invitation".'];
         return $messages[$key] ?? null;
     }
 }

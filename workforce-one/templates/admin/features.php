@@ -703,6 +703,10 @@ else esc_html_e('Ended', 'workforce-one');
     <label><span class="wfo-field-label">Flag a manager with more than</span><input type="number" name="org_wide_span" min="0" max="100" value="<?php echo (int) $org['wide_span']; ?>" style="width:90px"> direct reports<span style="display:block;color:#646970;font-size:12px;margin-top:4px">0 = never.</span></label>
     <label><span class="wfo-field-label">Job title</span><input type="checkbox" name="org_title_required" value="1" <?php checked((bool) $org['title_required']); ?>> Required when adding an employee</label>
 </div>
+<div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Employee accounts by invitation', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('When you add an employee you can make their account too: an email invitation to set their own password (the link works for 24 hours), a password you give them, an existing user, or none yet. The Employees list shows each account and can send the invitation again. Only for people who may create users (the company admin). Off: adding employees is exactly as today (link an existing user).', 'workforce-one'); ?></div></div>
+    <input type="hidden" name="employee_accounts_present" value="1"><?php $switch('employee_accounts_enabled', $on['employee_accounts']); ?>
+</div>
 </div>
 
 <?php $mark('splash'); ?><div class="wfo-feature-section">

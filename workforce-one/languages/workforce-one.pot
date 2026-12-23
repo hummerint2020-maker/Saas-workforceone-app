@@ -19877,3 +19877,87 @@ msgstr ""
 #: templates/admin/features.php:581
 msgid "The alert for a break longer than the limit also reaches the company admin, in the app and on the phone. On a site we host, it no longer reaches the support account. Off: exactly as today."
 msgstr ""
+
+msgid "Your Workforce One account at %s"
+msgstr ""
+
+msgid "Hello %s,"
+msgstr ""
+
+msgid "%s has made you a Workforce One account to sign in and out and send your requests."
+msgstr ""
+
+msgid "Your login name: %s"
+msgstr ""
+
+msgid "Set your password here:"
+msgstr ""
+
+msgid "The link works for 24 hours. If it has expired, ask your admin to send it again."
+msgstr ""
+
+msgid "If you did not expect this email, ignore it."
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Send an invitation by email"
+msgstr ""
+
+msgid "They get a link to set their own password. The link works for 24 hours."
+msgstr ""
+
+msgid "Set a password now"
+msgstr ""
+
+msgid "You give them the password yourself. It is not shown again after saving."
+msgstr ""
+
+msgid "Link an existing user"
+msgstr ""
+
+msgid "No account yet"
+msgstr ""
+
+msgid "You can send the invitation later from the list."
+msgstr ""
+
+msgid "Login name (lowercase letters and digits)"
+msgstr ""
+
+msgid "Login name"
+msgstr ""
+
+msgid "Password (at least 12 characters)"
+msgstr ""
+
+msgid "If this email already belongs to a user on the site, link the employee to that user (their password and role are not changed)"
+msgstr ""
+
+msgid "No account"
+msgstr ""
+
+msgid "Invitation sent"
+msgstr ""
+
+msgid "Link expired"
+msgstr ""
+
+msgid "Goes to %s"
+msgstr ""
+
+msgid "Send invitation"
+msgstr ""
+
+msgid "Resend invitation"
+msgstr ""
+
+msgid "A new invitation cancels the old link. At least a minute between sends, and 5 a day."
+msgstr ""
+
+msgid "Employee accounts by invitation"
+msgstr ""
+
+msgid "When you add an employee you can make their account too: an email invitation to set their own password (the link works for 24 hours), a password you give them, an existing user, or none yet. The Employees list shows each account and can send the invitation again. Only for people who may create users (the company admin). Off: adding employees is exactly as today (link an existing user)."
+msgstr ""

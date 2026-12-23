@@ -14399,3 +14399,87 @@ msgstr "تنبيهات البريك الطويل توصل لأدمن الشرك�
 
 msgid "The alert for a break longer than the limit also reaches the company admin, in the app and on the phone. On a site we host, it no longer reaches the support account. Off: exactly as today."
 msgstr "تنبيه البريك اللي عدّى الحد بيوصل كمان لأدمن الشركة، في البرنامج وعلى الموبايل. وفي المواقع اللي احنا مستضيفينها، مبيوصلش لحساب الدعم تاني. مقفولة: زي النهارده بالظبط."
+
+msgid "Your Workforce One account at %s"
+msgstr "حسابك في Workforce One عند %s"
+
+msgid "Hello %s,"
+msgstr "أهلًا %s،"
+
+msgid "%s has made you a Workforce One account to sign in and out and send your requests."
+msgstr "%s عملتلك حساب في Workforce One عشان تسجّل حضورك وانصرافك وتقدّم طلباتك."
+
+msgid "Your login name: %s"
+msgstr "اسم الدخول بتاعك: %s"
+
+msgid "Set your password here:"
+msgstr "اعمل كلمة السر من هنا:"
+
+msgid "The link works for 24 hours. If it has expired, ask your admin to send it again."
+msgstr "اللينك شغال 24 ساعة. لو انتهى، اطلب من الأدمن يبعته تاني."
+
+msgid "If you did not expect this email, ignore it."
+msgstr "لو مش متوقع الإيميل ده، تجاهله."
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "Send an invitation by email"
+msgstr "ابعتله دعوة بالإيميل"
+
+msgid "They get a link to set their own password. The link works for 24 hours."
+msgstr "بيوصله لينك يعمل منه كلمة السر بنفسه. اللينك شغال 24 ساعة."
+
+msgid "Set a password now"
+msgstr "اعمل كلمة سر دلوقتي"
+
+msgid "You give them the password yourself. It is not shown again after saving."
+msgstr "تديله كلمة السر بنفسك. مش هتظهر تاني بعد الحفظ."
+
+msgid "Link an existing user"
+msgstr "اربطه بمستخدم موجود"
+
+msgid "No account yet"
+msgstr "من غير حساب دلوقتي"
+
+msgid "You can send the invitation later from the list."
+msgstr "تقدر تبعت الدعوة بعدين من القائمة."
+
+msgid "Login name (lowercase letters and digits)"
+msgstr "اسم الدخول (حروف إنجليزي صغيرة وأرقام)"
+
+msgid "Login name"
+msgstr "اسم الدخول"
+
+msgid "Password (at least 12 characters)"
+msgstr "كلمة السر (12 حرف على الأقل)"
+
+msgid "If this email already belongs to a user on the site, link the employee to that user (their password and role are not changed)"
+msgstr "لو الإيميل ده بتاع مستخدم موجود على الموقع، اربط الموظف بالمستخدم ده (كلمة السر والصلاحية بتاعته مش هيتغيروا)"
+
+msgid "No account"
+msgstr "من غير حساب"
+
+msgid "Invitation sent"
+msgstr "الدعوة اتبعتت"
+
+msgid "Link expired"
+msgstr "اللينك انتهى"
+
+msgid "Goes to %s"
+msgstr "هتروح لـ %s"
+
+msgid "Send invitation"
+msgstr "ابعت دعوة"
+
+msgid "Resend invitation"
+msgstr "ابعت الدعوة تاني"
+
+msgid "A new invitation cancels the old link. At least a minute between sends, and 5 a day."
+msgstr "الدعوة الجديدة بتلغي اللينك القديم. دقيقة على الأقل بين كل إرسال، و5 مرات في اليوم."
+
+msgid "Employee accounts by invitation"
+msgstr "حسابات الموظفين بالدعوة"
+
+msgid "When you add an employee you can make their account too: an email invitation to set their own password (the link works for 24 hours), a password you give them, an existing user, or none yet. The Employees list shows each account and can send the invitation again. Only for people who may create users (the company admin). Off: adding employees is exactly as today (link an existing user)."
+msgstr "لما تضيف موظف تقدر تعمله حسابه كمان: دعوة بالإيميل يعمل منها كلمة السر بنفسه (اللينك شغال 24 ساعة)، أو كلمة سر تديهاله، أو مستخدم موجود، أو من غير حساب دلوقتي. قائمة الموظفين بتبيّن حالة كل حساب وتقدر تبعت الدعوة تاني منها. للي عنده صلاحية إنشاء مستخدمين بس (أدمن الشركة). مقفولة: إضافة الموظفين زي النهارده بالظبط (ربط بمستخدم موجود)."
