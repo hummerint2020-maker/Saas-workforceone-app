@@ -354,7 +354,8 @@ trait EWS_Features_Trait {
         // Long-break alerts reach the company admin (3.31.199, docs/tasks/employee-accounts.md §2b): written and audited only when it changes.
         if(isset($post['break_escalation_admin_present'])&&(bool)$this->option('ews_feature_break_escalation_company_admin')!==$flag('break_escalation_admin_enabled')){
             update_option('ews_feature_break_escalation_company_admin',$flag('break_escalation_admin_enabled')?1:0,false);
-            $this->audit('break_escalation_admin_feature_update','settings',0,$flag('break_escalation_admin_enabled')?'enabled':'disabled');
+            // On a hosted site only the operator may change it (the lockdown keeps the old value): audited only when it really changed.
+            if((bool)get_option('ews_feature_break_escalation_company_admin')===$flag('break_escalation_admin_enabled'))$this->audit('break_escalation_admin_feature_update','settings',0,$flag('break_escalation_admin_enabled')?'enabled':'disabled');
         }
         // Corrections balance in My requests (3.31.163): written and audited only when it changes.
         if(isset($post['my_requests_cx_balance_present'])&&(bool)$this->option('ews_feature_my_requests_cx_balance')!==$flag('my_requests_cx_balance_enabled')){

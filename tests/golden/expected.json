@@ -24,6 +24,10 @@
    }
   }
  ],
- "actions": {},
+ "actions": {
+  "signin:cron_escalation": "Long-break alerts reach the company admin (3.31.199): the alert looks at its switch first (one read of ews_feature_break_escalation_company_admin, not autoloaded); while it is off the recipients are the same",
+  "signin:cron_escalation_archived": "Long-break alerts reach the company admin (3.31.199): the alert looks at its switch first (one read of ews_feature_break_escalation_company_admin, not autoloaded); while it is off the recipients are the same",
+  "features:_rows:options": "Long-break alerts reach the company admin (3.31.199): the section registry lists its setting (ews_feature_break_escalation_company_admin), so the snapshot of every section's settings has it (unset: null)"
+ },
  "hooks_added": []
 }

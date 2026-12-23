@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) exit;
 final class FeatureLocks
 {
     /** Site-only switches: not plan features. */
-    public const LOCAL_ONLY = ['dark_mode', 'features_tabs', 'insights_pulse', 'ramadan'];
+    public const LOCAL_ONLY = ['dark_mode', 'features_tabs', 'insights_pulse', 'ramadan', 'break_escalation_company_admin'];
 
     /**
      * @param list<string> $known the feature names this plugin has (ews_feature_<name> in Settings\Options)

@@ -109,5 +109,8 @@ final class LicensingPolicyTest extends TestCase
         $this->assertSame(['tasks', 'breaks'], $known, 'site-only switches are not plan features');
         $this->assertSame(['tasks'], \WorkforceOne\Licensing\FeatureLocks::forcedOff($licence, $known), 'false only; true never forces on; unknown names ignored');
         $this->assertSame([], \WorkforceOne\Licensing\FeatureLocks::forcedOff(null, $known), 'no verified licence: no locks');
+        // 3.31.199: where long-break alerts go is the site's (and the host's) choice, never a plan feature: off would send them back
+        // to the support account on a hosted site.
+        $this->assertSame([], \WorkforceOne\Licensing\FeatureLocks::knownFrom(['ews_feature_break_escalation_company_admin']));
     }
 }

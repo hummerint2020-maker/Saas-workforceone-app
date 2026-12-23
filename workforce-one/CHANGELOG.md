@@ -8,6 +8,8 @@ Administrator, exactly as before.
 - On a site we host (the lockdown mu-plugin is loaded), the Administrators are left out: there the only Administrator is the
   operator's support account, which until now received the names of every customer's staff.
 - Turning it on or off is written to the Audit Log. Limited mode still sends the alert.
+- On a hosted site only the operator can change it (the lockdown mu-plugin keeps the option), `new_company.sh` turns it on for
+  new companies and `update_company.sh` for the existing ones. It is never a plan feature (`FeatureLocks::LOCAL_ONLY`).
 - Tests: `tests/unit/BreakRecipientsTest.php`, `tests/e2e_break_escalation.py`.
 
 ## 3.31.198

@@ -95,6 +95,8 @@ for SLUG in "${SLUGS[@]}"; do
 
   if wpc eval 'wfo_lockdown_sync_role();' && AFTER=$(wpc option get ews_schema_version); then
     echo "[$SLUG] updated to $NEW_VERSION (database $BEFORE -> $AFTER)"
+    # Long-break alerts go to the company admin, never to the operator account (3.31.199; owner, Dec 23 2026). Locked by the lockdown.
+    wpc option update ews_feature_break_escalation_company_admin 1 >/dev/null || echo "[$SLUG] warning: could not turn on break alerts for the company admin"
   else
     echo "[$SLUG] FAILED after the swap; rolling back"
     rm -rf "$PLUGINS/workforce-one"

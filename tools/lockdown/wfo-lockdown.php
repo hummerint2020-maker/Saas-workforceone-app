@@ -41,6 +41,8 @@ function wfo_lockdown_locked_options(): array
     return [
         'default_role', 'users_can_register', 'siteurl', 'home', 'upload_path', 'upload_url_path',
         'template', 'stylesheet', 'active_plugins', 'recently_activated', $wpdb->prefix . 'user_roles',
+        // Long-break alerts go to the company admin and never to the operator account (Workforce One 3.31.199): only the operator changes it.
+        'ews_feature_break_escalation_company_admin',
     ];
 }
 

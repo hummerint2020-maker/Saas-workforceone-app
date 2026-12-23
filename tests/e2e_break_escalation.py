@@ -55,12 +55,16 @@ def hosted(on):
 
 def restore():
     hosted(False)
-    php("delete_option('ews_feature_break_escalation_company_admin'); delete_option('ews_feature_features_tabs');"
+    php("update_option('ews_feature_breaks',%s,false);" % json.dumps(BREAKS)
+        + ("remove_role('wfo_company_admin');" if not HAD_ROLE else '')
+        + "delete_option('ews_feature_break_escalation_company_admin'); delete_option('ews_feature_features_tabs');"
         "foreach(['e2e_boss','e2e_operator','e2e_mgr'] as $l){$u=get_user_by('login',$l);if($u){require_once ABSPATH.'wp-admin/includes/user.php';wp_delete_user($u->ID);}}")
 
 
-atexit.register(restore)
 wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
+BREAKS = json.loads(php("echo wp_json_encode(get_option('ews_feature_breaks',0));") or '0')
+HAD_ROLE = php("echo get_role('wfo_company_admin')?1:0;") == '1'
+atexit.register(restore)
 php("update_option('ews_feature_breaks',1,false); delete_option('ews_feature_break_escalation_company_admin');"
     "$wpdb->query(\"DELETE FROM {$p}ews_audit_log\");")
 U = users()
