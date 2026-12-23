@@ -221,7 +221,7 @@ trait EWS_Ai_Reports_Trait {
         if($out['kind']==='groups'&&$plan['op']!=='')$rows=array_values(array_filter($rows,function($r)use($m,$plan){return ReportQueries::passes($r[$m]??0,$plan['op'],$plan['value']);}));
         $ranking=ReportQueries::ranking($plan,(string)$out['kind']);
         // A rate is ranked among those who have one: nobody expected at work is not "the lowest attendance".
-        if($ranking&&in_array($m,['attendance_rate','punctuality_rate','commitment_rate'],true))$rows=array_values(array_filter($rows,function($r)use($m){return ($r['present']??0)+($r['late']??0)+($m!=='punctuality_rate'?($r['absent']??0):0)>0;}));
+        if(($ranking||$plan['op']!==''||$m==='commitment_rate')&&in_array($m,['attendance_rate','punctuality_rate','commitment_rate'],true)&&in_array($out['kind'],['people','groups'],true))$rows=array_values(array_filter($rows,function($r)use($m){return ($r['present']??0)+($r['late']??0)+($m!=='punctuality_rate'?($r['absent']??0):0)>0;}));
         // Commitment: with the same rate, more days decide it (every day on time for a month is more than one day), both ways.
         $commit=$m==='commitment_rate'?($plan['sort']==='asc'?function($r){return -(($r['late']??0)+($r['absent']??0));}:function($r){return $r['present']??0;}):function($r){return 0;};
         if($ranking&&$m==='commitment_rate'&&$plan['sort']==='asc')$rows=array_values(array_filter($rows,function($r)use($m){return $r[$m]<100;}));   // nobody is "not committed" at 100%

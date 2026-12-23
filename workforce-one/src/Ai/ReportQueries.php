@@ -90,7 +90,7 @@ final class ReportQueries
             . "STEPS\n"
             . "1. WHO or HOW MUCH? \"who\" (مين, من, meen) = a *_people query" . ($sc ? ' (or schedule_day with category)' : '') . ". A total, a rate, \"how many days\" (كام, نسبة) = *_totals. \"which department\" (أنهي قسم) or ranking departments = *_totals with group_by.\n"
             . "2. METRIC: always the thing the question asks about, one of those beside the chosen query. اتأخر, تأخير, latest employees = late (times). دقايق أو ساعات التأخير = late_minutes. غاب, غياب, absent = absent (a department absent \"how many days\" is absent too, never leave). "
-            . "مشي بدري = early_minutes. مسجلش انصراف, missed a sign-out = missing_sign_out. ملتزم, الالتزام, multazem, committed = commitment_rate (days on time out of the days they had to come); the most committed = sort desc, not committed (مش ملتزم, the least committed) = sort asc. الالتزام بالمواعيد, punctuality = punctuality_rate. ساعات الشغل, worked hours = worked_minutes. نسبة الحضور = attendance_rate. جه في ميعاده, who arrived on time = present. إجازة, أجازات, agazat, leave = leave_days. A leave request not approved yet (معلقة, متوافقش عليها) = pending_requests.\n"
+            . "مشي بدري = early_minutes. مسجلش انصراف, missed a sign-out = missing_sign_out. ملتزم, الالتزام, multazem, committed = commitment_rate (days on time out of the days they had to come); the most committed = sort desc, not committed (مش ملتزم, the least committed) = sort asc. الالتزام بالمواعيد, punctuality = punctuality_rate. ساعات الشغل, worked hours = worked_minutes (value in minutes: 40 hours = 2400). نسبة الحضور = attendance_rate. جه في ميعاده, who arrived on time = present. إجازة, أجازات, agazat, leave = leave_days. A leave request not approved yet (معلقة, متوافقش عليها) = pending_requests.\n"
             . "3. CONDITION: \"more than 3\" = op gt, value 3. \"at least 3\" = gte. \"3 times\" exactly = eq. \"never\" = eq 0. \"who was late, absent, missing a sign-out, has pending requests\" with no number = op gt, value 0. "
             . "A ranking (أكتر واحد, the most, top 5) has op none, sort desc and limit. A total has op none.\n"
             . "4. PERIOD: a preset when it fits. One day = date (YYYY-MM-DD), or weekday, with this_week or last_week when said. Other ranges = custom with start and end, at most 93 days, never after today" . ($sc ? ' except in the schedule, which reaches the end of next week (next_week)' : '') . '. '
@@ -345,7 +345,7 @@ final class ReportQueries
         if ($op !== '' && !in_array($op, self::OPS, true)) return $bad;
         $value = null;
         if (array_key_exists('value', $pick) && $pick['value'] !== null && $pick['value'] !== '') {
-            if (!is_int($pick['value']) || $pick['value'] < 0 || $pick['value'] > 10000) return $bad;
+            if (!is_int($pick['value']) || $pick['value'] < 0 || $pick['value'] > ($metric === 'worked_minutes' ? 1000000 : 10000)) return $bad;
             $value = $pick['value'];
         }
         if ($op !== '' && $value === null) return $bad;
@@ -488,7 +488,7 @@ final class ReportQueries
         if ($op !== '' && !in_array($op, self::OPS, true)) return $bad;
         $value = null;
         if (array_key_exists('value', $pick) && $pick['value'] !== null && $pick['value'] !== '') {
-            if (!is_int($pick['value']) || $pick['value'] < 0 || $pick['value'] > 10000) return $bad;
+            if (!is_int($pick['value']) || $pick['value'] < 0 || $pick['value'] > ($metric === 'worked_minutes' ? 1000000 : 10000)) return $bad;
             $value = $pick['value'];
         }
         if ($op !== '' && $value === null) return $bad;

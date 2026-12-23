@@ -3168,7 +3168,7 @@ return [
 'The moves are scheduled for %s.'=>['m'=>'people','r'=>['templates/admin/org-chart.php'],'n'=>1,'c'=>'translators: %s: date','p'=>0,'j'=>0,'k'=>'ui'],
 'The name in Arabic is too long (190 characters at most)'=>['m'=>'people','r'=>['includes/trait-employee-details.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'error'],
 'The names of the departments and teams the person can see.'=>['m'=>'platform','r'=>['templates/admin/features.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
-'The names of the employees in the answer, with their numbers (attendance, late, absent, leave).'=>['m'=>'platform','r'=>['templates/admin/features.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
+'The names of the employees in the answer, with their numbers (attendance, late, absent, leave, and the time worked when asked).'=>['m'=>'platform','r'=>['templates/admin/features.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'The national ID is not valid: it must be 14 digits.'=>['m'=>'daily_workers','r'=>['includes/trait-daily-workers.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'error'],
 'The national ID is not valid: it must contain digits only.'=>['m'=>'daily_workers','r'=>['includes/trait-daily-workers.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'error'],
 'The national ID is not valid: the birth date in it is not a real date.'=>['m'=>'daily_workers','r'=>['includes/trait-daily-workers.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'error'],

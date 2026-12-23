@@ -11729,8 +11729,8 @@ msgstr "السؤال، وآخر 5 أسئلة وإجابات في المحادث�
 msgid "The names of the departments and teams the person can see."
 msgstr "أسماء الإدارات والفرق التي يمكن للشخص رؤيتها."
 
-msgid "The names of the employees in the answer, with their numbers (attendance, late, absent, leave)."
-msgstr "أسماء الموظفين الواردة في الإجابة مع أرقامهم (الحضور، التأخير، الغياب، الإجازات)."
+msgid "The names of the employees in the answer, with their numbers (attendance, late, absent, leave, and the time worked when asked)."
+msgstr "أسماء الموظفين الواردة في الإجابة مع أرقامهم (الحضور، التأخير، الغياب، الإجازات، ووقت الشغل لو اتسأل عنه)."
 
 msgid "The weekly summary: totals only, no names."
 msgstr "الملخص الأسبوعي: إجماليات فقط، دون أسماء."

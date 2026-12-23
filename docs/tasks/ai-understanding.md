@@ -320,3 +320,6 @@ the answer says which); and "الأربع اللي فات" copied as a place (fi
 "Who is the most committed, or not": days on time ÷ (on time + late + absent), an AI-only measure (`ReportQueries::onAsk()`); the
 punctuality rate was not used because absence does not lower it. With the same rate, more days decide. "بالمواعيد" keeps the punctuality
 rate. Time worked was added the same way. 15 questions were added to the evaluation (`at-`).
+Review of 3.31.212 (Opus, read only): 8 findings and one small one, all fixed: more ways of saying "not committed", a department called
+Compliance, conditions kept, hours read as minutes, comparisons not turned into lists, "how many are committed", people with no working
+days left out of rates, and the list of what is sent (Features) names the time worked.

@@ -249,4 +249,32 @@ final class AiPickRepairTest extends TestCase
         $this->assertSame([80, 90], [Q::onAsk(['present' => 8, 'late' => 1, 'absent' => 1, 'net_minutes' => 90])['commitment_rate'], Q::onAsk(['present' => 8, 'net_minutes' => 90])['worked_minutes']]);
         $this->assertSame(0, Q::onAsk(['present' => 0])['commitment_rate']);
     }
+
+    /** The review of 3.31.212. */
+    public function testCommittedReview(): void
+    {
+        $c = function (array $pick, string $q, array $depts = self::DEPTS) { $f = R::fix($pick + ['query' => 'attendance_people', 'metric' => 'commitment_rate'], $this->ctx(), $q, $depts, []); return $f['pick'] + ['op' => '', 'value' => null, 'limit' => 0]; };
+        foreach (['مين ماكانش ملتزم؟', 'مين مكنش ملتزم؟', 'مين ليس ملتزما؟', 'مين عديم الالتزام؟', 'مين قليل الالتزام؟', 'مين عنده عدم التزام؟', 'مين الموظفين الغير ملتزمين؟', 'مين أسوأ واحد في الالتزام؟', 'مين أضعف التزام؟',
+            'meen aktar wa7ed mosh moltazem?', "Who isn't committed?", 'Who is not very committed?', 'Who has the lowest commitment?', 'Who has the worst commitment?', 'Who is less committed?', 'Who lacks commitment?'] as $q)
+            foreach (['asc', 'desc'] as $picked) $this->assertSame('asc', $c(['sort' => $picked], $q)['sort'], $q);
+        $this->assertSame('asc', $c(['sort' => 'asc'], 'مين بيستهتر في الالتزام؟')['sort'], 'not said in words we know: the pick stays');
+        // The department called Compliance, and another measure beside it.
+        $this->assertSame('absent', $c(['query' => 'attendance_totals', 'metric' => 'absent'], 'قسم الالتزام غاب كام يوم؟')['metric']);
+        $this->assertSame('late', $c(['metric' => 'late', 'op' => 'gt', 'value' => 0], 'مين اتأخر في الالتزام؟', ['d1' => 'الالتزام'])['metric']);
+        foreach ([['late', 'مين اتأخر أكتر من 3 مرات ومش ملتزم؟'], ['absent', 'مين مش ملتزم أكتر من 3 أيام؟']] as [$m, $q]) $this->assertSame([$m, 'gt', 3], [$c(['metric' => $m, 'op' => 'gt', 'value' => 3], $q)['metric'], 'gt', $c(['metric' => $m, 'op' => 'gt', 'value' => 3], $q)['value']], $q);
+        // Conditions stay.
+        foreach ([['مين نسبة التزامه تحت 80؟', 'lt', 80], ['Who has commitment below 80?', 'lt', 80], ['Who is 100% committed?', 'eq', 100]] as [$q, $op, $v]) { $p = $c(['op' => $op, 'value' => $v], $q); $this->assertSame([$op, $v, 0], [$p['op'], $p['value'], $p['limit']], $q); }
+        $p = $c(['query' => 'attendance_totals', 'group_by' => 'department', 'op' => 'gt', 'value' => 90], 'Which departments have commitment above 90?');
+        $this->assertSame(['attendance_totals', 'gt', 90], [$p['query'], $p['op'], $p['value']]);
+        // A comparison stays one figure; a count is a count.
+        $this->assertSame('attendance_totals', $c(['query' => 'attendance_totals', 'compare' => 'previous_month'], 'هل الالتزام الشهر ده أكتر من الشهر اللي فات؟')['query']);
+        $this->assertSame('attendance_totals', $c(['query' => 'attendance_totals'], 'نسبة الالتزام أقل من الشهر اللي فات؟')['query']);
+        $p = $c(['query' => 'attendance_totals'], 'كام موظف مش ملتزم؟');
+        $this->assertSame(['attendance_people', 'lt', 100, 0], [$p['query'], $p['op'], $p['value'], $p['limit']]);
+        $this->assertSame(['eq', 100], [$c([], 'عدد الموظفين الملتزمين')['op'], $c([], 'عدد الموظفين الملتزمين')['value']]);
+        $this->assertSame(['punctuality_rate', 'asc'], [$c([], 'مين مش ملتزم بميعاده؟')['metric'], $c([], 'مين مش ملتزم بميعاده؟')['sort']]);
+        // Hours are minutes.
+        foreach ([['worked_minutes', 40, 'مين اشتغل أكتر من 40 ساعة الأسبوع ده؟', 2400], ['worked_minutes', 2400, 'مين اشتغل أكتر من 40 ساعة؟', 2400], ['worked_minutes', 200, 'Who worked more than 200 hours?', 12000], ['late_minutes', 1, 'مين اتأخر أكتر من ساعة؟', 60], ['late_minutes', 30, 'مين اتأخر أكتر من 30 دقيقة؟', 30]] as [$m, $v, $q, $want])
+            $this->assertSame([true, $want], [$this->plan(['query' => 'attendance_people', 'metric' => $m, 'op' => 'gt', 'value' => $v], $q)['ok'], $this->plan(['query' => 'attendance_people', 'metric' => $m, 'op' => 'gt', 'value' => $v], $q)['value']], $q);
+    }
 }

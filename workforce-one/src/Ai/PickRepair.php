@@ -78,7 +78,7 @@ final class PickRepair
     private const NEXT = '/الجاي|القادم|المقبل|\bnext\b|\bcoming\b|\b(?:el\s?)?gay\b/u';
     /** Several days of one name, or one in a month: not one day. */
     private const MANY_DAYS = '/شهر|\bmonth\b|shahr|ايام\s+ال|(?:^|\s)(?:كل|every|each|kol)\s|\b(?:sun|mon|tues|wednes|thurs|fri|satur)days\b|قبل\s+اللي\s+فات|before\s+last/u';
-    private const HOW_MANY_PEOPLE = '/(?:^|\s)(?:كام|كم|عدد)\s+(?:موظف\p{L}*|واحد|شخص|حد|الموظفين)|\bhow\s+many\s+(?:employees|people|staff|persons)\b|\bkam\s+(?:wa7ed|wahed|mowaz\w*|7ad)\b/u';
+    private const HOW_MANY_PEOPLE = '/(?:^|\s)(?:كام|كم|عدد)\s+(?:ال)?(?:موظف\p{L}*|واحد|شخص|حد|الموظفين)|\bhow\s+many\s+(?:employees|people|staff|persons)\b|\bkam\s+(?:wa7ed|wahed|mowaz\w*|7ad)\b/u';
     /** Before a period these make it a limit or something compared with, not the period asked about. */
     private const NOT_THE_PERIOD = '(?:لحد|لغايه|حتي|الي|من|عن|زي|قبل|بعد|بين|مقارنه|until|till|up\s+to|to|as\s+of|by|since|than|vs|versus|with|before|after|from|and|le7ad|3an|men)';
     private const WEEK = '/اسبوع|\bweek\b|\b(?:el)?\s?[eo]?sbo[o3]/u';
@@ -131,26 +131,7 @@ final class PickRepair
         if (strpos($q, 'schedule_day') !== 0) unset($pick['category']);
         unset($pick['status']);
         if (strpos($q, 'requests_') !== 0) unset($pick['kind']);
-        // "Committed" is one measure, whatever near one was picked, and "not committed" is its other end, never "the most" of it.
-        if (in_array($q, ['attendance_people', 'attendance_totals'], true) && preg_match('/' . self::COMMITTED . '/u', $text)
-            && !preg_match('/' . self::WORDS['punctuality_rate'] . '|مواعيد|م(?:ي)?عاد|\bon\s+time\b/u', $text)) {
-            $pick['metric'] = 'commitment_rate';
-            if (self::number($text) === null || self::comparison($text) === '') {
-                unset($pick['op'], $pick['value']);
-                $most = (bool) preg_match('/اك[تث]ر|\bmost\b|\baktar\b/u', $text);
-                $not = (bool) preg_match('/(?:^|\s)(?:مش|غير|مو|not|msh|mesh|mish)\s+(?:ال)?(?:' . self::COMMITTED . ')|\buncommitted\b/u', $text);
-                $least = !$most && preg_match('/اقل|\bleast\b|\ba2al\b/u', $text);
-                if ($who || $most || $not || $least) {
-                    $pick['sort'] = $not !== (bool) $least ? 'asc' : 'desc';
-                    if (($pick['group_by'] ?? 'none') === 'none' && !isset($pick['employee_name'])) {
-                        $q = 'attendance_people';
-                        $one = preg_match('/(?:اك[تث]ر|اقل)\s+(?:واحد|حد|موظف|شخص)(?=$|\s)|\bthe\s+(?:most|least)\b/u', $text);
-                        if (!isset($pick['limit'])) $pick['limit'] = $one ? 1 : 5;
-                    }
-                }
-            }
-        }
-        elseif (in_array($q, ['attendance_people', 'attendance_totals'], true) && ($pick['metric'] ?? '') === 'commitment_rate' && preg_match('/' . self::WORDS['punctuality_rate'] . '|مواعيد/u', $text)) $pick['metric'] = 'punctuality_rate';   // committed to the times
+        if (in_array($q, ['attendance_people', 'attendance_totals'], true)) [$q, $pick] = self::committed($q, $pick, $text, $who, array_merge($departments, $teams));
         // Absence is not leave: a question with a word for absence and none for leave, read as leave days.
         if (in_array($q, ['leave_people', 'leave_totals'], true) && ($pick['metric'] ?? 'leave_days') === 'leave_days'
             && preg_match('/' . self::WORDS['absent'] . '/u', $text) && !preg_match('/' . self::WORDS['leave_days'] . '|\bleaves\b|vacation|holiday|days?\s+off|\bsick|annual|مرضي|اعتيادي|عارض|سنوي/u', $text)) $pick['metric'] = 'absent';
@@ -163,6 +144,7 @@ final class PickRepair
         [$pick, $bad] = self::condition($pick, $q, $text, $who);
         if ($bad !== '') return ['pick' => $pick, 'notes' => [], 'problem' => $bad];
         $q = (string) $pick['query'];
+        $pick = self::hours($pick, $text);
 
         // One day, for every report.
         if ($q !== 'schedule_day') {
@@ -378,14 +360,67 @@ final class PickRepair
         return [$pick, ''];
     }
 
+    /**
+     * "Committed" is one measure (3.31.212), whatever near one was picked, and "not committed" is its other end, never "the most" of it.
+     * Not when it is the name of a department, or another measure is asked for beside it. @param array<string,mixed> $pick
+     * @param array<int|string,string> $names departments and teams @return array{0:string,1:array<string,mixed>}
+     */
+    private static function committed(string $q, array $pick, string $text, bool $who, array $names): array
+    {
+        $c = '(?:' . self::COMMITTED . ')';
+        foreach ($names as $n) if (preg_match('/' . $c . '/u', self::bare($n))) $text = str_replace(self::bare($n), ' ', $text);
+        $text = (string) preg_replace('/(?:قسم|اداره|فريق|department|team)\s+' . $c . '|' . $c . '\s+(?:department|team)\b/u', ' ', $text);
+        if (!preg_match('/' . $c . '/u', $text)) return [$q, $pick];
+        $m = (string) ($pick['metric'] ?? '');
+        $v = $pick['value'] ?? null;
+        $condition = $v !== null && !(($pick['op'] ?? 'gt') === 'gt' && $v === 0);
+        $rates = ['', 'commitment_rate', 'punctuality_rate', 'attendance_rate'];
+        if (!in_array($m, $rates, true) && ($condition || (isset(self::WORDS[$m]) && preg_match('/' . self::WORDS[$m] . '/u', $text)))) return [$q, $pick];
+        $times = (bool) preg_match('/' . self::WORDS['punctuality_rate'] . '|مواعيد|م(?:ي)?عاد|\bon\s+time\b/u', $text);
+        $pick['metric'] = $times ? 'punctuality_rate' : 'commitment_rate';
+
+        $not = (bool) preg_match('/(?:^|\s)(?:مش|(?:ال)?غير|مو|ما\s*كان\p{L}*|م(?:ا)?كا?ن\p{L}*ش|ليس\p{L}*|لا|عدم|عديم\p{L}*|not|isn.?t|aren.?t|wasn.?t|weren.?t|lacks?|msh|mesh|mish|mosh|mush)\s+(?:very\s+|so\s+|really\s+)?(?:ال)?' . $c . '|\buncommitted\b/u', $text);
+        $least = (bool) preg_match('/اقل(?!\s+من)|اسو[اء]?(?=\s)|اضعف|قليل\p{L}*|\b(?:least|lowest|worst|weakest|a2al)\b|\bless(?!\s+than)\b/u', $text);
+        $most = (bool) preg_match('/اك[تث]ر(?!\s+من)|اعلي|احسن|افضل|\b(?:most|highest|best|aktar)\b/u', $text);
+        if ($condition && self::number($text) === null) $condition = false;
+        if (!$condition) {
+            unset($pick['op'], $pick['value']);
+            if (($pick['group_by'] ?? 'none') === 'none' && !isset($pick['employee_name']) && preg_match(self::HOW_MANY_PEOPLE, $text)) {
+                // How many are, or are not: a count, so everyone is listed.
+                unset($pick['limit']);
+                return ['attendance_people', ($not ? ['op' => 'lt'] : ['op' => 'eq']) + ['value' => 100] + $pick];
+            }
+        } elseif ($q === 'attendance_totals' && $who && ($pick['group_by'] ?? 'none') === 'none') $q = 'attendance_people';
+        // The end asked for, when the question says it; else the one that was picked.
+        if ($not || $least) $pick['sort'] = $not && $least && !$most ? 'desc' : 'asc';
+        elseif ($most || !isset($pick['sort'])) $pick['sort'] = 'desc';
+        if ($condition) return [$q, $pick];
+        $person = $who || (($most || $not || $least) && preg_match('/(?:^|\s)(?:واحد|حد|شخص|موظف\p{L}*|(?:ال)?موظفين|ناس|الناس)(?=$|[\s؟?.,،!])|\b(?:employees?|person|people|staff|wa7ed)\b/u', $text));
+        if ($person && ($pick['group_by'] ?? 'none') === 'none' && !isset($pick['employee_name']) && ($pick['compare'] ?? 'none') === 'none') {
+            $q = 'attendance_people';
+            $one = preg_match('/(?:اك[تث]ر|اقل|اسوا|اسوء|احسن|افضل)\s+(?:واحد|حد|موظف|شخص)(?=$|\s)|\bthe\s+(?:most|least|worst|best)\b/u', $text);
+            if (!isset($pick['limit'])) $pick['limit'] = $one ? 1 : 5;
+        }
+        return [$q, $pick];
+    }
+
+    /** Time is kept in minutes: "more than 40 hours" is 2400, unless that was already picked. @param array<string,mixed> $pick @return array<string,mixed> */
+    private static function hours(array $pick, string $text): array
+    {
+        $v = $pick['value'] ?? null;
+        if (!in_array($pick['metric'] ?? '', ['worked_minutes', 'late_minutes', 'early_minutes'], true) || !is_int($v) || $v < 1) return $pick;
+        if (preg_match('/(?<!\d)' . $v . '\s*(?:ساع(?:ه|ات)|hours?|hrs?|sa3a\w*)(?=$|[\s؟?.,،!])/u', $text) || ($v === 1 && preg_match('/(?:^|\s)ساعه(?=$|[\s؟?])|\b(?:an|one)\s+hour\b/u', $text)) || ($v === 2 && preg_match('/ساعتين|\btwo\s+hours\b/u', $text))) $pick['value'] = $v * 60;
+        return $pick;
+    }
+
     /** The comparison the question writes, '' when none; the negated forms first. */
     private static function comparison(string $text): string
     {
         foreach ([
             'lte' => '\b(?:no|not)\s+more\s+than|(?:مش|لا|ما)\s*(?:ي?زيد\p{L}*\s+)?(?:عن\s+)?اك[تث]ر\s+من|(?:ما\s*|لا\s+)[يت]زيد\p{L}*\s+عن|علي\s+الاك[تث]ر|بالك[تث]ير|بحد\s+اقصي|\bat\s+most\b|او\s+اقل|\bor\s+(?:less|fewer)\b',
             'gte' => '\b(?:no|not)\s+(?:less|fewer)\s+than|مش\s+اقل\s+من|علي\s+الاقل|\bat\s+least\b|\bor\s+more\b|(?:او\s+|ف)اك[تث]ر',
-            'gt' => 'اك[تث]ر\s+من|فوق|\bmore\s+than\b|\bover\b|\baktar\b',
-            'lt' => 'اقل\s+من|\b(?:fewer|less)\s+than\b|\bunder\b|\ba2al\b',
+            'gt' => 'اك[تث]ر\s+من|فوق|\babove\b|\bmore\s+than\b|\bover\b|\baktar\b',
+            'lt' => 'اقل\s+من|تحت|\bbelow\b|\b(?:fewer|less)\s+than\b|\bunder\b|\ba2al\b',
         ] as $op => $re) if (preg_match('/(?:' . $re . ')/u', $text)) return $op;
         return '';
     }
