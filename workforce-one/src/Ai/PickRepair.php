@@ -271,7 +271,9 @@ final class PickRepair
         $own = $of($q);
         if (!$own) return [$q, $m];   // not a query of ours: validate() refuses it
         if ($m === '') {
-            foreach (self::WORDS as $k => $re) if (preg_match('/' . $re . '/u', $text)) { $m = $k; break; }
+            foreach (self::WORDS as $k => $re) {
+                if (preg_match('/' . $re . '/u', $text)) { $m = $k; break; }
+            }
             if (!in_array($q, ['attendance_people', 'attendance_totals', 'leave_people', 'leave_totals'], true) && !in_array($m, $own, true)) $m = '';   // "overdue requests" is not lateness
             // Lists of requests and the plan have a plain first meaning ("all", "office"); attendance and leave have none.
             if ($m === '' && !in_array($q, ['attendance_people', 'attendance_totals', 'leave_people', 'leave_totals'], true)) return [$q, $own[0]];
