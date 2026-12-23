@@ -126,16 +126,16 @@ trait EWS_Announcements_Send_Trait {
         $uid=$this->announce_author_uid($a);
         if(!$uid)return;
         $switched=switch_to_locale(get_user_locale($uid));
-        $title=(string)$a->title;$m=null;
+        $title=(string)$a->title;$m=null;$writes=$this->announce_level_of($uid)!=='';   // one who may not write any more cannot open its page
         /* translators: %s: the announcement's title */
         if($why==='withdrawn')$m=[sprintf(__('Withdrawn: %s','workforce-one'),$title),__('Someone who manages announcements withdrew it. It is no longer in anyone\'s list; who read it stays.','workforce-one')];
         /* translators: %s: the announcement's title */
-        elseif($why==='paused')$m=[sprintf(__('Paused: %s','workforce-one'),$title),__('Someone who manages announcements paused it. Nobody sees it until they show it again. You can correct its text in the meantime.','workforce-one')];
+        elseif($why==='paused')$m=[sprintf(__('Paused: %s','workforce-one'),$title),__('Someone who manages announcements paused it. Nobody sees it until they show it again.','workforce-one').($writes?' '.__('You can correct its text in the meantime.','workforce-one'):'')];
         /* translators: %s: the announcement's title */
         elseif($why==='resumed')$m=[sprintf(__('Shown again: %s','workforce-one'),$title),__('It is back in everyone\'s list as it was.','workforce-one')];
         /* translators: %s: the announcement's title */
         elseif($why==='times')$m=[sprintf(__('New times: %s','workforce-one'),$title),$this->announce_times_text($a)];
-        if($m)$this->notify($uid,'announcement',$m[0],$m[1],['entity_id'=>(int)$a->id,'url'=>$this->announce_url(['ann'=>(int)$a->id,'ann_act'=>'reads']),'whatsapp'=>false]);
+        if($m)$this->notify($uid,'announcement',$m[0],$m[1],['entity_id'=>(int)$a->id,'url'=>$this->announce_url($writes?['ann'=>(int)$a->id,'ann_act'=>'reads']:[]),'whatsapp'=>false]);
         else $this->notify($uid,'announcement',sprintf(/* translators: %s: the announcement's title */__('Not sent: %s','workforce-one'),(string)$a->title),$this->announce_stop_text($why),['entity_id'=>(int)$a->id,'url'=>$this->announce_url(['ann_tab'=>'sent']),'whatsapp'=>false]);
         if($switched)restore_previous_locale();
     }

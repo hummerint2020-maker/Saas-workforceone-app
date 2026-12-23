@@ -61,6 +61,11 @@ final class WordPressInboxStore implements InboxStore
         return (int) $this->db->query($this->db->prepare("UPDATE {$this->table} SET is_read=1,read_at=%s WHERE user_id=%d AND is_read=0 AND entity=%s AND entity_id=%d", $at, $userId, $entity, $entityId));
     }
 
+    public function idsAbout(string $entity, int $entityId): array
+    {
+        return array_map('intval', (array) $this->db->get_col($this->db->prepare("SELECT id FROM {$this->table} WHERE entity=%s AND entity_id=%d", $entity, $entityId)));
+    }
+
     public function markAllRead(int $userId, string $at): void
     {
         $this->db->query($this->db->prepare("UPDATE {$this->table} SET is_read=1,read_at=%s WHERE user_id=%d AND is_read=0", $at, $userId));

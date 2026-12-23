@@ -34,7 +34,7 @@ const O = "['ews_feature_announcements','ews_announcements_made','ews_announce_g
     };
     const laila = await login('anblaila'), nour = await login('anbnour');
     const A = '/app/?ews_view=announcements';
-    const views = { home: [laila, '/app/'], list: [laila, A], open: [laila, A + '&ann=' + id.imp], photo: [laila, A + '&ann=' + id.office], write: [nour, A + '&ann_act=new'], reads: [nour, A + '&ann_act=reads&ann=' + id.imp], paused: [nour, A + '&ann_act=reads&ann=' + id.paused], planned: [nour, A + '&ann_act=reads&ann=' + id.plan], sent: [nour, A + '&ann_tab=sent&ann_by=all'], gone: [laila, A + '&ann=' + id.paused], edit: [nour, A + '&ann_act=edit&ann=' + id.imp], sent: [nour, A + '&ann_tab=sent'], planned: [nour, A + '&ann_act=reads&ann=' + id.plan] };
+    const views = { home: [laila, '/app/'], list: [laila, A], open: [laila, A + '&ann=' + id.imp], photo: [laila, A + '&ann=' + id.office], write: [nour, A + '&ann_act=new'], reads: [nour, A + '&ann_act=reads&ann=' + id.imp], paused: [nour, A + '&ann_act=reads&ann=' + id.paused], sent_all: [nour, A + '&ann_tab=sent&ann_by=all'], gone: [laila, A + '&ann=' + id.paused], edit: [nour, A + '&ann_act=edit&ann=' + id.imp], sent: [nour, A + '&ann_tab=sent'], planned: [nour, A + '&ann_act=reads&ann=' + id.plan] };
 
     // reading: before anything opens one
     await laila.goto(B + A); await laila.waitForTimeout(300);

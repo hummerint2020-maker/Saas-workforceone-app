@@ -14855,8 +14855,11 @@ msgstr "هذا الإعلان متوقف مؤقتًا."
 msgid "Paused: %s"
 msgstr "متوقف مؤقتًا: %s"
 
-msgid "Someone who manages announcements paused it. Nobody sees it until they show it again. You can correct its text in the meantime."
-msgstr "أوقفه مؤقتًا أحد المسؤولين عن الإعلانات. لا يراه أحد إلى أن يعيد إظهاره. يمكنك تصحيح نصه حتى ذلك الحين."
+msgid "Someone who manages announcements paused it. Nobody sees it until they show it again."
+msgstr "أوقفه مؤقتًا أحد المسؤولين عن الإعلانات. لا يراه أحد إلى أن يعيد إظهاره."
+
+msgid "You can correct its text in the meantime."
+msgstr "يمكنك تصحيح نصه حتى ذلك الحين."
 
 #, php-format
 msgid "Shown again: %s"
@@ -14918,3 +14921,15 @@ msgstr "لفريقه، وإدارة إعلانات الجميع"
 msgctxt "announcement"
 msgid "Paused"
 msgstr "متوقف مؤقتًا"
+
+msgid "The time to send it has passed. Choose a later one."
+msgstr "فات وقت إرساله. اختر وقتًا لاحقًا."
+
+msgid "It will not be sent."
+msgstr "لن يُرسل."
+
+msgid "The announcement is paused."
+msgstr "الإعلان متوقف مؤقتًا."
+
+msgid "The announcement was withdrawn."
+msgstr "سُحب الإعلان."

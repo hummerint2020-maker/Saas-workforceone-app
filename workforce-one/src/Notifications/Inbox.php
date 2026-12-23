@@ -67,6 +67,12 @@ final class Inbox
         if ($userId > 0 && $entityId > 0 && $this->store->markReadAbout($userId, $entity, $entityId, $at)) $this->invalidateUnread($userId);
     }
 
+    /** @return list<int> */
+    public function idsAbout(string $entity, int $entityId): array
+    {
+        return $entityId > 0 ? $this->store->idsAbout($entity, $entityId) : [];
+    }
+
     public function markAllRead(int $userId, string $at): void
     {
         if ($userId <= 0) return;

@@ -109,6 +109,17 @@ final class AnnouncementsTest extends TestCase
         $this->assertFalse(R::reminderDue((object) ['status' => 'paused', 'important' => 1, 'confirm_by' => '2026-12-24', 'show_until' => null, 'round_at' => '2026-12-20 10:00:00'], '2026-12-23 10:00:00'));
     }
 
+    public function testCorrectingAPausedOne(): void
+    {
+        $a = (object) ['status' => 'paused', 'important' => 1, 'new_too' => 1, 'scope' => 'all', 'confirm_by' => '2026-12-20', 'show_until' => '2026-12-21'];
+        $p = ['title' => 'T', 'body' => 'B', 'confirm_by' => '2026-12-20', 'show_until' => '2026-12-21'];
+        $now = '2026-12-22 10:00:00';
+        $this->assertSame('', R::editFromPost($p, $a, false, $now)[1], 'its last day passed while it was paused: the text can still be corrected');
+        $this->assertSame('until_before_confirm', R::editFromPost(['show_until' => '2026-12-20'] + $p, $a, false, $now)[1], 'another day already gone is not chosen');
+        $this->assertSame('until_before_confirm', R::editFromPost($p, (object) (['status' => 'sent'] + (array) $a), false, $now)[1]);
+        $this->assertSame('until_before_confirm', R::editFromPost(['confirm_by' => '2026-12-25'] + $p, $a, false, $now)[1]);
+    }
+
     public function testTimesOnly(): void
     {
         $now = '2026-12-22 10:00:00';

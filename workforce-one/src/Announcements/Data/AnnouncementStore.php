@@ -38,6 +38,9 @@ interface AnnouncementStore
 
     public function clearOutbox(int $id): void;
 
+    /** Only its reminders: whoever still waits for the announcement itself keeps their place. */
+    public function clearReminders(int $id): void;
+
     /** The people to tell now, oldest first, with their announcement's id. @return list<object> */
     public function outbox(string $now, int $limit): array;
 

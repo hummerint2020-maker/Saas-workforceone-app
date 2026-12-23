@@ -76,6 +76,8 @@ final class AnnouncementRules
         $out = ['title' => $f['title'], 'body' => $f['body'], 'confirm_by' => $f['confirm_by'], 'show_until' => $f['show_until']];
         // A date already gone stays allowed when nothing asks people again; asking again needs one that is still ahead (or none).
         if ($e === 'confirm_before_send' && !$again && $out['confirm_by'] === $a->confirm_by) $e = self::datesError(['confirm_by' => null] + $f, $now);   // the other dates still count
+        // A paused one keeps a last day that passed meanwhile: a later one is needed to show it again, not to correct its text.
+        if ($e === 'until_before_confirm' && (string) ($a->status ?? '') === 'paused' && $out['show_until'] === $a->show_until && (string) $out['confirm_by'] <= (string) $out['show_until']) $e = '';
         return [$out, $e];
     }
 

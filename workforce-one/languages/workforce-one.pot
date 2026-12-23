@@ -9,14 +9,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T03:15:58+00:00\n"
+"POT-Creation-Date: 2026-12-23T03:26:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
 
 #. Plugin Name of the plugin
 #: employee-schedule-manager.php
-#: includes/trait-whatsapp.php:210
+#: includes/trait-whatsapp.php:217
 msgid "Workforce One"
 msgstr ""
 
@@ -62,7 +62,7 @@ msgstr ""
 #: includes/trait-app-layout.php:110
 #: includes/trait-daily-workers.php:1650
 #: includes/trait-system-messages.php:39
-#: includes/trait-whatsapp.php:209
+#: includes/trait-whatsapp.php:216
 #: templates/admin/daily-workers.php:212
 #: templates/admin/features-tabs.php:28
 #: templates/admin/leave-return.php:101
@@ -219,7 +219,7 @@ msgstr ""
 #: includes/trait-admin-nav.php:53
 #: includes/trait-app-layout.php:92
 #: includes/trait-app-layout.php:110
-#: includes/trait-whatsapp.php:206
+#: includes/trait-whatsapp.php:213
 #: templates/admin/features.php:424
 #: templates/app/corrections.php:104
 #: templates/app/report-ask.php:191
@@ -235,7 +235,7 @@ msgid "Kiosks"
 msgstr ""
 
 #: includes/trait-admin-nav.php:56
-#: includes/trait-whatsapp.php:209
+#: includes/trait-whatsapp.php:216
 msgid "Payroll"
 msgstr ""
 
@@ -302,7 +302,7 @@ msgstr ""
 #: includes/trait-app-layout.php:110
 #: includes/trait-system-messages.php:41
 #: includes/trait-tasks.php:251
-#: includes/trait-whatsapp.php:208
+#: includes/trait-whatsapp.php:215
 #: templates/admin/tasks.php:27
 #: templates/app/tasks.php:201
 msgid "Tasks"
@@ -320,7 +320,7 @@ msgstr ""
 #: includes/trait-notifications.php:906
 #: includes/trait-notifications.php:909
 #: includes/trait-system-messages.php:40
-#: includes/trait-whatsapp-log.php:238
+#: includes/trait-whatsapp-log.php:240
 #: templates/admin/system-messages.php:24
 msgid "Notifications"
 msgstr ""
@@ -409,7 +409,7 @@ msgstr ""
 #: includes/trait-my-approvals.php:383
 #: includes/trait-my-approvals.php:609
 #: includes/trait-system-messages.php:39
-#: includes/trait-whatsapp.php:206
+#: includes/trait-whatsapp.php:213
 #: templates/admin/leave-return.php:101
 #: templates/app/attendance-insights.php:23
 #: templates/app/attendance-insights.php:25
@@ -445,7 +445,7 @@ msgstr ""
 #: includes/trait-overtime.php:344
 #: includes/trait-overtime.php:402
 #: includes/trait-overtime.php:405
-#: includes/trait-whatsapp.php:207
+#: includes/trait-whatsapp.php:214
 #: templates/app/new-request.php:86
 #: templates/app/pay.php:62
 #: templates/app/report-ask.php:41
@@ -459,7 +459,7 @@ msgstr ""
 #: includes/trait-overtime.php:377
 #: includes/trait-overtime.php:420
 #: includes/trait-overtime.php:423
-#: includes/trait-whatsapp.php:207
+#: includes/trait-whatsapp.php:214
 #: templates/app/new-request.php:71
 #: templates/app/report-ask.php:42
 msgid "Early leave"
@@ -473,7 +473,7 @@ msgstr ""
 #: includes/trait-swap.php:576
 #: includes/trait-swap.php:581
 #: includes/trait-swap.php:642
-#: includes/trait-whatsapp.php:207
+#: includes/trait-whatsapp.php:214
 #: templates/app/report-ask.php:42
 #: templates/app/report-ask.php:46
 msgid "Shift swap"
@@ -486,7 +486,7 @@ msgstr ""
 #: includes/trait-corrections.php:1130
 #: includes/trait-my-approvals.php:384
 #: includes/trait-my-approvals.php:618
-#: includes/trait-whatsapp.php:208
+#: includes/trait-whatsapp.php:215
 #: templates/app/report-ask.php:42
 msgid "Attendance correction"
 msgstr ""
@@ -515,7 +515,7 @@ msgstr ""
 #: includes/trait-admin-requests.php:203
 #: includes/trait-corrections.php:592
 #: includes/trait-leave-files.php:261
-#: includes/trait-whatsapp-log.php:66
+#: includes/trait-whatsapp-log.php:68
 #: templates/admin/corrections.php:65
 #: templates/app/approvals-overdue.php:41
 #: templates/app/report-ask.php:31
@@ -533,7 +533,7 @@ msgstr ""
 #: includes/trait-corrections.php:702
 #: includes/trait-frontend.php:670
 #: includes/trait-leave-files.php:261
-#: includes/trait-whatsapp-log.php:58
+#: includes/trait-whatsapp-log.php:60
 #: templates/admin/corrections.php:65
 #: templates/admin/corrections.php:119
 #: templates/admin/corrections.php:126
@@ -556,7 +556,7 @@ msgstr ""
 #: includes/trait-corrections.php:699
 #: includes/trait-frontend.php:670
 #: includes/trait-leave-files.php:261
-#: includes/trait-whatsapp-log.php:58
+#: includes/trait-whatsapp-log.php:60
 #: templates/admin/corrections.php:65
 #: templates/admin/corrections.php:119
 #: templates/admin/corrections.php:126
@@ -836,7 +836,7 @@ msgstr ""
 #: includes/trait-my-approvals.php:224
 #: includes/trait-my-approvals.php:372
 #: includes/trait-schedule-view.php:94
-#: includes/trait-whatsapp-log.php:222
+#: includes/trait-whatsapp-log.php:224
 #: templates/admin/advances.php:30
 #: templates/admin/advances.php:45
 #: templates/admin/advances.php:60
@@ -871,7 +871,7 @@ msgstr ""
 
 #. translators: %d: number of requests
 #: includes/trait-admin-requests.php:398
-#: includes/trait-announcements.php:777
+#: includes/trait-announcements.php:798
 #: templates/admin/corrections.php:119
 #: templates/admin/corrections.php:126
 #: templates/admin/org-chart.php:45
@@ -893,7 +893,7 @@ msgstr ""
 
 #. translators: %s: time ago
 #: includes/trait-admin-requests.php:398
-#: includes/trait-announcements.php:777
+#: includes/trait-announcements.php:798
 #: templates/admin/corrections.php:81
 #: templates/admin/daily-workers.php:84
 #: templates/admin/daily-workers.php:113
@@ -1037,7 +1037,7 @@ msgstr ""
 
 #. translators: %d: months
 #: includes/trait-advances.php:133
-#: includes/trait-announcements.php:306
+#: includes/trait-announcements.php:307
 #: includes/trait-hr-letters.php:156
 #: includes/trait-schedule-change.php:71
 msgid "It could not be saved. Try again."
@@ -1548,7 +1548,12 @@ msgstr ""
 
 #. translators: %s: the announcement's title
 #: includes/trait-announcements-send.php:133
-msgid "Someone who manages announcements paused it. Nobody sees it until they show it again. You can correct its text in the meantime."
+msgid "Someone who manages announcements paused it. Nobody sees it until they show it again."
+msgstr ""
+
+#. translators: %s: the announcement's title
+#: includes/trait-announcements-send.php:133
+msgid "You can correct its text in the meantime."
 msgstr ""
 
 #. translators: %s: the announcement's title
@@ -1576,7 +1581,7 @@ msgstr ""
 
 #. translators: %s: day and time
 #: includes/trait-announcements-send.php:147
-#: includes/trait-announcements.php:467
+#: includes/trait-announcements.php:477
 #, php-format
 msgid "Sends %s"
 msgstr ""
@@ -1781,112 +1786,116 @@ msgid "The text changed since you opened it. Please read it again, then confirm.
 msgstr ""
 
 #: includes/trait-announcements.php:304
-msgid "Its last day has passed. Choose a later \"Show until\" first, then show it again."
+msgid "The time to send it has passed. Choose a later one."
 msgstr ""
 
 #: includes/trait-announcements.php:305
+msgid "Its last day has passed. Choose a later \"Show until\" first, then show it again."
+msgstr ""
+
+#: includes/trait-announcements.php:306
 #: includes/trait-daily-workers.php:519
 msgid "Nothing was changed."
 msgstr ""
 
-#: includes/trait-announcements.php:305
+#: includes/trait-announcements.php:306
 msgid "They were reminded less than a day ago. Try again tomorrow."
 msgstr ""
 
-#: includes/trait-announcements.php:305
+#: includes/trait-announcements.php:306
 msgid "It was sent less than an hour ago. Give them time, then remind them."
 msgstr ""
 
-#: includes/trait-announcements.php:305
+#: includes/trait-announcements.php:306
 msgid "Everyone has read it."
 msgstr ""
 
-#: includes/trait-announcements.php:306
+#: includes/trait-announcements.php:307
 #: includes/trait-frontend.php:247
 #: includes/trait-leave-files.php:490
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: includes/trait-announcements.php:306
+#: includes/trait-announcements.php:307
 msgid "This announcement is not available."
 msgstr ""
 
 #. translators: %s: the largest file size, e.g. "10 MB"
-#: includes/trait-announcements.php:308
+#: includes/trait-announcements.php:309
 #: templates/app/announcement-files.php:14
 #, php-format
 msgid "A file is larger than %s. Send a smaller copy."
 msgstr ""
 
-#: includes/trait-announcements.php:309
+#: includes/trait-announcements.php:310
 #: templates/app/announcement-files.php:14
 msgid "The files together were too large to send. Send smaller ones."
 msgstr ""
 
-#: includes/trait-announcements.php:310
+#: includes/trait-announcements.php:311
 msgid "The photo must be a JPG or PNG."
 msgstr ""
 
-#: includes/trait-announcements.php:310
+#: includes/trait-announcements.php:311
 msgid "The file must be a PDF."
 msgstr ""
 
-#: includes/trait-announcements.php:310
+#: includes/trait-announcements.php:311
 msgid "Only a photo (JPG or PNG) and a PDF can be attached."
 msgstr ""
 
-#: includes/trait-announcements.php:311
+#: includes/trait-announcements.php:312
 msgid "The photo is too large to open. Use a smaller one."
 msgstr ""
 
-#: includes/trait-announcements.php:311
+#: includes/trait-announcements.php:312
 #: includes/trait-leave-files.php:484
 msgid "A file could not be uploaded. Try again."
 msgstr ""
 
-#: includes/trait-announcements.php:357
+#: includes/trait-announcements.php:358
 msgid "This announcement was withdrawn."
 msgstr ""
 
-#: includes/trait-announcements.php:357
+#: includes/trait-announcements.php:358
 msgid "This announcement is paused for now."
 msgstr ""
 
-#: includes/trait-announcements.php:357
+#: includes/trait-announcements.php:358
 msgid "This announcement has ended."
 msgstr ""
 
-#: includes/trait-announcements.php:450
+#: includes/trait-announcements.php:458
 msgid "Its writer no longer had the permission to send it."
 msgstr ""
 
-#: includes/trait-announcements.php:450
+#: includes/trait-announcements.php:458
 msgid "Its writer had left."
 msgstr ""
 
-#: includes/trait-announcements.php:450
+#: includes/trait-announcements.php:458
 msgid "Its time passed more than a day before it could be sent."
 msgstr ""
 
-#: includes/trait-announcements.php:451
+#: includes/trait-announcements.php:459
 msgid "Nobody it was for was active with an app account."
 msgstr ""
 
-#: includes/trait-announcements.php:451
+#: includes/trait-announcements.php:459
 msgid "It was stopped before its time."
 msgstr ""
 
-#: includes/trait-announcements.php:466
+#: includes/trait-announcements.php:476
 msgid "(no title)"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-announcements.php:467
+#: includes/trait-announcements.php:477
 #, php-format
 msgid "Ended %s"
 msgstr ""
 
-#: includes/trait-announcements.php:736
+#: includes/trait-announcements.php:757
 #: includes/trait-corrections.php:202
 #: includes/trait-corrections.php:204
 #: includes/trait-daily-workers.php:464
@@ -1901,42 +1910,42 @@ msgstr ""
 msgid "File not found."
 msgstr ""
 
-#: includes/trait-announcements.php:773
-#: includes/trait-announcements.php:777
+#: includes/trait-announcements.php:794
+#: includes/trait-announcements.php:798
 msgid "Confirmed"
 msgstr ""
 
-#: includes/trait-announcements.php:773
-#: includes/trait-whatsapp-log.php:114
-#: includes/trait-whatsapp-log.php:190
+#: includes/trait-announcements.php:794
+#: includes/trait-whatsapp-log.php:116
+#: includes/trait-whatsapp-log.php:192
 #: templates/app/announcements-sent.php:27
 msgid "Read"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-announcements.php:773
+#: includes/trait-announcements.php:794
 #: templates/app/announcement-reads.php:36
 msgid "Opened, not confirmed"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-announcements.php:773
+#: includes/trait-announcements.php:794
 #: templates/app/announcement-reads.php:36
 msgid "Not opened"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-announcements.php:773
+#: includes/trait-announcements.php:794
 #: templates/app/announcement-reads.php:36
 msgid "No app account"
 msgstr ""
 
-#: includes/trait-announcements.php:773
+#: includes/trait-announcements.php:794
 #: templates/admin/advances.php:45
 msgid "Left"
 msgstr ""
 
-#: includes/trait-announcements.php:777
+#: includes/trait-announcements.php:798
 #: includes/trait-daily-workers.php:1050
 #: templates/admin/daily-workers.php:137
 #: templates/admin/roles.php:42
@@ -1947,24 +1956,24 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: includes/trait-announcements.php:777
+#: includes/trait-announcements.php:798
 msgid "Employee ID"
 msgstr ""
 
-#: includes/trait-announcements.php:777
+#: includes/trait-announcements.php:798
 msgid "Opened"
 msgstr ""
 
-#: includes/trait-announcements.php:777
+#: includes/trait-announcements.php:798
 #: templates/admin/advances.php:60
 msgid "Asked"
 msgstr ""
 
-#: includes/trait-announcements.php:780
+#: includes/trait-announcements.php:801
 msgid "Confirmed an earlier text"
 msgstr ""
 
-#: includes/trait-announcements.php:780
+#: includes/trait-announcements.php:801
 msgid "Opened an earlier text"
 msgstr ""
 
@@ -2292,7 +2301,7 @@ msgid "Approval #%1$d, level %2$d, waits for an administrator: it was not decide
 msgstr ""
 
 #: includes/trait-approvals.php:301
-#: includes/trait-whatsapp.php:208
+#: includes/trait-whatsapp.php:215
 msgid "Approval needed"
 msgstr ""
 
@@ -8553,13 +8562,13 @@ msgstr ""
 
 #: includes/trait-whatsapp-approvals.php:134
 #: includes/trait-whatsapp-approvals.php:240
-#: includes/trait-whatsapp.php:209
+#: includes/trait-whatsapp.php:216
 msgid "Leave approval"
 msgstr ""
 
 #: includes/trait-whatsapp-approvals.php:134
-#: includes/trait-whatsapp.php:235
-#: includes/trait-whatsapp.php:555
+#: includes/trait-whatsapp.php:242
+#: includes/trait-whatsapp.php:562
 msgid "Open:"
 msgstr ""
 
@@ -8748,127 +8757,135 @@ msgid "Decided or moved on before it could be sent."
 msgstr ""
 
 #: includes/trait-whatsapp-log.php:50
+msgid "The announcement is paused."
+msgstr ""
+
+#: includes/trait-whatsapp-log.php:51
+msgid "The announcement was withdrawn."
+msgstr ""
+
+#: includes/trait-whatsapp-log.php:52
 msgid "Sent as an approval message the manager answers."
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:58
+#: includes/trait-whatsapp-log.php:60
 msgid "Approved; moved to the next level"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:59
+#: includes/trait-whatsapp-log.php:61
 msgid "Decided in the app"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:59
+#: includes/trait-whatsapp-log.php:61
 msgid "Moved to another level or person"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:59
+#: includes/trait-whatsapp-log.php:61
 msgid "Not answered (expired)"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:60
+#: includes/trait-whatsapp-log.php:62
 msgid "Not answered yet"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:61
+#: includes/trait-whatsapp-log.php:63
 #: templates/app/poll-card.php:16
 #: templates/app/time.php:119
 msgid "Closed"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:66
+#: includes/trait-whatsapp-log.php:68
 #: templates/app/announcements-sent.php:27
 msgid "Sent"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:66
+#: includes/trait-whatsapp-log.php:68
 msgid "Delivered or read"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:67
+#: includes/trait-whatsapp-log.php:69
 #: templates/admin/system-health.php:90
 #: templates/admin/system-health.php:154
 msgid "Failed"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:67
-#: includes/trait-whatsapp-log.php:192
+#: includes/trait-whatsapp-log.php:69
+#: includes/trait-whatsapp-log.php:194
 #: templates/app/announcement-reads.php:46
 #: templates/app/announcements-sent.php:20
 msgid "Not sent"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:114
-#: includes/trait-whatsapp-log.php:190
+#: includes/trait-whatsapp-log.php:116
+#: includes/trait-whatsapp-log.php:192
 msgid "Delivered"
 msgstr ""
 
 #. translators: %s: time
-#: includes/trait-whatsapp-log.php:117
+#: includes/trait-whatsapp-log.php:119
 #, php-format
 msgid "Waiting until %s"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:119
+#: includes/trait-whatsapp-log.php:121
 msgid "Test"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:119
+#: includes/trait-whatsapp-log.php:121
 msgid "Answer"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:192
+#: includes/trait-whatsapp-log.php:194
 msgid "Not sent to WhatsApp at the time (the kind was off, or the person was not linked or had turned it off)."
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:195
+#: includes/trait-whatsapp-log.php:197
 #: templates/admin/features-whatsapp.php:34
 #: templates/admin/notifications.php:38
 #: templates/app/whatsapp-card.php:24
 msgid "Linked"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:195
+#: includes/trait-whatsapp-log.php:197
 #: templates/admin/features-whatsapp.php:34
 #: templates/admin/notifications.php:38
 #: templates/admin/notifications.php:42
 msgid "Waiting for START"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:195
+#: includes/trait-whatsapp-log.php:197
 #: templates/admin/features-whatsapp.php:34
 #: templates/admin/notifications.php:38
 msgid "Paused: not receiving"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:195
+#: includes/trait-whatsapp-log.php:197
 #: templates/admin/features-whatsapp.php:34
 #: templates/admin/notifications.php:38
 msgid "Sent STOP"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:195
 #: includes/trait-whatsapp-log.php:197
+#: includes/trait-whatsapp-log.php:199
 #: templates/app/whatsapp-card.php:23
 msgid "Not linked"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:222
+#: includes/trait-whatsapp-log.php:224
 #: templates/admin/whatsapp-log.php:46
 #: templates/admin/whatsapp-log.php:74
 #: templates/app/report-ask.php:55
 msgid "When"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:223
+#: includes/trait-whatsapp-log.php:225
 #: templates/admin/features-whatsapp.php:127
 #: templates/admin/whatsapp-log.php:37
 msgid "Number"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:224
-#: includes/trait-whatsapp-log.php:238
+#: includes/trait-whatsapp-log.php:226
+#: includes/trait-whatsapp-log.php:240
 #: templates/admin/corrections.php:141
 #: templates/admin/corrections.php:166
 #: templates/admin/whatsapp-log.php:46
@@ -8877,157 +8894,157 @@ msgstr ""
 msgid "Kind"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:224
+#: includes/trait-whatsapp-log.php:226
 #: templates/admin/whatsapp-log.php:74
 msgid "What happened"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:224
-#: includes/trait-whatsapp-log.php:238
+#: includes/trait-whatsapp-log.php:226
+#: includes/trait-whatsapp-log.php:240
 #: templates/admin/org-chart.php:127
 msgid "Why"
 msgstr ""
 
-#: includes/trait-whatsapp-log.php:238
+#: includes/trait-whatsapp-log.php:240
 msgid "Not sent, counted per day"
 msgstr ""
 
-#: includes/trait-whatsapp.php:206
+#: includes/trait-whatsapp.php:213
 msgid "Vacation"
 msgstr ""
 
-#: includes/trait-whatsapp.php:209
+#: includes/trait-whatsapp.php:216
 msgid "Sign-out reminder"
 msgstr ""
 
-#: includes/trait-whatsapp.php:209
+#: includes/trait-whatsapp.php:216
 msgid "Sign-in reminder"
 msgstr ""
 
-#: includes/trait-whatsapp.php:209
+#: includes/trait-whatsapp.php:216
 #: templates/app/announcements-sent.php:27
 msgid "Announcement"
 msgstr ""
 
-#: includes/trait-whatsapp.php:216
+#: includes/trait-whatsapp.php:223
 msgid "your schedule has an update."
 msgstr ""
 
-#: includes/trait-whatsapp.php:216
+#: includes/trait-whatsapp.php:223
 msgid "there is an update to your schedule."
 msgstr ""
 
-#: includes/trait-whatsapp.php:217
+#: includes/trait-whatsapp.php:224
 msgid "there is an update on a leave request."
 msgstr ""
 
-#: includes/trait-whatsapp.php:217
+#: includes/trait-whatsapp.php:224
 msgid "a leave request has news for you."
 msgstr ""
 
-#: includes/trait-whatsapp.php:218
+#: includes/trait-whatsapp.php:225
 msgid "there is an update on a shift swap."
 msgstr ""
 
-#: includes/trait-whatsapp.php:218
+#: includes/trait-whatsapp.php:225
 msgid "a shift swap has news for you."
 msgstr ""
 
-#: includes/trait-whatsapp.php:219
+#: includes/trait-whatsapp.php:226
 msgid "there is an update on an attendance correction."
 msgstr ""
 
-#: includes/trait-whatsapp.php:219
+#: includes/trait-whatsapp.php:226
 msgid "an attendance correction has news for you."
 msgstr ""
 
-#: includes/trait-whatsapp.php:220
+#: includes/trait-whatsapp.php:227
 msgid "there is an important announcement for you."
 msgstr ""
 
-#: includes/trait-whatsapp.php:220
+#: includes/trait-whatsapp.php:227
 msgid "please read an important announcement."
 msgstr ""
 
-#: includes/trait-whatsapp.php:221
+#: includes/trait-whatsapp.php:228
 msgid "a request is waiting for you."
 msgstr ""
 
-#: includes/trait-whatsapp.php:221
+#: includes/trait-whatsapp.php:228
 msgid "something needs your decision."
 msgstr ""
 
-#: includes/trait-whatsapp.php:224
+#: includes/trait-whatsapp.php:231
 msgid "you have a new notification."
 msgstr ""
 
-#: includes/trait-whatsapp.php:224
+#: includes/trait-whatsapp.php:231
 msgid "there is something new for you."
 msgstr ""
 
-#: includes/trait-whatsapp.php:326
+#: includes/trait-whatsapp.php:333
 msgid "WhatsApp is disconnected"
 msgstr ""
 
-#: includes/trait-whatsapp.php:327
+#: includes/trait-whatsapp.php:334
 msgid "The company WhatsApp number stopped working at Unlimited Messaging. Nothing is sent until it is linked again; open Feature Configuration."
 msgstr ""
 
-#: includes/trait-whatsapp.php:443
+#: includes/trait-whatsapp.php:450
 msgid "your WhatsApp is linked by its code. Notifications go to the number you typed on My Profile. Send STOP at any time to turn them off."
 msgstr ""
 
-#: includes/trait-whatsapp.php:444
+#: includes/trait-whatsapp.php:451
 msgid "your number is linked. You will get the notifications you chose. Send STOP at any time to turn them off."
 msgstr ""
 
-#: includes/trait-whatsapp.php:445
+#: includes/trait-whatsapp.php:452
 msgid "WhatsApp messages are off. You can turn them back on from My Profile."
 msgstr ""
 
-#: includes/trait-whatsapp.php:446
+#: includes/trait-whatsapp.php:453
 msgid "this number sends you Workforce One notifications. Send STOP to turn them off; manage them from My Profile."
 msgstr ""
 
 #. translators: 1: how many, 2: their kinds
-#: includes/trait-whatsapp.php:553
+#: includes/trait-whatsapp.php:560
 #, php-format
 msgid "you have %1$d new notification (%2$s)."
 msgid_plural "you have %1$d new notifications (%2$s)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-whatsapp.php:609
+#: includes/trait-whatsapp.php:616
 msgid "WhatsApp paused"
 msgstr ""
 
-#: includes/trait-whatsapp.php:610
+#: includes/trait-whatsapp.php:617
 msgid "Our WhatsApp messages are not reaching your number, so they are paused. Check your number on My Profile and link it again."
 msgstr ""
 
 #. translators: %d: messages
-#: includes/trait-whatsapp.php:638
+#: includes/trait-whatsapp.php:645
 msgid "WhatsApp messages are failing"
 msgstr ""
 
 #. translators: %d: messages
-#: includes/trait-whatsapp.php:638
+#: includes/trait-whatsapp.php:645
 #, php-format
 msgid "%d WhatsApp message failed today. Open the WhatsApp log to see why."
 msgid_plural "%d WhatsApp messages failed today. Open the WhatsApp log to see why."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-whatsapp.php:684
+#: includes/trait-whatsapp.php:691
 msgid "WhatsApp notifications are not available right now. Try again later or tell your administrator."
 msgstr ""
 
-#: includes/trait-whatsapp.php:706
+#: includes/trait-whatsapp.php:713
 msgctxt "the word sent from WhatsApp to link a number"
 msgid "START"
 msgstr ""
 
-#: includes/trait-whatsapp.php:823
+#: includes/trait-whatsapp.php:830
 msgid "this is a test message. WhatsApp notifications work."
 msgstr ""
 
@@ -14551,13 +14568,13 @@ msgstr ""
 
 #: templates/app/announcement-edit.php:29
 #: templates/app/announcement-form.php:68
-#: templates/app/announcement-times.php:18
+#: templates/app/announcement-times.php:19
 msgid "Confirm by"
 msgstr ""
 
 #: templates/app/announcement-edit.php:30
 #: templates/app/announcement-form.php:72
-#: templates/app/announcement-times.php:19
+#: templates/app/announcement-times.php:20
 msgid "Show until"
 msgstr ""
 
@@ -14712,7 +14729,7 @@ msgid "Later"
 msgstr ""
 
 #: templates/app/announcement-form.php:70
-#: templates/app/announcement-times.php:17
+#: templates/app/announcement-times.php:18
 msgid "Day and time"
 msgstr ""
 
@@ -14900,6 +14917,10 @@ msgid "Withdraw it"
 msgstr ""
 
 #: templates/app/announcement-reads.php:72
+msgid "It will not be sent."
+msgstr ""
+
+#: templates/app/announcement-reads.php:72
 msgid "It will not be sent, and its writer is told."
 msgstr ""
 
@@ -14916,19 +14937,19 @@ msgstr ""
 msgid "Yes, withdraw it"
 msgstr ""
 
-#: templates/app/announcement-times.php:15
+#: templates/app/announcement-times.php:16
 msgid "Change its times"
 msgstr ""
 
-#: templates/app/announcement-times.php:21
+#: templates/app/announcement-times.php:22
 msgid "The text does not change."
 msgstr ""
 
-#: templates/app/announcement-times.php:21
+#: templates/app/announcement-times.php:22
 msgid "The text does not change, and its writer is told the new times."
 msgstr ""
 
-#: templates/app/announcement-times.php:21
+#: templates/app/announcement-times.php:22
 msgid "Save the times"
 msgstr ""
 

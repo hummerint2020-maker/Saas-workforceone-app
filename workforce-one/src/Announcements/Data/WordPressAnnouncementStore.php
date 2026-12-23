@@ -220,6 +220,11 @@ KEY announcement_id (announcement_id)
         return $n;
     }
 
+    public function clearReminders(int $id): void
+    {
+        $this->db->query($this->db->prepare("UPDATE {$this->p} SET todo='',todo_at=NULL WHERE announcement_id=%d AND todo='remind'", $id));
+    }
+
     public function clearOutbox(int $id): void
     {
         $this->db->query($this->db->prepare("UPDATE {$this->p} SET todo='',todo_at=NULL WHERE announcement_id=%d AND todo<>''", $id));

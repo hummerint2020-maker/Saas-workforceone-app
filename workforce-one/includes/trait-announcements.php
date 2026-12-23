@@ -301,6 +301,7 @@ trait EWS_Announcements_Trait {
             'confirm_before_send'=>__('"Confirm by" must be on or after the day it is sent.','workforce-one'),'until_before_confirm'=>__('"Show until" must be on or after today, the day it is sent and "Confirm by".','workforce-one'),
             'new_needs_until'=>__('"New employees too" needs a "Show until" date.','workforce-one'),
             'changed'=>__('It was changed in the meantime. Check it, then try again.','workforce-one'),'text_changed'=>__('The text changed since you opened it. Please read it again, then confirm.','workforce-one'),
+            'times_past'=>__('The time to send it has passed. Choose a later one.','workforce-one'),
             'resume_until'=>__('Its last day has passed. Choose a later "Show until" first, then show it again.','workforce-one'),
             'same'=>__('Nothing was changed.','workforce-one'),'reminded'=>__('They were reminded less than a day ago. Try again tomorrow.','workforce-one'),'just_sent'=>__('It was sent less than an hour ago. Give them time, then remind them.','workforce-one'),'nobody_left'=>__('Everyone has read it.','workforce-one'),
             'access'=>__('You do not have permission to perform this action.','workforce-one'),'gone'=>__('This announcement is not available.','workforce-one'),'save'=>__('It could not be saved. Try again.','workforce-one'),
@@ -410,11 +411,18 @@ trait EWS_Announcements_Trait {
         $send=(string)($a->send_at?:current_time('mysql'));
         $remind=(int)$a->important?Rules::reminderAt($a->confirm_by?:null,$send):'';
         return $this->render_template('app/announcement-check',$base+['a'=>$a,'v'=>$v,'n'=>count($r['in']),'wa'=>$wa,'no_account'=>array_map(function($id)use($all){return $all[$id]['name'];},$r['no_account']),
-            'send_label'=>$a->send_at?$this->announce_when($a->send_at,true):'','remind'=>$remind!==''?$this->announce_day(substr($remind,0,10)):'','until'=>$a->show_until?$this->announce_day($a->show_until):'','planned'=>$planned,'may_times'=>$planned && $this->announce_may('times',$a),
+            'send_label'=>$a->send_at?$this->announce_when($a->send_at,true):'','remind'=>$remind!==''?$this->announce_day(substr($remind,0,10)):'','until'=>$a->show_until?$this->announce_day($a->show_until):'','planned'=>$planned,'may_times'=>$planned && $this->announce_may('times',$a),'times'=>$this->announce_kept_times((int)$a->id),
             'back_url'=>$planned?$base['sent_url']:$this->announce_url(['ann'=>(int)$a->id,'ann_act'=>'new'])]);
     }
 
     private function announce_kept_key($id){ return 'ews_ann_edit_'.get_current_user_id().'_'.(int)$id; }
+
+    /** After refused times: what was chosen, and the section open again. @return array<string,string>|null */
+    private function announce_kept_times($id){
+        $e=sanitize_key($_GET['ann_error']??''); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the message after a refused save
+        $kept=$e!==''?get_transient($this->announce_kept_key($id).'_t'):false;
+        return is_array($kept)?$kept:($e==='resume_until'?[]:null);
+    }
 
     private function announce_edit_page(array $base,$a){
         $kept=isset($_GET['ann_error'])?get_transient($this->announce_kept_key((int)$a->id)):false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the message after a refused save
@@ -439,7 +447,7 @@ trait EWS_Announcements_Trait {
             'picture'=>$this->employee_picture_url($r),'leave'=>isset($until[(int)$r->employee_id])?$this->announce_day($until[(int)$r->employee_id]):''];
         $may=[];foreach(['edit','withdraw','remind','export','times','pause','resume'] as $w)$may[$w]=$this->announce_may($w,$a);
         return $this->render_template('app/announcement-reads',$base+['a'=>$a,'v'=>$this->announce_with_files([$this->announce_view($a,$own)])[0],'st'=>$st,'own'=>$own,'sent_label'=>$a->sent_at?$this->announce_when($a->sent_at,true):($a->send_at?$this->announce_when($a->send_at,true):''),
-            'sum'=>ReadStats::summary($rows,$imp),'deps'=>ReadStats::byDepartment($rows,$imp),'wait'=>$names['wait'],'none'=>$names['none'],'may'=>$may,
+            'sum'=>ReadStats::summary($rows,$imp),'deps'=>ReadStats::byDepartment($rows,$imp),'wait'=>$names['wait'],'none'=>$names['none'],'may'=>$may,'times'=>$this->announce_kept_times($id),
             'can_remind'=>Rules::canRemind($a->reminded_at?:null,current_time('mysql'),(string)$a->round_at),'just_sent'=>!Rules::canRemind(null,current_time('mysql'),(string)$a->round_at),'reminded'=>$a->reminded_at?$this->announce_when($a->reminded_at,true):'','reason'=>$this->announce_stop_text((string)$a->stop_reason),
             'until'=>$a->show_until?$this->announce_day($a->show_until):'','withdrawn'=>$a->withdrawn_at?$this->announce_when($a->withdrawn_at,true):'','edit_url'=>$this->announce_url(['ann'=>$id,'ann_act'=>'edit']),
             'export_url'=>wp_nonce_url(admin_url('admin-post.php?action=ews_announce_export&ann='.$id),'ews_announce_export_'.$id),'back_url'=>$own?$base['sent_url']:$this->announce_url(['ann_tab'=>'sent','ann_by'=>'all'])]);
@@ -459,7 +467,9 @@ trait EWS_Announcements_Trait {
         $page=max(1,absint($_GET['ann_p']??1));$per=20;
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         $today=current_time('Y-m-d');$emp=$this->current_employee();
-        $rows=$this->announce_query()->sentList($by==='all',$emp?(int)$emp->id:0,get_current_user_id(),$per+1,($page-1)*$per);
+        // Someone who may not write any more has no use for a draft of theirs.
+        $write=$base['level']!=='';
+        $rows=$this->announce_query()->sentList($by==='all',$emp && $write?(int)$emp->id:0,$write?get_current_user_id():-1,$per+1,($page-1)*$per);
         $more=count($rows)>$per;$out=[];
         foreach(array_slice($rows,0,$per) as $a){
             $st=Rules::state($a,$today);$own=$this->announce_is_own($a);
@@ -639,16 +649,18 @@ trait EWS_Announcements_Trait {
     /** A sent one leaves every list; a planned one goes back to a draft (its writer) or is stopped (someone else). */
     public function announce_withdraw_action(){
         $a=$this->announce_guard('withdraw','withdraw');$id=(int)$a->id;$now=current_time('mysql');$own=$this->announce_is_own($a);$store=$this->announce_store();
+        $draft=$own && $this->announce_level()!=='';   // back to a draft only for a writer who may still send it
         // The page they pressed it on: a planned one sent since is not withdrawn by "Stop" (review 1).
         if(sanitize_key($_POST['was']??'')!==(string)$a->status)$this->announce_back(['ann'=>$id,'ann_act'=>'reads','ann_error'=>'changed']); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- announce_guard()
         if((string)$a->status==='planned'){
-            if(!$store->save($id,(int)$a->rev,($own?['status'=>'draft']:['status'=>'stopped','stop_reason'=>'stopped'])+['updated_at'=>$now],['planned']))$this->announce_back(['ann_tab'=>'sent','ann_error'=>'changed']);
-            $this->audit('announcement_stopped','announcement',$id,$own?'back to a draft':'stopped by another writer');
+            if(!$store->save($id,(int)$a->rev,($draft?['status'=>'draft']:['status'=>'stopped','stop_reason'=>'stopped'])+['updated_at'=>$now],['planned']))$this->announce_back(['ann_tab'=>'sent','ann_error'=>'changed']);
+            $this->audit('announcement_stopped','announcement',$id,$draft?'back to a draft':($own?'stopped':'stopped by another writer'));
             if(!$own)$this->announce_tell_writer($a,'stopped');
-            $this->announce_back($own?['ann'=>$id,'ann_act'=>'new','ann_done'=>'stopped']:['ann_tab'=>'sent','ann_by'=>'all','ann_done'=>'stopped']);
+            $this->announce_back($draft?['ann'=>$id,'ann_act'=>'new','ann_done'=>'stopped']:['ann_tab'=>'sent','ann_by'=>'all','ann_done'=>'stopped']);
         }
         if(!$store->save($id,(int)$a->rev,['status'=>'withdrawn','withdrawn_at'=>$now,'withdrawn_by'=>get_current_user_id(),'updated_at'=>$now],['sent','paused']))$this->announce_back(['ann'=>$id,'ann_act'=>'reads','ann_error'=>'changed']);
         $store->clearOutbox($id);
+        $this->announce_whatsapp_waiting($id,'drop','ann_withdrawn');
         $this->audit('announcement_withdrawn','announcement',$id,$own?'':'withdrawn by another writer');
         if(!$own)$this->announce_tell_writer($a,'withdrawn');
         $this->announce_back(['ann'=>$id,'ann_act'=>'reads','ann_done'=>'withdrawn']);
@@ -660,7 +672,13 @@ trait EWS_Announcements_Trait {
         $post=(array)wp_unslash($_POST); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- announce_guard()
         if(absint($post['rev']??0)!==(int)$a->rev)$this->announce_back($back+['ann_error'=>'changed']);
         [$f,$e]=Rules::timesFromPost($post,$a,$now);
-        if($e!=='')$this->announce_back($back+['ann_error'=>$e]);
+        $kept=$this->announce_kept_key($id).'_t';
+        if($e!==''){
+            // The page comes back with what was chosen.
+            set_transient($kept,array_map(function($k)use($post){return mb_substr(is_string($post[$k]??'')?(string)($post[$k]??''):'',0,30);},['send_at'=>'send_at','confirm_by'=>'confirm_by','show_until'=>'show_until']),10*MINUTE_IN_SECONDS);
+            $this->announce_back($back+['ann_error'=>$e==='send_past'?'times_past':$e]);
+        }
+        delete_transient($kept);
         $t=[];
         foreach($f as $k=>$v)if($v!==($a->$k?:null))$t[]=$k.' '.($a->$k?:'none').' → '.($v?:'none');
         if(!$t)$this->announce_back($back+['ann_error'=>'same']);
@@ -672,10 +690,16 @@ trait EWS_Announcements_Trait {
         $this->announce_back($back+['ann_done'=>'times']);
     }
 
+    /** Its WhatsApp lines still in the queue (a daily limit or quiet hours can keep them for days): hold | release | drop. */
+    private function announce_whatsapp_waiting($id,$what,$reason=''){
+        if($this->option('ews_whatsapp_tables'))$this->whatsapp_requeue($this->notification_ids_about('announcement',$id),$what,$reason);
+    }
+
     /** Out of everyone's list for now. withdrawn_at and withdrawn_by say when and who, as for a withdrawn one; its waiting notifications wait. */
     public function announce_pause_action(){
         $a=$this->announce_guard('pause','times');$id=(int)$a->id;$now=current_time('mysql');$back=['ann'=>$id,'ann_act'=>'reads'];
         if(!$this->announce_may('pause',$a) || !$this->announce_store()->save($id,(int)$a->rev,['status'=>'paused','withdrawn_at'=>$now,'withdrawn_by'=>get_current_user_id(),'updated_at'=>$now],['sent']))$this->announce_back($back+['ann_error'=>'changed']);
+        $this->announce_whatsapp_waiting($id,'hold','ann_paused');
         $this->audit('announcement_paused','announcement',$id,'');
         if(!$this->announce_is_own($a))$this->announce_tell_writer($a,'paused');
         $this->announce_back($back+['ann_done'=>'paused']);
@@ -687,6 +711,8 @@ trait EWS_Announcements_Trait {
         if(!$this->announce_may('resume',$a))$this->announce_back($back+['ann_error'=>'changed']);
         if($a->show_until && (string)$a->show_until<substr($now,0,10))$this->announce_back($back+['ann_error'=>'resume_until']);
         if(!$this->announce_store()->save($id,(int)$a->rev,['status'=>'sent','withdrawn_at'=>null,'withdrawn_by'=>null,'updated_at'=>$now],['paused']))$this->announce_back($back+['ann_error'=>'changed']);
+        $this->announce_store()->clearReminders($id);   // a reminder asked for before the pause is not sent after it
+        $this->announce_whatsapp_waiting($id,'release');
         $this->audit('announcement_resumed','announcement',$id,'');
         if(!$this->announce_is_own($a))$this->announce_tell_writer($a,'resumed');
         $this->announce_dispatch(time()+10,1);

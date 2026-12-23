@@ -460,6 +460,8 @@ def main():
     tick()
     check('...corrected with "ask again": it stays paused, and nobody hears yet', s.get('ann_done') == 'asked_later' and one(m1)['status'] == 'paused' and len(notes(ids['sub'][1])) == n_before, s)
     php("""$wpdb->query("UPDATE {$p}ews_announcements SET show_until='%s',confirm_by=NULL WHERE id=%d");""" % (day(-1), m1))
+    s = go(hr, {**hidden(form(page(hr, ann=m1, ann_act='edit'), 'ews_announce_edit')), 'title': 'Managed one', 'body': 'Corrected twice', 'confirm_by': '', 'show_until': day(-1)})
+    check('its last day passed while paused: the writer can still correct the text', s.get('ann_done') == 'edited' and one(m1)['body'] == 'Corrected twice', s)
     s = go(out, act(out, m1, 'resume'))
     check('its last day passed meanwhile: not shown before a later one is chosen', s.get('ann_error') == 'resume_until' and one(m1)['status'] == 'paused', s)
     s = go(out, {**act(out, m1, 'times'), 'confirm_by': day(6), 'show_until': day(9)})
@@ -475,7 +477,8 @@ def main():
     s = go(adm, {**act(adm, m1, 'times'), 'rev': old_form['rev'], 'confirm_by': day(8), 'show_until': day(9)})
     check('from a page opened before someone else\'s change: refused', s.get('ann_error') == 'changed' and one(m1)['confirm_by'] == day(7), s)
     s = go(out, {**act(out, m1, 'times'), 'confirm_by': day(7), 'show_until': day(3)})
-    check('dates that make no sense: refused', s.get('ann_error') == 'until_before_confirm', s)
+    w = page(out, ann=m1, ann_act='reads', ann_error='until_before_confirm')
+    check('dates that make no sense: refused, and the section is open with what was chosen', s.get('ann_error') == 'until_before_confirm' and 'an-tm" open' in w and 'name="show_until" value="%s"' % day(3) in w, s)
     php("""$wpdb->query("UPDATE {$p}ews_announcements SET show_until='%s',confirm_by=NULL WHERE id=%d");""" % (day(-1), m1))
     gone = 'Managed one' not in listed(sub)
     s = go(out, {**act(out, m1, 'times'), 'confirm_by': '', 'show_until': day(4)})
@@ -490,11 +493,45 @@ def main():
     s = go(out, {**act(out, m2, 'times'), 'send_at': day(2) + 'T07:30', 'show_until': ''})
     check('a planned one is moved to another time; its writer is told', s.get('ann_done') == 'times' and one(m2)['send_at'] == day(2) + ' 07:30:00' and one(m2)['status'] == 'planned' and told('New times: Planned, moved') == 1, s)
     s = go(out, {**act(out, m2, 'times'), 'send_at': day(-1) + 'T07:30', 'show_until': ''})
-    check('...never to the past', s.get('ann_error') == 'send_past', s)
+    check('...never to the past', s.get('ann_error') == 'times_past', s)
     own = planned(adm, 'Admin planned')
     check('their own planned one has it too', 'ews_announce_times' in page(adm, ann=own, ann_act='reads') and 'ews_announce_times' not in page(hr, ann=m2, ann_act='reads'))
     go(out, act(out, m2, 'withdraw'))
     go(adm, act(adm, own, 'withdraw'))
+
+    # WhatsApp lines still in its queue, and a reminder asked for before the pause.
+    m5 = write(hr, title='Queued', body='x', important='1', mode='choose', **{'people[]': [ids['rep'][0], ids['sub'][0]]})
+    drain()
+    wa = json.loads(php("""$o=get_option('ews_whatsapp_tables',null);$st=new \\WorkforceOne\\WhatsApp\\Data\\WordPressWhatsAppStore($wpdb);$had=(bool)$wpdb->get_var("SHOW TABLES LIKE '{$p}ews_wa_outbox'");$st->ensureSchema();update_option('ews_whatsapp_tables',1,false);
+        $n=(int)$wpdb->get_var("SELECT id FROM {$p}ews_notifications WHERE entity='announcement' AND entity_id=%d AND user_id=%d");$t=gmdate('Y-m-d H:i:s');
+        foreach([$n,999999999] as $x)$i[]=$st->queue(['user_id'=>%d,'kind'=>'notify','category'=>'announcement','body'=>'x','body_hash'=>'an-e2e','expires_at'=>$t,'next_try_at'=>$t,'nid'=>$x]);
+        echo wp_json_encode(['had'=>$had,'opt'=>$o,'ids'=>$i]);""" % (m5, ids['rep'][1], ids['rep'][1])))
+    line = lambda k: q("SELECT status,reason,next_try_at>DATE_ADD(UTC_TIMESTAMP(),INTERVAL 30 DAY) held,expires_at>UTC_TIMESTAMP() alive FROM {p}ews_wa_outbox WHERE id=%d" % wa['ids'][k])[0]
+    php("$wpdb->query(\"UPDATE {$p}ews_announcement_people SET todo='remind',todo_at='2020-01-01' WHERE announcement_id=%d AND employee_id=%d\");" % (m5, ids['sub'][0]))
+    n_before = len(notes(ids['sub'][1]))
+    go(out, act(out, m5, 'pause'))
+    x, y = line(0), line(1)
+    check('paused: its WhatsApp lines are held, others go on', (x['status'], x['reason'], x['held']) == ('queued', 'ann_paused', '1') and (y['reason'], y['held']) == ('', '0'), (x, y))
+    go(out, act(out, m5, 'resume'))
+    drain()
+    x = line(0)
+    check('shown again: they go, and an old reminder does not', (x['status'], x['reason'], x['held'], x['alive']) == ('queued', '', '0', '1') and len(notes(ids['sub'][1])) == n_before, (x, notes(ids['sub'][1])[n_before:]))
+    go(out, act(out, m5, 'withdraw'))
+    check('withdrawn: they are dropped', (line(0)['status'], line(0)['reason'], line(1)['status']) == ('expired', 'ann_withdrawn', 'queued'), (line(0), line(1)))
+    php("$wpdb->query(\"DELETE FROM {$p}ews_wa_outbox WHERE body_hash='an-e2e'\");" + ("" if wa['opt'] else "delete_option('ews_whatsapp_tables');") + ("" if wa['had'] else "foreach(['contacts','outbox','inbound','daily'] as $t)$wpdb->query(\"DROP TABLE IF EXISTS {$p}ews_wa_$t\");"))
+
+    # A writer who may not write any more, and has only this permission.
+    m6, m7 = planned(hr, 'Was a writer'), write(hr, title='Lost level', body='x', mode='choose', **{'people[]': [ids['rep'][0]]})
+    g0 = php("echo wp_json_encode(get_option('ews_announce_grants'));")
+    php("update_option('ews_announce_grants',[%d=>'manage'],true);" % ids['hr'][0])
+    w = page(hr, ann=m6, ann_act='reads')
+    s = go(hr, act(hr, m6, 'withdraw'))
+    check('...stops their own planned one: it is not a draft nobody can open', 'its writer is told' not in w and s.get('ann_done') == 'stopped' and s.get('ann_tab') == 'sent' and one(m6)['status'] == 'stopped' and told('Not sent: Was a writer') == 0 and 'Secret draft' not in page(hr, ann_tab='sent'), s)
+    php("update_option('ews_announce_grants',[],true);")
+    go(adm, act(adm, m7, 'pause'))
+    x = [x for x in notes(ids['hr'][1]) if x['title'] == 'Paused: Lost level'][0]
+    check('...and one with no permission at all is told without a link they cannot open', 'ann_act' not in x['link'] and 'correct' not in x['message'], x)
+    php("update_option('ews_announce_grants',json_decode('%s',true),true);" % g0)
 
     # Paused in the middle of sending: nothing is lost, nobody is told twice, and others' announcements still go.
     php("""for($i=0;$i<130;$i++){$u=wp_insert_user(['user_login'=>'anx'.$i,'user_pass'=>'x','user_email'=>'anx'.$i.'@an.example.com']);if(is_wp_error($u))$u=username_exists('anx'.$i);$wpdb->insert($p.'ews_employees',['name'=>'An X'.$i,'domain_name'=>'anx'.$i,'email'=>'anx'.$i.'@an.example.com','wp_user_id'=>$u,'active'=>1,'department_id'=>%d]);}""" % D2)

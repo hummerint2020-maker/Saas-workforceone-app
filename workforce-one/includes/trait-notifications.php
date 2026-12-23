@@ -194,6 +194,11 @@ trait EWS_Notifications_Trait {
         $this->notification_inbox()->markReadAbout(get_current_user_id(),(string)$entity,(int)$entity_id,current_time('mysql'));
     }
 
+    /** Everyone's notifications about one thing (an announcement). @return list<int> */
+    private function notification_ids_about($entity,$entity_id){
+        return $this->notification_inbox()->idsAbout((string)$entity,(int)$entity_id);
+    }
+
     /** Arriving from a notification on the phone (?ews_nid=): it is marked read. */
     public function notification_mark_landed(){
         $id=absint($_GET['ews_nid']??0); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- marks the reader's own notification read, nothing else

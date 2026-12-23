@@ -194,6 +194,13 @@ trait EWS_WhatsApp_Trait {
         return $id>0;
     }
 
+    /** The lines still waiting for these notifications: held (hold), given their time again (release), or dropped (drop). @param list<int> $nids */
+    private function whatsapp_requeue(array $nids,$what,$reason=''){
+        if(!$nids)return;
+        $now=time();$until=$now+($what==='hold'?YEAR_IN_SECONDS:($what==='release'?(int)$this->whatsapp_settings()['notify_ttl_hours']*3600:0));
+        $this->whatsapp_store()->requeueFor($nids,$what==='drop'?'expired':'queued',(string)$reason,$this->whatsapp_utc($what==='hold'?$until:$now),$this->whatsapp_utc($until));
+    }
+
     /** Sends now from a cron job; otherwise a single event right away. */
     private function whatsapp_kick(){
         if(wp_doing_cron()){$this->whatsapp_send_due(time()+20);return;}

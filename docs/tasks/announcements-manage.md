@@ -191,3 +191,17 @@ Also: `src/Announcements/Grants.php`, `src/Announcements/Hooks.php`, `src/Announ
 The mockup (https://claude.ai/artifact/XMTwayoKbgfMs3CLg83r2d) is approved: build it. 1. Someone with only this permission sees every announcement
 except drafts, and who read it; no writing, reminding or exporting. 2. The writer may correct the text while it is paused; only a holder shows it again.
 3. "Confirm by" changes too (in the mockup). 4. Shown again quietly: only who had not received the first notification gets it.
+
+## Built (3.31.208)
+
+Differences from the design
+- A grant by name has five values, chosen in the same two lists on Roles & Permissions.
+- WhatsApp lines still in the queue (a daily limit can keep them for days) are held while it is paused, get their time again when it is shown, and
+  are dropped when it is withdrawn. The design only mentioned that they go; this also closes the same gap for withdrawing.
+
+Review (9 findings)
+- Fixed: a reminder asked for before the pause went out after it; the writer could not correct a paused one whose last day had passed; a former
+  writer with only this permission turned their planned one into a draft they could not open; a writer with no permission left got a link they could
+  not open; the WhatsApp lines above; refused times lost what was chosen; the browser test skipped "Everyone's".
+- Not fixed, rare: a Roles page opened before the update and saved after it leaves the new box unticked (tick it again); people whose first
+  notification was dropped because the last day had passed before the sending finished do not get it if the day is then moved, they see it in their list.
