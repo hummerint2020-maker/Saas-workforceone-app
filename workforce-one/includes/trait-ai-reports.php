@@ -317,7 +317,7 @@ trait EWS_Ai_Reports_Trait {
             $top=$d['rows'][0];
             $same=array_slice((array)$d['rows'],0,$ties);
             $d['headline']=['what'=>'first in the ranking','metric'=>$m,'names'=>array_slice(array_column($same,'name'),0,5),'value'=>$top[$m]??0]+(isset($top[$m.'_text'])?['text'=>$top[$m.'_text']]:[])+($m==='commitment_rate'?['days_on_time'=>$top['present']??0,'days_late'=>$top['late']??0,'days_absent'=>$top['absent']??0]:[])+($ties>min(5,count($same))?['equal'=>$ties]:[]);
-            $next=[];foreach(array_slice((array)$d['rows'],$ties,4) as $r)$next[]=['name'=>(string)$r['name'],'value'=>$r[$m]??0]+(isset($r[$m.'_text'])?['text'=>$r[$m.'_text']]:[]);
+            $next=[];foreach(array_slice((array)$d['rows'],$ties,4) as $r)if(!$most||($r[$m]??0)!=0)$next[]=['name'=>(string)$r['name'],'value'=>$r[$m]??0]+(isset($r[$m.'_text'])?['text'=>$r[$m.'_text']]:[]);
             if($next)$d['headline']['next']=$next;
         }elseif((in_array($kind,['people','groups'],true)&&!empty($d['filter']))||$kind==='list')$d['headline']=['what'=>'matching','value'=>(int)($d['rows_total']??0)];
         elseif($kind==='totals'&&is_array($d['totals']??null)&&isset($d['totals'][$d['metric']])){

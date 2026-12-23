@@ -54,7 +54,7 @@ final class PickRepair
         'worked_minutes' => 'ساعات\s+(?:ال)?(?:شغل|عمل)|(?:worked|working)\s+hours|hours\s+worked|worked\s+the\s+most|اشتغل\p{L}*\s+(?:اكتر|ساعات)',
         'pending_requests' => '(?:اجاز\p{L}*).*(?:متوافق|معلق|مستني|منتظر)|pending\s+leave|leave.*pending|agaz\w*.*(?:mat|lessa)',
         'leave_days' => 'اجاز\p{L}*|\bleave\b|agaz\w*',
-        'absent' => 'غايب|غاب\p{L}*|غياب|absen\w*|\bghab\w*|ghi?yab|ghiab',
+        'absent' => 'غايب|\b[يتب]{1,2}غيب\p{L}*|غاب\p{L}*|غياب|absen\w*|\bghab\w*|ghi?yab|ghiab',
         'late' => 'تاخر|تاخير|متاخر|\blate\w*|et2a|takh|t2a',
         'attendance_rate' => 'نسبه\s+(?:ال)?حضور|attendance\s+rate|nesbet',
         'present' => self::ON_TIME,
@@ -69,7 +69,7 @@ final class PickRepair
         'this_month' => 'الشهر\s+(?:ده|الحالي|دا)|هذا\s+الشهر|this\s+month|el\s?shahr\s+da',
         'last_month' => 'الشهر\s+(?:اللي\s+فات|الماضي|السابق)|last\s+month|el\s?shahr\s+(?:elly|elli|ely)\s+fat',
     ];
-    private const WAS = '/\b(?:كان|كانوا|كانت|اشتغل\p{L}*|حضر\p{L}*|راح\p{L}*|جه|جت|جم|نزل\p{L}*|was|were|worked|came|went|attended|had|kan|kano|eshtaghal\w*|7adar\w*)\b/u';
+    private const WAS = '/\b(?:كان|كانوا|كانت|اشتغل\p{L}*|حضر\p{L}*|راح(?!\s+[يتن])|راحوا|جه|جت|جم|نزل\p{L}*|was|were|worked|came|went|attended|kan|kano|eshtaghal\w*|7adar\w*)\b/u';
     private const DAYS_AR = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
     /** The weekdays as they are written, normalised, Sunday first. */
     private const DAY_WORDS = ['الاحد|احد|sunday|el\s?7ad', 'الاتنين|الاثنين|اتنين|monday|el\s?[ei]?tnein', 'التلات|الثلاثاء|التلاتاء|تلات|tuesday|el\s?talat', 'الاربع|الاربعاء|اربع|wednesday|el\s?2?arba3',
@@ -137,7 +137,7 @@ final class PickRepair
         // Coming early is not leaving early.
         if (($pick['metric'] ?? '') === 'early_minutes' && preg_match('/(?:^|\s)(?:جه|جت|جم|جاي|بييجي|بيجي|وصل\p{L}*|بيوصل\p{L}*|حضر\p{L}*|بيحضر\p{L}*)\s+بدري|\b(?:came|come|comes|arrived?|arrives)\s+early|\bgeh\s+badri/u', $text)) $pick['metric'] = 'present';
         // Who came is everyone who came, the late ones too; "present" in the reports is on time only.
-        if (in_array($q, ['attendance_people', 'attendance_totals'], true) && ($pick['metric'] ?? '') === 'present' && !preg_match('/' . self::ON_TIME . '/u', $text)) $pick['metric'] = 'attended';
+        if (in_array($q, ['attendance_people', 'attendance_totals'], true) && ($pick['metric'] ?? '') === 'present' && !preg_match('/' . self::ON_TIME . '|' . self::WORDS['late'] . '|م[ظض]بوط/u', $text)) $pick['metric'] = 'attended';
         // Absence is not leave: a question with a word for absence and none for leave, read as leave days.
         if (in_array($q, ['leave_people', 'leave_totals'], true) && ($pick['metric'] ?? 'leave_days') === 'leave_days'
             && preg_match('/' . self::WORDS['absent'] . '/u', $text) && !preg_match('/' . self::WORDS['leave_days'] . '|\bleaves\b|vacation|holiday|days?\s+off|\bsick|annual|مرضي|اعتيادي|عارض|سنوي|ب(?:ال)?اذن|بعذر|\bexcused|authori[sz]ed|permission/u', $text)) $pick['metric'] = 'absent';
@@ -184,7 +184,8 @@ final class PickRepair
                 }
             }
             // "Thursday" with no week said is the latest one: "this week", which the AI has to fill in, may still have it to come.
-            if (isset($pick['weekday']) && !isset($pick['date']) && ($pick['period'] ?? '') === 'this_week' && !preg_match(self::WEEK, $text)) unset($pick['period']);
+            if (isset($pick['weekday']) && !isset($pick['date']) && ($pick['period'] ?? '') === 'this_week' && !preg_match(self::WEEK, $text)
+                && (!in_array($q, ['schedule_people', 'schedule_changes'], true) || preg_match(self::WAS, $text) || self::passed($text))) unset($pick['period']);
             [$day, $bad] = self::day($pick, $ctx);
             if ($bad) return ['pick' => $pick, 'notes' => [], 'problem' => 'day'];
             if ($day !== '') { $pick['period'] = 'custom'; $pick['start'] = $day; $pick['end'] = $day; }
@@ -223,7 +224,7 @@ final class PickRepair
             $name = (string) ($departments[$pick['department'] ?? ''] ?? $teams[$pick['team'] ?? ''] ?? '');
             if (isset($pick['team']) && !isset($pick['department']) && self::place($pick['place'], array_intersect_key($teams, [$pick['team'] => 1]), false) !== '') {
                 // The team that was chosen has exactly this name: not also the department of the same name.
-            } elseif ($chosen && self::kin($pick['place'], $name)) {
+            } elseif ($chosen && (self::kin($pick['place'], $name) || self::kin($name, $pick['place']))) {
                 if (!self::same($pick['place'], $name)) $notes[] = 'near_place';   // "IT" for "IT Business Analysis"
             } elseif (($ref = self::place($pick['place'], $departments, false)) !== '') $pick['department'] = $ref;
             elseif (($ref = self::place($pick['place'], $teams, false)) !== '') $pick['team'] = $ref;
@@ -241,7 +242,8 @@ final class PickRepair
 
     private static function bare(string $s): string
     {
-        return trim((string) preg_replace('/^(?:قسم|اداره|فريق|department|team|the)\s+|\s+(?:department|team|dept)$/u', '', ReportQueries::normaliseName($s)));
+        $s = (string) preg_replace('/^(?:قسم|اداره|فريق|department|team|the)\s+|\s+(?:department|team|dept)$/u', '', ReportQueries::normaliseName($s));
+        return trim((string) preg_replace('/^ال\s*(?=[a-z])/u', '', trim($s)));   // "الـ IT"
     }
 
     /** Whether two names are the same department: the same words, or words for the same one. */
@@ -261,7 +263,7 @@ final class PickRepair
         if ($w === '' || trim($n) === '') return false;
         $all = [$w];
         foreach (self::SAME as $words) if (in_array($w, $words, true)) $all = array_merge($all, $words);
-        foreach ($all as $x) if (mb_strpos($n, ' ' . $x . ' ') !== false) return true;
+        foreach ($all as $x) if (mb_strpos($n, ' ' . $x . ' ') !== false || mb_strpos($n, ' و' . $x . ' ') !== false) return true;   // "المبيعات والتسويق"
         return false;
     }
 
@@ -360,7 +362,8 @@ final class PickRepair
         if ($who && $cat === '' && in_array($m, ReportQueries::CATEGORIES, true) && ($pick['group_by'] ?? 'none') === 'none') $pick['category'] = $m;
         // What happened is not in the future: "who worked from home on Sunday" picked as next Sunday.
         if ((preg_match(self::WAS, $text) || self::passed($text)) && !preg_match(self::NEXT, $text)) {
-            if (isset($pick['date']) && $pick['date'] > $ctx['today'] && preg_match('/^\d{4}-\d{2}-\d{2}$/', $pick['date'])) {
+            // Only a day named by its weekday: a date the question writes, or tomorrow, stays.
+            if (isset($pick['date']) && $pick['date'] > $ctx['today'] && preg_match('/(?:^|\s)(?:' . implode('|', self::DAY_WORDS) . ')(?=$|[\s؟?.,،!])/u', $text) && !preg_match('/(?<![\p{L}\d])\d+(?![\p{L}\d])|بكره|بكرا|غدا|tomorrow|bokra/u', $text) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $pick['date'])) {
                 $pick['weekday'] = ReportQueries::WEEKDAYS[(int) gmdate('w', (int) strtotime($pick['date'] . ' 12:00'))];
                 unset($pick['date'], $pick['period']);
             } elseif (isset($pick['weekday']) && ($pick['period'] ?? '') === 'next_week') unset($pick['period']);
@@ -388,6 +391,8 @@ final class PickRepair
     {
         $op = (string) ($pick['op'] ?? '');
         $v = $pick['value'] ?? null;
+        // "Who was absent" picked as "more than once": no number and no comparison is written.
+        if ($op === 'gt' && $v === 1 && !preg_match('/\d/', $text) && self::number($text) === null && self::comparison($text) === '') $v = $pick['value'] = 0;
         if ($op !== '' && $v === null) {
             $v = self::number($text);
             if ($v === null && $op === 'gt' && $who && self::comparison($text) === '') $v = 0;
@@ -432,7 +437,7 @@ final class PickRepair
         if ($m === 'attendance_rate' && preg_match('/نسبه\s+(?:ال)?حضور|attendance\s+(?:rate|percentage)|nesbet\s+(?:el\s?)?7od/u', $text)) return [$q, $pick];   // named itself
         $rates = ['', 'commitment_rate', 'punctuality_rate', 'attendance_rate', 'attended'];
         if (!in_array($m, $rates, true) && ($condition || (isset(self::WORDS[$m]) && preg_match('/' . self::WORDS[$m] . '/u', $text)))) return [$q, $pick];
-        $times = (bool) preg_match('/' . self::WORDS['punctuality_rate'] . '|' . self::ON_TIME . '/u', $text);
+        $times = (bool) preg_match('/' . self::WORDS['punctuality_rate'] . '|م(?:ي)?عاد|موعد|مواعيد|في\s+الوقت(?!\s+(?:الحالي|ده))|\bon\s?time\b|m[ai]?3ad|mawa3/u', $text);
         $pick['metric'] = $times ? 'punctuality_rate' : 'commitment_rate';
 
         $not = (bool) preg_match('/(?:^|\s)(?:مش|(?:ال)?غير|مو|ما\s*كان\p{L}*|م(?:ا)?كا?ن\p{L}*ش|ليس\p{L}*|لا|عدم|عديم\p{L}*|not|isn.?t|aren.?t|wasn.?t|weren.?t|lacks?|msh|mesh|mish|mosh|mush)\s+(?:very\s+|so\s+|really\s+)?(?:ال)?' . $c . '|\buncommitted\b/u', $text);

@@ -329,6 +329,9 @@ days left out of rates, and the list of what is sent (Features) names the time w
 Second Opus review of the whole branch: 12 findings, all fixed (`testACorrectPickStays`); 5 is answered by a note, since a condition on
 waiting requests is not computed.
 
+The same reviewer then asked its questions again on the fixed code: the earlier cases hold, and 7 new findings, where a fix went too far
+(a coming Thursday read as the last one, "المبيعات والتسويق", "الـ IT", "without being late"), are fixed too.
+
 Trial: 12 made-up employees, November and December, through the plugin's own handler with the real `gemini-3.5-flash-lite`, against
 figures computed separately from the seed. The figures matched each time they were checked. What only the trial showed, all fixed: who came left out the late; a list
 of ten names came back without its words (thinking used the 1,024 tokens); "every day without absence" named someone on leave all month;

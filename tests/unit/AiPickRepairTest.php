@@ -326,6 +326,20 @@ final class AiPickRepairTest extends TestCase
         $this->assertSame('commitment_rate', $run(['metric' => 'attended'], 'مين ملتزم بالحضور؟')['metric']);
         $this->assertSame(9, Q::onAsk(['present' => 7, 'late' => 2])['attended']);
         foreach (['مين جه بدري امبارح؟' => 'present', 'Who arrived early yesterday?' => 'present', 'مين مشي بدري امبارح؟' => 'early_minutes'] as $q => $m) $this->assertSame($m, $run(['metric' => 'early_minutes', 'op' => 'gt', 'value' => 0], $q)['metric'], $q);
+        // The third review: what the fixes above took too far.
+        $people = function (array $pick, string $q) use ($run) { return $run($pick + ['query' => 'schedule_people', 'op' => 'gt', 'value' => 0, 'weekday' => 'thursday', 'period' => 'this_week'], $q)['start']; };
+        $this->assertSame(['2026-12-24', '2026-12-24', '2026-12-17'], [$people(['metric' => 'home_days'], 'مين هيشتغل من البيت يوم الخميس؟'), $people(['metric' => 'leave_days'], 'مين إجازة يوم الخميس؟'), $people(['metric' => 'home_days'], 'مين اشتغل من البيت يوم الخميس؟')]);
+        $this->assertSame('2026-12-24', $run(['query' => 'schedule_changes', 'metric' => 'changes', 'weekday' => 'thursday', 'period' => 'this_week'], 'إيه اللي اتغير في جدول يوم الخميس؟')['start']);
+        $this->assertSame(['2026-12-24', '2026-12-28', '2026-12-28', '2026-12-24'], [$day(['date' => '2026-12-24'], 'مين كان المفروض يشتغل من البيت بكرة؟'), $day(['date' => '2026-12-28', 'metric' => 'leave', 'category' => 'leave'], 'مين كان واخد إجازة يوم ٢٨ ديسمبر؟'),
+            $day(['date' => '2026-12-28', 'metric' => 'leave', 'category' => 'leave'], 'Who had leave booked for 28 December?'), $day(['weekday' => 'thursday', 'period' => 'this_week', 'metric' => 'office', 'category' => 'office'], 'مين راح يكون في المكتب يوم الخميس؟')]);
+        foreach ([['قسم التسويق', 'المبيعات والتسويق'], ['Customer Support', 'Support']] as [$w, $name]) $this->assertTrue($run(['metric' => 'late', 'department' => 'd1', 'place' => $w], 'x', ['d1' => $name])['ok'], $w);
+        $this->assertTrue($run(['metric' => 'late', 'place' => 'قسم التسويق'], 'x', ['d1' => 'المبيعات والتسويق'])['ok']);
+        foreach (['الـ IT', 'الـIT'] as $w) $this->assertSame(3, $run(['metric' => 'late', 'place' => $w], 'x', ['d1' => 'Sales', 'd3' => 'IT Business Analysis'])['department']);
+        $this->assertSame([], $run(['metric' => 'late', 'department' => 'd2', 'place' => 'الـ HR'], 'x')['notes']);
+        foreach (['كام يوم حضر أحمد من غير تأخير؟', 'Who was not late yesterday?', 'مين ماتأخرش النهارده؟', 'مين جه مظبوط امبارح؟'] as $q) $this->assertSame('present', $run(['metric' => 'present', 'op' => 'gt', 'value' => 0], $q)['metric'], $q);
+        foreach (['مين أكتر واحد ملتزم في الوقت الحالي؟', 'Who was the most committed in early December?'] as $q) $this->assertSame('commitment_rate', $run(['metric' => 'commitment_rate', 'sort' => 'desc', 'limit' => 1], $q)['metric'], $q);
+        $this->assertSame('absent', $run(['metric' => 'absent', 'sort' => 'desc', 'limit' => 1], 'مين أكتر واحد بيغيب ومش ملتزم؟')['metric']);
+        $this->assertSame([0, 1, 1], [$run(['metric' => 'absent', 'op' => 'gt', 'value' => 1], 'مين غاب امبارح؟')['value'], $run(['metric' => 'absent', 'op' => 'gt', 'value' => 1], 'مين غاب أكتر من مرة؟')['value'], $run(['metric' => 'absent', 'op' => 'gt', 'value' => 1], 'Who was absent more than once?')['value']]);
         // 7. The team, not also the department of the same name.
         $p = $run(['query' => 'attendance_totals', 'metric' => 'late', 'team' => 't1', 'place' => 'فريق المبيعات'], 'تأخير فريق المبيعات', self::DEPTS, ['t1' => 'Sales']);
         $this->assertSame([0, 'Field'], [$p['department'], $p['team']]);
