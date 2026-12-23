@@ -29,7 +29,7 @@ function ews_uninstall_site() {
     // On a network each site but the main one has its own folder under the base (3.31.147): only this site's files are removed. A single site and the main site are unchanged.
     if ($custom !== '' && is_multisite() && !is_main_site()) $custom = \WorkforceOne\Support\SiteScope::privateBase(untrailingslashit(wp_normalize_path($custom)), true, false, (int) get_current_blog_id());
     if ($custom !== '') $private_bases[] = trailingslashit($custom);
-    foreach ($private_bases as $private_base) foreach (['workforce-one-tasks', 'workforce-one-corrections', 'workforce-one-daily-workers', 'workforce-one-face-photos', 'workforce-one-letters', 'workforce-one-leave-files'] as $folder) {
+    foreach ($private_bases as $private_base) foreach (['workforce-one-tasks', 'workforce-one-corrections', 'workforce-one-daily-workers', 'workforce-one-face-photos', 'workforce-one-letters', 'workforce-one-leave-files', 'workforce-one-announcements'] as $folder) {
         $task_dir = $private_base . $folder;
         if (is_dir($task_dir) && !is_link($task_dir)) {
             foreach ((array) scandir($task_dir) as $name) if ($name !== '.' && $name !== '..' && is_file($task_dir . '/' . $name)) wp_delete_file($task_dir . '/' . $name);
@@ -63,7 +63,7 @@ function ews_uninstall_site() {
         'ews_leave_types', 'ews_attendance_corrections', 'ews_dw_workers', 'ews_dw_sites', 'ews_dw_foremen', 'ews_dw_moves', 'ews_dw_days', 'ews_dw_sheets', 'ews_dw_advances', 'ews_dw_payouts', 'ews_dw_lines', 'ews_dw_changes', 'ews_signin_attempts', 'ews_offline_devices', 'ews_offline_presses', 'ews_org_moves', 'ews_locations', 'ews_notifications', 'ews_overtime_requests', 'ews_pay_adjustments', 'ews_pay_rates', 'ews_payroll_runs', 'ews_payslips', 'ews_poll_options',
         'ews_poll_votes', 'ews_polls', 'ews_presence_verifications', 'ews_push_subscriptions', 'ews_schedule',
         'ews_schedule_swaps', 'ews_shift_swaps', 'ews_tasks', 'ews_task_items', 'ews_task_comments', 'ews_task_activity', 'ews_team_members', 'ews_teams', 'ews_time_logs',
-        'ews_vacation_requests', 'ews_planner_people', 'ews_leave_files', 'ews_wa_contacts', 'ews_wa_outbox', 'ews_wa_inbound', 'ews_wa_daily', 'ews_wa_tokens',
+        'ews_vacation_requests', 'ews_planner_people', 'ews_leave_files', 'ews_announcements', 'ews_announcement_versions', 'ews_announcement_people', 'ews_announcement_reads', 'ews_announcement_files', 'ews_wa_contacts', 'ews_wa_outbox', 'ews_wa_inbound', 'ews_wa_daily', 'ews_wa_tokens',
     ];
     foreach ($tables as $t) {
         // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code

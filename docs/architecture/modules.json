@@ -690,7 +690,8 @@
         "leave_decide",
         "leave_cancel_decide",
         "leave_prompt_facts",
-        "leave_brief"
+        "leave_brief",
+        "leave_approved_until"
       ],
       "layered": [
         {
@@ -1020,7 +1021,11 @@
         "notify",
         "notification_policy_categories",
         "notification_inbox",
-        "push_devices_by_user"
+        "push_devices_by_user",
+        "push_flush",
+        "notification_in_app_allowed",
+        "notification_read_about",
+        "notification_ids_about"
       ]
     },
     "tasks": {
@@ -1143,6 +1148,73 @@
         "dw_changes"
       ],
       "api": []
+    },
+    "announcements": {
+      "label": "Announcements: HR to anyone, a manager to their team, who read it (3.31.205, docs/tasks/announcements.md)",
+      "traits": [
+        "announcements",
+        "announcements-send"
+      ],
+      "tables": [
+        "announcements",
+        "announcement_versions",
+        "announcement_people",
+        "announcement_reads",
+        "announcement_files"
+      ],
+      "api": [
+        "announce_on",
+        "announce_view_allowed",
+        "announcements_content",
+        "announcements_home_card",
+        "announce_permission_defs",
+        "announce_role_defaults",
+        "announce_hidden_caps",
+        "announce_keep",
+        "announce_grants_view",
+        "announce_grants_save",
+        "announce_features_view",
+        "announce_features_validate",
+        "announce_features_save",
+        "announce_schedule",
+        "announce_purge_drafts"
+      ],
+      "layered": [
+        {
+          "slice": "announcements",
+          "namespace": [
+            "Announcements"
+          ],
+          "tables": [
+            "announcements",
+            "announcement_versions",
+            "announcement_people",
+            "announcement_reads",
+            "announcement_files"
+          ],
+          "store": [
+            "workforce-one/src/Announcements/Data/WordPressAnnouncementStore.php"
+          ],
+          "services": [],
+          "reads": [
+            {
+              "file": "workforce-one/src/Announcements/Data/WordPressAnnouncementQuery.php",
+              "tables": [
+                "announcements",
+                "announcement_people",
+                "announcement_reads",
+                "employees",
+                "departments"
+              ]
+            }
+          ],
+          "moved": [],
+          "traits_clean": [
+            "announcements",
+            "announcements-send"
+          ]
+        }
+      ]
     },
     "engagement": {
       "label": "Engagement: achievements, recognition, polls, nudges settings",
@@ -1273,7 +1345,9 @@
         "whatsapp_log_can",
         "admin_whatsapp_log",
         "whatsapp_log_export",
-        "whatsapp_cleanup_while_off"
+        "whatsapp_cleanup_while_off",
+        "whatsapp_reach",
+        "whatsapp_requeue"
       ],
       "layered": []
     },

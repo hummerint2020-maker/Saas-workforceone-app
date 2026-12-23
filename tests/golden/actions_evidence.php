@@ -20,6 +20,8 @@ $emp = function ($id) use ($call) { return $call('people_employee', (int) $id); 
 $nowTs = (int) current_time('timestamp');
 $localNow = function ($offsetSeconds = 0) use ($nowTs) { return gmdate('Y-m-d H:i:s', $nowTs + $offsetSeconds); };
 $cfg = function (array $o) { update_option('ews_signin_evidence', array_merge(['attempts' => 1, 'photo' => 0, 'alert' => 0, 'attempt_days' => 60, 'photo_days' => 30, 'photo_viewers' => 'hr_manager'], $o), false); };
+$seeded = ['ews_time_logs' => 0, 'ews_signin_attempts' => 0];   // the last row of each table before this script adds its own
+foreach ($seeded as $table => $x) $seeded[$table] = (int) $wpdb->get_var("SELECT MAX(id) FROM {$p}{$table}");
 $tick = 0;
 $at0 = function () use (&$tick, $D0) { return $D0 . ' 00:30:' . sprintf('%02d', $tick++); };   // fixed times: the report orders by time, and "now" differs between the two runs
 $_SERVER['REMOTE_ADDR'] = '10.9.9.9';
@@ -201,6 +203,14 @@ $run('timeline_no_employee', function () use ($call) { return $call('evidence_ti
 $faulty('timeline_no_attempts_table', ['/^SHOW TABLES LIKE/i', "SELECT 'x'"], function () use ($call, $c, $D0) { return $call('evidence_timeline', (int) $c['omar'], $D0); });
 
 // ---------------------------------------------------------------- the Sign In / Out report page
+// The report orders by time. Rows put in relative to "now" (the offline press and its neighbours, three hours back) can pass a seeded row's fixed time between
+// the old code's run and the new code's (at 02:05 they meet the 23:00 Sign Ins of the day before), so this script's rows get fixed times first, in id order.
+foreach (['ews_time_logs' => ['event_at', '00:32:00'], 'ews_signin_attempts' => ['attempted_at', '00:31:00']] as $table => $v) {
+    $first = strtotime($D0 . ' ' . $v[1] . ' UTC');
+    foreach ($wpdb->get_col($wpdb->prepare("SELECT id FROM {$p}{$table} WHERE id>%d AND work_date>=%s ORDER BY id", $seeded[$table], gmdate('Y-m-d', strtotime($D0 . ' -2 days')))) as $i => $id) {
+        $wpdb->update($p . $table, ['work_date' => $D0, $v[0] => gmdate('Y-m-d H:i:s', $first + $i)], ['id' => (int) $id]);
+    }
+}
 $cfg(['photo' => 1, 'alert' => 3]);
 $range = ['start' => $gmDm2 = gmdate('Y-m-d', strtotime($D0 . ' -2 days')), 'end' => $D0];
 (new WP_User($WU('a1')))->add_cap('ews_manage_time');   // a manager whose employee has no department

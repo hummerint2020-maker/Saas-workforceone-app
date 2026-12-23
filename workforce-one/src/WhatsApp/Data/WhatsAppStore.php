@@ -119,6 +119,13 @@ interface WhatsAppStore
     /** The kind of our sent message with one of these gateway ids ('' when none): the swipe-reply check (W2). */
     public function kindByProvider(array $ids): string;
 
+    /**
+     * The messages still queued for these notifications (an announcement paused, shown again or withdrawn).
+     * @param list<int> $nids
+     * @param string $status queued | expired
+     */
+    public function requeueFor(array $nids, string $status, string $reason, string $nextTry, string $expires): void;
+
     /** Queued messages past their time become expired, with $whyEmpty when they had no reason (or always, with $override). @return int how many */
     public function expire(string $now, string $whyEmpty = 'ttl', bool $override = false): int;
 

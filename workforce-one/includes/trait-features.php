@@ -118,6 +118,7 @@ trait EWS_Features_Trait {
             'planner'=>$this->sp_features_view(),   // schedule planner (3.31.170)
             'ai'=>$this->ai_features_view(),   // AI on reports (3.31.172)
             'leave_files'=>$this->leave_files_features_view(),   // Leave attachments (3.31.174)
+            'announcements'=>$this->announce_features_view(),   // Announcements (3.31.205)
             'whatsapp'=>$this->whatsapp_features_view(),   // WhatsApp notifications (3.31.178)
             'office_minimum'=>$om_tab['settings'],'om_teams'=>$this->om_admin_teams($om_tab['dept']),'om_managers'=>$this->om_admin_managers($om_tab['dept']),'om_statuses'=>$this->schedule_type_names(true),
             'om_departments'=>$om_tab['departments'],'om_dept'=>$om_tab['dept'],'om_dept_own'=>$om_tab['own'],
@@ -218,6 +219,7 @@ trait EWS_Features_Trait {
             'office_minimum'=>$st($on['office_minimum'],[!empty($d['office_minimum']['mgr'])&&(int)$d['office_minimum']['mgr_min']>count($d['om_managers'])?__('Office minimum: more managers asked for than there are','workforce-one'):'']),
             'ai_reports'=>$st(!empty($ai['reports'])||!empty($ai['summary']),[$ai['key']!=='set'&&((!empty($ai['reports'])&&$ai['provider']==='gemini')||!empty($ai['summary']))?__('AI on reports: it needs a Gemini key that works','workforce-one'):'']),
             'leave_files'=>$st(!empty($lf['on']),[!empty($lf['on'])&&!empty($lf['exposed'])?__('Leave attachments: private files can be opened by a direct link','workforce-one'):'']),
+            'announcements'=>$st(!empty($d['announcements']['on']),[!empty($d['announcements']['on'])&&!empty($d['announcements']['exposed'])?__('Announcements: private files can be opened by a direct link','workforce-one'):'']),
             'whatsapp'=>$st(!empty($wa['on']),[!empty($wa['on'])&&$wa_status!==''&&$wa_status!=='ACTIVE'?__('WhatsApp: the number is not connected','workforce-one'):'']),
             'schedule_planner'=>$st(!empty($pl['on']),[!empty($pl['on'])&&empty($pl['types_ok'])?__('Schedule planner: it needs an active Office and WFH schedule type','workforce-one'):'']),
             'week_lock'=>$st($on['week_lock']),
@@ -291,6 +293,7 @@ trait EWS_Features_Trait {
         $rm=$in('ramadan')?$this->ramadan_features_validate($post):null;
         // Leave attachments (3.31.174), checked last: turning it on asks the site about private files and makes its table.
         $lf=$this->leave_files_features_validate($post);
+        $an=$this->announce_features_validate($post);   // Announcements (3.31.205): turning it on makes its tables
         // WhatsApp (3.31.178), checked after everything else: turning it on asks Unlimited Messaging whether the number works.
         $wa=$this->whatsapp_features_validate($post);
         // Offline mode (3.31.183): turning it on needs the Offline screen and Attendance Corrections, and makes its tables.
@@ -407,6 +410,7 @@ trait EWS_Features_Trait {
         $this->sp_features_save($sp);
         $this->ai_features_save($ai);
         $this->leave_files_features_save($lf);
+        $this->announce_features_save($an);   // Announcements (3.31.205): written only when switched
         $this->whatsapp_features_save($wa);
         $this->offline_mode_features_save($om_off);
         // System health (3.31.110): the switch, how many requests give query detail, how long the daily history is kept.

@@ -1,5 +1,63 @@
 # Changelog
 
+## 3.31.210
+### Files on an iPhone (owner, 2026-12-23: "I export, open it in Excel, and cannot get back to the app")
+- Every file the plugin makes (Excel, CSV, PDF, a task's attachment) opens in the phone's share sheet over the page: open it in Excel, save it, send
+  it, and the page is still there. Only the reports did that before, link by link, so each new export came without it. Now it goes by the
+  file's action, wherever its button is, in the app and in the admin pages. When the file takes a while, a box shows it and gives a button.
+- Reports: a slow Excel file no longer replaces the app either.
+- `tests/check_file_exports.py` fails when a new export is not on the list.
+
+## 3.31.209
+### Announcements, from the owner's first use (2026-12-23)
+- A department (or branch) and people in it chosen together went to the whole department, which was easy to miss. The form says so now, beside
+  a button "Only these 2 people", and "Check, then send" says it again. A department with people from other departments works as before.
+- The writer's profile picture is shown beside their name, not only their initials.
+
+## 3.31.208
+### Announcements: managing anyone's (owner, 2026-12-23)
+- A new permission on Roles & Permissions, "Announcements: change times, pause or cancel anyone's", for a role or one person. Administrators have
+  it from the start. Whoever has it changes when a planned one is sent, "Confirm by" and "Show until", pauses one that was sent and shows it
+  again, or cancels it, whoever wrote it. It does not let them write, change a text, remind or export.
+- A paused one leaves everyone's list and keeps who read and confirmed it. Shown again, it returns as it was and nobody is notified twice;
+  whoever its notification had not reached yet gets it then. Its writer can correct the text while it is paused.
+- The writer is told when someone else withdraws, pauses, shows again or changes the times of theirs.
+- The second tab is "Sent" for whoever sees everyone's announcements, not "Sent by you".
+
+## 3.31.207
+### A press is felt (owner, 2026-12-23: "any button I press does not make me feel I pressed it")
+- The whole employee app: a button, a menu item or a link gets a little smaller and darker while the finger is on it, on iPhone too. A link
+  that opens another page stays marked until that page is there, so a slow connection does not look like a missed tap. With "reduce motion" on,
+  only the dimming.
+- Buttons that send a form in Announcements, Leave, Schedule and Attendance showed nothing after a press: they show the spinner now, as the others.
+
+## 3.31.206
+### Announcements: tried by hand on a test site (owner, 2026-12-22)
+- A tall photo (a poster) is shown whole, not cut. Opening an announcement from the list also clears its notification in the bell.
+- Who has not read it: people without an app account are counted apart. Numbers like 4 / 10 read the right way in Arabic.
+- "Remind them" works from an hour after sending. A draft can be deleted.
+- On a phone a date is under its words, not in a narrow column beside them. Two files too large together are refused before sending, so
+  nothing typed is lost.
+
+## 3.31.205
+### Announcements (owner, 2026-12-22; `docs/tasks/announcements.md`, mockup `docs/mockups/announcements`)
+- Features → "Announcements" (`ews_feature_announcements`), **off by default**; off, nothing is read, no table exists and every page is as
+  before. Turning it on makes five tables (`ews_announcements*`) and the folder `workforce-one-announcements`.
+- Who writes: two permissions on Roles & Permissions, "Announcements: to anyone" and "to their own team" (everyone under them in the
+  organization chart), by role or for one named person whatever their role is. They never open wp-admin. By default EWS Administrator has both
+  and EWS Manager the second; an untick is kept, also while the feature is off.
+- Writing: everyone, or departments, branches and people together (each person once); a photo and a PDF; important or not, Confirm by, a time to
+  send, Show until, new employees too; a draft is kept, a preview, then "Check, then send" with who has no app account and how many get WhatsApp.
+- Reading: a page in the menu, the unread ones marked; an important one waits on the Dashboard until "I have read and understood it".
+- After sending: who has read it by department and by name, "Remind them" (once in 20 hours), an export; changing the text, with "Ask everyone
+  to confirm again" (the earlier confirmations stay in the record); withdrawing. One reminder the day before Confirm by; nobody is reminded
+  while on leave.
+- Sending: the announcement and everyone it is for are saved at once; the notifications go in batches of 50, each saved with its claim, so a
+  stop midway sends nobody twice and forgets nobody. WhatsApp for important ones only, with a neutral line.
+- The checks of an uploaded file moved from leave attachments to `src/Support/UploadRules.php` and `trait-private-files.php` (no change there).
+- Tests: `tests/unit/AnnouncementsTest.php`, `tests/e2e_announcements.py`, `tests/announcements_browser.js`; performance with 3,000
+  employees: `tests/load/announcements.py`.
+
 ## 3.31.204
 ### My approvals, overdue first: photos (owner, 2026-12-22, a screenshot)
 - A tall photo came out of its square and covered the request under it. A photo of any shape now fills the square and no more, on the cards

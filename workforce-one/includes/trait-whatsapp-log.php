@@ -47,6 +47,8 @@ trait EWS_WhatsApp_Log_Trait {
             'checking'=>__('The answer was lost; it is being looked up so it is never sent twice.','workforce-one'),
             'summary'=>__('Sent in a summary with others.','workforce-one'),
             'decided'=>__('Decided or moved on before it could be sent.','workforce-one'),
+            'ann_paused'=>__('The announcement is paused.','workforce-one'),
+            'ann_withdrawn'=>__('The announcement was withdrawn.','workforce-one'),
             'as_prompt'=>__('Sent as an approval message the manager answers.','workforce-one'),
             'read'=>'','delivered'=>'',
         ];

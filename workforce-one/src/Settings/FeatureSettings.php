@@ -188,6 +188,7 @@ final class FeatureSettings
             'offline_mode_needs' => 'Offline mode needs the Offline Screen and Attendance Corrections on first. Nothing was saved.',
             'offline_mode_table' => 'Offline mode could not be turned on: its tables could not be made. Nothing was saved.',
             'offline_mode_numbers' => 'Offline mode: the delay must be 1 to 72 hours and the monthly number 0 to 31. Nothing was saved.',
+            'an_table' => 'Announcements could not be turned on: their tables could not be made. Nothing was saved.',
             'lf_table' => 'Leave attachments could not be turned on: its table could not be made. Nothing was saved.',
             'wa_key' => 'WhatsApp: that is not an API key (20 to 512 characters, no spaces). Nothing was saved.',
             'wa_storage' => 'WhatsApp: this server cannot store the key safely (PHP sodium is missing). Nothing was saved.',

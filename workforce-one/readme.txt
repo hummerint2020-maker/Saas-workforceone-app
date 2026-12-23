@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.204
+Stable tag: 3.31.210
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,24 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.210 =
+* On an iPhone or iPad, every exported file (Excel, CSV, PDF) opens in the share sheet over the page, so the app no longer has to be closed to come back.
+
+= 3.31.209 =
+* Announcements: choosing a department and someone in it says that the whole department gets it, with a button for only the people named. The writer's profile picture is shown.
+
+= 3.31.208 =
+* Announcements: a new permission lets an administrator, or whoever you give it to, change the times of any announcement, pause it and show it again, or cancel it. The writer is told what someone else did with theirs.
+
+= 3.31.207 =
+* Every button and link in the employee app answers when it is pressed, and one that takes a while shows it is working.
+
+= 3.31.206 =
+* Announcements: a tall photo is shown whole, the bell clears when an announcement is read, numbers read the right way in Arabic, and a draft can be deleted.
+
+= 3.31.205 =
+* Announcements in the employee app (Features → Announcements), off by default: HR writes to anyone and a manager to the people under them, with a photo or a PDF, now or at a chosen time. An important one asks everyone to confirm they read it. The writer sees who has. Who may write is on Roles & Permissions, by role or for one person.
 
 = 3.31.204 =
 * My approvals, overdue first: a tall photo stays inside its square.

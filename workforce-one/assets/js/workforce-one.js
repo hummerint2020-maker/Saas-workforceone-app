@@ -50,7 +50,8 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
     function ewsIsTimeForm(f){var a=f.querySelector('input[name="action"]');return !!(a&&(a.value==="ews31_time_event"||a.value==="ews_presence_qr_signin"));}
     // The Sign In / Sign Out buttons have no type (a button in a form sends it): the guard looked only at type=submit, so a press
     // showed nothing and every later press was ignored without a word (3.31.192). Their forms count those buttons too.
-    function ewsSubmitters(form){return form.querySelectorAll(ewsIsTimeForm(form)?"button:not([type]),button[type=submit],input[type=submit]":"button[type=submit],input[type=submit]");}
+    // Every form since 3.31.207: a button without a type (Leave, Schedule, Attendance) said nothing when pressed (owner).
+    function ewsSubmitters(form){return form.querySelectorAll("button:not([type]),button[type=submit],input[type=submit]");}
     function ewsUnlock(form){
         form.dataset.ewsSubmitting="";
         ewsSubmitters(form).forEach(function(btn){
@@ -457,123 +458,7 @@ document.addEventListener("DOMContentLoaded",function(){if(document.querySelecto
 })();
 
 
-/* Workforce One: iOS-safe CSV export for Reports.
- * Keep the original anchor navigation on desktop/Android. On iOS/iPadOS,
- * intercept the link and use the native Share Sheet so the CSV document
- * viewer does not replace the PWA/app page.
- */
-(function(){
-    function isIosDevice(){
-        var ua=navigator.userAgent||'';
-        return /iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-    }
-    function initEwsReportCsvExport(){
-        if(!isIosDevice()) return;
-        document.querySelectorAll('[data-ews-csv-export="1"]').forEach(function(link){
-            if(link.dataset.ewsCsvReady==='1') return;
-            link.dataset.ewsCsvReady='1';
-            link.addEventListener('click', async function(e){
-                if(!(navigator.share && navigator.canShare)) return;
-                e.preventDefault();
-                if(link.dataset.ewsCsvBusy==='1') return;
-                link.dataset.ewsCsvBusy='1';
-                var original=link.innerHTML;
-                link.setAttribute('aria-busy','true');
-                link.classList.add('is-loading');
-                link.innerHTML='↻ &nbsp;'+__('Preparing CSV…','workforce-one');
-                try{
-                    var response=await fetch(link.href,{method:'GET',credentials:'same-origin',cache:'no-store'});
-                    if(!response.ok) throw new Error(__('Could not generate the CSV report.','workforce-one'));
-                    var blob=await response.blob();
-                    var disposition=response.headers.get('Content-Disposition')||'';
-                    var match=disposition.match(/filename\*?=(?:UTF-8''|\")?([^\";]+)/i);
-                    var filename=match?decodeURIComponent(match[1].replace(/^\"|\"$/g,'')):'workforce-one-report.csv';
-                    var file;
-                    try{ file=new File([blob],filename,{type:'text/csv'}); }catch(_){ file=null; }
-                    if(file && navigator.canShare({files:[file]})){
-                        try{
-                            await navigator.share({files:[file]});
-                            return;
-                        }catch(err){
-                            if(err && err.name==='AbortError') return;
-                            /* If iOS cannot share the file, restore the original
-                             * link behavior rather than trapping the user. */
-                            window.location.href=link.href;
-                            return;
-                        }
-                    }
-                    /* Older iOS versions without file sharing: preserve the
-                     * original browser behavior. */
-                    window.location.href=link.href;
-                }catch(err){
-                    alert(err&&err.message?err.message:'Could not export the CSV report.');
-                }finally{
-                    link.dataset.ewsCsvBusy='';
-                    link.removeAttribute('aria-busy');
-                    link.classList.remove('is-loading');
-                    link.innerHTML=original;
-                }
-            });
-        });
-    }
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initEwsReportCsvExport);
-    else initEwsReportCsvExport();
-})();
-
-/* Workforce One: iOS-safe Excel export. */
-(function(){
-    function isIosDevice(){
-        var ua=navigator.userAgent||'';
-        return /iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-    }
-    function initEwsReportXlsxExport(){
-        if(!isIosDevice()) return;
-        document.querySelectorAll('[data-ews-xlsx-export="1"]').forEach(function(link){
-            if(link.dataset.ewsXlsxReady==='1') return;
-            link.dataset.ewsXlsxReady='1';
-            link.addEventListener('click', async function(e){
-                if(!(navigator.share && navigator.canShare)) return;
-                e.preventDefault();
-                if(link.dataset.ewsXlsxBusy==='1') return;
-                link.dataset.ewsXlsxBusy='1';
-                var original=link.innerHTML;
-                link.setAttribute('aria-busy','true');
-                link.classList.add('is-loading');
-                link.innerHTML='↻ &nbsp;'+__('Preparing Excel…','workforce-one');
-                try{
-                    var response=await fetch(link.href,{method:'GET',credentials:'same-origin',cache:'no-store'});
-                    if(!response.ok) throw new Error(__('Could not generate the Excel report.','workforce-one'));
-                    var blob=await response.blob();
-                    var disposition=response.headers.get('Content-Disposition')||'';
-                    var match=disposition.match(/filename\*?=(?:UTF-8''|\")?([^\";]+)/i);
-                    var filename=match?decodeURIComponent(match[1].replace(/^\"|\"$/g,'')):'workforce-one-report.xlsx';
-                    var file;
-                    try{ file=new File([blob],filename,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); }catch(_){ file=null; }
-                    if(file && navigator.canShare({files:[file]})){
-                        try{
-                            await navigator.share({files:[file]});
-                            return;
-                        }catch(err){
-                            if(err && err.name==='AbortError') return;
-                            window.location.href=link.href;
-                            return;
-                        }
-                    }
-                    window.location.href=link.href;
-                }catch(err){
-                    alert(err&&err.message?err.message:'Could not export the Excel report.');
-                }finally{
-                    link.dataset.ewsXlsxBusy='';
-                    link.removeAttribute('aria-busy');
-                    link.classList.remove('is-loading');
-                    link.innerHTML=original;
-                }
-            });
-        });
-    }
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initEwsReportXlsxExport);
-    else initEwsReportXlsxExport();
-})();
+/* Files on an iPhone (the reports' CSV and Excel too): assets/js/files.js since 3.31.210. */
 })();
 
 /* App frame (templates/app/layout.php): the profile menu, the phone's "More" sheet, and inline notices that fade out after 3 s. */
@@ -683,4 +568,22 @@ document.addEventListener("DOMContentLoaded",function(){if(document.querySelecto
     }
     document.addEventListener("touchend",end);
     document.addEventListener("touchcancel",end);
+})();
+/* A press is felt (3.31.207, owner): everything that can be pressed answers at once (app-shell.css, :active), and a link that opens
+   another page stays marked until that page is there, so a slow connection does not look like a missed tap. */
+(function(){
+    // iPhone Safari shows :active only on a page that listens to touches.
+    document.addEventListener("touchstart",function(){},{passive:true});
+    function clear(){document.querySelectorAll(".wfo-going").forEach(function(a){a.classList.remove("wfo-going");a.removeAttribute("aria-busy");});}
+    window.addEventListener("click",function(e){
+        if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!e.target.closest)return;
+        var a=e.target.closest("a[href]");
+        if(!a||!a.closest(".wfo-app")||a.hasAttribute("download")||(a.target&&a.target!=="_self"))return;
+        var u;try{u=new URL(a.href,location.href);}catch(x){return;}
+        // A file (an export, a PDF) opens no page, and a place on this page needs no wait.
+        if(u.origin!==location.origin||/\/admin-post\.php$/.test(u.pathname)||(u.hash&&u.pathname+u.search===location.pathname+location.search))return;
+        clear();a.classList.add("wfo-going");a.setAttribute("aria-busy","true");
+        setTimeout(clear,10000);
+    });
+    window.addEventListener("pageshow",clear);
 })();

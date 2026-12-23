@@ -28,4 +28,10 @@ interface LeaveDayQuery
      * @param list<int> $leaveIds @return array<int,array<string,string>>
      */
     public function snapshotsOf(array $leaveIds): array;
+
+    /**
+     * The people on approved leave on a day, with its last day (3.31.205: no reminder while someone is away).
+     * @param list<int> $employeeIds @return array<int,string> employee id => Y-m-d
+     */
+    public function approvedUntil(array $employeeIds, string $day): array;
 }
