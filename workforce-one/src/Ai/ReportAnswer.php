@@ -151,6 +151,7 @@ final class ReportAnswer
      */
     public static function readAnswer(?array $json, array $sent): array
     {
+        unset($sent['earlier_question']);   // the question before is not data of this report: its numbers are not allowed in the answer
         $r = self::read($json, $sent);
         $out = ['text' => $r['text'], 'points' => [], 'status' => $r['status']];
         if ($r['status'] !== 'ok') return $out;

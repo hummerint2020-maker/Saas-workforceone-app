@@ -93,7 +93,7 @@ trait EWS_Ai_Reports_Trait {
             if($type==='clarify'||$type==='suggest'){$earlier[]=['question'=>(string)$c['q'],'answer'=>($type==='clarify'?'Asked: ':'Suggested: ').(string)$c['text']];continue;}
             if($type==='choose'){$earlier[]=['question'=>(string)$c['q'],'answer'=>'Several employees matched; the user was asked to choose.'];continue;}
             $p=(array)($c['plan']??[]);
-            $one=['question'=>(string)$c['q'],'answer'=>trim(mb_substr(implode(' ',array_merge([(string)($c['text']??'')],array_map('strval',(array)($c['points']??[])))),0,ReportAnswer::MAX_ANSWER)),'query'=>(string)($p['query']??''),'metric'=>(string)($p['metric']??''),
+            $one=['question'=>(string)$c['q'],'answer'=>trim(mb_substr(implode(' ',($c['status']??'')==='ok'?array_merge([(string)($c['text']??'')],array_map('strval',(array)($c['points']??[]))):[]),0,ReportAnswer::MAX_ANSWER)),'query'=>(string)($p['query']??''),'metric'=>(string)($p['metric']??''),
                 'period'=>['start'=>(string)($p['start']??''),'end'=>(string)($p['end']??'')],'department'=>(string)($c['result']['scope']['department']??''),'team'=>(string)($c['result']['scope']['team']??'')];
             if(!empty($p['kind']))$one['kind']=(string)$p['kind'];
             if(!empty($p['category']))$one['category']=(string)$p['category'];
@@ -181,11 +181,13 @@ trait EWS_Ai_Reports_Trait {
             $list=[];
             foreach(EmployeeSummary::byEmployee($rows) as $id=>$p){
                 if(!empty($plan['all_expected_on_time'])&&$p['present']!==$p['expected_days'])continue;
+                if(!$this->air_rated((string)$plan['metric'],$p))continue;
                 if(!ReportQueries::passes($p[$plan['metric']]??0,$plan['op'],$plan['value']))continue;
                 $x=$byId[(int)$id]??null;
                 $list[]=['name'=>(string)$p['employee'],'department'=>$x?$dname($x):'','_employee'=>(int)$id]+$pick($p,$keys);
             }
             $out['kind']='people';$out['columns']=$keys;
+            if(!empty($plan['all_expected_on_time']))$out['all_expected_on_time']=true;
             return $this->air_rows($out,$list,$plan);
         }
         if($plan['group_by']!=='none'){
@@ -195,7 +197,7 @@ trait EWS_Ai_Reports_Trait {
                 $gs=$plan['group_by']==='department'?[$x?$dname($x):'']:(array)($x->_report_teams??[]);
                 foreach($gs as $g){if($g==='')continue;$groups[$g][]=$r;}
             }
-            $list=[];foreach($groups as $g=>$rs)$list[]=['name'=>(string)$g]+$pick(EmployeeSummary::totals($rs),$keys);
+            $list=[];foreach($groups as $g=>$rs){$gt=EmployeeSummary::totals($rs);if($this->air_rated((string)$plan['metric'],$gt))$list[]=['name'=>(string)$g]+$pick($gt,$keys);}
             $out['kind']='groups';$out['columns']=$keys;
             return $this->air_rows($out,$list,$plan);
         }
@@ -207,25 +209,34 @@ trait EWS_Ai_Reports_Trait {
     /**
      * 3.31.201 (docs/tasks/ai-answers.md): what a question about attendance totals is set against, so the answer can say whether the
      * number is good: the rates of the earlier period (a week or a month only, when no comparison was asked for), the lowest and
-     * highest department, and the day with the lowest rate. Rates of a group of 3 people or more only (owner's smallest group);
-     * never a person's. @param list<array<string,mixed>> $rows @param array<int,object> $emps @param array<string,mixed> $plan @param array<int,object> $byId @return array<string,mixed>
+     * highest department, and the day with the lowest rate. Rates of a group of 3 people or more only (owner's smallest group),
+     * counted by those who had a day to attend: one person with two colleagues on leave is that person's rate, so it is not used. @param list<array<string,mixed>> $rows @param array<int,object> $emps @param array<string,mixed> $plan @param array<int,object> $byId @return array<string,mixed>
      */
     private function air_context(array $rows,array $emps,array $plan,array $byId,callable $dname){
-        if(count($emps)<ReportFacts::MIN_GROUP)return [];
-        $by=[];$people=[];
+        $rated=function(array $days){$o=[];foreach($days as $r)if(in_array((string)$r['bucket'],['Present','Late','Absent'],true))$o[(int)$r['employee_id']]=true;return count($o);};
+        if(count($emps)<ReportFacts::MIN_GROUP||$rated($rows)<ReportFacts::MIN_GROUP)return [];
+        $by=[];
         if(!$plan['department']&&$plan['team']===''){
-            foreach($rows as $r){$x=$byId[(int)$r['employee_id']]??null;$g=$x?$dname($x):'';if($g!==''){$by[$g][]=$r;$people[$g][(int)$r['employee_id']]=true;}}
+            foreach($rows as $r){$x=$byId[(int)$r['employee_id']]??null;$g=$x?$dname($x):'';if($g!=='')$by[$g][]=$r;}
         }
         $departments=[];
-        if(count($by)>1)foreach($by as $g=>$rs)$departments[(string)$g]=['people'=>count($people[$g]),'rate'=>(int)EmployeeSummary::totals($rs)['attendance_rate']];
+        if(count($by)>1)foreach($by as $g=>$rs)$departments[(string)$g]=['people'=>$rated($rs),'rate'=>(int)EmployeeSummary::totals($rs)['attendance_rate']];
         $out=ReportFacts::scopeContext($departments,Trend::daily($rows));
         $before=$plan['compare']?null:ReportFacts::before((string)$plan['period'],(string)$plan['start'],(string)$plan['end']);
         if($before){
-            $t=EmployeeSummary::totals($this->report_days($emps,$before[0],$before[1]));
+            $then=$this->report_days($emps,$before[0],$before[1]);
+            $t=EmployeeSummary::totals($then);
             // Nothing recorded then (a new site): no comparison.
-            if($t['present']+$t['late']>0)$out['before']=['period'=>['start'=>$before[0],'end'=>$before[1]],'attendance_rate'=>$t['attendance_rate'],'punctuality_rate'=>$t['punctuality_rate']];
+            if($t['present']+$t['late']>0&&$rated($then)>=ReportFacts::MIN_GROUP)$out['before']=['period'=>['start'=>$before[0],'end'=>$before[1]],'attendance_rate'=>$t['attendance_rate'],'punctuality_rate'=>$t['punctuality_rate']];
         }
         return $out;
+    }
+
+    /** A rate exists only for someone (or a group) with a day to attend: on leave all period is not 0% (3.31.201). @param array<string,mixed> $t */
+    private function air_rated($metric,array $t){
+        if($metric==='attendance_rate')return (int)$t['present']+(int)$t['late']+(int)$t['absent']>0;
+        if($metric==='punctuality_rate')return (int)$t['present']+(int)$t['late']>0;
+        return true;
     }
 
     /** Sort matching rows before applying the user's requested list size. */
@@ -237,6 +248,7 @@ trait EWS_Ai_Reports_Trait {
             if(!$c)$c=($a['_employee']??0)<=>($b['_employee']??0);
             return $plan['sort']==='asc'?$c:-$c;
         });
+        $out['sort']=$plan['sort'];
         // How many share the first figure (3.31.201): "the best 5" of twelve with the same rate is not a first five.
         if($rows)$out['tied_first']=count(array_filter($rows,function($r)use($rows,$m){return ($r[$m]??0)==($rows[0][$m]??0);}));
         foreach($rows as &$row)unset($row['_employee']);
@@ -247,7 +259,8 @@ trait EWS_Ai_Reports_Trait {
     private function air_list_result(array $out,array $rows,array $plan){
         // The whole list is shown (owner), at most MAX_SHOWN rows; rows_total keeps the full count.
         $out['rows_total']=count($rows);
-        $limit=min((int)($plan['display_limit']??$plan['limit']),ReportQueries::MAX_SHOWN);
+        // A trend is shown whole (at most 93 days): "the 3 worst days" are not its first three (3.31.201).
+        $limit=($out['kind']??'')==='trend'?ReportQueries::MAX_SHOWN:min((int)($plan['display_limit']??$plan['limit']),ReportQueries::MAX_SHOWN);
         $out['rows']=$limit>=count($rows)?$rows:array_slice($rows,0,$limit);
         return $out;
     }
@@ -259,7 +272,7 @@ trait EWS_Ai_Reports_Trait {
         $map=['attendance_rate'=>'Attendance rate','punctuality_rate'=>'Punctuality','present'=>'Present','late'=>'Late','absent'=>'Absent','late_minutes'=>'Late (min)',
             'early_minutes'=>'Early Leave (min)','missing_sign_out'=>'Missing Sign-out','leave_days'=>'Leave','approved_requests'=>'Leave requests','pending_requests'=>'Leave requests','rate'=>'Attendance rate'];
         $defs=[];foreach(array_unique(array_merge([$res['metric']],(array)$res['columns'])) as $k){$label=$map[$k]??'';if($label!==''&&isset($def[$label]))$defs[$k]=$def[$label];}
-        $data=$res;unset($data['kind'],$data['_person'],$data['group_by']);
+        $data=$res;unset($data['kind'],$data['_person'],$data['group_by'],$data['sort'],$data['all_expected_on_time']);
         $data['displayed_rows']=count($res['rows']);
         // The explanation gets 20 rows: the first of a list, the latest days of a trend (review 3.31.176, 5).
         $data['rows']=($res['kind']??'')==='trend'?array_slice($res['rows'],-ReportQueries::MAX_ROWS):array_slice($res['rows'],0,ReportQueries::MAX_ROWS);
@@ -554,6 +567,8 @@ trait EWS_Ai_Reports_Trait {
         $left=min(Usage::left(get_user_option('ews_ai_uses',get_current_user_id()),$today,$cfg['per_user_day']),Usage::left(get_option('ews_ai_usage',[]),$today,$cfg['site_day']));
         $chat=$this->air_chat();
         foreach($chat as $i=>$c){
+            // An answer without words kept before 3.31.201: the plugin's own sentences, as now.
+            if(isset($c['result'])&&(string)($c['text']??'')===''&&($c['status']??'')!=='ok'){$own=ReportFacts::build((array)$c['result'],(string)($c['lang']??'en'));$chat[$i]['text']=(string)($own[0]??'');$chat[$i]['points']=array_slice($own,1,ReportAnswer::MAX_POINTS);}
             if(!isset($c['result'])){$chat[$i]['link']='';if(($c['type']??'')==='suggest')$chat[$i]['why']=(array)$this->air_message((string)($c['msg']??''));continue;}   // 3.31.191: a clarifying question, a suggestion, a choice
             $r=(array)$c['result'];
             // 3.31.175: requests → the Requests Hub's Reports tab (administrators); the schedule → its week on the Attendance page.

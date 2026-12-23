@@ -37,6 +37,12 @@ The earlier rates, the lowest/highest department's rate, the lowest day's rate, 
 first figure, the sentences built from all this, the measures' names, and the question before (the provider had it in call 1). Nothing
 new about a person.
 
+## Review (read-only, 2026-12-23): 15 findings, all fixed
+The main ones: a department or a period with nothing recorded read as "0%" (now left out); the smallest group counted people on leave
+(now those with a day to attend); "nobody" said without the department, person or kind of request it was about; "who is the most late?"
+answered without the name; shares worked out from the matching rows only; ties shown as a first three; the question before a follow-up
+loosened the number check (its numbers are not allowed). The plugin's own sentences are not sent back as "earlier answers".
+
 ## Left to the owner
 1. **The model.** A stronger one for the explanation (for example `gemini-3.8-flash` in place of a flash-lite) reads better and costs
    more, with fewer free requests a day.

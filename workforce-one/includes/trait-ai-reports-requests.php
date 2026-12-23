@@ -81,9 +81,11 @@ trait EWS_Ai_Reports_Requests_Trait {
         $out['columns']=ReportQueries::REQUESTS;
         if($plan['query']==='requests_people'){
             $rows=[];
-            foreach($counts as $eid=>$byKind){
-                $row=$this->air_sum(array_values($byKind));
-                if(!$row['all']||!ReportQueries::passes($row[$plan['metric']]??0,$plan['op'],$plan['value']))continue;
+            // A condition that zero meets ("who sent no requests?") is about everyone, not only those who sent one (3.31.201).
+            $zero=$plan['op']!==''&&ReportQueries::passes(0,$plan['op'],$plan['value']);
+            foreach($zero?array_keys($byId):array_keys($counts) as $eid){
+                $row=$this->air_sum(array_values($counts[$eid]??[]));
+                if((!$row['all']&&!$zero)||!ReportQueries::passes($row[$plan['metric']]??0,$plan['op'],$plan['value']))continue;
                 $x=$byId[(int)$eid];
                 $rows[]=['name'=>(string)$x->name,'department'=>$dname($x)]+$row;
             }

@@ -50,8 +50,12 @@ trait EWS_Ai_Summary_Trait {
             $names=$this->people_department_names();$d=[];
             foreach($byDept as $id=>$list){
                 if(count($list)<AiSettings::MIN_GROUP||!isset($names[$id]))continue;
-                $a=EmployeeSummary::totals($this->report_days($list,$s,$e))['attendance_rate']??0;
-                $b=EmployeeSummary::totals($this->report_days($list,$ps,$pe))['attendance_rate']??0;
+                // 3.31.201: no day to attend (all on leave, a new site) is no rate, not 0%: left out; nothing the week before: no change.
+                $rated=function(array $t){return (int)$t['present']+(int)$t['late']+(int)$t['absent']>0;};
+                $ta=EmployeeSummary::totals($this->report_days($list,$s,$e));$tb=EmployeeSummary::totals($this->report_days($list,$ps,$pe));
+                if(!$rated($ta))continue;
+                $a=$ta['attendance_rate'];
+                $b=$rated($tb)?$tb['attendance_rate']:$a;
                 $d[]=['name'=>$names[$id],'attendance_rate'=>$a,'before'=>$b,'diff'=>abs($a-$b),'direction'=>$a>$b?'up':($a<$b?'down':'same')];
             }
             $out['departments']=$d;

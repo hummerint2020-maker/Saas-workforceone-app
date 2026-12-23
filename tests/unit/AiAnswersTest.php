@@ -23,15 +23,14 @@ final class AiAnswersTest extends TestCase
     public function testPeopleFacts(): void
     {
         $this->assertSame(['6 of 23 employees were late in 1–10 December 2026.', 'Most: Ali Zaki (6 times, 2 h 15 min), Sara Adel (5 times, 1 h), Omar Hassan (4 times, 50 min).',
-            'The first three account for 79% of all late arrivals.', 'The department with most of them is Sales: 3 of 6.', 'Also with absences: Mona Fouad (3 days), Ali Zaki (1 day).'], F::build($this->res(), 'en'));
+            'The first three account for 75% of all late arrivals.', 'The department with the largest number of them is Sales: 3 of 6.', 'Also with absences: Mona Fouad (3 days), Ali Zaki (1 day).'], F::build($this->res(), 'en'));
         $ar = F::build($this->res(), 'ar');
         $this->assertSame('٦ موظفين من ٢٣ اتأخروا في الفترة ١–١٠ ديسمبر ٢٠٢٦.', $ar[0]);
         $this->assertStringContainsString('Ali Zaki (٦ مرات، ساعتين و١٥ دقيقة)', $ar[1]);
-        $this->assertSame('أول ٣ عليهم ٧٩٪ من إجمالي التأخير.', $ar[2]);
-        // Not every row is here: nothing is counted from a part.
-        $part = F::build($this->res(['rows_total' => 60]), 'en');
-        $this->assertCount(3, $part, implode(' ', $part));
-        $this->assertStringNotContainsString('%', implode(' ', $part));
+        $this->assertSame('أول ٣ عليهم ٧٥٪ من إجمالي التأخير.', $ar[2]);
+        // Not every row is here: nothing is counted from a part (the first three's share is of everyone's total).
+        $part = F::build($this->res(['rows_total' => 60, 'totals' => ['late' => 200, 'absent' => 8]]), 'en');
+        $this->assertCount(2, $part, implode(' ', $part));
         // Nobody.
         $none = ['rows' => [], 'rows_total' => 0];
         $this->assertSame(['محدش اتأخر في الفترة ١–١٠ ديسمبر ٢٠٢٦.'], F::build($this->res($none), 'ar'));
@@ -42,7 +41,7 @@ final class AiAnswersTest extends TestCase
         $this->assertSame('موظف واحد من ٢٣ اتأخر في الفترة ١–١٠ ديسمبر ٢٠٢٦.', F::build($this->res($one), 'ar')[0]);
         // "The best 5" of many with the same rate is not a first five.
         $rows = array_map(function ($n) { return ['name' => $n, 'department' => 'Ops', 'punctuality_rate' => 100]; }, ['A A', 'B B', 'C C']);
-        $this->assertSame(['Punctuality rate in 1–10 December 2026 is the same (100%) for A A, B B, C C and 9 more.'], F::build($this->res(['filter' => null, 'metric' => 'punctuality_rate', 'rows' => $rows, 'rows_total' => 23, 'tied_first' => 12]), 'en'));
+        $this->assertSame(['Highest punctuality rate in 1–10 December 2026: 100%, shared by 12 employees, among them A A, B B, C C.'], F::build($this->res(['filter' => null, 'metric' => 'punctuality_rate', 'rows' => $rows, 'rows_total' => 23, 'tied_first' => 12]), 'en'));
     }
 
     public function testTotalsSayHowTheyCompare(): void
@@ -74,21 +73,88 @@ final class AiAnswersTest extends TestCase
     public function testGroupsTrendAndLists(): void
     {
         $g = $this->res(['kind' => 'groups', 'group_by' => 'department', 'filter' => null, 'totals' => ['late' => 20], 'rows' => [['name' => 'Sales', 'late' => 15], ['name' => 'Ops', 'late' => 3], ['name' => 'Store', 'late' => 2]], 'rows_total' => 3]);
-        $this->assertSame(['Highest late arrivals in 1–10 December 2026: Sales (15 late arrivals); lowest: Store (2 late arrivals).', 'Sales alone accounts for 75% of the total (20 late arrivals).'], F::build($g, 'en'));
+        $this->assertSame(['Highest late arrivals in 1–10 December 2026: Sales (15 late arrivals); lowest: Store (2 late arrivals).', 'Sales accounts for 75% of the total (20 late arrivals).'], F::build($g, 'en'));
         $this->assertCount(1, F::build(['group_by' => 'team'] + $g, 'en'), 'teams can share people: no share of the total');
         $tr = $this->res(['kind' => 'trend', 'metric' => 'rate', 'filter' => null, 'totals' => null, 'rows_total' => 3, 'rows' => [['date' => '2026-12-06', 'rate' => 95, 'present' => 19, 'late' => 0, 'absent' => 1], ['date' => '2026-12-07', 'rate' => null, 'present' => 0, 'late' => 0, 'absent' => 0],
             ['date' => '2026-12-08', 'rate' => 80, 'present' => 12, 'late' => 4, 'absent' => 4]]]);
-        $this->assertSame('أقل يوم: التلات ٨ ديسمبر (٨٠٪، ٤ أيام غياب)، وأعلى يوم: الأحد ٦ ديسمبر (٩٥٪).', F::build($tr, 'ar')[1]);
+        $this->assertSame('أقل يوم: التلات ٨ ديسمبر (٨٠٪)، وأعلى يوم: الأحد ٦ ديسمبر (٩٥٪).', F::build($tr, 'ar')[1]);
         $od = $this->res(['kind' => 'list', 'metric' => 'overdue', 'filter' => null, 'totals' => ['overdue' => 3, 'waiting' => 7, 'waiting_without_deadline' => 1], 'rows_total' => 3, 'rows' => [
             ['kind' => 'overtime', 'name' => 'Ali Zaki', 'department' => 'Sales', 'since' => '2026-12-06', 'hours' => 30, 'approver' => 'Mona Fouad', 'administrators' => false], ['kind' => 'leave', 'name' => 'Sara Adel', 'department' => 'Sales', 'since' => '2026-12-07', 'hours' => 26, 'approver' => 'Mona Fouad', 'administrators' => false],
             ['kind' => 'leave', 'name' => 'Omar Hassan', 'department' => 'Sales', 'since' => '2026-12-08', 'hours' => 25, 'approver' => '', 'administrators' => true]]]);
-        $this->assertSame(['3 overdue requests now of 7 waiting.', "Longest waiting: Ali Zaki's overtime request, with Mona Fouad since Sunday 6 December (30 working hours).", 'Most of them wait with Mona Fouad (2 of 3).'], F::build($od, 'en'));
+        $this->assertSame(['3 overdue requests now of 7 waiting.', "Longest waiting: Ali Zaki's overtime request, with Mona Fouad since Sunday 6 December (30 working hours).", 'The largest number wait with Mona Fouad (2 of 3).'], F::build($od, 'en'));
         $day = $this->res(['kind' => 'totals', 'metric' => 'office', 'filter' => null, 'period' => ['start' => '2026-12-13', 'end' => '2026-12-13'], 'totals' => ['office' => 9, 'home' => 3, 'leave' => 2, 'business_trip' => 0, 'off' => 0, 'not_set' => 0, 'office_share' => 64, 'people' => 14]]);
         $this->assertSame(['٩ من ١٤ في المكتب يوم الأحد ١٣ ديسمبر ٢٠٢٦ (٦٤٪).', 'والباقي: ٣ شغالين من البيت، ٢ في إجازة.'], F::build($day, 'ar'));
         // A name that was not in the rows sent (the first 20) never leaves in a fact.
         $rows = [];
         for ($i = 0; $i < 60; $i++) $rows[] = ['kind' => 'leave', 'name' => "P$i", 'department' => 'Ops', 'since' => '2026-12-06', 'hours' => 30, 'approver' => $i < 20 ? "M$i" : 'Hidden Person', 'administrators' => false];
         $this->assertStringNotContainsString('Hidden Person', implode(' ', F::build(['rows' => $rows, 'rows_total' => 60] + $od, 'en')));
+    }
+
+    /** The review of 3.31.201: sentences that would have been untrue. */
+    public function testTheSentencesStayTrue(): void
+    {
+        $all = function (array $r, string $l = 'en') { return implode(' ', F::build($this->res($r), $l)); };
+        $f = function (string $m, string $op, int $v) { return ['metric' => $m, 'filter' => ['metric' => $m, 'op' => $op, 'value' => $v]]; };
+        $rows = $this->res()['rows'];
+        // The scope is said: "nobody" in Sales is not nobody; one kind of request is not all of them.
+        $this->assertSame('Sales: Nobody was late in 1–10 December 2026.', $all(['rows' => [], 'rows_total' => 0, 'scope' => ['department' => 'Sales', 'team' => '', 'employee' => '']]));
+        $this->assertStringContainsString('overtime: no requests', $all(['kind' => 'totals', 'filter' => null, 'metric' => 'all', 'kinds' => ['overtime'], 'totals' => ['all' => 0, 'waiting' => 0, 'approved' => 0, 'rejected' => 0]]));
+        // One person on one day.
+        $day = ['kind' => 'list', 'category' => 'office', 'filter' => null, 'metric' => 'office', 'rows' => [], 'rows_total' => 0, 'people' => 1, 'period' => ['start' => '2026-12-13', 'end' => '2026-12-13'], 'scope' => ['department' => 'all', 'team' => '', 'employee' => 'Ali Zaki'],
+            'totals' => ['office' => 0, 'home' => 1, 'leave' => 0, 'business_trip' => 0, 'off' => 0, 'not_set' => 0, 'office_share' => 0, 'people' => 1]];
+        $this->assertSame('Ali Zaki on Sunday 13 December 2026: working from home.', $all($day));
+        // "Who is the most late?" (one row of many): the name, and who shares the place.
+        $this->assertStringContainsString('Most: Ali Zaki (6 times, 2 h 15 min).', $all(['rows' => [$rows[0]], 'tied_first' => 1]));
+        $this->assertStringContainsString('Ali Zaki (6 times, 2 h 15 min), and 1 more with the same.', $all(['rows' => [$rows[0]], 'tied_first' => 2, 'filter' => null]));
+        // On time every working day is its own condition.
+        $this->assertStringContainsString('2 of 23 employees were on time on every working day', $all(['all_expected_on_time' => true, 'rows' => array_slice($rows, 4), 'rows_total' => 2] + $f('present', 'gt', 0)));
+        // Rates under a limit: the lowest first, never "most".
+        $rate = [['name' => 'A A', 'department' => 'Ops', 'attendance_rate' => 60], ['name' => 'B B', 'department' => 'Ops', 'attendance_rate' => 79]];
+        $this->assertStringContainsString('Lowest: A A (60%), B B (79%).', $all(['rows' => $rate, 'rows_total' => 2, 'sort' => 'asc'] + $f('attendance_rate', 'lt', 80)));
+        // A threshold on time has its noun.
+        $this->assertStringContainsString('were late by more than 1 h in all', $all(['rows' => array_slice($rows, 0, 2), 'rows_total' => 2] + $f('late_minutes', 'gt', 60)));
+        $this->assertStringContainsString('محدش مجموع تأخيره أكتر من ساعة', $all(['rows' => [], 'rows_total' => 0] + $f('late_minutes', 'gt', 60), 'ar'));
+        // A ranking of nothing; a comparison with nothing.
+        $zero = array_map(function ($x) { return ['late' => 0, 'late_minutes' => 0] + $x; }, $rows);
+        $this->assertSame('محدش اتأخر في الفترة ١–١٠ ديسمبر ٢٠٢٦.', $all(['rows' => $zero, 'filter' => null], 'ar'));
+        $t = ['attendance_rate' => 95, 'punctuality_rate' => 90, 'present' => 90, 'late' => 10, 'absent' => 5, 'late_minutes' => 60];
+        $none = array_fill_keys(array_keys($t), 0);
+        $cmp = $all(['kind' => 'totals', 'filter' => null, 'metric' => 'attendance_rate', 'totals' => $t, 'previous' => $none, 'change' => W::change($t, $none), 'compare_period' => ['start' => '2026-11-01', 'end' => '2026-11-10']]);
+        $this->assertStringNotContainsString('from 0%', $cmp);
+        $this->assertStringContainsString('Nothing is recorded in 1–10 November 2026', $cmp);
+        // Groups cut to a first few are never "all the same"; a tie has no single lowest.
+        $g = ['kind' => 'groups', 'filter' => null, 'metric' => 'attendance_rate', 'group_by' => 'department', 'totals' => ['attendance_rate' => 90], 'rows' => [['name' => 'S', 'attendance_rate' => 100], ['name' => 'O', 'attendance_rate' => 100]], 'rows_total' => 5];
+        $this->assertStringNotContainsString('all the same', $all($g));
+        $this->assertStringContainsString('Highest attendance rate in 1–10 December 2026: S, O (100%).', $all($g));
+        $this->assertSame([], F::scopeContext(['A' => ['people' => 5, 'rate' => 80], 'B' => ['people' => 5, 'rate' => 80], 'C' => ['people' => 5, 'rate' => 90]], []));
+        // The administrators count as who a request waits with.
+        $w = function (bool $adm, string $n) { return ['kind' => 'leave', 'name' => $n, 'department' => 'Ops', 'since' => '2026-12-06', 'hours' => 9, 'approver' => $adm ? '' : 'Mona Fouad', 'administrators' => $adm]; };
+        $this->assertStringContainsString('The largest number wait with the administrators (3 of 5).', $all(['kind' => 'list', 'filter' => null, 'metric' => 'overdue', 'totals' => ['overdue' => 5, 'waiting' => 5, 'waiting_without_deadline' => 0], 'rows_total' => 5,
+            'rows' => [$w(true, 'A'), $w(true, 'B'), $w(true, 'C'), $w(false, 'D'), $w(false, 'E')]]));
+        // The trend answers the measure that was asked about.
+        $tr = ['kind' => 'trend', 'metric' => 'late', 'filter' => null, 'totals' => null, 'rows_total' => 2, 'rows' => [['date' => '2026-12-06', 'rate' => 95, 'present' => 15, 'late' => 4, 'absent' => 1], ['date' => '2026-12-07', 'rate' => 80, 'present' => 15, 'late' => 1, 'absent' => 4]]];
+        $this->assertSame('Most late arrivals: Sunday 6 December (4).', F::build($this->res($tr), 'en')[0]);
+        // Every branch in Arabic: no notice (a comma after "$when" would be another variable's name to PHP), no English left.
+        $this->assertStringContainsString('فمفيش نسبة التزام', $all(['kind' => 'totals', 'filter' => null, 'metric' => 'punctuality_rate', 'totals' => ['punctuality_rate' => 0, 'attendance_rate' => 0, 'present' => 0, 'late' => 0, 'absent' => 3]], 'ar'));
+        $ch = ['kind' => 'list', 'filter' => null, 'metric' => 'changes', 'totals' => ['changes' => 3, 'people' => 2, 'by_requests' => 1, 'by_edits' => 2], 'rows_total' => 3, 'rows' => [['name' => 'علي زكي'], ['name' => 'علي زكي'], ['name' => 'منى فؤاد']]];
+        $this->assertSame('٣ تغييرات بعد قفل الأسبوع في الفترة ١–١٠ ديسمبر ٢٠٢٦، على موظفين اتنين. ١ عن طريق طلبات و٢ تعديل مباشر. أكتر حد جدوله اتغير: علي زكي (٢).', $all($ch, 'ar'));
+        $vs = ['kind' => 'list', 'filter' => null, 'metric' => 'planned_office_absent', 'totals' => ['planned_office_absent' => 3], 'rows_total' => 3, 'rows' => [['name' => 'علي زكي', 'date' => '2026-12-06'], ['name' => 'علي زكي', 'date' => '2026-12-07'], ['name' => 'منى فؤاد', 'date' => '2026-12-07']]];
+        $this->assertSame('٣ أيام مكتب فيها غياب في الفترة ١–١٠ ديسمبر ٢٠٢٦. أكتر حد متكرر: علي زكي (٢). أكتر يوم: الاتنين ٧ ديسمبر (٢).', $all($vs, 'ar'));
+        // A digit in a name stays as it is written.
+        $this->assertStringStartsWithText('Team 1: ٦ موظفين', $all(['scope' => ['department' => 'all', 'team' => 'Team 1', 'employee' => '']], 'ar'));
+    }
+
+    private function assertStringStartsWithText(string $start, string $text): void
+    {
+        $this->assertSame($start, mb_substr($text, 0, mb_strlen($start)));
+    }
+
+    public function testTheQuestionBeforeAllowsNoNumber(): void
+    {
+        $this->assertSame('withheld', A::readAnswer(['answer' => '17 people were late.', 'points' => []], ['earlier_question' => 'who was late more than 17 times?', 'rows_total' => 4])['status']);
+        $c = ['today' => '2026-12-10', 'admin' => true, 'departments' => [], 'teams' => [], 'ranges' => ['this_month' => ['2026-12-01', '2026-12-10']]];
+        $this->assertSame('asc', Q::validate(['query' => 'attendance_people', 'period' => 'this_month', 'metric' => 'attendance_rate', 'op' => 'lt', 'value' => 80], $c)['sort'] ?? null);
+        $this->assertSame('desc', Q::validate(['query' => 'attendance_people', 'period' => 'this_month', 'metric' => 'attendance_rate', 'op' => 'lt', 'value' => 80, 'sort' => 'desc'], $c)['sort'] ?? null);
     }
 
     public function testTheEarlierPeriodOfAnUnaskedComparison(): void
@@ -105,9 +171,9 @@ final class AiAnswersTest extends TestCase
     {
         $sent = ['facts' => F::build($this->res(), 'en')] + $this->res();
         $sent['rows'][0]['late_minutes_text'] = '2 h 15 min';   // as air_labels() writes it
-        $r = A::readAnswer(['answer' => '6 of 23 employees were late.', 'points' => ['- Ali Zaki was late 6 times, 2 h 15 min in all.', 'Ali Zaki was late 4 times.', 'Sales has 88% of them.', 'Sales has 3 of the 6.', '', 5, 'Sales has 3 of the 6.', '<b>79%</b> of late arrivals come from three people.', 'A fourth point about 6.']], $sent);
+        $r = A::readAnswer(['answer' => '6 of 23 employees were late.', 'points' => ['- Ali Zaki was late 6 times, 2 h 15 min in all.', 'Ali Zaki was late 4 times.', 'Sales has 88% of them.', 'Sales has 3 of the 6.', '', 5, 'Sales has 3 of the 6.', '<b>75%</b> of late arrivals come from three people.', 'A fourth point about 6.']], $sent);
         $this->assertSame('ok', $r['status']);
-        $this->assertSame(['Ali Zaki was late 6 times, 2 h 15 min in all.', 'Sales has 3 of the 6.', '79% of late arrivals come from three people.'], $r['points'], 'someone else\'s number, a made-up number, a repeat and a fourth point are left out');
+        $this->assertSame(['Ali Zaki was late 6 times, 2 h 15 min in all.', 'Sales has 3 of the 6.', '75% of late arrivals come from three people.'], $r['points'], 'someone else\'s number, a made-up number, a repeat and a fourth point are left out');
         $this->assertTrue(A::namedNumbersOk('وAli Zaki ٦ مرات', $sent));
         $this->assertFalse(A::namedNumbersOk('وAli Zaki ٥ مرات', $sent));
         $this->assertTrue(A::namedNumbersOk('Ali Zaki has 6 of the 20 late arrivals', $sent), 'the totals are allowed beside a name');

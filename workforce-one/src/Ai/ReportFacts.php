@@ -55,7 +55,9 @@ final class ReportFacts
         'present' => ['day', 'days', 'يوم واحد', 'يومين', 'أيام', 'يوم'],
     ];
     /** Late and absent have verbs, which read better than "had …": [en was, en were, ar he, ar they, ar he did not, ar they did not]. */
-    private const VERBS = ['late' => ['late', 'late', 'اتأخر', 'اتأخروا', 'ماتأخرش', 'ماتأخروش'], 'absent' => ['absent', 'absent', 'غاب', 'غابوا', 'ماغابش', 'ماغابوش']];
+    private const VERBS = ['late' => ['late', 'late', 'اتأخر', 'اتأخروا', 'ماتأخرش', 'ماتأخروش'], 'absent' => ['absent', 'absent', 'غاب', 'غابوا', 'ماغابش', 'ماغابوش'],
+        'late_minutes_any' => ['late', 'late', 'اتأخر', 'اتأخروا', 'ماتأخرش', 'ماتأخروش'], 'early_minutes_any' => ['leaving early', 'leaving early', 'انصرف بدري', 'انصرفوا بدري', 'ماانصرفش بدري', 'ماانصرفوش بدري']];
+    private const DAYS = ['day', 'days', 'يوم', 'يومين', 'أيام', 'يوم'];
     private const PEOPLE = ['employee', 'employees', 'موظف واحد', 'موظفين اتنين', 'موظفين', 'موظف'];
 
     /** What a metric is called on its own (after "had …" / "عندهم …"). [en, ar] */
@@ -78,20 +80,61 @@ final class ReportFacts
     ];
 
     /**
-     * The sentences, the answer first; [] when the result has nothing to say.
-     * @param array<string,mixed> $res air_run()'s result (rows as shown; optional: people = in scope, context = scopeContext())
+     * The sentences, the answer first; [] when the result has nothing to say. The first one names what the question was narrowed to
+     * (one person, a department, a team, one kind of request), so it is never read as being about everyone.
+     * @param array<string,mixed> $res air_run()'s result (rows as shown; optional: people = in scope, context = scopeContext(),
+     *        sort, tied_first = how many share the first figure, all_expected_on_time)
      * @return list<string>
      */
     public static function build(array $res, string $lang): array
     {
-        switch ((string) ($res['kind'] ?? 'totals')) {
-            case 'people': $out = ($res['scope']['employee'] ?? '') !== '' ? self::person($res, $lang) : self::people($res, $lang); break;
-            case 'groups': $out = self::groups($res, $lang); break;
-            case 'trend': $out = self::trend($res, $lang); break;
-            case 'list': $out = self::lists($res, $lang); break;
-            default: $out = isset($res['totals']['office_share']) ? self::day($res, $lang) : self::totals($res, $lang);
-        }
-        return array_values(array_filter(array_map(function ($s) use ($lang) { return $lang === 'ar' ? str_replace('%', '٪', Wording::digits((string) $s, $lang)) : (string) $s; }, $out), function ($s) { return $s !== ''; }));
+        $kind = (string) ($res['kind'] ?? 'totals');
+        $person = (string) ($res['scope']['employee'] ?? '') !== '';
+        $named = false;   // totals() and person() name the scope themselves
+        if (isset($res['totals']['office_share']) && $person) { $out = self::personDay($res, $lang); $named = true; }
+        elseif ($kind === 'people' && $person) { $out = self::person($res, $lang); $named = true; }
+        elseif ($kind === 'people') $out = self::people($res, $lang);
+        elseif ($kind === 'groups') $out = self::groups($res, $lang);
+        elseif ($kind === 'trend') $out = self::trend($res, $lang);
+        elseif ($kind === 'list') $out = self::lists($res, $lang);
+        elseif (isset($res['totals']['office_share'])) $out = self::day($res, $lang);
+        else { $out = self::totals($res, $lang); $named = true; }
+        if (!$named && $out && $out[0] !== '') $out[0] = self::scope($res, $lang) . $out[0];
+        $keep = self::namesWithDigits($res);
+        return array_values(array_filter(array_map(function ($x) use ($lang, $keep) { return $lang === 'ar' ? self::arabic((string) $x, $keep) : (string) $x; }, $out), function ($x) { return $x !== ''; }));
+    }
+
+    /** "Sales: " / "Ali Zaki, overtime: ", or '' for everyone. @param array<string,mixed> $r */
+    private static function scope(array $r, string $lang): string
+    {
+        $s = (array) ($r['scope'] ?? []);
+        $who = [];
+        foreach (['employee', 'team', 'department'] as $k) if (!in_array((string) ($s[$k] ?? ''), ['', 'all'], true)) { $who[] = (string) $s[$k]; break; }
+        $kinds = (array) ($r['kinds'] ?? []);
+        if (count($kinds) === 1) $who[] = self::KINDS[(string) reset($kinds)][$lang === 'ar' ? 1 : 0] ?? '';
+        $who = array_filter($who, 'strlen');
+        return $who ? implode($lang === 'ar' ? '، ' : ', ', $who) . ': ' : '';
+    }
+
+    /** The names in the result that have a digit ("Team 2"): written as they are, also in Arabic. @param array<string,mixed> $r @return list<string> */
+    private static function namesWithDigits(array $r): array
+    {
+        $o = [];
+        $add = function ($v) use (&$o) { if (is_string($v) && preg_match('/[0-9%]/', $v)) $o[$v] = true; };
+        foreach ((array) ($r['scope'] ?? []) as $v) $add($v);
+        foreach ((array) ($r['rows'] ?? []) as $x) foreach (['name', 'department', 'approver', 'by'] as $k) $add($x[$k] ?? null);
+        foreach ((array) ($r['context']['departments'] ?? []) as $x) $add($x['name'] ?? null);
+        $add($r['context']['department_down']['name'] ?? null);
+        $names = array_map('strval', array_keys($o));
+        usort($names, function ($a, $b) { return strlen($b) <=> strlen($a); });
+        return $names;
+    }
+
+    /** Arabic-Indic digits and percent sign, the names left alone. @param list<string> $names */
+    private static function arabic(string $x, array $names): string
+    {
+        $re = '/' . implode('|', array_merge(array_map(function ($n) { return preg_quote($n, '/'); }, $names), ['[0-9%]'])) . '/u';
+        return (string) preg_replace_callback($re, function ($m) { return strlen($m[0]) > 1 ? $m[0] : ($m[0] === '%' ? '٪' : Wording::digits($m[0], 'ar')); }, $x);
     }
 
     /**
@@ -107,7 +150,7 @@ final class ReportFacts
             if ($d['direction'] === 'down' && $d['diff'] >= self::RATE_STEP && ($down === null || $d['diff'] > $down['diff'])) $down = $d;
         }
         $a = (array) $stats['attendance'];
-        return self::build(['kind' => 'totals', 'metric' => 'attendance_rate', 'period' => $stats['week'], 'compare_period' => $stats['previous_week'], 'totals' => $a['cur'], 'change' => $a['change'],
+        return self::build(['kind' => 'totals', 'metric' => 'attendance_rate', 'period' => $stats['week'], 'compare_period' => $stats['previous_week'], 'totals' => $a['cur'], 'previous' => $a['prev'], 'change' => $a['change'],
             'context' => self::scopeContext($list, []) + ($down !== null ? ['department_down' => $down] : [])], $lang);
     }
 
@@ -120,27 +163,29 @@ final class ReportFacts
     }
 
     /**
-     * What a question about totals is set against, from the days already computed for it: the lowest and highest department (only
-     * those with MIN_GROUP people) and the day with the lowest rate (MIN_GROUP expected people). Rates only: no names of people.
-     * @param array<string,array{people:int,rate:int}> $departments name => figures @param array<string,array{present:int,late:int,absent:int,rate:?int}> $days Trend::daily()
-     * @return array<string,mixed>
+     * What a question about totals is set against, from the days already computed for it: the lowest and highest department and the
+     * day with the lowest rate. Only groups with MIN_GROUP people who had a day to attend, and only when one stands alone (a tie
+     * has no lowest). Rates only: no names of people.
+     * @param array<string,array{people:int,rate:int}> $departments name => people with a rated day, their rate
+     * @param array<string,array{present:int,late:int,absent:int,rate:?int}> $days Trend::daily() @return array<string,mixed>
      */
     public static function scopeContext(array $departments, array $days): array
     {
         $out = [];
-        $d = array_filter($departments, function ($x) { return $x['people'] >= self::MIN_GROUP; });
-        if (count($d) >= 2) {
-            uasort($d, function ($a, $b) { return $a['rate'] <=> $b['rate']; });
-            $n = array_keys($d);
-            $low = $n[0]; $high = $n[count($n) - 1];
-            if ($d[$low]['rate'] < $d[$high]['rate']) $out['departments'] = ['lowest' => ['name' => (string) $low, 'attendance_rate' => $d[$low]['rate']], 'highest' => ['name' => (string) $high, 'attendance_rate' => $d[$high]['rate']]];
+        $rate = [];
+        foreach ($departments as $n => $x) if ($x['people'] >= self::MIN_GROUP) $rate[(string) $n] = (int) $x['rate'];
+        if (count($rate) >= 2 && min($rate) < max($rate)) {
+            $low = array_keys($rate, min($rate), true); $high = array_keys($rate, max($rate), true);
+            if (count($low) === 1) {
+                $out['departments'] = ['lowest' => ['name' => (string) $low[0], 'attendance_rate' => min($rate)]];
+                if (count($high) === 1) $out['departments']['highest'] = ['name' => (string) $high[0], 'attendance_rate' => max($rate)];
+            }
         }
-        $x = array_filter($days, function ($t) { return $t['rate'] !== null && $t['present'] + $t['late'] + $t['absent'] >= self::MIN_GROUP; });
-        if (count($x) >= 3) {
-            $low = null;
-            foreach ($x as $date => $t) if ($low === null || $t['rate'] < $x[$low]['rate']) $low = $date;
-            $max = max(array_column($x, 'rate'));
-            if ($low !== null && $x[$low]['rate'] < $max) $out['lowest_day'] = ['date' => (string) $low, 'attendance_rate' => (int) $x[$low]['rate']];
+        $x = [];
+        foreach ($days as $date => $t) if ($t['rate'] !== null && $t['present'] + $t['late'] + $t['absent'] >= self::MIN_GROUP) $x[(string) $date] = (int) $t['rate'];
+        if (count($x) >= 3 && min($x) < max($x)) {
+            $low = array_keys($x, min($x), true);
+            if (count($low) === 1) $out['lowest_day'] = ['date' => (string) $low[0], 'attendance_rate' => min($x)];
         }
         return $out;
     }
@@ -174,9 +219,10 @@ final class ReportFacts
         $of = (int) ($r['people'] ?? 0);
         $f = $r['filter'] ?? null;
         $when = self::when($r, $lang);
+        $isRate = in_array($m, self::RATES, true);
         $out = [];
         if (is_array($f)) {
-            $has = self::condition($m, (string) $f['op'], (int) $f['value'], $lang);
+            $has = !empty($r['all_expected_on_time']) ? self::everyDay($lang) : self::condition($m, (string) $f['op'], (int) $f['value'], $lang);
             if ($n === 0) return [$ar ? $has['none'] . " $when." : "Nobody $has[one] $when."];
             $who = self::n($n, self::PEOPLE, $lang);
             $total = $of > $n ? ($ar ? " من $of" : " of $of") : '';
@@ -184,45 +230,90 @@ final class ReportFacts
                 : ($total !== '' ? "$n$total employees" : $who) . ' ' . ($n === 1 ? $has['one'] : $has['many']) . " $when.";
         }
         if (!$rows) return $out ?: [$ar ? "مفيش بيانات $when." : "There is nothing to show $when."];
-        $asc = (($rows[0][$m] ?? 0) < ($rows[count($rows) - 1][$m] ?? 0));
-        $flat = !$asc && ($rows[0][$m] ?? 0) === ($rows[count($rows) - 1][$m] ?? 0) && $n > 1;
-        if ($flat && !is_array($f)) {
-            // Everyone shown has the same figure: a ranking with no first place; say how many share it.
-            $list = self::join(array_map(function ($x) { return (string) $x['name']; }, array_slice($rows, 0, 5)), $lang);
-            $more = max((int) ($r['tied_first'] ?? 0), count($rows)) - min(5, count($rows));
-            $v = self::value($m, $rows[0][$m] ?? 0, $lang);
-            $out[] = $ar ? self::name($m, $lang, true) . " $when متساوية ($v) عند $list" . ($more > 0 ? '، و' . self::n($more, self::PEOPLE, $lang) . ' غيرهم.' : '.')
-                : self::cap(self::name($m, $lang), true) . " $when is the same ($v) for $list" . ($more > 0 ? " and $more more." : '.');
-        } elseif (!($flat && $n > 3)) {
-            $top = array_slice($rows, 0, min(3, $n));
-            $list = self::join(array_map(function ($x) use ($m, $lang) { return $x['name'] . ' (' . self::value($m, $x[$m] ?? 0, $lang, true) . self::beside($m, $x, $lang) . ')'; }, $top), $lang);
-            if ($n === 1 || $flat) $out[] = $list . '.';
-            elseif (!is_array($f)) $out[] = $ar ? ($asc ? 'الأقل في ' : 'الأعلى في ') . self::name($m, $lang, true) . " $when: $list." : ($asc ? 'Lowest ' : 'Highest ') . self::name($m, $lang) . " $when: $list.";
-            else $out[] = $ar ? ($asc ? 'الأقل: ' : 'الأكتر: ') . $list . '.' : ($asc ? 'Lowest: ' : 'Most: ') . $list . '.';
+        $at = function (array $x) use ($m) { return $x[$m] ?? 0; };
+        $first = $at($rows[0]);
+        $last = $at($rows[count($rows) - 1]);
+        $asc = isset($r['sort']) ? $r['sort'] === 'asc' : $first < $last;
+        $tied = max((int) ($r['tied_first'] ?? 0), count(array_filter($rows, function ($x) use ($at, $first) { return $at($x) == $first; })));
+        $names = function (array $xs): array { return array_map(function ($x) { return (string) $x['name']; }, $xs); };
+        $lead = function (bool $filtered) use ($asc, $isRate, $m, $lang, $ar, $when): string {
+            if ($filtered) return $ar ? ($asc ? 'الأقل' : ($isRate ? 'الأعلى' : 'الأكتر')) : ($asc ? 'Lowest' : ($isRate ? 'Highest' : 'Most'));
+            return $ar ? ($asc ? 'الأقل في ' : 'الأعلى في ') . self::name($m, $lang, true) . " $when" : ($asc ? 'Lowest ' : 'Highest ') . self::name($m, $lang, true) . " $when";
+        };
+        if (!is_array($f) && !$isRate && !$asc && (float) $first === 0.0) {
+            // A ranking of nothing: nobody has any.
+            $c = self::condition($m, 'gt', 0, $lang);
+            return [$ar ? $c['none'] . " $when." : "Nobody $c[one] $when."];
+        }
+        if (is_array($f) && ($f['op'] === 'eq' || !empty($r['all_expected_on_time']))) {
+            // Everyone has the figure that was asked for: the names, when they are few.
+            if ($n <= 3) $out[] = self::join($names($rows), $lang) . '.';
+        } elseif ($tied > 3) {
+            // Many share the first place: say so, never three of them as if they led.
+            $v = self::value($m, $first, $lang, true);
+            $some = self::join($names(array_slice($rows, 0, min(3, count($rows)))), $lang);
+            $out[] = $lead(is_array($f)) . ($ar ? ": {$v}، عند " . self::n($tied, self::PEOPLE, $lang) . "، منهم $some." : ": $v, shared by $tied employees, among them $some.");
+        } else {
+            $top = array_slice($rows, 0, 3);
+            $list = self::join(array_map(function ($x) use ($m, $at, $lang) { return $x['name'] . ' (' . self::value($m, $at($x), $lang, true) . self::beside($m, $x, $lang) . ')'; }, $top), $lang);
+            $more = isset($rows[3]) && $at($rows[3]) == $at($rows[2]) ? ($ar ? '، وغيرهم بنفس الرقم الأخير' : ', and others with the last figure') : '';
+            if (count($rows) === 1 && $tied > 1) $more = $ar ? '، ومعاه ' . self::n($tied - 1, self::PEOPLE, $lang) . ' بنفس الرقم' : ', and ' . ($tied - 1) . ' more with the same';
+            $out[] = ($n === 1 ? '' : $lead(is_array($f)) . ': ') . $list . $more . '.';
         }
         $all = count($rows) === $n;
-        // How concentrated it is: the first three's share of a count, when they are not everyone.
-        $sum = array_sum(array_map(function ($x) use ($m) { return (float) ($x[$m] ?? 0); }, $rows));
-        if ($all && $n >= 5 && !$asc && $sum > 0 && !in_array($m, self::RATES, true)) {
-            $share = (int) round(array_sum(array_map(function ($x) use ($m) { return (float) ($x[$m] ?? 0); }, array_slice($rows, 0, 3))) * 100 / $sum);
-            if ($share >= 50) $out[] = $ar ? "أول ٣ عليهم $share% من إجمالي " . self::name($m, $lang, true) . '.' : "The first three account for $share% of all " . self::name($m, $lang) . '.';
+        // How concentrated it is: the first three's share of everyone's total.
+        $sum = (float) ($r['totals'][$m] ?? 0);
+        if ($n >= 5 && count($rows) >= 3 && !$asc && $tied <= 3 && $sum > 0 && !$isRate) {
+            $three = array_sum(array_map(function ($x) use ($at) { return (float) $at($x); }, array_slice($rows, 0, 3)));
+            $share = (int) round($three * 100 / $sum);
+            if ($share >= 50 && $share <= 100) $out[] = $ar ? "أول 3 عليهم $share% من إجمالي " . self::name($m, $lang, true) . '.' : "The first three account for $share% of all " . self::name($m, $lang) . '.';
         }
-        // Where they are: the department with the most of them (only a condition has "them", only when there is more than one).
+        // Where they are: the department with the largest number of them (only a condition has "them").
         if ($all && is_array($f) && $n >= 3) {
-            $d = array_count_values(array_filter(array_map(function ($x) { return (string) ($x['department'] ?? ''); }, $rows), 'strlen'));
-            arsort($d);
-            $k = array_keys($d);
-            if (count($d) >= 2 && $d[$k[0]] > $d[$k[1]] && $d[$k[0]] >= 2) $out[] = $ar ? "أكتر قسم فيه منهم: $k[0]، {$d[$k[0]]} من $n." : "The department with most of them is $k[0]: {$d[$k[0]]} of $n.";
+            $d = self::largest($rows, function ($x) { return (string) ($x['department'] ?? ''); });
+            if ($d && $d[1] < $n) $out[] = $ar ? "أكتر قسم فيه منهم: $d[0]، $d[1] من $n." : "The department with the largest number of them is $d[0]: $d[1] of $n.";
         }
-        // Late and absent at once: among the people sent only.
+        // Late and absent at once: among the people sent only, and only when all of them were.
         $other = ['late' => 'absent', 'late_minutes' => 'absent', 'absent' => 'late'][$m] ?? '';
-        if ($other !== '' && is_array($f) && $n >= 2) {
-            $both = array_values(array_filter(array_slice($rows, 0, ReportQueries::MAX_ROWS), function ($x) use ($other, $m) { return ($x[$other] ?? 0) > 0 && ($x[$m] ?? 0) > 0; }));
+        if ($other !== '' && is_array($f) && $n >= 2 && $n <= ReportQueries::MAX_ROWS && $all) {
+            $both = array_values(array_filter($rows, function ($x) use ($other, $at) { return ($x[$other] ?? 0) > 0 && $at($x) > 0; }));
             usort($both, function ($a, $b) use ($other) { return ($b[$other] ?? 0) <=> ($a[$other] ?? 0); });
-            if ($both && count($both) < $n) $out[] = ($ar ? (count($both) === 1 ? 'واللي عنده ' : 'واللي عندهم ') . self::name($other, $lang) . ' كمان: ' : 'Also with ' . self::name($other, $lang) . ': ')
-                . self::join(array_map(function ($x) use ($other, $lang) { return $x['name'] . ' (' . self::value($other, $x[$other], $lang, true) . ')'; }, array_slice($both, 0, 3)), $lang) . '.';
+            if ($both && count($both) < $n) {
+                $rest = count($both) - 3;
+                $out[] = ($ar ? (count($both) === 1 ? 'واللي عنده ' : 'واللي عندهم ') . self::name($other, $lang) . ' كمان: ' : 'Also with ' . self::name($other, $lang) . ': ')
+                    . self::join(array_map(function ($x) use ($other, $lang) { return $x['name'] . ' (' . self::value($other, $x[$other], $lang, true) . ')'; }, array_slice($both, 0, 3)), $lang)
+                    . ($rest > 0 ? ($ar ? '، و' . self::n($rest, self::PEOPLE, $lang) . ' كمان' : ", and $rest more") : '') . '.';
+            }
         }
         return $out;
+    }
+
+    /** The one value that appears most, with how often: only when it is alone at the top, more than once, and not empty. @param list<array<string,mixed>> $rows @return array{0:string,1:int}|null */
+    private static function largest(array $rows, callable $key): ?array
+    {
+        $c = [];
+        foreach ($rows as $x) { $k = (string) $key($x); $c[$k] = ($c[$k] ?? 0) + 1; }
+        if (!$c) return null;
+        $top = array_keys($c, max($c), true);
+        return count($top) === 1 && (string) $top[0] !== '' && max($c) >= 2 ? [(string) $top[0], (int) max($c)] : null;
+    }
+
+    /** "Who came on time every working day?" @return array{one:string,many:string,none:string} */
+    private static function everyDay(string $lang): array
+    {
+        if ($lang === 'ar') return ['one' => 'حضر في ميعاده كل أيام الشغل', 'many' => 'حضروا في ميعادهم كل أيام الشغل', 'none' => 'محدش حضر في ميعاده كل أيام الشغل'];
+        return ['one' => 'was on time on every working day', 'many' => 'were on time on every working day', 'none' => 'was on time on every working day'];
+    }
+
+    /** One employee on one day of the schedule. @param array<string,mixed> $r @return list<string> */
+    private static function personDay(array $r, string $lang): array
+    {
+        $ar = $lang === 'ar';
+        $one = ['office' => ['in the office', 'في المكتب'], 'home' => ['working from home', 'شغل من البيت'], 'leave' => ['on leave', 'إجازة'], 'business_trip' => ['on a business trip', 'مأمورية'],
+            'off' => ['off', 'راحة'], 'not_set' => ['not planned yet', 'لسه من غير خطة']];
+        $is = $ar ? 'نوع يوم تاني في الجدول' : 'another kind of day in the schedule';
+        foreach ($one as $k => $w) if (($r['totals'][$k] ?? 0) > 0) { $is = $w[$ar ? 1 : 0]; break; }
+        return [$r['scope']['employee'] . ' ' . self::when($r, $lang) . ": $is."];
     }
 
     /** One employee: their figures in one or two sentences. @param array<string,mixed> $r @return list<string> */
@@ -249,17 +340,21 @@ final class ReportFacts
         $t = (array) ($r['totals'] ?? []);
         if (!isset($t[$m])) return [];
         $when = self::when($r, $lang);
-        $who = (string) ($r['scope']['employee'] ?? '') !== '' ? (string) $r['scope']['employee']
-            : ((string) ($r['scope']['team'] ?? '') !== '' ? (string) $r['scope']['team'] : (in_array((string) ($r['scope']['department'] ?? ''), ['', 'all'], true) ? '' : (string) $r['scope']['department']));
-        if (isset($t['present'], $t['late'], $t['absent']) && $t['present'] + $t['late'] + $t['absent'] === 0) return [($who !== '' ? $who . ': ' : '') . ($ar ? "مفيش أيام حضور أو غياب متسجلة $when." : self::cap("no attendance or absence is recorded $when.", $who === ''))];   // a rate of nothing is not 0%
+        $head = self::scope($r, $lang);
+        if (isset($t['present'], $t['late'], $t['absent']) && $t['present'] + $t['late'] + $t['absent'] === 0) return [$head . ($ar ? "مفيش أيام حضور أو غياب متسجلة $when." : self::cap("no attendance or absence is recorded $when.", $head === ''))];   // a rate of nothing is not 0%
+        if ($m === 'punctuality_rate' && isset($t['present'], $t['late']) && $t['present'] + $t['late'] === 0) return [$head . ($ar ? "مفيش أيام حضور {$when}، فمفيش نسبة التزام بالميعاد." : self::cap("no attended days $when, so there is no punctuality rate.", $head === ''))];
         $v = self::value($m, $t[$m], $lang);
-        $head = $who !== '' ? $who . ': ' : '';
         if (in_array($m, self::RATES, true) || in_array($m, self::MINUTES, true)) $out = [$head . self::cap(self::name($m, $lang), $head === '' && !$ar) . " $when: $v."];
         elseif ((float) $t[$m] === 0.0) $out = [$head . ($ar ? 'مفيش ' . self::name($m, $lang) . " $when." : self::cap('no ', $head === '') . self::name($m, $lang) . " $when.")];
         else $out = [$head . "$v $when."];
 
         // The comparison asked for: before and now, for the metric and for what moved most.
         $ch = (array) ($r['change'] ?? []);
+        $pv = (array) ($r['previous'] ?? []);
+        if ($ch && isset($pv['present'], $pv['late'], $pv['absent']) && $pv['present'] + $pv['late'] + $pv['absent'] === 0) {
+            $out[] = $ar ? 'مفيش حضور متسجل في ' . self::label($r['compare_period'] ?? null, $lang) . ' نقارن بيه.' : 'Nothing is recorded in ' . self::label($r['compare_period'] ?? null, $lang) . ' to compare with.';
+            $ch = [];
+        }
         if (isset($ch[$m])) $out[] = self::moved($m, $ch[$m]['from'], $ch[$m]['to'], self::label($r['compare_period'] ?? null, $lang), $lang);
         if (isset($ch['attendance_rate'])) {
             $big = WeeklySummary::headline($ch)['biggest_change'];
@@ -284,7 +379,7 @@ final class ReportFacts
             elseif ($came > 0 && $t['late'] === 0 && $t['absent'] === 0 && $m !== 'late' && $m !== 'absent') $out[] = $ar ? 'مفيش تأخير ولا غياب.' : 'No late arrivals and no absences.';
         } elseif (isset($t['leave_days'])) {
             $parts = [];
-            if (($t['on_leave'] ?? 0) > 0) $parts[] = $ar ? self::n((int) $t['on_leave'], self::PEOPLE, $lang) . ' خدوا إجازات' : self::n((int) $t['on_leave'], self::PEOPLE, $lang) . ' took leave';
+            if (($t['on_leave'] ?? 0) > 0 && ($r['scope']['employee'] ?? '') === '') $parts[] = $ar ? self::n((int) $t['on_leave'], self::PEOPLE, $lang) . ((int) $t['on_leave'] === 1 ? ' خد إجازة' : ' خدوا إجازات') : self::n((int) $t['on_leave'], self::PEOPLE, $lang) . ' took leave';
             foreach (['leave_days', 'pending_requests'] as $k) if ($k !== $m && ($t[$k] ?? 0) > 0) $parts[] = self::value($k, $t[$k], $lang);
             if ($parts) $out[] = self::cap(self::join($parts, $lang), !$ar) . '.';
         } elseif (isset($t['all'], $t['waiting'])) {
@@ -294,8 +389,11 @@ final class ReportFacts
         }
         // Where it is lowest.
         $d = $c['departments'] ?? null;
-        if (is_array($d)) $out[] = $ar ? "أقل قسم في نسبة الحضور: {$d['lowest']['name']} ({$d['lowest']['attendance_rate']}%)، والأعلى: {$d['highest']['name']} ({$d['highest']['attendance_rate']}%)."
-            : "The lowest attendance rate is in {$d['lowest']['name']} ({$d['lowest']['attendance_rate']}%), the highest in {$d['highest']['name']} ({$d['highest']['attendance_rate']}%).";
+        if (is_array($d)) {
+            $hi = $d['highest'] ?? null;
+            $out[] = $ar ? "أقل قسم في نسبة الحضور: {$d['lowest']['name']} ({$d['lowest']['attendance_rate']}%)" . ($hi ? "، والأعلى: {$hi['name']} ({$hi['attendance_rate']}%)." : '.')
+                : "The lowest attendance rate is in {$d['lowest']['name']} ({$d['lowest']['attendance_rate']}%)" . ($hi ? ", the highest in {$hi['name']} ({$hi['attendance_rate']}%)." : '.');
+        }
         $d = $c['department_down'] ?? null;   // the weekly summary only
         if (is_array($d)) $out[] = $ar ? "أكتر قسم نسبته قلّت: {$d['name']}، من {$d['before']}% لـ{$d['attendance_rate']}%." : "The biggest drop is in {$d['name']}: from {$d['before']}% to {$d['attendance_rate']}%.";
         $x = $c['lowest_day'] ?? null;
@@ -309,62 +407,82 @@ final class ReportFacts
         $ar = $lang === 'ar';
         $m = (string) $r['metric'];
         $rows = (array) ($r['rows'] ?? []);
-        if (!$rows) return [$ar ? 'مفيش بيانات ' . self::when($r, $lang) . '.' : 'There is nothing to show ' . self::when($r, $lang) . '.'];
-        $nm = function (array $x) use ($lang) { $k = (string) $x['name']; return isset(self::KINDS[$k]) ? self::KINDS[$k][$lang === 'ar' ? 1 : 0] : $k; };
-        $a = $rows[0]; $z = $rows[count($rows) - 1];
-        $asc = ($a[$m] ?? 0) < ($z[$m] ?? 0);
-        [$hi, $lo] = $asc ? [$z, $a] : [$a, $z];
         $when = self::when($r, $lang);
-        $n = self::name($m, $lang);
-        if (count($rows) === 1) return [$nm($a) . ($ar ? "، $when: " : ", $when: ") . self::value($m, $a[$m] ?? 0, $lang) . '.'];
-        if (($hi[$m] ?? 0) === ($lo[$m] ?? 0)) return [$ar ? "كلهم زي بعض $when: " . self::value($m, $hi[$m] ?? 0, $lang) . '.' : "All the same $when: " . self::value($m, $hi[$m] ?? 0, $lang) . '.'];
-        $first = $asc ? [$lo, 'الأقل', 'Lowest'] : [$hi, 'الأعلى', 'Highest'];
-        $last = $asc ? [$hi, 'الأعلى', 'highest'] : [$lo, 'الأقل', 'lowest'];
+        if (!$rows) return [$ar ? "مفيش بيانات $when." : "There is nothing to show $when."];
+        $nm = function (array $x) use ($ar) { $k = (string) $x['name']; return isset(self::KINDS[$k]) ? self::KINDS[$k][$ar ? 1 : 0] : $k; };
+        $at = function (array $x) use ($m) { return $x[$m] ?? 0; };
+        $v = array_map($at, $rows);
         $whole = count($rows) === (int) ($r['rows_total'] ?? 0);
-        $out = [$ar ? "$first[1] في " . self::name($m, $lang, true) . " $when: " . $nm($first[0]) . ' (' . self::value($m, $first[0][$m] ?? 0, $lang) . ')' . ($whole ? "، و$last[1]: " . $nm($last[0]) . ' (' . self::value($m, $last[0][$m] ?? 0, $lang) . ')' : '') . '.'
-            : "$first[2] $n $when: " . $nm($first[0]) . ' (' . self::value($m, $first[0][$m] ?? 0, $lang) . ')' . ($whole ? "; $last[2]: " . $nm($last[0]) . ' (' . self::value($m, $last[0][$m] ?? 0, $lang) . ')' : '') . '.'];
+        $n = self::name($m, $lang, true);
+        if (count($rows) === 1 && $whole) return [$nm($rows[0]) . ($ar ? "، $n $when: " : ", $n $when: ") . self::value($m, $v[0], $lang) . '.'];
+        if ($whole && min($v) == max($v)) return [$ar ? "كلهم زي بعض في $n $when: " . self::value($m, $v[0], $lang) . '.' : self::cap($n, true) . " $when: all the same, " . self::value($m, $v[0], $lang) . '.'];
+        // The names that share a figure: up to three, else how many.
+        $who = function ($x) use ($rows, $at, $nm, $lang, $ar): string {
+            $t = array_values(array_filter($rows, function ($y) use ($at, $x) { return $at($y) == $x; }));
+            return self::join(array_map($nm, array_slice($t, 0, 3)), $lang) . (count($t) > 3 ? ($ar ? ' وغيرهم' : ' and others') : '');
+        };
+        $asc = isset($r['sort']) ? $r['sort'] === 'asc' : $v[0] < $v[count($v) - 1];
+        $a = $v[0]; $z = $v[count($v) - 1];
+        $out = [$ar ? ($asc ? 'الأقل' : 'الأعلى') . " في $n $when: " . $who($a) . ' (' . self::value($m, $a, $lang) . ')' . ($whole ? '، و' . ($asc ? 'الأعلى' : 'الأقل') . ': ' . $who($z) . ' (' . self::value($m, $z, $lang) . ')' : '') . '.'
+            : ($asc ? 'Lowest ' : 'Highest ') . "$n $when: " . $who($a) . ' (' . self::value($m, $a, $lang) . ')' . ($whole ? '; ' . ($asc ? 'highest' : 'lowest') . ': ' . $who($z) . ' (' . self::value($m, $z, $lang) . ')' : '') . '.'];
         $sum = (float) ($r['totals'][$m] ?? 0);
+        $rate = in_array($m, self::RATES, true);
         // Teams can share people, so a share of the whole is said for departments and kinds only.
-        if ($whole && ($r['group_by'] ?? '') !== 'team' && $sum > 0 && !in_array($m, self::RATES, true) && count($rows) >= 3) {
-            $share = (int) round(($hi[$m] ?? 0) * 100 / $sum);
-            if ($share >= 40 && $share <= 100) $out[] = $ar ? "نصيب " . $nm($hi) . " $share% من الإجمالي (" . self::value($m, $sum, $lang) . ').' : $nm($hi) . " alone accounts for $share% of the total (" . self::value($m, $sum, $lang) . ').';
-        } elseif (isset($r['totals'][$m]) && in_array($m, self::RATES, true)) $out[] = $ar ? "$n للكل: " . self::value($m, $sum, $lang) . '.' : self::cap($n, true) . ' overall: ' . self::value($m, $sum, $lang) . '.';
+        if ($whole && ($r['group_by'] ?? '') !== 'team' && $sum > 0 && !$rate && count($rows) >= 3 && count(array_keys($v, max($v))) === 1) {
+            $share = (int) round(max($v) * 100 / $sum);
+            $hi = $rows[(int) array_search(max($v), $v)];
+            if ($share >= 40 && $share <= 100) $out[] = $ar ? 'نصيب ' . $nm($hi) . " $share% من الإجمالي (" . self::value($m, $sum, $lang) . ').' : $nm($hi) . " accounts for $share% of the total (" . self::value($m, $sum, $lang) . ').';
+        } elseif ($rate && isset($r['totals'][$m])) $out[] = $ar ? "$n للكل: " . self::value($m, $sum, $lang) . '.' : self::cap($n, true) . ' overall: ' . self::value($m, $sum, $lang) . '.';
         return $out;
     }
 
-    /** Day by day: the lowest and highest day, the most absent day, and the weekday that repeats. @param array<string,mixed> $r @return list<string> */
+    /** Day by day: the measure asked about first (its peak day), then the lowest and highest rate and the weekday that repeats. @param array<string,mixed> $r @return list<string> */
     private static function trend(array $r, string $lang): array
     {
         $ar = $lang === 'ar';
         $rows = array_values(array_filter((array) ($r['rows'] ?? []), function ($x) { return ($x['rate'] ?? null) !== null; }));
         $when = self::when($r, $lang);
-        if (!$rows) return [$ar ? "مفيش أيام فيها حضور $when." : "There are no attendance days $when."];
-        $lo = $hi = $rows[0];
-        foreach ($rows as $x) { if ($x['rate'] < $lo['rate']) $lo = $x; if ($x['rate'] > $hi['rate']) $hi = $x; }
-        if (count($rows) === 1 || $lo['rate'] === $hi['rate']) return [$ar ? "نسبة الحضور $when: {$lo['rate']}%" . (count($rows) > 1 ? ' كل يوم' : '') . '.' : "Attendance rate $when: {$lo['rate']}%" . (count($rows) > 1 ? ' every day' : '') . '.'];
-        $out = [$ar ? "نسبة الحضور $when كانت بين {$lo['rate']}% و{$hi['rate']}%." : "The attendance rate $when was between {$lo['rate']}% and {$hi['rate']}%."];
-        $out[] = $ar ? 'أقل يوم: ' . Wording::day((string) $lo['date'], $lang) . " ({$lo['rate']}%، " . self::value('absent', $lo['absent'], $lang) . ')، وأعلى يوم: ' . Wording::day((string) $hi['date'], $lang) . " ({$hi['rate']}%)."
-            : 'Lowest: ' . Wording::day((string) $lo['date'], $lang) . " ({$lo['rate']}%, " . self::value('absent', $lo['absent'], $lang) . '); highest: ' . Wording::day((string) $hi['date'], $lang) . " ({$hi['rate']}%).";
-        // A weekday that keeps coming lowest: at least three of it, and clearly under the others.
+        if (!$rows) return [$ar ? "مفيش أيام فيها حضور متسجل $when." : "No attendance is recorded $when."];
+        $day = function (array $x) use ($lang) { return Wording::day((string) $x['date'], $lang); };
+        $peak = function (string $k) use ($rows, $day, $ar, $lang, $when): string {
+            $max = max(array_map(function ($x) use ($k) { return (int) $x[$k]; }, $rows));
+            if ($max === 0) return $ar ? 'مفيش ' . self::name($k, $lang) . " $when." : 'No ' . self::name($k, $lang) . " $when.";
+            $t = array_values(array_filter($rows, function ($x) use ($k, $max) { return (int) $x[$k] === $max; }));
+            $rest = count($t) - 1;
+            return ($ar ? 'أكتر يوم فيه ' . self::name($k, $lang) . ': ' . $day($t[0]) : 'Most ' . self::name($k, $lang) . ': ' . $day($t[0]))
+                . ($rest ? ($ar ? ' و' . self::n($rest, self::DAYS, $lang) . ' غيره' : ' and ' . self::n($rest, self::DAYS, $lang) . ' more') : '') . " ($max)" . '.';
+        };
+        $m = (string) $r['metric'];
+        $out = in_array($m, ['late', 'absent', 'present'], true) ? [$peak($m)] : [];
+        $v = array_map(function ($x) { return (int) $x['rate']; }, $rows);
+        if (count($rows) === 1 || min($v) === max($v)) { $out[] = $ar ? "نسبة الحضور $when: $v[0]%" . (count($rows) > 1 ? ' كل يوم' : '') . '.' : "Attendance rate $when: $v[0]%" . (count($rows) > 1 ? ' every day' : '') . '.'; return $out; }
+        $out[] = $ar ? "نسبة الحضور $when كانت بين " . min($v) . '% و' . max($v) . '%.' : "The attendance rate $when was between " . min($v) . '% and ' . max($v) . '%.';
+        $edge = function (int $x) use ($rows, $v, $day, $ar, $lang): string {
+            $k = array_keys($v, $x, true);
+            $rest = count($k) - 1;
+            if ($rest > 1) return self::n(count($k), self::DAYS, $lang) . ($ar ? " بنسبة $x%" : " at $x%");
+            return $day($rows[$k[0]]) . ($rest ? ($ar ? ' و' . self::n($rest, self::DAYS, $lang) . ' غيره' : ' and ' . self::n($rest, self::DAYS, $lang) . ' more') : '') . " ($x%)";
+        };
+        $out[] = $ar ? 'أقل يوم: ' . $edge(min($v)) . '، وأعلى يوم: ' . $edge(max($v)) . '.' : 'Lowest: ' . $edge(min($v)) . '; highest: ' . $edge(max($v)) . '.';
+        // A weekday that keeps coming lowest: at least three of it, alone, and clearly under the others.
         $w = [];
-        foreach ($rows as $x) { $k = (int) gmdate('w', (int) strtotime($x['date'] . ' 12:00:00 UTC')); $w[$k][] = $x; }
+        foreach ($rows as $x) $w[(int) gmdate('w', (int) strtotime($x['date'] . ' 12:00:00 UTC'))][] = $x;
         $rate = [];
         foreach ($w as $k => $xs) {
             if (count($xs) < 3) continue;
-            $came = array_sum(array_map(function ($x) { return $x['present'] + $x['late']; }, $xs)); $all = $came + array_sum(array_column($xs, 'absent'));
+            $came = 0; $all = 0;
+            foreach ($xs as $x) { $came += $x['present'] + $x['late']; $all += $x['present'] + $x['late'] + $x['absent']; }
             if ($all > 0) $rate[$k] = (int) round($came * 100 / $all);
         }
         if (count($rate) >= 2) {
             asort($rate);
             $k = array_keys($rate);
             if ($rate[$k[1]] - $rate[$k[0]] >= self::RATE_STEP) {
-                $day = explode(' ', Wording::day((string) $w[$k[0]][0]['date'], $lang))[0];
-                $out[] = $ar ? "يوم $day هو الأقل في المجمل: {$rate[$k[0]]}%." : "{$day}s are the lowest overall: {$rate[$k[0]]}%.";
+                $d = explode(' ', $day($w[$k[0]][0]))[0];
+                $out[] = $ar ? "يوم $d هو الأقل في المجمل: {$rate[$k[0]]}%." : "{$d}s are the lowest overall: {$rate[$k[0]]}%.";
             }
         }
-        $late = $rows[0];
-        foreach ($rows as $x) if ($x['late'] > $late['late']) $late = $x;
-        if ($late['late'] > 0 && $late['date'] !== $lo['date']) $out[] = $ar ? 'أكتر يوم فيه تأخير: ' . Wording::day((string) $late['date'], $lang) . ' (' . self::value('late', $late['late'], $lang) . ').' : 'Most late arrivals: ' . Wording::day((string) $late['date'], $lang) . " ({$late['late']}).";
+        if ($m !== 'late' && max(array_map(function ($x) { return (int) $x['late']; }, $rows)) > 0) $out[] = $peak('late');
         return $out;
     }
 
@@ -393,13 +511,12 @@ final class ReportFacts
         $n = (int) ($r['rows_total'] ?? 0);
         $all = count($rows) === $n;
         $when = self::when($r, $lang);
-        // Who appears most: only when it is clearly one, more than once, and in the rows sent (no name leaves that was not already sent).
-        $most = function (string $k) use ($rows): ?array {
-            $sent = array_column(array_slice($rows, 0, ReportQueries::MAX_ROWS), $k);
-            $c = array_count_values(array_filter(array_map(function ($x) use ($k) { return (string) ($x[$k] ?? ''); }, $rows), 'strlen'));
-            arsort($c);
-            $names = array_keys($c);
-            return $names && $c[$names[0]] >= 2 && (!isset($names[1]) || $c[$names[0]] > $c[$names[1]]) && in_array((string) $names[0], $sent, true) ? [(string) $names[0], (int) $c[$names[0]]] : null;
+        // Who appears most, only when the name is in the rows sent (no name leaves that was not already sent).
+        $most = function (string $k) use ($rows, $all, $ar): ?array {
+            if (!$all) return null;
+            $key = function ($x) use ($k, $ar) { return $k === 'approver' && !empty($x['administrators']) ? ($ar ? 'المسؤولين' : 'the administrators') : (string) ($x[$k] ?? ''); };
+            $top = self::largest($rows, $key);
+            return $top && $top[1] < count($rows) && in_array($top[0], array_map($key, array_slice($rows, 0, ReportQueries::MAX_ROWS)), true) ? $top : null;
         };
         if (isset($t['overdue'], $t['waiting_without_deadline'])) {
             $m = $r['metric'] === 'waiting' ? 'waiting' : 'overdue';
@@ -408,38 +525,40 @@ final class ReportFacts
             $x = (array) $rows[0];
             $with = !empty($x['administrators']) ? ($ar ? 'المسؤولين' : 'the administrators') : (string) $x['approver'];
             $kind = self::KINDS[(string) $x['kind']][$ar ? 1 : 0] ?? (string) $x['kind'];
-            if ($x['since'] !== '') $out[] = $ar ? "الأقدم: طلب $kind ل{$x['name']}، عند $with من " . Wording::day((string) $x['since'], $lang) . ' (' . Wording::workingHours((int) $x['hours'], $lang) . ').'
+            if ($x['since'] !== '' && $with !== '') $out[] = $ar ? "الأقدم: طلب $kind لـ{$x['name']}، عند $with من " . Wording::day((string) $x['since'], $lang) . ' (' . Wording::workingHours((int) $x['hours'], $lang) . ').'
                 : "Longest waiting: {$x['name']}'s $kind request, with $with since " . Wording::day((string) $x['since'], $lang) . ' (' . Wording::workingHours((int) $x['hours'], $lang) . ').';
-            $top = $all ? $most('approver') : null;
-            if ($top && $n > $top[1]) $out[] = $ar ? "أكتر حد عنده طلبات منهم: $top[0] ($top[1] من $n)." : "Most of them wait with $top[0] ($top[1] of $n).";
+            $top = $most('approver');
+            if ($top) $out[] = $ar ? "أكبر عدد منهم عند $top[0] ($top[1] من $n)." : "The largest number wait with $top[0] ($top[1] of $n).";
             return $out;
         }
         if (isset($t['changes'])) {
             if (!$n) return [$ar ? "مفيش تغييرات بعد قفل الأسبوع $when." : "No changes were made after the week became final $when."];
-            $out = [$ar ? self::value('changes', $n, $lang) . " بعد قفل الأسبوع $when، على " . self::n((int) $t['people'], self::PEOPLE, $lang) . '.' : self::value('changes', $n, $lang) . " after the week became final $when, for " . self::n((int) $t['people'], self::PEOPLE, $lang) . '.'];
+            $out = [$ar ? self::value('changes', $n, $lang) . " بعد قفل الأسبوع {$when}، على " . self::n((int) $t['people'], self::PEOPLE, $lang) . '.' : self::value('changes', $n, $lang) . " after the week became final $when, for " . self::n((int) $t['people'], self::PEOPLE, $lang) . '.'];
             if ($t['by_requests'] > 0 && $t['by_edits'] > 0) $out[] = $ar ? "{$t['by_requests']} عن طريق طلبات و{$t['by_edits']} تعديل مباشر." : "{$t['by_requests']} by requests and {$t['by_edits']} by direct edits.";
-            else $out[] = $t['by_edits'] > 0 ? ($ar ? 'كلها تعديل مباشر.' : 'All by direct edits.') : ($ar ? 'كلها عن طريق طلبات.' : 'All by requests.');
-            $top = $all ? $most('name') : null;
-            if ($top && $n > $top[1]) $out[] = $ar ? "أكتر حد جدوله اتغير: $top[0] ($top[1])." : "Most changed: $top[0] ($top[1]).";
+            elseif ($n > 1) $out[] = $t['by_edits'] > 0 ? ($ar ? 'كلها تعديل مباشر.' : 'All by direct edits.') : ($ar ? 'كلها عن طريق طلبات.' : 'All by requests.');
+            $top = $most('name');
+            if ($top) $out[] = $ar ? "أكتر حد جدوله اتغير: $top[0] ($top[1])." : "Most changed: $top[0] ($top[1]).";
             return $out;
         }
         if (isset($r['category'])) {
-            $c = self::name((string) $r['category'], $lang);
-            if (!$n) return [$ar ? "مفيش حد $c $when." : "Nobody is $c $when."];
+            $k = (string) $r['category'];
+            $c = self::name($k, $lang);
+            $one = $ar ? (['home' => 'شغال من البيت'][$k] ?? $c) : $c;
+            if (!$n) return [$ar ? "مفيش حد $one $when." : "Nobody is $c $when."];
             $of = (int) ($t['people'] ?? 0);
-            $out = [$ar ? self::n($n, self::PEOPLE, $lang) . ($of > $n ? " من $of" : '') . " $c $when." : ($of > $n ? "$n of $of employees" : self::n($n, self::PEOPLE, $lang)) . ($n === 1 ? ' is' : ' are') . " $c $when."];
-            $top = $all ? $most('department') : null;
-            if ($top && $n > $top[1]) $out[] = $ar ? "أكترهم من $top[0] ($top[1])." : "Most are from $top[0] ($top[1]).";
+            $out = [$ar ? self::n($n, self::PEOPLE, $lang) . ($of > $n ? " من $of" : '') . ' ' . ($n === 1 ? $one : $c) . " $when." : ($of > $n ? "$n of $of employees" : self::n($n, self::PEOPLE, $lang)) . ($n === 1 ? ' is' : ' are') . " $c $when."];
+            $top = $most('department');
+            if ($top) $out[] = $ar ? "أكبر عدد منهم من $top[0] ($top[1] من $n)." : "The largest number are from $top[0] ($top[1] of $n).";
             return $out;
         }
         // The plan against attendance: the metric asked about, then who and which day repeat.
         $m = (string) $r['metric'];
         if (!isset($t[$m])) return [];
         $out = [(float) $t[$m] === 0.0 ? ($ar ? 'مفيش ' . self::name($m, $lang) . " $when." : 'No ' . self::name($m, $lang) . " $when.") : self::value($m, $t[$m], $lang) . " $when."];
-        $top = $all ? $most('name') : null;
-        if ($top && $n > $top[1]) $out[] = $ar ? "أكتر حد متكرر: $top[0] ($top[1])." : "Most often: $top[0] ($top[1]).";
-        $d = $all ? $most('date') : null;
-        if ($d && $n > $d[1]) $out[] = $ar ? 'أكتر يوم: ' . Wording::day($d[0], $lang) . " ($d[1])." : 'Most on ' . Wording::day($d[0], $lang) . " ($d[1]).";
+        $top = $most('name');
+        if ($top) $out[] = $ar ? "أكتر حد متكرر: $top[0] ($top[1])." : "Most often: $top[0] ($top[1]).";
+        $d = $most('date');
+        if ($d) $out[] = $ar ? 'أكتر يوم: ' . Wording::day($d[0], $lang) . " ($d[1])." : 'The day with the largest number: ' . Wording::day($d[0], $lang) . " ($d[1]).";
         return $out;
     }
 
@@ -472,13 +591,17 @@ final class ReportFacts
         return $other !== '' && ($row[$other] ?? 0) > 0 && ($row[$m] ?? 0) > 0 ? ($lang === 'ar' ? '، ' : ', ') . self::value($other, $row[$other], $lang, true) : '';
     }
 
+    /** @param bool $definite as the subject or after "highest in": "التأخير", "number in the office" */
     private static function name(string $m, string $lang, bool $definite = false): string
     {
         $n = self::NAMES[$m][$lang === 'ar' ? 1 : 0] ?? $m;
-        if ($definite && $lang === 'ar') return ['late' => 'التأخير', 'absent' => 'الغياب', 'present' => 'الحضور في الميعاد', 'missing_sign_out' => 'عدم تسجيل الانصراف', 'leave_days' => 'أيام الإجازات', 'all' => 'الطلبات',
+        if (!$definite) return $n;
+        $c = ['office' => ['number in the office', 'عدد الموجودين في المكتب'], 'home' => ['number at home', 'عدد الشغالين من البيت'], 'leave' => ['number on leave', 'عدد اللي في إجازة'],
+            'business_trip' => ['number on a business trip', 'عدد اللي في مأمورية'], 'off' => ['number off', 'عدد اللي عندهم راحة'], 'not_set' => ['number not planned yet', 'عدد اللي لسه من غير خطة']];
+        if (isset($c[$m])) return $c[$m][$lang === 'ar' ? 1 : 0];
+        return $lang !== 'ar' ? $n : (['late' => 'التأخير', 'absent' => 'الغياب', 'present' => 'الحضور في الميعاد', 'missing_sign_out' => 'عدم تسجيل الانصراف', 'leave_days' => 'أيام الإجازات', 'all' => 'الطلبات',
             'approved_requests' => 'طلبات الإجازة المتوافق عليها', 'pending_requests' => 'طلبات الإجازة المستنية', 'waiting' => 'الطلبات المستنية', 'approved' => 'الطلبات المتوافق عليها', 'rejected' => 'الطلبات المرفوضة',
-            'withdrawn' => 'الطلبات المسحوبة', 'cancelled' => 'الطلبات الملغية', 'office_days' => 'أيام المكتب', 'home_days' => 'أيام الشغل من البيت', 'off_days' => 'أيام الراحة'][$m] ?? $n;
-        return $n;
+            'withdrawn' => 'الطلبات المسحوبة', 'cancelled' => 'الطلبات الملغية', 'office_days' => 'أيام المكتب', 'home_days' => 'أيام الشغل من البيت', 'off_days' => 'أيام الراحة', 'not_set_days' => 'الأيام اللي من غير خطة'][$m] ?? $n);
     }
 
     /** "had more than 3 late arrivals" / "عندهم أكتر من 3 مرات تأخير". @return array{one:string,many:string,none:string} */
@@ -487,7 +610,18 @@ final class ReportFacts
         $rate = in_array($m, self::RATES, true);
         $none = ($op === 'eq' && $v === 0) || ($op === 'lt' && $v === 1) || ($op === 'lte' && $v === 0);
         $any = ($op === 'gt' && $v === 0) || ($op === 'gte' && $v === 1);
-        $vb = self::VERBS[$m] ?? null;
+        $vb = self::VERBS[in_array($m, self::MINUTES, true) && ($any || $none) ? $m . '_any' : $m] ?? null;
+        if (in_array($m, self::MINUTES, true) && !$vb) {
+            // A threshold on time: the sum over the period, with its noun.
+            $d = Wording::duration($v, $lang, false);
+            $late = $m === 'late_minutes';
+            if ($lang === 'ar') {
+                $q = (['gt' => 'أكتر من ', 'gte' => 'على الأقل ', 'lt' => 'أقل من ', 'lte' => 'بالكتير ', 'eq' => ''][$op] ?? '') . $d;
+                return ['one' => ($late ? 'مجموع تأخيره ' : 'مجموع انصرافه البدري ') . $q, 'many' => ($late ? 'مجموع تأخير كل واحد فيهم ' : 'مجموع الانصراف البدري لكل واحد فيهم ') . $q, 'none' => ($late ? 'محدش مجموع تأخيره ' : 'محدش مجموع انصرافه البدري ') . $q];
+            }
+            $q = ($late ? 'late by ' : 'leaving early by ') . (['gt' => 'more than ', 'gte' => 'at least ', 'lt' => 'less than ', 'lte' => 'at most ', 'eq' => 'exactly '][$op] ?? '') . $d . ' in all';
+            return ['one' => "was $q", 'many' => "were $q", 'none' => "was $q"];
+        }
         if ($lang === 'ar') {
             $cmp = ['gt' => 'أكتر من ', 'gte' => 'على الأقل ', 'lt' => 'أقل من ', 'lte' => 'بالكتير ', 'eq' => ''][$op] ?? '';
             $nm = self::NAMES[$m][1];

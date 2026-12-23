@@ -17,6 +17,9 @@ sent nothing to compare the number with.
   Gemini 3 and later, as Google asks. The weekly summary gets the same, and the facts of its week.
 - A right pick is no longer refused for its form: `attendance_rate` for the daily trend, a number written as text, this month
   written as 1 to 31.
+- The tables of these answers: someone with no day to attend (on leave all period) is no longer 0% in a list by rate; "who sent no
+  requests?" lists the people who sent none (it was always empty); a list under a limit ("below 80%") starts from the lowest; a
+  day-by-day answer is shown whole ("the 3 worst days" showed the first three).
 - Tests: `tests/unit/AiAnswersTest.php`, `tests/ai_eval/answers.php` (13 questions over a made-up company; `--dry` in CI), `tests/e2e_ai_prompts.py`.
 
 ## 3.31.200

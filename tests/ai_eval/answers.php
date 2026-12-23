@@ -106,6 +106,8 @@ $key = (string) getenv($provider === 'groq' ? 'AI_EVAL_GROQ_KEY' : 'AI_EVAL_GEMI
 if (!$dry && $key === '') { fwrite(STDERR, "No key in the environment for $provider.\n"); exit(2); }
 $ctx = ['today' => '2026-12-10', 'admin' => true, 'departments' => ['d1' => 1, 'd2' => 2, 'd3' => 3], 'teams' => [],
     'ranges' => ['today' => ['2026-12-10', '2026-12-10'], 'this_week' => ['2026-12-06', '2026-12-10'], 'last_week' => ['2026-11-29', '2026-12-03'], 'this_month' => ['2026-12-01', '2026-12-10'], 'last_month' => ['2026-11-01', '2026-11-30']]];
+// A notice is a failure: "$v،" in a string is another variable's name to PHP.
+set_error_handler(function ($no, $msg, $file, $line) { throw new ErrorException($msg, 0, $no, $file, $line); });
 $company = new AiEvalCompany();
 $bad = 0;
 foreach ($cases as $i => [$q, $pick]) {

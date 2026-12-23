@@ -347,7 +347,8 @@ final class ReportQueries
         $group = $str('group_by') ?: 'none';
         if (!in_array($group, self::GROUP, true) || ($group === 'department' && empty($ctx['admin']))) return $bad;
         if ($family === 'trend' || substr($q, -7) === '_people') $group = 'none';
-        $sort = $str('sort') === 'asc' ? 'asc' : 'desc';
+        // "Under 80%", "fewer than 3 days": the lowest first unless the pick says otherwise (3.31.201).
+        $sort = $str('sort') === 'asc' || ($str('sort') === '' && in_array($op, ['lt', 'lte'], true)) ? 'asc' : 'desc';
         $limit = isset($pick['limit']) && is_int($pick['limit']) ? max(1, min(self::MAX_ROWS, $pick['limit'])) : 10;
         $allExpected = false;
         if (in_array($q, ['attendance_people','attendance_totals'], true) && $question !== '') {
@@ -491,7 +492,8 @@ final class ReportQueries
         if (!in_array($group, array_merge(self::GROUP, ['kind']), true) || ($group === 'department' && empty($ctx['admin']))) return $bad;
         if ($group === 'kind' && $q !== 'requests_totals') $group = 'none';
         if (!in_array($q, ['requests_totals', 'schedule_day'], true) || $category !== '') $group = 'none';
-        $sort = $str('sort') === 'asc' ? 'asc' : 'desc';
+        // "Under 80%", "fewer than 3 days": the lowest first unless the pick says otherwise (3.31.201).
+        $sort = $str('sort') === 'asc' || ($str('sort') === '' && in_array($op, ['lt', 'lte'], true)) ? 'asc' : 'desc';
         $limit = isset($pick['limit']) && is_int($pick['limit']) ? max(1, min(self::MAX_ROWS, $pick['limit'])) : ($family === 'overdue' || $family === 'changes' || $category !== '' ? self::MAX_ROWS : 10);
         $name = mb_substr($str('employee_name'), 0, 80);
         return ['ok' => true, 'query' => $q, 'family' => $family, 'period' => $period, 'start' => (string) $s, 'end' => (string) $e, 'compare' => $cmp,
