@@ -44,7 +44,7 @@
 
     function people(form) {
         var panel = $('.an-panel', form), find = $('[data-an-find]', form), q = $('#an-q', form), hits = $('[data-an-hits]', form), pk = $('[data-an-people]', form),
-            count = $('[data-an-count]', form), nobody = $('[data-an-nobody]', form), all = null, loading = false;
+            count = $('[data-an-count]', form), nobody = $('[data-an-nobody]', form), both = $('[data-an-both]', form), all = null, loading = false;
         if (!panel) return;
         function ids(k) { var o = {}; $$('input[name="' + k + '[]"]:checked', form).forEach(function (i) { o[i.value] = 1; }); return o; }
         function tally() {
@@ -53,7 +53,18 @@
             all.forEach(function (x) { if (p[x[0]] || (x[2] && d[x[2]]) || (x[3] && b[x[3]])) { if (x[4]) n++; else none++; } });
             count.textContent = (n === 1 ? count.dataset.one : count.dataset.many).replace('%s', n.toLocaleString()) + (none ? ' · ' + count.dataset.none.replace('%s', none.toLocaleString()) : '');
             count.hidden = false;
+            // A named person inside a chosen department or branch: all of it gets it, which is easily missed.
+            var over = {}, names = [], named = Object.keys(p).length;
+            all.forEach(function (x) { if (!p[x[0]]) return; if (x[2] && d[x[2]]) over['departments' + x[2]] = 1; if (x[3] && b[x[3]]) over['branches' + x[3]] = 1; });
+            ['departments', 'branches'].forEach(function (k) { $$('input[name="' + k + '[]"]:checked', form).forEach(function (i) { if (over[k + i.value]) names.push($('span', i.parentNode).textContent); }); });
+            both.hidden = !names.length;
+            $('p', both).textContent = names.length ? both.dataset.text.replace('%s', function () { return names.join(both.dataset.and); }) : '';
+            $('button', both).textContent = named === 1 ? both.dataset.one : both.dataset.many.replace('%s', named.toLocaleString());
         }
+        $('button', both).addEventListener('click', function () {
+            $$('input[name="departments[]"]:checked,input[name="branches[]"]:checked', form).forEach(function (i) { i.checked = false; });
+            tally(); count.tabIndex = -1; count.focus();
+        });
         function add(id, name) {
             var had = $('input[value="' + id + '"]', pk);
             if (had) { had.checked = true; return; }

@@ -8,6 +8,7 @@
  * @var int $n
  * @var array{people:int,daily:int}|null $wa   null: ordinary, or WhatsApp is off
  * @var list<string> $no_account
+ * @var string $both                           departments and branches chosen together with someone in them ('' = none)
  * @var string $send_label                     '' = now
  * @var string $remind
  * @var string $until
@@ -33,6 +34,7 @@ $rest = count($no_account) - count($names);
         <div class="an-prev"><?php if ($v['important']): ?><span class="an-tag"><?php echo Icons::svg('alert', 14, 2.2); ?><?php esc_html_e('Important', 'workforce-one'); ?></span><?php endif; ?><h3 dir="auto"><?php echo esc_html($v['title']); ?></h3><p dir="auto"><?php echo esc_html($v['excerpt']); ?></p><?php if ($v['photo'] || $v['pdf']): ?><small dir="auto"><?php echo esc_html(implode(' · ', array_filter([$v['photo']['name'] ?? '', $v['pdf']['name'] ?? '']))); ?></small><?php endif; ?></div>
         <ul class="an-sum">
             <li><?php echo Icons::svg('bell', 17, 2); ?><span><b><?php echo esc_html($people_n($n)); ?></b> · <?php echo esc_html($v['to']); ?><br><small><?php echo esc_html($send_label === '' ? __('A notification now', 'workforce-one') : sprintf(/* translators: %s: day and time */ __('A notification: %s', 'workforce-one'), $send_label)); ?></small></span></li>
+            <?php if ($both !== ''): ?><li class="is-warn"><?php echo Icons::svg('alert', 17, 2); ?><span><?php echo esc_html(sprintf(/* translators: %s: a department or branch, or several */ __('Everyone in %s gets it, not only the people you named.', 'workforce-one'), $both)); ?></span></li><?php endif; ?>
             <?php if ($wa !== null): ?><li><?php echo Icons::svg('phone', 17, 2); ?><span><?php echo esc_html(sprintf(/* translators: %s: number of people */ __('Also on WhatsApp: %s', 'workforce-one'), number_format_i18n($wa['people']))); ?><?php if ($wa['people'] > $wa['daily']): ?><br><small><?php echo esc_html(sprintf(/* translators: %s: number of messages */ __('WhatsApp sends up to %s messages a day, so some get it later.', 'workforce-one'), number_format_i18n($wa['daily']))); ?></small><?php endif; ?></span></li><?php endif; ?>
             <?php if ($v['important']): ?><li><?php echo Icons::svg('calendar', 17, 2); ?><span><?php echo $v['confirm_by'] !== '' ? esc_html(sprintf(/* translators: %s: a day */ __('They confirm by %s.', 'workforce-one'), $v['confirm_by']) . ' ' . ($remind !== '' ? sprintf(/* translators: %s: a day */ __('A reminder on %s.', 'workforce-one'), $remind) : __('Too close for a reminder.', 'workforce-one'))) : esc_html__('They confirm it, with no last day.', 'workforce-one'); ?></span></li><?php endif; ?>
             <?php if ($until !== ''): ?><li><?php echo Icons::svg('history', 17, 2); ?><span><?php echo esc_html(sprintf(/* translators: %s: a day */ __('Shown until %s.', 'workforce-one'), $until) . ((int) $a->new_too ? ' ' . __('New employees get it too.', 'workforce-one') : '')); ?></span></li><?php endif; ?>

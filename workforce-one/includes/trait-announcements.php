@@ -28,6 +28,8 @@ trait EWS_Announcements_Trait {
     private $announce_managers=[];
     /** @var array<int,array{user:int,dept:int,branch:int,name:string}>|null */
     private $announce_people_memo=null;
+    /** @var array<int,string> writer's employee id => their profile picture ('' = their initials) */
+    private $announce_pictures=[];
 
     private function announce_store(){ return $this->services()->announcements(); }
     private function announce_query(){ return $this->services()->announcementQuery(); }
@@ -234,14 +236,24 @@ trait EWS_Announcements_Trait {
         return implode(__(', ','workforce-one'),$parts);
     }
 
+    /** The writers' profile pictures, read together. @param array<int,object> $rows announcements */
+    private function announce_pictures_prime(array $rows){
+        $ids=[];
+        foreach($rows as $a)if((int)$a->author_employee_id && !isset($this->announce_pictures[(int)$a->author_employee_id]))$ids[(int)$a->author_employee_id]=(int)$a->author_employee_id;
+        if(!$ids)return;
+        $people=$this->people_by_ids(array_values($ids));
+        foreach($ids as $id)$this->announce_pictures[$id]=$this->employee_picture_url($people[$id]??null);
+    }
+
     /** What a page shows of one announcement. $own: whether its writer looks at it; null: a reader. @return array<string,mixed> */
     private function announce_view($a,$own=null){
         $day=current_time('Y-m-d');
         // Someone added after the date to confirm by has no date.
         $by=$a->confirm_by && (string)($a->added_why??'')==='new' && substr((string)($a->added_at??''),0,10)>(string)$a->confirm_by?'':(string)$a->confirm_by;
         $to=$this->announce_to($a,$own??true);
+        $this->announce_pictures_prime([$a]);
         return ['id'=>(int)$a->id,'title'=>(string)$a->title,'body'=>(string)$a->body,'excerpt'=>Rules::excerpt((string)$a->body),'important'=>(bool)(int)$a->important,
-            'by'=>(string)$a->author_name,'job'=>(string)$a->author_title,'initials'=>\WorkforceOne\Employees\ProfileSummary::initials((string)$a->author_name)?:'•','tone'=>((int)$a->author_employee_id)%5,
+            'by'=>(string)$a->author_name,'job'=>(string)$a->author_title,'initials'=>\WorkforceOne\Employees\ProfileSummary::initials((string)$a->author_name)?:'•','tone'=>((int)$a->author_employee_id)%5,'picture'=>$this->announce_pictures[(int)$a->author_employee_id]??'',
             'to'=>$to,'when'=>$a->sent_at?$this->announce_when($a->sent_at):'','confirm_by'=>$by!==''?$this->announce_day($by):'','late'=>$by!=='' && $by<$day,
             'opened'=>!empty($a->opened_at),'confirmed'=>!empty($a->confirmed_at)?$this->announce_when($a->confirmed_at,true):'',
             'photo_id'=>(int)$a->photo_id,'pdf_id'=>(int)$a->pdf_id,'round'=>(int)$a->round,'version'=>(int)$a->version,'changed'=>(int)$a->round>1,'url'=>$this->announce_url(['ann'=>(int)$a->id])];
@@ -362,6 +374,7 @@ trait EWS_Announcements_Trait {
         $more=count($rows)>$per;$rows=array_slice($rows,0,$per);
         $waiting=$page===1?$q->waitingFor((int)$emp->id,$today):[];
         $view=function($r){return $this->announce_view($r);};
+        $this->announce_pictures_prime(array_merge($waiting,$rows));
         return $this->render_template('app/announcements',$base+['open'=>$open,'gone'=>$gone,'filter'=>$f,'unread'=>$q->unread((int)$emp->id,$today),'waiting'=>array_map($view,$waiting),'rows'=>$this->announce_with_files(array_map($view,$rows)),
             'filters'=>[''=>$this->announce_url(),'unread'=>$this->announce_url(['ann_f'=>'unread']),'important'=>$this->announce_url(['ann_f'=>'important'])],
             'older_url'=>$more?$this->announce_url(array_filter(['ann_f'=>$f,'ann_p'=>$page+1])):'','newer_url'=>$page>1?$this->announce_url(array_filter(['ann_f'=>$f,'ann_p'=>$page>2?$page-1:0])):'']);
@@ -409,9 +422,16 @@ trait EWS_Announcements_Trait {
         $all=$this->announce_people();
         $wa=(int)$a->important?$this->whatsapp_reach(array_map(function($id)use($all){return $all[$id]['user'];},$r['in']),'announcement'):null;
         $send=(string)($a->send_at?:current_time('mysql'));
+        // A named person inside a chosen department or branch: said again here, all of it gets it.
+        $aud=Audience::clean(json_decode((string)$a->audience,true));$both=['departments'=>[],'branches'=>[]];
+        if($aud['mode']==='choose')foreach($aud['people'] as $id){
+            if(in_array($all[$id]['dept']??0,$aud['departments'],true))$both['departments'][]=$all[$id]['dept'];
+            if(in_array($all[$id]['branch']??0,$aud['branches'],true))$both['branches'][]=$all[$id]['branch'];
+        }
+        $both=$both['departments'] || $both['branches']?Audience::label(Audience::clean(['mode'=>'choose']+$both),$this->people_department_names(),array_map(function($x){return (string)$x->name;},$this->branch_locations()))['names']:[];
         $remind=(int)$a->important?Rules::reminderAt($a->confirm_by?:null,$send):'';
         return $this->render_template('app/announcement-check',$base+['a'=>$a,'v'=>$v,'n'=>count($r['in']),'wa'=>$wa,'no_account'=>array_map(function($id)use($all){return $all[$id]['name'];},$r['no_account']),
-            'send_label'=>$a->send_at?$this->announce_when($a->send_at,true):'','remind'=>$remind!==''?$this->announce_day(substr($remind,0,10)):'','until'=>$a->show_until?$this->announce_day($a->show_until):'','planned'=>$planned,'may_times'=>$planned && $this->announce_may('times',$a),'times'=>$this->announce_kept_times((int)$a->id),
+            'send_label'=>$a->send_at?$this->announce_when($a->send_at,true):'','remind'=>$remind!==''?$this->announce_day(substr($remind,0,10)):'','until'=>$a->show_until?$this->announce_day($a->show_until):'','planned'=>$planned,'both'=>implode(__(', ','workforce-one'),$both),'may_times'=>$planned && $this->announce_may('times',$a),'times'=>$this->announce_kept_times((int)$a->id),
             'back_url'=>$planned?$base['sent_url']:$this->announce_url(['ann'=>(int)$a->id,'ann_act'=>'new'])]);
     }
 

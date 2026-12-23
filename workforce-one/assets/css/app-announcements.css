@@ -136,6 +136,10 @@
 .wfo-an .an-pk{display:flex;flex-wrap:wrap;gap:8px}
 .wfo-an .an-pk:empty{display:none}
 .wfo-an .an-person{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 10px;border-radius:14px;background:var(--wfo-bg);font-size:13.5px;font-weight:600;cursor:pointer}
+.wfo-an .an-both{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--an-warn-bg);color:var(--an-warn);font-size:14px;font-weight:600;line-height:1.5}
+.wfo-an .an-both[hidden]{display:none}
+.wfo-an .an-both svg{flex:0 0 auto}
+.wfo-an .an-both p{flex:1 1 200px;min-width:0;margin:0;overflow-wrap:anywhere}
 .wfo-an .an-count{font-weight:700;color:var(--an-prink)}
 .wfo-an .an-files{display:flex;flex-wrap:wrap;gap:8px}
 .wfo-an .an-fi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%}

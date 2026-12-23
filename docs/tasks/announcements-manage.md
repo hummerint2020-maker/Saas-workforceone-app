@@ -205,3 +205,8 @@ Review (9 findings)
   not open; the WhatsApp lines above; refused times lost what was chosen; the browser test skipped "Everyone's".
 - Not fixed, rare: a Roles page opened before the update and saved after it leaves the new box unticked (tick it again); people whose first
   notification was dropped because the last day had passed before the sending finished do not get it if the day is then moved, they see it in their list.
+
+## 3.31.209, from the owner's first use (2026-12-23)
+An announcement meant for two people went to their whole department (25): the department was ticked as well, and the choices add up. The owner chose to
+keep that and make it visible: the form says "Everyone in X gets it, not only the people you named" with a button that leaves only them, and "Check, then
+send" says it again (also without JavaScript). The writer's profile picture is shown beside their name.

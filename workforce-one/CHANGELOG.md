@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.31.209
+### Announcements, from the owner's first use (2026-12-23)
+- A department (or branch) and people in it chosen together went to the whole department, which was easy to miss. The form says so now, beside
+  a button "Only these 2 people", and "Check, then send" says it again. A department with people from other departments works as before.
+- The writer's profile picture is shown beside their name, not only their initials.
+
 ## 3.31.208
 ### Announcements: managing anyone's (owner, 2026-12-23)
 - A new permission on Roles & Permissions, "Announcements: change times, pause or cancel anyone's", for a role or one person. Administrators have

@@ -95,6 +95,13 @@ const O = "['ews_feature_announcements','ews_announcements_made','ews_announce_g
     await nour.fill('#an-q', 'laila'); await nour.locator('.an-hits button').first().click();
     const after = await count();
     check('...someone else adds one', parseInt(after, 10) === parseInt(sales, 10) + 1, [sales, after]);
+    // someone inside a chosen department: said, and one press leaves only the people named
+    const both = nour.locator('[data-an-both]');
+    check('someone in a chosen department: it says all of it gets it', await both.isVisible() && (await both.textContent()).includes('Everyone in Sales (An) gets it') && (await both.locator('button').textContent()) === 'Only these 2 people', await both.textContent());
+    if (process.env.AN_SHOTS) await nour.screenshot({ path: `${process.env.AN_SHOTS}/an-both.png`, fullPage: true });
+    await both.locator('button').click();
+    check('...one press leaves only them', !(await both.isVisible()) && parseInt(await count(), 10) === 2 && await nour.locator('.an-ck input:checked').count() === 0, await count());
+    await nour.locator('.an-ck', { hasText: 'Sales (An)' }).click();
     check('no department box is hidden once the search is empty', await nour.evaluate(() => [...document.querySelectorAll('.an-ck')].every(c => c.style.display !== 'none')));
     await nour.setInputFiles('[name=ann_photo]', { name: 'big.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(11 * 1048576) });
     check('a file too large is refused at once', await vis('[data-an-file-error]') && await nour.evaluate(() => document.querySelector('[name=ann_photo]').files.length) === 0);

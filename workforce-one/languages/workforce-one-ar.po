@@ -14933,3 +14933,14 @@ msgstr "الإعلان متوقف مؤقتًا."
 
 msgid "The announcement was withdrawn."
 msgstr "سُحب الإعلان."
+
+#, php-format
+msgid "Everyone in %s gets it, not only the people you named."
+msgstr "سيصل إلى كل من في %s، وليس فقط الأشخاص الذين اخترتهم."
+
+msgid "Only this person"
+msgstr "هذا الشخص فقط"
+
+#, php-format
+msgid "Only these %s people"
+msgstr "هؤلاء الأشخاص فقط (%s)"

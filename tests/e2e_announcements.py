@@ -196,6 +196,13 @@ def main():
     check('...which opens it', 'ann=%d' % a1 in notes(ids['rep'][1])[0]['link'])
     check('someone it was not sent to cannot open it, and is told nothing about it', 'Same room' not in page(out, ann=a1) and 'not available' in page(out, ann=a1) and not q("SELECT id FROM {p}ews_announcement_reads WHERE announcement_id=%d" % a1))
 
+    # The writer's own picture beside their name, or their initials.
+    php("$wpdb->update($p.'ews_employees',['profile_image_type'=>'photo','profile_image_url'=>'https://example.com/an-mgr.jpg'],['id'=>%d]);" % ids['mgr'][0])
+    by = lambda p: re.search(r'<div class="an-by">.*?</div>', p, re.S).group(0)
+    check('the writer\'s profile picture is shown', 'https://example.com/an-mgr.jpg' in by(page(rep, ann=a1)))
+    php("$wpdb->update($p.'ews_employees',['profile_image_type'=>'initials'],['id'=>%d]);" % ids['mgr'][0])
+    check('...or their initials when they have none', '<img' not in by(page(rep, ann=a1)) and '>AM<' in by(page(rep, ann=a1)))
+
     # ---------------------------------------------------------------- draft, check, send
     r = draft(hr, title='', body='Kept text')
     p = page(hr, ann=r['ann'], ann_act='new', ann_error='title')
@@ -219,6 +226,9 @@ def main():
     check('the writer does not get their own', ids['hr'][0] not in people(a2) and not notes(ids['hr'][1]))
     check('the text is plain: no HTML from it, links work', '&lt;b&gt;x' in page(emp, ann=a2) and '<a href="https://example.com/a"' in page(emp, ann=a2))
     a3 = write(hr, title='Twice', body='x', mode='choose', **{'departments[]': [D1], 'people[]': [ids['rep'][0], ids['out'][0]]})
+    both = draft(hr, title='Both', body='x', mode='choose', **{'departments[]': [D1], 'people[]': [ids['rep'][0]]})
+    apart = draft(hr, title='Apart', body='x', mode='choose', **{'departments[]': [D1], 'people[]': [ids['out'][0]]})
+    check('a named person inside the chosen department: the check says all of it gets it; from another one, nothing', 'Everyone in An Sales gets it' in page(hr, ann=both['ann'], ann_act='check') and 'Everyone in' not in page(hr, ann=apart['ann'], ann_act='check'))
     check('in a department and by name: once', people(a3, "state='in'") == sorted([ids['mgr'][0], ids['rep'][0], ids['out'][0]]), people(a3))
 
     # ---------------------------------------------------------------- reading

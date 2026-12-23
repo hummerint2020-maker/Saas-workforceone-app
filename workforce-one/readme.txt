@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.208
+Stable tag: 3.31.209
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.209 =
+* Announcements: choosing a department and someone in it says that the whole department gets it, with a button for only the people named. The writer's profile picture is shown.
 
 = 3.31.208 =
 * Announcements: a new permission lets an administrator, or whoever you give it to, change the times of any announcement, pause it and show it again, or cancel it. The writer is told what someone else did with theirs.
