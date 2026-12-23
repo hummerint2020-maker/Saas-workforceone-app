@@ -17,13 +17,15 @@ use WorkforceOne\Support\UploadRules;
  *
  * Off by default (ews_feature_announcements): off, the switch is read from the options WordPress already loaded and nothing else.
  * Who writes: "Announcements: to anyone" or "to their own team" (the people under them in the organization chart), by role or for
- * one named person, on Roles & Permissions. The two are not in permission_defs(), so they never open wp-admin.
+ * one named person, on Roles & Permissions. They are not in permission_defs(), so they never open wp-admin.
  * Behaviour: tests/e2e_announcements.py; rules: tests/unit/AnnouncementsTest.php.
  */
 trait EWS_Announcements_Trait {
 
     /** @var array<int,string> user id => all | team | '' */
     private $announce_levels=[];
+    /** @var array<int,bool> user id => may change the times of, pause or cancel anyone's */
+    private $announce_managers=[];
     /** @var array<int,array{user:int,dept:int,branch:int,name:string}>|null */
     private $announce_people_memo=null;
 
@@ -41,12 +43,12 @@ trait EWS_Announcements_Trait {
 
     /** @return array<string,string> */
     public function announce_permission_defs(){
-        return ['ews_announce_team'=>'Announcements: to their own team','ews_announce_all'=>'Announcements: to anyone'];
+        return ['ews_announce_team'=>'Announcements: to their own team','ews_announce_all'=>'Announcements: to anyone','ews_announce_manage'=>'Announcements: change times, pause or cancel anyone\'s'];
     }
 
     /** What each role has until someone changes it (the owner's decision 1). @return array<string,list<string>> */
     public function announce_role_defaults(){
-        return ['ews_administrator'=>['ews_announce_team','ews_announce_all'],'ews_manager'=>['ews_announce_team']];
+        return ['ews_administrator'=>['ews_announce_team','ews_announce_all','ews_announce_manage'],'ews_manager'=>['ews_announce_team']];
     }
 
     /** Shown on the Roles page only while on; the ticks are kept while off. @return list<string> */
@@ -77,8 +79,23 @@ trait EWS_Announcements_Trait {
 
     private function announce_level(){ return $this->announce_level_of(get_current_user_id()); }
 
+    /** Whether the current person may change the times of, pause or cancel anyone's (3.31.208). Apart from the level: it lets nobody write. */
+    private function announce_manages(){
+        $uid=get_current_user_id();
+        if(!$uid || !$this->announce_on())return false;
+        if(isset($this->announce_managers[$uid]))return $this->announce_managers[$uid];
+        if(user_can($uid,'manage_options'))return $this->announce_managers[$uid]=true;
+        $emp=$this->people_employee_by_user($uid);
+        return $this->announce_managers[$uid]=$emp && (user_can($uid,'ews_announce_manage') || Grants::manages(Grants::clean($this->option('ews_announce_grants'))[(int)$emp->id]??''));
+    }
+
+    /** Rules::may() for the current person. */
+    private function announce_may($what,$a){
+        return Rules::may($what,$this->announce_level(),$this->announce_is_own($a),Rules::state($a,current_time('Y-m-d')),$this->announce_manages());
+    }
+
     public function announce_view_allowed(){
-        return $this->announce_on() && ($this->current_employee() || $this->announce_level()!=='');
+        return $this->announce_on() && ($this->current_employee() || $this->announce_level()!=='' || $this->announce_manages());
     }
 
     /** Whether the current person wrote it: by their employee record, which stays theirs when their account changes; else by the account. */
@@ -171,10 +188,10 @@ trait EWS_Announcements_Trait {
     private function announce_features_save($on){
         if($on===null || $on===$this->announce_on())return;
         if($on){
-            $first=!$this->option('ews_announcements_made');
-            update_option('ews_announcements_made',1,true);
+            $first=(int)$this->option('ews_announcements_made')<self::$announce_made;
+            update_option('ews_announcements_made',self::$announce_made,true);
             update_option('ews_feature_announcements',1,true);
-            $this->announce_levels=[];
+            $this->announce_levels=[];$this->announce_managers=[];
             // The roles' default ticks, once: a tick someone removed later is saved and stays removed.
             if($first)$this->ensure_roles_permissions();
             $this->private_files_dir($this->announce_folder());
@@ -265,7 +282,10 @@ trait EWS_Announcements_Trait {
             'edited'=>__('The change is saved.','workforce-one'),
             /* translators: %s: number of people, e.g. "52 people" */
             'asked'=>sprintf(__('The change is saved, and %s are asked again.','workforce-one'),$people),
-            'withdrawn'=>__('Withdrawn. It is no longer in anyone\'s list.','workforce-one'),'stopped'=>__('Stopped. It will not be sent.','workforce-one'),'deleted'=>__('The draft was deleted.','workforce-one'),
+            'withdrawn'=>__('Withdrawn. It is no longer in anyone\'s list.','workforce-one'),'stopped'=>__('Stopped. It will not be sent.','workforce-one'),'times'=>__('The new times are saved.','workforce-one'),
+            'paused'=>__('Paused. Nobody sees it until it is shown again.','workforce-one'),'resumed'=>__('It is back in everyone\'s list.','workforce-one'),
+            /* translators: %s: number of people, e.g. "52 people" */
+            'asked_later'=>sprintf(__('The change is saved. %s are asked again when it is shown again.','workforce-one'),$people),'deleted'=>__('The draft was deleted.','workforce-one'),
             /* translators: %s: number of people, e.g. "12 people" */
             'reminded'=>sprintf(__('Reminded %s.','workforce-one'),$people).$away];
         if(isset($ok[$done]))return ['type'=>'success','text'=>$ok[$done]];
@@ -281,6 +301,7 @@ trait EWS_Announcements_Trait {
             'confirm_before_send'=>__('"Confirm by" must be on or after the day it is sent.','workforce-one'),'until_before_confirm'=>__('"Show until" must be on or after today, the day it is sent and "Confirm by".','workforce-one'),
             'new_needs_until'=>__('"New employees too" needs a "Show until" date.','workforce-one'),
             'changed'=>__('It was changed in the meantime. Check it, then try again.','workforce-one'),'text_changed'=>__('The text changed since you opened it. Please read it again, then confirm.','workforce-one'),
+            'resume_until'=>__('Its last day has passed. Choose a later "Show until" first, then show it again.','workforce-one'),
             'same'=>__('Nothing was changed.','workforce-one'),'reminded'=>__('They were reminded less than a day ago. Try again tomorrow.','workforce-one'),'just_sent'=>__('It was sent less than an hour ago. Give them time, then remind them.','workforce-one'),'nobody_left'=>__('Everyone has read it.','workforce-one'),
             'access'=>__('You do not have permission to perform this action.','workforce-one'),'gone'=>__('This announcement is not available.','workforce-one'),'save'=>__('It could not be saved. Try again.','workforce-one'),
             /* translators: %s: the largest file size, e.g. "10 MB" */
@@ -295,17 +316,17 @@ trait EWS_Announcements_Trait {
 
     private function announcements_content(){
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show
-        $level=$this->announce_level();$emp=$this->current_employee();
+        $level=$this->announce_level();$manage=$this->announce_manages();$emp=$this->current_employee();
         $id=absint($_GET['ann']??0);$act=sanitize_key($_GET['ann_act']??'');$tab=sanitize_key($_GET['ann_tab']??'');
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         wp_enqueue_style('workforce-one-announcements');wp_enqueue_script('workforce-one-announcements');
-        $base=['notice'=>$this->announce_notice(),'level'=>$level,'post_url'=>admin_url('admin-post.php'),'list_url'=>$this->announce_url(),'sent_url'=>$this->announce_url(['ann_tab'=>'sent']),'new_url'=>$this->announce_url(['ann_act'=>'new'])];
-        if($level!==''){
+        $base=['notice'=>$this->announce_notice(),'level'=>$level,'manage'=>$manage,'post_url'=>admin_url('admin-post.php'),'list_url'=>$this->announce_url(),'sent_url'=>$this->announce_url(['ann_tab'=>'sent']),'new_url'=>$this->announce_url(['ann_act'=>'new'])];
+        if($level!=='' || $manage){
             $a=$id?$this->announce_store()->get($id):null;
             $own=$a && $this->announce_is_own($a);
             $st=$a?Rules::state($a,current_time('Y-m-d')):'';
-            $may=function($what)use($a,$level,$own,$st){return $a && Rules::may($what,$level,$own,$st);};
-            if($act==='new' && (!$id || ($may('plan') && $st!=='planned')))return $this->announce_form_page($base,$a);
+            $may=function($what)use($a){return $a && $this->announce_may($what,$a);};
+            if($act==='new' && $level!=='' && (!$id || ($may('plan') && $st!=='planned')))return $this->announce_form_page($base,$a);
             if(($act==='check' || $act==='preview') && $may('plan') && $st!=='stopped')return $this->announce_check_page($base,$a,$act==='preview');
             if($act==='edit' && $may('edit'))return $this->announce_edit_page($base,$a);
             if($act==='reads' && $may('see') && $st!=='draft')return $this->announce_reads_page($base,$a,$own,$st);
@@ -333,7 +354,7 @@ trait EWS_Announcements_Trait {
                 $purpose=strtolower((string)sanitize_text_field(wp_unslash(($_SERVER['HTTP_SEC_PURPOSE']??'').($_SERVER['HTTP_PURPOSE']??''))));
                 if(!$a->opened_at && strpos($purpose,'prefetch')===false)$this->announce_store()->markOpened($id,(int)$emp->id,get_current_user_id(),(int)$a->round,(int)$a->version,current_time('mysql'));
                 $open=$this->announce_with_files([$this->announce_view($a)])[0];
-            }else $gone=$st==='withdrawn'?__('This announcement was withdrawn.','workforce-one'):($st==='ended'?__('This announcement has ended.','workforce-one'):$this->announce_error('gone'));
+            }else $gone=$st==='withdrawn'?__('This announcement was withdrawn.','workforce-one'):($st==='paused'?__('This announcement is paused for now.','workforce-one'):($st==='ended'?__('This announcement has ended.','workforce-one'):$this->announce_error('gone')));
         }
         $per=20;
         $rows=$q->mine((int)$emp->id,$f,$today,$per+1,($page-1)*$per);
@@ -389,7 +410,7 @@ trait EWS_Announcements_Trait {
         $send=(string)($a->send_at?:current_time('mysql'));
         $remind=(int)$a->important?Rules::reminderAt($a->confirm_by?:null,$send):'';
         return $this->render_template('app/announcement-check',$base+['a'=>$a,'v'=>$v,'n'=>count($r['in']),'wa'=>$wa,'no_account'=>array_map(function($id)use($all){return $all[$id]['name'];},$r['no_account']),
-            'send_label'=>$a->send_at?$this->announce_when($a->send_at,true):'','remind'=>$remind!==''?$this->announce_day(substr($remind,0,10)):'','until'=>$a->show_until?$this->announce_day($a->show_until):'','planned'=>$planned,
+            'send_label'=>$a->send_at?$this->announce_when($a->send_at,true):'','remind'=>$remind!==''?$this->announce_day(substr($remind,0,10)):'','until'=>$a->show_until?$this->announce_day($a->show_until):'','planned'=>$planned,'may_times'=>$planned && $this->announce_may('times',$a),
             'back_url'=>$planned?$base['sent_url']:$this->announce_url(['ann'=>(int)$a->id,'ann_act'=>'new'])]);
     }
 
@@ -406,8 +427,8 @@ trait EWS_Announcements_Trait {
     /** Who has read it, and what its writer can do with it. */
     private function announce_reads_page(array $base,$a,$own,$st){
         $id=(int)$a->id;$imp=(bool)(int)$a->important;
-        if($st==='planned' && $own)return $this->announce_check_page($base,$a,false);
-        $sent=in_array($st,['live','ended','withdrawn'],true);
+        if($st==='planned' && $own && $base['level']!=='')return $this->announce_check_page($base,$a,false);
+        $sent=in_array($st,Rules::SENT,true);
         $rows=$sent?$this->announce_query()->readers($id,(int)$a->round):[];
         $wait=[];
         foreach($rows as $r){$s=ReadStats::of($r,$imp);if(in_array($s,['opened','waiting','no_account'],true)){$r->read=$s;$wait[]=$r;}}
@@ -416,9 +437,9 @@ trait EWS_Announcements_Trait {
         $names=['wait'=>[],'none'=>[]];
         foreach($wait as $r)$names[$r->read==='no_account'?'none':'wait'][]=['name'=>(string)$r->name,'initials'=>\WorkforceOne\Employees\ProfileSummary::initials((string)$r->name),'tone'=>(int)$r->employee_id%5,'dept'=>(string)$r->department,'state'=>$r->read,
             'picture'=>$this->employee_picture_url($r),'leave'=>isset($until[(int)$r->employee_id])?$this->announce_day($until[(int)$r->employee_id]):''];
-        $level=$base['level'];$may=function($w)use($level,$own,$st){return Rules::may($w,$level,$own,$st);};
+        $may=[];foreach(['edit','withdraw','remind','export','times','pause','resume'] as $w)$may[$w]=$this->announce_may($w,$a);
         return $this->render_template('app/announcement-reads',$base+['a'=>$a,'v'=>$this->announce_with_files([$this->announce_view($a,$own)])[0],'st'=>$st,'own'=>$own,'sent_label'=>$a->sent_at?$this->announce_when($a->sent_at,true):($a->send_at?$this->announce_when($a->send_at,true):''),
-            'sum'=>ReadStats::summary($rows,$imp),'deps'=>ReadStats::byDepartment($rows,$imp),'wait'=>$names['wait'],'none'=>$names['none'],'may'=>['edit'=>$may('edit'),'withdraw'=>$may('withdraw'),'remind'=>$may('remind'),'export'=>$may('export')],
+            'sum'=>ReadStats::summary($rows,$imp),'deps'=>ReadStats::byDepartment($rows,$imp),'wait'=>$names['wait'],'none'=>$names['none'],'may'=>$may,
             'can_remind'=>Rules::canRemind($a->reminded_at?:null,current_time('mysql'),(string)$a->round_at),'just_sent'=>!Rules::canRemind(null,current_time('mysql'),(string)$a->round_at),'reminded'=>$a->reminded_at?$this->announce_when($a->reminded_at,true):'','reason'=>$this->announce_stop_text((string)$a->stop_reason),
             'until'=>$a->show_until?$this->announce_day($a->show_until):'','withdrawn'=>$a->withdrawn_at?$this->announce_when($a->withdrawn_at,true):'','edit_url'=>$this->announce_url(['ann'=>$id,'ann_act'=>'edit']),
             'export_url'=>wp_nonce_url(admin_url('admin-post.php?action=ews_announce_export&ann='.$id),'ews_announce_export_'.$id),'back_url'=>$own?$base['sent_url']:$this->announce_url(['ann_tab'=>'sent','ann_by'=>'all'])]);
@@ -431,10 +452,10 @@ trait EWS_Announcements_Trait {
         return $m[$why]??'';
     }
 
-    /** What I wrote (or everyone, for "to anyone"). */
+    /** What I wrote (or everyone, for "to anyone" and whoever manages anyone's: someone who does not write has only that). */
     private function announce_sent_page(array $base){
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show
-        $by=$base['level']==='all' && sanitize_key($_GET['ann_by']??'')==='all'?'all':'';
+        $by=($base['level']==='all' || $base['manage']) && ($base['level']==='' || sanitize_key($_GET['ann_by']??'')==='all')?'all':'';
         $page=max(1,absint($_GET['ann_p']??1));$per=20;
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         $today=current_time('Y-m-d');$emp=$this->current_employee();
@@ -461,9 +482,9 @@ trait EWS_Announcements_Trait {
         if(!is_user_logged_in())auth_redirect();
         $id=absint($_REQUEST['ann']??0); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked on the next line
         check_admin_referer('ews_announce_'.$action.'_'.$id);
-        $level=$this->announce_level();
-        $a=$level!==''?$this->announce_store()->get($id):null;
-        if(!$a || !Rules::may($may,$level,$this->announce_is_own($a),Rules::state($a,current_time('Y-m-d'))))$this->announce_back(['ann_error'=>$level===''?'access':'gone']+($level!==''?['ann_tab'=>'sent']:[]));
+        $any=$this->announce_level()!=='' || $this->announce_manages();
+        $a=$any?$this->announce_store()->get($id):null;
+        if(!$a || !$this->announce_may($may,$a))$this->announce_back(['ann_error'=>$any?'gone':'access']+($any?['ann_tab'=>'sent']:[]));
         return $a;
     }
 
@@ -603,7 +624,7 @@ trait EWS_Announcements_Trait {
         $ver=(int)$a->version+($text||$again?1:0);$round=(int)$a->round+($again?1:0);
         $set=($files??[])+$gone+$f+['version'=>$ver,'round'=>$round,'updated_at'=>$now]+($again?['round_at'=>$now,'reminded_at'=>null]:[]);
         if($f['confirm_by']!==($a->confirm_by?:null))$set['auto_round']=$round-1;   // a new date has its own reminder
-        $ok=$files!==null && $store->save($id,(int)$a->rev,$set,['sent']);
+        $ok=$files!==null && $store->save($id,(int)$a->rev,$set,[(string)$a->status]);   // sent, or paused: it stays so
         if($ok && $ver>(int)$a->version)$ok=$store->addVersion(['announcement_id'=>$id,'version'=>$ver,'round'=>$round,'title'=>$f['title'],'body'=>$f['body'],'photo_id'=>array_key_exists('photo_id',$set)?$set['photo_id']:$a->photo_id,
             'pdf_id'=>array_key_exists('pdf_id',$set)?$set['pdf_id']:$a->pdf_id,'edited_by'=>get_current_user_id(),'created_at'=>$now]);
         if($ok && $again){$ids=$this->announce_query()->activeIds($id);$n=count($ids);$store->queue($id,'again',$ids,$now);}
@@ -612,7 +633,7 @@ trait EWS_Announcements_Trait {
         delete_transient($kept);
         $this->audit('announcement_edited','announcement',$id,'version '.$ver.($again?', asked again':''));
         if($again)$this->announce_dispatch(time()+10,1);
-        $this->announce_back(['ann'=>$id,'ann_act'=>'reads','ann_done'=>$again?'asked':'edited']+($again?['n'=>$n]:[]));
+        $this->announce_back(['ann'=>$id,'ann_act'=>'reads','ann_done'=>$again?((string)$a->status==='paused'?'asked_later':'asked'):'edited']+($again?['n'=>$n]:[]));
     }
 
     /** A sent one leaves every list; a planned one goes back to a draft (its writer) or is stopped (someone else). */
@@ -626,11 +647,50 @@ trait EWS_Announcements_Trait {
             if(!$own)$this->announce_tell_writer($a,'stopped');
             $this->announce_back($own?['ann'=>$id,'ann_act'=>'new','ann_done'=>'stopped']:['ann_tab'=>'sent','ann_by'=>'all','ann_done'=>'stopped']);
         }
-        if(!$store->save($id,(int)$a->rev,['status'=>'withdrawn','withdrawn_at'=>$now,'withdrawn_by'=>get_current_user_id(),'updated_at'=>$now],['sent']))$this->announce_back(['ann'=>$id,'ann_act'=>'reads','ann_error'=>'changed']);
+        if(!$store->save($id,(int)$a->rev,['status'=>'withdrawn','withdrawn_at'=>$now,'withdrawn_by'=>get_current_user_id(),'updated_at'=>$now],['sent','paused']))$this->announce_back(['ann'=>$id,'ann_act'=>'reads','ann_error'=>'changed']);
         $store->clearOutbox($id);
         $this->audit('announcement_withdrawn','announcement',$id,$own?'':'withdrawn by another writer');
         if(!$own)$this->announce_tell_writer($a,'withdrawn');
         $this->announce_back(['ann'=>$id,'ann_act'=>'reads','ann_done'=>'withdrawn']);
+    }
+
+    /** Its times only, whoever wrote it: when a planned one is sent, "Confirm by", "Show until" (3.31.208, docs/tasks/announcements-manage.md). */
+    public function announce_times_action(){
+        $a=$this->announce_guard('times','times');$id=(int)$a->id;$now=current_time('mysql');$back=['ann'=>$id,'ann_act'=>'reads'];
+        $post=(array)wp_unslash($_POST); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- announce_guard()
+        if(absint($post['rev']??0)!==(int)$a->rev)$this->announce_back($back+['ann_error'=>'changed']);
+        [$f,$e]=Rules::timesFromPost($post,$a,$now);
+        if($e!=='')$this->announce_back($back+['ann_error'=>$e]);
+        $t=[];
+        foreach($f as $k=>$v)if($v!==($a->$k?:null))$t[]=$k.' '.($a->$k?:'none').' → '.($v?:'none');
+        if(!$t)$this->announce_back($back+['ann_error'=>'same']);
+        $set=$f+['updated_at'=>$now];
+        if((string)$a->status!=='planned' && $f['confirm_by']!==($a->confirm_by?:null))$set['auto_round']=(int)$a->round-1;   // a new date has its own reminder
+        if(!$this->announce_store()->save($id,(int)$a->rev,$set,[(string)$a->status]))$this->announce_back($back+['ann_error'=>'changed']);
+        $this->audit('announcement_times','announcement',$id,implode('; ',$t));
+        if(!$this->announce_is_own($a))$this->announce_tell_writer((object)($f+(array)$a),'times');
+        $this->announce_back($back+['ann_done'=>'times']);
+    }
+
+    /** Out of everyone's list for now. withdrawn_at and withdrawn_by say when and who, as for a withdrawn one; its waiting notifications wait. */
+    public function announce_pause_action(){
+        $a=$this->announce_guard('pause','times');$id=(int)$a->id;$now=current_time('mysql');$back=['ann'=>$id,'ann_act'=>'reads'];
+        if(!$this->announce_may('pause',$a) || !$this->announce_store()->save($id,(int)$a->rev,['status'=>'paused','withdrawn_at'=>$now,'withdrawn_by'=>get_current_user_id(),'updated_at'=>$now],['sent']))$this->announce_back($back+['ann_error'=>'changed']);
+        $this->audit('announcement_paused','announcement',$id,'');
+        if(!$this->announce_is_own($a))$this->announce_tell_writer($a,'paused');
+        $this->announce_back($back+['ann_done'=>'paused']);
+    }
+
+    /** Back as it was. Nobody is told again; whoever its first notification had not reached yet gets it now. */
+    public function announce_resume_action(){
+        $a=$this->announce_guard('resume','times');$id=(int)$a->id;$now=current_time('mysql');$back=['ann'=>$id,'ann_act'=>'reads'];
+        if(!$this->announce_may('resume',$a))$this->announce_back($back+['ann_error'=>'changed']);
+        if($a->show_until && (string)$a->show_until<substr($now,0,10))$this->announce_back($back+['ann_error'=>'resume_until']);
+        if(!$this->announce_store()->save($id,(int)$a->rev,['status'=>'sent','withdrawn_at'=>null,'withdrawn_by'=>null,'updated_at'=>$now],['paused']))$this->announce_back($back+['ann_error'=>'changed']);
+        $this->audit('announcement_resumed','announcement',$id,'');
+        if(!$this->announce_is_own($a))$this->announce_tell_writer($a,'resumed');
+        $this->announce_dispatch(time()+10,1);
+        $this->announce_back($back+['ann_done'=>'resumed']);
     }
 
     /** One that was never sent, thrown away with its files. */
@@ -679,7 +739,7 @@ trait EWS_Announcements_Trait {
         $a=$f?$this->announce_store()->get((int)$f->announcement_id):null;
         if(!$a)$nf();
         $today=current_time('Y-m-d');$emp=$this->current_employee();
-        $ok=Rules::may('see',$this->announce_level(),$this->announce_is_own($a),Rules::state($a,$today));
+        $ok=$this->announce_may('see',$a);
         if(!$ok && $emp && in_array($id,[(int)$a->photo_id,(int)$a->pdf_id],true)){$o=$this->announce_query()->one((int)$emp->id,(int)$a->id);$ok=$o && Rules::state($o,$today)==='live';}
         $key=(string)$f->file_key;$kind=(string)$f->kind;
         if(!$ok || !UploadRules::validKey($key) || !isset(UploadRules::KINDS[$kind]))$nf();

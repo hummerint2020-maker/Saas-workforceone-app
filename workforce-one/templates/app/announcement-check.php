@@ -12,6 +12,7 @@
  * @var string $remind
  * @var string $until
  * @var bool $planned
+ * @var bool $may_times                       a planned one, by whoever manages anyone's
  * @var string $back_url
  * @var string $post_url
  */
@@ -42,6 +43,7 @@ $rest = count($no_account) - count($names);
         <form method="post" action="<?php echo esc_url($post_url); ?>"><?php wp_nonce_field('ews_announce_withdraw_' . $a->id, '_wpnonce', false); ?><input type="hidden" name="action" value="ews_announce_withdraw"><input type="hidden" name="was" value="<?php echo esc_attr((string) $a->status); ?>"><input type="hidden" name="ann" value="<?php echo (int) $a->id; ?>">
             <p class="an-note"><?php esc_html_e('To change it, stop it first. It becomes a draft, and is not sent until you send it again.', 'workforce-one'); ?></p>
             <div class="an-two"><a class="an-gh" href="<?php echo esc_url($back_url); ?>"><?php esc_html_e('Back', 'workforce-one'); ?></a><button type="submit" class="an-pri"><?php esc_html_e('Stop and change', 'workforce-one'); ?></button></div></form>
+        <?php if ($may_times) { $st = 'planned'; $own = true; include __DIR__ . '/announcement-times.php'; } ?>
         <?php else: ?>
         <p class="an-note"><?php esc_html_e('A notification cannot be taken back. You can still change or withdraw the announcement.', 'workforce-one'); ?></p>
         <form method="post" action="<?php echo esc_url($post_url); ?>" data-an-once><?php wp_nonce_field('ews_announce_send_' . $a->id, '_wpnonce', false); ?><input type="hidden" name="action" value="ews_announce_send"><input type="hidden" name="ann" value="<?php echo (int) $a->id; ?>"><input type="hidden" name="rev" value="<?php echo (int) $a->rev; ?>">

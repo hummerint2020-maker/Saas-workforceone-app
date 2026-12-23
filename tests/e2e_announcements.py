@@ -135,7 +135,7 @@ def main():
     check('off: the Roles page is as before', 'ews_announce' not in adm.req(roles)[1] and 'announce_grants' not in adm.req(roles)[1])
     check('off: not on App menu or Notifications', 'nav[announcements]' not in adm.req('/wp-admin/admin.php?page=ews31-navigation')[1] and 'policy[announcement]' not in adm.req('/wp-admin/admin.php?page=ews31-notifications')[1])
     bad = []
-    for a in ('save', 'send', 'edit', 'withdraw', 'remind', 'confirm', 'export', 'file', 'pick'):
+    for a in ('save', 'send', 'edit', 'withdraw', 'times', 'pause', 'resume', 'remind', 'confirm', 'export', 'file', 'pick'):
         st, b, h = adm.req('/wp-admin/admin-post.php?action=ews_announce_' + a)
         if st == 200:
             bad.append(a)
@@ -146,10 +146,10 @@ def main():
     check('on: saved', r[0] in (200, 302) and php("echo get_option('ews_feature_announcements');") == '1', r)
     check('on: five tables', len(q("SHOW TABLES LIKE '{p}ews_announcement%'")) == 5)
     caps = lambda role: json.loads(php("echo wp_json_encode(array_keys(array_filter((array)get_role('%s')->capabilities)));" % role))
-    check('on: administrators both, managers their team, others nothing', {'ews_announce_all', 'ews_announce_team'} <= set(caps('ews_administrator')) and 'ews_announce_team' in caps('ews_manager') and 'ews_announce_all' not in caps('ews_manager') and not [c for c in caps('ews_employee') if 'announce' in c])
+    check('on: administrators all three, managers their team, others nothing', {'ews_announce_all', 'ews_announce_team', 'ews_announce_manage'} <= set(caps('ews_administrator')) and 'ews_announce_team' in caps('ews_manager') and 'ews_announce_all' not in caps('ews_manager') and 'ews_announce_manage' not in caps('ews_manager') and not [c for c in caps('ews_employee') if 'announce' in c])
     check('on: WordPress administrators are not given the caps (they may already)', not [c for c in caps('administrator') if 'announce' in c])
     rp = adm.req(roles)[1]
-    check('the Roles page has the two, first', re.search(r'<tbody>\s*<tr><td><strong>Announcements: to their own team', rp) is not None and 'Announcements: to anyone' in rp)
+    check('the Roles page has them, first', re.search(r'<tbody>\s*<tr><td><strong>Announcements: to their own team', rp) is not None and 'Announcements: to anyone' in rp and 'ews_announce_manage' in rp)
 
     def save_roles(p, drop=(), extra=None):
         f = form(p, 'ews31_roles_save')
@@ -391,6 +391,131 @@ def main():
     check('withdrawn: out of the list, off the Dashboard, its photo closed, its notification says so', s.get('ann_done') == 'withdrawn' and 'With files' not in listed(rep) and rep.req(urls[0])[0] == 404 and 'was withdrawn' in page(rep, ann=a11), s)
     php("""$wpdb->query("UPDATE {$p}ews_announcements SET show_until='%s',new_too=0 WHERE id=%d");""" % (day(-1), a3))
     check('ended: the same, and the record stays', 'Twice' not in listed(out) and 'has ended' in page(out, ann=a3) and 'an-stats' in page(hr, ann=a3, ann_act='reads') and 'ews_announce_remind' not in page(hr, ann=a3, ann_act='reads'))
+
+    # ---------------------------------------------------------------- managing anyone's (3.31.208, docs/tasks/announcements-manage.md)
+    # A site that had it on before the permission existed.
+    old = """foreach(['ews_administrator'] as $r)get_role($r)->remove_cap('ews_announce_manage');get_role('ews_manager')->remove_cap('ews_announce_team');$m=get_option('ews_role_permissions');foreach($m as $r=>$x)unset($m[$r]['ews_announce_manage']);$m['ews_manager']['ews_announce_team']=false;update_option('ews_role_permissions',$m,false);update_option('ews_announcements_made',1,true);"""
+    php(old)
+    emp.req('/app/')
+    check('upgrade: the administrators\' role gets it, once; another untick stays', 'ews_announce_manage' in caps('ews_administrator') and 'ews_announce_manage' not in caps('ews_manager') and 'ews_announce_team' not in caps('ews_manager') and php("echo get_option('ews_announcements_made');") == '2')
+    save_roles(adm.req(roles)[1], drop=['roles[ews_administrator][ews_announce_manage]'], extra=f0)
+    emp.req('/app/')
+    check('...and unticked by hand it stays so', 'ews_announce_manage' not in caps('ews_administrator') and 'ews_announce_team' in caps('ews_manager'))
+    php(old + "update_option('ews_feature_announcements',0,true);")
+    emp.req('/app/')
+    check('off: the upgrade waits', 'ews_announce_manage' not in caps('ews_administrator'))
+    feature(True)
+    check('...until it is on', 'ews_announce_manage' in caps('ews_administrator'))
+    save_roles(adm.req(roles)[1], extra={**f0, 'announce_add': 'An Outsider · #%d' % ids['out'][0], 'announce_add_level': 'manage'})
+    check('given to one person by name', json.loads(php("echo wp_json_encode(get_option('ews_announce_grants'));")).get(str(ids['out'][0])) == 'manage')
+
+    # "out" has only this permission; "hr" writes to anyone and does not have it.
+    act = lambda who, a, name: hidden(form(page(who, ann=a, ann_act='reads'), 'ews_announce_' + name))
+    told = lambda t: len([x for x in notes(ids['hr'][1]) if x['title'] == t])
+    m1 = write(hr, title='Managed one', body='Text one', important='1', confirm_by=day(5), show_until=day(20))
+    drain()
+    p = page(out, ann_tab='sent')
+    check('only this permission: sees everyone\'s, writes nothing', 'Managed one' in p and 'ann_act=new' not in p and 'an-tabs' in p and 'data-an-form' not in page(out, ann_act='new'))
+    d1 = int(draft(hr, title='Secret draft', body='x')['ann'])
+    check('...no draft', 'Secret draft' not in page(out, ann_tab='sent') and 'Secret draft' not in page(out, ann=d1, ann_act='reads'))
+    r1 = page(out, ann=m1, ann_act='reads')
+    check('...its page: times, pause, withdraw; no change, reminder or export', all('ews_announce_' + x in r1 for x in ('times', 'pause', 'withdraw')) and not any('ews_announce_' + x in r1 for x in ('remind', 'export')) and 'ann_act=edit' not in r1)
+    def nonce(who, uid, action):
+        """A right nonce for an action whose form is not offered to them."""
+        k = [c for h in who.op.handlers if hasattr(h, 'cookiejar') for c in h.cookiejar if c.name.startswith('wordpress_logged_in')][0].value
+        return php("$_COOKIE[LOGGED_IN_COOKIE]=urldecode('%s');wp_set_current_user(%d);echo wp_create_nonce('%s');" % (k, uid, action))
+
+    bad = []
+    for x in ('edit', 'remind', 'send', 'discard'):
+        z = go(out, {'action': 'ews_announce_' + x, 'ann': m1, '_wpnonce': nonce(out, ids['out'][1], 'ews_announce_%s_%d' % (x, m1)), 'title': 'Hacked', 'body': 'Hacked', 'rev': one(m1)['rev']})
+        bad += [] if z.get('ann_error') == 'gone' else [(x, z)]
+    check('...posted by hand with a right nonce: refused', not bad and one(m1)['title'] == 'Managed one', bad)
+    bad = []
+    for x in ('times', 'pause', 'resume'):
+        z = go(hr, {'action': 'ews_announce_' + x, 'ann': m1, '_wpnonce': nonce(hr, ids['hr'][1], 'ews_announce_%s_%d' % (x, m1)), 'show_until': day(2), 'rev': one(m1)['rev']})
+        bad += [] if z.get('ann_error') == 'gone' else [(x, z)]
+    check('"to anyone" posting them by hand, even for their own: refused', not bad and one(m1)['status'] == 'sent' and one(m1)['show_until'] == day(20), bad)
+    w = page(hr, ann=m1, ann_act='reads')
+    check('"to anyone" without it: withdraws as before, no times, no pause', 'ews_announce_withdraw' in w and 'ews_announce_times' not in w and 'ews_announce_pause' not in w)
+    menu = lambda who: set(re.findall(r'page=(ews31[\w-]*)', who.req('/wp-admin/admin.php?page=ews31')[1]))
+    check('it opens nothing more in wp-admin than their role does', menu(out) == menu(rep), (menu(out), menu(rep)))
+
+    page(rep, ann=m1)
+    go(rep, hidden(form(page(rep, ann=m1), 'ews_announce_confirm')))
+    page(sub, ann=m1)
+    before = q("SELECT employee_id,opened_at,confirmed_at FROM {p}ews_announcement_reads WHERE announcement_id=%d ORDER BY id" % m1)
+    pz = act(out, m1, 'pause')
+    pz2 = act(adm, m1, 'pause')
+    s, s2 = go(out, pz), go(adm, pz2)
+    check('paused; a second person pressing it is told it changed', s.get('ann_done') == 'paused' and one(m1)['status'] == 'paused' and s2.get('ann_error') == 'changed', (s, s2))
+    check('...its writer is told once', told('Paused: Managed one') == 1)
+    check('...out of the list and off the Dashboard; an old notification says so', 'Managed one' not in listed(sub) and 'Managed one' not in sub.req('/app/')[1].split('data-home-announcement')[-1][:600] and 'is paused for now' in page(sub, ann=m1))
+    n_before = len(notes(ids['sub'][1]))
+    tick()
+    check('...nobody is reminded, and nothing read is lost', len(notes(ids['sub'][1])) == n_before and q("SELECT employee_id,opened_at,confirmed_at FROM {p}ews_announcement_reads WHERE announcement_id=%d ORDER BY id" % m1) == before)
+    w = page(hr, ann=m1, ann_act='reads')
+    check('...its writer sees it is paused, may correct it, not show it', 'can show it again' in w and 'ann_act=edit' in w and 'ews_announce_resume' not in w and 'ews_announce_remind' not in w)
+    e = hidden(form(page(hr, ann=m1, ann_act='edit'), 'ews_announce_edit'))
+    s = go(hr, {**e, 'title': 'Managed one', 'body': 'Corrected', 'confirm_by': day(5), 'show_until': day(20), 'again': '1'})
+    tick()
+    check('...corrected with "ask again": it stays paused, and nobody hears yet', s.get('ann_done') == 'asked_later' and one(m1)['status'] == 'paused' and len(notes(ids['sub'][1])) == n_before, s)
+    php("""$wpdb->query("UPDATE {$p}ews_announcements SET show_until='%s',confirm_by=NULL WHERE id=%d");""" % (day(-1), m1))
+    s = go(out, act(out, m1, 'resume'))
+    check('its last day passed meanwhile: not shown before a later one is chosen', s.get('ann_error') == 'resume_until' and one(m1)['status'] == 'paused', s)
+    s = go(out, {**act(out, m1, 'times'), 'confirm_by': day(6), 'show_until': day(9)})
+    check('...chosen; the writer is told', s.get('ann_done') == 'times' and one(m1)['show_until'] == day(9) and one(m1)['status'] == 'paused' and told('New times: Managed one') == 1, s)
+    s = go(out, act(out, m1, 'resume'))
+    drain()
+    got = [x['title'] for x in notes(ids['sub'][1])][n_before:]
+    check('shown again: back in the list, and what waited goes once', s.get('ann_done') == 'resumed' and one(m1)['status'] == 'sent' and one(m1)['withdrawn_at'] is None and 'Managed one' in listed(sub) and got == ['Changed, please confirm again: Managed one'] and told('Shown again: Managed one') == 1, (s, got))
+    s = go(out, {**act(out, m1, 'times'), 'confirm_by': day(6), 'show_until': day(9)})
+    check('the same times again: nothing changed', s.get('ann_error') == 'same', s)
+    old_form = act(out, m1, 'times')
+    go(out, {**act(out, m1, 'times'), 'confirm_by': day(7), 'show_until': day(9)})
+    s = go(adm, {**act(adm, m1, 'times'), 'rev': old_form['rev'], 'confirm_by': day(8), 'show_until': day(9)})
+    check('from a page opened before someone else\'s change: refused', s.get('ann_error') == 'changed' and one(m1)['confirm_by'] == day(7), s)
+    s = go(out, {**act(out, m1, 'times'), 'confirm_by': day(7), 'show_until': day(3)})
+    check('dates that make no sense: refused', s.get('ann_error') == 'until_before_confirm', s)
+    php("""$wpdb->query("UPDATE {$p}ews_announcements SET show_until='%s',confirm_by=NULL WHERE id=%d");""" % (day(-1), m1))
+    gone = 'Managed one' not in listed(sub)
+    s = go(out, {**act(out, m1, 'times'), 'confirm_by': '', 'show_until': day(4)})
+    check('an ended one with a later last day is shown again', gone and s.get('ann_done') == 'times' and 'Managed one' in listed(sub), s)
+    go(out, act(out, m1, 'pause'))
+    n_hr = told('Withdrawn: Managed one')
+    wd = act(out, m1, 'withdraw')
+    s = go(out, wd)
+    check('a paused one is cancelled for good', s.get('ann_done') == 'withdrawn' and one(m1)['status'] == 'withdrawn' and told('Withdrawn: Managed one') == n_hr + 1 and 'ews_announce_resume' not in page(out, ann=m1, ann_act='reads'), s)
+
+    m2 = planned(hr, 'Planned, moved')
+    s = go(out, {**act(out, m2, 'times'), 'send_at': day(2) + 'T07:30', 'show_until': ''})
+    check('a planned one is moved to another time; its writer is told', s.get('ann_done') == 'times' and one(m2)['send_at'] == day(2) + ' 07:30:00' and one(m2)['status'] == 'planned' and told('New times: Planned, moved') == 1, s)
+    s = go(out, {**act(out, m2, 'times'), 'send_at': day(-1) + 'T07:30', 'show_until': ''})
+    check('...never to the past', s.get('ann_error') == 'send_past', s)
+    own = planned(adm, 'Admin planned')
+    check('their own planned one has it too', 'ews_announce_times' in page(adm, ann=own, ann_act='reads') and 'ews_announce_times' not in page(hr, ann=m2, ann_act='reads'))
+    go(out, act(out, m2, 'withdraw'))
+    go(adm, act(adm, own, 'withdraw'))
+
+    # Paused in the middle of sending: nothing is lost, nobody is told twice, and others' announcements still go.
+    php("""for($i=0;$i<130;$i++){$u=wp_insert_user(['user_login'=>'anx'.$i,'user_pass'=>'x','user_email'=>'anx'.$i.'@an.example.com']);if(is_wp_error($u))$u=username_exists('anx'.$i);$wpdb->insert($p.'ews_employees',['name'=>'An X'.$i,'domain_name'=>'anx'.$i,'email'=>'anx'.$i.'@an.example.com','wp_user_id'=>$u,'active'=>1,'department_id'=>%d]);}""" % D2)
+    r = draft(hr, title='Big one', body='x', mode='choose', **{'departments[]': [D2]})
+    send(hr, r)
+    m3 = int(r['ann'])
+    count = lambda: int(php("echo (int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$p}ews_notifications WHERE entity='announcement' AND entity_id=%d AND title='Big one'\");" % m3))
+    go(out, act(out, m3, 'pause'))
+    c1, total = count(), len(people(m3, "state='in'"))
+    left = len(people(m3, "todo='new'"))
+    m4 = write(hr, title='Other one', body='x', mode='choose', **{'people[]': [ids['rep'][0]]})
+    drain()
+    tick()
+    check('paused in the middle: the rest wait, and another announcement still goes', count() == c1 and len(people(m3, "todo='new'")) == left and left == total - c1 and any(x['title'] == 'Other one' for x in notes(ids['rep'][1])), (c1, left, total))
+    go(out, act(out, m3, 'resume'))
+    drain()
+    twice = php("echo (int)$wpdb->get_var(\"SELECT COUNT(*) FROM (SELECT user_id FROM {$p}ews_notifications WHERE entity='announcement' AND entity_id=%d AND title='Big one' GROUP BY user_id HAVING COUNT(*)>1) t\");" % m3)
+    check('...shown again: everyone has it, once', count() == total and twice == '0', (count(), total, twice))
+    php("require_once ABSPATH.'wp-admin/includes/user.php';foreach((array)$wpdb->get_col(\"SELECT wp_user_id FROM {$p}ews_employees WHERE domain_name LIKE 'anx%'\") as $u)wp_delete_user((int)$u);$wpdb->query(\"DELETE FROM {$p}ews_employees WHERE domain_name LIKE 'anx%'\");")
+    acts = {x['action'] for x in q("SELECT DISTINCT action FROM {p}ews_audit_log WHERE action LIKE 'announcement%'")}
+    check('all of it is in the audit log', {'announcement_times', 'announcement_paused', 'announcement_resumed', 'announcement_withdrawn'} <= acts, sorted(acts))
 
     # ---------------------------------------------------------------- export
     php("""$wpdb->update($p.'ews_employees',['name'=>'=1+1'],['id'=>%d]);""" % ids['sub'][0])

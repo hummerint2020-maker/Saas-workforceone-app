@@ -11,6 +11,8 @@ if (!defined('ABSPATH')) exit;
  */
 final class AnnouncementRules
 {
+    /** The states of one that was sent: who read it is known. */
+    public const SENT = ['live', 'paused', 'ended', 'withdrawn'];
     public const TITLE_MAX = 150;
     public const BODY_MAX = 5000;
     /** "Remind them" once in this many hours. */
@@ -77,6 +79,31 @@ final class AnnouncementRules
         return [$out, $e];
     }
 
+    /**
+     * Only its times, by whoever manages anyone's: when it is sent (one not sent yet), Confirm by (an important one), Show until. Nothing else is read.
+     * @param array<string,mixed> $post @param object $a the announcement
+     * @return array{0:array<string,string|null>,1:string} confirm_by, show_until and, for a planned one, send_at; the error as in fromPost()
+     */
+    public static function timesFromPost(array $post, object $a, string $now): array
+    {
+        $planned = (string) $a->status === 'planned';
+        $f = ['confirm_by' => null, 'show_until' => null];
+        $bad = '';
+        foreach ((int) $a->important ? ['confirm_by', 'show_until'] : ['show_until'] as $k) {
+            $v = trim((string) ($post[$k] ?? ''));
+            if ($v !== '' && ($f[$k] = self::date($v)) === null) $bad = 'date';
+        }
+        if ($planned && ($f['send_at'] = self::moment(trim((string) ($post['send_at'] ?? '')))) === null) $bad = 'date';
+        if ($bad !== '') return [$f, $bad];
+        // The minute it was planned for may have just come: that alone does not refuse the other dates.
+        if ($planned && $f['send_at'] <= $now && $f['send_at'] !== self::moment((string) $a->send_at)) return [$f, 'send_past'];
+        $check = $f + ['new_too' => (int) $a->new_too];
+        $e = self::datesError($check, $planned ? (string) $f['send_at'] : $now);
+        // A date already gone stays allowed while it is not the one being changed.
+        if ($e === 'confirm_before_send' && !$planned && $f['confirm_by'] === ($a->confirm_by ?: null)) $e = self::datesError(['confirm_by' => null] + $check, $now);
+        return [$f, $e];
+    }
+
     /** Whether the dates still make sense for one sent at $send ('' = yes). @param array<string,mixed> $f confirm_by, show_until, new_too */
     public static function datesError(array $f, string $send): string
     {
@@ -87,7 +114,7 @@ final class AnnouncementRules
         return '';
     }
 
-    /** draft | planned | stopped | live | ended | withdrawn */
+    /** draft | planned | stopped | live | paused | ended | withdrawn */
     public static function state(object $a, string $today): string
     {
         $s = (string) $a->status;
@@ -98,17 +125,25 @@ final class AnnouncementRules
     /**
      * What someone may do with one. $level: all | team | '' (no permission: a reader), $own: they wrote it.
      * see (its page and who read it) | edit | withdraw | plan (change, send or stop one not sent) | remind | export
+     * $manage: they may also change the times of, pause, show again or cancel anyone's: times | pause | resume
      */
-    public static function may(string $action, string $level, bool $own, string $state): bool
+    public static function may(string $action, string $level, bool $own, string $state, bool $manage = false): bool
     {
+        if ($manage) switch ($action) {
+            case 'see': if ($state !== 'draft') return true; break;   // a draft is its writer's alone
+            case 'withdraw': if (in_array($state, ['planned', 'live', 'paused'], true)) return true; break;
+            case 'times': return in_array($state, ['planned', 'live', 'paused', 'ended'], true);
+            case 'pause': return $state === 'live';
+            case 'resume': return $state === 'paused';
+        }
         if ($level !== 'all' && $level !== 'team') return false;
         if (!$own && $level !== 'all') return false;
-        $sent = in_array($state, ['live', 'ended', 'withdrawn'], true);
+        $sent = in_array($state, self::SENT, true);
         switch ($action) {
             case 'see': return $own || $sent || $state === 'planned' || $state === 'stopped';   // a draft is its writer's alone
             case 'export': return $sent;
-            case 'edit': return $own && $state === 'live';
-            case 'withdraw': return $state === 'live' || $state === 'planned';
+            case 'edit': return $own && ($state === 'live' || $state === 'paused');
+            case 'withdraw': return $state === 'live' || $state === 'planned' || $state === 'paused';
             case 'plan': return $own && in_array($state, ['draft', 'planned', 'stopped'], true);
             case 'remind': return $state === 'live';
         }

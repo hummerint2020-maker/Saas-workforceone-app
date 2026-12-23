@@ -186,3 +186,8 @@ Other screen changes:
 - workforce-one/templates/app/announcement-reads.php
 
 Also: `src/Announcements/Grants.php`, `src/Announcements/Hooks.php`, `src/Announcements/Data/WordPressAnnouncementQuery.php`, `templates/admin/roles.php`, `templates/app/announcements-sent.php`, `templates/app/announcements-top.php` and `templates/app/announcement-check.php`, all under `workforce-one/`.
+
+## Answered by the owner (2026-12-23)
+The mockup (https://claude.ai/artifact/XMTwayoKbgfMs3CLg83r2d) is approved: build it. 1. Someone with only this permission sees every announcement
+except drafts, and who read it; no writing, reminding or exporting. 2. The writer may correct the text while it is paused; only a holder shows it again.
+3. "Confirm by" changes too (in the mockup). 4. Shown again quietly: only who had not received the first notification gets it.

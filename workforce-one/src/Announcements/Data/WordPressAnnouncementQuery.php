@@ -71,7 +71,7 @@ final class WordPressAnnouncementQuery implements AnnouncementQuery
         if ($all) $w = "(a.status<>'draft' OR {$w})";
         $rows = (array) $this->db->get_results($this->db->prepare("SELECT a.* FROM {$this->a} a WHERE {$w} ORDER BY FIELD(a.status,'draft','stopped','planned') DESC,COALESCE(a.sent_at,a.send_at,a.updated_at) DESC,a.id DESC LIMIT %d OFFSET %d", $limit, $offset));
         $ids = [];
-        foreach ($rows as $r) { $r->done = 0; $r->total = 0; if ((string) $r->status === 'sent' || (string) $r->status === 'withdrawn') $ids[] = (int) $r->id; }
+        foreach ($rows as $r) { $r->done = 0; $r->total = 0; if (in_array((string) $r->status, ['sent', 'paused', 'withdrawn'], true)) $ids[] = (int) $r->id; }
         if (!$ids) return $rows;
         $n = [];
         // Someone who left before reading it is not counted; one who read it and left later is (as ReadStats counts).

@@ -227,12 +227,13 @@ KEY announcement_id (announcement_id)
 
     public function outbox(string $now, int $limit): array
     {
-        return (array) $this->db->get_results($this->db->prepare("SELECT * FROM {$this->p} WHERE todo IN ('new','again','remind') AND todo_at<=%s ORDER BY todo_at ASC,id ASC LIMIT %d", $now, $limit));
+        // Those of a paused one wait in the table until it is shown again, and hold back nobody else's.
+        return (array) $this->db->get_results($this->db->prepare("SELECT p.* FROM {$this->p} p LEFT JOIN {$this->a} a ON a.id=p.announcement_id WHERE p.todo IN ('new','again','remind') AND p.todo_at<=%s AND COALESCE(a.status,'')<>'paused' ORDER BY p.todo_at ASC,p.id ASC LIMIT %d", $now, $limit));
     }
 
     public function outboxLeft(string $now): bool
     {
-        return (bool) $this->db->get_var($this->db->prepare("SELECT id FROM {$this->p} WHERE todo IN ('new','again','remind') AND todo_at<=%s LIMIT 1", $now));
+        return (bool) $this->db->get_var($this->db->prepare("SELECT p.id FROM {$this->p} p LEFT JOIN {$this->a} a ON a.id=p.announcement_id WHERE p.todo IN ('new','again','remind') AND p.todo_at<=%s AND COALESCE(a.status,'')<>'paused' LIMIT 1", $now));
     }
 
     public function claim(int $personId, string $todo, string $now, int $round): ?bool

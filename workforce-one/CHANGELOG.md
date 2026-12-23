@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.31.208
+### Announcements: managing anyone's (owner, 2026-12-23)
+- A new permission on Roles & Permissions, "Announcements: change times, pause or cancel anyone's", for a role or one person. Administrators have
+  it from the start. Whoever has it changes when a planned one is sent, "Confirm by" and "Show until", pauses one that was sent and shows it
+  again, or cancels it, whoever wrote it. It does not let them write, change a text, remind or export.
+- A paused one leaves everyone's list and keeps who read and confirmed it. Shown again, it returns as it was and nobody is notified twice;
+  whoever its notification had not reached yet gets it then. Its writer can correct the text while it is paused.
+- The writer is told when someone else withdraws, pauses, shows again or changes the times of theirs.
+- The second tab is "Sent" for whoever sees everyone's announcements, not "Sent by you".
+
 ## 3.31.207
 ### A press is felt (owner, 2026-12-23: "any button I press does not make me feel I pressed it")
 - The whole employee app: a button, a menu item or a link gets a little smaller and darker while the finger is on it, on iPhone too. A link

@@ -34,7 +34,7 @@ const O = "['ews_feature_announcements','ews_announcements_made','ews_announce_g
     };
     const laila = await login('anblaila'), nour = await login('anbnour');
     const A = '/app/?ews_view=announcements';
-    const views = { home: [laila, '/app/'], list: [laila, A], open: [laila, A + '&ann=' + id.imp], photo: [laila, A + '&ann=' + id.office], write: [nour, A + '&ann_act=new'], reads: [nour, A + '&ann_act=reads&ann=' + id.imp], edit: [nour, A + '&ann_act=edit&ann=' + id.imp], sent: [nour, A + '&ann_tab=sent'], planned: [nour, A + '&ann_act=reads&ann=' + id.plan] };
+    const views = { home: [laila, '/app/'], list: [laila, A], open: [laila, A + '&ann=' + id.imp], photo: [laila, A + '&ann=' + id.office], write: [nour, A + '&ann_act=new'], reads: [nour, A + '&ann_act=reads&ann=' + id.imp], paused: [nour, A + '&ann_act=reads&ann=' + id.paused], planned: [nour, A + '&ann_act=reads&ann=' + id.plan], sent: [nour, A + '&ann_tab=sent&ann_by=all'], gone: [laila, A + '&ann=' + id.paused], edit: [nour, A + '&ann_act=edit&ann=' + id.imp], sent: [nour, A + '&ann_tab=sent'], planned: [nour, A + '&ann_act=reads&ann=' + id.plan] };
 
     // reading: before anything opens one
     await laila.goto(B + A); await laila.waitForTimeout(300);
@@ -48,6 +48,7 @@ const O = "['ews_feature_announcements','ews_announcements_made','ews_announce_g
         for (const [k, [p, url]] of Object.entries(views)) {
           await p.setViewportSize({ width: w, height: 860 }); await p.goto(B + url, { waitUntil: 'load' });
           if (k === 'write') await p.locator('.an-seg label').last().click();
+          if (['reads', 'paused', 'planned'].includes(k)) await p.evaluate(() => document.querySelectorAll('.an-wd').forEach(d => { d.open = true; }));
           await p.waitForTimeout(k === 'write' ? 250 : 60);
           if (process.env.AN_SHOTS) await p.screenshot({ path: `${process.env.AN_SHOTS}/an-${mode}-${w}-${k}.png`, fullPage: true });
           const m = await p.evaluate(() => { window.scrollTo(300, 0);
@@ -116,6 +117,13 @@ const O = "['ews_feature_announcements','ews_announcements_made','ews_announce_g
     await nour.goto(B + A + '&ann_act=edit&ann=' + id.imp, { waitUntil: 'load' });
     await nour.check('#an-again');
     check('the button says what it does', (await nour.locator('[data-an-save]').textContent()).trim() === 'Save and ask again');
+
+    // pausing it and showing it again
+    await nour.goto(B + A + '&ann_act=reads&ann=' + id.imp, { waitUntil: 'load' });
+    await nour.locator('.an-wd summary', { hasText: 'Pause it' }).click(); await nour.locator('button', { hasText: 'Yes, pause it' }).click(); await nour.waitForURL(/ann_done=paused/);
+    check('paused from its page', await nour.locator('.an-pz .an-pri').isVisible() && await nour.locator('.an-k.is-paused').isVisible());
+    await nour.locator('.an-pz .an-pri').click(); await nour.waitForURL(/ann_done=resumed/);
+    check('...and shown again', !(await nour.locator('.an-pz').count()) && php(`echo $wpdb->get_var("SELECT status FROM {$p}ews_announcements WHERE id=${id.imp}");`) === 'sent');
 
     // no JavaScript
     const plain = await login('anbnour', false);

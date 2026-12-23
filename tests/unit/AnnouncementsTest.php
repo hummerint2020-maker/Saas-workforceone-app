@@ -89,6 +89,47 @@ final class AnnouncementsTest extends TestCase
         $this->assertFalse(R::may('nothing', 'all', true, 'live'));
     }
 
+    public function testManagingAnyones(): void
+    {
+        $states = ['draft', 'planned', 'stopped', 'live', 'paused', 'ended', 'withdrawn'];
+        $yes = ['times' => ['planned', 'live', 'paused', 'ended'], 'pause' => ['live'], 'resume' => ['paused'], 'withdraw' => ['planned', 'live', 'paused'],
+            'see' => ['planned', 'stopped', 'live', 'paused', 'ended', 'withdrawn']];
+        foreach ($states as $st) {
+            foreach ($yes as $act => $in) foreach (['', 'team', 'all'] as $level) $this->assertSame(in_array($st, $in, true), R::may($act, $level, false, $st, true), "manage, $level, someone else's: $act $st");
+            foreach (['edit', 'plan', 'remind', 'export'] as $act) foreach ([true, false] as $own) $this->assertFalse(R::may($act, '', $own, $st, true), "manage lets nobody write: $act $st");
+            foreach (['times', 'pause', 'resume'] as $act) foreach (['', 'team', 'all'] as $level) foreach ([true, false] as $own) $this->assertFalse(R::may($act, $level, $own, $st), "without it: $act $level $st");
+        }
+        $this->assertTrue(R::may('edit', 'team', true, 'paused'), 'its writer may correct a paused one');
+        $this->assertFalse(R::may('edit', 'all', false, 'paused', true));
+        $this->assertTrue(R::may('withdraw', 'all', false, 'paused'));
+        $this->assertTrue(R::may('export', 'all', false, 'paused'));
+        $this->assertFalse(R::may('remind', 'all', true, 'paused', true));
+        $this->assertTrue(R::may('see', 'team', true, 'draft', true));
+        $this->assertSame('paused', R::state((object) ['status' => 'paused', 'show_until' => '2020-01-01'], '2026-12-22'));
+        $this->assertFalse(R::reminderDue((object) ['status' => 'paused', 'important' => 1, 'confirm_by' => '2026-12-24', 'show_until' => null, 'round_at' => '2026-12-20 10:00:00'], '2026-12-23 10:00:00'));
+    }
+
+    public function testTimesOnly(): void
+    {
+        $now = '2026-12-22 10:00:00';
+        $plan = (object) ['status' => 'planned', 'important' => 1, 'new_too' => 0, 'send_at' => '2026-12-24 09:00:00', 'confirm_by' => '2026-12-26', 'show_until' => null];
+        $p = ['send_at' => '2026-12-23T08:30', 'confirm_by' => '2026-12-25', 'show_until' => '2026-12-30', 'title' => 'x', 'status' => 'sent'];
+        $this->assertSame([['confirm_by' => '2026-12-25', 'show_until' => '2026-12-30', 'send_at' => '2026-12-23 08:30:00'], ''], R::timesFromPost($p, $plan, $now), 'the times and nothing else');
+        $err = static function (array $x, object $a) use ($p, $now) { return R::timesFromPost($x + $p, $a, $now)[1]; };
+        $this->assertSame('send_past', $err(['send_at' => '2026-12-22T09:00'], $plan));
+        $this->assertSame('date', $err(['send_at' => ''], $plan));
+        $this->assertSame('date', $err(['show_until' => '2026-02-30'], $plan));
+        $this->assertSame('confirm_before_send', $err(['send_at' => '2026-12-26T09:00'], $plan));
+        $this->assertSame('until_before_confirm', $err(['show_until' => '2026-12-24'], $plan));
+        $this->assertSame('', R::timesFromPost(['send_at' => '2026-12-24T09:00', 'confirm_by' => '2026-12-26', 'show_until' => '2026-12-28'], $plan, '2026-12-24 09:01:00')[1], 'its time just came: the other dates may still change');
+        $live = (object) ['status' => 'sent', 'important' => 1, 'new_too' => 0, 'send_at' => null, 'confirm_by' => '2026-12-20', 'show_until' => '2026-12-21'];
+        $this->assertSame([['confirm_by' => '2026-12-20', 'show_until' => '2026-12-30'], ''], R::timesFromPost(['confirm_by' => '2026-12-20', 'show_until' => '2026-12-30'], $live, $now), 'an ended one, later; a day already gone may stay');
+        $this->assertSame('confirm_before_send', $err(['confirm_by' => '2026-12-19'], $live));
+        $this->assertSame('until_before_confirm', $err(['confirm_by' => '2026-12-20', 'show_until' => '2026-12-21'], $live), 'still ended');
+        $this->assertNull(R::timesFromPost(['confirm_by' => '2026-12-25', 'show_until' => ''], (object) (['important' => 0, 'confirm_by' => null] + (array) $live), $now)[0]['confirm_by'], 'an ordinary one has none');
+        $this->assertSame('new_needs_until', $err(['show_until' => ''], (object) (['new_too' => 1] + (array) $live) ) ?: 'x');
+    }
+
     public function testReminder(): void
     {
         $a = (object) ['status' => 'sent', 'important' => 1, 'confirm_by' => '2026-12-24', 'show_until' => null, 'round_at' => '2026-12-22 10:00:00'];
@@ -157,6 +198,9 @@ final class AnnouncementsTest extends TestCase
 
     public function testGrants(): void
     {
+        $this->assertSame([1 => 'manage', 2 => 'team_manage', 3 => 'all_manage'], G::clean([3 => 'all_manage', 1 => 'manage', 2 => 'team_manage', 4 => 'manage_all']));
+        $this->assertSame(['', 'team', 'all'], [G::level(false, false, 'manage'), G::level(false, false, 'team_manage'), G::level(false, false, 'all_manage')]);
+        $this->assertSame([true, true, true, false, false, false], array_map([G::class, 'manages'], ['manage', 'team_manage', 'all_manage', 'team', 'all', '']));
         $now = G::clean(['7' => 'all', '3' => 'team', '0' => 'all', '9' => 'root']);
         $this->assertSame([3 => 'team', 7 => 'all'], $now);
         $this->assertSame([5 => 'team', 7 => 'team'], G::fromPost($now, ['3' => 'remove', '7' => 'team', '8' => 'all'], 5, 'x'), 'someone not listed cannot be slipped in');

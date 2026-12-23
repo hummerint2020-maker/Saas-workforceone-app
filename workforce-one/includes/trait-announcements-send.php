@@ -12,9 +12,19 @@ use WorkforceOne\Announcements\Audience;
  */
 trait EWS_Announcements_Send_Trait {
 
+    /** ews_announcements_made: 1 the tables, 2 also the roles' default tick of ews_announce_manage (3.31.208). */
+    private static $announce_made=2;
+
     /** The job, only while on (no query while off). */
     public function announce_schedule(){
         if(!$this->announce_on())return;
+        if((int)get_option('ews_announcements_made')<self::$announce_made)$this->ews_with_lock('announce_roles',function(){
+            // A site that had it on before the permission existed: the roles get its default tick, once. A tick removed by hand stays removed.
+            wp_cache_delete('alloptions','options');
+            if((int)get_option('ews_announcements_made')>=self::$announce_made)return;
+            $this->ensure_roles_permissions();
+            update_option('ews_announcements_made',self::$announce_made,true);
+        },null,0);
         if(wp_next_scheduled('ews_announce_tick')===false)wp_schedule_event(time()+150,'ews_auto_five_minutes','ews_announce_tick');
     }
 
@@ -72,6 +82,7 @@ trait EWS_Announcements_Send_Trait {
         $ok=$store->begin();
         foreach($ok?$rows:[] as $r){
             $a=$anns[(int)$r->announcement_id];$p=$people[(int)$r->employee_id]??null;$todo=(string)$r->todo;
+            if($a && (string)$a->status==='paused')continue;   // paused since the list was read: it keeps its place
             $live=$a && Rules::state($a,$today)==='live' && $p && (int)$p->wp_user_id;
             // On leave: asked again tomorrow morning, and so on until they are back.
             if($live && $todo==='remind' && isset($away[(int)$r->employee_id])){$store->defer((int)$r->id,Rules::addDays($today,1).' '.Rules::REMIND_AT.':00');continue;}
@@ -110,14 +121,35 @@ trait EWS_Announcements_Send_Trait {
         return $id>0 || !$this->notification_in_app_allowed('announcement');
     }
 
-    /** Its writer hears why a planned one was not sent. */
+    /** Its writer hears why a planned one was not sent, and what someone else did with theirs: withdrawn | paused | resumed | times. */
     private function announce_tell_writer($a,$why){
         $uid=$this->announce_author_uid($a);
         if(!$uid)return;
         $switched=switch_to_locale(get_user_locale($uid));
-        if($why==='withdrawn')$this->notify($uid,'announcement',sprintf(/* translators: %s: the announcement's title */__('Withdrawn: %s','workforce-one'),(string)$a->title),__('Someone who manages announcements withdrew it. It is no longer in anyone\'s list; who read it stays.','workforce-one'),['entity_id'=>(int)$a->id,'url'=>$this->announce_url(['ann'=>(int)$a->id,'ann_act'=>'reads']),'whatsapp'=>false]);
+        $title=(string)$a->title;$m=null;
+        /* translators: %s: the announcement's title */
+        if($why==='withdrawn')$m=[sprintf(__('Withdrawn: %s','workforce-one'),$title),__('Someone who manages announcements withdrew it. It is no longer in anyone\'s list; who read it stays.','workforce-one')];
+        /* translators: %s: the announcement's title */
+        elseif($why==='paused')$m=[sprintf(__('Paused: %s','workforce-one'),$title),__('Someone who manages announcements paused it. Nobody sees it until they show it again. You can correct its text in the meantime.','workforce-one')];
+        /* translators: %s: the announcement's title */
+        elseif($why==='resumed')$m=[sprintf(__('Shown again: %s','workforce-one'),$title),__('It is back in everyone\'s list as it was.','workforce-one')];
+        /* translators: %s: the announcement's title */
+        elseif($why==='times')$m=[sprintf(__('New times: %s','workforce-one'),$title),$this->announce_times_text($a)];
+        if($m)$this->notify($uid,'announcement',$m[0],$m[1],['entity_id'=>(int)$a->id,'url'=>$this->announce_url(['ann'=>(int)$a->id,'ann_act'=>'reads']),'whatsapp'=>false]);
         else $this->notify($uid,'announcement',sprintf(/* translators: %s: the announcement's title */__('Not sent: %s','workforce-one'),(string)$a->title),$this->announce_stop_text($why),['entity_id'=>(int)$a->id,'url'=>$this->announce_url(['ann_tab'=>'sent']),'whatsapp'=>false]);
         if($switched)restore_previous_locale();
+    }
+
+    /** "Sends Thu 24 Dec, 9:00 am · Confirm by … · Shown until …" */
+    private function announce_times_text($a){
+        $t=[];
+        /* translators: %s: day and time */
+        if((string)$a->status==='planned')$t[]=sprintf(__('Sends %s','workforce-one'),$this->announce_when($a->send_at,true));
+        /* translators: %s: a day */
+        if($a->confirm_by)$t[]=sprintf(__('Confirm by %s','workforce-one'),$this->announce_day($a->confirm_by));
+        /* translators: %s: a day */
+        $t[]=$a->show_until?sprintf(__('Shown until %s.','workforce-one'),$this->announce_day($a->show_until)):__('No last day.','workforce-one');
+        return implode(' · ',$t);
     }
 
     /** WP-Cron, every five minutes while on. */

@@ -14367,8 +14367,8 @@ msgstr "لفريقه فقط"
 msgid "Give announcements to one person"
 msgstr "امنح صلاحية الإعلانات لشخص معيّن"
 
-msgid "Whatever their role is. They get announcements only; nothing else changes for them. \"Their own team\" is everyone under them in the organization chart."
-msgstr "مهما كان دوره. يحصل على الإعلانات فقط، ولا يتغير أي شيء آخر عنده. «فريقه» هم كل من تحته في الهيكل التنظيمي."
+msgid "Whatever their role is. They get announcements only; nothing else changes for them. \"Their own team\" is everyone under them in the organization chart. \"Manage\" is to change the times of any announcement, pause it, show it again or cancel it."
+msgstr "مهما كان دوره. يحصل على الإعلانات فقط، ولا يتغير أي شيء آخر عنده. «فريقه» هم كل من تحته في الهيكل التنظيمي. و«الإدارة» هي تغيير مواعيد أي إعلان، وإيقافه مؤقتًا، وإعادة إظهاره، وإلغاؤه."
 
 msgid "That person was not found. Choose a name from the list."
 msgstr "لم يتم العثور على هذا الشخص. اختر اسمًا من القائمة."
@@ -14831,3 +14831,90 @@ msgstr "المُرسلة"
 
 msgid "Someone who manages announcements withdrew it. It is no longer in anyone's list; who read it stays."
 msgstr "سحبه أحد المسؤولين عن الإعلانات. لم يعد في قائمة أحد، ويبقى سجل من قرأه."
+
+msgid "The new times are saved."
+msgstr "حُفظت المواعيد الجديدة."
+
+msgid "Paused. Nobody sees it until it is shown again."
+msgstr "توقف مؤقتًا. لا يراه أحد إلى أن يُعاد إظهاره."
+
+msgid "It is back in everyone's list."
+msgstr "عاد إلى قائمة الجميع."
+
+#, php-format
+msgid "The change is saved. %s are asked again when it is shown again."
+msgstr "حُفظ التعديل. سيُطلب من %s التأكيد من جديد عند إعادة إظهاره."
+
+msgid "Its last day has passed. Choose a later \"Show until\" first, then show it again."
+msgstr "انتهى آخر يوم له. اختر «يظهر حتى» بتاريخ لاحق أولًا، ثم أظهره من جديد."
+
+msgid "This announcement is paused for now."
+msgstr "هذا الإعلان متوقف مؤقتًا."
+
+#, php-format
+msgid "Paused: %s"
+msgstr "متوقف مؤقتًا: %s"
+
+msgid "Someone who manages announcements paused it. Nobody sees it until they show it again. You can correct its text in the meantime."
+msgstr "أوقفه مؤقتًا أحد المسؤولين عن الإعلانات. لا يراه أحد إلى أن يعيد إظهاره. يمكنك تصحيح نصه حتى ذلك الحين."
+
+#, php-format
+msgid "Shown again: %s"
+msgstr "عاد للظهور: %s"
+
+msgid "It is back in everyone's list as it was."
+msgstr "عاد إلى قائمة الجميع كما كان."
+
+#, php-format
+msgid "New times: %s"
+msgstr "مواعيد جديدة: %s"
+
+msgid "No last day."
+msgstr "بلا آخر يوم."
+
+#, php-format
+msgid "Paused: %s. Nobody sees it now."
+msgstr "متوقف مؤقتًا: %s. لا يراه أحد الآن."
+
+msgid "It returns to everyone's list as it was, and nobody is notified twice."
+msgstr "يعود إلى قائمة الجميع كما كان، ولا يصل إشعار ثانٍ لأحد."
+
+msgid "Show it again"
+msgstr "أظهره من جديد"
+
+msgid "Whoever manages announcements can show it again."
+msgstr "يمكن للمسؤول عن الإعلانات إعادة إظهاره."
+
+msgid "Pause it"
+msgstr "أوقفه مؤقتًا"
+
+msgid "It leaves everyone's list until you show it again. Who read and confirmed it stays as it is."
+msgstr "يختفي من قائمة الجميع إلى أن تعيده. سجل من قرأه وأكّده يبقى كما هو."
+
+msgid "Yes, pause it"
+msgstr "نعم، أوقفه مؤقتًا"
+
+msgid "Change its times"
+msgstr "غيّر مواعيده"
+
+msgid "The text does not change."
+msgstr "النص لا يتغيّر."
+
+msgid "The text does not change, and its writer is told the new times."
+msgstr "النص لا يتغيّر، ويصل كاتبه إشعار بالمواعيد الجديدة."
+
+msgid "Save the times"
+msgstr "حفظ المواعيد"
+
+msgid "Manage anyone's, without writing"
+msgstr "إدارة إعلانات الجميع، من غير كتابة"
+
+msgid "To anyone, and manage anyone's"
+msgstr "للجميع، وإدارة إعلانات الجميع"
+
+msgid "To their own team, and manage anyone's"
+msgstr "لفريقه، وإدارة إعلانات الجميع"
+
+msgctxt "announcement"
+msgid "Paused"
+msgstr "متوقف مؤقتًا"
