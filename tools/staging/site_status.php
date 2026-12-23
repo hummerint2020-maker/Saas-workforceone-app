@@ -40,7 +40,10 @@ $wfo_out('users', sprintf('company_admin=%d administrator=%d employee=%d', (int)
 
 // Today on the site's own clock.
 $wfo_today = wp_date('Y-m-d');
-$wfo_out('attendance', 'events today=' . (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wfo_p}ews_time_logs WHERE work_date = %s", $wfo_today))); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+$wfo_all = $wpdb->get_row("SELECT COUNT(*) AS c, MAX(id) AS last_id FROM {$wfo_p}ews_time_logs", ARRAY_A); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+$wfo_out('attendance', sprintf('events today=%d total=%d last_id=%d',
+    (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wfo_p}ews_time_logs WHERE work_date = %s", $wfo_today)), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    (int) ($wfo_all['c'] ?? 0), (int) ($wfo_all['last_id'] ?? 0)));
 $wfo_alerts = $wpdb->get_results($wpdb->prepare(
     "SELECT n.user_id, COUNT(*) AS c FROM {$wfo_p}ews_notifications n WHERE n.title = %s AND n.created_at >= %s GROUP BY n.user_id", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     'Extended Break Alert',
@@ -54,13 +57,17 @@ foreach ((array) $wfo_alerts as $wfo_row) {
     $wfo_to[$wfo_key] += (int) $wfo_row['c'];
 }
 $wfo_out('break alerts', sprintf('today to company_admin=%d administrator=%d others=%d', $wfo_to['company_admin'], $wfo_to['administrator'], $wfo_to['other']));
-$wfo_next = wp_next_scheduled('ews_license_tick');
-$wfo_out('next licence', $wfo_next ? gmdate('Y-m-d H:i', (int) $wfo_next) . ' UTC' : 'not scheduled');
-// One break-alert event per open break, each with its own argument, so count them across the cron array.
+// Both hooks have events with different arguments (the 12-hour tick, 'soon', 'retry', 'at'; one alert per open
+// break), which wp_next_scheduled() without arguments misses, so read the whole cron array.
+$wfo_ticks = [];
 $wfo_breaks = [];
 foreach ((array) _get_cron_array() as $wfo_at => $wfo_hooks) {
+    foreach ((array) ($wfo_hooks['ews_license_tick'] ?? []) as $wfo_event) {
+        $wfo_ticks[] = (int) $wfo_at;
+    }
     foreach ((array) ($wfo_hooks['ews_break_manager_escalation'] ?? []) as $wfo_event) {
         $wfo_breaks[] = (int) $wfo_at;
     }
 }
+$wfo_out('next licence', $wfo_ticks === [] ? 'not scheduled' : gmdate('Y-m-d H:i', min($wfo_ticks)) . ' UTC');
 $wfo_out('break alerts due', $wfo_breaks === [] ? 'none' : count($wfo_breaks) . ', first ' . gmdate('Y-m-d H:i', min($wfo_breaks)) . ' UTC');
