@@ -166,6 +166,9 @@ final class PickRepair
                 return ['pick' => ['query' => 'none', 'reason' => 'unclear', 'language' => $ar ? 'ar' : 'en',
                     'clarify' => $ar ? 'تقصد النهارده ولا ' . self::DAYS_AR[$n] . ' اللي فات؟' : 'Do you mean today or last ' . ucfirst(ReportQueries::WEEKDAYS[$n]) . '?'], 'notes' => [], 'problem' => ''];
             }
+            // "Last Wednesday" worked out by the AI as a date a week too early: worked out here instead, unless the question writes the date.
+            if (isset($pick['date'], $pick['weekday']) && $pick['date'] < $ctx['today'] && self::passed($text) && !preg_match('/\d/', $text) && !preg_match(self::MANY_DAYS, $text) && !preg_match(self::WEEK, $text)
+                && preg_match('/^\d{4}-\d{2}-\d{2}$/', $pick['date']) && ReportQueries::WEEKDAYS[(int) gmdate('w', (int) strtotime($pick['date'] . ' 12:00'))] === strtolower($pick['weekday'])) unset($pick['date']);
             if (isset($pick['weekday']) && (!isset($pick['date']) || $pick['date'] === $ctx['today'])) {
                 $passed = self::passed($text);
                 $n = array_search(strtolower($pick['weekday']), ReportQueries::WEEKDAYS, true);

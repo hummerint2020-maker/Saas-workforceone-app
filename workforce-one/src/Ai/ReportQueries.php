@@ -208,6 +208,9 @@ final class ReportQueries
     public static function answerLanguage(?array $pick, string $text): string
     {
         $l = is_array($pick) ? ($pick['language'] ?? null) : null;
+        // Plain English is answered in English whatever was picked (3.31.212); Franco-Arabic has none of these words, or has its own beside them.
+        if ($l === 'ar' && self::language($text) === 'en' && preg_match('/\b(?:who|whose|which|what|how|the|was|were|is|are|has|have|did|does|of|in|this|last)\b/i', $text)
+            && !preg_match('/\b(?:meen|min|el|elly|elli|da|di|dah|kam|aktar|shahr|esbo\w*|youm|yom|ennaharda|enaharda|embare7|leih|leh|fat|3\w+|\w*[a-z][2356789][a-z]\w*)\b/i', $text)) return 'en';
         return in_array($l, ['ar', 'en'], true) ? (string) $l : self::language($text);
     }
 

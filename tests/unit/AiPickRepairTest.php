@@ -340,6 +340,8 @@ final class AiPickRepairTest extends TestCase
         foreach (['مين أكتر واحد ملتزم في الوقت الحالي؟', 'Who was the most committed in early December?'] as $q) $this->assertSame('commitment_rate', $run(['metric' => 'commitment_rate', 'sort' => 'desc', 'limit' => 1], $q)['metric'], $q);
         $this->assertSame('absent', $run(['metric' => 'absent', 'sort' => 'desc', 'limit' => 1], 'مين أكتر واحد بيغيب ومش ملتزم؟')['metric']);
         $this->assertSame([0, 1, 1], [$run(['metric' => 'absent', 'op' => 'gt', 'value' => 1], 'مين غاب امبارح؟')['value'], $run(['metric' => 'absent', 'op' => 'gt', 'value' => 1], 'مين غاب أكتر من مرة؟')['value'], $run(['metric' => 'absent', 'op' => 'gt', 'value' => 1], 'Who was absent more than once?')['value']]);
+        $this->assertSame('2026-12-21', $run(['metric' => 'absent', 'date' => '2026-12-14', 'weekday' => 'monday'], 'مين غاب الاتنين اللي فات؟')['start']);
+        foreach (['Who was late more than 3 times this month?' => 'en', 'Who will be late tomorrow?' => 'en', 'meen et2akhar ennaharda?' => 'ar', 'el ghiab kam el shahr da?' => 'ar', 'meen 3ando agazat?' => 'ar', 'مين اتأخر last month؟' => 'ar'] as $q => $l) $this->assertSame($l, Q::answerLanguage(['language' => 'ar'], $q), $q);
         // 7. The team, not also the department of the same name.
         $p = $run(['query' => 'attendance_totals', 'metric' => 'late', 'team' => 't1', 'place' => 'فريق المبيعات'], 'تأخير فريق المبيعات', self::DEPTS, ['t1' => 'Sales']);
         $this->assertSame([0, 'Field'], [$p['department'], $p['team']]);

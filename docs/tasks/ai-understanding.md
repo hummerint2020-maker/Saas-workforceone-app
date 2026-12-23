@@ -337,3 +337,7 @@ figures computed separately from the seed. The figures matched each time they we
 of ten names came back without its words (thinking used the 1,024 tokens); "every day without absence" named someone on leave all month;
 one department shown and called the only one; "who worked from home on Sunday" read as next Sunday; "came early" read as left early;
 "there is nobody else" when there was; two departments at the same rounded rate, ordered by days.
+
+Measured on `gemini-3.1-flash-lite` too (what the plugin moves to when the first model's daily limit is reached), before its last fixes: 94 of
+101 right, language 97. Five of the seven misses were one habit ("who was absent" picked as "more than once"), now put right, as are the
+language and "last Wednesday"; those ten were asked again and nine came right (an English question with no answer is refused without a suggestion, which came in Arabic). The first model's free daily limit (500) was used up: to be finished on 2026-12-24.
