@@ -176,6 +176,7 @@ final class AiAnswersTest extends TestCase
         $this->assertSame(['Ali Zaki was late 6 times, 2 h 15 min in all.', 'Sales has 3 of the 6.', '75% of late arrivals come from three people.'], $r['points'], 'someone else\'s number, a made-up number, a repeat and a fourth point are left out');
         $this->assertTrue(A::namedNumbersOk('وAli Zaki ٦ مرات', $sent));
         $this->assertFalse(A::namedNumbersOk('وAli Zaki ٥ مرات', $sent));
+        $this->assertFalse(A::namedNumbersOk('Ali Zaki was late 23 times', $sent), 'how many people there are is not a figure of his');
         $this->assertTrue(A::namedNumbersOk('Ali Zaki has 6 of the 20 late arrivals', $sent), 'the totals are allowed beside a name');
         $bad = A::readAnswer(['answer' => '77 people were late.', 'points' => ['Sales has 3 of the 6.']], $sent);
         $this->assertSame(['text' => '', 'points' => [], 'status' => 'withheld'], $bad, 'a wrong main answer still withholds everything');

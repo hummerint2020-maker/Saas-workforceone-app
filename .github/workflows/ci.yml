@@ -221,6 +221,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_requests.py "$S"
       - name: Leave attachments (off by default; refused on an exposed server; required types; photos without EXIF; who may open them; add/remove while waiting; retention)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_files.py "$S"
+      - name: AI on reports (off by default, the key, a question, what is sent, scope, limits, failures, the weekly summary)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_reports.py "$S"
       - name: AI on reports part 2 (sub-switches off by default; requests counted as the Hub, overdue with whom; the schedule, the plan against attendance, final-week changes; the future refused; nothing private sent)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_reports_2.py "$S"
       - name: AI on reports with Groq (Gemini stays the default; Groq needs a sealed key; the key only in its header; whole lists shown, 20 rows explained; Groq's refusals)

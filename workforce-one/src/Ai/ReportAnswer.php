@@ -199,7 +199,7 @@ final class ReportAnswer
             if ($any) foreach (array_keys($others) as $n) $any = $any && !$has($t, (string) $n);
             if ($any) $about[] = (string) $f;
         }
-        foreach (['totals', 'previous', 'headline', 'filter', 'period', 'period_label', 'rows_total', 'people'] as $k) if (isset($sent[$k])) $about[] = $sent[$k];
+        foreach (['totals', 'previous', 'headline', 'filter', 'period', 'period_label', 'rows_total'] as $k) if (isset($sent[$k])) $about[] = $sent[$k];
         // The names' own digits ("Ali 2") are not figures.
         $about[] = array_keys($names);
         $allowed = self::allowed($about, false);
