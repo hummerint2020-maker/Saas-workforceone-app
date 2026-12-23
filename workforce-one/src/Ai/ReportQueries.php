@@ -18,7 +18,9 @@ if (!defined('ABSPATH')) exit;
 final class ReportQueries
 {
     public const QUERIES = ['attendance_totals', 'attendance_people', 'attendance_trend', 'leave_totals', 'leave_people', 'none'];
-    public const ATTENDANCE = ['attendance_rate', 'punctuality_rate', 'present', 'late', 'absent', 'late_minutes', 'early_minutes', 'missing_sign_out'];
+    public const ATTENDANCE = ['attendance_rate', 'punctuality_rate', 'present', 'late', 'absent', 'late_minutes', 'early_minutes', 'missing_sign_out', 'commitment_rate', 'worked_minutes'];
+    /** 3.31.212: computed for a question about them only, so the other tables keep their columns. */
+    public const ON_ASK = ['commitment_rate', 'worked_minutes'];
     public const TREND = ['rate', 'present', 'late', 'absent'];
     public const LEAVE = ['leave_days', 'approved_requests', 'pending_requests'];
     public const PERIODS = ['today', 'yesterday', 'this_week', 'last_week', 'this_month', 'last_month', 'custom'];
@@ -88,7 +90,7 @@ final class ReportQueries
             . "STEPS\n"
             . "1. WHO or HOW MUCH? \"who\" (مين, من, meen) = a *_people query" . ($sc ? ' (or schedule_day with category)' : '') . ". A total, a rate, \"how many days\" (كام, نسبة) = *_totals. \"which department\" (أنهي قسم) or ranking departments = *_totals with group_by.\n"
             . "2. METRIC: always the thing the question asks about, one of those beside the chosen query. اتأخر, تأخير, latest employees = late (times). دقايق أو ساعات التأخير = late_minutes. غاب, غياب, absent = absent (a department absent \"how many days\" is absent too, never leave). "
-            . "مشي بدري = early_minutes. مسجلش انصراف, missed a sign-out = missing_sign_out. الالتزام بالمواعيد, punctuality = punctuality_rate. نسبة الحضور = attendance_rate. جه في ميعاده, who arrived on time = present. إجازة, أجازات, agazat, leave = leave_days. A leave request not approved yet (معلقة, متوافقش عليها) = pending_requests.\n"
+            . "مشي بدري = early_minutes. مسجلش انصراف, missed a sign-out = missing_sign_out. ملتزم, الالتزام, multazem, committed = commitment_rate (days on time out of the days they had to come); the most committed = sort desc, not committed (مش ملتزم, the least committed) = sort asc. الالتزام بالمواعيد, punctuality = punctuality_rate. ساعات الشغل, worked hours = worked_minutes. نسبة الحضور = attendance_rate. جه في ميعاده, who arrived on time = present. إجازة, أجازات, agazat, leave = leave_days. A leave request not approved yet (معلقة, متوافقش عليها) = pending_requests.\n"
             . "3. CONDITION: \"more than 3\" = op gt, value 3. \"at least 3\" = gte. \"3 times\" exactly = eq. \"never\" = eq 0. \"who was late, absent, missing a sign-out, has pending requests\" with no number = op gt, value 0. "
             . "A ranking (أكتر واحد, the most, top 5) has op none, sort desc and limit. A total has op none.\n"
             . "4. PERIOD: a preset when it fits. One day = date (YYYY-MM-DD), or weekday, with this_week or last_week when said. Other ranges = custom with start and end, at most 93 days, never after today" . ($sc ? ' except in the schedule, which reaches the end of next week (next_week)' : '') . '. '
@@ -115,6 +117,7 @@ final class ReportQueries
         ['مين اتأخر أكتر من ٣ مرات الشهر ده؟', ['query' => 'attendance_people', 'metric' => 'late', 'op' => 'gt', 'value' => 3, 'period' => 'this_month', 'language' => 'ar'], ''],
         ['مين غاب الأسبوع اللي فات؟', ['query' => 'attendance_people', 'metric' => 'absent', 'op' => 'gt', 'value' => 0, 'period' => 'last_week', 'language' => 'ar'], ''],
         ['مين أكتر ٣ اتأخروا الشهر ده؟', ['query' => 'attendance_people', 'metric' => 'late', 'op' => 'none', 'sort' => 'desc', 'limit' => 3, 'period' => 'this_month', 'language' => 'ar'], ''],
+        ['مين أكتر واحد مش ملتزم الشهر ده؟', ['query' => 'attendance_people', 'metric' => 'commitment_rate', 'op' => 'none', 'sort' => 'asc', 'limit' => 1, 'period' => 'this_month', 'language' => 'ar'], ''],
         ['نسبة الحضور الشهر ده مقارنة بالشهر اللي فات', ['query' => 'attendance_totals', 'metric' => 'attendance_rate', 'op' => 'none', 'period' => 'this_month', 'compare' => 'previous_month', 'language' => 'ar'], ''],
         ['مين مسجلش انصراف امبارح؟', ['query' => 'attendance_people', 'metric' => 'missing_sign_out', 'op' => 'gt', 'value' => 0, 'period' => 'yesterday', 'language' => 'ar'], ''],
         ['غياب الحسابات كام يوم الشهر اللي فات؟', ['query' => 'attendance_totals', 'metric' => 'absent', 'op' => 'none', 'period' => 'last_month', 'place' => 'الحسابات', 'language' => 'ar'], ''],
@@ -181,6 +184,16 @@ final class ReportQueries
             elseif (is_string($v) && in_array($k, ['start', 'end', 'date'], true) && self::date($v)) $out[$k] = $v;
         }
         return $out ? (string) json_encode($out) : '';
+    }
+
+    /**
+     * The two measures no report has: commitment, days on time out of the days with an answer (late and absent both count against it;
+     * leave and holidays do not count), and the time worked. @param array<string,mixed> $t EmployeeSummary's figures @return array<string,mixed>
+     */
+    public static function onAsk(array $t): array
+    {
+        $days = (int) ($t['present'] ?? 0) + (int) ($t['late'] ?? 0) + (int) ($t['absent'] ?? 0);
+        return $t + ['commitment_rate' => $days ? (int) round((int) ($t['present'] ?? 0) / $days * 100) : 0, 'worked_minutes' => max(0, (int) ($t['net_minutes'] ?? 0))];
     }
 
     /** A ranking ("who was late the most", "which department"): its first row is the answer, not how many rows there are. @param array<string,mixed> $plan */

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.31.212
+### AI on reports: more questions about attendance (owner, 2026-12-23: "who is the most committed, or the most not committed")
+- Commitment: days on time out of the days they had to come. Late and absent days both lower it; leave does not count. The punctuality
+  rate leaves absence out, so someone absent half the month could come first. With the same rate, more days decide.
+- "Not committed" is the lowest first, whatever the AI picked. "Committed to the times" (بالمواعيد) stays the punctuality rate.
+- Time worked: who worked the most hours, and totals by department.
+- Four more ready questions in the box. The two measures show only when asked about; the other tables keep their columns.
+
 ## 3.31.211
 ### AI on reports understands the question (owner, 2026-12-23: "its answers are bad"; docs/tasks/ai-understanding.md)
 - The cause: the lighter models left fields out of what they picked, and a missing measure was read as the attendance rate, so another

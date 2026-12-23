@@ -314,3 +314,9 @@ A name that matches only in part, or that the plugin does not know but the AI ch
 Measured again after these fixes, all 86 questions, same model: **84 right** (49 of the first 50, 21 of the 22, 14 of 14; the 14 are no longer fresh).
 The misses: "Top 5 latest employees in Q4" was answered by minutes late, not times late (left: both are fair readings, and the line under
 the answer says which); and "الأربع اللي فات" copied as a place (fixed, then asked again and right).
+
+## 3.31.212: questions about commitment (owner, 2026-12-23)
+
+"Who is the most committed, or not": days on time ÷ (on time + late + absent), an AI-only measure (`ReportQueries::onAsk()`); the
+punctuality rate was not used because absence does not lower it. With the same rate, more days decide. "بالمواعيد" keeps the punctuality
+rate. Time worked was added the same way. 15 questions were added to the evaluation (`at-`).

@@ -42,12 +42,15 @@ final class PickRepair
         ['logistics', 'اللوجستيات', 'النقل'],
     ];
 
+    private const COMMITTED = 'ملتزم\p{L}*|(?:ال)?التزام\p{L}*|منضبط\p{L}*|انضباط\p{L}*|\bcommit(?:ted|ment)\b|\bm[ou]lta[zs][ei]m\w*';
     /** The measure a question names when the pick has none, the first that matches. */
     private const WORDS = [
         'late_minutes' => '(?:دقايق|دقائق|ساعات|مده)\s+(?:ال)?تاخير|late\s+minutes|minutes\s+late|minutes\s+of\s+lateness',
         'early_minutes' => 'مشي?وا?\s+بدري|انصراف\s+مبكر|left\s+early|early\s+leave|badri',
         'missing_sign_out' => 'انصراف|sign.?out|enseraf|ensraf',
-        'punctuality_rate' => 'التزام|انضباط|punctual',
+        'punctuality_rate' => 'التزام\p{L}*\s+بال(?:مواعيد|وقت)|punctual',
+        'commitment_rate' => self::COMMITTED,
+        'worked_minutes' => 'ساعات\s+(?:ال)?(?:شغل|عمل)|(?:worked|working)\s+hours|hours\s+worked|worked\s+the\s+most|اشتغل\p{L}*\s+(?:اكتر|ساعات)',
         'pending_requests' => '(?:اجاز\p{L}*).*(?:متوافق|معلق|مستني|منتظر)|pending\s+leave|leave.*pending|agaz\w*.*(?:mat|lessa)',
         'leave_days' => 'اجاز\p{L}*|\bleave\b|agaz\w*',
         'absent' => 'غايب|غاب\p{L}*|غياب|absen\w*|\bghab\w*|ghi?yab|ghiab',
@@ -128,6 +131,26 @@ final class PickRepair
         if (strpos($q, 'schedule_day') !== 0) unset($pick['category']);
         unset($pick['status']);
         if (strpos($q, 'requests_') !== 0) unset($pick['kind']);
+        // "Committed" is one measure, whatever near one was picked, and "not committed" is its other end, never "the most" of it.
+        if (in_array($q, ['attendance_people', 'attendance_totals'], true) && preg_match('/' . self::COMMITTED . '/u', $text)
+            && !preg_match('/' . self::WORDS['punctuality_rate'] . '|مواعيد|م(?:ي)?عاد|\bon\s+time\b/u', $text)) {
+            $pick['metric'] = 'commitment_rate';
+            if (self::number($text) === null || self::comparison($text) === '') {
+                unset($pick['op'], $pick['value']);
+                $most = (bool) preg_match('/اك[تث]ر|\bmost\b|\baktar\b/u', $text);
+                $not = (bool) preg_match('/(?:^|\s)(?:مش|غير|مو|not|msh|mesh|mish)\s+(?:ال)?(?:' . self::COMMITTED . ')|\buncommitted\b/u', $text);
+                $least = !$most && preg_match('/اقل|\bleast\b|\ba2al\b/u', $text);
+                if ($who || $most || $not || $least) {
+                    $pick['sort'] = $not !== (bool) $least ? 'asc' : 'desc';
+                    if (($pick['group_by'] ?? 'none') === 'none' && !isset($pick['employee_name'])) {
+                        $q = 'attendance_people';
+                        $one = preg_match('/(?:اك[تث]ر|اقل)\s+(?:واحد|حد|موظف|شخص)(?=$|\s)|\bthe\s+(?:most|least)\b/u', $text);
+                        if (!isset($pick['limit'])) $pick['limit'] = $one ? 1 : 5;
+                    }
+                }
+            }
+        }
+        elseif (in_array($q, ['attendance_people', 'attendance_totals'], true) && ($pick['metric'] ?? '') === 'commitment_rate' && preg_match('/' . self::WORDS['punctuality_rate'] . '|مواعيد/u', $text)) $pick['metric'] = 'punctuality_rate';   // committed to the times
         // Absence is not leave: a question with a word for absence and none for leave, read as leave days.
         if (in_array($q, ['leave_people', 'leave_totals'], true) && ($pick['metric'] ?? 'leave_days') === 'leave_days'
             && preg_match('/' . self::WORDS['absent'] . '/u', $text) && !preg_match('/' . self::WORDS['leave_days'] . '|\bleaves\b|vacation|holiday|days?\s+off|\bsick|annual|مرضي|اعتيادي|عارض|سنوي/u', $text)) $pick['metric'] = 'absent';
@@ -344,7 +367,7 @@ final class PickRepair
         if (substr($q, -7) === '_people' || in_array($q, ['schedule_vs_attendance', 'requests_overdue'], true)) return [$pick, ''];
         if (in_array($q, ['attendance_totals', 'leave_totals', 'requests_totals'], true)) {
             $grouped = ($pick['group_by'] ?? 'none') !== 'none';
-            if (!$grouped && preg_match(self::HOW_MANY_PEOPLE, $text) && substr((string) $pick['metric'], -5) !== '_rate') {
+            if (!$grouped && preg_match(self::HOW_MANY_PEOPLE, $text) && !in_array($pick['metric'], ['worked_minutes'], true) && substr((string) $pick['metric'], -5) !== '_rate') {
                 $pick['query'] = substr($q, 0, -7) . '_people';
                 if ($op === '') { $pick['op'] = 'gt'; $pick['value'] = 0; }
                 return [$pick, ''];

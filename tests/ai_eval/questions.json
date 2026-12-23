@@ -1238,7 +1238,7 @@
    "expect": {
     "outcome": "query",
     "query": "attendance_totals",
-    "metric": "punctuality_rate",
+    "metric": "commitment_rate",
     "department": "d2",
     "period": "last_month",
     "language": "ar"
@@ -1375,6 +1375,200 @@
     "metric": "punctuality_rate",
     "sort": "desc",
     "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-01",
+   "style": "attendance",
+   "q": "مين أكتر واحد ملتزم الشهر ده؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "commitment_rate",
+    "op": "",
+    "sort": "desc",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-02",
+   "style": "attendance",
+   "q": "مين أكتر واحد مش ملتزم؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "commitment_rate",
+    "op": "",
+    "sort": "asc",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-03",
+   "style": "attendance",
+   "q": "مين مش ملتزم الشهر اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "commitment_rate",
+    "sort": "asc",
+    "period": "last_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-04",
+   "style": "attendance",
+   "q": "أقل ٣ موظفين التزام الشهر ده",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "commitment_rate",
+    "sort": "asc",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-05",
+   "style": "attendance",
+   "q": "أنهي قسم ملتزم أكتر؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "commitment_rate",
+    "group_by": "department",
+    "sort": "desc",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-06",
+   "style": "attendance",
+   "q": "نسبة التزام المبيعات الشهر اللي فات كام؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "commitment_rate",
+    "department": "d1",
+    "period": "last_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-07",
+   "style": "attendance",
+   "q": "Who is the least committed employee this month?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "commitment_rate",
+    "sort": "asc",
+    "period": "this_month",
+    "language": "en"
+   }
+  },
+  {
+   "id": "at-08",
+   "style": "attendance",
+   "q": "meen aktar wa7ed moltazem el shahr da?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "commitment_rate",
+    "sort": "desc",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-09",
+   "style": "attendance",
+   "q": "مين أكتر واحد غاب الشهر اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "absent",
+    "sort": "desc",
+    "period": "last_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-10",
+   "style": "attendance",
+   "q": "مين اشتغل ساعات أكتر الأسبوع اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "worked_minutes",
+    "sort": "desc",
+    "period": "last_week",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-11",
+   "style": "attendance",
+   "q": "مين بيمشي بدري كتير؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "early_minutes",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-12",
+   "style": "attendance",
+   "q": "مين دايما بيتأخر؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "sort": "desc",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-13",
+   "style": "attendance",
+   "q": "مين حضر كل الأيام من غير غياب الشهر اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "absent",
+    "op": "eq",
+    "value": 0,
+    "period": "last_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-14",
+   "style": "attendance",
+   "q": "مين عايز شد في الحضور؟",
+   "expect": {
+    "outcome": "clarify",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "at-15",
+   "style": "attendance",
+   "q": "اجمالي ساعات شغل العمليات الأسبوع اللي فات",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "worked_minutes",
+    "department": "d2",
+    "period": "last_week",
     "language": "ar"
    }
   }

@@ -186,12 +186,13 @@ trait EWS_Ai_Reports_Trait {
             $list=[];foreach(Trend::daily($rows) as $date=>$t)$list[]=['date'=>(string)$date,'rate'=>$t['rate']===null?null:(int)$t['rate'],'present'=>$t['present'],'late'=>$t['late'],'absent'=>$t['absent']];
             return $this->air_list_result($out,$list,$plan);
         }
-        $keys=ReportQueries::ATTENDANCE;
-        $out['totals']=$pick(EmployeeSummary::totals($rows),$keys);
-        if($cmp){$out['previous']=$pick(EmployeeSummary::totals($this->report_days($emps,$cmp[0],$cmp[1])),$keys);$out['change']=$change($out['totals'],$out['previous']);}
+        $keys=array_values(array_filter(ReportQueries::ATTENDANCE,function($k)use($plan){return !in_array($k,ReportQueries::ON_ASK,true)||$k===$plan['metric'];}));
+        $out['totals']=$pick(ReportQueries::onAsk(EmployeeSummary::totals($rows)),$keys);
+        if($cmp){$out['previous']=$pick(ReportQueries::onAsk(EmployeeSummary::totals($this->report_days($emps,$cmp[0],$cmp[1]))),$keys);$out['change']=$change($out['totals'],$out['previous']);}
         if($plan['query']==='attendance_people'){
             $list=[];
             foreach(EmployeeSummary::byEmployee($rows) as $id=>$p){
+                $p=ReportQueries::onAsk($p);
                 if(!empty($plan['all_expected_on_time'])&&$p['present']!==$p['expected_days'])continue;
                 if(!ReportQueries::passes($p[$plan['metric']]??0,$plan['op'],$plan['value']))continue;
                 $x=$byId[(int)$id]??null;
@@ -207,7 +208,7 @@ trait EWS_Ai_Reports_Trait {
                 $gs=$plan['group_by']==='department'?[$x?$dname($x):'']:(array)($x->_report_teams??[]);
                 foreach($gs as $g){if($g==='')continue;$groups[$g][]=$r;}
             }
-            $list=[];foreach($groups as $g=>$rs)$list[]=['name'=>(string)$g]+$pick(EmployeeSummary::totals($rs),$keys);
+            $list=[];foreach($groups as $g=>$rs)$list[]=['name'=>(string)$g]+$pick(ReportQueries::onAsk(EmployeeSummary::totals($rs)),$keys);
             $out['kind']='groups';$out['columns']=$keys;
             return $this->air_rows($out,$list,$plan);
         }
@@ -220,22 +221,27 @@ trait EWS_Ai_Reports_Trait {
         if($out['kind']==='groups'&&$plan['op']!=='')$rows=array_values(array_filter($rows,function($r)use($m,$plan){return ReportQueries::passes($r[$m]??0,$plan['op'],$plan['value']);}));
         $ranking=ReportQueries::ranking($plan,(string)$out['kind']);
         // A rate is ranked among those who have one: nobody expected at work is not "the lowest attendance".
-        if($ranking&&in_array($m,['attendance_rate','punctuality_rate'],true))$rows=array_values(array_filter($rows,function($r)use($m){return ($r['present']??0)+($r['late']??0)+($m==='attendance_rate'?($r['absent']??0):0)>0;}));
-        usort($rows,function($a,$b)use($m,$plan){
+        if($ranking&&in_array($m,['attendance_rate','punctuality_rate','commitment_rate'],true))$rows=array_values(array_filter($rows,function($r)use($m){return ($r['present']??0)+($r['late']??0)+($m!=='punctuality_rate'?($r['absent']??0):0)>0;}));
+        // Commitment: with the same rate, more days decide it (every day on time for a month is more than one day), both ways.
+        $commit=$m==='commitment_rate'?($plan['sort']==='asc'?function($r){return -(($r['late']??0)+($r['absent']??0));}:function($r){return $r['present']??0;}):function($r){return 0;};
+        if($ranking&&$m==='commitment_rate'&&$plan['sort']==='asc')$rows=array_values(array_filter($rows,function($r)use($m){return $r[$m]<100;}));   // nobody is "not committed" at 100%
+        usort($rows,function($a,$b)use($m,$plan,$commit){
             $c=($a[$m]??0)<=>($b[$m]??0);
+            if(!$c)$c=$commit($a)<=>$commit($b);
             if(!$c)$c=strcasecmp((string)$a['name'],(string)$b['name']);
             if(!$c)$c=($a['_employee']??0)<=>($b['_employee']??0);
             return $plan['sort']==='asc'?$c:-$c;
         });
         foreach($rows as &$row)unset($row['_employee']);
         unset($row);
+        if(!$rows&&$ranking)$out['_ranking']=true;
         if($rows&&$ranking){
             // 3.31.211: who is first, with everyone who has the same figure; "the most" never shows one of several equal people.
             $out['_ranking']=true;$out['_order']=$plan['sort'];
             $first=$rows[0][$m]??0;
-            $ties=0;foreach($rows as $row){if(($row[$m]??0)!=$first)break;$ties++;}
+            $ties=0;foreach($rows as $row){if(($row[$m]??0)!=$first||$commit($row)!=$commit($rows[0]))break;$ties++;}
             $out['_ties']=$ties;
-            if($first!=0&&isset($plan['display_limit'])&&$plan['display_limit']<$ties)$plan['display_limit']=min($ties,ReportQueries::MAX_ROWS);
+            if(($first!=0||$plan['sort']==='asc')&&isset($plan['display_limit'])&&$plan['display_limit']<$ties)$plan['display_limit']=min($ties,ReportQueries::MAX_ROWS);
         }
         return $this->air_list_result($out,$rows,$plan);
     }
@@ -255,6 +261,7 @@ trait EWS_Ai_Reports_Trait {
         $map=['attendance_rate'=>'Attendance rate','punctuality_rate'=>'Punctuality','present'=>'Present','late'=>'Late','absent'=>'Absent','late_minutes'=>'Late (min)',
             'early_minutes'=>'Early Leave (min)','missing_sign_out'=>'Missing Sign-out','leave_days'=>'Leave','approved_requests'=>'Leave requests','pending_requests'=>'Leave requests','rate'=>'Attendance rate'];
         $defs=[];foreach(array_unique(array_merge([$res['metric']],(array)$res['columns'])) as $k){$label=$map[$k]??'';if($label!==''&&isset($def[$label]))$defs[$k]=$def[$label];}
+        if($res['metric']==='commitment_rate')$defs['commitment_rate']='Days on time out of the days they had to come (present, late and absent). Leave is not counted.';
         $data=$res;unset($data['kind'],$data['_person'],$data['_ranking'],$data['_ties'],$data['_order']);
         $data['displayed_rows']=count($res['rows']);
         if(!empty($res['_ranking']))unset($data['rows_total'],$data['displayed_rows']);   // who is first is the answer, not how many rows there are
@@ -268,7 +275,7 @@ trait EWS_Ai_Reports_Trait {
      * reader in the answer's language (the AI copies them and never writes one). @param array<string,mixed> $d @return array<string,mixed>
      */
     private function air_labels(array $d,$kind,$lang,$ties=0,$most=true){
-        $min=['late_minutes','early_minutes'];
+        $min=['late_minutes','early_minutes','worked_minutes'];
         $mins=function($a)use($min,$lang){
             if(!is_array($a))return $a;
             foreach($min as $k)if(isset($a[$k])&&is_numeric($a[$k]))$a[$k.'_text']=Wording::duration((int)$a[$k],$lang);
@@ -292,10 +299,11 @@ trait EWS_Ai_Reports_Trait {
         // first row, with whoever has the same figure (3.31.211).
         $m=(string)$d['metric'];
         if($ties&&$most&&isset($d['rows'][0])&&($d['rows'][0][$m]??0)==0)$d['headline']=['what'=>'nobody: every figure is 0','metric'=>$m,'value'=>0];
+        elseif($ties&&!$d['rows'])$d['headline']=['what'=>'nobody','metric'=>$m,'value'=>0];
         elseif($ties&&isset($d['rows'][0]['name'])){
             $top=$d['rows'][0];
-            $same=array_values(array_filter((array)$d['rows'],function($r)use($m,$top){return ($r[$m]??0)==($top[$m]??0);}));
-            $d['headline']=['what'=>'first in the ranking','metric'=>$m,'names'=>array_slice(array_column($same,'name'),0,5),'value'=>$top[$m]??0]+(isset($top[$m.'_text'])?['text'=>$top[$m.'_text']]:[])+($ties>min(5,count($same))?['equal'=>$ties]:[]);
+            $same=array_slice((array)$d['rows'],0,$ties);
+            $d['headline']=['what'=>'first in the ranking','metric'=>$m,'names'=>array_slice(array_column($same,'name'),0,5),'value'=>$top[$m]??0]+(isset($top[$m.'_text'])?['text'=>$top[$m.'_text']]:[])+($m==='commitment_rate'?['days_on_time'=>$top['present']??0,'days_late'=>$top['late']??0,'days_absent'=>$top['absent']??0]:[])+($ties>min(5,count($same))?['equal'=>$ties]:[]);
         }elseif((in_array($kind,['people','groups'],true)&&!empty($d['filter']))||$kind==='list')$d['headline']=['what'=>'matching','value'=>(int)($d['rows_total']??0)];
         elseif($kind==='totals'&&is_array($d['totals']??null)&&isset($d['totals'][$d['metric']])){
             $m=(string)$d['metric'];

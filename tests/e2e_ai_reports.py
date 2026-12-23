@@ -201,6 +201,18 @@ queue(reply(dict(pick, metric='early_minutes', op='none', value=0, limit=1, sort
 st, j = ask(adm, 'Who left early the most that day?')
 d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
 check('a ranking where every figure is 0 names nobody', (d2.get('headline') or {}).get('what', '').startswith('nobody') and 'names' not in d2['headline'] and '_ties' not in d2, d2.get('headline'))
+# 3.31.212: the most committed, and the least, from days on time out of the days they had to come.
+for text, names, rate in [('مين أكتر واحد ملتزم؟', ['Mona Manager', 'Omar Ontime'], 100), ('مين أكتر واحد مش ملتزم؟', ['Ali Absent', 'Lina Late', 'Sam Sales'], 0)]:
+    queue(reply(dict(pick, metric='punctuality_rate', op='none', value=0, limit=1, sort='desc')), reply({'answer': 'تمام.'}))
+    st, j = ask(adm, text)
+    d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
+    head = d2.get('headline') or {}
+    check('committed: %s' % names, sorted(head.get('names', [])) == names and head.get('value') == rate and 'commitment_rate' in d2.get('definitions', {}), head)
+    check('...its column and how it is counted show', 'Commitment</th>' in j.get('html', '') and 'Commitment = days on time' in j.get('html', ''))
+queue(reply(dict(pick, metric='worked_minutes', op='none', value=0, limit=1, sort='desc')), reply({'answer': 'Mona Manager.'}))
+st, j = ask(adm, 'Who worked the most hours that day?')
+d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
+check('time worked: the first, written as hours', (d2.get('headline') or {}).get('names') == ['Mona Manager'] and ' h' in d2['headline'].get('text', '') and 'commitment_rate' not in d2['rows'][0], d2.get('headline'))
 queue(reply({'query': 'attendance_totals', 'metric': 'absent', 'group_by': 'department', 'op': 'gt', 'value': 1, 'period': 'custom', 'start': DAY, 'end': DAY}), reply({'answer': 'None.'}))
 st, j = ask(adm, 'Which departments had more than 1 absence?')
 d2 = data_of(sent()[1]) if len(sent()) == 2 else {}

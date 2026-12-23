@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.211
+Stable tag: 3.31.212
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.212 =
+* AI on reports: ask who is the most or the least committed (days on time out of the days they had to come), and who worked the most hours; more ready questions about attendance.
 
 = 3.31.211 =
 * AI on reports understands questions much better: it answers the measure, the day and the department you asked about, or asks, and no longer answers another question. "Who was late the most" names the person. Under each answer you see how the question was read.

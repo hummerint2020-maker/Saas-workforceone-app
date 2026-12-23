@@ -14995,3 +14995,24 @@ msgstr "التقارير عندك فيها قسم واحد، فده رقم ال�
 
 msgid "No department or team has exactly the name you wrote. This is the closest one."
 msgstr "مفيش قسم أو فريق بالاسم اللي كتبته بالظبط. ده أقرب واحد."
+
+msgid "Commitment"
+msgstr "الالتزام"
+
+msgid "Time worked"
+msgstr "وقت الشغل"
+
+msgid "Who is the most committed this month?"
+msgstr "مين أكتر واحد ملتزم الشهر ده؟"
+
+msgid "Who is the least committed this month?"
+msgstr "مين أكتر واحد مش ملتزم الشهر ده؟"
+
+msgid "Who was absent the most last month?"
+msgstr "مين أكتر واحد غاب الشهر اللي فات؟"
+
+msgid "Who worked the most hours last week?"
+msgstr "مين اشتغل ساعات أكتر الأسبوع اللي فات؟"
+
+msgid "Commitment = days on time out of the days they had to come. Late and absent days lower it; leave is not counted."
+msgstr "الالتزام = الأيام اللي جه فيها في ميعاده من الأيام المطلوب يحضر فيها. التأخير والغياب بيقللوه، والإجازة مش محسوبة."

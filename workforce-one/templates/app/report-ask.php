@@ -23,6 +23,7 @@ $labels = [
     'late' => __('Late', 'workforce-one'), 'absent' => __('Absent', 'workforce-one'), 'late_minutes' => __('Time late', 'workforce-one'),
     'early_minutes' => __('Early leave time', 'workforce-one'), 'missing_sign_out' => __('Missing Sign-out', 'workforce-one'),
     'leave_days' => __('Leave days', 'workforce-one'), 'approved_requests' => __('Approved requests', 'workforce-one'), 'pending_requests' => __('Pending requests', 'workforce-one'),
+    'commitment_rate' => __('Commitment', 'workforce-one'), 'worked_minutes' => __('Time worked', 'workforce-one'),
     'on_leave' => __('On leave', 'workforce-one'), 'rate' => __('Attendance rate', 'workforce-one'),
 ];
 $any_more = !empty($more['requests']) || !empty($more['schedule']);
@@ -44,9 +45,9 @@ $kinds = ['leave' => __('Leave', 'workforce-one'), 'leave_cancellation' => __('L
 $hows = ['edit' => __('Edited', 'workforce-one'), 'branch' => __('Branch changed', 'workforce-one'), 'leave' => __('Leave request', 'workforce-one'),
     'leave_cancel' => __('Leave cancelled', 'workforce-one'), 'leave_restore' => __('Leave restored', 'workforce-one'), 'leave_holiday_refund' => __('Holiday given back', 'workforce-one'),
     'swap' => __('Shift swap', 'workforce-one'), 'schedule_change' => __('Schedule change request', 'workforce-one')];
-$pct = ['attendance_rate', 'punctuality_rate', 'rate', 'office_share'];
+$pct = ['commitment_rate', 'attendance_rate', 'punctuality_rate', 'rate', 'office_share'];
 // 3.31.191 (owner): durations in words ("2 h 15 min" / "ساعتين و15 دقيقة"), in the digits of the rest of the table.
-$fmt = function ($k, $v) use ($pct, $ui_lang) { if ($v === null) return '–'; if (in_array($k, ['late_minutes', 'early_minutes'], true) && is_numeric($v)) return \WorkforceOne\Ai\Wording::duration((int) $v, (string) $ui_lang, false); return is_numeric($v) ? number_format_i18n((float) $v, is_float($v) && floor((float) $v) !== (float) $v ? 1 : 0) . (in_array($k, $pct, true) ? '%' : '') : (string) $v; };
+$fmt = function ($k, $v) use ($pct, $ui_lang) { if ($v === null) return '–'; if (in_array($k, ['late_minutes', 'early_minutes', 'worked_minutes'], true) && is_numeric($v)) return \WorkforceOne\Ai\Wording::duration((int) $v, (string) $ui_lang, false); return is_numeric($v) ? number_format_i18n((float) $v, is_float($v) && floor((float) $v) !== (float) $v ? 1 : 0) . (in_array($k, $pct, true) ? '%' : '') : (string) $v; };
 $label = function ($k) use ($labels) { return $labels[$k] ?? $k; };
 // A list answer (3.31.175): one row per request, person or day; each cell carries its column's name for the phone layout (one card a row).
 $list = function (array $r, array $cols) use ($label, $kinds, $hows) {
@@ -124,7 +125,8 @@ $table = function (array $r) use ($fmt, $label, $list, &$table) {
     if (!(array) ($r['rows'] ?? [])) echo '<tr><td colspan="' . (count($cols) + ($kind === 'people' ? 2 : 1)) . '">' . esc_html__('No one matches.', 'workforce-one') . '</td></tr>';
     echo '</tbody></table></div>';
 };
-$examples = [__('Who was late more than 3 times this month?', 'workforce-one'), __('Attendance rate this month compared with last month', 'workforce-one'), __('Who has pending leave requests?', 'workforce-one')];
+$examples = [__('Who was late more than 3 times this month?', 'workforce-one'), __('Attendance rate this month compared with last month', 'workforce-one'), __('Who has pending leave requests?', 'workforce-one'),
+    __('Who is the most committed this month?', 'workforce-one'), __('Who is the least committed this month?', 'workforce-one'), __('Who was absent the most last month?', 'workforce-one'), __('Who worked the most hours last week?', 'workforce-one')];
 if (!empty($more['requests'])) array_push($examples, __('Who has more than 3 overtime requests this month?', 'workforce-one'), __('Which requests are overdue, and with whom?', 'workforce-one'));
 if (!empty($more['schedule'])) array_push($examples, __('Who is in the office on Sunday?', 'workforce-one'), __('Who has fewer than 3 office days next week?', 'workforce-one'));
 if (!empty($more['lock'])) $examples[] = __('What changed in this week after it became final?', 'workforce-one');
@@ -185,6 +187,7 @@ if (!empty($more['lock'])) $examples[] = __('What changed in this week after it 
                 foreach ($notes as $n) echo '<p class="wfo-ai-note">' . esc_html($n) . '</p>';
             }
             $said = (array) ($c['plan']['notes'] ?? []);
+            if (($r['metric'] ?? '') === 'commitment_rate') echo '<p class="wfo-ai-note">' . esc_html__('Commitment = days on time out of the days they had to come. Late and absent days lower it; leave is not counted.', 'workforce-one') . '</p>';
             if (in_array('until_today', $said, true)) echo '<p class="wfo-ai-note">' . esc_html__('Counted up to today: the rest of the period has not happened yet.', 'workforce-one') . '</p>';
             if (in_array('near_place', $said, true)) echo '<p class="wfo-ai-note">' . esc_html__('No department or team has exactly the name you wrote. This is the closest one.', 'workforce-one') . '</p>';
             if (in_array('own_department', $said, true)) echo '<p class="wfo-ai-note">' . esc_html__('Your reports have one department, so this is its own figure.', 'workforce-one') . '</p>';

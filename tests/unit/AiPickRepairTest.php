@@ -229,4 +229,24 @@ final class AiPickRepairTest extends TestCase
         $this->assertSame('early_minutes', $this->plan(['query' => 'attendance_people'], 'مين عمل انصراف مبكر؟')['metric']);
         $this->assertSame([], $this->plan(['query' => 'attendance_people', 'metric' => 'absent', 'group_by' => 'department'], 'Who was absent the most?', false, ['admin' => false])['notes']);
     }
+
+    /** 3.31.212 (owner): "the most committed", "the most not committed". */
+    public function testCommitted(): void
+    {
+        foreach ([['مين أكتر واحد ملتزم؟', 'desc', 1], ['مين أكتر واحد مش ملتزم؟', 'asc', 1], ['مين مش ملتزم؟', 'asc', 5], ['مين الملتزمين؟', 'desc', 5], ['مين أقل واحد ملتزم؟', 'asc', 1],
+            ['meen aktar wa7ed moltazem?', 'desc', 5], ['Who is the least committed?', 'asc', 1], ['Who is not committed?', 'asc', 5]] as [$q, $sort, $limit]) {
+            foreach (['punctuality_rate', 'late', 'commitment_rate'] as $m) {
+                $p = $this->plan(['query' => 'attendance_people', 'metric' => $m, 'op' => 'gt', 'value' => 0, 'sort' => 'desc'], $q);
+                $this->assertSame([true, 'commitment_rate', '', $sort, $limit], [$p['ok'], $p['metric'], $p['op'], $p['sort'], $p['limit']], $q);
+            }
+        }
+        $this->assertSame('punctuality_rate', $this->plan(['query' => 'attendance_people', 'metric' => 'punctuality_rate'], 'مين أكتر واحد ملتزم بالمواعيد؟')['metric']);
+        $this->assertSame('punctuality_rate', $this->plan(['query' => 'attendance_people', 'metric' => 'commitment_rate'], 'مين ملتزم بالمواعيد أكتر حد؟')['metric']);
+        $p = $this->plan(['query' => 'attendance_people', 'metric' => 'commitment_rate', 'op' => 'lt', 'value' => 80], 'مين التزامه أقل من ٨٠؟');
+        $this->assertSame(['lt', 80], [$p['op'], $p['value']]);
+        $p = $this->plan(['query' => 'attendance_totals', 'metric' => 'punctuality_rate', 'group_by' => 'department'], 'أنهي قسم مش ملتزم؟');
+        $this->assertSame(['attendance_totals', 'department', 'asc'], [$p['query'], $p['group_by'], $p['sort']]);
+        $this->assertSame([80, 90], [Q::onAsk(['present' => 8, 'late' => 1, 'absent' => 1, 'net_minutes' => 90])['commitment_rate'], Q::onAsk(['present' => 8, 'net_minutes' => 90])['worked_minutes']]);
+        $this->assertSame(0, Q::onAsk(['present' => 0])['commitment_rate']);
+    }
 }
