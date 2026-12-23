@@ -149,6 +149,25 @@ st, j = ask(adm, 'who was late?')
 d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
 check('no language in the pick: from the letters (English)', d2.get('language') == 'en' and d2.get('rows', [{}])[0].get('late_minutes_text') == '50 min', (d2.get('language'), d2.get('rows')))
 
+# ------------------------------------------------------------------ what stands out (3.31.201, docs/tasks/ai-answers.md)
+queue(reply(LATE), reply({'answer': 'Lina Late was the only one late.', 'points': ['Lina Late was late 1 time, <b>50 min</b>.', 'Lina Late was late 7 times.', 'It was 93% of the week.']}))
+st, j = ask(adm, 'who was late then?')
+log = sent()
+d2 = data_of(log[1]) if len(log) == 2 else {}
+h = j.get('html', '').split('wfo-ai-me')[-1]
+check('call 2 gets the plugin\'s own sentences, the measures\' names and the question before', (d2.get('facts') or [''])[0].startswith('1 of 7 employees was late on ') and d2.get('labels', {}).get('late') == 'late arrivals'
+      and d2.get('earlier_question') == 'who was late?', (d2.get('facts'), d2.get('labels'), d2.get('earlier_question')))
+check('...the answer asks for points', len(log) == 2 and body(log[1])['generationConfig']['responseSchema']['properties']['points']['type'] == 'ARRAY')
+check('...the good point is shown, escaped; the wrong numbers leave out their own point only', j.get('code') == 'ai_ok' and '<li>Lina Late was late 1 time, 50 min.</li>' in h and '7 times' not in h and '93%' not in h, h[:600])
+queue(reply(LATE), reply({'answer': 'Lina Late was late 17 times.', 'points': []}))
+st, j = ask(adm, 'who was late again?')
+h = j.get('html', '').split('wfo-ai-me')[-1]
+check('the AI\'s words not usable: the plugin\'s own sentences are shown, and said to be its own', j.get('code') == 'ai_table' and 'employees was late on' in h and '17 times' not in h and 'The words above' in h, h[:600])
+queue(reply({'query': 'attendance_totals', 'period': 'last_month', 'metric': 'attendance_rate', 'language': 'en'}), reply({'answer': 'Fine.', 'points': []}))
+st, j = ask(adm, 'attendance last month?')
+d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
+check('totals of a month: no comparison with a month that has no sign-ins', 'before' not in d2.get('context', {}), d2.get('context'))
+
 # ------------------------------------------------------------------ Ramadan
 TOT = {'query': 'attendance_totals', 'period': 'custom', 'start': DAY, 'end': DAY, 'metric': 'late_minutes', 'language': 'en'}
 queue(reply(TOT), reply({'answer': 'Lateness was 50 min.'}))

@@ -69,8 +69,14 @@ final class Gemini
     public static function thinking(string $model): array
     {
         if (strpos($model, 'gemini-2.5-flash') === 0) return ['thinkingBudget' => 0];
-        if (preg_match('/^gemini-(\d+)/', $model, $m) && (int) $m[1] >= 3) return ['thinkingLevel' => 'low'];
+        if (self::major($model) >= 3) return ['thinkingLevel' => 'low'];
         return [];
+    }
+
+    /** The model's main version (gemini-3.5-flash-lite → 3), 0 when its name has none. */
+    private static function major(string $model): int
+    {
+        return preg_match('/^gemini-(\d+)/', $model, $m) ? (int) $m[1] : 0;
     }
 
     /** Google's own reason for a refusal, for the Audit Log (never the key: Google does not echo it). */
@@ -129,15 +135,17 @@ final class Gemini
     }
 
     /**
-     * A request body: the fixed instruction, the data as JSON, temperature 0, a JSON answer of $schema, light thinking.
+     * A request body: the fixed instruction, the data as JSON, a JSON answer of $schema, light thinking. Temperature 0 up to Gemini 2.5;
+     * Gemini 3 and later keep Google's own (it asks not to change it for them). $maxTokens covers the thinking too, so the limit
+     * leaves room for it: with 1024 a model that thought first could be cut before it wrote a word (3.31.201).
      * @param array<string,mixed> $data @param array<string,mixed> $schema @return array<string,mixed>
      */
-    public static function body(string $instruction, array $data, array $schema, string $model, int $maxTokens = 1024, bool $light = true): array
+    public static function body(string $instruction, array $data, array $schema, string $model, int $maxTokens = 4096, bool $light = true): array
     {
         $body = [
             'systemInstruction' => ['parts' => [['text' => $instruction]]],
             'contents' => [['role' => 'user', 'parts' => [['text' => (string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]]]],
-            'generationConfig' => ['temperature' => 0, 'responseMimeType' => 'application/json', 'maxOutputTokens' => $maxTokens, 'responseSchema' => $schema],
+            'generationConfig' => (self::major($model) >= 3 ? [] : ['temperature' => 0]) + ['responseMimeType' => 'application/json', 'maxOutputTokens' => $maxTokens, 'responseSchema' => $schema],
         ];
         $thinking = self::thinking($model);
         if ($light && $thinking) $body['generationConfig']['thinkingConfig'] = $thinking;

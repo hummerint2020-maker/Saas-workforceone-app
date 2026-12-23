@@ -91,6 +91,7 @@ final class ReportQueries
         ['مين مسجلش انصراف امبارح؟', ['query' => 'attendance_people', 'period' => 'yesterday', 'metric' => 'missing_sign_out', 'op' => 'gt', 'value' => 0, 'language' => 'ar'], ''],
         ['مين عنده إجازات لسه متوافقش عليها؟', ['query' => 'leave_people', 'metric' => 'pending_requests', 'op' => 'gt', 'value' => 0, 'language' => 'ar'], ''],
         ['meen et2akhar ennaharda?', ['query' => 'attendance_people', 'period' => 'today', 'metric' => 'late', 'op' => 'gt', 'value' => 0, 'language' => 'ar'], ''],
+        ['أخبار الحضور إيه الشهر ده؟', ['query' => 'attendance_totals', 'period' => 'this_month', 'metric' => 'attendance_rate', 'language' => 'ar'], ''],
         ['أنهي قسم غيابه أكتر الشهر ده؟', ['query' => 'attendance_totals', 'period' => 'this_month', 'metric' => 'absent', 'group_by' => 'department', 'language' => 'ar'], 'admin'],
         ['طلبات متأخرة عند مين؟', ['query' => 'requests_overdue', 'metric' => 'overdue', 'language' => 'ar'], 'requests'],
         ['مين في المكتب يوم الأحد؟', ['query' => 'schedule_day', 'period' => 'this_week', 'weekday' => 'sunday', 'metric' => 'office', 'language' => 'ar'], 'schedule'],
@@ -118,6 +119,7 @@ final class ReportQueries
         . 'For people who were late, use metric late and gt 0; for people who were never late, eq 0. A stated threshold takes precedence. '
         . 'Ranking all employees by lateness includes zeros. Put an explicit top N in limit. '
         . 'For who arrived on time use attendance_people with present gt 0. For punctuality on every attended day use punctuality_rate eq 100. Who was absent means absent gt 0; who missed a sign-out means missing_sign_out gt 0. Days, minutes and percentages are different units. Use rows of people for a count of distinct employees; attendance_totals gives counts of employee-days. Omit limit for an unrestricted list. '
+        . 'A general question about how attendance or leave is going ("how is attendance this month?", "how is Ali doing?") is attendance_totals with attendance_rate (or leave_totals with leave_days), not "none". Best or worst attendance is attendance_people sorted by attendance_rate; best or worst at being on time, by punctuality_rate. '
         . 'employee_name: copy one person\'s name exactly as written in the question, only when the question is about one person. '
         . 'A question with no period means this month, unless the earlier conversation set one. '
         . 'If the question is not about attendance or leave numbers, or cannot be answered by these queries, choose "none" with a reason. '
@@ -279,7 +281,9 @@ final class ReportQueries
                 [$pick['start'], $pick['end']] = $month;
             }
         }
-        $str = function (string $k) use ($pick): string { return is_string($pick[$k] ?? null) ? trim($pick[$k]) : ''; };
+        // A number written as text ("3"): a number (3.31.201).
+        foreach (['value', 'limit'] as $k) if (is_string($pick[$k] ?? null) && preg_match('/^\d{1,5}$/D', $pick[$k])) $pick[$k] = (int) $pick[$k];
+        $str = function (string $k) use (&$pick): string { return is_string($pick[$k] ?? null) ? trim($pick[$k]) : ''; };
         if (in_array($q, self::REQUEST_QUERIES, true) || in_array($q, self::SCHEDULE_QUERIES, true)) {
             $plan = self::validateMore($pick, $ctx, $q);
             if ($plan['ok'] && $question !== '') $plan['display_limit'] = self::displayLimit($question, self::pickLimit($pick));
@@ -292,6 +296,9 @@ final class ReportQueries
             return ['ok' => false, 'reason' => in_array($why, self::REASONS, true) ? $why : 'unclear'];
         }
         $family = strpos($q, 'leave') === 0 ? 'leave' : ($q === 'attendance_trend' ? 'trend' : 'attendance');
+        // The same rate has two names (3.31.201): "attendance_rate" in the totals, "rate" day by day. A right pick is not refused for it.
+        if ($family === 'trend' && $str('metric') === 'attendance_rate') $pick['metric'] = 'rate';
+        if ($family === 'attendance' && $str('metric') === 'rate') $pick['metric'] = 'attendance_rate';
         $metrics = $family === 'leave' ? self::LEAVE : ($family === 'trend' ? self::TREND : self::ATTENDANCE);
 
         // The period: a preset, or custom dates up to today, at most MAX_DAYS long, within 13 months.
@@ -302,6 +309,8 @@ final class ReportQueries
         if ($period === 'custom') {
             $s = $str('start'); $e = $str('end');
             if (!self::date($s) || !self::date($e) || $e < $s) return $bad;
+            // This month written with its own dates (1 to 31): up to today, as the preset (3.31.201).
+            if ($e > $today && $s === substr($today, 0, 8) . '01' && $e === gmdate('Y-m-t', strtotime($today . ' 12:00'))) $e = $today;
             if ($e > $today) return ($ron || $son) ? ['ok' => false, 'reason' => 'future'] : $bad;
             if (self::days($s, $e) > self::MAX_DAYS || $s < gmdate('Y-m-d', strtotime($today . ' 12:00 -13 months'))) return $bad;
         } else {
