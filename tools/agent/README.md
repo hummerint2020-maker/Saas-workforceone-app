@@ -19,8 +19,9 @@ notes; you can paste them too. Do the steps on a test (staging) server first.
 # PHP for the command line with curl, sudo, git, python3 and zip (CloudPanel servers usually have all of them).
 apt-get update && apt-get install -y php8.3-cli php8.3-curl sudo git python3 zip
 
-# The code, at a fixed release. AGENT_VERSION is the release tag I give you with the go-ahead (for example agent-1.0.0).
-AGENT_VERSION=agent-1.0.0
+# The code, at a fixed release. AGENT_VERSION is the release tag I give you with the go-ahead. The first one is Agents;
+# later ones have names without dots (agent2, agent3, ...).
+AGENT_VERSION=Agents
 git clone --branch "$AGENT_VERSION" --depth 1 https://github.com/hummerint2020-maker/Saas-workforceone-app.git /opt/wfo-agent \
   && chown -R root:root /opt/wfo-agent \
   && chmod -R a+rX,go-w /opt/wfo-agent
@@ -104,7 +105,7 @@ These depend on how CloudPanel behaves on your server, so look once and tell me 
 ## Updating the agent
 
 ```bash
-AGENT_VERSION=agent-1.0.1
+AGENT_VERSION=agent2
 cd /opt/wfo-agent && git fetch --depth 1 origin tag "$AGENT_VERSION" && git checkout -q "$AGENT_VERSION" \
   && chmod -R a+rX,go-w /opt/wfo-agent \
   && rm -f /root/workforce-one.zip && zip -qr /root/workforce-one.zip workforce-one && chmod 600 /root/workforce-one.zip \
