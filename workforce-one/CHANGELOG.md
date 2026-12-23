@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.31.211
+### AI on reports understands the question (owner, 2026-12-23: "its answers are bad"; docs/tasks/ai-understanding.md)
+- The cause: the lighter models left fields out of what they picked, and a missing measure was read as the attendance rate, so another
+  question was answered. The fields that decide the answer are now required, a missing measure is never guessed, and the instruction is
+  shorter and in steps, with the measures beside each query.
+- New `src/Ai/PickRepair.php`: small slips are put right by fixed rules before the strict check (a measure of the neighbouring report, a
+  department by its Arabic or English name, one day by date or weekday for every report, "this week" picked as last week, a period past
+  today). What cannot be put right is asked once more, in the same question. A weekday that is also today is asked about, once.
+- "Who was late the most" and "which department" name who is first, with everyone who is equal, instead of a count of rows. Leave by
+  department or team is computed (it used to be one total).
+- **Comparisons give other numbers than before:** a week is compared with the same days of the week before, a whole month with the whole
+  month before, and this month so far with the same days of last month.
+- Under each answer: how the question was read (measure, condition, order, period, compared with), and a note when the period was cut to today.
+- A period over 3 months says so. The Audit Log keeps the fixed values of a pick that was refused.
+- Evaluation: a busy provider is asked again and counted apart; 36 more questions, with requests and the schedule.
+
 ## 3.31.210
 ### Files on an iPhone (owner, 2026-12-23: "I export, open it in Excel, and cannot get back to the app")
 - Every file the plugin makes (Excel, CSV, PDF, a task's attachment) opens in the phone's share sheet over the page: open it in Excel, save it, send

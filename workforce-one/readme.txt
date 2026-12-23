@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.210
+Stable tag: 3.31.211
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,10 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.211 =
+* AI on reports understands questions much better: it answers the measure, the day and the department you asked about, or asks, and no longer answers another question. "Who was late the most" names the person. Under each answer you see how the question was read.
+* Comparing a week or a month now uses the matching days of the week or month before.
 
 = 3.31.210 =
 * On an iPhone or iPad, every exported file (Excel, CSV, PDF) opens in the share sheet over the page, so the app no longer has to be closed to come back.

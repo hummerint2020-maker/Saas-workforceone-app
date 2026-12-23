@@ -152,14 +152,19 @@ def asked(sess, text, pick, words='Here are the numbers.'):
     return j, d1, d2, log
 
 
+def picks(log):
+    p = json.loads(log[0]['body'])['generationConfig']['responseSchema']['properties'] if log else {}
+    return {k: p.get(k, {}).get('enum', []) for k in ('query', 'kind')}
+
+
 # ------------------------------------------------------------------ the sub-switches off
 features(sp_gemini_key=KEY)
-j, d1, d2, log = asked(adm, 'Attendance last week', {'query': 'attendance_totals', 'period': 'custom', 'start': DAY, 'end': DAY})
+j, d1, d2, log = asked(adm, 'Attendance last week', {'query': 'attendance_totals', 'metric': 'attendance_rate', 'period': 'custom', 'start': DAY, 'end': DAY})
 body1 = json.loads(log[0]['body']) if log else {}
 sys_text = json.dumps(body1.get('systemInstruction', body1.get('system_instruction', '')))
 check('off: answered as before', j.get('code') == 'ai_ok', j.get('code'))
-check('off: call 1 offers no new query, period or field', set(d1.get('queries', {})) == {'attendance_totals', 'attendance_people', 'attendance_trend', 'leave_totals', 'leave_people', 'none'}
-      and 'next_week' not in json.dumps(body1) and '"kind"' not in json.dumps(body1.get('generationConfig', {})) and 'requests_' not in sys_text.replace('pending_requests', '').replace('approved_requests', ''), list(d1.get('queries', {})))   # 3.31.191: the examples name leave's pending_requests
+check('off: call 1 offers no new query, period or field', set(picks(log)['query']) == {'attendance_totals', 'attendance_people', 'attendance_trend', 'leave_totals', 'leave_people', 'none'}
+      and 'next_week' not in json.dumps(body1) and '"kind"' not in json.dumps(body1.get('generationConfig', {})) and 'requests_' not in sys_text.replace('pending_requests', '').replace('approved_requests', ''), picks(log)['query'])   # 3.31.191: the examples name leave's pending_requests
 check('off: the box has the 3.31.172 chips and text', 'Which requests are overdue' not in j.get('html', '') and 'requests and the schedule' not in j.get('html', ''))
 queue(reply({'query': 'requests_overdue'}))
 st, j = ask(adm, 'Which requests are overdue?')
@@ -177,7 +182,7 @@ check('...the box: the new chips', 'Which requests are overdue, and with whom?' 
 # ------------------------------------------------------------------ requests
 j, d1, d2, log = asked(adm, 'How many requests this month?', {'query': 'requests_totals', 'period': 'this_month', 'group_by': 'kind'})
 groups = {r['name']: r for r in d2.get('rows', [])}
-check('requests: call 1 offers the requests queries and the kinds that are on', 'requests_overdue' in d1.get('queries', {}) and 'overtime' in d1['queries'].get('requests_totals', {}).get('kinds', []), list(d1.get('queries', {})))
+check('requests: call 1 offers the requests queries and the kinds that are on', 'requests_overdue' in picks(log)['query'] and 'overtime' in picks(log)['kind'], picks(log)['query'])
 check('...counts by kind, as the Hub counts them', groups.get('leave', {}).get('all') == 6 and groups.get('leave', {}).get('waiting') == 4 and groups.get('overtime', {}).get('all') == 5
       and groups.get('overtime', {}).get('approved') == 3 and groups.get('early_leave', {}).get('waiting') == 1 and groups.get('shift_swap', {}).get('approved') == 1, groups)
 hub = json.loads(php("$f=['types'=>['leave','legacy_vacation','leave_cancellation','overtime','early_leave','shift_swap','correction'],'from'=>current_time('Y-m-01'),'to'=>current_time('Y-m-d'),'employee'=>0,'department'=>0,'status'=>0];"
@@ -227,7 +232,7 @@ check('changes: the admin\'s edit, the swap and the leave, with from and to; the
 check('...totals: 4 changes, 3 by requests, 1 by an edit', d2.get('totals') == {'changes': 4, 'people': 4, 'by_requests': 3, 'by_edits': 1}, d2.get('totals'))
 
 # The future: refused before anything is computed or sent again.
-for name, pick, code in [('attendance next week', {'query': 'attendance_totals', 'period': 'next_week'}, 'ai_future'),
+for name, pick, code in [('attendance next week', {'query': 'attendance_totals', 'metric': 'attendance_rate', 'period': 'next_week'}, 'ai_future'),
                          ('"none" with the reason future', {'query': 'none', 'reason': 'future'}, 'ai_future'),
                          ('the schedule after next week', {'query': 'schedule_day', 'date': (SUNDAY + datetime.timedelta(days=30)).isoformat()}, 'ai_future'),
                          ('requests next week', {'query': 'requests_totals', 'period': 'next_week'}, 'ai_future')]:

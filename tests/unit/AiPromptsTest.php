@@ -80,7 +80,7 @@ final class AiPromptsTest extends TestCase
     {
         $all = $this->ctx(['requests' => true, 'schedule' => true]);
         foreach (Q::EXAMPLES as [$q, $pick, $need]) {
-            $plan = Q::validate($pick, $all, $q);
+            $plan = Q::validate(\WorkforceOne\Ai\PickRepair::fix($pick, $all, $q, ['d1' => 'Finance'])['pick'], $all, $q);
             $this->assertTrue($plan['ok'], 'example: ' . $q . ' ' . json_encode($plan));
         }
         $off = Q::instruction($this->ctx(['admin' => false]));
@@ -88,7 +88,7 @@ final class AiPromptsTest extends TestCase
         $this->assertStringNotContainsString('group_by', Q::examplesText($this->ctx(['admin' => false])), 'a manager never sees the department ranking example');
         $this->assertStringNotContainsString('requests_overdue', $off);
         $this->assertStringContainsString('requests_overdue', Q::instruction($all));
-        $this->assertStringContainsString('Examples (question', Q::instruction($all));
+        $this->assertStringContainsString('EXAMPLES', Q::instruction($all));
         $this->assertSame(1, substr_count(Q::instruction($all), 'Answer only with JSON matching the schema.'));
     }
 
@@ -156,7 +156,7 @@ final class AiPromptsTest extends TestCase
     {
         $ctx = $this->ctx(['schedule' => true]);
         $d = Q::pickData($ctx, [0, 1, 2, 3, 4], [['ref' => 'd1', 'name' => 'Sales']], [], [], 'q');
-        $this->assertSame(['today', 'weekday', 'working_days', 'periods', 'departments', 'teams', 'queries', 'earlier', 'question'], array_keys($d));
+        $this->assertSame(['today', 'weekday', 'working_days', 'periods', 'departments', 'teams', 'earlier', 'question'], array_keys($d));
         $this->assertSame('Thursday', $d['weekday']);
         $this->assertArrayHasKey('schedule_next_week', $d['periods']);
     }

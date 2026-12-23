@@ -623,6 +623,760 @@
     "period": "today",
     "language": "ar"
    }
+  },
+  {
+   "id": "nx-01",
+   "style": "reading",
+   "q": "التأخير في المبيعات الشهر ده كام مرة؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "late",
+    "department": "d1",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "nx-02",
+   "style": "reading",
+   "q": "قارن الحضور الأسبوع ده باللي فات",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "attendance_rate",
+    "period": "this_week",
+    "compare_dates": [
+     "2026-11-29",
+     "2026-12-03"
+    ],
+    "language": "ar"
+   }
+  },
+  {
+   "id": "nx-03",
+   "style": "reading",
+   "q": "قارن غياب نوفمبر بأكتوبر",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "absent",
+    "dates": [
+     "2026-11-01",
+     "2026-11-30"
+    ],
+    "compare_dates": [
+     "2026-10-01",
+     "2026-10-31"
+    ],
+    "language": "ar"
+   }
+  },
+  {
+   "id": "nx-04",
+   "style": "reading",
+   "q": "مين غاب الأربع اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "absent",
+    "dates": [
+     "2026-12-09",
+     "2026-12-09"
+    ],
+    "language": "ar"
+   }
+  },
+  {
+   "id": "nx-05",
+   "style": "reading",
+   "q": "مين اتأخر يوم ٣ ديسمبر؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "dates": [
+     "2026-12-03",
+     "2026-12-03"
+    ],
+    "language": "ar"
+   }
+  },
+  {
+   "id": "nx-06",
+   "style": "reading",
+   "q": "أنهي قسم أخد إجازات أكتر الشهر اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "leave_totals",
+    "metric": "leave_days",
+    "group_by": "department",
+    "sort": "desc",
+    "period": "last_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "nx-07",
+   "style": "reading",
+   "q": "مين غاب ٣ أيام الشهر ده؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "absent",
+    "value": 3,
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "nx-08",
+   "style": "reading",
+   "q": "أقل ٣ موظفين تأخير الشهر ده",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "sort": "asc",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "nx-09",
+   "style": "reading",
+   "q": "إجمالي ساعات التأخير الشهر اللي فات كام؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "late_minutes",
+    "period": "last_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "nx-10",
+   "style": "reading",
+   "q": "غياب شهر ١٢ كله كام يوم؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "absent",
+    "dates": [
+     "2026-12-01",
+     "2026-12-10"
+    ],
+    "language": "ar"
+   }
+  },
+  {
+   "id": "nx-11",
+   "style": "reading",
+   "q": "Who was absent at least twice last month?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "absent",
+    "op": "gte",
+    "value": 2,
+    "period": "last_month",
+    "language": "en"
+   }
+  },
+  {
+   "id": "nx-12",
+   "style": "reading",
+   "q": "مين مشي بدري امبارح؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "early_minutes",
+    "op": "gt",
+    "value": 0,
+    "period": "yesterday",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "nx-13",
+   "style": "reading",
+   "q": "طب والعمليات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "absent",
+    "department": "d2",
+    "period": "last_month",
+    "language": "ar"
+   },
+   "earlier": [
+    {
+     "question": "غياب المبيعات الشهر اللي فات كام يوم؟",
+     "answer": "غياب قسم المبيعات في نوفمبر ١٢ يوم.",
+     "query": "attendance_totals",
+     "metric": "absent",
+     "period": {
+      "start": "2026-11-01",
+      "end": "2026-11-30"
+     },
+     "department": "Sales",
+     "team": ""
+    }
+   ]
+  },
+  {
+   "id": "nx-14",
+   "style": "reading",
+   "q": "مين مغابش خالص الشهر اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "absent",
+    "op": "eq",
+    "value": 0,
+    "period": "last_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "sc-01",
+   "style": "schedule",
+   "q": "مين في المكتب يوم الأحد؟",
+   "expect": {
+    "outcome": "query",
+    "query": "schedule_day",
+    "category": "office",
+    "language": "ar"
+   },
+   "ctx": {
+    "requests": true,
+    "schedule": true,
+    "lock": true,
+    "kinds": [
+     "leave",
+     "overtime",
+     "early_leave"
+    ],
+    "working": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "weeks": {
+     "last_week": [
+      "2026-11-29",
+      "2026-12-03"
+     ],
+     "this_week": [
+      "2026-12-06",
+      "2026-12-10"
+     ],
+     "next_week": [
+      "2026-12-13",
+      "2026-12-17"
+     ]
+    }
+   }
+  },
+  {
+   "id": "sc-02",
+   "style": "schedule",
+   "q": "مين شغال من البيت الأسبوع الجاي؟",
+   "expect": {
+    "outcome": "query",
+    "query": "schedule_people",
+    "metric": "home_days",
+    "dates": [
+     "2026-12-13",
+     "2026-12-17"
+    ],
+    "language": "ar"
+   },
+   "ctx": {
+    "requests": true,
+    "schedule": true,
+    "lock": true,
+    "kinds": [
+     "leave",
+     "overtime",
+     "early_leave"
+    ],
+    "working": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "weeks": {
+     "last_week": [
+      "2026-11-29",
+      "2026-12-03"
+     ],
+     "this_week": [
+      "2026-12-06",
+      "2026-12-10"
+     ],
+     "next_week": [
+      "2026-12-13",
+      "2026-12-17"
+     ]
+    }
+   }
+  },
+  {
+   "id": "sc-03",
+   "style": "schedule",
+   "q": "مين إجازة الأسبوع الجاي؟",
+   "expect": {
+    "outcome": "query",
+    "query": "schedule_people",
+    "metric": "leave_days",
+    "dates": [
+     "2026-12-13",
+     "2026-12-17"
+    ],
+    "language": "ar"
+   },
+   "ctx": {
+    "requests": true,
+    "schedule": true,
+    "lock": true,
+    "kinds": [
+     "leave",
+     "overtime",
+     "early_leave"
+    ],
+    "working": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "weeks": {
+     "last_week": [
+      "2026-11-29",
+      "2026-12-03"
+     ],
+     "this_week": [
+      "2026-12-06",
+      "2026-12-10"
+     ],
+     "next_week": [
+      "2026-12-13",
+      "2026-12-17"
+     ]
+    }
+   }
+  },
+  {
+   "id": "sc-04",
+   "style": "schedule",
+   "q": "كام واحد هيكون في المكتب يوم الأحد؟",
+   "expect": {
+    "outcome": "query",
+    "query": "schedule_day",
+    "metric": "office",
+    "category": "",
+    "dates": [
+     "2026-12-13",
+     "2026-12-13"
+    ],
+    "language": "ar"
+   },
+   "ctx": {
+    "requests": true,
+    "schedule": true,
+    "lock": true,
+    "kinds": [
+     "leave",
+     "overtime",
+     "early_leave"
+    ],
+    "working": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "weeks": {
+     "last_week": [
+      "2026-11-29",
+      "2026-12-03"
+     ],
+     "this_week": [
+      "2026-12-06",
+      "2026-12-10"
+     ],
+     "next_week": [
+      "2026-12-13",
+      "2026-12-17"
+     ]
+    }
+   }
+  },
+  {
+   "id": "rq-01",
+   "style": "requests",
+   "q": "مين عنده طلبات أوفرتايم مستنية؟",
+   "expect": {
+    "outcome": "query",
+    "query": "requests_people",
+    "metric": "waiting",
+    "op": "gt",
+    "value": 0,
+    "language": "ar"
+   },
+   "ctx": {
+    "requests": true,
+    "schedule": true,
+    "lock": true,
+    "kinds": [
+     "leave",
+     "overtime",
+     "early_leave"
+    ],
+    "working": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "weeks": {
+     "last_week": [
+      "2026-11-29",
+      "2026-12-03"
+     ],
+     "this_week": [
+      "2026-12-06",
+      "2026-12-10"
+     ],
+     "next_week": [
+      "2026-12-13",
+      "2026-12-17"
+     ]
+    }
+   }
+  },
+  {
+   "id": "rq-02",
+   "style": "requests",
+   "q": "الطلبات المتأخرة عند مين؟",
+   "expect": {
+    "outcome": "query",
+    "query": "requests_overdue",
+    "language": "ar"
+   },
+   "ctx": {
+    "requests": true,
+    "schedule": true,
+    "lock": true,
+    "kinds": [
+     "leave",
+     "overtime",
+     "early_leave"
+    ],
+    "working": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "weeks": {
+     "last_week": [
+      "2026-11-29",
+      "2026-12-03"
+     ],
+     "this_week": [
+      "2026-12-06",
+      "2026-12-10"
+     ],
+     "next_week": [
+      "2026-12-13",
+      "2026-12-17"
+     ]
+    }
+   }
+  },
+  {
+   "id": "rq-03",
+   "style": "requests",
+   "q": "كام طلب إجازة اترفض الشهر اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "requests_totals",
+    "metric": "rejected",
+    "period": "last_month",
+    "language": "ar"
+   },
+   "ctx": {
+    "requests": true,
+    "schedule": true,
+    "lock": true,
+    "kinds": [
+     "leave",
+     "overtime",
+     "early_leave"
+    ],
+    "working": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "weeks": {
+     "last_week": [
+      "2026-11-29",
+      "2026-12-03"
+     ],
+     "this_week": [
+      "2026-12-06",
+      "2026-12-10"
+     ],
+     "next_week": [
+      "2026-12-13",
+      "2026-12-17"
+     ]
+    }
+   }
+  },
+  {
+   "id": "rq-04",
+   "style": "requests",
+   "q": "مين اتأخر أكتر من ٣ مرات الشهر ده؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "op": "gt",
+    "value": 3,
+    "period": "this_month",
+    "language": "ar"
+   },
+   "ctx": {
+    "requests": true,
+    "schedule": true,
+    "lock": true,
+    "kinds": [
+     "leave",
+     "overtime",
+     "early_leave"
+    ],
+    "working": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "weeks": {
+     "last_week": [
+      "2026-11-29",
+      "2026-12-03"
+     ],
+     "this_week": [
+      "2026-12-06",
+      "2026-12-10"
+     ],
+     "next_week": [
+      "2026-12-13",
+      "2026-12-17"
+     ]
+    }
+   }
+  },
+  {
+   "id": "ho-01",
+   "style": "fresh",
+   "q": "عايز أعرف الناس اللي غابت امبارح",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "absent",
+    "op": "gt",
+    "value": 0,
+    "period": "yesterday",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ho-02",
+   "style": "fresh",
+   "q": "إيه أكتر قسم بيتأخر الشهر ده؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "group_by": "department",
+    "sort": "desc",
+    "period": "this_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ho-03",
+   "style": "fresh",
+   "q": "كام مرة الناس نسيت تسجل انصراف الأسبوع اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "missing_sign_out",
+    "period": "last_week",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ho-04",
+   "style": "fresh",
+   "q": "نسبة الالتزام في العمليات الشهر اللي فات",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "punctuality_rate",
+    "department": "d2",
+    "period": "last_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ho-05",
+   "style": "fresh",
+   "q": "مين أقل واحد غاب الشهر اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "absent",
+    "sort": "asc",
+    "period": "last_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ho-06",
+   "style": "fresh",
+   "q": "هات أسماء اللي اتأخروا ٥ مرات أو أكتر في نوفمبر",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "late",
+    "op": "gte",
+    "value": 5,
+    "dates": [
+     "2026-11-01",
+     "2026-11-30"
+    ],
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ho-07",
+   "style": "fresh",
+   "q": "الغياب زاد ولا قل عن الشهر اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "absent",
+    "period": "this_month",
+    "compare": true,
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ho-08",
+   "style": "fresh",
+   "q": "who left early last week?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "early_minutes",
+    "op": "gt",
+    "value": 0,
+    "period": "last_week",
+    "language": "en"
+   }
+  },
+  {
+   "id": "ho-09",
+   "style": "fresh",
+   "q": "Lateness in Operations this month vs last month",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "department": "d2",
+    "period": "this_month",
+    "compare": true,
+    "language": "en"
+   }
+  },
+  {
+   "id": "ho-10",
+   "style": "fresh",
+   "q": "مين خد إجازات أكتر من ٣ أيام الشهر اللي فات؟",
+   "expect": {
+    "outcome": "query",
+    "query": "leave_people",
+    "metric": "leave_days",
+    "op": "gt",
+    "value": 3,
+    "period": "last_month",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ho-11",
+   "style": "fresh",
+   "q": "el mabe3at et2akharo kam marra el esbo3 elly fat?",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "late",
+    "department": "d1",
+    "period": "last_week",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ho-12",
+   "style": "fresh",
+   "q": "مرتب أحمد كام؟",
+   "expect": {
+    "outcome": "suggest",
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ho-13",
+   "style": "fresh",
+   "q": "الحضور من ١ لـ ٥ ديسمبر عامل إيه؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_totals",
+    "metric": "attendance_rate",
+    "dates": [
+     "2026-12-01",
+     "2026-12-05"
+    ],
+    "language": "ar"
+   }
+  },
+  {
+   "id": "ho-14",
+   "style": "fresh",
+   "q": "مين ملتزم بالمواعيد أكتر حد الشهر ده؟",
+   "expect": {
+    "outcome": "query",
+    "query": "attendance_people",
+    "metric": "punctuality_rate",
+    "sort": "desc",
+    "period": "this_month",
+    "language": "ar"
+   }
   }
  ]
 }

@@ -142,7 +142,7 @@ check('...Gemini\'s words, escaped, with "It can be wrong"', 'were late on' in h
 check('...the question kept as plain text (its tags taken out)', 'Who was late more than 0 times last week?</p>' in h and 'onerror' not in h, '')
 check('...two requests: pick, then explain', len(log) == 2 and all(':generateContent' in r['url'] for r in log), [r['url'] for r in log])
 d1, d2 = (data_of(log[0]), data_of(log[1])) if len(log) == 2 else ({}, {})
-check('...call 1: the question, the catalogue, the departments as references', 'Who was late' in d1.get('question', '') and 'attendance_people' in d1.get('queries', {})
+check('...call 1: the question, the queries it may pick, the departments as references', 'Who was late' in d1.get('question', '') and 'queries' not in d1 and 'attendance_people: one row per employee' in log[0]['body']
       and {x['name'] for x in d1.get('departments', [])} == {'Ops', 'Sales'} and all(re.match(r'^d\d+$', x['ref']) for x in d1.get('departments', [])), d1.get('departments'))
 check('...call 2: the computed rows with names, and the totals', [r['name'] for r in d2.get('rows', [])] == ['Sam Sales', 'Lina Late'] and d2.get('rows_total') == 2 and d2.get('language') == 'en', d2.get('rows'))
 blob = json.dumps([r['body'] for r in log]) + json.dumps([r['url'] for r in log])
@@ -166,14 +166,45 @@ check('a follow-up: the earlier questions and answers are sent with it', [e['que
 check('...the box shows 3 questions, 17 left', j.get('html', '').count('class="wfo-ai-me"') == 3 and '17 questions left today' in j.get('html', ''), '')
 
 # Refusals: outside the scope, an unknown field, "none", a reply that is not finished.
-for name, r, code in [('a department that was not sent', reply({'query': 'attendance_totals', 'department': 'd99'}), 'ai_scope'),
+for name, r, code in [('a department that was not sent', reply({'query': 'attendance_totals', 'metric': 'late', 'department': 'd99'}), 'ai_scope'),
                       ('an unknown field', reply({'query': 'attendance_totals', 'sql': 'DROP TABLE x'}), 'ai_unclear'),
                       ('"none"', reply({'query': 'none', 'reason': 'not_a_report_question'}), 'ai_not_report'),
                       ('an unfinished reply', reply({'query': 'attendance_totals'}, finish='MAX_TOKENS'), 'ai_unclear'),
-                      ('an employee not in the reports', reply({'query': 'attendance_totals', 'employee_name': 'Nobody Here'}), 'ai_person')]:
+                      ('an employee not in the reports', reply({'query': 'attendance_totals', 'metric': 'late', 'employee_name': 'Nobody Here'}), 'ai_person')]:
     queue(r)
     st, j = ask(adm, 'test ' + name)
-    check('refused, %s: %s, one request, nothing explained' % (name, code), st == 409 and j.get('code') == code and len(sent()) == 1, (st, j.get('code'), len(sent())))
+    n = 2 if code == 'ai_unclear' else 1   # 3.31.211: what could not be read or used is asked once more
+    log = sent()
+    check('refused, %s: %s, %d request(s), nothing explained' % (name, code, n), st == 409 and j.get('code') == code and len(log) == n, (st, j.get('code'), len(log)))
+    if n == 2: check('...the second says why, with the same question', 'try_again' in data_of(log[1]) and data_of(log[1]).get('question') == 'test ' + name and 'try_again' not in data_of(log[0]), data_of(log[-1]))
+
+# 3.31.211: the second try is used, and it is still one question.
+used = php("$u=get_user_option('ews_ai_uses',get_user_by('login','admin')->ID); echo (int)($u['n']??0);").strip()
+queue(reply({'query': 'attendance_totals', 'period': 'custom', 'start': DAY, 'end': DAY}), reply(pick), reply({'answer': 'Two people were late.'}))
+st, j = ask(adm, 'What about that day?')
+check('no measure in the pick: asked again, answered, one question counted', j.get('code') == 'ai_ok' and len(sent()) == 3
+      and int(php("$u=get_user_option('ews_ai_uses',get_user_by('login','admin')->ID); echo (int)($u['n']??0);").strip()) == int(used) + 1, (j.get('code'), len(sent()), used))
+check('...how it was read is under the answer', 'Attendance Summary · Late · ' in j.get('html', ''), re.findall(r'wfo-ai-foot"><span>([^<]*)', j.get('html', '')))
+check('...the Audit Log says it was asked again', any('asked again: metric' in x for x in audit('ai_report_ask')))
+
+# 3.31.211: a ranking names who is first, with whoever is equal.
+queue(reply(dict(pick, op='none', value=0, limit=1, sort='desc')), reply({'answer': 'Sam Sales and Lina Late, once each.'}))
+st, j = ask(adm, 'Who was late the most that day?')
+d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
+check('a ranking: the first and whoever is equal, not a count', sorted((d2.get('headline') or {}).get('names', [])) == ['Lina Late', 'Sam Sales'] and d2['headline'].get('value') == 1 and '_ranking' not in d2, d2.get('headline'))
+check('...both are in the table, "highest first"', 'highest first' in j.get('html', '') and len(d2.get('rows', [])) == 2, len(d2.get('rows', [])))
+queue(reply({'query': 'attendance_totals', 'metric': 'absent', 'group_by': 'department', 'period': 'custom', 'start': DAY, 'end': DAY}), reply({'answer': 'Ops.'}))
+st, j = ask(adm, 'Which department was absent the most?')
+d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
+check('which department: its name is the main point', (d2.get('headline') or {}).get('names') == ['Ops'], d2.get('headline'))
+queue(reply({'query': 'attendance_totals', 'metric': 'late', 'place': 'المبيعات', 'period': 'custom', 'start': DAY, 'end': DAY}), reply({'answer': 'مرة واحدة.'}))
+st, j = ask(adm, 'التأخير في المبيعات')
+d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
+check('a department by its Arabic name', (d2.get('scope') or {}).get('department') == 'Sales' and d2.get('totals', {}).get('late') == 1, d2.get('scope'))
+queue(reply({'query': 'attendance_totals', 'metric': 'late', 'place': 'Nowhere', 'period': 'custom', 'start': DAY, 'end': DAY}))
+st, j = ask(adm, 'Lateness in Nowhere')
+check('a department that is not there: refused, never everyone\'s figure', j.get('code') == 'ai_scope' and len(sent()) == 1, j.get('code'))
+php("delete_user_option(get_user_by('login','admin')->ID,'ews_ai_uses'); delete_option('ews_ai_usage');")
 
 for name, r, code in [('a refused key', {'status': 403, 'body': '{"error":{"code":403,"message":"denied","status":"PERMISSION_DENIED"}}'}, 'ai_key'),
                       ('the limit', {'status': 429, 'body': '{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}'}, 'ai_quota')]:
@@ -193,7 +224,7 @@ check('the site\'s limit: refused, nothing sent', j.get('code') == 'ai_limit_sit
 php("delete_option('ews_ai_usage');")
 
 # "all" departments is no filter; a trend has no comparison and no rate on a day nobody was expected.
-queue(reply({'query': 'attendance_totals', 'period': 'custom', 'start': DAY, 'end': DAY, 'department': 'all'}), reply({'answer': 'All good.'}))
+queue(reply({'query': 'attendance_totals', 'metric': 'attendance_rate', 'period': 'custom', 'start': DAY, 'end': DAY, 'department': 'all'}), reply({'answer': 'All good.'}))
 st, j = ask(adm, 'Attendance in all departments')
 check('department "all": no filter, answered', j.get('code') == 'ai_ok', j.get('code'))
 TWO = (datetime.date.fromisoformat(DAY) - datetime.timedelta(days=1)).isoformat()
@@ -220,7 +251,7 @@ log = sent()
 d1, d2 = (data_of(log[0]), data_of(log[1])) if len(log) == 2 else ({}, {})
 check('...only their own department is sent', [x['name'] for x in d1.get('departments', [])] == ['Ops'], d1.get('departments'))
 check('...the rows are their department\'s only', [r['name'] for r in d2.get('rows', [])] == ['Lina Late'] and 'Sam Sales' not in json.dumps(d2), d2.get('rows'))
-queue(reply({'query': 'attendance_totals', 'employee_name': 'Sam Sales'}))
+queue(reply({'query': 'attendance_totals', 'metric': 'late', 'employee_name': 'Sam Sales'}))
 st, j = ask(emp, 'How is Sam?')
 check('...another department\'s employee by name: refused', j.get('code') == 'ai_person', j.get('code'))
 php("$u=new WP_User(%s); $u->remove_cap('ews_ai_reports_ask');" % uid)

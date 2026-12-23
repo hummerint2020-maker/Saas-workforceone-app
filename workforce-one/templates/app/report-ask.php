@@ -184,13 +184,37 @@ if (!empty($more['lock'])) $examples[] = __('What changed in this week after it 
                 }
                 foreach ($notes as $n) echo '<p class="wfo-ai-note">' . esc_html($n) . '</p>';
             }
+            $said = (array) ($c['plan']['notes'] ?? []);
+            if (in_array('until_today', $said, true)) echo '<p class="wfo-ai-note">' . esc_html__('Counted up to today: the rest of the period has not happened yet.', 'workforce-one') . '</p>';
+            if (in_array('own_department', $said, true)) echo '<p class="wfo-ai-note">' . esc_html__('Your reports have one department, so this is its own figure.', 'workforce-one') . '</p>';
             ?>
             <div class="wfo-ai-foot"><span><?php
                 $ps = (string) ($r['period']['start'] ?? ''); $pe = (string) ($r['period']['end'] ?? '');
                 $period = $more_report && $ps === $pe ? date_i18n('D j M Y', strtotime($ps . ' 12:00')) : date_i18n('d M', strtotime($ps . ' 12:00')) . ' – ' . date_i18n('d M Y', strtotime($pe . ' 12:00'));
+                $q_name = (string) ($c['plan']['query'] ?? '');
                 $rname = ['Leave & Balances' => __('Leave & Balances', 'workforce-one'), 'Requests' => __('Requests report', 'workforce-one'), 'Schedule' => __('Schedule', 'workforce-one')][$r['report']] ?? __('Attendance Summary', 'workforce-one');
                 if (($c['plan']['query'] ?? '') === 'requests_overdue') $period = __('now', 'workforce-one');
-                $parts = [$rname, $period];
+                // 3.31.211: how the question was read, so a wrong reading is seen at once.
+                $plan = (array) ($c['plan'] ?? []);
+                $what = [];
+                if (!empty($plan['kind'])) $what[] = $kinds[(string) $plan['kind']] ?? '';
+                if (($r['kind'] ?? '') !== 'trend' && $q_name !== 'requests_overdue' && $q_name !== 'schedule_changes') $what[] = $label(!empty($plan['category']) ? (string) $plan['category'] : (string) ($r['metric'] ?? ''));
+                $op = (string) ($plan['op'] ?? ''); $n = $fmt((string) ($r['metric'] ?? ''), $plan['value'] ?? 0);
+                /* translators: %s: a number, for example "more than 3" */
+                if ($op === 'gt' && (int) ($plan['value'] ?? 0) > 0) $what[] = sprintf(__('more than %s', 'workforce-one'), $n);
+                /* translators: %s: a number */
+                elseif ($op === 'gte') $what[] = sprintf(__('at least %s', 'workforce-one'), $n);
+                /* translators: %s: a number */
+                elseif ($op === 'lt') $what[] = sprintf(__('less than %s', 'workforce-one'), $n);
+                /* translators: %s: a number */
+                elseif ($op === 'lte') $what[] = sprintf(__('at most %s', 'workforce-one'), $n);
+                /* translators: %s: a number */
+                elseif ($op === 'eq') $what[] = sprintf(__('exactly %s', 'workforce-one'), $n);
+                if (!empty($r['_ranking'])) $what[] = ($plan['sort'] ?? 'desc') === 'asc' ? __('lowest first', 'workforce-one') : __('highest first', 'workforce-one');
+                $parts = array_values(array_filter([$rname, implode(__(', ', 'workforce-one'), array_filter($what, 'strlen')), $period], 'strlen'));
+                if (!empty($r['compare_period']['start']))
+                    /* translators: %s: an earlier period, for example "01 Nov – 23 Nov 2026" */
+                    $parts[] = sprintf(__('compared with %s', 'workforce-one'), date_i18n('d M', strtotime($r['compare_period']['start'] . ' 12:00')) . ' – ' . date_i18n('d M Y', strtotime($r['compare_period']['end'] . ' 12:00')));
                 if (!empty($r['scope']['department']) && $r['scope']['department'] !== 'all') $parts[] = (string) $r['scope']['department'];
                 if (!empty($r['scope']['team'])) $parts[] = (string) $r['scope']['team'];
                 if (!empty($r['scope']['employee'])) $parts[] = (string) $r['scope']['employee'];

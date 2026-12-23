@@ -14953,3 +14953,42 @@ msgstr "فتح أو حفظ"
 
 msgid "The file could not be prepared. Please try again."
 msgstr "تعذّر تجهيز الملف. حاول مرة أخرى."
+
+msgid "That period is too long for one answer. Ask about up to 3 months, or up to a month for the schedule."
+msgstr "الفترة دي أطول من إجابة واحدة. اسأل عن ٣ شهور بالكتير، أو شهر بالكتير للجدول."
+
+#, php-format
+msgid "more than %s"
+msgstr "أكتر من %s"
+
+#, php-format
+msgid "at least %s"
+msgstr "%s على الأقل"
+
+#, php-format
+msgid "less than %s"
+msgstr "أقل من %s"
+
+#, php-format
+msgid "at most %s"
+msgstr "%s بالكتير"
+
+#, php-format
+msgid "exactly %s"
+msgstr "%s بالظبط"
+
+msgid "lowest first"
+msgstr "الأقل الأول"
+
+msgid "highest first"
+msgstr "الأكتر الأول"
+
+#, php-format
+msgid "compared with %s"
+msgstr "مقارنة بـ %s"
+
+msgid "Counted up to today: the rest of the period has not happened yet."
+msgstr "محسوبة لحد النهارده: باقي الفترة لسه ماجاش."
+
+msgid "Your reports have one department, so this is its own figure."
+msgstr "التقارير عندك فيها قسم واحد، فده رقم القسم ده."

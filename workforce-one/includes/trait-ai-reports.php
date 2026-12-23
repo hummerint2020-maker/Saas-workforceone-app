@@ -2,6 +2,7 @@
 if (!defined('ABSPATH')) exit;
 
 use WorkforceOne\Ai\Gemini;
+use WorkforceOne\Ai\PickRepair;
 use WorkforceOne\Ai\ReportAnswer;
 use WorkforceOne\Ai\ReportQueries;
 use WorkforceOne\Ai\Usage;
@@ -94,6 +95,8 @@ trait EWS_Ai_Reports_Trait {
             $p=(array)($c['plan']??[]);
             $one=['question'=>(string)$c['q'],'answer'=>(string)($c['text']??''),'query'=>(string)($p['query']??''),'metric'=>(string)($p['metric']??''),
                 'period'=>['start'=>(string)($p['start']??''),'end'=>(string)($p['end']??'')],'department'=>(string)($c['result']['scope']['department']??''),'team'=>(string)($c['result']['scope']['team']??'')];
+            foreach(['op','value','sort','group_by'] as $k)if(isset($p[$k])&&!in_array($p[$k],['','none'],true))$one[$k]=$p[$k];   // 3.31.211: a follow-up keeps the condition too
+            if(!empty($c['result']['compare_period']))$one['compare_period']=$c['result']['compare_period'];
             if(!empty($p['kind']))$one['kind']=(string)$p['kind'];
             if(!empty($p['category']))$one['category']=(string)$p['category'];
             $earlier[]=$one;
@@ -163,6 +166,16 @@ trait EWS_Ai_Reports_Trait {
                 }
                 $out['kind']='people';$out['columns']=$keys;
                 $out=$this->air_rows($out,$rows,$plan);
+            }elseif($plan['group_by']!=='none'){
+                // 3.31.211: leave by department or team (it used to answer with one total).
+                $groups=[];
+                foreach($people as $id=>$p){
+                    $x=$byId[(int)$id]??null;
+                    foreach($plan['group_by']==='department'?[$x?$dname($x):'']:(array)($x->_report_teams??[]) as $g)if($g!=='')$groups[$g][$id]=$p;
+                }
+                $rows=[];foreach($groups as $g=>$ps)$rows[]=['name'=>(string)$g]+$pick(LeaveReport::totals($ps),$keys);
+                $out['kind']='groups';$out['columns']=$keys;
+                $out=$this->air_rows($out,$rows,$plan);
             }
             return $out;
         }
@@ -212,6 +225,13 @@ trait EWS_Ai_Reports_Trait {
         });
         foreach($rows as &$row)unset($row['_employee']);
         unset($row);
+        if($rows&&ReportQueries::ranking($plan,(string)$out['kind'])){
+            // 3.31.211: who is first, with everyone who has the same figure; "the most" never shows one of several equal people.
+            $out['_ranking']=true;
+            $first=$rows[0][$m]??0;
+            $ties=0;foreach($rows as $row){if(($row[$m]??0)!=$first)break;$ties++;}
+            if(isset($plan['display_limit'])&&$plan['display_limit']<$ties)$plan['display_limit']=min($ties,ReportQueries::MAX_ROWS);
+        }
         return $this->air_list_result($out,$rows,$plan);
     }
 
@@ -230,18 +250,18 @@ trait EWS_Ai_Reports_Trait {
         $map=['attendance_rate'=>'Attendance rate','punctuality_rate'=>'Punctuality','present'=>'Present','late'=>'Late','absent'=>'Absent','late_minutes'=>'Late (min)',
             'early_minutes'=>'Early Leave (min)','missing_sign_out'=>'Missing Sign-out','leave_days'=>'Leave','approved_requests'=>'Leave requests','pending_requests'=>'Leave requests','rate'=>'Attendance rate'];
         $defs=[];foreach(array_unique(array_merge([$res['metric']],(array)$res['columns'])) as $k){$label=$map[$k]??'';if($label!==''&&isset($def[$label]))$defs[$k]=$def[$label];}
-        $data=$res;unset($data['kind'],$data['_person']);
+        $data=$res;unset($data['kind'],$data['_person'],$data['_ranking']);
         $data['displayed_rows']=count($res['rows']);
         // The explanation gets 20 rows: the first of a list, the latest days of a trend (review 3.31.176, 5).
         $data['rows']=($res['kind']??'')==='trend'?array_slice($res['rows'],-ReportQueries::MAX_ROWS):array_slice($res['rows'],0,ReportQueries::MAX_ROWS);
-        return ['question'=>(string)$text,'language'=>$lang,'definitions'=>$defs]+$this->air_labels($data,(string)($res['kind']??''),$lang);
+        return ['question'=>(string)$text,'language'=>$lang,'definitions'=>$defs]+$this->air_labels($data,(string)($res['kind']??''),$lang,!empty($res['_ranking']));
     }
 
     /**
      * 3.31.191 (docs/tasks/ai-prompts.md items 1–2): the main number first ("headline"), and every date and duration written for the
      * reader in the answer's language (the AI copies them and never writes one). @param array<string,mixed> $d @return array<string,mixed>
      */
-    private function air_labels(array $d,$kind,$lang){
+    private function air_labels(array $d,$kind,$lang,$ranking=false){
         $min=['late_minutes','early_minutes'];
         $mins=function($a)use($min,$lang){
             if(!is_array($a))return $a;
@@ -262,9 +282,14 @@ trait EWS_Ai_Reports_Trait {
             if(isset($r['hours'])&&is_numeric($r['hours']))$r['hours_text']=Wording::workingHours((int)$r['hours'],$lang);
             $d['rows'][$i]=$r;
         }
-        // The main number (review 3.31.191, 3): the people matching a condition, or a list's size; a ranking or a group table has none
-        // (its first row is the answer, not how many rows there are).
-        if(($kind==='people'&&!empty($d['filter']))||$kind==='list')$d['headline']=['what'=>'matching','value'=>(int)($d['rows_total']??0)];
+        // The main number (review 3.31.191, 3): the people matching a condition, or a list's size; for a ranking or a group table its
+        // first row, with whoever has the same figure (3.31.211).
+        $m=(string)$d['metric'];
+        if($ranking&&isset($d['rows'][0]['name'])){
+            $top=$d['rows'][0];
+            $same=array_values(array_filter((array)$d['rows'],function($r)use($m,$top){return ($r[$m]??0)==($top[$m]??0);}));
+            $d['headline']=['what'=>'first in the ranking','metric'=>$m,'names'=>array_slice(array_column($same,'name'),0,5),'value'=>$top[$m]??0]+(isset($top[$m.'_text'])?['text'=>$top[$m.'_text']]:[])+(count($same)>5?['equal'=>count($same)]:[]);
+        }elseif(($kind==='people'&&!empty($d['filter']))||$kind==='list')$d['headline']=['what'=>'matching','value'=>(int)($d['rows_total']??0)];
         elseif($kind==='totals'&&is_array($d['totals']??null)&&isset($d['totals'][$d['metric']])){
             $m=(string)$d['metric'];
             $d['headline']=['metric'=>$m,'value'=>$d['totals'][$m]]+(isset($d['totals'][$m.'_text'])?['text'=>$d['totals'][$m.'_text']]:[]);
@@ -335,14 +360,13 @@ trait EWS_Ai_Reports_Trait {
             $deadline=time()+100;
             $data=$this->air_pick_data($scope,$ctx,$text);
             $provider=$this->ai_report_provider();
-            $r1=$this->ai_ask_report($provider,ReportQueries::instruction($ctx),$data,ReportQueries::schema($ctx),$deadline);
-            $base=$r1['model'].' | HTTP '.$r1['status'].(count($r1['tries'])>1?' | tried '.implode(', ',$r1['tries']):'');
+            [$r1,$pick,$plan,$again]=$this->air_pick($provider,$scope,$ctx,$data,$text,$deadline);
+            $base=$r1['model'].' | HTTP '.$r1['status'].(count($r1['tries'])>1?' | tried '.implode(', ',$r1['tries']):'').($again?' | asked again: '.$again:'');
             if($r1['fail']){$why=Gemini::errorText($r1['body'])?:$r1['err'];$this->audit('ai_report_ask','reports',0,$base.' | '.$r1['fail']['error'].($why!==''?' ('.$why.')':'').' | '.$text);return $r1['fail']['error']==='busy'?'ai_busy503':'ai_'.$r1['fail']['error'];}
-            $pick=$r1['json'];
             $lang=ReportQueries::answerLanguage($pick,$text);   // 3.31.191: Franco-Arabic is answered in Arabic
-            $plan=$pick===null?['ok'=>false,'reason'=>'unclear']:ReportQueries::validate($pick,$ctx,$text);
             if(!$plan['ok']){
-                $code=['unclear'=>'ai_unclear','out_of_scope'=>'ai_scope','future'=>'ai_future','no_working_day'=>'ai_no_working_day','no_lock'=>'ai_no_lock'][$plan['reason']]??'ai_not_report';
+                $said=ReportQueries::safePick($pick,$ctx);
+                $code=['unclear'=>'ai_unclear','out_of_scope'=>'ai_scope','future'=>'ai_future','no_working_day'=>'ai_no_working_day','no_lock'=>'ai_no_lock','too_long'=>'ai_too_long'][$plan['reason']]??'ai_not_report';
                 // 3.31.191: one clarifying question, or a close question the reports can answer (checked: docs/tasks/ai-prompts.md §2).
                 $chat=$this->air_chat();
                 $last=$chat?end($chat):null;
@@ -354,11 +378,11 @@ trait EWS_Ai_Reports_Trait {
                     $this->audit('ai_report_ask','reports',0,$base.' | '.$plan['reason'].' | '.($fu['type']==='clarify'?'clarify':'suggested').' | '.$text);   // never the model's text
                     return $fu['type']==='clarify'?'ai_clarify':'ai_suggest';
                 }
-                $this->audit('ai_report_ask','reports',0,$base.' | '.$plan['reason'].' | '.$text);
+                $this->audit('ai_report_ask','reports',0,$base.' | '.$plan['reason'].' | '.($said!==''?$said.' | ':'').$text);
                 return $code;
             }
             $res=$this->air_run($plan,$scope);
-            $params=wp_json_encode(array_intersect_key($plan,array_flip(['query','start','end','compare','department','team','metric','op','value','group_by','sort','limit','kind','category'])));
+            $params=wp_json_encode(array_intersect_key($plan,array_flip(['query','start','end','compare','department','team','metric','op','value','group_by','sort','limit','kind','category','notes'])));
             if(is_array($res)&&isset($res['_choose'])){
                 // Several people in scope with that name: the person chooses (the names stay here: never sent to the provider).
                 $names=$scope['departments']+$this->people_department_names();
@@ -380,6 +404,39 @@ trait EWS_Ai_Reports_Trait {
     }
 
     /**
+     * Call 1 (3.31.211, docs/tasks/ai-understanding.md §4 A, D): what the AI picked, small slips put right, checked. When it could not
+     * be read or used and there is time, it is asked once more and told why; the same question, so nothing more is counted.
+     * @param array<string,mixed> $scope @param array<string,mixed> $ctx @param array<string,mixed> $data
+     * @return array{0:array<string,mixed>,1:array<string,mixed>|null,2:array<string,mixed>,3:string} the reply, the pick, the plan, why it was asked again
+     */
+    private function air_pick($provider,array $scope,array $ctx,array $data,$text,$deadline){
+        $names=[];foreach($scope['dref'] as $ref=>$id)$names[$ref]=(string)$scope['departments'][$id];
+        $chat=$this->air_chat();$last=$chat?end($chat):null;
+        $rules=$ctx+['asked'=>is_array($last)&&($last['type']??'')==='clarify'];
+        $read=function($json)use($rules,$text,$names,$scope){
+            if(!is_array($json))return [null,['ok'=>false,'reason'=>'unclear'],'unreadable'];
+            $f=PickRepair::fix($json,$rules,(string)$text,$names,$scope['tref']);
+            $plan=$f['problem']===''?ReportQueries::validate($f['pick'],$rules,(string)$text):['ok'=>false,'reason'=>'unclear'];
+            if($plan['ok']&&$f['notes'])$plan['notes']=$f['notes'];
+            $problem=$f['problem'];
+            if($problem===''&&!$plan['ok']&&$plan['reason']==='unclear'&&($f['pick']['query']??'none')!=='none')$problem='field';
+            return [$f['pick'],$plan,$problem];
+        };
+        $ask=function(array $d,$until)use($provider,$ctx){return $this->ai_ask_report($provider,ReportQueries::instruction($ctx),$d,ReportQueries::schema($ctx),$until,2048);};
+        $r=$ask($data,$deadline);
+        if($r['fail']&&$r['fail']['error']!=='unreadable')return [$r,null,['ok'=>false,'reason'=>'unclear'],''];
+        [$pick,$plan,$problem]=$read($r['json']);
+        if($problem===''||$deadline-time()<45)return [$r,$pick,$plan,''];
+        $why=['unreadable'=>'It was not complete JSON.','metric'=>'metric is missing, or does not belong to the query.','day'=>'date must be YYYY-MM-DD, or weekday a day of the week.',
+            'field'=>'A field has a value that is not allowed, or start and end are missing, reversed or more than 13 months ago.'][$problem];
+        $r2=$ask($data+['try_again'=>['your_pick'=>is_array($r['json'])?$r['json']:null,'problem'=>$why]],time()+($provider==='gemini'?15:30));   // one request: no time is left for the first call's own tries
+        [$pick2,$plan2,$problem2]=$r2['fail']?[null,[],'failed']:$read($r2['json']);
+        if($problem2!=='')return [$r,$pick,$plan,$problem.', no better'];
+        $r2['tries']=array_merge((array)$r['tries'],(array)$r2['tries']);
+        return [$r2,$pick2,$plan2,$problem];
+    }
+
+    /**
      * Call 2 and the conversation (shared by a question and a name choice). @param array<string,mixed> $plan @param array<string,mixed> $res
      * @param int|null $replace the chat entry this answer replaces (a name choice)
      */
@@ -392,14 +449,16 @@ trait EWS_Ai_Reports_Trait {
         $sent=$this->air_explain_data($res,$text,$lang);
         $explain=ReportAnswer::instruction(in_array($plan['family'],['requests','overdue','schedule','vs','changes'],true),(bool)$rm);
         if($plan['query']==='attendance_people'){
-            $explain.=' State rows_total as the number of matching employees. Present, absent and late totals count employee-days.';
+            $explain.=empty($res['_ranking'])?' State rows_total as the number of matching employees.':'';
+            $explain.=' Present, absent and late totals count employee-days.';
             if(!empty($plan['all_expected_on_time']))$explain.=' Each matching employee arrived on time on every expected workday in the period.';
         }
+        if(!empty($res['_ranking']))$explain.=' This is a ranking: say who is first (every name in headline.names; if headline.equal is given, that many are equal) with their figure, not how many rows there are.';
         $r2=time()<$deadline-10?$this->ai_ask_report($provider,$explain,$sent,ReportAnswer::schema(),$deadline):null;
         $read=$r2&&!$r2['fail']?ReportAnswer::read($r2['json'],$sent):['text'=>'','status'=>$r2&&$r2['fail']?'failed':'late'];
         $chat=$this->air_chat();
         // The result is kept as shown (at most MAX_SHOWN rows), so the page never computes a report again to show it.
-        $entry=['q'=>$text,'text'=>$read['text'],'status'=>$read['status'],'lang'=>$lang,'plan'=>array_intersect_key($plan,array_flip(['query','family','start','end','metric','op','value','department','team','employee_name','kind','category'])),
+        $entry=['q'=>$text,'text'=>$read['text'],'status'=>$read['status'],'lang'=>$lang,'plan'=>array_intersect_key($plan,array_flip(['query','family','start','end','metric','op','value','department','team','employee_name','kind','category','sort','group_by','notes'])),
             'scope'=>$this->air_history_scope($plan),'result'=>$res,'at'=>current_time('mysql')];
         if($replace!==null&&isset($chat[$replace]))$chat[$replace]=$entry;else $chat[]=$entry;
         set_transient($this->air_chat_key(),array_slice(array_values($chat),-AiSettings::MEMORY),2*HOUR_IN_SECONDS);
@@ -481,6 +540,7 @@ trait EWS_Ai_Reports_Trait {
             'ai_not_report'=>['info',$this->ai_settings()['requests']||$this->ai_settings()['schedule']?__('This box answers questions about attendance, leave, requests and the schedule only.','workforce-one'):__('This box answers questions about attendance and leave numbers only.','workforce-one')],
             'ai_future'=>['info',__('I can\'t answer about attendance, leave or requests that have not happened yet. About what is coming I can only tell you what is in the schedule, up to the end of next week.','workforce-one')],
             'ai_no_working_day'=>['info',__('That day is not a working day.','workforce-one')],
+            'ai_too_long'=>['info',__('That period is too long for one answer. Ask about up to 3 months, or up to a month for the schedule.','workforce-one')],
             'ai_no_lock'=>['info',__('Changes to a final week are recorded only while the week lock is on.','workforce-one')],
             'ai_quota'=>['error',__('The Gemini key has reached Google\'s limit for now. Try again later.','workforce-one')],
             'ai_key'=>['error',__('Google refused the API key. An administrator can paste a new key in Feature Configuration.','workforce-one')],
