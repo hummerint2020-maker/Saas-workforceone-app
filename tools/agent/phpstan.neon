@@ -1,0 +1,5 @@
+# The agent is plain PHP 8.1+ (no WordPress): checked on its own, at a stricter level than the plugin.
+parameters:
+    level: 6
+    paths:
+        - .

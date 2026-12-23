@@ -1,0 +1,8 @@
+/var/log/wfo-agent.log {
+    weekly
+    rotate 12
+    compress
+    missingok
+    notifempty
+    create 0600 root root
+}

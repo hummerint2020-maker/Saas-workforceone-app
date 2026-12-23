@@ -24,6 +24,9 @@ jobs:
           tools: none
       - name: php -l
         run: find workforce-one tests -name '*.php' -not -path '*/assets/vendor/*' -print0 | xargs -0 -n1 php -l
+      - name: php -l (the provisioning agent, PHP 8.1+)
+        if: matrix.php != '7.4'
+        run: find tools/agent -name '*.php' -print0 | xargs -0 -n1 php -l
 
   static:
     name: PHPStan + PHP compatibility
@@ -38,10 +41,14 @@ jobs:
       - run: composer install --no-interaction --no-progress
       - name: PHPStan
         run: vendor/bin/phpstan analyse --memory-limit=2G --no-progress
+      - name: PHPStan (the provisioning agent)
+        run: vendor/bin/phpstan analyse -c tools/agent/phpstan.neon --memory-limit=1G --no-progress
       - name: PHPCompatibility (PHP 7.4+)
         run: vendor/bin/phpcs --standard=phpcs.xml.dist
       - name: Unit tests
         run: vendor/bin/phpunit
+      - name: Provisioning agent against a fake HQ over HTTPS (tools/agent; the site script never runs twice)
+        run: python3 tests/e2e_agent.py
       - name: AI evaluation set builds and its expected plans validate (no network; docs/tasks/ai-prompts.md)
         run: php tests/ai_eval/run.php --dry
       - name: Translations complete
