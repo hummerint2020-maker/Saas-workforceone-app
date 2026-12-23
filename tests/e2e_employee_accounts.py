@@ -14,7 +14,7 @@ POST = '/wp-admin/admin-post.php'
 MU = php("echo WPMU_PLUGIN_DIR;")
 MAIL = MU + '/ews-e2e-accounts-mail.txt'
 FAIL = MU + '/ews-e2e-accounts-mail-fail.txt'
-LOGINS = ['acc_mgr', 'exist1', 'ahmed.samir', 'pw.user', 'linked.other', 'karim.f', 'karim.f2', 'sara.h', 'race.one']
+LOGINS = ['acc_mgr', 'exist1', 'ahmed.samir', 'pw.user', 'linked.other', 'karim.f', 'karim.f2', 'sara.h', 'race.one', 'typo.user']
 
 
 def setup_mail():
@@ -39,7 +39,7 @@ def restore():
             os.remove(f)
     php("delete_option('ews_feature_employee_accounts'); require_once ABSPATH.'wp-admin/includes/user.php';"
         "foreach(%s as $l){$u=get_user_by('login',$l);if($u)wp_delete_user($u->ID);}"
-        "foreach(['ahmed.s@nile.example','pw@nile.example','karim.f@nile.example','sara.h@nile.example'] as $e){$u=get_user_by('email',$e);if($u)wp_delete_user($u->ID);}"
+        "foreach(['ahmed.s@nile.example','pw@nile.example','karim.f@nile.example','sara.h@nile.example','typo@nile.exmaple','fixed@nile.example'] as $e){$u=get_user_by('email',$e);if($u)wp_delete_user($u->ID);}"
         % json.dumps(LOGINS).replace('[', 'array(').replace(']', ')'))
 
 
@@ -180,7 +180,7 @@ check('an email of an existing user: refused without the tick', r == ('error', '
 before = len(mails())
 r = add(adm, account_mode='invite', account_login='', account_link_existing=1, domain_name='exist1', email='exist1@nile.example')
 u = user('exist1')
-check('...with the tick: linked to that user, whose role is not changed, and no email', r == ('notice', 'added') and int(emp('exist1')['wp_user_id']) == u['id'] and u['roles'] == ['subscriber'] and len(mails()) == before, (r, u))
+check('...with the tick: linked to that user, whose role is not changed, and no email', r == ('notice', 'linked_existing') and int(emp('exist1')['wp_user_id']) == u['id'] and u['roles'] == ['subscriber'] and len(mails()) == before, (r, u))
 r = add(adm, account_mode='invite', account_login='', account_link_existing=1, domain_name='exist.again', email='exist1@nile.example')
 check('an email whose user is another employee\'s: refused', r == ('error', 'email_user_taken'), r)
 r = add(adm, account_mode='invite', account_login='', account_link_existing=1, domain_name='op.mail', email='ci@example.com')
@@ -202,6 +202,27 @@ r = add(adm, account_mode='invite', account_login='sara.h', domain_name='sara.h'
 check('mail fails: the employee and the user stay, the notice says to resend, the Audit Log says it failed',
       r == ('notice', 'invite_failed') and emp('sara.h') and user('sara.h') and len(audit('employee_invite_failed')) == 1, r)
 os.remove(FAIL)
+_, page = form_nonce(adm, 'ews31_employee_save')
+s0 = emp('sara.h')
+check('...the list says Not delivered, with Resend', 'data-account="failed"' in page and 'form="ews-invite-%s"' % s0['id'] in page)
+r = invite(adm, int(s0['id']))
+check('...and Resend works at once (a failed send is not counted)', r == ('notice', 'invite_sent') and mails()[-1]['to'] == 'sara.h@nile.example', r)
+
+# A typo in the email: corrected on the employee, the next invitation goes to the corrected address.
+r = add(adm, account_mode='invite', account_login='typo.user', domain_name='typo', email='typo@nile.exmaple', name='Typo User')
+t = emp('typo')
+php("$wpdb->update($p.'ews_employees',['email'=>'fixed@nile.example'],['id'=>%d]); $u=get_user_by('login','typo.user'); $i=get_user_meta($u->ID,'ews_invite',true); $i['sent_at']-=61; update_user_meta($u->ID,'ews_invite',$i);" % int(t['id']))
+r = invite(adm, int(t['id']))
+check('a corrected email: the new invitation goes to it, and the user\'s email follows', r == ('notice', 'invite_sent') and mails()[-1]['to'] == 'fixed@nile.example' and user('typo.user')['email'] == 'fixed@nile.example', (r, mails()[-1]['to']))
+
+# A row with no valid email: no invitation.
+php("$wpdb->insert($p.'ews_employees',['name'=>'No Mail','domain_name'=>'no.mail','email'=>'','wp_user_id'=>0,'active'=>1,'attendance_enabled'=>1]);")
+nm = emp('no.mail')
+_, page = form_nonce(adm, 'ews31_employee_save')
+check('a row without an email shows no Send button', 'form="ews-invite-%s"' % nm['id'] not in page)
+before = len(mails())
+r = invite(adm, int(nm['id']))
+check('...and a send without its form is refused, with no user made', r[0] in ('error', 'status') and int(emp('no.mail')['wp_user_id']) == 0 and len(mails()) == before, r)
 
 # Archived: the pending link stops working.
 s = emp('sara.h')

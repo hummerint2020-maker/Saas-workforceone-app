@@ -22,10 +22,13 @@ trait EWS_Employee_Accounts_Trait {
         return $this->employee_accounts_enabled()&&current_user_can('create_users');
     }
 
-    /** Marks an invitation accepted at the first password set or sign-in. Nothing is read on other requests; off: nothing happens. */
+    /**
+     * Marks an invitation accepted at the first password set or sign-in, whether the switch is on or not (the user's own meta, already
+     * loaded at sign-in: no query for anyone who was never invited). Nothing is read on other requests.
+     */
     private function employee_accounts_hooks(){
-        add_action('after_password_reset',function($user){ if($user instanceof WP_User&&$this->employee_accounts_enabled())$this->employee_invite_accepted((int)$user->ID); });
-        add_action('wp_login',function($login,$user){ if($user instanceof WP_User&&$this->employee_accounts_enabled())$this->employee_invite_accepted((int)$user->ID); },10,2);
+        add_action('after_password_reset',function($user){ if($user instanceof WP_User)$this->employee_invite_accepted((int)$user->ID); });
+        add_action('wp_login',function($login,$user){ if($user instanceof WP_User)$this->employee_invite_accepted((int)$user->ID); },10,2);
     }
 
     /** The mode the Add form asked for; without the switch (or the right) always the old behaviour. */
@@ -85,8 +88,9 @@ trait EWS_Employee_Accounts_Trait {
             return $this->services()->employees()->createWithAccount($in,$make,$undo)+['linked'=>false];
         },['error'=>'busy','user'=>0,'linked'=>false]);
         if($r['error'])$this->employee_admin_redirect(['employee_error'=>$r['error']]);
-        if($r['linked']||$mode===AccountRules::PASSWORD){
-            if($mode===AccountRules::PASSWORD&&!$r['linked'])$this->audit('employee_account_created','employee',$this->employee_id_for_user((int)$r['user']),'user #'.(int)$r['user'].' · password set by the admin');
+        if($r['linked'])$this->employee_admin_redirect(['employee_notice'=>'linked_existing']);
+        if($mode===AccountRules::PASSWORD){
+            $this->audit('employee_account_created','employee',$this->employee_id_for_user((int)$r['user']),'user #'.(int)$r['user'].' · password set by the admin');
             $this->employee_admin_redirect(['employee_notice'=>'added']);
         }
         // The email goes after the lock and the seat: a slow mail server holds nobody up.
@@ -131,9 +135,10 @@ trait EWS_Employee_Accounts_Trait {
         ]);
         $ok=(bool)wp_mail($user->user_email,$subject,$body);
         if($switched)restore_previous_locale();
-        $today=current_time('Y-m-d');
         $invite=get_user_meta((int)$uid,'ews_invite',true);
-        update_user_meta((int)$uid,'ews_invite',AccountRules::afterSend(is_array($invite)?$invite:null,time(),$today,get_current_user_id()));
+        $invite=is_array($invite)?$invite:null;
+        // Only a mail handed over counts as a send (the minute between sends and the 5 a day); a failure is kept to show it.
+        update_user_meta((int)$uid,'ews_invite',$ok?AccountRules::afterSend($invite,time(),current_time('Y-m-d'),get_current_user_id()):AccountRules::afterFailure($invite,time()));
         $this->audit($ok?'employee_invite_sent':'employee_invite_failed','employee',(int)$employee_id,'user #'.(int)$uid);
         return $ok;
     }
@@ -155,12 +160,14 @@ trait EWS_Employee_Accounts_Trait {
         $emp=$id?$this->services()->people()->employee($id,true):null;
         if(!$emp||!(int)$emp->active)$this->employee_admin_redirect(['employee_error'=>'not_found']);
         $uid=(int)$emp->wp_user_id;
+        if(!is_email((string)$emp->email))$this->employee_admin_redirect(['employee_error'=>'required']);
+        if($uid>0&&!get_userdata($uid))$this->employee_admin_redirect(['employee_error'=>'user_missing']);
         if($uid<=0){
             // No account yet: make one now, with a login name from the email.
             $r=$this->ews_with_lock('employee_account',function()use($emp){
                 $email=(string)$emp->email;
                 $facts=$this->employee_account_facts($email,'');
-                if($facts['email_user']>0)return $facts['email_user_operator']?'email_operator':($facts['email_user_employee']?'email_user_taken':'email_exists_unlinked');
+                if($facts['email_user']>0)return $facts['email_user_operator']?'email_operator':($facts['email_user_employee']?'email_user_taken':'email_exists_list');
                 $base=AccountRules::loginFromEmail($email);$login=$base;
                 for($i=2;username_exists($login)&&$i<100;$i++)$login=$base.$i;
                 if(username_exists($login))return 'login_taken';
@@ -176,15 +183,29 @@ trait EWS_Employee_Accounts_Trait {
             },'busy');
             if(!is_int($r))$this->employee_admin_redirect(['employee_error'=>$r]);
             $uid=$r;
-        }else{
-            if(!current_user_can('edit_user',$uid))wp_die('Access denied');
-            $invite=get_user_meta($uid,'ews_invite',true);
-            if(!is_array($invite)||empty($invite['created_by_invite']))$this->employee_admin_redirect(['employee_error'=>'not_invited']);
-            $why=AccountRules::canResend($invite,time(),current_time('Y-m-d'));
-            if($why!==null)$this->employee_admin_redirect(['employee_error'=>'invite_'.$why]);
+            $sent=$this->employee_invite_send($uid,(int)$emp->id);
+            $this->employee_admin_redirect(['employee_notice'=>$sent?'invite_sent':'invite_failed']);
         }
-        $sent=$this->employee_invite_send($uid,(int)$emp->id);
-        $this->employee_admin_redirect(['employee_notice'=>$sent?'invite_sent':'invite_failed']);
+        if(!current_user_can('edit_user',$uid))wp_die('Access denied');
+        // One send at a time per person: the check, the new key and the record together.
+        $r=$this->ews_with_lock('employee_invite_'.$uid,function()use($uid,$emp){
+            $invite=get_user_meta($uid,'ews_invite',true);
+            if(!is_array($invite)||empty($invite['created_by_invite']))return 'not_invited';
+            $why=AccountRules::canResend($invite,time(),current_time('Y-m-d'));
+            if($why!==null)return 'invite_'.$why;
+            // The admin corrected the employee's email: the new link goes there (never once the password is set: canResend refused).
+            $user=get_userdata($uid);
+            if($user&&strtolower((string)$user->user_email)!==strtolower((string)$emp->email)){
+                $owner=get_user_by('email',(string)$emp->email);
+                if($owner&&(int)$owner->ID!==$uid)return 'email_user_taken';
+                $done=wp_update_user(['ID'=>$uid,'user_email'=>(string)$emp->email]);
+                if(is_wp_error($done))return 'save';
+                $this->audit('employee_account_email','employee',(int)$emp->id,'user #'.$uid.' · the email follows the employee\'s');
+            }
+            return $this->employee_invite_send($uid,(int)$emp->id)?'invite_sent':'invite_failed';
+        },'busy');
+        if($r==='invite_sent'||$r==='invite_failed')$this->employee_admin_redirect(['employee_notice'=>$r]);
+        $this->employee_admin_redirect(['employee_error'=>$r]);
     }
 
     /** An archived employee's invitation link stops working (their user stays). */
@@ -203,7 +224,7 @@ trait EWS_Employee_Accounts_Trait {
      * The Account column of this page of the list: employee id => [status, user id], with the switch on.
      *
      * @param object[] $rows
-     * @return array<int,array{status:string,user:int,sent_at:int}>
+     * @return array<int,array{status:string,user:int,sent_at:int,email_ok:int}>
      */
     private function employee_account_statuses(array $rows){
         $uids=array_values(array_filter(array_map(function($r){return (int)$r->wp_user_id;},$rows)));
@@ -213,7 +234,8 @@ trait EWS_Employee_Accounts_Trait {
             $uid=(int)$r->wp_user_id;$user=$uid?get_userdata($uid):false;
             $invite=$user?get_user_meta($uid,'ews_invite',true):null;
             $invite=is_array($invite)?$invite:null;
-            $out[(int)$r->id]=['status'=>AccountRules::status($user?$uid:0,$invite,$user&&(string)$user->user_activation_key!=='',time()),'user'=>$user?$uid:0,'sent_at'=>(int)($invite['sent_at']??0)];
+            $status=$uid>0&&!$user?'missing':AccountRules::status($user?$uid:0,$invite,$user&&(string)$user->user_activation_key!=='',time());
+            $out[(int)$r->id]=['status'=>$status,'user'=>$user?$uid:0,'sent_at'=>(int)($invite['sent_at']??0),'email_ok'=>is_email((string)$r->email)?1:0];
         }
         return $out;
     }

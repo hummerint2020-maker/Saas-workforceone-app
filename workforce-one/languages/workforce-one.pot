@@ -19961,3 +19961,9 @@ msgstr ""
 
 msgid "When you add an employee you can make their account too: an email invitation to set their own password (the link works for 24 hours), a password you give them, an existing user, or none yet. The Employees list shows each account and can send the invitation again. Only for people who may create users (the company admin). Off: adding employees is exactly as today (link an existing user)."
 msgstr ""
+
+msgid "Not delivered"
+msgstr ""
+
+msgid "User missing"
+msgstr ""

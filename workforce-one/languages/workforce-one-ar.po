@@ -14483,3 +14483,9 @@ msgstr "حسابات الموظفين بالدعوة"
 
 msgid "When you add an employee you can make their account too: an email invitation to set their own password (the link works for 24 hours), a password you give them, an existing user, or none yet. The Employees list shows each account and can send the invitation again. Only for people who may create users (the company admin). Off: adding employees is exactly as today (link an existing user)."
 msgstr "لما تضيف موظف تقدر تعمله حسابه كمان: دعوة بالإيميل يعمل منها كلمة السر بنفسه (اللينك شغال 24 ساعة)، أو كلمة سر تديهاله، أو مستخدم موجود، أو من غير حساب دلوقتي. قائمة الموظفين بتبيّن حالة كل حساب وتقدر تبعت الدعوة تاني منها. للي عنده صلاحية إنشاء مستخدمين بس (أدمن الشركة). مقفولة: إضافة الموظفين زي النهارده بالظبط (ربط بمستخدم موجود)."
+
+msgid "Not delivered"
+msgstr "ماوصلتش"
+
+msgid "User missing"
+msgstr "المستخدم مش موجود"

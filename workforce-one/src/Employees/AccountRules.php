@@ -102,11 +102,25 @@ final class AccountRules
         $invite = (array) $invite;
         $count = ($invite['day'] ?? '') === $today ? (int) ($invite['sends_today'] ?? 0) : 0;
         return ['created_by_invite' => 1, 'sent_at' => $now, 'sent_by' => $by, 'day' => $today, 'sends_today' => $count + 1,
-            'accepted_at' => (int) ($invite['accepted_at'] ?? 0)];
+            'accepted_at' => (int) ($invite['accepted_at'] ?? 0), 'failed_at' => (int) ($invite['failed_at'] ?? 0)];
     }
 
     /**
-     * What the Account column shows: none (no user), linked (a user not made by an invitation), sent, expired, accepted.
+     * The record after a send that failed: nothing is counted, and the failure is kept to show it.
+     *
+     * @param array<string,mixed>|null $invite
+     * @return array<string,mixed>
+     */
+    public static function afterFailure(?array $invite, int $now): array
+    {
+        $invite = (array) $invite + ['created_by_invite' => 1, 'sent_at' => 0, 'sent_by' => 0, 'day' => '', 'sends_today' => 0, 'accepted_at' => 0];
+        $invite['failed_at'] = $now;
+        return $invite;
+    }
+
+    /**
+     * What the Account column shows: none (no user), linked (a user not made by an invitation), sent, failed (the last email was not
+     * handed over), expired, accepted.
      *
      * @param array<string,mixed>|null $invite
      */
@@ -115,6 +129,7 @@ final class AccountRules
         if ($userId <= 0) return 'none';
         if (!$invite || empty($invite['created_by_invite'])) return 'linked';
         if (!empty($invite['accepted_at'])) return 'accepted';
+        if ((int) ($invite['failed_at'] ?? 0) > (int) ($invite['sent_at'] ?? 0)) return 'failed';
         if (!$keyPending) return 'expired';
         return $now - (int) ($invite['sent_at'] ?? 0) >= self::LINK_SECONDS ? 'expired' : 'sent';
     }

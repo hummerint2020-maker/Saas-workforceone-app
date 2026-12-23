@@ -70,6 +70,8 @@ final class EmployeeRules
             'email_user_taken' => 'The user with this email is linked to another employee. Use another email.',
             'email_operator' => 'This email is reserved for the support account. Use the employee\'s own email.',
             'password_weak' => 'The password is too weak: at least 12 characters.',
+            'email_exists_list' => 'This email belongs to an existing user on the site. Link that user in the WordPress User field instead.',
+            'user_missing' => 'The WordPress user linked to this employee no longer exists. Clear the WordPress User field and save, then send the invitation.',
             'not_invited' => 'This employee\'s WordPress user was not made by an invitation, so there is nothing to send.',
             'invite_accepted' => 'This employee has already set their password.',
             'invite_too_soon' => 'An invitation was sent less than a minute ago. Wait a little and try again.',
@@ -83,6 +85,7 @@ final class EmployeeRules
         $messages = ['added' => 'Employee added.', 'updated' => 'Employee updated.', 'archived' => 'Employee archived.',
             // Employee accounts (3.31.200)
             'invite_sent' => 'The invitation was sent. The link works for 24 hours.',
+            'linked_existing' => 'Employee added and linked to the existing user who has this email. Their password and role are unchanged.',
             'invite_failed' => 'The employee is saved, but the invitation email failed. Check that the site can send email, then press "Resend invitation".'];
         return $messages[$key] ?? null;
     }

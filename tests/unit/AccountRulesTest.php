@@ -53,7 +53,11 @@ final class AccountRulesTest extends TestCase
         $now = 1_800_000_000;
         $this->assertNull(AccountRules::canResend(null, $now, '2027-01-15'));
         $sent = AccountRules::afterSend(null, $now, '2027-01-15', 3);
-        $this->assertSame(['created_by_invite' => 1, 'sent_at' => $now, 'sent_by' => 3, 'day' => '2027-01-15', 'sends_today' => 1, 'accepted_at' => 0], $sent);
+        $this->assertSame(['created_by_invite' => 1, 'sent_at' => $now, 'sent_by' => 3, 'day' => '2027-01-15', 'sends_today' => 1, 'accepted_at' => 0, 'failed_at' => 0], $sent);
+        $failed = AccountRules::afterFailure($sent, $now + 120);
+        $this->assertSame(1, $failed['sends_today'], 'a failed send is not counted');
+        $this->assertSame($now, $failed['sent_at']);
+        $this->assertNull(AccountRules::canResend($failed, $now + 121, '2027-01-15'), 'resend at once after a failure');
         $this->assertSame('too_soon', AccountRules::canResend($sent, $now + 59, '2027-01-15'));
         $this->assertNull(AccountRules::canResend($sent, $now + 60, '2027-01-15'));
         $five = ['sends_today' => 5] + $sent;
@@ -74,5 +78,7 @@ final class AccountRulesTest extends TestCase
         $this->assertSame('expired', AccountRules::status(5, $sent, true, $now + 86400));
         $this->assertSame('expired', AccountRules::status(5, $sent, false, $now), 'the link is gone (used, archived or replaced and cleared)');
         $this->assertSame('accepted', AccountRules::status(5, ['accepted_at' => $now] + $sent, false, $now));
+        $this->assertSame('failed', AccountRules::status(5, AccountRules::afterFailure($sent, $now), true, $now));
+        $this->assertSame('sent', AccountRules::status(5, AccountRules::afterSend(AccountRules::afterFailure($sent, $now - 10), $now, '2027-01-15', 3), true, $now), 'a later send clears it');
     }
 }

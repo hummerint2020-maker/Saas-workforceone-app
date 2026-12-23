@@ -96,6 +96,7 @@ trait EWS_Employee_Admin_Trait {
         $last_day=$in['active']?null:$this->employee_last_working_day_input((string)($old->last_working_day??''));
         $r=$this->services()->employees()->update($id,$old,$in,$last_day);
         if($r['error'])$this->employee_admin_redirect(['employee_error'=>$r['error']]);
+        if((int)$old->active===1&&(int)$in['active']===0)$this->employee_account_after_archive($id);   // 3.31.200: made inactive, a pending link stops working
         $this->employee_admin_redirect($r['advance_left']>0?['employee_notice'=>'updated','advance_left'=>$r['advance_left']]:['employee_notice'=>'updated']);
     }
 

@@ -32,7 +32,11 @@
   "employees:archive_already": "Employee accounts by invitation (3.31.200): after an archive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
   "employees:archive_sessions": "Employee accounts by invitation (3.31.200): after an archive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
   "employees:archive_advance": "Employee accounts by invitation (3.31.200): after an archive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
-  "employees:archive_advance_again": "Employee accounts by invitation (3.31.200): after an archive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens"
+  "employees:archive_advance_again": "Employee accounts by invitation (3.31.200): after an archive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
+  "employees:update_deactivate_date": "Employee accounts by invitation (3.31.200): after an employee is made inactive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
+  "employees:update_deactivate_invalid_date": "Employee accounts by invitation (3.31.200): after an employee is made inactive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
+  "employees:update_deactivate_sessions": "Employee accounts by invitation (3.31.200): after an employee is made inactive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
+  "employees:update_deactivate_advance": "Employee accounts by invitation (3.31.200): after an employee is made inactive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens"
  },
  "hooks_added": [
   "admin_post_ews_employee_invite",
