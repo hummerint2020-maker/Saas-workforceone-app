@@ -109,7 +109,11 @@ final class ReportFacts
     {
         $s = (array) ($r['scope'] ?? []);
         $who = [];
-        foreach (['employee', 'team', 'department'] as $k) if (!in_array((string) ($s[$k] ?? ''), ['', 'all'], true)) { $who[] = (string) $s[$k]; break; }
+        foreach (['employee', 'team', 'department'] as $k) {
+            if (in_array((string) ($s[$k] ?? ''), ['', 'all'], true)) continue;
+            $who[] = (string) $s[$k];
+            break;
+        }
         $kinds = (array) ($r['kinds'] ?? []);
         if (count($kinds) === 1) $who[] = self::KINDS[(string) reset($kinds)][$lang === 'ar' ? 1 : 0] ?? '';
         $who = array_filter($who, 'strlen');
@@ -312,7 +316,11 @@ final class ReportFacts
         $one = ['office' => ['in the office', 'في المكتب'], 'home' => ['working from home', 'شغل من البيت'], 'leave' => ['on leave', 'إجازة'], 'business_trip' => ['on a business trip', 'مأمورية'],
             'off' => ['off', 'راحة'], 'not_set' => ['not planned yet', 'لسه من غير خطة']];
         $is = $ar ? 'نوع يوم تاني في الجدول' : 'another kind of day in the schedule';
-        foreach ($one as $k => $w) if (($r['totals'][$k] ?? 0) > 0) { $is = $w[$ar ? 1 : 0]; break; }
+        foreach ($one as $k => $w) {
+            if (($r['totals'][$k] ?? 0) <= 0) continue;
+            $is = $w[$ar ? 1 : 0];
+            break;
+        }
         return [$r['scope']['employee'] . ' ' . self::when($r, $lang) . ": $is."];
     }
 

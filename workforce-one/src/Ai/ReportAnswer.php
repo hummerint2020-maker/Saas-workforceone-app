@@ -195,8 +195,8 @@ final class ReportAnswer
         foreach ((array) ($sent['facts'] ?? []) as $f) {
             $t = ReportQueries::normaliseName((string) $f);
             $any = false;
-            foreach ($names as $n => $_) if ($has($t, (string) $n)) { $any = true; break; }
-            if ($any) foreach ($others as $n => $_) if ($has($t, (string) $n)) { $any = false; break; }
+            foreach (array_keys($names) as $n) $any = $any || $has($t, (string) $n);
+            if ($any) foreach (array_keys($others) as $n) $any = $any && !$has($t, (string) $n);
             if ($any) $about[] = (string) $f;
         }
         foreach (['totals', 'previous', 'headline', 'filter', 'period', 'period_label', 'rows_total', 'people'] as $k) if (isset($sent[$k])) $about[] = $sent[$k];
