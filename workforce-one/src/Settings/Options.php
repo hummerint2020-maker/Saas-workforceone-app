@@ -81,6 +81,7 @@ final class Options
         'ews_breaks_per_day' => ['group' => 'requests', 'label' => 'Breaks per day', 'kind' => 'int', 'default' => 3, 'page' => 'ews31-features'],
         'ews_break_duration_minutes' => ['group' => 'requests', 'label' => 'Break length', 'kind' => 'int', 'default' => 30, 'unit' => 'min', 'page' => 'ews31-features'],
         'ews_break_manager_alert_minutes' => ['group' => 'requests', 'label' => 'Alert the manager after a break of', 'kind' => 'int', 'default' => 45, 'unit' => 'min', 'page' => 'ews31-features'],
+        'ews_feature_employee_accounts' => ['group' => 'features', 'label' => 'Employee accounts by invitation (the Add form makes the account: an email invitation, a password, an existing user or none; 3.31.200)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_break_escalation_company_admin' => ['group' => 'requests', 'label' => 'Long-break alerts reach the company admin (not the support account on a hosted site; 3.31.199)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
 
         // Features

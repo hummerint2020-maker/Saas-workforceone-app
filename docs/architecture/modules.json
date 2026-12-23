@@ -66,6 +66,7 @@
       "traits": [
         "employees",
         "employee-admin",
+        "employee-accounts",
         "employee-profile",
         "people-view",
         "my-profile",

@@ -37,7 +37,7 @@ trait EWS_Employee_Admin_Trait {
     }
 
     /** Reads and validates the posted employee. @return array{0: array<string,mixed>, 1: ?string} */
-    private function employee_admin_input($id,$old_department=null){
+    private function employee_admin_input($id,$old_department=null,$no_user=false){
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- called only from employee_save() and employee_update(), after check_admin_referer()
         $in=[
             'name'=>sanitize_text_field(wp_unslash($_POST['name']??'')),
@@ -54,6 +54,8 @@ trait EWS_Employee_Admin_Trait {
             // Job title (3.31.97, organization chart); a form without the field keeps the saved one (null).
             'job_title'=>isset($_POST['job_title'])?\WorkforceOne\Settings\OrgChartSettings::title(wp_unslash($_POST['job_title'])):null, // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- OrgChartSettings::title() cleans it
         ];
+        // Employee accounts (3.31.200): a new account, or none yet, links no user from the pick list.
+        if($no_user)$in['wp_user_id']=0;
         $this->ensure_departments_schema();$this->ensure_teams_schema();$this->ensure_approval_schema();
         return [$in,$this->services()->employees()->check($in,$in['email']!==''&&is_email($in['email']),$id,$old_department)];
         // phpcs:enable WordPress.Security.NonceVerification.Missing
@@ -66,7 +68,9 @@ trait EWS_Employee_Admin_Trait {
     public function employee_save(){
         if(!$this->can('ews_manage_employees'))wp_die('Access denied');
         check_admin_referer('ews31_employee_save');
-        [$in,$error]=$this->employee_admin_input(0);
+        // Employee accounts (3.31.200): with the switch off (or without the right to create users) always the old behaviour.
+        $account_mode=$this->employee_account_mode();
+        [$in,$error]=$this->employee_admin_input(0,null,$account_mode!==\WorkforceOne\Employees\AccountRules::EXISTING);
         if($error)$this->employee_admin_redirect(['employee_error'=>$error]);
         // The optional details for letters (HR letters HL2); a form without them adds none.
         $raw=[];
@@ -74,6 +78,7 @@ trait EWS_Employee_Admin_Trait {
         $details=\WorkforceOne\Employees\EmployeeDetailsRules::clean($raw,current_time('Y-m-d'));
         if($details['error']!==null)$this->employee_admin_redirect(['employee_error'=>$details['error']]);
         $in['details']=array_filter($details['values'],function($v){return $v!==null;});
+        if(\WorkforceOne\Employees\AccountRules::createsUser($account_mode))$this->employee_save_with_account($in,$account_mode);
         $error=$this->services()->employees()->create($in);
         if($error)$this->employee_admin_redirect(['employee_error'=>$error]);
         $this->employee_admin_redirect(['employee_notice'=>'added']);
@@ -91,6 +96,7 @@ trait EWS_Employee_Admin_Trait {
         $last_day=$in['active']?null:$this->employee_last_working_day_input((string)($old->last_working_day??''));
         $r=$this->services()->employees()->update($id,$old,$in,$last_day);
         if($r['error'])$this->employee_admin_redirect(['employee_error'=>$r['error']]);
+        if((int)$old->active===1&&(int)$in['active']===0)$this->employee_account_after_archive($id);   // 3.31.200: made inactive, a pending link stops working
         $this->employee_admin_redirect($r['advance_left']>0?['employee_notice'=>'updated','advance_left'=>$r['advance_left']]:['employee_notice'=>'updated']);
     }
 
@@ -103,6 +109,7 @@ trait EWS_Employee_Admin_Trait {
         $last_day=$this->employee_last_working_day_input();
         $r=$this->services()->employees()->archive($id,$row,$last_day);
         if($r['error'])$this->employee_admin_redirect(['employee_error'=>$r['error']]);
+        $this->employee_account_after_archive($id);   // 3.31.200: a pending invitation link stops working
         $this->employee_admin_redirect($r['advance_left']>0?['employee_notice'=>'archived','advance_left'=>$r['advance_left']]:['employee_notice'=>'archived']);
     }
 
@@ -149,6 +156,9 @@ trait EWS_Employee_Admin_Trait {
             'org'=>$this->org_enabled(),'title_required'=>$this->org_title_required(),
             'titles'=>$this->org_enabled()?$svc->activeTitles():[],
             'profile_url'=>admin_url('admin.php?page=ews31-employee-profile'),'today'=>current_time('Y-m-d'),
+            // Employee accounts (3.31.200): the account part of the Add form and the Account column, with the switch on.
+            'accounts'=>$this->employee_accounts_usable(),
+            'account_status'=>$this->employee_accounts_usable()?$this->employee_account_statuses((array)$rows):[],
         ]);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }

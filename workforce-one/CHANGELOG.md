@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.31.200
+### Employee accounts by invitation (HQ PLAN.md 9.4; design `docs/tasks/employee-accounts.md` §2a, mockups `docs/mockups/employee-accounts/`)
+A new switch in Feature Configuration → Organization Chart, off by default. Off: adding employees is exactly as before (link an
+existing user), and the new admin-post action answers "Access denied".
+- On, for people who may create users (the company admin; an EWS Manager cannot): the Add form makes the account too. **Send an
+  invitation by email** (the default): a new WordPress user (role EWS Employee) and the plugin's own email, in the site's language,
+  with a WordPress "set your password" link that works 24 hours. **Set a password now** (at least 12 characters; never stored by us,
+  logged or shown again), **Link an existing user** (as before) or **No account yet**.
+- The user and the employee are made inside the plan's seat (licensing, phase 5) and under one lock: a full plan makes no user, and a
+  row that cannot be saved takes the new user away again. The email goes after the lock.
+- An email that already belongs to a user: linked only with the tick (their password and role are not changed); refused when that user
+  is another employee's, or an Administrator (on a hosted site, the support account).
+- The list shows each account (No account, Linked, Invitation sent, Link expired, Accepted) with Send / Resend invitation: a new link
+  makes the old one useless; at least a minute between sends and 5 a day; never after the password is set. Archiving an employee makes a
+  pending link useless. Limited mode refuses it like every other change.
+- Audit Log: `employee_invite_sent`, `employee_invite_failed`, `employee_invite_accepted`, `employee_account_created`, and the switch.
+- Tests: `tests/unit/AccountRulesTest.php`, `tests/unit/EmployeeServiceTest.php` (accounts), `tests/e2e_employee_accounts.py`.
+
 ## 3.31.199
 ### Long-break alerts reach the company admin (HQ PLAN.md 9.4; design `docs/tasks/employee-accounts.md` §2b, mockup `docs/mockups/employee-accounts/`)
 A new switch in Feature Configuration → Break Management, off by default. Off: the alert goes to the managers' roles and every
