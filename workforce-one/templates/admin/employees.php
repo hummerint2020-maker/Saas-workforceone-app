@@ -69,7 +69,7 @@ $pager = static function () use ($paged, $pages, $total, $search, $page_url) {
     <?php if ($org): ?><p><input name="job_title" list="ews-pick-titles" autocomplete="off" maxlength="120" placeholder="<?php echo esc_attr($title_required ? 'Job Title' : 'Job Title (optional)'); ?>" aria-label="Job Title" style="width:100%"<?php echo $title_required ? ' required' : ''; ?>></p><?php endif; ?>
     <p><input name="domain_name" required placeholder="Domain Name" style="width:100%"></p>
     <p><input type="email" name="email" required placeholder="Employee Email" style="width:100%"></p>
-    <?php if (!empty($accounts)): ?>
+<?php if (!empty($accounts)): ?>
     <fieldset class="ews-account" style="border:1px solid #dcdcde;padding:10px 12px;margin:0 0 1em">
         <legend><strong><?php esc_html_e('Account', 'workforce-one'); ?></strong></legend>
         <p style="margin:.3em 0"><label><input type="radio" name="account_mode" value="invite" checked data-ews-account> <?php esc_html_e('Send an invitation by email', 'workforce-one'); ?></label><br><small><?php esc_html_e('They get a link to set their own password. The link works for 24 hours.', 'workforce-one'); ?></small></p>
@@ -82,9 +82,9 @@ $pager = static function () use ($paged, $pages, $total, $search, $page_url) {
         <p data-ews-account-for="existing"><input name="wp_user_ref" list="ews-pick-users" autocomplete="off" placeholder="Link WordPress User (type to search)" style="width:100%"></p>
     </fieldset>
     <script>(function(){var f=document.currentScript.parentNode;function show(){var m=(f.querySelector('[data-ews-account]:checked')||{}).value||'invite';f.querySelectorAll('[data-ews-account-for]').forEach(function(p){p.hidden=(' '+p.getAttribute('data-ews-account-for')+' ').indexOf(' '+m+' ')<0;});}f.addEventListener('change',show);show();})();</script>
-    <?php else: ?>
+<?php else: ?>
     <p><input name="wp_user_ref" list="ews-pick-users" autocomplete="off" placeholder="Link WordPress User (type to search)" style="width:100%"></p>
-    <?php endif; ?>
+<?php endif; ?>
     <p><select name="department_id" style="width:100%"><?php $options($department_names, 0, '-- No Department --'); ?></select></p>
     <p><input name="supervisor_employee_ref" list="ews-pick-employees" autocomplete="off" placeholder="Direct Supervisor (type to search)" style="width:100%"></p>
     <p><select name="default_shift_id" style="width:100%"><?php $options($shifts, 0, '-- Company Working Hours --'); ?></select></p>
@@ -111,8 +111,7 @@ $pager = static function () use ($paged, $pages, $total, $search, $page_url) {
         <?php if ($org): ?><td><input form="<?php echo esc_attr($f); ?>" name="job_title" list="ews-pick-titles" autocomplete="off" maxlength="120" value="<?php echo esc_attr((string) ($r->job_title ?? '')); ?>" placeholder="No job title" aria-label="<?php echo esc_attr('Job title of ' . $r->name); ?>"></td><?php endif; ?>
         <td><input form="<?php echo esc_attr($f); ?>" name="domain_name" value="<?php echo esc_attr($r->domain_name); ?>" required></td>
         <td><input form="<?php echo esc_attr($f); ?>" type="email" name="email" value="<?php echo esc_attr($r->email); ?>" required></td>
-        <td><input form="<?php echo esc_attr($f); ?>" name="wp_user_ref" list="ews-pick-users" autocomplete="off" value="<?php echo esc_attr($user_label((int) $r->wp_user_id)); ?>" placeholder="Not linked" aria-label="<?php echo esc_attr('WordPress user of ' . $r->name); ?>">
-            <?php if (!empty($accounts) && isset($account_status[$id])): $acc = $account_status[$id]; $labels = ['none' => __('No account', 'workforce-one'), 'linked' => __('Linked', 'workforce-one'), 'sent' => __('Invitation sent', 'workforce-one'), 'expired' => __('Link expired', 'workforce-one'), 'accepted' => __('Accepted', 'workforce-one')]; ?>
+        <td><input form="<?php echo esc_attr($f); ?>" name="wp_user_ref" list="ews-pick-users" autocomplete="off" value="<?php echo esc_attr($user_label((int) $r->wp_user_id)); ?>" placeholder="Not linked" aria-label="<?php echo esc_attr('WordPress user of ' . $r->name); ?>"><?php if (!empty($accounts) && isset($account_status[$id])): $acc = $account_status[$id]; $labels = ['none' => __('No account', 'workforce-one'), 'linked' => __('Linked', 'workforce-one'), 'sent' => __('Invitation sent', 'workforce-one'), 'expired' => __('Link expired', 'workforce-one'), 'accepted' => __('Accepted', 'workforce-one')]; ?>
             <br><small class="ews-account-state" data-account="<?php echo esc_attr($acc['status']); ?>"><?php echo esc_html($labels[$acc['status']] ?? ''); ?><?php if ($acc['status'] === 'sent' && $acc['sent_at']): ?> · <?php echo esc_html(sprintf(/* translators: %s: time since the invitation was sent, e.g. "2 hours" */ __('%s ago', 'workforce-one'), human_time_diff($acc['sent_at']))); ?><?php endif; ?></small>
             <?php if ((int) $r->active && in_array($acc['status'], ['none', 'sent', 'expired'], true)): ?>
             <br><button form="ews-invite-<?php echo (int) $id; ?>" class="button button-small" title="<?php echo esc_attr(sprintf(/* translators: %s: email address */ __('Goes to %s', 'workforce-one'), $r->email)); ?>"><?php echo esc_html($acc['status'] === 'none' ? __('Send invitation', 'workforce-one') : __('Resend invitation', 'workforce-one')); ?></button>

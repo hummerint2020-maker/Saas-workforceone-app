@@ -32,6 +32,7 @@ trait EWS_Employee_Accounts_Trait {
     private function employee_account_mode(){
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- read inside employee_save(), after check_admin_referer()
         $asked=sanitize_key(wp_unslash($_POST['account_mode']??''));
+        if($asked==='')return AccountRules::EXISTING;   // a form without the choice: as before, and the switch is not even read
         return $this->employee_accounts_usable()?AccountRules::mode($asked):AccountRules::EXISTING;
     }
 
