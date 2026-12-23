@@ -6,6 +6,7 @@ trait EWS_Admin_Trait {
     public function enqueue_admin_ui_foundation($hook_suffix){
         if(strpos((string)$hook_suffix, "page_ews31") === false && (string)$hook_suffix !== "toplevel_page_ews31") return;
         wp_enqueue_style('workforce-one-ui', plugin_dir_url(__FILE__) . '../assets/css/workforce-one-ui.css', [], EWS_ASSET_VERSION);
+        $this->enqueue_files_script();
         wp_style_add_data('workforce-one-ui', 'rtl', 'replace');
         if(substr((string)$hook_suffix,-strlen('ews31-schedule-config'))==='ews31-schedule-config'){
             wp_enqueue_style('workforce-one-admin-schedule-config', $this->plugin_url('assets/css/admin-schedule-config.css'), ['workforce-one-ui'], EWS_ASSET_VERSION);

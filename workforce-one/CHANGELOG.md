@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.31.210
+### Files on an iPhone (owner, 2026-12-23: "I export, open it in Excel, and cannot get back to the app")
+- Every file the plugin makes (Excel, CSV, PDF, a task's attachment) opens in the phone's share sheet over the page: open it in Excel, save it, send
+  it, and the page is still there. Only the reports did that before, link by link, so each new export came without it. Now it goes by the
+  file's action, wherever its button is, in the app and in the admin pages. When the file takes a while, a box shows it and gives a button.
+- Reports: a slow Excel file no longer replaces the app either.
+- `tests/check_file_exports.py` fails when a new export is not on the list.
+
 ## 3.31.209
 ### Announcements, from the owner's first use (2026-12-23)
 - A department (or branch) and people in it chosen together went to the whole department, which was easy to miss. The form says so now, beside

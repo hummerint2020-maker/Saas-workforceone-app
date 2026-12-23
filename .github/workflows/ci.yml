@@ -46,6 +46,8 @@ jobs:
         run: php tests/ai_eval/run.php --dry
       - name: Translations complete
         run: python3 tests/check_translations.py
+      - name: Every file to download is on the list that keeps an iPhone in the app
+        run: python3 tests/check_file_exports.py
       - name: Module boundaries do not grow (docs/architecture/modules.md)
         run: python3 tests/check_modules.py
       - name: Extracted Notifications inbox boundary
@@ -405,6 +407,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" S="$S" node tests/announcements_browser.js
       - name: A press is felt in a browser (buttons, links until the next page, forms show they are working, reduced motion)
         run: WP_CLI="wp --path=$WP" S="$S" node tests/press_feedback_browser.js
+      - name: Files on an iPhone open over the page (share sheet, a slow file, a refusal, a page instead of a file, an old phone; nothing changes elsewhere)
+        run: WP_CLI="wp --path=$WP" S="$S" node tests/files_iphone_browser.js
       - name: Feature Configuration's new layout in a browser (tabs, search, a Save per card without a reload, the confirmation inside the page, someone else's save, view-only, no JavaScript, Arabic on a phone)
         run: WP_CLI="wp --path=$WP" FT_SHOTS="$S" node tests/features_tabs_browser.js
       - name: HR letters in a browser (the request sheet, approve and download, template chips, a phone)

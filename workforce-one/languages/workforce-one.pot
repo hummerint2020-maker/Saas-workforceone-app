@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary (commercial, see LICENSE.txt).
 msgid ""
 msgstr ""
-"Project-Id-Version: Workforce One 3.31.209\n"
+"Project-Id-Version: Workforce One 3.31.210\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/workforce-one\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T08:59:55+00:00\n"
+"POT-Creation-Date: 2026-12-23T17:50:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -158,7 +158,7 @@ msgid "Teams"
 msgstr ""
 
 #: includes/trait-admin-nav.php:42
-#: includes/trait-admin.php:142
+#: includes/trait-admin.php:143
 #: templates/admin/org-chart.php:74
 msgid "Org chart"
 msgstr ""
@@ -240,14 +240,14 @@ msgid "Payroll"
 msgstr ""
 
 #: includes/trait-admin-nav.php:57
-#: includes/trait-admin.php:115
+#: includes/trait-admin.php:116
 #: includes/trait-my-approvals.php:259
 #: templates/admin/features.php:195
 msgid "Advances"
 msgstr ""
 
 #: includes/trait-admin-nav.php:58
-#: includes/trait-admin.php:133
+#: includes/trait-admin.php:134
 #: includes/trait-my-approvals.php:259
 #: includes/trait-system-messages.php:41
 #: templates/admin/features.php:208
@@ -256,7 +256,7 @@ msgid "HR letters"
 msgstr ""
 
 #: includes/trait-admin-nav.php:59
-#: includes/trait-admin.php:135
+#: includes/trait-admin.php:136
 #: templates/admin/features.php:450
 #: templates/admin/leave-files.php:26
 #: templates/admin/leave-files.php:28
@@ -326,7 +326,7 @@ msgid "Notifications"
 msgstr ""
 
 #: includes/trait-admin-nav.php:69
-#: includes/trait-admin.php:134
+#: includes/trait-admin.php:135
 #: templates/admin/whatsapp-log.php:52
 msgid "WhatsApp log"
 msgstr ""
@@ -366,7 +366,7 @@ msgstr ""
 
 #. translators: %s: site name
 #: includes/trait-admin-nav.php:77
-#: includes/trait-admin.php:130
+#: includes/trait-admin.php:131
 #: includes/trait-system-health.php:811
 #: includes/trait-system-messages.php:43
 #: templates/admin/features.php:289
@@ -375,7 +375,7 @@ msgid "System health"
 msgstr ""
 
 #: includes/trait-admin-nav.php:78
-#: includes/trait-admin.php:131
+#: includes/trait-admin.php:132
 #: includes/trait-system-messages.php:45
 #: templates/admin/features.php:314
 #: templates/admin/system-messages.php:75
@@ -531,7 +531,7 @@ msgstr ""
 #: includes/trait-corrections.php:698
 #: includes/trait-corrections.php:701
 #: includes/trait-corrections.php:702
-#: includes/trait-frontend.php:670
+#: includes/trait-frontend.php:680
 #: includes/trait-leave-files.php:261
 #: includes/trait-whatsapp-log.php:60
 #: templates/admin/corrections.php:65
@@ -554,7 +554,7 @@ msgstr ""
 #: includes/trait-admin-requests.php:203
 #: includes/trait-corrections.php:592
 #: includes/trait-corrections.php:699
-#: includes/trait-frontend.php:670
+#: includes/trait-frontend.php:680
 #: includes/trait-leave-files.php:261
 #: includes/trait-whatsapp-log.php:60
 #: templates/admin/corrections.php:65
@@ -586,7 +586,7 @@ msgstr ""
 
 #. translators: %d: employee ID
 #: includes/trait-admin-requests.php:204
-#: includes/trait-frontend.php:670
+#: includes/trait-frontend.php:680
 #: includes/trait-hr-letters.php:248
 #: includes/trait-leave-files.php:261
 #: templates/admin/hr-letters.php:37
@@ -977,18 +977,18 @@ msgstr ""
 msgid "Your vacation request has been rejected."
 msgstr ""
 
-#: includes/trait-admin.php:115
+#: includes/trait-admin.php:116
 #: templates/admin/advances.php:23
 #: templates/admin/features.php:195
 msgid "Salary advances"
 msgstr ""
 
-#: includes/trait-admin.php:136
+#: includes/trait-admin.php:137
 #: templates/admin/corrections.php:53
 msgid "Attendance Corrections"
 msgstr ""
 
-#: includes/trait-admin.php:137
+#: includes/trait-admin.php:138
 #: templates/admin/daily-workers.php:66
 msgid "Daily Workers"
 msgstr ""
@@ -2562,12 +2562,12 @@ msgid "Skipped: nobody to decide it"
 msgstr ""
 
 #: includes/trait-attendance-api.php:36
-#: includes/trait-frontend.php:676
+#: includes/trait-frontend.php:686
 msgid "On Time"
 msgstr ""
 
 #: includes/trait-attendance-api.php:36
-#: includes/trait-frontend.php:676
+#: includes/trait-frontend.php:686
 msgid "Late Arrival"
 msgstr ""
 
@@ -4053,6 +4053,7 @@ msgstr ""
 
 #. translators: %s: day
 #: includes/trait-frontend.php:197
+#: includes/trait-frontend.php:305
 #: templates/admin/system-messages.php:124
 #: templates/app/attendance-insights.php:83
 #: templates/app/attendance.php:195
@@ -4468,32 +4469,44 @@ msgstr ""
 msgid "Please review the Early Leave details and try again."
 msgstr ""
 
-#: includes/trait-frontend.php:503
+#: includes/trait-frontend.php:305
+msgid "Preparing the file…"
+msgstr ""
+
+#: includes/trait-frontend.php:305
+msgid "Open or save"
+msgstr ""
+
+#: includes/trait-frontend.php:306
+msgid "The file could not be prepared. Please try again."
+msgstr ""
+
+#: includes/trait-frontend.php:513
 msgid "Task overdue"
 msgstr ""
 
-#: includes/trait-frontend.php:503
+#: includes/trait-frontend.php:513
 msgid "Due today"
 msgstr ""
 
 #. translators: 1: task title, 2: due date
-#: includes/trait-frontend.php:506
+#: includes/trait-frontend.php:516
 #, php-format
 msgid "%1$s was due on %2$s."
 msgstr ""
 
 #. translators: %s: task title
-#: includes/trait-frontend.php:506
+#: includes/trait-frontend.php:516
 #, php-format
 msgid "%s is due today."
 msgstr ""
 
 #. translators: %s: task title
-#: includes/trait-frontend.php:507
+#: includes/trait-frontend.php:517
 msgid "Open Task"
 msgstr ""
 
-#: includes/trait-frontend.php:670
+#: includes/trait-frontend.php:680
 #: templates/app/attendance-insights.php:25
 #: templates/app/leave.php:123
 #: templates/app/leave.php:137
@@ -4502,37 +4515,37 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-#: includes/trait-frontend.php:670
+#: includes/trait-frontend.php:680
 #: includes/trait-swap.php:537
 #: templates/app/approvals-overdue.php:48
 #: templates/app/schedule.php:54
 msgid "Accepted"
 msgstr ""
 
-#: includes/trait-frontend.php:670
+#: includes/trait-frontend.php:680
 #: includes/trait-tasks.php:246
 #: templates/app/tasks.php:42
 #: templates/app/tasks.php:105
 msgid "Completed"
 msgstr ""
 
-#: includes/trait-frontend.php:670
+#: includes/trait-frontend.php:680
 #: templates/app/presence.php:21
 #: templates/app/requests-waiting.php:26
 #: templates/app/requests.php:25
 msgid "Expired"
 msgstr ""
 
-#: includes/trait-frontend.php:670
+#: includes/trait-frontend.php:680
 #: templates/app/presence.php:21
 msgid "Verified"
 msgstr ""
 
-#: includes/trait-frontend.php:683
+#: includes/trait-frontend.php:693
 msgid "Attendance tracking is disabled"
 msgstr ""
 
-#: includes/trait-frontend.php:683
+#: includes/trait-frontend.php:693
 msgid "Attendance is not required for your employee profile."
 msgstr ""
 

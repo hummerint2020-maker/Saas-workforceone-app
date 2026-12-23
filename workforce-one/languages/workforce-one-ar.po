@@ -14944,3 +14944,12 @@ msgstr "هذا الشخص فقط"
 #, php-format
 msgid "Only these %s people"
 msgstr "هؤلاء الأشخاص فقط (%s)"
+
+msgid "Preparing the file…"
+msgstr "جارٍ تجهيز الملف…"
+
+msgid "Open or save"
+msgstr "فتح أو حفظ"
+
+msgid "The file could not be prepared. Please try again."
+msgstr "تعذّر تجهيز الملف. حاول مرة أخرى."

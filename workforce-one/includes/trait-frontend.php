@@ -297,6 +297,15 @@ trait EWS_Frontend_Trait {
 
 
 
+    /** Only on an iPhone or iPad (which says it is a Mac): files open in the share sheet, over the page (assets/js/files.js). */
+    private function enqueue_files_script(){
+        if(!preg_match('/iPhone|iPad|iPod|Macintosh/',(string)sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT']??''))))return;
+        wp_enqueue_script('workforce-one-files',$this->plugin_url('assets/js/files.js'),[],EWS_ASSET_VERSION,true);
+        wp_add_inline_script('workforce-one-files','window.ewsFiles='.wp_json_encode(['actions'=>\WorkforceOne\Support\Download::FILES,'text'=>[
+            'wait'=>__('Preparing the file…','workforce-one'),'open'=>__('Open or save','workforce-one'),'close'=>__('Close','workforce-one'),
+            'fail'=>__('The file could not be prepared. Please try again.','workforce-one')]]).';','before');
+    }
+
     public function enqueue_frontend_assets(){
             // phpcs:disable WordPress.Security.NonceVerification.Recommended -- only picks which scripts and styles the view loads
             $root=plugin_dir_url(dirname(__DIR__) . '/employee-schedule-manager.php');
@@ -430,6 +439,7 @@ trait EWS_Frontend_Trait {
             if($view==='attendance-insights')wp_enqueue_style($this->insights_pulse_enabled()?'workforce-one-insights-pulse':'workforce-one-insights-page');
             wp_enqueue_script('workforce-one', $root.'assets/js/workforce-one.js', ['wp-i18n'], $ver, true);
             wp_set_script_translations('workforce-one', 'workforce-one', dirname(__DIR__).'/languages');
+            $this->enqueue_files_script();
             wp_add_inline_script('workforce-one','window.ewsConfirmationConfig='.wp_json_encode($this->frontend_confirmation_config()).';','before');
             // phpcs:enable WordPress.Security.NonceVerification.Recommended
         }
