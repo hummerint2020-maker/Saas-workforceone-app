@@ -34,6 +34,11 @@ final class Config
         'setsid' => '/usr/bin/setsid',
         'bash' => '/bin/bash',
         'python' => '/usr/bin/python3',
+        'sudo' => '/usr/bin/sudo',
+        'env' => '/usr/bin/env',
+        'wp' => '/usr/local/bin/wp',
+        'invite_script' => '/opt/wfo-agent/tools/agent/invite.php',
+        'max_invites_per_hour' => '20',
     ];
 
     /** @param array<string, string> $values */
@@ -84,7 +89,10 @@ final class Config
         if ($values['operator_email'] !== '' && !Validator::plainEmail($values['operator_email'])) {
             throw new ConfigError('Config: operator_email must be a plain address (letters, digits and . _ % + - before the @).');
         }
-        foreach (['max_create_per_hour', 'max_create_per_day', 'script_timeout', 'renew_every'] as $number) {
+        if (!preg_match('/^[a-z0-9_][a-z0-9_.]{0,59}$/D', $values['admin_user'])) {
+            throw new ConfigError('Config: admin_user must be a plain login (lowercase letters, digits, _ and .; no @, not starting with -).');
+        }
+        foreach (['max_create_per_hour', 'max_create_per_day', 'max_invites_per_hour', 'script_timeout', 'renew_every'] as $number) {
             if (!ctype_digit($values[$number]) || (int) $values[$number] < 1) {
                 throw new ConfigError('Config: ' . $number . ' must be a whole number above 0.');
             }

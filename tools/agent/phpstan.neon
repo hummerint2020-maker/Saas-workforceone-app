@@ -1,5 +1,8 @@
 # The agent is plain PHP 8.1+ (no WordPress): checked on its own, at a stricter level than the plugin.
+# invite.php runs inside a company site through WP-CLI, so it is left to php -l.
 parameters:
     level: 6
     paths:
         - .
+    excludePaths:
+        - invite.php

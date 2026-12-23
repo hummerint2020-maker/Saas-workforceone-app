@@ -43,6 +43,23 @@ final class Validator
     }
 
     /**
+     * Problems with an invite job's data (HQ sends the slug only), or null.
+     *
+     * @param array<mixed> $payload
+     */
+    public static function inviteProblem(array $payload): ?string
+    {
+        if (array_keys($payload) !== ['slug'] || !is_string($payload['slug'])) {
+            return 'fields';
+        }
+        $slug = $payload['slug'];
+        if (!preg_match('/^[a-z][a-z0-9-]{1,27}$/D', $slug) || str_ends_with($slug, '-') || str_contains($slug, '--')) {
+            return 'slug';
+        }
+        return null;
+    }
+
+    /**
      * A plain address only: it reaches WP-CLI as an argument, where anything starting with "-" or holding shell-like
      * characters (which FILTER_VALIDATE_EMAIL allows in the local part) must never get through.
      */

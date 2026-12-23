@@ -18,6 +18,8 @@ final class Agent
     private const DONE_STEPS = ['acknowledged', 'closed_by_hq', 'conflict'];
     /** check_site.py's own limit, in seconds. */
     private const CHECK_TIMEOUT = 600;
+    /** invite.php's limit, in seconds. */
+    private const INVITE_TIMEOUT = 120;
     /** Before the script starts: HQ's claim runs out after 30 minutes, so after 2 hours with no "running" HQ has the job again. */
     private const GIVE_UP_BEFORE_START = 7200;
     /** A result HQ keeps refusing (not reachable is not a refusal) is set aside after 7 days, loudly. */
@@ -42,10 +44,12 @@ final class Agent
                 return $this->resume($state);
             }
         }
-        if ($this->overLimit()) {
+        // Ask only for the kinds still under this server's limits, so one kind never holds the other back.
+        $types = array_keys(array_filter(['create' => !$this->overLimit(), 'resend_invite' => !$this->invitesOverLimit()]));
+        if ($types === []) {
             return self::EXIT_OK;
         }
-        $answer = $this->hq->jobs();
+        $answer = $this->hq->jobs($types);
         if ($answer['status'] === 503) {
             $this->log->info('HQ: provisioning is off (' . (string) ($answer['body']['code'] ?? '') . ')');
             return self::EXIT_OK;
@@ -55,13 +59,14 @@ final class Agent
             return self::EXIT_HQ;
         }
         $job = $answer['body']['jobs'][0] ?? null;
-        if (!is_array($job) || !is_int($job['id'] ?? null) || ($job['type'] ?? '') !== 'create') {
+        if (!is_array($job) || !is_int($job['id'] ?? null) || !in_array($job['type'] ?? '', $types, true)) {
             return self::EXIT_OK;
         }
         $id = $job['id'];
+        $type = (string) $job['type'];
         $old = $this->states->load($id);
         if ($old !== null) {
-            if (self::reached($old, 'starting')) {
+            if (self::reached($old, 'starting') || self::reached($old, 'sending')) {
                 $this->log->error('HQ offered a job whose site script this agent already started; not claiming it again (look at the job in HQ)', '-', (string) $id);
                 return self::EXIT_OK;
             }
@@ -70,10 +75,10 @@ final class Agent
             $this->log->info('HQ offered again a job this agent never started; putting the old state aside', '-', (string) $id);
             $this->states->archive($id);
         }
-        return $this->claim($id);
+        return $this->claim($id, $type);
     }
 
-    private function claim(int $id): int
+    private function claim(int $id, string $type): int
     {
         $requestId = bin2hex(random_bytes(16));
         $answer = $this->hq->claim($id, $requestId);
@@ -83,20 +88,120 @@ final class Agent
         }
         $b = $answer['body'];
         $key = $b['licence']['key'] ?? null;
+        $answeredType = is_array($b['job'] ?? null) ? (string) ($b['job']['type'] ?? '') : '';
         if (!is_string($b['claim_token'] ?? null) || !is_string($b['trace_id'] ?? null) || !preg_match('/^[a-f0-9]{32}$/D', $b['trace_id'])
-            || !is_string($key) || !preg_match('/^[A-Za-z0-9_-]{43}$/D', $key)) {
+            || $answeredType !== $type
+            || ($type === 'create' && (!is_string($key) || !preg_match('/^[A-Za-z0-9_-]{43}$/D', $key)))) {
             $this->log->error('HQ\'s claim answer is not usable; leaving the job (HQ takes it back when the claim runs out)', '-', (string) $id);
             return self::EXIT_HQ;
         }
         $payload = is_array($b['payload'] ?? null) ? $b['payload'] : [];
         $state = [
-            'v' => 1, 'job_id' => $id, 'type' => 'create', 'trace_id' => $b['trace_id'], 'claim_token' => $b['claim_token'], 'request_id' => $requestId,
+            'v' => 1, 'job_id' => $id, 'type' => $type, 'trace_id' => $b['trace_id'], 'claim_token' => $b['claim_token'], 'request_id' => $requestId,
             'payload' => $payload, 'slug' => is_string($payload['slug'] ?? null) ? $payload['slug'] : '', 'steps' => [], 'result' => null, 'child' => null,
         ];
         $state = $this->states->step($state, 'claimed');
-        $this->states->writeKey($id, $key);
-        $this->log->info('claimed', $state['trace_id'], (string) $id);
+        $this->log->info('claimed (' . $type . ')', $state['trace_id'], (string) $id);
+        if ($type === 'resend_invite') {
+            return $this->invite($state);
+        }
+        $this->states->writeKey($id, (string) $key);
         return $this->create($state);
+    }
+
+    /**
+     * 7.3: asks the company site to email its admin a link to set a password (wp eval-file invite.php as the site
+     * user). Harmless to repeat, but a run stopped while sending is reported, not sent again, so the admin never gets
+     * two emails without Ahmed asking.
+     *
+     * @param array<string, mixed> $state
+     */
+    private function invite(array $state): int
+    {
+        $id = (int) $state['job_id'];
+        $problem = Validator::inviteProblem(is_array($state['payload'] ?? null) ? $state['payload'] : []);
+        if ($problem !== null) {
+            $this->log->error('invite payload refused: ' . $problem, (string) $state['trace_id'], (string) $id);
+            return $this->finish($state, 'invalid_payload', 'validate');
+        }
+        $state = $this->states->step($state, 'validated');
+        $user = 'wfo-' . $state['slug'];
+        $configs = glob($this->config->get('home_root') . '/' . $user . '/htdocs/*/wp-config.php') ?: [];
+        if (count($configs) !== 1) {
+            return $this->finish($state, 'site_not_found', 'site');
+        }
+        $renew = $this->hq->renew($id, (string) $state['claim_token'], (string) $state['trace_id'], 'running');
+        if ($renew['status'] !== 200) {
+            if (in_array($renew['status'], [404, 409, 422], true) || $this->age($state) > self::GIVE_UP_BEFORE_START) {
+                $this->log->info('HQ did not let the invitation go (' . $renew['status'] . ' ' . (string) ($renew['body']['code'] ?? '') . '); nothing was sent', (string) $state['trace_id'], (string) $id);
+                $this->states->forget($id);
+                return self::EXIT_OK;
+            }
+            return self::EXIT_HQ;
+        }
+        $out = $this->outFile($id);
+        @unlink($out);
+        // A fresh word for this run: invite.php prints it back, so no other line can pose as its answer.
+        $state['invite_nonce'] = bin2hex(random_bytes(8));
+        $state = $this->states->step($state, 'sending');
+        // WP-CLI's own config is not read (the site user could plant one that runs code); no packages either.
+        $child = $this->runner->start(
+            [$this->config->get('sudo'), '-u', $user, '-H', '--', $this->config->get('env'), 'WP_CLI_CONFIG_PATH=/dev/null', $this->config->get('wp'),
+                '--path=' . dirname($configs[0]), '--skip-themes', '--skip-packages',
+                'eval-file', $this->config->get('invite_script'), $this->config->get('admin_user'), (string) $state['invite_nonce']],
+            $out
+        );
+        $state['child'] = ['pid' => $child['pid'], 'start' => $child['start'], 'at' => time()];
+        $this->states->save($state);
+        $exit = $this->runner->wait($child, self::INVITE_TIMEOUT, static fn (): bool => true);
+        return $this->inviteOutcome($state, $exit === null ? 'timeout' : 'exit ' . $exit);
+    }
+
+    /**
+     * Judges an invitation by the one line invite.php printed (it wins over the exit code: the email may have gone
+     * even if WP-CLI failed afterwards). No line: the email is reported as not sent.
+     *
+     * @param array<string, mixed> $state
+     */
+    private function inviteOutcome(array $state, string $how): int
+    {
+        $id = (int) $state['job_id'];
+        $out = $this->outFile($id);
+        $nonce = preg_quote((string) ($state['invite_nonce'] ?? ''), '/');
+        $said = [];
+        foreach (is_file($out) ? (file($out, FILE_IGNORE_NEW_LINES) ?: []) : [] as $line) {
+            if (preg_match('/^result=(ok|user_not_found|not_company_admin|mail_failed) ' . $nonce . '$/D', $line, $m)) {
+                $said[] = $m[1];
+            }
+        }
+        if (count($said) !== 1) {
+            $this->log->error('invite.php gave ' . count($said) . ' answers (' . $how . ')', (string) $state['trace_id'], (string) $id);
+            return $this->finish($state, 'mail_failed', count($said) === 0 ? 'wp_cli' : 'answers');
+        }
+        if ($how !== 'exit 0') {
+            $this->log->error('invite.php answered ' . $said[0] . ' but ended with ' . $how, (string) $state['trace_id'], (string) $id);
+        }
+        return $this->finish($state, $said[0], $said[0] === 'ok' ? '' : 'invite');
+    }
+
+    /**
+     * An invitation started by an earlier run of the agent: let it end (or stop it after its time), then read its
+     * answer. It is never started a second time.
+     *
+     * @param array<string, mixed> $state
+     */
+    private function resumeInvite(array $state): int
+    {
+        $child = is_array($state['child'] ?? null) ? $state['child'] : [];
+        $pid = (int) ($child['pid'] ?? 0);
+        while (Runner::alive($pid, (string) ($child['start'] ?? ''))) {
+            if (time() > (int) ($child['at'] ?? 0) + self::INVITE_TIMEOUT) {
+                $this->runner->kill($pid);
+                break;
+            }
+            usleep(200000);
+        }
+        return $this->inviteOutcome($state, 'interrupted');
     }
 
     /** @param array<string, mixed> $state */
@@ -214,7 +319,7 @@ final class Agent
     private function finish(array $state, string $code, string $step): int
     {
         $id = (int) $state['job_id'];
-        $made = in_array($code, ['ok', 'checks_failed'], true);
+        $made = ($state['type'] ?? 'create') === 'create' && in_array($code, ['ok', 'checks_failed'], true);
         $state['result'] = [
             'claim_token' => (string) $state['claim_token'], 'trace_id' => (string) $state['trace_id'], 'result_code' => $code,
             'failed_step' => $step, 'site_url' => $made && $state['slug'] !== '' ? $this->config->siteUrl((string) $state['slug']) : '',
@@ -263,6 +368,19 @@ final class Agent
         $id = (int) $state['job_id'];
         $trace = (string) $state['trace_id'];
         $this->log->info('carrying on from step ' . (string) $state['step'], $trace, (string) $id);
+        if (($state['type'] ?? 'create') === 'resend_invite') {
+            switch ($state['step']) {
+                case 'claimed':
+                case 'validated':
+                    return $this->invite($state);
+                case 'sending':
+                    // Stopped while the site was sending: read what it answered, never send a second email.
+                    return $this->resumeInvite($state);
+                case 'result_pending':
+                    return $this->send($state);
+            }
+            return self::EXIT_OK;
+        }
         switch ($state['step']) {
             case 'claimed':
             case 'validated':
@@ -356,6 +474,22 @@ final class Agent
         $first = is_array($state['steps'] ?? null) ? ($state['steps'][0]['at'] ?? '') : '';
         $at = strtotime((string) $first);
         return $at === false ? 0 : time() - $at;
+    }
+
+    private function invitesOverLimit(): bool
+    {
+        $count = 0;
+        foreach ($this->states->all() as $state) {
+            foreach (is_array($state['steps'] ?? null) ? $state['steps'] : [] as $step) {
+                $at = strtotime((string) ($step['at'] ?? '')) ?: 0;
+                $count += ($step['step'] ?? '') === 'sending' && $at > time() - 3600 ? 1 : 0;
+            }
+        }
+        if ($count >= $this->config->int('max_invites_per_hour')) {
+            $this->log->info(sprintf('local limit reached (%d invitations this hour); not taking new ones', $count));
+            return true;
+        }
+        return false;
     }
 
     private function overLimit(): bool

@@ -42,7 +42,7 @@ $hq = new Hq($config);
 
 if (isset($args['check'])) {
     try {
-        $answer = $hq->jobs();
+        $answer = $hq->jobs(['create', 'resend_invite']);
     } catch (HqUnreachable $e) {
         fwrite(STDERR, 'HQ: ' . $e->getMessage() . "\n");
         exit(2);
