@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.31.216
+### Achievements for the new year (owner, 2026-12-24; docs/tasks/achievements-season.md)
+- New switch, off by default: **Yearly season** (Achievements). Every badge can be earned again each year, counted from 1 January; the badges of
+  earlier years stay on the profile, folded under their year. Turned on now, the first season is 2027.
+- **From 1 January 2027, for every site,** a streak of on-time days passes over a company holiday, any leave, a business trip and training (they used
+  to end it), and is ended by a late Sign In (it was not, although the badges say on time) and by a day marked Absent. Days before keep the old
+  rule, and no badge is taken back. A streak is also followed across a long leave.
+- The admin page no longer shows a streak as 0 before today's Sign In, and "Earned achievements" counts each badge once, not twice.
+- The built-in badges and their notification are read in the person's language.
+- A Sign Out late in the night always closes the streak of its own shift's day.
+
+### Internal
+- `ews_employee_achievements.period` (the award's year) and the key `employee_achievement_period`, which replaces `employee_achievement`; the update
+  checks both. Rules: `src/Achievements/{Season,StreakRules,Builtin}.php`. One read of the days for a Sign Out and for the admin page.
+
 ## 3.31.215
 ### What System health found (owner's screenshot, 2026-12-24; docs/tasks/health-findings-2026-12.md)
 Less work, shorter waits:

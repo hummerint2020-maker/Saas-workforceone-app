@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-use WorkforceOne\Achievements\ManualGrant;
+use WorkforceOne\Achievements\{ManualGrant,Season};
 
 /**
  * wp-admin "Achievements": feature switch, progress overview, manual grants, and removing an award
@@ -43,7 +43,7 @@ trait EWS_Achievements_Admin_Trait {
         $rows=[];$stats=['tracked'=>0,'near'=>0,'earned'=>0];
         foreach($enabled?$this->achievement_admin_progress_data($employees,$defs):[] as $p){
             $stats['tracked']++;
-            $stats['earned']+=count($p['attendance']['earned']??[])+count($p['swap']['earned']??[]);
+            $stats['earned']+=count($p['attendance']['earned']??[]);   // both columns carry all of the person's awards: counted once (3.31.216)
             $att=$this->achievements_admin_cell($p['attendance'],'attendance',$defs,true);
             $swap=$this->achievements_admin_cell($p['swap'],'collaboration',$defs,true);
             foreach([$att,$swap] as $c)if(!empty($c['near']))$stats['near']++;
@@ -54,7 +54,7 @@ trait EWS_Achievements_Admin_Trait {
         }
         $error=sanitize_key($_GET['achievement_error']??'');
         $this->print_template('admin/achievements',[
-            'enabled'=>$enabled,'search'=>$search,'progress_type'=>$type,'stats'=>$stats,'rows'=>$rows,'employees'=>$employees,
+            'enabled'=>$enabled,'season'=>(bool)$this->option('ews_achievements_season'),'season_from'=>Season::fromWhenOn((int)$this->option('ews_achievements_season_from'),current_time('Y-m-d')),'search'=>$search,'progress_type'=>$type,'stats'=>$stats,'rows'=>$rows,'employees'=>$employees,
             // Manual grants are stored as definitions too; they are not automatic achievements.
             'automatic'=>array_values(array_filter($defs,function($d){return $d->rule_type!=='manual';})),
             'icons'=>ManualGrant::ICONS,'styles'=>ManualGrant::STYLES,
@@ -71,6 +71,15 @@ trait EWS_Achievements_Admin_Trait {
         $enabled=!empty($_POST['achievements_enabled']);
         update_option('ews_feature_achievements',$enabled,false);
         $this->audit('achievement_feature_update','settings',0,$enabled?'enabled':'disabled');
+        // Only a form that shows the season's box may change it.
+        if(!empty($_POST['season_shown'])){
+            $on=!empty($_POST['achievements_season']);$was=(bool)$this->option('ews_achievements_season');
+            if($on && !$was)update_option('ews_achievements_season_from',Season::fromWhenOn((int)$this->option('ews_achievements_season_from'),current_time('Y-m-d')),false);
+            if($on!==$was){
+                update_option('ews_achievements_season',$on,false);
+                $this->audit('achievement_season_update','settings',0,$on?'on, first season '.(int)$this->option('ews_achievements_season_from'):'off');
+            }
+        }
         $this->achievements_admin_redirect(['achievement_notice'=>'saved']);
     }
 

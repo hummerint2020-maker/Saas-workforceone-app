@@ -4,6 +4,8 @@
  * wp-admin "Achievements". Styles: assets/css/admin-achievements.css; script: assets/js/admin-achievements.js.
  *
  * @var bool $enabled
+ * @var bool $season                  the yearly season is on
+ * @var int $season_from             its first year (what it would be, while it is off)
  * @var string $search
  * @var string $progress_type          all | attendance | swap
  * @var array{tracked:int,near:int,earned:int} $stats
@@ -41,6 +43,8 @@ $cell = static function ($p, string $remaining_label, string $complete_label) {
 <div class="wfo-ach-card"><div class="wfo-ach-head"><div><h2 style="margin:0 0 5px">Achievements Feature</h2><div class="wfo-ach-muted">Controls automatic achievements, profile display, and recognition notifications. Existing earned records are preserved if the feature is disabled.</div></div><strong style="color:<?php echo $enabled ? '#067647' : '#b42318'; ?>;font-size:14px"><?php echo $enabled ? 'Enabled' : 'Disabled'; ?></strong></div>
     <form method="post" action="<?php echo esc_url($post_url); ?>" style="margin-top:18px"><?php wp_nonce_field('ews_achievements_settings_save'); ?><input type="hidden" name="action" value="ews_achievements_settings_save">
         <label><input type="checkbox" name="achievements_enabled" value="1" <?php checked($enabled); ?>> Enable Achievements</label>
+        <input type="hidden" name="season_shown" value="1">
+        <p style="margin:14px 0 0"><label><input type="checkbox" name="achievements_season" value="1" <?php checked($season); ?>> <strong>Yearly season</strong></label><br><span class="wfo-ach-muted">Every badge can be earned again each year, counted from 1 January. Earlier badges stay on the profile, under their year. First season: <?php echo (int) $season_from; ?>.</span></p>
         <p><button class="button button-primary">Save Achievement Settings</button></p>
     </form>
 </div>
