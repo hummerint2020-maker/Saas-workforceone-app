@@ -395,6 +395,14 @@ check('...the report is empty', 'No changed leave day in this period.' in hr_pag
 qs = adm.post('ews_leave_day_restore', _wpnonce=n, snap_id=rows[0][0] if rows else 0)[1]
 check('...twice: "already leave"', qs.get('lr_error') == 'kept', qs)
 
+# System health, 3.31.215: the newest change of every leave in the list is one read, and the same row as one by one.
+r = json.loads(php('''$o=new EWS_Manager_V31_1();$m=new ReflectionMethod($o,'leave_my_requests');$m->setAccessible(true);$n=0;$ids=[];
+    add_filter('query',function($q)use(&$n){if(strpos($q,'ews_leave_changes')!==false)$n++;return $q;});
+    $rows=$m->invoke($o,%d,50);$one=$n;$st=new \\WorkforceOne\\Leave\\Data\\WordPressLeaveReturnStore($wpdb);$ids=array_column($rows,'id');$all=$st->currentChanges($ids);$bad=[];
+    foreach($ids as $i){$c=$st->changes($i,1);if(($c[0]->id??0)!=($all[$i]->id??0))$bad[]=$i;}
+    echo wp_json_encode(['reads'=>$one,'leaves'=>count($rows),'with'=>count($all),'bad'=>$bad,'none'=>$st->currentChanges([])]);''' % E).splitlines()[-1])
+check('the list reads the changes of all its leaves at once, the same rows', r['reads'] == 1 and r['leaves'] > 5 and r['with'] > 1 and not r['bad'] and r['none'] == [], r)
+
 # Switched off again: a shortened leave keeps the one-change rule.
 S2, _ = make(40, 42)
 ask(S2, d(41))

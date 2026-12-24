@@ -80,6 +80,13 @@ trait EWS_Announcements_Send_Trait {
         $this->push_flush();   // what this request had waiting before is not this batch's
         if($this->whatsapp_on())$this->whatsapp_flush();
         $ok=$store->begin();
+        // Who has read each one in the meantime: one read an announcement, not one a person (3.31.215).
+        $done=[];
+        if($ok){
+            $by=[];
+            foreach($rows as $r)$by[(int)$r->announcement_id][]=(int)$r->employee_id;
+            foreach($by as $id=>$es)$done[$id]=$anns[$id]?array_flip($this->announce_query()->doneAmong($id,$es,(int)$anns[$id]->round,(bool)(int)$anns[$id]->important)):[];
+        }
         foreach($ok?$rows:[] as $r){
             $a=$anns[(int)$r->announcement_id];$p=$people[(int)$r->employee_id]??null;$todo=(string)$r->todo;
             if($a && (string)$a->status==='paused')continue;   // paused since the list was read: it keeps its place
@@ -89,7 +96,7 @@ trait EWS_Announcements_Send_Trait {
             $took=$store->claim((int)$r->id,$todo,$now,$a?(int)$a->round:0);
             if($took===null){$ok=false;break;}
             if(!$took || !$live)continue;
-            if($this->announce_query()->done((int)$a->id,(int)$r->employee_id,(int)$a->round,(bool)(int)$a->important))continue;   // read in the meantime
+            if(isset($done[(int)$a->id][(int)$r->employee_id]))continue;   // read in the meantime
             if(!$this->announce_tell((int)$p->wp_user_id,$a,$todo)){$ok=false;break;}
         }
         if(!$ok || !$store->commit()){

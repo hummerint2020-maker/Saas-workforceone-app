@@ -116,9 +116,11 @@ final class WordPressAnnouncementQuery implements AnnouncementQuery
         return (int) $this->db->get_var("SELECT MAX(id) FROM {$this->e}");
     }
 
-    public function done(int $id, int $employeeId, int $round, bool $important): bool
+    public function doneAmong(int $id, array $employeeIds, int $round, bool $important): array
     {
-        return (bool) $this->db->get_var($this->db->prepare("SELECT id FROM {$this->r} WHERE announcement_id=%d AND employee_id=%d AND round=%d" . ($important ? ' AND confirmed_at IS NOT NULL' : ''), $id, $employeeId, $round));
+        $ids = array_values(array_unique(array_filter(array_map('intval', $employeeIds))));
+        if (!$ids) return [];
+        return array_map('intval', (array) $this->db->get_col($this->db->prepare("SELECT employee_id FROM {$this->r} WHERE announcement_id=%d AND round=%d AND employee_id IN (" . implode(',', $ids) . ')' . ($important ? ' AND confirmed_at IS NOT NULL' : ''), $id, $round)));
     }
 
     public function withoutAccount(int $id): array

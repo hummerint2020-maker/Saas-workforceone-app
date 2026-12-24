@@ -127,4 +127,14 @@ final class HealthFindingsTest extends TestCase
         $this->assertSame(['outside', 40, 2960, 5], [$f3['args']['cause'], $f3['args']['db_ms'], $f3['args']['out_ms'], $f3['args']['split_n']]);
         $this->assertSame([$f['key'], $f['severity'], $f['impact']], [$f3['key'], $f3['severity'], $f3['impact']], 'key, severity and ranking unchanged');
     }
+
+    /** 3.31.215: one caller's reads and writes arrive apart; its slowest is the figure, in either order. */
+    public function testTheSlowestQueryOfACaller(): void
+    {
+        $q = [['route' => 'a', 'caller' => 'f', 'ms_max' => 9000], ['route' => 'a', 'caller' => 'f', 'ms_max' => 1100]];
+        foreach ([$q, array_reverse($q)] as $x) {
+            $f = \WorkforceOne\Health\Findings::evaluate(['queries' => $x], \WorkforceOne\Health\Settings::settings([]));
+            $this->assertSame([1, 9000], [count($f), $f[0]['args']['ms']]);
+        }
+    }
 }

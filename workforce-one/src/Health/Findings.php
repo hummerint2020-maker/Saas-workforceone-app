@@ -71,8 +71,10 @@ final class Findings
             }
         }
         foreach ((array) ($in['queries'] ?? []) as $q) {
-            if ((int) ($q['ms_max'] ?? 0) >= $s['slow_query_ms']) {
-                $add('slow_query:' . $q['route'] . ':' . $q['caller'], 'warning', 'slow_query', (string) $q['route'], ['ms' => (int) $q['ms_max'], 'caller' => (string) $q['caller']], (float) $q['ms_max']);
+            // One caller may come more than once (its reads and its writes): its slowest counts (3.31.215).
+            $k = 'slow_query:' . $q['route'] . ':' . $q['caller'];
+            if ((int) ($q['ms_max'] ?? 0) >= $s['slow_query_ms'] && (int) $q['ms_max'] > (int) ($out[$k]['args']['ms'] ?? 0)) {
+                $add($k, 'warning', 'slow_query', (string) $q['route'], ['ms' => (int) $q['ms_max'], 'caller' => (string) $q['caller']], (float) $q['ms_max']);
             }
         }
         foreach ((array) ($in['errors'] ?? []) as $e) {

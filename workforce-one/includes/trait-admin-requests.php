@@ -73,6 +73,7 @@ trait EWS_Admin_Requests_Trait {
         $briefs=$this->people_brief_by_ids(array_column($deferred,2));
         // Leave attachments (3.31.174): the waiting leaves' files, links for administrators and HR; nothing read while off.
         $files=$this->leave_files_for_hub(array_map(function($d){return (int)$d[1];},array_filter($deferred,function($d){return $d[0]==='leave';})));
+        $this->leave_changes_prime(array_column(array_filter($deferred,function($d){return $d[0]==='leave_cancellation';}),1));
         $rows=[];
         foreach($deferred as $key=>[$type,$id,$employee_id,$title,$requested_at,$detail,$ref,$stage]){
             $employee_id=(int)$employee_id;

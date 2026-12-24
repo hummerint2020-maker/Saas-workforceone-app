@@ -70,18 +70,25 @@ trait EWS_Ai_Trait {
         return $model;
     }
 
+    /** @var string the model that answered when the usual one was busy or hung: the rest of this request asks it first (3.31.215) */
+    private $ai_model_awake='';
+
     /**
      * One question to Gemini with the planner's order of tries (docs/tasks/schedule-planner.md, 3.31.170): a model this key may not
      * use → ask which it may, keep the best, once more; the limit (429) → another model, kept; busy or no answer → once more after
-     * 2 s, then another model (not kept). No new try starts after $deadline (a unix time).
+     * 2 s, then another model (not kept). One that kept us waiting to the end is not asked again: another model at once (3.31.215).
+     * No new try starts after $deadline (a unix time), and none waits past it.
      * $make($model) returns the request body for that model.
      * @return array{status:int,body:string,retry:string,err:string,model:string,tries:list<string>,fail:?array<string,mixed>}
      */
     private function ai_gemini_ask(callable $make,$timeout,$deadline){
-        $model=$this->ai_gemini_model();
+        $model=$this->ai_model_awake!==''?$this->ai_model_awake:$this->ai_gemini_model();
         $tries=[];
-        $ask=function($m)use($make,$timeout,&$tries){
-            [$st,$b,$r,$err]=$this->ai_gemini_post($m,$make($m),$timeout);
+        $hung=false;
+        $ask=function($m)use($make,$timeout,$deadline,&$tries,&$hung){
+            $t=microtime(true);$wait=max(5,min((int)$timeout,(int)$deadline-time()));
+            [$st,$b,$r,$err]=$this->ai_gemini_post($m,$make($m),$wait);
+            $hung=$st===0&&microtime(true)-$t>=$wait-1;
             $tries[]=$m.' '.($st?:'timeout');
             return [$st,$b,$r,$err,Gemini::failure($st,$b,$r)];
         };
@@ -96,11 +103,16 @@ trait EWS_Ai_Trait {
             if($other!==''){$model=$other;[$st,$b,$r,$err,$fail]=$ask($model);}
         }
         if($fail&&in_array($fail['error'],['busy','reach'],true)&&$left()){
-            sleep(2);
-            [$st,$b,$r,$err,$fail]=$ask($model);
+            if(!$hung){
+                sleep(2);
+                [$st,$b,$r,$err,$fail]=$ask($model);
+            }
             if($fail&&in_array($fail['error'],['busy','reach'],true)&&$left()){
                 $other=$this->ai_gemini_discover([$model],false);
-                if($other!==''){$model=$other;[$st,$b,$r,$err,$fail]=$ask($model);}
+                if($other!==''){
+                    $model=$other;[$st,$b,$r,$err,$fail]=$ask($model);
+                    if(!$fail)$this->ai_model_awake=$model;
+                }elseif($hung)[$st,$b,$r,$err,$fail]=$ask($model);   // nothing else to ask: the same one once more, as before
             }
         }
         return ['status'=>$st,'body'=>$b,'retry'=>$r,'err'=>$err,'model'=>$model,'tries'=>$tries,'fail'=>$fail];
@@ -126,14 +138,14 @@ trait EWS_Ai_Trait {
 
     private function ai_ask_report($provider,$instruction,array $data,array $schema,$deadline,$tokens=1024){
         if($provider==='gemini'){
-            $r=$this->ai_gemini_ask(function($model)use($instruction,$data,$schema,$tokens){return Gemini::body($instruction,$data,$schema,$model,$tokens);},45,$deadline);
+            $r=$this->ai_gemini_ask(function($model)use($instruction,$data,$schema,$tokens){return Gemini::body($instruction,$data,$schema,$model,$tokens);},AiSettings::ASK_WAIT,$deadline);
             $r['json']=Gemini::json($r['body']);
             return $r;
         }
         $key=$this->ai_report_key('groq');
         $r=['status'=>0,'model'=>Groq::MODEL,'tries'=>[],'json'=>null,'body'=>'','err'=>'','fail'=>['error'=>'key']];
         if($key==='')return $r;
-        $response=wp_remote_post(Groq::URL,['timeout'=>min(45,max(1,$deadline-time())),'redirection'=>0,'sslverify'=>true,'limit_response_size'=>262144,
+        $response=wp_remote_post(Groq::URL,['timeout'=>min(AiSettings::ASK_WAIT,max(1,$deadline-time())),'redirection'=>0,'sslverify'=>true,'limit_response_size'=>262144,
             'headers'=>['Content-Type'=>'application/json','Authorization'=>'Bearer '.$key],'body'=>wp_json_encode(Groq::body($instruction,$data,$schema))]);
         if(is_wp_error($response)){$r['fail']=['error'=>'reach'];$r['err']=$response->get_error_message();return $r;}
         $r['status']=(int)wp_remote_retrieve_response_code($response);

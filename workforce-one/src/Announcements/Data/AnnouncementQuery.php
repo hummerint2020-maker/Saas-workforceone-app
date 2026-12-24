@@ -38,8 +38,8 @@ interface AnnouncementQuery
     /** The newest employee's id. */
     public function lastEmployeeId(): int;
 
-    /** Whether someone has already read (an important one: confirmed) this round. */
-    public function done(int $id, int $employeeId, int $round, bool $important): bool;
+    /** Of these people, who has already read (an important one: confirmed) this round. @param int[] $employeeIds @return list<int> */
+    public function doneAmong(int $id, array $employeeIds, int $round, bool $important): array;
 
     /** Ids of the people without an app account that this one waits for. @return list<int> */
     public function withoutAccount(int $id): array;

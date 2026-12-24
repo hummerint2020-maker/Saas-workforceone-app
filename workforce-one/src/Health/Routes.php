@@ -23,6 +23,9 @@ final class Routes
         'post:ews_org_import_apply', 'post:ews_dw_export', 'post:ews_dw_payout_pdf',
     ];
 
+    /** Actions that wait for an AI's answer (3.31.215): seconds are normal there, so they are held to the heavy operations' limit. */
+    public const WAITS = ['post:ews_ai_ask', 'post:ews_ai_summary_regen', 'post:ews_sp_ask'];
+
     /** Jobs scheduled one by one with arguments (a break's reminder, a push batch): no event waiting is normal. */
     public const QUEUE_HOOKS = ['ews_break_duration_reminder', 'ews_break_manager_escalation', 'ews_push_deliver', 'ews_whatsapp_send'];
 
@@ -91,10 +94,10 @@ final class Routes
         return in_array($route, self::ALWAYS_SAMPLE, true) || strpos($route, 'cron:') === 0;
     }
 
-    /** Heavy operations and jobs get the larger "slow" limit. */
+    /** Heavy operations, jobs and what waits for an AI get the larger "slow" limit. */
     public static function heavy(string $route): bool
     {
-        return in_array($route, self::ALWAYS_SAMPLE, true) || strpos($route, 'cron:') === 0;
+        return in_array($route, self::ALWAYS_SAMPLE, true) || in_array($route, self::WAITS, true) || strpos($route, 'cron:') === 0;
     }
 
     private static function method(string $m): string

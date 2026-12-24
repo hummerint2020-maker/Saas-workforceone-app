@@ -401,7 +401,7 @@ trait EWS_Ai_Reports_Trait {
             if(!$scope['emps']){$this->audit('ai_report_ask','reports',0,'ai_empty | '.$text);return 'ai_empty';}
             $ctx=$this->air_ctx($scope);
             if(function_exists('set_time_limit'))@set_time_limit(240);
-            $deadline=time()+100;
+            $deadline=time()+AiSettings::ASK_ALL;
             $data=$this->air_pick_data($scope,$ctx,$text);
             $provider=$this->ai_report_provider();
             [$r1,$pick,$plan,$again]=$this->air_pick($provider,$scope,$ctx,$data,$text,$deadline);
@@ -471,7 +471,7 @@ trait EWS_Ai_Reports_Trait {
         if($r['fail']&&$r['fail']['error']!=='unreadable')return [$r,null,['ok'=>false,'reason'=>'unclear'],''];
         [$pick,$plan,$problem]=$read($r['json']);
         if($r['json']===null&&!$r['fail'])$r['fail']=['error'=>'unreadable'];   // the answer was cut, not the question unclear
-        if($problem===''||$deadline-time()<45)return [$r,$pick,$plan,''];
+        if($problem===''||$deadline-time()<15+AiSettings::ASK_WAIT)return [$r,$pick,$plan,''];
         $why=['unreadable'=>'It was not complete JSON.','metric'=>'metric is missing, or does not belong to the query.','day'=>'date must be YYYY-MM-DD, or weekday one day of the week; several days of one name cannot be asked together (then query none, reason out_of_scope).',
             'condition'=>'op and value do not fit the query: a condition on people needs a *_people query, on departments group_by, and op needs its value.',
             'field'=>'A field has a value that is not allowed, or start and end are missing, reversed or more than 13 months ago.'][$problem];
@@ -529,7 +529,7 @@ trait EWS_Ai_Reports_Trait {
         if(!is_array($res)||isset($res['_choose'])){$this->audit('ai_report_ask','reports',0,'choice | '.(is_string($res)?$res:'ai_person').' | '.(string)$last['q']);return is_string($res)?$res:'ai_person';}
         if(function_exists('set_time_limit'))@set_time_limit(240);
         $plan['employee_name']=(string)$res['scope']['employee'];
-        return $this->air_answer($plan,$res,(string)$last['q'],(string)($last['lang']??''),time()+100,'choice',$at);
+        return $this->air_answer($plan,$res,(string)$last['q'],(string)($last['lang']??''),time()+AiSettings::ASK_ALL,'choice',$at);
     }
 
     /** Which answer a button belongs to: a button pressed on an older page is refused. @param array<string,mixed> $c */

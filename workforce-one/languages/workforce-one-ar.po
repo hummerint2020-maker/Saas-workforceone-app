@@ -15231,3 +15231,18 @@ msgstr "في كل أيام الشغل"
 
 msgid "No attendance days in the period before"
 msgstr "مفيش أيام حضور في الفترة اللي قبلها"
+
+msgid "AI on reports: a question"
+msgstr "الذكاء الاصطناعي في التقارير: سؤال"
+
+msgid "AI on reports: the weekly summary"
+msgstr "الذكاء الاصطناعي في التقارير: الملخص الأسبوعي"
+
+msgid "Schedule planner: a question to the AI"
+msgstr "مخطط الجدول: سؤال للذكاء الاصطناعي"
+
+msgid "Announcements: opening a photo or a file"
+msgstr "الإعلانات: فتح صورة أو ملف"
+
+msgid "Announcements: sending"
+msgstr "الإعلانات: الإرسال"

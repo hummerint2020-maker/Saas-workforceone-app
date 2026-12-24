@@ -326,6 +326,21 @@ trait EWS_Leave_Trait {
             return $this->services()->leaveReturns()->currentChange((int)$leave_id);
         }
 
+    /** @var array<int,object|null> the newest change of the leaves a list is about to show (leave_changes_prime()); never read by a decision */
+    private $leave_changes_shown=[];
+
+    /** Before a list of leaves: their newest changes in one read, not one each (3.31.215). @param array<int,int|string> $leave_ids */
+    private function leave_changes_prime(array $leave_ids){
+            $ids=array_map('intval',$leave_ids);
+            if(!$ids || !$this->leave_return_on())return;
+            $this->leave_changes_shown=$this->services()->leaveReturns()->currentChanges($ids)+array_fill_keys($ids,null);
+        }
+
+    /** The change a list shows: as leave_changes_prime() read it, else read now. */
+    private function leave_change_shown($leave_id){
+            return array_key_exists((int)$leave_id,$this->leave_changes_shown)?$this->leave_changes_shown[(int)$leave_id]:$this->leave_change_current((int)$leave_id);
+        }
+
     /**
      * The round a decision form showed is still the current one (Leave return): the form posts the round's id; a form without it
      * (an older page, a round asked before 3.31.161) is not checked.
@@ -343,7 +358,7 @@ trait EWS_Leave_Trait {
     /** The change a decision form shows (Leave return on): its round row's id; 0 when off or when there is none. */
     private function leave_round_token($leave_id){
             if(!$this->leave_return_on())return 0;
-            $c=$this->leave_change_current((int)$leave_id);
+            $c=$this->leave_change_shown((int)$leave_id);
             return $c?(int)$c->id:0;
         }
 
@@ -353,7 +368,7 @@ trait EWS_Leave_Trait {
      */
     private function leave_round_has_approval($leave_id){
             if(!$this->leave_return_on())return true;
-            $c=$this->leave_change_current((int)$leave_id);
+            $c=$this->leave_change_shown((int)$leave_id);
             return !$c || (int)$c->approval_request_id>0;
         }
 
@@ -1017,6 +1032,7 @@ trait EWS_Leave_Trait {
             // Leave in My requests (3.31.158): asking to cancel an approved leave, and what became of it.
             $more=$this->my_requests_leave_on();$today=current_time('Y-m-d');
             $files=$this->leave_files_for_mine($rows);   // leave attachments (3.31.174): [] while off
+            if($more)$this->leave_changes_prime(array_column($rows,'id'));
             foreach($rows as $r){
                 if($more){$out[]=$this->leave_my_request_item($r,$today)+(isset($files[(int)$r->id])?['files'=>$files[(int)$r->id]]:[]);continue;}
                 $cancel=$r->status==='Approved' && $r->cancellation_status==='Pending';
@@ -1047,7 +1063,7 @@ trait EWS_Leave_Trait {
             elseif($s['cancel_decided']==='approved')$note=sprintf(/* translators: %s: number of days */_n('%s day went back to your balance.','%s days went back to your balance.',(int)ceil((float)$r->requested_days),'workforce-one'),\WorkforceOne\Support\Format::number((float)$r->requested_days));
             // Leave return (3.31.161): a leave can be changed again; a return HR recorded says so, with its reason.
             if($this->leave_return_ask_on() && !$s['cancel_asked']){
-                $c=$this->leave_change_current((int)$r->id);
+                $c=$this->leave_change_shown((int)$r->id);
                 $open=(string)$r->status==='Approved' && ReturnRules::backRange((string)$r->start_date,(string)$r->end_date,$today)!==null;
                 if($c && (string)$c->source==='hr' && (string)$c->status==='Recorded'){
                     $sub=__('Back at work, recorded by HR','workforce-one');

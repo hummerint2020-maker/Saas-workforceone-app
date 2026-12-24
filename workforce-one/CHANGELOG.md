@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.31.215
+### What System health found (owner's screenshot, 2026-12-24; docs/tasks/health-findings-2026-12.md)
+- My requests with Leave return on: each leave asked for its newest change on its own (20 on a page, 32 on the owner's site). One read for the
+  list (`LeaveReturnStore::currentChanges()`); the same for the cancellations in Leave and in the Requests list. A decision still reads its own.
+- Sending an announcement: who has read it in the meantime is one read for the batch of 50, not one a person.
+- A question to the AI: one call is waited for 25 s, not 45, and the whole question 60 s, not 100. A model that did not answer in that time is
+  not asked again; another one is, and it answers the rest of the question too.
+- System health: the clock stops when a photo, a PDF or an Excel file starts to leave (a slow connection was counted as a slow server); what waits for an AI has the
+  limit of heavy operations; only reads repeated in a loop are a finding, not one row written for each person; five actions have names.
+
 ## 3.31.214
 ### Windows on an iPhone: the page behind no longer moves (owner, 2026-12-24, trying 3.31.213; docs/tasks/ai-ask-sheet.md)
 - With the keyboard up, a scroll in an open window moved the page behind it, and the window's head with its close button went off the screen.

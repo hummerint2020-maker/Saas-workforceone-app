@@ -356,7 +356,9 @@ trait EWS_System_Health_Trait {
     /** @param array<string,mixed>|null $err */
     private function health_finish_inner($err){
         global $wpdb;
-        $ms=(int)round((microtime(true)-$this->health['t0'])*1000);
+        // A file is done once it starts to leave: how long the reader's connection takes to receive it is not the server's time (3.31.215).
+        $sent=\WorkforceOne\Support\Download::startedAt();
+        $ms=(int)round((($sent>0?$sent:microtime(true))-$this->health['t0'])*1000);
         $dead=is_array($err) && in_array($err['type'],[E_ERROR,E_PARSE,E_CORE_ERROR,E_COMPILE_ERROR,E_USER_ERROR,E_RECOVERABLE_ERROR],true);
         $fatal=$dead && Messages::relative((string)$err['file'],dirname(__DIR__))!=='';
         $status=function_exists('http_response_code')?(int)http_response_code():0;
@@ -670,10 +672,11 @@ trait EWS_System_Health_Trait {
         }
         $queries=[];
         // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix
-        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT route,caller,MAX(us_max) us_max,MAX(max_repeat) max_repeat FROM {$t['queries']} WHERE day>=%s AND caller<>'' GROUP BY route,caller",$day(6)),ARRAY_A) as $q){
+        foreach((array)$wpdb->get_results($wpdb->prepare("SELECT route,caller,LEFT(shape,12) verb,MAX(us_max) us_max,MAX(max_repeat) max_repeat FROM {$t['queries']} WHERE day>=%s AND caller<>'' GROUP BY route,caller,LEFT(shape,12)",$day(6)),ARRAY_A) as $q){
         // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             $ms=(int)round((int)$q['us_max']/1000);
-            if(isset($routes[$q['route']]) && (int)$q['max_repeat']>$routes[$q['route']]['max_repeat']){$routes[$q['route']]['max_repeat']=(int)$q['max_repeat'];$routes[$q['route']]['repeat_caller']=(string)$q['caller'];}
+            // Reads only: a row written for each person (a notification, a claim) is one statement each, and stays so (3.31.215).
+            if(isset($routes[$q['route']]) && QueryShape::reads((string)$q['verb']) && (int)$q['max_repeat']>$routes[$q['route']]['max_repeat']){$routes[$q['route']]['max_repeat']=(int)$q['max_repeat'];$routes[$q['route']]['repeat_caller']=(string)$q['caller'];}
             $queries[]=['route'=>(string)$q['route'],'caller'=>(string)$q['caller'],'ms_max'=>$ms];
         }
         $errors=[];
@@ -702,6 +705,8 @@ trait EWS_System_Health_Trait {
         }
         // The routes that are not one page of the plugin (3.31.126: they showed as "app:default", "rest:other"…).
         $named=['app:default'=>__('App: Dashboard','workforce-one'),'rest:other'=>__('API: WordPress and other plugins','workforce-one'),'post:other'=>__('Actions: WordPress and other plugins','workforce-one'),
+            'post:ews_ai_ask'=>__('AI on reports: a question','workforce-one'),'post:ews_ai_summary_regen'=>__('AI on reports: the weekly summary','workforce-one'),'post:ews_sp_ask'=>__('Schedule planner: a question to the AI','workforce-one'),
+            'post:ews_announce_file'=>__('Announcements: opening a photo or a file','workforce-one'),'post:ews_announce_send'=>__('Announcements: sending','workforce-one'),
             'cron:other'=>__('Jobs: WordPress and other plugins','workforce-one'),'other:admin'=>__('Other wp-admin pages','workforce-one'),'other:front'=>__('Other pages of the site','workforce-one')];
         if(isset($named[$route]))return $named[$route];
         // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- Navigation::DEFAULTS' labels, in the .po
