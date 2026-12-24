@@ -11,6 +11,20 @@
    - *My 2026*: a card in January for each employee: days present, longest streak, badges earned, shifts taken over for colleagues.
    - Not chosen: a badge for years of service.
 
+### His answers to the open questions (2026-12-24)
+
+- Q1: every part has a switch, off (mockup shown, no objection). Turning the season on starts it on 1 January 2027.
+- Q2: business trip and training: not counted, do not reset.
+- Q3: a day marked Absent by hand resets.
+- **Q4: the corrected streak rules start on 1 January 2027, not with the update.** Days before it keep the old rule.
+- Q5: full month: at least 10 worked days; a forgotten Sign Out loses it unless a correction is approved by the 10th.
+- Q8: the wording is about helping a colleague ("ساعدت زميلك"), not "swaps you accepted".
+- My 2026: the festive card (A). **The first time someone opens the app in the new year a floating button shows, once; tapping it opens My Profile
+  at the card, and the button does not show again.** Read as: it shows on the first day they open the app and is gone once tapped or when that day
+  is over; the card itself stays in My Profile until 31 January.
+- Not asked again, built as recommended: Q6 (leave put in the schedule by a manager counts as leave), Q9 (longest streak is shown), Q10 (a badge
+  given by hand counts in the current year).
+
 ## Found on 3.31.215 (tried on the test site)
 
 - Each badge is earned once for life (`UNIQUE employee_achievement(employee_id,achievement_id)`).
