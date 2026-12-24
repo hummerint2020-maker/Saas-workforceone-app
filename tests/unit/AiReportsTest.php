@@ -37,7 +37,10 @@ final class AiReportsTest extends TestCase
         $this->assertSame(10, mb_strlen(Gemini::cleanText(str_repeat('a', 40), 10)));
         $b = Gemini::body('I', ['q' => 'x'], ['type' => 'OBJECT'], 'gemini-3-flash');
         $this->assertSame(['thinkingLevel' => 'low'], $b['generationConfig']['thinkingConfig']);
-        $this->assertSame(0, $b['generationConfig']['temperature']);
+        // 3.31.201: Gemini 3 and later keep Google's own temperature; the thinking counts in the limit, so there is room for it.
+        $this->assertArrayNotHasKey('temperature', $b['generationConfig']);
+        $this->assertSame(4096, $b['generationConfig']['maxOutputTokens']);
+        $this->assertSame(0, Gemini::body('I', ['q' => 'x'], ['type' => 'OBJECT'], 'gemini-2.5-flash')['generationConfig']['temperature']);
     }
 
     public function testThePickIsCheckedAndAnythingElseRefused(): void

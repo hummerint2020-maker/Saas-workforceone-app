@@ -113,7 +113,7 @@ check('off: the Roles page does not show the AI permissions', 'Ask AI about repo
 check('off: no summary tick is scheduled', php("echo wp_next_scheduled('ews_ai_summary_tick')?1:0;").strip() == '0')
 fp = adm.req(FEAT)[1]
 check('Features: the Google Gemini card and the AI on reports section (off), with what is sent', 'id="ews-gemini"' in fp and 'id="ews-ai-reports"' in fp
-      and 'name="ai_reports_enabled" value="1" >' in fp and 'What is sent to Google' in fp)
+      and 'name="ai_reports_enabled" value="1" >' in fp and 'Report questions are sent to the selected provider' in fp and 'What the numbers are set against' in fp)
 
 # ------------------------------------------------------------------ Features
 st, qs, _ = features(ai_reports_enabled=1, ai_per_user_day='0')

@@ -3,6 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 use WorkforceOne\Ai\Gemini;
 use WorkforceOne\Ai\ReportAnswer;
+use WorkforceOne\Ai\ReportFacts;
 use WorkforceOne\Ai\WeeklySummary;
 use WorkforceOne\Ai\Wording;
 use WorkforceOne\Reports\EmployeeSummary;
@@ -49,8 +50,12 @@ trait EWS_Ai_Summary_Trait {
             $names=$this->people_department_names();$d=[];
             foreach($byDept as $id=>$list){
                 if(count($list)<AiSettings::MIN_GROUP||!isset($names[$id]))continue;
-                $a=EmployeeSummary::totals($this->report_days($list,$s,$e))['attendance_rate']??0;
-                $b=EmployeeSummary::totals($this->report_days($list,$ps,$pe))['attendance_rate']??0;
+                // 3.31.201: no day to attend (all on leave, a new site) is no rate, not 0%: left out; nothing the week before: no change.
+                $rated=function(array $t){return (int)$t['present']+(int)$t['late']+(int)$t['absent']>0;};
+                $ta=EmployeeSummary::totals($this->report_days($list,$s,$e));$tb=EmployeeSummary::totals($this->report_days($list,$ps,$pe));
+                if(!$rated($ta))continue;
+                $a=$ta['attendance_rate'];
+                $b=$rated($tb)?$tb['attendance_rate']:$a;
                 $d[]=['name'=>$names[$id],'attendance_rate'=>$a,'before'=>$b,'diff'=>abs($a-$b),'direction'=>$a>$b?'up':($a<$b?'down':'same')];
             }
             $out['departments']=$d;
@@ -66,6 +71,7 @@ trait EWS_Ai_Summary_Trait {
         $a=(array)$stats['attendance'];
         $out=WeeklySummary::headline((array)$a['change'])+['week_label'=>Wording::period((string)$stats['week']['start'],(string)$stats['week']['end'],$lang),
             'late_minutes_text'=>['cur'=>Wording::duration((int)($a['cur']['late_minutes']??0),$lang),'prev'=>Wording::duration((int)($a['prev']['late_minutes']??0),$lang)]];
+        $out['facts']=ReportFacts::week($stats,$lang);   // 3.31.201: what stands out, written by the plugin
         $rs=$this->ramadan_state();
         $n=$rs['years']?ReportAnswer::ramadanDays($rs['years'],array_map('intval',(array)$this->working_days()),(string)$stats['week']['start'],(string)$stats['week']['end'],$rs['times']):0;
         if($n>0)$out['ramadan_days']=$n;
@@ -97,7 +103,7 @@ trait EWS_Ai_Summary_Trait {
                 $stats=$this->ais_stats($list,$byDept,$company);
                 $label=$company?'company':(string)($names[(int)substr($scope,1)]??'');
                 $sent=['language'=>$lang,'scope'=>$label]+$stats+$this->ais_extra($stats,$lang);
-                $r=$this->ai_gemini_ask(function($m)use($sent){return Gemini::body(WeeklySummary::INSTRUCTION,$sent,ReportAnswer::schema('summary'),(string)$m,1024);},60,$stop+60);
+                $r=$this->ai_gemini_ask(function($m)use($sent){return Gemini::body(WeeklySummary::INSTRUCTION,$sent,ReportAnswer::schema('summary'),(string)$m);},60,$stop+60);
                 $read=$r['fail']?['text'=>'','status'=>'failed']:ReportAnswer::read(Gemini::json($r['body']),$sent,'summary',ReportAnswer::MAX_SUMMARY);
                 $prev=(array)($all[$s][$scope]??[]);
                 $all[$s][$scope]=['text'=>$read['text'],'status'=>$read['status'],'stats'=>$stats,'model'=>$r['model'],'at'=>current_time('mysql'),'tries'=>(int)($prev['tries']??0)+1,'regen'=>(string)($prev['regen']??'')];

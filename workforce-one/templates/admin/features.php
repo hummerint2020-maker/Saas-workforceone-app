@@ -415,6 +415,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <li><?php esc_html_e('The question, and the last 5 questions and answers of the conversation.', 'workforce-one'); ?></li>
     <li><?php esc_html_e('The names of the departments and teams the person can see.', 'workforce-one'); ?></li>
     <li><?php esc_html_e('The names of the employees in the answer, with their numbers (attendance, late, absent, leave).', 'workforce-one'); ?></li>
+    <li><?php esc_html_e('What the numbers are set against: the attendance rates of the period before, of the lowest and highest department and of the lowest day (groups of 3 people or more, no names of people).', 'workforce-one'); ?></li>
     <li><?php esc_html_e('Requests (when on): their kind, counts and status; for overdue ones, since when, the working hours and the approver\'s name.', 'workforce-one'); ?></li>
     <li><?php esc_html_e('Schedule (when on): each day\'s plan (office, home, leave…), the plan against attendance as counts, and the changes to a final week with who made them.', 'workforce-one'); ?></li>
     <li><?php esc_html_e('The weekly summary: totals only, no names.', 'workforce-one'); ?></li>

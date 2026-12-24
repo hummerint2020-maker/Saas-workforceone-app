@@ -18,7 +18,10 @@ final class Groq
     public static function body(string $instruction, array $data, array $schema): array
     {
         $schema['type'] = 'object';
-        foreach ($schema['properties'] as &$property) $property['type'] = strtolower($property['type']);
+        foreach ($schema['properties'] as &$property) {
+            $property['type'] = strtolower($property['type']);
+            if (isset($property['items']['type'])) $property['items']['type'] = strtolower($property['items']['type']);   // a list of texts (3.31.201)
+        }
         unset($property);
         $schema['additionalProperties'] = false;
         return [

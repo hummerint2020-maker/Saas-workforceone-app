@@ -13,6 +13,9 @@ on:
       model:
         description: 'Model (empty: the plugin default)'
         default: ''
+      answers:
+        description: 'Also write the 13 example answers (yes/no): what the plugin says and what the model says, to read side by side'
+        default: 'no'
       delay:
         description: 'Seconds between questions (free tiers limit requests per minute)'
         default: '5'
@@ -35,7 +38,9 @@ jobs:
           php-version: '8.3'
           extensions: mbstring, intl, curl
       - name: The requests build and every expected plan validates (no network)
-        run: php tests/ai_eval/run.php --dry
+        run: |
+          php tests/ai_eval/run.php --dry
+          php tests/ai_eval/answers.php --dry
       - name: Ask the provider
         env:
           AI_EVAL_GEMINI_KEY: ${{ secrets.AI_EVAL_GEMINI_KEY }}
@@ -44,11 +49,18 @@ jobs:
           MODEL: ${{ github.event.inputs.model }}
           DELAY: ${{ github.event.inputs.delay }}
           SAVE_BASELINE: ${{ github.event.inputs.save_baseline }}
+          ANSWERS: ${{ github.event.inputs.answers }}
         run: |
           case "$PROVIDER" in gemini|groq) ;; *) echo "provider must be gemini or groq"; exit 2;; esac
           args="--provider=$PROVIDER --delay=${DELAY:-5}"
           if [ -n "$MODEL" ]; then args="$args --model=$MODEL"; fi
           if [ "$SAVE_BASELINE" = "yes" ]; then args="$args --save-baseline"; fi
+          if [ "$ANSWERS" = "yes" ]; then
+            a="--provider=$PROVIDER --delay=${DELAY:-5}"
+            if [ -n "$MODEL" ]; then a="$a --model=$MODEL"; fi
+            mkdir -p tests/ai_eval/results
+            php tests/ai_eval/answers.php $a | tee tests/ai_eval/results/answers.txt || true
+          fi
           php tests/ai_eval/run.php $args
           if [ -f tests/ai_eval/baseline.json ]; then mkdir -p tests/ai_eval/results && cp tests/ai_eval/baseline.json tests/ai_eval/results/; fi
       - uses: actions/upload-artifact@v4

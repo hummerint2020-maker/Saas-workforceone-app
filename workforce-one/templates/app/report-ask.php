@@ -4,7 +4,7 @@
  * AI on reports: "Ask about the reports" in the Report Center (3.31.172, docs/tasks/ai-reports.md; mockup docs/mockups/ai-reports/ask).
  * Every value is escaped here: the person's question, Gemini's words (already plain text) and the plugin's own numbers.
  *
- * @var list<array<string,mixed>> $chat     the last questions: q, text, status (ok|withheld|unreadable|failed|late), result, link
+ * @var list<array<string,mixed>> $chat     the last questions: q, text, points, status (ok|withheld|unreadable|failed|late), result, link
  * @var int                       $left     questions left today
  * @var string                    $nonce
  * @var string                    $post_url
@@ -157,10 +157,13 @@ if (!empty($more['lock'])) $examples[] = __('What changed in this week after it 
             $r = (array) $c['result']; $ok = ($c['status'] ?? '') === 'ok'; ?>
         <p class="wfo-ai-me"><?php echo esc_html((string) $c['q']); ?></p>
         <div class="wfo-ai-a<?php echo $ok ? '' : ' is-withheld'; ?>">
-            <?php if ($ok): ?><p class="wfo-ai-text"><?php echo esc_html((string) $c['text']); ?></p>
-            <p class="wfo-ai-label"><?php echo Icons::svg('sparkle', 14, 2); ?><?php if (!empty($groq)) esc_html_e('Written by Groq from these numbers. It can be wrong.', 'workforce-one'); else esc_html_e('Written by Gemini from these numbers. It can be wrong.', 'workforce-one'); ?></p>
-            <?php elseif (($c['status'] ?? '') === 'withheld'): ?><p class="wfo-ai-label"><?php echo Icons::svg('alert', 14, 2); ?><?php esc_html_e('The explanation was withheld: it had a number that is not in the report. The numbers below are the plugin\'s own.', 'workforce-one'); ?></p>
-            <?php else: ?><p class="wfo-ai-label"><?php echo Icons::svg('alert', 14, 2); ?><?php if (!empty($groq)) esc_html_e('Groq did not return a verified explanation. The table shows the report figures.', 'workforce-one'); else esc_html_e('Google did not explain these numbers this time. The numbers below are the plugin\'s own.', 'workforce-one'); ?></p><?php endif; ?>
+            <?php // 3.31.201 (docs/tasks/ai-answers.md): the direct answer, then what stands out; the plugin's own sentences when the AI's could not be used.
+            if ((string) ($c['text'] ?? '') !== ''): ?><p class="wfo-ai-text is-lead" dir="auto"><?php echo esc_html((string) $c['text']); ?></p><?php endif;
+            $points = array_filter(array_map('strval', (array) ($c['points'] ?? [])), 'strlen');
+            if ($points): ?><ul class="wfo-ai-points" dir="<?php echo ($c['lang'] ?? '') === 'ar' ? 'rtl' : 'ltr'; ?>"><?php foreach ($points as $pt): ?><li><?php echo esc_html($pt); ?></li><?php endforeach; ?></ul><?php endif; ?>
+            <?php if ($ok): ?><p class="wfo-ai-label"><?php echo Icons::svg('sparkle', 14, 2); ?><?php if (!empty($groq)) esc_html_e('Written by Groq from these numbers. It can be wrong.', 'workforce-one'); else esc_html_e('Written by Gemini from these numbers. It can be wrong.', 'workforce-one'); ?></p>
+            <?php elseif (($c['status'] ?? '') === 'withheld'): ?><p class="wfo-ai-label"><?php echo Icons::svg('alert', 14, 2); ?><?php esc_html_e('The AI\'s explanation was withheld: it had a number that is not in the report. The words above and the numbers below are the plugin\'s own.', 'workforce-one'); ?></p>
+            <?php else: ?><p class="wfo-ai-label"><?php echo Icons::svg('alert', 14, 2); ?><?php if (!empty($groq)) esc_html_e('Groq did not return a verified explanation. The words above and the table are the plugin\'s own.', 'workforce-one'); else esc_html_e('Google did not explain these numbers this time. The words above and the numbers below are the plugin\'s own.', 'workforce-one'); ?></p><?php endif; ?>
             <?php $table($r);
             if (!empty($r['ramadan']['days'])) {
                 // 3.31.191 (owner): written by the plugin, so it shows even when the words are withheld.

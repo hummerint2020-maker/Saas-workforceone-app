@@ -19,6 +19,10 @@
 .wfo-ai-a.is-withheld .wfo-ai-label{color:var(--wfo-warn,#7a5600)}
 .wfo-ai-a.is-withheld .wfo-ai-label svg{color:var(--wfo-warn,#b07d00)}
 .wfo-ai-text{margin:0;font-size:14px;line-height:1.7;color:var(--wfo-ink-2,#1f2440);max-width:75ch}
+.wfo-ai-text.is-lead{font-size:15px;font-weight:600}
+.wfo-ai-points{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;max-width:75ch;font-size:14px;line-height:1.7;color:var(--wfo-ink-2,#1f2440)}
+.wfo-ai-points li{position:relative;margin:0;padding-inline-start:16px}
+.wfo-ai-points li::before{content:"";position:absolute;inset-inline-start:2px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--wfo-pri,#5b3fd9)}
 .wfo-ai-table{overflow-x:auto;border:1px solid var(--wfo-line-2,#e6e8f2);border-radius:10px}
 .wfo-ai-table table{width:100%;border-collapse:collapse;font-size:13px}
 .wfo-ai-table th,.wfo-ai-table td{padding:7px 10px;text-align:start;border-bottom:1px solid var(--wfo-line-2,#eef0f6);white-space:nowrap}

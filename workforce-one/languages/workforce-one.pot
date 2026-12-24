@@ -1266,7 +1266,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/trait-ai-reports.php:467
-msgid "Gemini's explanation could not be checked against the numbers (or Google did not answer in time), so only the plugin's own table is shown."
+msgid "Gemini's explanation could not be checked against the numbers (or Google did not answer in time), so the plugin's own words and table are shown."
 msgstr ""
 
 #: includes/trait-ai-reports.php:468
@@ -11112,6 +11112,10 @@ msgstr ""
 msgid "The names of the employees in the answer, with their numbers (attendance, late, absent, leave)."
 msgstr ""
 
+#: templates/admin/features.php
+msgid "What the numbers are set against: the attendance rates of the period before, of the lowest and highest department and of the lowest day (groups of 3 people or more, no names of people)."
+msgstr ""
+
 #: templates/admin/features.php:419
 msgid "Requests (when on): their kind, counts and status; for overdue ones, since when, the working hours and the approver's name."
 msgstr ""
@@ -18248,15 +18252,15 @@ msgid "Written by Gemini from these numbers. It can be wrong."
 msgstr ""
 
 #: templates/app/report-ask.php:162
-msgid "The explanation was withheld: it had a number that is not in the report. The numbers below are the plugin's own."
+msgid "The AI's explanation was withheld: it had a number that is not in the report. The words above and the numbers below are the plugin's own."
 msgstr ""
 
 #: templates/app/report-ask.php:163
-msgid "Groq did not return a verified explanation. The table shows the report figures."
+msgid "Groq did not return a verified explanation. The words above and the table are the plugin's own."
 msgstr ""
 
 #: templates/app/report-ask.php:163
-msgid "Google did not explain these numbers this time. The numbers below are the plugin's own."
+msgid "Google did not explain these numbers this time. The words above and the numbers below are the plugin's own."
 msgstr ""
 
 #. translators: %d: Ramadan working days in the period

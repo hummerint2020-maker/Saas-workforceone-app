@@ -111,6 +111,8 @@ trait EWS_Ai_Reports_Schedule_Trait {
         $out['totals']=$tot;$out['columns']=ReportQueries::VS;
         if($plan['op']!==''){
             $rows=[];
+            // As the requests: a condition that zero meets is about everyone (3.31.201).
+            if(ReportQueries::passes(0,$plan['op'],$plan['value']))$per+=array_fill_keys(array_keys($byId),[]);
             foreach($per as $eid=>$c){
                 $row=array_merge(array_fill_keys(ReportQueries::VS,0),$c);
                 if(!ReportQueries::passes($row[$plan['metric']],$plan['op'],$plan['value']))continue;

@@ -1,15 +1,15 @@
 {
  "_about": "What this release changes on purpose (tests/golden/run.py; owner decision 2026-10-27): the pages (by their pages.json url and options) that may differ from the base, the action traces (by key, with the reason) whose SQL, return or rows may differ, and the hook / admin-post / shortcode / REST names it adds. Everything else must stay the same. Empty for a move-only release; emptied again by the next release.",
- "release": "3.31.200",
+ "release": "3.31.201",
  "pages": [
   {
    "url": "/wp-admin/admin.php?page=ews31-features",
-   "reason": "Employee accounts by invitation (docs/tasks/employee-accounts.md): a new switch, off by default, in Organization Chart",
+   "reason": "AI on reports (docs/tasks/ai-answers.md): one more line in \"what is sent\", the notice shown whether the AI is on or off",
    "user": "admin"
   },
   {
    "url": "/wp-admin/admin.php?page=ews31-features",
-   "reason": "Employee accounts by invitation (docs/tasks/employee-accounts.md): a new switch, off by default, in Organization Chart",
+   "reason": "AI on reports (docs/tasks/ai-answers.md): one more line in \"what is sent\", the notice shown whether the AI is on or off",
    "user": "admin",
    "options": {
     "ews_feature_week_lock": 1
@@ -17,30 +17,13 @@
   },
   {
    "url": "/wp-admin/admin.php?page=ews31-features",
-   "reason": "Employee accounts by invitation (docs/tasks/employee-accounts.md): a new switch, off by default, in Organization Chart",
+   "reason": "AI on reports (docs/tasks/ai-answers.md): one more line in \"what is sent\", the notice shown whether the AI is on or off",
    "user": "admin",
    "options": {
     "ews_feature_features_tabs": 1
    }
   }
  ],
- "actions": {
-  "features:_rows:options": "Employee accounts by invitation (3.31.200): the section registry lists its setting (ews_feature_employee_accounts), so the snapshot of every section's settings has it (unset: null)",
-  "employees:archive_ok": "Employee accounts by invitation (3.31.200): after an archive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
-  "employees:archive_with_date": "Employee accounts by invitation (3.31.200): after an archive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
-  "employees:archive_invalid_date": "Employee accounts by invitation (3.31.200): after an archive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
-  "employees:archive_already": "Employee accounts by invitation (3.31.200): after an archive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
-  "employees:archive_sessions": "Employee accounts by invitation (3.31.200): after an archive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
-  "employees:archive_advance": "Employee accounts by invitation (3.31.200): after an archive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
-  "employees:archive_advance_again": "Employee accounts by invitation (3.31.200): after an archive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
-  "employees:update_deactivate_date": "Employee accounts by invitation (3.31.200): after an employee is made inactive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
-  "employees:update_deactivate_invalid_date": "Employee accounts by invitation (3.31.200): after an employee is made inactive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
-  "employees:update_deactivate_sessions": "Employee accounts by invitation (3.31.200): after an employee is made inactive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens",
-  "employees:update_deactivate_advance": "Employee accounts by invitation (3.31.200): after an employee is made inactive the switch is read (one read of ews_feature_employee_accounts, not autoloaded); while it is off nothing else happens"
- },
- "hooks_added": [
-  "admin_post_ews_employee_invite",
-  "after_password_reset",
-  "wp_login"
- ]
+ "actions": {},
+ "hooks_added": []
 }
