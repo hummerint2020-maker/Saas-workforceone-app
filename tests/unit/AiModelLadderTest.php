@@ -61,10 +61,13 @@ final class AiModelLadderTest extends TestCase
         // Too little is left even to look for one.
         [$r, $log, $s] = $this->go($this->ladder(['a' => []]), 25, 33);
         $this->assertSame(['reach', ['a 25'], 25.0], [$r['fail']['error'], $log, $s]);
-        // The question asked again (15 s): one request, whatever it answers.
+        // 15 s or less left: no other try. The question asked again: one request, whatever it answers and however much time is left.
         foreach ([503, 429, 404, 'silent'] as $st) {
             [$r, $log] = $this->go($this->ladder(['a' => [[$st, 1], [200, 1]], 'b' => [[200, 1]]]), 25, 15);
             $this->assertSame([false, ['a 15']], [$r['fail'] === null, $log], (string) $st);
+            $this->log = [];
+            $r = $this->ladder(['a' => [[$st, 1], [200, 1]], 'b' => [[200, 1]]])->run('a', 25, $this->now + 60, true);
+            $this->assertSame([false, ['a 25']], [$r['fail'] === null, $this->log], $st . ', once');
         }
     }
 

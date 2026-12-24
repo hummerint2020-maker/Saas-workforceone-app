@@ -434,7 +434,7 @@ trait EWS_Admin_Requests_Trait {
         rewind($out);
         $audit();
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
-        nocache_headers();header('Content-Type:text/csv; charset=utf-8');header('Content-Disposition:attachment; filename='.$name.'.csv');echo "\xEF\xBB\xBF";fpassthru($out);fclose($out);exit;
+        nocache_headers();header('Content-Type:text/csv; charset=utf-8');header('Content-Disposition:attachment; filename='.$name.'.csv');\WorkforceOne\Support\Download::starting();echo "\xEF\xBB\xBF";fpassthru($out);fclose($out);exit;
     }
 
     public function admin_requests_decision(){

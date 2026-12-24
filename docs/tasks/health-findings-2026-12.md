@@ -38,6 +38,8 @@ us waiting:
 - **Sign In / Out over 2.8 s.** Not solved, and the cause is not known. The page took 33 queries and about 40 ms on the trial site; that does not
   explain a slow load on the owner's site. Needed before anything is changed: the split of the slow loads (database, outside services, PHP and
   the server) from System health with "Detailed query data" at 100% for some days, and the hosting's own figures for those times.
+- **The schedule planner's question to the AI** has no such budget: when Google is silent it can wait about two and a half minutes (as before this
+  release). The weekly summary waits up to 60 s a call, in the background.
 
 # Second review (Codex, passed on by the owner), point by point
 
@@ -46,10 +48,11 @@ us waiting:
    of models; nothing starts with less than 5 s left, no other try with 15 s or less. Groq and the words use the same deadline. When only the
    words fail, the table is shown (as before). `tests/unit/AiModelLadderTest.php` drives it with a clock of its own: another model answers, both
    silent, the list eats the time, 429, 503, 404, a refused key, no other model, a whole question, the weekly summary. The real duration of
-   each question is in the Audit Log. Not in the budget: waiting for a free PHP process before the request starts, and drawing the page after.
+   each question the AI was asked is in the Audit Log. This is AI on reports only: the planner has its own order of tries (Open, above). Not in the budget: waiting for a free PHP process before the request starts, and drawing the page after.
 2. **A file's time: right.** It is named preparation time on its page, the sending is a row of its own (`send:<route>`, no new column), and times
-   from before 3.31.215 are left out of the findings and of the comparison with earlier days; the page says so. CSV exports that do not go
-   through `Support\Download` still count both together: Attendance, WhatsApp log, Settings, Sign In / Out report, Polls, Requests, Reports.
+   from before 3.31.215 are left out of the findings and of the comparison with earlier days; the page says so. The CSV exports of
+   Requests, Reports, the Sign In / Out report, Polls and Settings are counted the same way now (`Download::starting()`). Still both together: the
+   WhatsApp log, written while it is sent, and the Attendance sample, a few lines.
 3. **Limits.** Agreed that a limit is not a cure; see the two lists above. "Many queries" and "slow query" still count writes. The window is 7
    days, tested on both edges. No comparison with earlier days uses the limit. Reads and writes as two indicators: a later release.
 4. **Leave changes.** The same row as one by one (tested leave by leave, with several rounds, none, and by page). The list's copy never decides:
@@ -64,7 +67,13 @@ us waiting:
 
 Fixed: a caller with two slow queries showed the smaller time (a regression of this release); the second call of a question went back to the
 model that had not answered; `leave_round_has_approval()` still read one leave at a time; the second try of the pick needed more time than it
-uses; with no other model, the same one is asked once more. Not fixed: the CSV exports above.
+uses; with no other model, the same one is asked once more. The sixth (CSV exports) is in point 2.
+
+## Third review (read-only), of the second round: six findings, all fixed
+
+The budget was claimed for the planner too; the duration was missing from the Audit Log when nothing was answered; leaving out a file's old times
+also hid its old fatal errors; the page called old times preparation time; one export counted its Excel and its CSV differently; the pick asked
+again had 14 s, now 19, and is one request by rule, not by the time left.
 
 ## Notes
 

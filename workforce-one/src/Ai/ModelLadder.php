@@ -47,9 +47,10 @@ final class ModelLadder
 
     /**
      * @param float $deadline on the clock given
+     * @param bool $once one request, whatever it answers: no other try
      * @return array{status:int,body:string,retry:string,err:string,model:string,tries:list<string>,fail:?array<string,mixed>,other:bool} other: a model asked because the first was busy or silent answered
      */
-    public function run(string $model, float $timeout, float $deadline): array
+    public function run(string $model, float $timeout, float $deadline, bool $once = false): array
     {
         $o = ['status' => 0, 'body' => '', 'retry' => '', 'err' => 'no time left', 'model' => $model, 'tries' => [], 'fail' => ['error' => 'reach'], 'other' => false];
         $silent = false;
@@ -65,6 +66,7 @@ final class ModelLadder
             return true;
         };
         $ask($model);
+        if ($once) return $o;
         $is = static function (array $o, string ...$e): bool { return $o['fail'] !== null && in_array($o['fail']['error'], $e, true); };
         $again = function () use ($timeout, $deadline): bool { return $this->left($deadline) > min(self::TRY, $timeout); };
         if ($is($o, 'model') && $again()) {

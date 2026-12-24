@@ -226,6 +226,7 @@ trait EWS_Time_Report_Trait {
         header('Content-Type:text/csv; charset=utf-8');
         header('Content-Disposition:attachment; filename=sign_in_out_'.$start.'_to_'.$end.'.csv');
         rewind($f);
+        \WorkforceOne\Support\Download::starting();
         fpassthru($f);
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         fclose($f);

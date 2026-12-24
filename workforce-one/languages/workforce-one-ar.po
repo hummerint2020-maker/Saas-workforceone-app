@@ -15250,8 +15250,11 @@ msgstr "الإعلانات: الإرسال"
 msgid "%s (sending the file)"
 msgstr "%s (إرسال الملف)"
 
-msgid "These are the times until the file is ready and starts to leave the server (preparation time). Sending it to the reader is counted apart, and depends on their connection: typical %1$s · slow %2$s · worst %3$s. A PHP process may stay busy until it is sent."
-msgstr "دي الأوقات لحد ما الملف يجهز ويبدأ يخرج من السيرفر (وقت التجهيز). إرساله للشخص بيتحسب لوحده، وبيعتمد على سرعة النت عنده: المعتاد %1$s · البطيء %2$s · الأسوأ %3$s. ممكن عملية PHP تفضل مشغولة لحد ما الإرسال يخلص."
+msgid "Since version %4$s these are the times until the file is ready and starts to leave the server (preparation time). Sending it to the reader is counted apart, and depends on their connection: typical %1$s · slow %2$s · worst %3$s. A PHP process may stay busy until it is sent."
+msgstr "من نسخة %4$s دي الأوقات لحد ما الملف يجهز ويبدأ يخرج من السيرفر (وقت التجهيز). إرساله للشخص بيتحسب لوحده، وبيعتمد على سرعة النت عنده: المعتاد %1$s · البطيء %2$s · الأسوأ %3$s. ممكن عملية PHP تفضل مشغولة لحد ما الإرسال يخلص."
 
-msgid "Before version %s both were counted together: a lower time since then is a new way of counting, not a faster download."
-msgstr "قبل نسخة %s كان الاتنين بيتحسبوا مع بعض: لو الوقت قلّ من بعدها، فده تغيير في طريقة الحساب، مش تنزيل أسرع."
+msgid "Loads from before version %s that are still in this period count both together: a lower time since then is a new way of counting, not a faster download."
+msgstr "المرات اللي قبل نسخة %s ولسه جوه الفترة دي بتحسب الاتنين مع بعض: لو الوقت قلّ من بعدها، فده تغيير في طريقة الحساب، مش تنزيل أسرع."
+
+msgid "A page or action that sends a file: since version %s its time ends when the file starts to leave, and \"(sending the file)\" is a line of its own. A drop at that version is a new way of counting, not a faster download."
+msgstr "أي صفحة أو إجراء بيبعت ملف: من نسخة %s وقته بينتهي لما الملف يبدأ يخرج، و\"(إرسال الملف)\" بقى سطر لوحده. لو الوقت نزل عند النسخة دي، فده تغيير في طريقة الحساب، مش تنزيل أسرع."

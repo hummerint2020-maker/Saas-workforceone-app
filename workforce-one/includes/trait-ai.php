@@ -79,10 +79,10 @@ trait EWS_Ai_Trait {
      * for that model. @param float|int $deadline a unix time: nothing is waited for past it
      * @return array{status:int,body:string,retry:string,err:string,model:string,tries:list<string>,fail:?array<string,mixed>,other:bool}
      */
-    private function ai_gemini_ask(callable $make,$timeout,$deadline){
+    private function ai_gemini_ask(callable $make,$timeout,$deadline,$once=false){
         $ladder=new ModelLadder(function($m,$wait)use($make){return $this->ai_gemini_post($m,$make($m),$wait);},
             function($exclude,$keep,$wait){return $this->ai_gemini_discover($exclude,$keep,$wait);},function(){return microtime(true);},function($s){sleep($s);});
-        $r=$ladder->run($this->ai_model_awake!==''?$this->ai_model_awake:$this->ai_gemini_model(),(float)$timeout,(float)$deadline);
+        $r=$ladder->run($this->ai_model_awake!==''?$this->ai_model_awake:$this->ai_gemini_model(),(float)$timeout,(float)$deadline,(bool)$once);
         if($r['other'])$this->ai_model_awake=$r['model'];
         return $r;
     }
@@ -111,9 +111,9 @@ trait EWS_Ai_Trait {
         return $sealed===''?'':(string)SecretBox::open($sealed,$this->ai_groq_secret());
     }
 
-    private function ai_ask_report($provider,$instruction,array $data,array $schema,$deadline,$tokens=1024){
+    private function ai_ask_report($provider,$instruction,array $data,array $schema,$deadline,$tokens=1024,$once=false){
         if($provider==='gemini'){
-            $r=$this->ai_gemini_ask(function($model)use($instruction,$data,$schema,$tokens){return Gemini::body($instruction,$data,$schema,$model,$tokens);},AiSettings::ASK_WAIT,$deadline);
+            $r=$this->ai_gemini_ask(function($model)use($instruction,$data,$schema,$tokens){return Gemini::body($instruction,$data,$schema,$model,$tokens);},AiSettings::ASK_WAIT,$deadline,$once);
             $r['json']=Gemini::json($r['body']);
             return $r;
         }

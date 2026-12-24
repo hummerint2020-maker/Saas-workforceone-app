@@ -419,10 +419,10 @@ trait EWS_Ai_Reports_Trait {
                 if($fu['type']!==''){
                     $chat[]=['type'=>$fu['type'],'q'=>$text,'text'=>$fu['text'],'msg'=>$code,'lang'=>$lang,'plan'=>[],'scope'=>$this->air_history_scope([]),'at'=>current_time('mysql')];
                     set_transient($this->air_chat_key(),array_slice($chat,-AiSettings::MEMORY),2*HOUR_IN_SECONDS);
-                    $this->audit('ai_report_ask','reports',0,$base.' | '.$plan['reason'].' | '.($fu['type']==='clarify'?'clarify':'suggested').' | '.$text);   // never the model's text
+                    $this->audit('ai_report_ask','reports',0,$base.' | '.$plan['reason'].' | '.($fu['type']==='clarify'?'clarify':'suggested').' | '.$this->air_took().' | '.$text);   // never the model's text
                     return $fu['type']==='clarify'?'ai_clarify':'ai_suggest';
                 }
-                $this->audit('ai_report_ask','reports',0,$base.' | '.$plan['reason'].' | '.($said!==''?$said.' | ':'').$text);
+                $this->audit('ai_report_ask','reports',0,$base.' | '.$plan['reason'].' | '.($said!==''?$said.' | ':'').$this->air_took().' | '.$text);
                 return $code;
             }
             $res=$this->air_run($plan,$scope);
@@ -438,10 +438,10 @@ trait EWS_Ai_Reports_Trait {
                 if($who!==''&&mb_strpos(ReportQueries::normaliseName($text),ReportQueries::normaliseName($who))===false)$who='';   // the model's words are shown only when the person wrote them (review 3.31.191, 9)
                 $chat[]=['type'=>'choose','q'=>$text,'who'=>$who,'ids'=>$ids,'names'=>array_values($offer),'lang'=>$lang,'plan'=>$plan,'scope'=>$this->air_history_scope($plan),'at'=>current_time('mysql')];
                 set_transient($this->air_chat_key(),array_slice($chat,-AiSettings::MEMORY),2*HOUR_IN_SECONDS);
-                $this->audit('ai_report_ask','reports',0,$base.' | clarify_person ('.count($ids).') | '.$params.' | '.$text);
+                $this->audit('ai_report_ask','reports',0,$base.' | clarify_person ('.count($ids).') | '.$params.' | '.$this->air_took().' | '.$text);
                 return 'ai_choose';
             }
-            if(is_string($res)){$this->audit('ai_report_ask','reports',0,$base.' | '.$res.' | '.$params.' | '.$text);return $res;}
+            if(is_string($res)){$this->audit('ai_report_ask','reports',0,$base.' | '.$res.' | '.$params.' | '.$this->air_took().' | '.$text);return $res;}
             return $this->air_answer($plan,$res,$text,$lang,$deadline,$base.' | '.$params);
         },'ai_busy',0);
         $this->air_done($code,$json,in_array($code,['ai_ok','ai_table','ai_clarify','ai_suggest','ai_choose'],true)?200:409);
@@ -466,7 +466,7 @@ trait EWS_Ai_Reports_Trait {
             if($problem===''&&!$plan['ok']&&$plan['reason']==='unclear'&&($f['pick']['query']??'none')!=='none')$problem='field';
             return [$f['pick'],$plan,$problem];
         };
-        $ask=function(array $d,$until)use($provider,$ctx){return $this->ai_ask_report($provider,ReportQueries::instruction($ctx),$d,ReportQueries::schema($ctx),$until,2048);};
+        $ask=function(array $d,$until,$once=false)use($provider,$ctx){return $this->ai_ask_report($provider,ReportQueries::instruction($ctx),$d,ReportQueries::schema($ctx),$until,2048,$once);};
         $r=$ask($data,$deadline);
         if($r['fail']&&$r['fail']['error']!=='unreadable')return [$r,null,['ok'=>false,'reason'=>'unclear'],''];
         [$pick,$plan,$problem]=$read($r['json']);
@@ -475,7 +475,7 @@ trait EWS_Ai_Reports_Trait {
         $why=['unreadable'=>'It was not complete JSON.','metric'=>'metric is missing, or does not belong to the query.','day'=>'date must be YYYY-MM-DD, or weekday one day of the week; several days of one name cannot be asked together (then query none, reason out_of_scope).',
             'condition'=>'op and value do not fit the query: a condition on people needs a *_people query, on departments group_by, and op needs its value.',
             'field'=>'A field has a value that is not allowed, or start and end are missing, reversed or more than 13 months ago.'][$problem];
-        $r2=$ask($data+['try_again'=>['your_pick'=>is_array($r['json'])?$r['json']:null,'problem'=>$why]],min($deadline,microtime(true)+15));   // 15 s: the words still need theirs
+        $r2=$ask($data+['try_again'=>['your_pick'=>is_array($r['json'])?$r['json']:null,'problem'=>$why]],min($deadline,microtime(true)+20),true);   // one request, 20 s: the words still have about as much
         [$pick2,$plan2,$problem2]=$r2['fail']?[null,[],'failed']:$read($r2['json']);
         if($problem2!=='')return [$r,$pick,$plan,$problem.', no better'];
         $r2['tries']=array_merge((array)$r['tries'],(array)$r2['tries']);
@@ -533,7 +533,7 @@ trait EWS_Ai_Reports_Trait {
     }
 
     /** How long this question really took, from the start of the page request (the budget is AiSettings::ASK_ALL): for the Audit Log. */
-    private function air_took(){ return number_format(max(0,microtime(true)-(float)($_SERVER['REQUEST_TIME_FLOAT']??microtime(true))),1,'.','').' s'; }
+    private function air_took(){ return number_format(microtime(true)-$this->ai_ask_until()+AiSettings::ASK_ALL,1,'.','').' s'; }
 
     /** Which answer a button belongs to: a button pressed on an older page is refused. @param array<string,mixed> $c */
     private function air_ref(array $c){ return substr(md5((string)wp_json_encode([$c['q']??'',$c['at']??'',$c['plan']??[]])),0,12); }

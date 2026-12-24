@@ -666,10 +666,14 @@ trait EWS_System_Health_Trait {
         foreach((array)$wpdb->get_results($wpdb->prepare("SELECT route,day,version,{$cols},ms_max,mem_pct_max FROM {$t['daily']} WHERE day>=%s ORDER BY day,id",$day(9)),ARRAY_A) as $r){
         // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             $route=(string)$r['route'];$recent=$r['day']>=$day(2);$week=$r['day']>=$day(6);
-            // Before the two were counted apart, a file's time was both: never put beside today's (3.31.215).
-            if(isset($sends[$route]) && version_compare((string)$r['version'],Routes::SEND_SINCE,'<'))continue;
             $x=$routes[$route]??null;
             if(!$x)$x=['n'=>0,'failed'=>0,'fatal'=>0,'hist'=>Stats::empty(),'ms_max'=>0,'pq_sum'=>0,'pq_n'=>0,'mem_pct'=>0,'max_repeat'=>0,'repeat_caller'=>'','rh'=>Stats::empty(),'rn'=>0,'bh'=>Stats::empty(),'bn'=>0,'rv'=>'','bv'=>'']+array_fill_keys($this->health_split_columns(),0);
+            // Before the two were counted apart, a file's time was both: never put beside today's (3.31.215). What else happened still counts.
+            if(isset($sends[$route]) && version_compare((string)$r['version'],Routes::SEND_SINCE,'<')){
+                if($week){$x['fatal']+=(int)$r['fatal'];$x['pq_sum']+=(int)$r['pq_sum'];$x['pq_n']+=(int)$r['pq_n'];$x['mem_pct']=max($x['mem_pct'],(int)$r['mem_pct_max']);}
+                $routes[$route]=$x;
+                continue;
+            }
             if($week){
                 $x['n']+=(int)$r['n'];$x['failed']+=(int)$r['failed'];$x['fatal']+=(int)$r['fatal'];$x['hist']=Stats::merge($x['hist'],$hist($r));
                 $x['ms_max']=max($x['ms_max'],(int)$r['ms_max']);$x['pq_sum']+=(int)$r['pq_sum'];$x['pq_n']+=(int)$r['pq_n'];$x['mem_pct']=max($x['mem_pct'],(int)$r['mem_pct_max']);
@@ -958,6 +962,7 @@ trait EWS_System_Health_Trait {
             }
             $stats=$this->health_route_stats($days);
             foreach($stats as $k=>$r){if($area!=='' && Routes::area($k)!==$area)unset($stats[$k]);}
+            if($this->health_send_routes(gmdate('Y-m-d',time()-($days-1)*86400)))$vars['send_since']=Routes::SEND_SINCE;
             $order=['cost'=>function($a,$b){return $b['cost']<=>$a['cost'];},'runs'=>function($a,$b){return $b['n']<=>$a['n'];},'slow'=>function($a,$b){return $b['p95']<=>$a['p95'];},'name'=>function($a,$b){return strcmp($a['route'],$b['route']);}];
             uasort($stats,$order[$sort]??$order['cost']);
             $acc=[];   // route => day => [histogram, max, version]: a day split by a release is one point

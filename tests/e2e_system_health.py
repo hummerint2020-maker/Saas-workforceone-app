@@ -219,16 +219,17 @@ sent = {x['route']: int(x['n']) for x in rows('hourly') if x['route'].endswith('
 check('a file: one row for having it ready, one for sending it', got == 200 and set(sent) == {'post:ews_schedule_pdf', 'send:post:ews_schedule_pdf'} and sent['post:ews_schedule_pdf'] == sent['send:post:ews_schedule_pdf'], (bool(pdf), got, sent))
 php('''$ver=EWS_VERSION;$row=function($route,$day,$v,$n,$ms,$b)use($wpdb,$p){$wpdb->insert($p.'ews_health_daily',['route'=>$route,'day'=>$day,'version'=>$v,'n'=>$n,'ms_sum'=>$n*$ms,'ms_max'=>$ms,'b'.$b=>$n,'last_at'=>gmdate('Y-m-d H:i:s')]);};
     $t=gmdate('Y-m-d');$row('post:ews_t_old',gmdate('Y-m-d',time()-7*86400),$ver,50,9000,12);$row('post:ews_t_in',gmdate('Y-m-d',time()-6*86400),$ver,50,9000,12);
-    $row('post:ews_t_file',gmdate('Y-m-d',time()-3*86400),'3.31.214',50,9000,12);$row('post:ews_t_file',$t,'3.31.215',50,20,0);$row('send:post:ews_t_file',$t,'3.31.215',50,9000,12);
+    $row('post:ews_t_file',gmdate('Y-m-d',time()-3*86400),'3.31.214',50,9000,12);$wpdb->query("UPDATE {$p}ews_health_daily SET fatal=1 WHERE route='post:ews_t_file'");$row('post:ews_t_file',$t,'3.31.215',50,20,0);$row('send:post:ews_t_file',$t,'3.31.215',50,9000,12);
     foreach([[7,'old'],[6,'in']] as [$n,$r])$wpdb->insert($p.'ews_health_queries',['day'=>gmdate('Y-m-d',time()-$n*86400),'route'=>'post:ews_t_'.$r,'fp'=>'t'.$r,'caller'=>'t_reads','shape'=>'SELECT ?','n'=>900,'requests'=>1,'us_sum'=>1,'us_max'=>1,'max_repeat'=>900]);
     $wpdb->insert($p.'ews_health_queries',['day'=>$t,'route'=>'post:ews_t_file','fp'=>'tw','caller'=>'t_writes','shape'=>'INSERT INTO {p}x','n'=>900,'requests'=>1,'us_sum'=>1,'us_max'=>5000000,'max_repeat'=>900]);''')
 x = json.loads(php('''$o=new EWS_Manager_V31_1();$m=new ReflectionMethod($o,'health_findings_input');$m->setAccessible(true);$i=$m->invoke($o);
     echo wp_json_encode(array_map(function($f){return $f['key'];},\\WorkforceOne\\Health\\Findings::evaluate($i,\\WorkforceOne\\Health\\Settings::settings([]))));''').splitlines()[-1])
 t = {k for k in x if 'ews_t_' in k}
 check('the findings look at 7 days, the oldest in and the day before it out', {'slow:post:ews_t_in', 'repeat:post:ews_t_in'} <= t and not any('ews_t_old' in k for k in t), sorted(t))
-check('a file: neither the old way of counting nor the reader\'s connection is a finding; its slow write still is, its repeated writes are not', {k for k in t if 'ews_t_file' in k} == {'slow_query:post:ews_t_file:t_writes'}, sorted(t))
+check('a file: neither the old way of counting nor the reader\'s connection is a finding; its slow write and an old fatal error still are, its repeated writes are not', {k for k in t if 'ews_t_file' in k} == {'slow_query:post:ews_t_file:t_writes', 'fatal:post:ews_t_file'}, sorted(t))
 det = adm.req(SCREEN + '&tab=route&route=' + urllib.parse.quote('post:ews_t_file'))[1]
-check('...its page says which time this is, the sending apart, and that earlier versions counted both', 'data-health-send' in det and 'preparation time' in det and 'Before version 3.31.215' in det)
+check('...its page says which time this is, the sending apart, and that earlier versions counted both', 'data-health-send' in det and 'preparation time' in det and 'from before version 3.31.215' in det)
+check('...the overview says it too', 'data-health-send-note' in adm.req(SCREEN)[1])
 check('...and a page that sends no file says nothing of it', 'data-health-send' not in adm.req(SCREEN + '&tab=route&route=' + urllib.parse.quote('admin:ews31-employees'))[1])
 php('''foreach(['daily','queries'] as $t)$wpdb->query("DELETE FROM {$p}ews_health_$t WHERE route LIKE '%ews\\\\_t\\\\_%'");''')
 

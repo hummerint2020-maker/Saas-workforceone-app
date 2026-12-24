@@ -100,6 +100,7 @@ $ago = static function (int $ts) { return $ts > 0 ? sprintf(/* translators: %s: 
             </tr>
         <?php endforeach; ?>
         </tbody></table></div>
+    <?php if (!empty($send_since)): ?><p class="description" style="max-width:1000px" data-health-send-note><?php echo esc_html(sprintf(/* translators: %s: a version */ __('A page or action that sends a file: since version %s its time ends when the file starts to leave, and "(sending the file)" is a line of its own. A drop at that version is a new way of counting, not a faster download.', 'workforce-one'), $send_since)); ?></p><?php endif; ?>
     <p class="description" style="max-width:1000px"><?php esc_html_e('Sorted by total time (runs × time) unless you pick a heading. The small line is the typical time per day; a dotted line marks a new version. Not measured on purpose: network and phone rendering time, and whether the site as a whole is reachable. This screen sees only what runs on this server.', 'workforce-one'); ?></p>
 
 <?php elseif ($tab === 'route'): ?>
@@ -108,8 +109,8 @@ $ago = static function (int $ts) { return $ts > 0 ? sprintf(/* translators: %s: 
     <?php if (!empty($detail['stat'])): $st = $detail['stat']; ?>
         <p><?php echo esc_html(sprintf(/* translators: 1: runs, 2: typical, 3: slow, 4: worst, 5: queries */ __('%1$s runs · typical %2$s · slow %3$s · worst %4$s · %5$d queries per load', 'workforce-one'), number_format_i18n($st['n']), $seconds($st['p50']), $seconds($st['p95']), $seconds($st['ms_max']), $st['q_avg'])); ?></p>
         <?php if (!empty($detail['send'])): $sd = $detail['send']; ?>
-        <p data-health-send><?php echo esc_html(sprintf(/* translators: 1: typical time, 2: slow time, 3: worst time */ __('These are the times until the file is ready and starts to leave the server (preparation time). Sending it to the reader is counted apart, and depends on their connection: typical %1$s · slow %2$s · worst %3$s. A PHP process may stay busy until it is sent.', 'workforce-one'), $seconds($sd['p50']), $seconds($sd['p95']), $seconds($sd['ms_max']))); ?>
-            <br><?php echo esc_html(sprintf(/* translators: %s: a version */ __('Before version %s both were counted together: a lower time since then is a new way of counting, not a faster download.', 'workforce-one'), $detail['send_since'])); ?></p>
+        <p data-health-send><?php echo esc_html(sprintf(/* translators: 1: typical time, 2: slow time, 3: worst time, 4: a version */ __('Since version %4$s these are the times until the file is ready and starts to leave the server (preparation time). Sending it to the reader is counted apart, and depends on their connection: typical %1$s · slow %2$s · worst %3$s. A PHP process may stay busy until it is sent.', 'workforce-one'), $seconds($sd['p50']), $seconds($sd['p95']), $seconds($sd['ms_max']), $detail['send_since'])); ?>
+            <br><?php echo esc_html(sprintf(/* translators: %s: a version */ __('Loads from before version %s that are still in this period count both together: a lower time since then is a new way of counting, not a faster download.', 'workforce-one'), $detail['send_since'])); ?></p>
         <?php endif; ?>
         <?php
         // Where the time went (3.31.150): measured on the loads with query detail only, so the number of loads is always said.
