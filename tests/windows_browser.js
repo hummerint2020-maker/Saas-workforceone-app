@@ -9,10 +9,13 @@ catch (e) { ({ chromium } = require(path.join(require('child_process').execSync(
 const { execFileSync } = require('child_process');
 const B = 'http://127.0.0.1:8080', wp = (process.env.WP_CLI || 'wp').split(' ').filter(Boolean);
 const setup = () => execFileSync(wp[0], wp.slice(1).concat(['eval-file', path.join(__dirname, 'e2e_setup.php')]), { env: Object.assign({ S: '/tmp' }, process.env) });
+const php = code => execFileSync(wp[0], wp.slice(1).concat(['eval', code])).toString().trim();
 let ok = 0, fail = 0;
 const check = (name, cond, extra) => { if (cond) { ok++; console.log('PASS ' + name); } else { fail++; console.log('FAIL ' + name + (extra !== undefined ? '  | ' + JSON.stringify(extra) : '')); } };
 (async () => {
   setup();
+  // My requests, whose sheets are tried, shows only with My approvals on; put back after.
+  const was = php("echo wp_json_encode(get_option('ews_feature_my_approvals',null)); update_option('ews_feature_my_approvals',1,false);");
   const browser = await chromium.launch(), errors = [];
   try {
     const login = async o => { const c = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, o)), p = await c.newPage(); p.setDefaultTimeout(10000); p.on('pageerror', e => { if (!/\/wp-admin\//.test(p.url())) errors.push(p.url() + ' :: ' + e.message); });
@@ -29,10 +32,10 @@ const check = (name, cond, extra) => { if (cond) { ok++; console.log('PASS ' + n
 
     // ---- a form's sheet: New request, then Leave
     await p.goto(B + '/app/?ews_view=requests', { waitUntil: 'load' }); await tall(); await wait();
-    const was = await p.evaluate(() => Math.round(document.querySelector('#t-tall').getBoundingClientRect().top));
+    const at = await p.evaluate(() => Math.round(document.querySelector('#t-tall').getBoundingClientRect().top));
     check('nothing open: the page is free', !await held() && await y() === 420);
     await p.evaluate(() => window.wfoSheet.open(document.getElementById('wfo-new-sheet'))); await wait();
-    check('a sheet open: the page behind is held, and did not jump', await held() && Math.abs(await p.evaluate(() => Math.round(document.querySelector('#t-tall').getBoundingClientRect().top)) - was) < 2);
+    check('a sheet open: the page behind is held, and did not jump', await held() && Math.abs(await p.evaluate(() => Math.round(document.querySelector('#t-tall').getBoundingClientRect().top)) - at) < 2);
     await p.evaluate(() => { window.wfoSheet.close(document.getElementById('wfo-new-sheet')); window.wfoSheet.open(document.getElementById('wfo-new-leave')); }); await wait();
     check('one sheet after another: still held', await held());
     const box = async s => p.locator(s).boundingBox();
@@ -57,7 +60,7 @@ const check = (name, cond, extra) => { if (cond) { ok++; console.log('PASS ' + n
     await seen(0); d = await box(D);
     check('the keyboard closed: at the bottom as before', Math.abs(d.y + d.height - 800) < 2 && !await p.evaluate(() => document.documentElement.classList.contains('wfo-kb')), d);
     await p.evaluate(s => window.wfoSheet.close(document.querySelector(s)), D); await wait();
-    check('closed: the page is free, where it was', !await held() && await y() === 420 && Math.abs(await p.evaluate(() => Math.round(document.querySelector('#t-tall').getBoundingClientRect().top)) - was) < 2, await y());
+    check('closed: the page is free, where it was', !await held() && await y() === 420 && Math.abs(await p.evaluate(() => Math.round(document.querySelector('#t-tall').getBoundingClientRect().top)) - at) < 2, await y());
     check('...and scrolls', await p.evaluate(() => { scrollTo(0, 100); return scrollY === 100; }));
 
     // ---- the More menu, and a page picked in it
@@ -87,7 +90,10 @@ const check = (name, cond, extra) => { if (cond) { ok++; console.log('PASS ' + n
     await c.evaluate(() => window.wfoSheet.open(document.getElementById('wfo-new-sheet'))); await c.waitForTimeout(150);
     check('on a computer the page is not fixed', await c.evaluate(() => getComputedStyle(document.body).position) !== 'fixed');
     check('no JavaScript errors', errors.length === 0, errors);
-  } finally { await browser.close(); }
+  } finally {
+    await browser.close();
+    php(`$o=json_decode('${was}',true); $o===null?delete_option('ews_feature_my_approvals'):update_option('ews_feature_my_approvals',$o,false);`);
+  }
   console.log(`\n${ok} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
