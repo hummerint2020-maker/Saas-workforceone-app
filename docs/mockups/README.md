@@ -15,6 +15,7 @@ stylesheets, fonts and icons from `workforce-one/assets/`.
 - `hub-reports/`: `docs/tasks/hub-reports.md` (`hub-reports.css` uses logical properties, so its `-rtl` copy is identical)
 - `schedule-planner/`: `docs/tasks/schedule-planner.md` (its Attendance screens start from the real page's snapshots in `_kit/snap/`; `schedule-planner.css` uses logical properties, so its `-rtl` copy is identical)
 - `ai-reports/`: `docs/tasks/ai-reports.md` (`ai-reports.css` uses logical properties, so its `-rtl` copy is identical)
+- `ai-answers/`: `docs/tasks/ai-answers.md` (`ai-answers.css` is written by `_kit/screens_aianswers.py`; logical properties, identical `-rtl` copy)
 - `whatsapp/`: `docs/tasks/whatsapp.md` §12–13 (`whatsapp.css` uses logical properties, so its `-rtl` copy is identical)
 - `leave-attachments/`: `docs/tasks/leave-attachments.md` (`leave-files.css` uses logical properties, so its `-rtl` copy is identical)
 - `attendance-insights/`: the Attendance Insights page, new look for computer and phone (UI/UX review, 2026-12-16); `index.html` is standalone

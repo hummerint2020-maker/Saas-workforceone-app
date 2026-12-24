@@ -11495,8 +11495,8 @@ msgstr "مسح المحادثة"
 msgid "This is the only arrangement that fits this week's rules (office minimums, office days, leave and preferred days): Plan again gave the same draft."
 msgstr "هذا هو الترتيب الوحيد الذي يناسب قواعد هذا الأسبوع (الحد الأدنى للمكتب، وأيام المكتب، والإجازات، والأيام المفضلة): أعطت «خطّط من جديد» المسودة نفسها."
 
-msgid "Gemini's explanation could not be checked against the numbers (or Google did not answer in time), so only the plugin's own table is shown."
-msgstr "تعذّر التحقق من شرح Gemini مقابل الأرقام (أو لم تُجب Google في الوقت المحدد)، لذلك يظهر جدول البرنامج نفسه فقط."
+msgid "Gemini's explanation could not be checked against the numbers (or Google did not answer in time), so the plugin's own words and table are shown."
+msgstr "تعذّر التحقق من شرح Gemini مقابل الأرقام (أو لم تُجب Google في الوقت المحدد)، لذلك يظهر شرح البرنامج نفسه وجدوله."
 
 msgid "The conversation was cleared."
 msgstr "تم مسح المحادثة."
@@ -11600,11 +11600,11 @@ msgstr "مسح المحادثة؟"
 msgid "Written by Gemini from these numbers. It can be wrong."
 msgstr "كتبه Gemini من هذه الأرقام. قد يخطئ."
 
-msgid "The explanation was withheld: it had a number that is not in the report. The numbers below are the plugin's own."
-msgstr "حُجب الشرح لأنه تضمّن رقماً غير موجود في التقرير. الأرقام أدناه من البرنامج نفسه."
+msgid "The AI's explanation was withheld: it had a number that is not in the report. The words above and the numbers below are the plugin's own."
+msgstr "حُجب شرح الذكاء الاصطناعي لأنه تضمّن رقماً غير موجود في التقرير. الكلام أعلاه والأرقام أدناه من البرنامج نفسه."
 
-msgid "Google did not explain these numbers this time. The numbers below are the plugin's own."
-msgstr "لم تشرح Google هذه الأرقام هذه المرة. الأرقام أدناه من البرنامج نفسه."
+msgid "Google did not explain these numbers this time. The words above and the numbers below are the plugin's own."
+msgstr "لم تشرح Google هذه الأرقام هذه المرة. الكلام أعلاه والأرقام أدناه من البرنامج نفسه."
 
 msgid "Leave & Balances"
 msgstr "الإجازات والأرصدة"
@@ -12089,6 +12089,10 @@ msgstr "أعداد وحالة طلبات الإجازة والانصراف ال�
 msgid "Who is in the office on a day, office days per person, the plan against attendance, and the changes after a week became final. The past, this week and next week only."
 msgstr "من في المكتب في يوم معيّن، وأيام المكتب لكل موظف، والمخطط مقابل الحضور، والتغييرات بعد أن يصبح الأسبوع نهائيًا. الماضي وهذا الأسبوع والأسبوع القادم فقط."
 
+#: templates/admin/features.php
+msgid "What the numbers are set against: the attendance rates of the period before, of the lowest and highest department and of the lowest day (groups of 3 people or more, no names of people)."
+msgstr "ما تُقارن به الأرقام: نسب الحضور للفترة السابقة، ولأقل قسم وأعلى قسم، ولأقل يوم (مجموعات من 3 أشخاص أو أكثر، دون أسماء أشخاص)."
+
 msgid "Requests (when on): their kind, counts and status; for overdue ones, since when, the working hours and the approver's name."
 msgstr "الطلبات (عند تشغيلها): نوعها وأعدادها وحالتها؛ وللمتأخر منها: منذ متى، وساعات العمل، واسم من ينتظر عنده."
 
@@ -12167,8 +12171,8 @@ msgstr "اسأل عن تقاريرك. يشرح Groq الأرقام التي تح
 msgid "Written by Groq from these numbers. It can be wrong."
 msgstr "كتب Groq هذا الشرح استنادًا إلى أرقام التقرير وقد يخطئ."
 
-msgid "Groq did not return a verified explanation. The table shows the report figures."
-msgstr "تعذّر عرض شرح موثوق من Groq. يعرض الجدول أرقام التقرير."
+msgid "Groq did not return a verified explanation. The words above and the table are the plugin's own."
+msgstr "تعذّر عرض شرح موثوق من Groq. الكلام أعلاه والجدول من البرنامج نفسه."
 
 msgid "Sign-in places and times stay inside the plugin."
 msgstr "تبقى أماكن تسجيل الحضور وأوقاته داخل الإضافة."

@@ -1,5 +1,27 @@
 # Changelog
 
+## 3.31.201
+### AI on reports: answers that say what stands out (design `docs/tasks/ai-answers.md`, mockups `docs/mockups/ai-answers/`)
+Part of the existing AI switches; with them off nothing changes. The answers repeated the table: the AI may not calculate, and it was
+sent nothing to compare the number with.
+- The plugin now works out what stands out and writes it as short sentences (`src/Ai/ReportFacts.php`, Arabic and English): who leads
+  and by how much, the share of the first three, the department with most of them, the lowest and highest department and day, the
+  change from before. The AI gets them with the numbers and answers with one direct sentence and up to three points.
+- A question about attendance totals for a week or a month is set against the same days before, without being asked (rates only, for a
+  group of 3 people or more). New in what is sent to the provider: those earlier rates, the lowest and highest department's rates and
+  the lowest day's rate, the number of people in scope, and the question before a follow-up. No new data about a person.
+- Each point is checked on its own: a wrong number leaves out that point, not the whole explanation; a number beside a person's name
+  must be that person's own. The main sentence is checked exactly as before.
+- When the AI's words cannot be used (a wrong number, Google or Groq did not answer), the plugin's own sentences are shown.
+- Gemini: room for the model's thinking in the answer's limit (it could be cut before it wrote), and Google's own temperature for
+  Gemini 3 and later, as Google asks. The weekly summary gets the same, and the facts of its week.
+- A right pick is no longer refused for its form: `attendance_rate` for the daily trend, a number written as text, this month
+  written as 1 to 31.
+- The tables of these answers: someone with no day to attend (on leave all period) is no longer 0% in a list by rate; "who sent no
+  requests?" lists the people who sent none (it was always empty); a list under a limit ("below 80%") starts from the lowest; a
+  day-by-day answer is shown whole ("the 3 worst days" showed the first three).
+- Tests: `tests/unit/AiAnswersTest.php`, `tests/ai_eval/answers.php` (13 questions over a made-up company; `--dry` in CI), `tests/e2e_ai_prompts.py`.
+
 ## 3.31.200
 ### Employee accounts by invitation (HQ PLAN.md 9.4; design `docs/tasks/employee-accounts.md` §2a, mockups `docs/mockups/employee-accounts/`)
 A new switch in Feature Configuration → Organization Chart, off by default. Off: adding employees is exactly as before (link an
