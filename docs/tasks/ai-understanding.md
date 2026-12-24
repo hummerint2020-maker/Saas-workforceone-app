@@ -341,3 +341,10 @@ one department shown and called the only one; "who worked from home on Sunday" r
 Measured on `gemini-3.1-flash-lite` too (what the plugin moves to when the first model's daily limit is reached), before its last fixes: 94 of
 101 right, language 97. Five of the seven misses were one habit ("who was absent" picked as "more than once"), now put right, as are the
 language and "last Wednesday"; those ten were asked again and nine came right (an English question with no answer is refused without a suggestion, which came in Arabic). The first model's free daily limit (500) was used up: to be finished on 2026-12-24.
+
+### The final code, measured (2026-12-24)
+
+`gemini-3.5-flash-lite`, all 101 questions, one run, nothing asked again: **101 of 101 right**, language 101 of 101, no needless clarifying
+question, provider never busy; half answered within 3.8 s, 95% within 6.2 s (call 1 only).
+These questions were used while the rules were written, so real ones will do less well; the line "I read it as" under each answer is how a wrong
+reading is seen. The figures and the words of the second call are not part of this measurement. Groq was not measured.
