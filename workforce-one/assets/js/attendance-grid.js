@@ -163,7 +163,8 @@
             if (!picker || picker.hidden || picker.classList.contains('is-sheet')) return;
             if (!e.target.closest('#wfo-attg-picker') && !e.target.closest('.wfo-attg-chip')) closePicker(false);
         });
-        window.addEventListener('resize', function () { closePicker(false); });
+        // On a phone it is a sheet, and the browser's own bar coming back is a resize too.
+        window.addEventListener('resize', function () { if (picker && !(picker.classList.contains('is-sheet') && phone.matches)) closePicker(false); });
         window.addEventListener('scroll', function () { if (picker && !picker.classList.contains('is-sheet')) closePicker(false); }, { passive: true });
 
         // "Set…" and "Branch…" change the people on the screen only: a row the search or the team filter hides is left alone (3.31.197).

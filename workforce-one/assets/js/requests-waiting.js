@@ -18,7 +18,7 @@
         if (!fab) return;
         fab.setAttribute('aria-label', fab.textContent.trim());
         window.addEventListener('scroll', function () {
-            if (wait) return;
+            if (wait || (window.wfoPage && window.wfoPage.held())) return;   // a sheet is open: the page did not move
             wait = true;
             window.requestAnimationFrame(function () {
                 var y = Math.max(0, window.scrollY);

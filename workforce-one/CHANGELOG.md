@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.31.214
+### Windows on an iPhone: the page behind no longer moves (owner, 2026-12-24, trying 3.31.213; docs/tasks/ai-ask-sheet.md)
+- With the keyboard up, a scroll in an open window moved the page behind it, and the window's head with its close button went off the screen.
+  Fixed in one place for every window of the app (`assets/js/workforce-one.js`, `app-shell.css`): the page is held while a window is open and
+  put back where it was; a finger moves only what scrolls; the window stays in the part of the screen that is seen.
+- The page no longer shows between a sheet and the keyboard.
+- The AI box: its outlines take the company's colour; the small print is hidden while the keyboard is up, to leave room for the conversation.
+- Touch screens only; on a computer only the AI box's outlines change.
+
 ## 3.31.213
 ### AI on reports as a chat sheet (owner's choice B, 2026-12-24; docs/tasks/ai-ask-sheet.md, docs/mockups/ai-ask)
 - In the Reports page: one bar and one row of ready questions. They open a sheet: from the bottom on a phone, at the side on a computer. It

@@ -97,6 +97,8 @@ const CLEAN = `foreach(['ews_schedule','ews_team_members'] as $t)$wpdb->query("D
       await page.click('.wfo-attg-undo');
       const chip = page.locator('.wfo-attg-chip[data-ews-cell]').nth(12);
       await chip.scrollIntoViewIfNeeded(); await chip.click();
+      await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+      check(name + ': the browser\'s bar coming back does not close the day\'s list', await page.locator('.wfo-attg-picker-list').isVisible());
       await page.locator('.wfo-attg-picker-list [data-value="Business Trip"]').click(); await page.waitForTimeout(200);
       const bar = await box('.ews-att-savebar'), tabs = await box('.wfo-tabbar');
       check(name + ': a changed day brings the save bar, above the tab bar', bar.top >= 0 && bar.bottom <= tabs.top, { bar, tabs });

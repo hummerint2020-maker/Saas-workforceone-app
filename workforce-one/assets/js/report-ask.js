@@ -1,5 +1,5 @@
 /* AI on reports: the chat sheet in the Report Center (3.31.172; the sheet: 3.31.213, docs/tasks/ai-ask-sheet.md §1, §5;
-   templates/app/report-ask.php). A question, a button after an answer, a name choice and "Clear the conversation" are sent without
+   templates/app/report-ask.php; the keyboard and the page behind: workforce-one.js). A question, a button after an answer, a name choice and "Clear the conversation" are sent without
    reloading. The server sends the whole box back (already escaped); only the parts marked data-ai-part are taken from it, so the sheet
    stays open and the field, with a phone's keyboard, is not touched. Without this script everything is a form and the page reloads. */
 (function () {
@@ -17,10 +17,9 @@
             window.wfoSheet.open(sheet, opener);
             if (location.hash !== HASH) { history.pushState({ wfoAi: 1 }, '', HASH); pushed = true; }
         }
-        if (ready) { var d = $('[data-ai-ready]'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } } else last();
+        if (ready) { var d = $('[data-ai-ready]'); if (d) { d.open = true; log.scrollTop += d.getBoundingClientRect().top - log.getBoundingClientRect().top; } } else last();
     }
     function closed() {
-        fit(true);
         if (pushed) { pushed = false; if (location.hash === HASH) history.back(); }
         else if (location.hash === HASH) history.replaceState(history.state, '', location.pathname + location.search);
     }
@@ -30,19 +29,6 @@
         var q = log.querySelectorAll('.wfo-ai-me'), m = q[q.length - 1];
         if (m) log.scrollTop += m.getBoundingClientRect().top - log.getBoundingClientRect().top - 14;
     }
-
-    /* ---- a phone's keyboard covers the page without making it smaller: the sheet follows the part that is seen */
-    var tick = 0;
-    function fit(off) {
-        var v = window.visualViewport, st = sheet.style;
-        if (off === true || !v || !sheet.open || v.scale > 1.01 || window.innerWidth > 700) { st.removeProperty('--wfo-ai-h'); st.removeProperty('--wfo-ai-b'); return; }
-        var under = Math.max(0, Math.round(window.innerHeight - v.height - v.offsetTop)), typing = under > 80;
-        field.parentNode.classList.toggle('is-typing', typing);
-        if (!typing) { st.removeProperty('--wfo-ai-h'); st.removeProperty('--wfo-ai-b'); return; }
-        st.setProperty('--wfo-ai-h', Math.round(v.height - 12) + 'px');
-        st.setProperty('--wfo-ai-b', under + 'px');
-    }
-    function seen() { if (!tick) tick = requestAnimationFrame(function () { tick = 0; fit(); }); }
 
     /* ---- what the server sent back */
     function take(html) {
@@ -174,7 +160,6 @@
         });
         sheet.addEventListener('close', closed);
         window.addEventListener('popstate', function () { if (sheet.open && location.hash !== HASH) { pushed = false; window.wfoSheet.close(sheet); } });
-        if (window.visualViewport) { window.visualViewport.addEventListener('resize', seen); window.visualViewport.addEventListener('scroll', seen); }
         if (location.hash === HASH) open(null);
     }
 

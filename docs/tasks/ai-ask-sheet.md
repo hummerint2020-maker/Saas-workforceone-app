@@ -290,3 +290,20 @@ Eleven findings, all fixed, each with a test unless said:
 11. The keyboard's focus was lost after Clear or a refused button.
 
 Found on the way: `tests/e2e_ai_reports.py` was never run by CI, and one of its checks looked for a sentence the Features page no longer has. The check is corrected and the suite is in CI.
+
+# 3.31.214: windows on an iPhone (owner's screenshot, 2026-12-24)
+
+"If I scroll, the page behind moves", then: "it happens in other places too, we want a solution from the root."
+
+- **Cause.** `html:has(dialog[open]){overflow:hidden}` (2026-11-30) holds the page only until the keyboard is up: an iPhone then slides what is
+  seen down the page, by touch or by itself. And 3.31.213 took "the page ends where what is seen ends" for "no keyboard", so the sheet kept its
+  full height and its head went off the top.
+- **Fix, one place for every window** (`assets/js/workforce-one.js`): sheets, the More menu, My Profile's windows, confirmations, photos, files.
+  While one is open on a touch screen the page is fixed in place and put back after; a finger moves only what can scroll that way; the part that
+  is seen goes to `app-shell.css` as `--wfo-kb-t/-h/-b` and the window stays in it. A new window needs nothing if it is a `<dialog>`; any other
+  kind is added to `OVER` there.
+- Not in scope: windows of wp-admin.
+- Review: six findings. Fixed: the height with Safari's bar hidden; the Attendance day picker closed by that bar coming back; a long text box
+  hid its own field; a first wobble of the finger stopped the swipe; the dimmed part around a sheet. Known, not fixed: a link pressed inside a
+  window, then Back, shows the page from its top.
+- `tests/windows_browser.js` acts the iPhone out in Chromium; the phone itself is the owner's trial.

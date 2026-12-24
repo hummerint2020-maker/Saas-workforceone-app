@@ -89,7 +89,12 @@ const LATE = { query: 'attendance_people', metric: 'late', op: 'gt', value: 0, p
     await p.evaluate(() => { const v = window.visualViewport; Object.defineProperty(v, 'height', { value: 460, configurable: true }); v.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(150);
     b = await p.locator('.wfo-ai-row').boundingBox(); const s = await k.sheet.boundingBox();
     check('with the keyboard open the field is above it and the sheet is not cut', b.y + b.height <= 460 && s.y >= 0, [b, s]);
-    await p.evaluate(() => { delete window.visualViewport.height; window.visualViewport.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(150);
+    // An iPhone also slides what is seen down the page: the head and the field stay in it (owner's phone, 2026-12-24).
+    await p.evaluate(() => { const v = window.visualViewport; Object.defineProperty(v, 'offsetTop', { value: 340, configurable: true }); v.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(150);
+    b = await k.field.boundingBox(); const x1 = await p.locator('.wfo-ai-sheet .wfo-sheet-x').boundingBox();
+    check('...and when the phone slides the page, the close button and the field are both seen', x1.y >= 340 && b.y + b.height <= 800, [x1, b]);
+    if (process.env.AI_SHOTS) await p.screenshot({ path: process.env.AI_SHOTS + '/ai-ask-keyboard.png' });
+    await p.evaluate(() => { delete window.visualViewport.height; delete window.visualViewport.offsetTop; window.visualViewport.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(150);
     check('...and closed again it is as before', Math.abs((await k.sheet.boundingBox()).height - 756) < 3, await k.sheet.boundingBox());
     check('the field does not make an iPhone zoom', await k.field.evaluate(e => parseFloat(getComputedStyle(e).fontSize)) >= 16);
     const small = await p.evaluate(() => [...document.querySelectorAll('.wfo-ai-sheet button, .wfo-ai-sheet summary')].filter(e => e.offsetParent && !e.closest('.wfo-ai-small') && e.getBoundingClientRect().height < 40).map(e => e.textContent.trim()));

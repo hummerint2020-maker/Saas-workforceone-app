@@ -413,6 +413,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" S="$S" node tests/files_iphone_browser.js
       - name: AI on reports, the chat sheet in a browser (phone and computer, both directions, dark; asking, waiting, buttons, a refusal, Back, the keyboard; no JavaScript)
         run: WP_CLI="wp --path=$WP" S="$S" node tests/ai_ask_browser.js
+      - name: Every window on a phone (the page behind is held and put back, the keyboard, an iPhone's sliding page, a computer as it was)
+        run: WP_CLI="wp --path=$WP" S="$S" node tests/windows_browser.js
       - name: Feature Configuration's new layout in a browser (tabs, search, a Save per card without a reload, the confirmation inside the page, someone else's save, view-only, no JavaScript, Arabic on a phone)
         run: WP_CLI="wp --path=$WP" FT_SHOTS="$S" node tests/features_tabs_browser.js
       - name: HR letters in a browser (the request sheet, approve and download, template chips, a phone)

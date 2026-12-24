@@ -175,6 +175,7 @@
         content.classList.add('is-skel');
         content.setAttribute('aria-busy', 'true');
         window.scrollTo(0, 0);
+        if (window.wfoPage) window.wfoPage.toTop();   // tapped in the More menu: the page under it is held in place
     }
 
     function restore() {
