@@ -159,10 +159,14 @@ check('call 2 gets the plugin\'s own sentences, the measures\' names and the que
       and d2.get('earlier_question') == 'who was late?', (d2.get('facts'), d2.get('labels'), d2.get('earlier_question')))
 check('...the answer asks for points', len(log) == 2 and body(log[1])['generationConfig']['responseSchema']['properties']['points']['type'] == 'ARRAY')
 check('...the good point is shown, escaped; the wrong numbers leave out their own point only', j.get('code') == 'ai_ok' and '<li>Lina Late was late 1 time, 50 min.</li>' in h and '37 times' not in h and '93%' not in h, h[:600])
-queue(reply(LATE), reply({'answer': 'Lina Late was late 17 times.', 'points': []}))
+# A made-up number that can never be in what was sent: the check also allows the parts of the dates sent (docs/tasks/ai-reports.md §7), so a number up
+# to 31 passes on the day of the month it equals (this said 17, and failed on 24 December, when DAY was the 17th).
+queue(reply(LATE), reply({'answer': 'Lina Late was late 437 times.', 'points': []}))
 st, j = ask(adm, 'who was late again?')
+log = sent()
 h = j.get('html', '').split('wfo-ai-me')[-1]
-check('the AI\'s words not usable: the plugin\'s own sentences are shown, and said to be its own', j.get('code') == 'ai_table' and 'employees was late on' in h and '17 times' not in h and 'The words above' in h, h[:600])
+check('...the made-up number is not in the data sent (else the next check proves nothing)', len(log) == 2 and '437' not in json.dumps(data_of(log[1])), len(log))
+check('the AI\'s words not usable: the plugin\'s own sentences are shown, and said to be its own', j.get('code') == 'ai_table' and 'employees was late on' in h and '437' not in h and 'The words above' in h, h[:600])
 queue(reply({'query': 'attendance_totals', 'period': 'last_month', 'metric': 'attendance_rate', 'language': 'en'}), reply({'answer': 'Fine.', 'points': []}))
 st, j = ask(adm, 'attendance last month?')
 d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
