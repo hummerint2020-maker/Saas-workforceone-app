@@ -96,6 +96,8 @@ $cfg(['alert' => 1]);
 $run('alert_the_manager_is_the_employee', function () use ($refuse, $E) { return $refuse($E('mgr')); });
 $cfg(['alert' => 0]);
 $run('alert_never_when_zero', function () use ($refuse, $E) { return $refuse($E('r1')); });
+$fixedUntil = (int) $wpdb->get_var("SELECT MAX(id) FROM {$p}ews_signin_attempts");   // up to here every attempt has a fixed time
+$fixedLogs = (int) $wpdb->get_var("SELECT MAX(id) FROM {$p}ews_time_logs");
 // a refused Sign In reaching the evidence from record_time_event (with the Face photo held for the user)
 $cfg([]);
 $as($WU('a2'));
@@ -187,6 +189,13 @@ $attemptRow($W('a1'), 'face', 'face_failed', 'face_mismatch', gmdate('Y-m-d H:i:
 $faulty('cleanup_delete_fault', '/^DELETE FROM\s+`?' . preg_quote($p, '/') . 'ews_signin_attempts/i', function () use ($call) { return $call('evidence_cleanup'); });
 $trace['files_after_delete_fault'] = $listing();
 $files();
+
+// ---------------------------------------------------------------- the rows written at "now" (a refusal, the offline presses, the photo rows) get fixed times
+// The two sides run minutes apart: a row at "now" before a fixed one (00:30, 08:00) on the old side and after it on the new side changed the report's order
+// (the 2026-12-24 00:30 UTC run). From here on everything is listed by time, so these take today 00:40, in the order they were written.
+$since = $localNow(-4 * HOUR_IN_SECONDS);
+$wpdb->query($wpdb->prepare("UPDATE {$p}ews_signin_attempts SET work_date=%s,attempted_at=DATE_ADD(%s,INTERVAL id-%d SECOND) WHERE id>%d AND attempted_at>=%s", $D0, $D0 . ' 00:40:00', $fixedUntil, $fixedUntil, $since));
+$wpdb->query($wpdb->prepare("UPDATE {$p}ews_time_logs SET work_date=%s,event_at=DATE_ADD(%s,INTERVAL id-%d SECOND) WHERE id>%d AND event_at>=%s", $D0, $D0 . ' 00:50:00', $fixedLogs, $fixedLogs, $since));
 
 // ---------------------------------------------------------------- one employee's day
 $run('timeline_admin_today', function () use ($call, $c, $D0) { return $call('evidence_timeline', (int) $c['omar'], $D0); });
