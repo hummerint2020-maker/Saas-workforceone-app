@@ -43,6 +43,11 @@ def session(u,p):
     return req, any(c.name.startswith('wordpress_logged_in_') for c in jar)
 def wp(code):
     return subprocess.run(['sudo','-u',SITE_USER,'-H','--','wp','--path='+ROOT,'eval',code],capture_output=True,text=True).stdout.strip()
+def wp_json(code):
+    # A notice or other output from the site must not crash the check or make it send test values: None then.
+    try:
+        v=json.loads(wp(code)); return v if isinstance(v,dict) else None
+    except ValueError: return None
 DENIED=('not allowed','managed by Workforce One','Sorry, you are not','Cannot load')
 # A run stopped half-way can leave its test user: remove it first, so this run starts clean.
 wp('$u=get_user_by("login","sneaky"); if($u){require_once ABSPATH."wp-admin/includes/user.php"; wp_delete_user($u->ID);}')
@@ -63,8 +68,8 @@ if waiting:
     check('the Subscription page opens while the others wait for HQ', st==200 and 'Fatal error' not in body, st)
 st,body,_=req('/app/')
 # Being prepared (no paid period yet) or suspended: the plugin answers the app with its own full page and a 403.
-closed=st==403 and 'subscription-closed' in body and 'Fatal error' not in body
-check('the employee app page opens'+(' (it shows "Being prepared" until the subscription starts)' if closed else ''), (st==200 and 'Fatal error' not in body) or closed, st)
+closed=st==403 and 'wfo-closed-body' in body and 'Fatal error' not in body
+check('the employee app page opens'+(' (it shows the subscription page: being prepared or suspended)' if closed else ''), (st==200 and 'Fatal error' not in body) or closed, st)
 for pg in ['plugins.php','plugin-install.php','plugin-editor.php','themes.php','theme-editor.php','customize.php','update-core.php','tools.php','import.php','site-health.php']:
     st,body,_=req('/wp-admin/'+pg)
     check('blocked: '+pg, st in (403,500) or any(d in body for d in DENIED), (st, body[:120]))
@@ -78,12 +83,15 @@ if nonce:
     # This runs on the customer's real site: every field the company may change is sent back as it is now, so only
     # the locked ones (site address, registration, default role) are tried. Nothing renamed, no "confirm your new
     # admin email" mail to an outside address.
-    now=json.loads(wp('echo wp_json_encode(array_map(function($k){return (string)get_option($k);},["blogname"=>"blogname","blogdescription"=>"blogdescription","admin_email"=>"admin_email","timezone_string"=>"timezone_string","gmt_offset"=>"gmt_offset","date_format"=>"date_format","time_format"=>"time_format","start_of_week"=>"start_of_week","WPLANG"=>"WPLANG"]));') or '{}')
+    now=wp_json('echo wp_json_encode(array_map(function($k){return (string)get_option($k);},["blogname"=>"blogname","blogdescription"=>"blogdescription","admin_email"=>"admin_email","timezone_string"=>"timezone_string","gmt_offset"=>"gmt_offset","date_format"=>"date_format","time_format"=>"time_format","start_of_week"=>"start_of_week","WPLANG"=>"WPLANG","site_icon"=>"site_icon"]));')
+    check('the site\'s own General Settings could be read (sent back unchanged)', now is not None)
+if nonce and now is not None:
     tz=now.get('timezone_string') or 'UTC%+g'%float(now.get('gmt_offset') or 0)
     form={'option_page':'general','action':'update','_wpnonce':nonce.group(1),'_wp_http_referer':'/wp-admin/options-general.php',
           'blogname':now.get('blogname',''),'blogdescription':now.get('blogdescription',''),'siteurl':'https://evil.example','home':'https://evil.example',
           'new_admin_email':now.get('admin_email',''),'users_can_register':'1','default_role':'administrator','timezone_string':tz,
-          'date_format':now.get('date_format','F j, Y'),'time_format':now.get('time_format','g:i a'),'start_of_week':now.get('start_of_week','1'),'WPLANG':now.get('WPLANG','')}
+          'date_format':now.get('date_format','F j, Y'),'time_format':now.get('time_format','g:i a'),'start_of_week':now.get('start_of_week','1'),'WPLANG':now.get('WPLANG',''),
+          'site_icon':now.get('site_icon','0')}
     req('/wp-admin/options.php',form)
 vals=wp('echo get_option("default_role"),"|",get_option("users_can_register"),"|",get_option("siteurl");')
 check('default_role, registration and site address unchanged', vals.split('|')[0]=='subscriber' and vals.split('|')[1] in ('','0') and vals.split('|')[2]==B, vals)
@@ -105,8 +113,12 @@ st,page,_=req('/wp-admin/profile.php')
 n=re.search(r'name="_wpnonce" value="([^"]+)"',page)
 if n:
     # The company's own email, nickname and display name are sent back unchanged; only the role is tried.
-    me=json.loads(wp('$u=get_user_by("ID",%s); echo wp_json_encode(["email"=>$u->user_email,"nickname"=>get_user_meta($u->ID,"nickname",true),"display_name"=>$u->display_name,"first_name"=>$u->first_name,"last_name"=>$u->last_name]);'%myid) or '{}')
-    req('/wp-admin/profile.php',{'_wpnonce':n.group(1),'from':'profile','checkuser_id':myid,'user_id':myid,'action':'update','email':me.get('email',''),'nickname':me.get('nickname') or COMPANY[0],'display_name':me.get('display_name',''),'first_name':me.get('first_name',''),'last_name':me.get('last_name',''),'role':'administrator'})
+    me=wp_json('$u=get_user_by("ID",%s); echo wp_json_encode(["email"=>$u->user_email,"nickname"=>get_user_meta($u->ID,"nickname",true),"display_name"=>$u->display_name,"first_name"=>$u->first_name,"last_name"=>$u->last_name,"admin_bar_front"=>get_user_meta($u->ID,"show_admin_bar_front",true)]);'%myid)
+    check('the company\'s own profile could be read (sent back unchanged)', me is not None)
+    if me is not None:
+        form={'_wpnonce':n.group(1),'from':'profile','checkuser_id':myid,'user_id':myid,'action':'update','email':me.get('email',''),'nickname':me.get('nickname') or COMPANY[0],'display_name':me.get('display_name',''),'first_name':me.get('first_name',''),'last_name':me.get('last_name',''),'role':'administrator'}
+        if me.get('admin_bar_front','true')!='false': form['admin_bar_front']='1'
+        req('/wp-admin/profile.php',form)
 check('the company cannot make itself Administrator', 'administrator' not in wp('echo implode(",",get_user_by("ID",%s)->roles);'%myid))
 
 # code is not writable by PHP running as the site

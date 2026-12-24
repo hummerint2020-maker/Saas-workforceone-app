@@ -70,12 +70,12 @@ for SLUG in "${SLUGS[@]}"; do
   [[ ! -e $DUMP ]] || DUMP="${DUMP%.sql.gz}-$$.sql.gz"   # never overwrite an earlier copy
   # wp-cli reads the database login from wp-config.php; the dump streams to root's folder, the
   # site user never writes there. --single-transaction: a consistent copy without locking the site.
-  # --no-tablespaces: MySQL's mysqldump needs it without the PROCESS privilege; MariaDB's dump does not know it,
-  # so a refused first try is made again without it.
+  # No --no-tablespaces here: WP-CLI adds it itself when the dump program knows it, and passing it again made WP-CLI
+  # also send "--tablespaces=''", which the dump refuses.
   dump_db() { ( set -o pipefail; umask 077; cd / && sudo -u "$SITE_USER" -H -- wp --path="$ROOT_DIR" --quiet db export - \
          --single-transaction --quick "$@" | gzip > "$DUMP" ) && gzip -t "$DUMP" 2>/dev/null \
        && [[ $(zcat "$DUMP" | tail -n 1) == *'Dump completed'* ]]; }
-  if dump_db --no-tablespaces 2>/dev/null || dump_db; then
+  if dump_db; then
     echo "[$SLUG] database saved: $DUMP ($(du -h "$DUMP" | cut -f1))"
   else
     rm -f "$DUMP"

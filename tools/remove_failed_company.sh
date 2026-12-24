@@ -165,9 +165,9 @@ install -d -m 700 /root/wfo-backups "$REMOVED"
 whole() { gzip -t "$1" 2>/dev/null && [[ $(zcat "$1" | tail -n 1) == *'Dump completed'* ]]; }
 if [[ -d /var/lib/mysql/$DB_NAME ]]; then
   DUMP="$REMOVED/$SLUG-$STAMP.sql.gz"
-  # --no-tablespaces for MySQL; MariaDB's dump does not know it, so the second try goes without it.
-  wpdump() { ( set -o pipefail; umask 077; wpc db export - --single-transaction --quick "$@" | gzip > "$DUMP" ) && whole "$DUMP"; }
-  if [[ -f $ROOT_DIR/wp-config.php ]] && { wpdump --no-tablespaces 2>/dev/null || wpdump; }; then
+  # No --no-tablespaces: WP-CLI adds it itself when the dump program knows it; given again, WP-CLI also sends
+  # "--tablespaces=''", which the dump refuses.
+  if [[ -f $ROOT_DIR/wp-config.php ]] && ( set -o pipefail; umask 077; wpc db export - --single-transaction --quick | gzip > "$DUMP" ) && whole "$DUMP"; then
     :
   else
     rm -f "$DUMP"
