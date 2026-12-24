@@ -15246,3 +15246,12 @@ msgstr "الإعلانات: فتح صورة أو ملف"
 
 msgid "Announcements: sending"
 msgstr "الإعلانات: الإرسال"
+
+msgid "%s (sending the file)"
+msgstr "%s (إرسال الملف)"
+
+msgid "These are the times until the file is ready and starts to leave the server (preparation time). Sending it to the reader is counted apart, and depends on their connection: typical %1$s · slow %2$s · worst %3$s. A PHP process may stay busy until it is sent."
+msgstr "دي الأوقات لحد ما الملف يجهز ويبدأ يخرج من السيرفر (وقت التجهيز). إرساله للشخص بيتحسب لوحده، وبيعتمد على سرعة النت عنده: المعتاد %1$s · البطيء %2$s · الأسوأ %3$s. ممكن عملية PHP تفضل مشغولة لحد ما الإرسال يخلص."
+
+msgid "Before version %s both were counted together: a lower time since then is a new way of counting, not a faster download."
+msgstr "قبل نسخة %s كان الاتنين بيتحسبوا مع بعض: لو الوقت قلّ من بعدها، فده تغيير في طريقة الحساب، مش تنزيل أسرع."

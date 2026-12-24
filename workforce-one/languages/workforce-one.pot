@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T12:05:31+00:00\n"
+"POT-Creation-Date: 2026-12-24T12:22:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -40,7 +40,7 @@ msgid "🎉 Achievement Unlocked!"
 msgstr ""
 
 #: includes/trait-admin-nav.php:24
-#: includes/trait-system-health.php:704
+#: includes/trait-system-health.php:718
 #: templates/app/planner-prefs.php:11
 #: templates/app/report-ask-table.php:30
 #: templates/app/report-ask-table.php:32
@@ -310,7 +310,7 @@ msgstr ""
 
 #: includes/trait-admin-nav.php:67
 #: templates/admin/hr-letters.php:45
-#: templates/admin/system-health.php:175
+#: templates/admin/system-health.php:179
 msgid "Features"
 msgstr ""
 
@@ -367,7 +367,7 @@ msgstr ""
 #. translators: %s: site name
 #: includes/trait-admin-nav.php:77
 #: includes/trait-admin.php:131
-#: includes/trait-system-health.php:816
+#: includes/trait-system-health.php:831
 #: includes/trait-system-messages.php:43
 #: templates/admin/features.php:289
 #: templates/admin/system-health.php:43
@@ -906,7 +906,7 @@ msgstr ""
 #: templates/admin/requests-reports.php:37
 #: templates/admin/requests-reports.php:54
 #: templates/admin/substitutes.php:30
-#: templates/admin/system-health.php:153
+#: templates/admin/system-health.php:157
 #: templates/admin/system-messages.php:133
 #: templates/app/attendance.php:360
 #: templates/app/my-profile.php:181
@@ -1310,255 +1310,255 @@ msgid_plural "The instalments come off your pay from %1$s, for %2$d months."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-ai-reports.php:571
+#: includes/trait-ai-reports.php:574
 msgid "And last month?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:571
+#: includes/trait-ai-reports.php:574
 msgid "And last week?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:571
+#: includes/trait-ai-reports.php:574
 msgid "And yesterday?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:572
+#: includes/trait-ai-reports.php:575
 msgid "And this month?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:572
+#: includes/trait-ai-reports.php:575
 msgid "And this week?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:572
+#: includes/trait-ai-reports.php:575
 msgid "And today?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:575
+#: includes/trait-ai-reports.php:578
 msgid "And next week?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:576
+#: includes/trait-ai-reports.php:579
 msgid "Compared with the period before?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:577
+#: includes/trait-ai-reports.php:580
 msgid "Who are they?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:578
+#: includes/trait-ai-reports.php:581
 msgid "And who is the highest?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:578
+#: includes/trait-ai-reports.php:581
 msgid "And who is the lowest?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:579
+#: includes/trait-ai-reports.php:582
 msgid "How long were they late in all?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:580
+#: includes/trait-ai-reports.php:583
 msgid "All the waiting requests?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:581
+#: includes/trait-ai-reports.php:584
 msgid "By department?"
 msgstr ""
 
 #. translators: %s: a department
-#: includes/trait-ai-reports.php:583
+#: includes/trait-ai-reports.php:586
 #, php-format
 msgid "Who, in %s?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:590
+#: includes/trait-ai-reports.php:593
 msgid "Who is the least committed this month?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:590
+#: includes/trait-ai-reports.php:593
 msgid "Who was late more than 3 times this month?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:590
+#: includes/trait-ai-reports.php:593
 msgid "Attendance rate this month compared with last month"
 msgstr ""
 
-#: includes/trait-ai-reports.php:591
+#: includes/trait-ai-reports.php:594
 msgid "Which requests are overdue, and with whom?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:591
+#: includes/trait-ai-reports.php:594
 msgid "Who is in the office on Sunday?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:591
+#: includes/trait-ai-reports.php:594
 msgid "Who is the most committed this month?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:592
+#: includes/trait-ai-reports.php:595
 msgid "Which department was absent the most this month?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:592
+#: includes/trait-ai-reports.php:595
 msgid "Who was absent the most last month?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:592
+#: includes/trait-ai-reports.php:595
 msgid "Who worked the most hours last week?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:593
+#: includes/trait-ai-reports.php:596
 msgid "Who has pending leave requests?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:593
+#: includes/trait-ai-reports.php:596
 msgid "Who has more than 3 overtime requests this month?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:593
+#: includes/trait-ai-reports.php:596
 msgid "Who has fewer than 3 office days next week?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:594
+#: includes/trait-ai-reports.php:597
 msgid "What changed in this week after it became final?"
 msgstr ""
 
-#: includes/trait-ai-reports.php:637
+#: includes/trait-ai-reports.php:640
 msgid "Gemini's explanation could not be checked against the numbers (or Google did not answer in time), so only the plugin's own table is shown."
 msgstr ""
 
-#: includes/trait-ai-reports.php:638
+#: includes/trait-ai-reports.php:641
 msgid "The conversation was cleared."
 msgstr ""
 
-#: includes/trait-ai-reports.php:639
+#: includes/trait-ai-reports.php:642
 msgid "Write a question of up to 300 characters."
 msgstr ""
 
-#: includes/trait-ai-reports.php:640
+#: includes/trait-ai-reports.php:643
 msgid "You have used today's questions. You can ask again tomorrow."
 msgstr ""
 
-#: includes/trait-ai-reports.php:641
+#: includes/trait-ai-reports.php:644
 msgid "The site has used today's questions. You can ask again tomorrow."
 msgstr ""
 
-#: includes/trait-ai-reports.php:642
+#: includes/trait-ai-reports.php:645
 msgid "Your previous question is still being answered. Try again in a moment."
 msgstr ""
 
-#: includes/trait-ai-reports.php:643
+#: includes/trait-ai-reports.php:646
 msgid "There is nothing in your reports for this: no employees in your scope."
 msgstr ""
 
-#: includes/trait-ai-reports.php:644
+#: includes/trait-ai-reports.php:647
 msgid "No single employee in your reports matches that name. Choose the employee in the Reports filter."
 msgstr ""
 
-#: includes/trait-ai-reports.php:647
+#: includes/trait-ai-reports.php:650
 msgid "More than 5 employees in your reports match that name. Write the full name."
 msgstr ""
 
-#: includes/trait-ai-reports.php:648
+#: includes/trait-ai-reports.php:651
 msgid "That choice is no longer available. Ask the question again."
 msgstr ""
 
-#: includes/trait-ai-reports.php:649
+#: includes/trait-ai-reports.php:652
 msgid "Gemini could not tell what to look up. Try asking about attendance or leave, with a period, for example \"Who was late more than 3 times this month?\"."
 msgstr ""
 
-#: includes/trait-ai-reports.php:650
+#: includes/trait-ai-reports.php:653
 msgid "That is outside the reports you can see."
 msgstr ""
 
-#: includes/trait-ai-reports.php:651
+#: includes/trait-ai-reports.php:654
 msgid "This box answers questions about attendance, leave, requests and the schedule only."
 msgstr ""
 
-#: includes/trait-ai-reports.php:651
+#: includes/trait-ai-reports.php:654
 msgid "This box answers questions about attendance and leave numbers only."
 msgstr ""
 
-#: includes/trait-ai-reports.php:652
+#: includes/trait-ai-reports.php:655
 msgid "I can't answer about attendance, leave or requests that have not happened yet. About what is coming I can only tell you what is in the schedule, up to the end of next week."
 msgstr ""
 
-#: includes/trait-ai-reports.php:653
+#: includes/trait-ai-reports.php:656
 msgid "That day is not a working day."
 msgstr ""
 
-#: includes/trait-ai-reports.php:654
+#: includes/trait-ai-reports.php:657
 msgid "That period is too long for one answer. Ask about up to 3 months, or up to a month for the schedule."
 msgstr ""
 
-#: includes/trait-ai-reports.php:655
+#: includes/trait-ai-reports.php:658
 msgid "Changes to a final week are recorded only while the week lock is on."
 msgstr ""
 
-#: includes/trait-ai-reports.php:656
+#: includes/trait-ai-reports.php:659
 msgid "The Gemini key has reached Google's limit for now. Try again later."
 msgstr ""
 
-#: includes/trait-ai-reports.php:657
+#: includes/trait-ai-reports.php:660
 #: includes/trait-schedule-planner.php:304
 msgid "Google refused the API key. An administrator can paste a new key in Feature Configuration."
 msgstr ""
 
-#: includes/trait-ai-reports.php:658
+#: includes/trait-ai-reports.php:661
 #: includes/trait-schedule-planner.php:305
 msgid "The Gemini model is not available to this key."
 msgstr ""
 
-#: includes/trait-ai-reports.php:659
+#: includes/trait-ai-reports.php:662
 msgid "Google is busy right now. Try again in a moment."
 msgstr ""
 
-#: includes/trait-ai-reports.php:660
+#: includes/trait-ai-reports.php:663
 msgid "Google could not be reached in time. Try again."
 msgstr ""
 
-#: includes/trait-ai-reports.php:661
+#: includes/trait-ai-reports.php:664
 msgid "Gemini's answer could not be read. Try asking again."
 msgstr ""
 
-#: includes/trait-ai-reports.php:662
+#: includes/trait-ai-reports.php:665
 msgid "Questions about the reports are not available."
 msgstr ""
 
-#: includes/trait-ai-reports.php:663
+#: includes/trait-ai-reports.php:666
 msgid "The page has expired. Reload it and ask again."
 msgstr ""
 
-#: includes/trait-ai-reports.php:668
+#: includes/trait-ai-reports.php:671
 msgid "The report table is ready. A verified explanation is unavailable."
 msgstr ""
 
-#: includes/trait-ai-reports.php:669
+#: includes/trait-ai-reports.php:672
 msgid "Try naming a report measure and a time period."
 msgstr ""
 
-#: includes/trait-ai-reports.php:670
+#: includes/trait-ai-reports.php:673
 msgid "Groq reached its API limit. Try again later."
 msgstr ""
 
-#: includes/trait-ai-reports.php:671
+#: includes/trait-ai-reports.php:674
 msgid "Groq refused the API key. Update the key in Feature Configuration."
 msgstr ""
 
-#: includes/trait-ai-reports.php:672
+#: includes/trait-ai-reports.php:675
 msgid "The report model is unavailable for this Groq key."
 msgstr ""
 
-#: includes/trait-ai-reports.php:673
+#: includes/trait-ai-reports.php:676
 msgid "Groq is busy. Try again shortly."
 msgstr ""
 
-#: includes/trait-ai-reports.php:674
+#: includes/trait-ai-reports.php:677
 msgid "Could not reach Groq. Try again shortly."
 msgstr ""
 
-#: includes/trait-ai-reports.php:675
+#: includes/trait-ai-reports.php:678
 msgid "The Groq response could not be read. Try again."
 msgstr ""
 
@@ -2656,7 +2656,7 @@ msgstr ""
 #. translators: %s: time ago
 #. translators: 1: page, 2: number of pages
 #: includes/trait-approvals.php:576
-#: templates/admin/system-health.php:153
+#: templates/admin/system-health.php:157
 #: templates/app/announcement-form.php:76
 #: templates/app/announcement-preview.php:19
 #: templates/app/list-pager.php:19
@@ -4165,7 +4165,7 @@ msgstr ""
 
 #. translators: 1: number of employees, 2: minimum
 #: includes/trait-frontend.php:196
-#: templates/admin/system-health.php:154
+#: templates/admin/system-health.php:158
 #: templates/app/leave.php:47
 #: templates/app/office-minimum-managers.php:76
 #: templates/app/office-minimum-teams.php:37
@@ -5235,7 +5235,7 @@ msgstr ""
 
 #. translators: %d: hours
 #: includes/trait-leave-view.php:21
-#: includes/trait-system-health.php:762
+#: includes/trait-system-health.php:777
 #: templates/app/new-request.php:83
 #: templates/app/overtime.php:51
 #, php-format
@@ -8128,97 +8128,103 @@ msgstr ""
 msgid "%1$s withdrew the swap request for %2$s."
 msgstr ""
 
-#: includes/trait-system-health.php:707
+#. translators: %s: a page or an action that sends a file
+#: includes/trait-system-health.php:720
+#, php-format
+msgid "%s (sending the file)"
+msgstr ""
+
+#: includes/trait-system-health.php:722
 msgid "App: Dashboard"
 msgstr ""
 
-#: includes/trait-system-health.php:707
+#: includes/trait-system-health.php:722
 msgid "API: WordPress and other plugins"
 msgstr ""
 
-#: includes/trait-system-health.php:707
+#: includes/trait-system-health.php:722
 msgid "Actions: WordPress and other plugins"
 msgstr ""
 
-#: includes/trait-system-health.php:708
+#: includes/trait-system-health.php:723
 msgid "AI on reports: a question"
 msgstr ""
 
-#: includes/trait-system-health.php:708
+#: includes/trait-system-health.php:723
 msgid "AI on reports: the weekly summary"
 msgstr ""
 
-#: includes/trait-system-health.php:708
+#: includes/trait-system-health.php:723
 msgid "Schedule planner: a question to the AI"
 msgstr ""
 
-#: includes/trait-system-health.php:709
+#: includes/trait-system-health.php:724
 msgid "Announcements: opening a photo or a file"
 msgstr ""
 
-#: includes/trait-system-health.php:709
+#: includes/trait-system-health.php:724
 msgid "Announcements: sending"
 msgstr ""
 
-#: includes/trait-system-health.php:710
+#: includes/trait-system-health.php:725
 msgid "Jobs: WordPress and other plugins"
 msgstr ""
 
-#: includes/trait-system-health.php:710
+#: includes/trait-system-health.php:725
 msgid "Other wp-admin pages"
 msgstr ""
 
-#: includes/trait-system-health.php:710
+#: includes/trait-system-health.php:725
 msgid "Other pages of the site"
 msgstr ""
 
 #. translators: %s: a page of the employee app
-#: includes/trait-system-health.php:713
+#: includes/trait-system-health.php:728
 #, php-format
 msgid "App: %s"
 msgstr ""
 
 #. translators: %s: a page of the employee app
-#: includes/trait-system-health.php:713
+#: includes/trait-system-health.php:728
 msgid "App: other page"
 msgstr ""
 
 #. translators: %s: a scheduled job
-#: includes/trait-system-health.php:714
+#: includes/trait-system-health.php:729
 #, php-format
 msgid "Job: %s"
 msgstr ""
 
-#: includes/trait-system-health.php:730
+#: includes/trait-system-health.php:745
 msgid "mostly database queries."
 msgstr ""
 
-#: includes/trait-system-health.php:730
+#: includes/trait-system-health.php:745
 msgid "mostly waiting for outside services (for example push notifications)."
 msgstr ""
 
-#: includes/trait-system-health.php:731
+#: includes/trait-system-health.php:746
 msgid "mostly outside the database (PHP or the server)."
 msgstr ""
 
-#: includes/trait-system-health.php:731
+#: includes/trait-system-health.php:746
 msgid "no single part takes most of it."
 msgstr ""
 
 #. translators: 1: loads, 2: database time, 3: outside services time, 4: the rest, 5: the conclusion
-#: includes/trait-system-health.php:732
+#: includes/trait-system-health.php:747
 #, php-format
 msgid "Measured on %1$d slow loads: database %2$s, outside services %3$s, PHP and the server %4$s: %5$s"
 msgstr ""
 
 #. translators: 1: loads, 2: database time, 3: the rest, 4: the conclusion
-#: includes/trait-system-health.php:734
+#: includes/trait-system-health.php:749
 #, php-format
 msgid "Measured on %1$d slow loads: database %2$s, outside the database %3$s: %4$s"
 msgstr ""
 
 #. translators: 1: page, 2: times
-#: includes/trait-system-health.php:742
+#: includes/trait-system-health.php:757
 #, php-format
 msgid "%1$s stopped with a PHP fatal error %2$d time"
 msgid_plural "%1$s stopped with a PHP fatal error %2$d times"
@@ -8226,149 +8232,149 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: page, 2: times
-#: includes/trait-system-health.php:742
+#: includes/trait-system-health.php:757
 msgid "Look at the PHP errors list for the file and line."
 msgstr ""
 
 #. translators: 1: job, 2: duration
-#: includes/trait-system-health.php:743
+#: includes/trait-system-health.php:758
 #, php-format
 msgid "%1$s has not run for %2$s"
 msgstr ""
 
 #. translators: 1: job, 2: duration
-#: includes/trait-system-health.php:743
+#: includes/trait-system-health.php:758
 msgid "WP-Cron may not be running on this site (for example DISABLE_WP_CRON is set and no server cron calls it)."
 msgstr ""
 
 #. translators: %s: job
-#: includes/trait-system-health.php:744
+#: includes/trait-system-health.php:759
 #, php-format
 msgid "%s failed on its last run"
 msgstr ""
 
 #. translators: %s: job
-#: includes/trait-system-health.php:744
+#: includes/trait-system-health.php:759
 msgid "It stopped with a PHP error or did not finish."
 msgstr ""
 
 #. translators: 1: page, 2: failed, 3: runs
-#: includes/trait-system-health.php:745
+#: includes/trait-system-health.php:760
 #, php-format
 msgid "%1$s ended with a server error %2$d times in %3$d"
 msgstr ""
 
 #. translators: 1: page, 2: failed, 3: runs
-#: includes/trait-system-health.php:745
+#: includes/trait-system-health.php:760
 msgid "A server error is a PHP fatal error or an HTTP 500."
 msgstr ""
 
 #. translators: 1: page, 2: time
-#: includes/trait-system-health.php:746
+#: includes/trait-system-health.php:761
 #, php-format
 msgid "1 in 20 loads of %1$s takes longer than %2$s"
 msgstr ""
 
 #. translators: %s: limit
-#: includes/trait-system-health.php:747
+#: includes/trait-system-health.php:762
 #, php-format
 msgid "The limit for this page is %s."
 msgstr ""
 
 #. translators: %s: time
-#: includes/trait-system-health.php:748
+#: includes/trait-system-health.php:763
 #, php-format
 msgid "Worst %s"
 msgstr ""
 
 #. translators: %s: page
-#: includes/trait-system-health.php:749
+#: includes/trait-system-health.php:764
 #, php-format
 msgid "%s is slower than before"
 msgstr ""
 
 #. translators: %s: version
-#: includes/trait-system-health.php:749
+#: includes/trait-system-health.php:764
 #, php-format
 msgid "It started with version %s."
 msgstr ""
 
 #. translators: %s: version
-#: includes/trait-system-health.php:749
+#: includes/trait-system-health.php:764
 msgid "Typical load time went up over the last days."
 msgstr ""
 
 #. translators: 1: before, 2: after
-#: includes/trait-system-health.php:749
+#: includes/trait-system-health.php:764
 #, php-format
 msgid "Typical %1$s → %2$s"
 msgstr ""
 
 #. translators: 1: page, 2: times
-#: includes/trait-system-health.php:750
+#: includes/trait-system-health.php:765
 #, php-format
 msgid "%1$s runs the same query %2$d times in one load"
 msgstr ""
 
 #. translators: %s: function
-#: includes/trait-system-health.php:750
+#: includes/trait-system-health.php:765
 #, php-format
 msgid "It comes from %s, most likely inside a loop. One query for all rows would do."
 msgstr ""
 
 #. translators: %s: function
-#: includes/trait-system-health.php:750
+#: includes/trait-system-health.php:765
 msgid "Most likely inside a loop. One query for all rows would do."
 msgstr ""
 
 #. translators: 1: page, 2: queries
-#: includes/trait-system-health.php:751
+#: includes/trait-system-health.php:766
 #, php-format
 msgid "%1$s makes %2$d database queries per load"
 msgstr ""
 
 #. translators: %s: time
-#: includes/trait-system-health.php:752
+#: includes/trait-system-health.php:767
 #, php-format
 msgid "One query took %s"
 msgstr ""
 
 #. translators: 1: time, 2: function
-#: includes/trait-system-health.php:752
+#: includes/trait-system-health.php:767
 #, php-format
 msgid "One query took %1$s (from %2$s)"
 msgstr ""
 
 #. translators: %s: page
-#: includes/trait-system-health.php:752
+#: includes/trait-system-health.php:767
 #, php-format
 msgid "Seen on %s."
 msgstr ""
 
 #. translators: 1: page, 2: percent
-#: includes/trait-system-health.php:753
+#: includes/trait-system-health.php:768
 #, php-format
 msgid "%1$s used %2$d%% of its memory limit"
 msgstr ""
 
 #. translators: 1: page, 2: percent
-#: includes/trait-system-health.php:753
+#: includes/trait-system-health.php:768
 msgid "The limit is the one that request ran under (wp-admin and scheduled jobs often have a larger one)."
 msgstr ""
 
 #. translators: 1: page, 2: percent
-#: includes/trait-system-health.php:754
+#: includes/trait-system-health.php:769
 msgid "New PHP warning in Workforce One code"
 msgstr ""
 
 #. translators: 1: file, 2: line
-#: includes/trait-system-health.php:755
+#: includes/trait-system-health.php:770
 #, php-format
 msgid "New PHP warning in %1$s:%2$d"
 msgstr ""
 
 #. translators: %d: times
-#: includes/trait-system-health.php:755
+#: includes/trait-system-health.php:770
 #, php-format
 msgid "%d time"
 msgid_plural "%d times"
@@ -8376,12 +8382,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: times
-#: includes/trait-system-health.php:756
+#: includes/trait-system-health.php:771
 msgid "Workforce One adds database queries to other pages of the site"
 msgstr ""
 
 #. translators: %d: queries
-#: includes/trait-system-health.php:756
+#: includes/trait-system-health.php:771
 #, php-format
 msgid "About %d queries on each page that is not its own."
 msgstr ""
@@ -8390,7 +8396,7 @@ msgstr ""
 #. translators: %s: minutes
 #. translators: %d: break length in minutes
 #. translators: %d: break number
-#: includes/trait-system-health.php:762
+#: includes/trait-system-health.php:777
 #: templates/app/pay.php:94
 #: templates/app/pay.php:97
 #: templates/app/pay.php:98
@@ -8403,7 +8409,7 @@ msgid "%d min"
 msgstr ""
 
 #. translators: %d: count
-#: includes/trait-system-health.php:783
+#: includes/trait-system-health.php:798
 #, php-format
 msgid "%d critical"
 msgid_plural "%d critical"
@@ -8411,7 +8417,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: count
-#: includes/trait-system-health.php:784
+#: includes/trait-system-health.php:799
 #, php-format
 msgid "%d warning"
 msgid_plural "%d warnings"
@@ -8419,40 +8425,40 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: count
-#: includes/trait-system-health.php:785
+#: includes/trait-system-health.php:800
 #, php-format
 msgid "%d note"
 msgid_plural "%d notes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-system-health.php:787
+#: includes/trait-system-health.php:802
 msgid "System health:"
 msgstr ""
 
-#: includes/trait-system-health.php:787
+#: includes/trait-system-health.php:802
 msgid "Look at this first →"
 msgstr ""
 
-#: includes/trait-system-health.php:790
+#: includes/trait-system-health.php:805
 msgid "Hide for 7 days"
 msgstr ""
 
 #. translators: %s: site name
-#: includes/trait-system-health.php:815
+#: includes/trait-system-health.php:830
 #, php-format
 msgid "System health found these on %s:"
 msgstr ""
 
-#: includes/trait-system-health.php:885
+#: includes/trait-system-health.php:900
 msgid "Typical time over the last days"
 msgstr ""
 
-#: includes/trait-system-health.php:895
+#: includes/trait-system-health.php:910
 msgid "Not enough days yet."
 msgstr ""
 
-#: includes/trait-system-health.php:971
+#: includes/trait-system-health.php:986
 msgid "queries per load"
 msgstr ""
 
@@ -8962,7 +8968,7 @@ msgstr ""
 
 #: includes/trait-whatsapp-log.php:69
 #: templates/admin/system-health.php:90
-#: templates/admin/system-health.php:154
+#: templates/admin/system-health.php:158
 msgid "Failed"
 msgstr ""
 
@@ -10261,7 +10267,7 @@ msgstr ""
 #: templates/admin/hr-letters.php:141
 #: templates/admin/planner-profile.php:22
 #: templates/admin/substitutes.php:54
-#: templates/admin/system-health.php:190
+#: templates/admin/system-health.php:194
 #: templates/admin/system-messages.php:122
 #: templates/app/announcement-edit.php:32
 #: templates/app/my-profile.php:127
@@ -10311,8 +10317,8 @@ msgid "Shift"
 msgstr ""
 
 #: templates/admin/employee-profile.php:118
-#: templates/admin/system-health.php:162
-#: templates/admin/system-health.php:169
+#: templates/admin/system-health.php:166
+#: templates/admin/system-health.php:173
 msgid "Times"
 msgstr ""
 
@@ -13602,7 +13608,7 @@ msgstr ""
 
 #. translators: %s: time ago
 #: templates/admin/system-health.php:89
-#: templates/admin/system-health.php:153
+#: templates/admin/system-health.php:157
 msgid "Slow (1 in 20)"
 msgstr ""
 
@@ -13641,144 +13647,156 @@ msgstr ""
 msgid "%1$s runs · typical %2$s · slow %3$s · worst %4$s · %5$d queries per load"
 msgstr ""
 
+#. translators: 1: typical time, 2: slow time, 3: worst time
+#: templates/admin/system-health.php:111
+#, php-format
+msgid "These are the times until the file is ready and starts to leave the server (preparation time). Sending it to the reader is counted apart, and depends on their connection: typical %1$s · slow %2$s · worst %3$s. A PHP process may stay busy until it is sent."
+msgstr ""
+
+#. translators: %s: a version
+#: templates/admin/system-health.php:112
+#, php-format
+msgid "Before version %s both were counted together: a lower time since then is a new way of counting, not a faster download."
+msgstr ""
+
 #. translators: 1: database time, 2: outside services time, 3: the rest
-#: templates/admin/system-health.php:114
+#: templates/admin/system-health.php:118
 #, php-format
 msgid "database %1$s, outside services %2$s, PHP and the server %3$s"
 msgstr ""
 
 #. translators: 1: database time, 2: the rest
-#: templates/admin/system-health.php:115
+#: templates/admin/system-health.php:119
 #, php-format
 msgid "database %1$s, outside the database %2$s"
 msgstr ""
 
 #. translators: 1: loads, 2: average time, 3: the parts
-#: templates/admin/system-health.php:120
+#: templates/admin/system-health.php:124
 #, php-format
 msgid "Measured on %1$d loads with query detail: on average %2$s, of which %3$s."
 msgstr ""
 
 #. translators: 1: loads measured, 2: loads needed
-#: templates/admin/system-health.php:122
+#: templates/admin/system-health.php:126
 #, php-format
 msgid "Too few loads with query detail to split the time (%1$d of at least %2$d). Raise “Detailed query data from this share of requests” on Features to measure more."
 msgstr ""
 
 #. translators: 1: the page's limit, 2: loads, 3: the parts
-#: templates/admin/system-health.php:125
+#: templates/admin/system-health.php:129
 #, php-format
 msgid "Loads longer than %1$s (%2$d measured): %3$s."
 msgstr ""
 
 #. translators: 1: the page's limit, 2: loads measured, 3: loads needed
-#: templates/admin/system-health.php:127
+#: templates/admin/system-health.php:131
 #, php-format
 msgid "Loads longer than %1$s: %2$d measured, at least %3$d are needed to split their time."
 msgstr ""
 
 #. translators: 1: loads with a call, 2: all loads, 3: calls, 4: average time
-#: templates/admin/system-health.php:130
+#: templates/admin/system-health.php:134
 #, php-format
 msgid "Outside services: %1$d of %2$d loads called one (%3$d calls), %4$s on average for those loads."
 msgstr ""
 
-#: templates/admin/system-health.php:133
+#: templates/admin/system-health.php:137
 msgid "Only loads with query detail are split. Outside services are calls to other servers (for example push notifications). A load counts as longer than the limit by the limit in force when it was measured."
 msgstr ""
 
-#: templates/admin/system-health.php:137
+#: templates/admin/system-health.php:141
 msgid "Load time per day"
 msgstr ""
 
-#: templates/admin/system-health.php:138
+#: templates/admin/system-health.php:142
 msgid "Database queries per load"
 msgstr ""
 
-#: templates/admin/system-health.php:140
+#: templates/admin/system-health.php:144
 msgid "Queries on this page"
 msgstr ""
 
-#: templates/admin/system-health.php:141
-#: templates/admin/system-health.php:162
+#: templates/admin/system-health.php:145
+#: templates/admin/system-health.php:166
 msgid "Query (values removed)"
 msgstr ""
 
-#: templates/admin/system-health.php:141
-#: templates/admin/system-health.php:162
+#: templates/admin/system-health.php:145
+#: templates/admin/system-health.php:166
 msgid "Called from"
 msgstr ""
 
-#: templates/admin/system-health.php:141
+#: templates/admin/system-health.php:145
 msgid "Per load"
 msgstr ""
 
-#: templates/admin/system-health.php:141
-#: templates/admin/system-health.php:162
+#: templates/admin/system-health.php:145
+#: templates/admin/system-health.php:166
 msgid "Average"
 msgstr ""
 
-#: templates/admin/system-health.php:141
-#: templates/admin/system-health.php:162
+#: templates/admin/system-health.php:145
+#: templates/admin/system-health.php:166
 msgid "Slowest"
 msgstr ""
 
-#: templates/admin/system-health.php:142
-#: templates/admin/system-health.php:163
+#: templates/admin/system-health.php:146
+#: templates/admin/system-health.php:167
 msgid "No query detail yet (it is taken from a share of requests)."
 msgstr ""
 
-#: templates/admin/system-health.php:143
+#: templates/admin/system-health.php:147
 msgid "repeated"
 msgstr ""
 
-#: templates/admin/system-health.php:146
+#: templates/admin/system-health.php:150
 msgid "PHP errors on this page"
 msgstr ""
 
-#: templates/admin/system-health.php:151
+#: templates/admin/system-health.php:155
 msgid "DISABLE_WP_CRON is set. Scheduled jobs run only if the server calls wp-cron.php itself."
 msgstr ""
 
 #. translators: %s: time ago
-#: templates/admin/system-health.php:152
+#: templates/admin/system-health.php:156
 #, php-format
 msgid "The daily summary was written one row at a time (%s): the database refused writing the rows together. Its answer:"
 msgstr ""
 
 #. translators: %s: time ago
-#: templates/admin/system-health.php:153
+#: templates/admin/system-health.php:157
 msgid "Job"
 msgstr ""
 
 #. translators: %s: time ago
-#: templates/admin/system-health.php:153
+#: templates/admin/system-health.php:157
 msgid "Every"
 msgstr ""
 
 #. translators: %s: time ago
-#: templates/admin/system-health.php:153
+#: templates/admin/system-health.php:157
 msgid "Last run"
 msgstr ""
 
 #. translators: %s: time ago
-#: templates/admin/system-health.php:153
+#: templates/admin/system-health.php:157
 msgid "Took"
 msgstr ""
 
 #. translators: %s: time ago
-#: templates/admin/system-health.php:153
+#: templates/admin/system-health.php:157
 msgid "Runs (24 h)"
 msgstr ""
 
 #. translators: %s: time ago
-#: templates/admin/system-health.php:153
+#: templates/admin/system-health.php:157
 msgid "Failed (7 days)"
 msgstr ""
 
 #. translators: 1: level, 2: number of levels
 #. translators: %d: number of team tasks nobody took yet
-#: templates/admin/system-health.php:154
+#: templates/admin/system-health.php:158
 #: templates/app/approvals-overdue.php:41
 #: templates/app/approvals-overdue.php:105
 #: templates/app/approvals.php:37
@@ -13789,173 +13807,173 @@ msgstr ""
 msgid "Overdue"
 msgstr ""
 
-#: templates/admin/system-health.php:154
+#: templates/admin/system-health.php:158
 #: templates/app/attendance.php:86
 #: templates/app/correction-days.php:51
 msgid "Not scheduled"
 msgstr ""
 
-#: templates/admin/system-health.php:154
+#: templates/admin/system-health.php:158
 msgid "Waits for work"
 msgstr ""
 
 #. translators: %s: time
-#: templates/admin/system-health.php:157
+#: templates/admin/system-health.php:161
 #, php-format
 msgid "%s late"
 msgstr ""
 
 #. translators: %s: time
 #. translators: %s: sign-in time
-#: templates/admin/system-health.php:157
+#: templates/admin/system-health.php:161
 #: templates/app/pay.php:94
 #, php-format
 msgid "in %s"
 msgstr ""
 
-#: templates/admin/system-health.php:162
+#: templates/admin/system-health.php:166
 msgid "Page"
 msgstr ""
 
-#: templates/admin/system-health.php:162
+#: templates/admin/system-health.php:166
 msgid "Most in one load"
 msgstr ""
 
-#: templates/admin/system-health.php:166
+#: templates/admin/system-health.php:170
 msgid "Only the shape of a query is kept: names, numbers and dates are replaced by “?”, so nothing about a person can be read back."
 msgstr ""
 
-#: templates/admin/system-health.php:169
+#: templates/admin/system-health.php:173
 #: templates/app/corrections.php:70
 #: templates/app/leave.php:36
 #: templates/app/overtime.php:84
 msgid "Level"
 msgstr ""
 
-#: templates/admin/system-health.php:169
+#: templates/admin/system-health.php:173
 #: templates/app/employee.php:84
 msgid "Message"
 msgstr ""
 
-#: templates/admin/system-health.php:169
+#: templates/admin/system-health.php:173
 msgid "File"
 msgstr ""
 
-#: templates/admin/system-health.php:169
+#: templates/admin/system-health.php:173
 msgid "First seen"
 msgstr ""
 
-#: templates/admin/system-health.php:169
+#: templates/admin/system-health.php:173
 msgid "Last seen"
 msgstr ""
 
-#: templates/admin/system-health.php:170
+#: templates/admin/system-health.php:174
 msgid "No PHP errors from Workforce One code."
 msgstr ""
 
-#: templates/admin/system-health.php:175
+#: templates/admin/system-health.php:179
 msgid "The switch, how many requests give detailed query data, and how long the daily history is kept are on"
 msgstr ""
 
 #. translators: 1: percent, 2: days
-#: templates/admin/system-health.php:176
+#: templates/admin/system-health.php:180
 #, php-format
 msgid "now %1$d%% of requests, %2$d days"
 msgstr ""
 
 #. translators: 1: percent, 2: days
-#: templates/admin/system-health.php:177
+#: templates/admin/system-health.php:181
 msgid "You can see these settings. Changing them needs the Manage Settings permission."
 msgstr ""
 
-#: templates/admin/system-health.php:179
+#: templates/admin/system-health.php:183
 msgid "When to flag something"
 msgstr ""
 
-#: templates/admin/system-health.php:181
+#: templates/admin/system-health.php:185
 msgid "A page is slow when 1 in 20 loads is longer than (ms)"
 msgstr ""
 
-#: templates/admin/system-health.php:181
+#: templates/admin/system-health.php:185
 msgid "The same for heavy operations and scheduled jobs (ms)"
 msgstr ""
 
-#: templates/admin/system-health.php:181
+#: templates/admin/system-health.php:185
 msgid "Many queries: more than this per load"
 msgstr ""
 
-#: templates/admin/system-health.php:181
+#: templates/admin/system-health.php:185
 msgid "The same query repeated this many times in one load"
 msgstr ""
 
-#: templates/admin/system-health.php:182
+#: templates/admin/system-health.php:186
 msgid "A single query slower than (ms)"
 msgstr ""
 
-#: templates/admin/system-health.php:182
+#: templates/admin/system-health.php:186
 msgid "Peak memory above (% of the limit)"
 msgstr ""
 
-#: templates/admin/system-health.php:182
+#: templates/admin/system-health.php:186
 msgid "Slower than before: at least (%)"
 msgstr ""
 
-#: templates/admin/system-health.php:182
+#: templates/admin/system-health.php:186
 msgid "…and at least (ms)"
 msgstr ""
 
-#: templates/admin/system-health.php:183
+#: templates/admin/system-health.php:187
 msgid "Failed requests above (%)"
 msgstr ""
 
-#: templates/admin/system-health.php:183
+#: templates/admin/system-health.php:187
 msgid "A scheduled job is late after (minutes)"
 msgstr ""
 
-#: templates/admin/system-health.php:183
+#: templates/admin/system-health.php:187
 msgid "Judge a page only after this many runs"
 msgstr ""
 
-#: templates/admin/system-health.php:186
+#: templates/admin/system-health.php:190
 msgid "Alerts"
 msgstr ""
 
-#: templates/admin/system-health.php:187
+#: templates/admin/system-health.php:191
 msgid "Show a notice on Workforce One pages and the WordPress Dashboard (can be hidden for 7 days)"
 msgstr ""
 
-#: templates/admin/system-health.php:188
+#: templates/admin/system-health.php:192
 msgid "Also send an email (page names and numbers only, never queries or file paths). Off by default; sent through this site’s own mail."
 msgstr ""
 
-#: templates/admin/system-health.php:189
+#: templates/admin/system-health.php:193
 msgid "Send to"
 msgstr ""
 
-#: templates/admin/system-health.php:193
+#: templates/admin/system-health.php:197
 msgid "Delete all collected System health data?"
 msgstr ""
 
-#: templates/admin/system-health.php:194
+#: templates/admin/system-health.php:198
 msgid "Data"
 msgstr ""
 
 #. translators: %s: rows
-#: templates/admin/system-health.php:195
+#: templates/admin/system-health.php:199
 #, php-format
 msgid "%s rows stored. Hourly detail is kept 7 days, query and error detail 30 days, the daily history as chosen in Features."
 msgstr ""
 
 #. translators: %s: rows
-#: templates/admin/system-health.php:196
+#: templates/admin/system-health.php:200
 msgid "Delete collected data"
 msgstr ""
 
-#: templates/admin/system-health.php:199
+#: templates/admin/system-health.php:203
 msgid "On a network only super admins see this screen."
 msgstr ""
 
-#: templates/admin/system-health.php:199
+#: templates/admin/system-health.php:203
 msgid "Who sees this screen: site administrators; the permission “View System Health” can be given to others on Roles & permissions."
 msgstr ""
 

@@ -1,27 +1,72 @@
 # What System health found (owner's screenshot, 2026-12-24) → 3.31.215
 
-Measured on the trial site (one employee with 35 leaves, an announcement to 61 people), before and after.
+Two kinds of change, kept apart: less work or a shorter wait, and what is only counted another way.
 
-| Finding | Cause | Before | After |
+## Less work, shorter waits
+
+Trial site, the same data and script for both (one employee with 35 leaves, every third with a refused change; an announcement to 61 people; the
+PHP server restarted between them): `main` (3.31.214) against this release.
+
+| | Cause | 3.31.214 | 3.31.215 |
 |---|---|---|---|
-| My requests: the same query 32 times (`WordPressLeaveReturnStore::changes()`) | one read per leave, with Leave return on | 56 queries, 20 of them this one | 37 queries, 1 |
-| `ews_announce_send`: 25 times (`WordPressAnnouncementQuery::done()`) | one read per person | 192 queries | 142 |
-| `ews_ai_ask` over 55 s | Google did not answer: 45 s waited, then the same model again | up to about 100 s | 25 s for one call, then another model; 60 s in all |
-| `ews_announce_file` over 5 s (worst 15 s) | the clock ran until the reader's phone had the whole file | 10,030 ms with a slow reader | 19 ms (the server's part) |
-| Sign In / Out over 2.8 s | not in the page: 33 queries, about 40 ms. The worst load is also the 1-in-20 figure, so it is a few loads, most likely the server busy or just updated | - | not changed |
+| My requests: the same query 32 times (`WordPressLeaveReturnStore::changes()`) | one read per leave, with Leave return on | 57 queries, 45 to 61 ms | 38 queries, 49 to 56 ms |
+| Sending an announcement: 25 times (`WordPressAnnouncementQuery::done()`) | one read per person | 190 queries, 66 ms | 141 queries, 69 ms |
 
-## Decisions
+Fewer queries, but **no shorter load on the trial site**: its database is on the same machine and answers in under 0.1 ms. The gain grows with the
+distance to the database; on the owner's site it is not measured.
 
-- A normal AI answer takes 3 to 8 s for its two calls, so it was always over the 2 s limit of a page. `Routes::WAITS` gives those actions the
-  limit of heavy operations (20 s): a Google that hangs is still a finding.
-- "The same query N times" counts reads only. A notification needs its own row and id for each person; "one query for all rows" is wrong advice
-  there. Many queries in one load (150) is still a finding, whatever they are.
-- The photo of an announcement stays `no-store` (3.31.91: private photos are never kept by the browser), so each opening downloads it again.
-- Files sent without `Support\Download` (some CSV exports) still count the reader's connection.
-- The findings look back 7 days, so the five stay on the screen until the old days are out, or the health data is deleted.
+A question to the AI over 55 s: Google did not answer, 45 s were waited, then the same model was asked again. A usual answer takes as long as
+before (two calls, 3 to 8 s). What changed is the wait when Google is silent. Budget: 60 s. Really measured, with a made-up provider that keeps
+us waiting:
 
-## Review (read-only): six findings
+| | Asked | Real duration | What the person gets |
+|---|---|---|---|
+| the usual model silent, another answers | 25 s silent, another, its words | 31.4 s | the full answer |
+| the pick answers, the words never | 3 s, 25 s silent, another 25 s silent | 53.4 s | the table |
+| everything silent | 25 s and 25 s | 50.4 s | "Google could not be reached in time" |
+
+## Counted another way (nobody waits less for that)
+
+- **Opening an announcement's file** (over 5 s, worst 15 s): the clock ran until the reader's phone had the whole file. With a slow reader and a 4 MB
+  file: 10,030 ms before. Now 19 ms of preparation, and the sending in a row of its own. The download itself is as long as it was, and the PHP
+  process may stay busy until it is sent (it depends on the hosting).
+- **What waits for an AI** has the limit of heavy operations, 20 s (`Routes::WAITS`). The limit changed, not the wait.
+- **"The same query N times"** counts reads only: a notification needs its own row and id for each person.
+
+## Open
+
+- **Sign In / Out over 2.8 s.** Not solved, and the cause is not known. The page took 33 queries and about 40 ms on the trial site; that does not
+  explain a slow load on the owner's site. Needed before anything is changed: the split of the slow loads (database, outside services, PHP and
+  the server) from System health with "Detailed query data" at 100% for some days, and the hosting's own figures for those times.
+
+# Second review (Codex, passed on by the owner), point by point
+
+1. **The 60 s were not strict: right.** The list of models had its own 15 s, a call at least 5 s, and the clock started after the first
+   preparations. Now `src/Ai/ModelLadder.php` holds one deadline, counted from the start of the page request, over every call, pause and the list
+   of models; nothing starts with less than 5 s left, no other try with 15 s or less. Groq and the words use the same deadline. When only the
+   words fail, the table is shown (as before). `tests/unit/AiModelLadderTest.php` drives it with a clock of its own: another model answers, both
+   silent, the list eats the time, 429, 503, 404, a refused key, no other model, a whole question, the weekly summary. The real duration of
+   each question is in the Audit Log. Not in the budget: waiting for a free PHP process before the request starts, and drawing the page after.
+2. **A file's time: right.** It is named preparation time on its page, the sending is a row of its own (`send:<route>`, no new column), and times
+   from before 3.31.215 are left out of the findings and of the comparison with earlier days; the page says so. CSV exports that do not go
+   through `Support\Download` still count both together: Attendance, WhatsApp log, Settings, Sign In / Out report, Polls, Requests, Reports.
+3. **Limits.** Agreed that a limit is not a cure; see the two lists above. "Many queries" and "slow query" still count writes. The window is 7
+   days, tested on both edges. No comparison with earlier days uses the limit. Reads and writes as two indicators: a later release.
+4. **Leave changes.** The same row as one by one (tested leave by leave, with several rounds, none, and by page). The list's copy never decides:
+   with a newer round added in the same request the older form is refused (tested). It uses the index `leave_round(leave_request_id,id)`: on
+   200,000 changes of 60,000 leaves, 0.21 ms for 20 leaves, against 1.50 ms for 20 reads. Leave return off: nothing is read (tested).
+5. **Announcements.** Tested: four announcements in one batch, an earlier round, an important one only opened, a withdrawn one, a refused write
+   and the next run, someone reading from another connection while the batch runs, and the reminder after it. Someone who reads in that instant
+   may still get the notice, once, as before this release.
+6. **Sign In / Out: right,** it was worded as if solved. It is open (above), and nothing of attendance is changed here.
+
+## First review (read-only): six findings
 
 Fixed: a caller with two slow queries showed the smaller time (a regression of this release); the second call of a question went back to the
 model that had not answered; `leave_round_has_approval()` still read one leave at a time; the second try of the pick needed more time than it
 uses; with no other model, the same one is asked once more. Not fixed: the CSV exports above.
+
+## Notes
+
+- The photo of an announcement stays `no-store` (3.31.91: private photos are never kept by the browser), so each opening downloads it again.
+- The findings look back 7 days, so the old ones stay on the screen until those days are out, or the health data is deleted.

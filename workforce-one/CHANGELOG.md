@@ -2,13 +2,23 @@
 
 ## 3.31.215
 ### What System health found (owner's screenshot, 2026-12-24; docs/tasks/health-findings-2026-12.md)
-- My requests with Leave return on: each leave asked for its newest change on its own (20 on a page, 32 on the owner's site). One read for the
-  list (`LeaveReturnStore::currentChanges()`); the same for the cancellations in Leave and in the Requests list. A decision still reads its own.
+Less work, shorter waits:
+- My requests with Leave return on: the newest change of every leave in the list is one read (`LeaveReturnStore::currentChanges()`), not one a
+  leave; the same for the cancellations in Leave and in the Requests list. A decision still reads its own.
 - Sending an announcement: who has read it in the meantime is one read for the batch of 50, not one a person.
-- A question to the AI: one call is waited for 25 s, not 45, and the whole question 60 s, not 100. A model that did not answer in that time is
-  not asked again; another one is, and it answers the rest of the question too.
-- System health: the clock stops when a photo, a PDF or an Excel file starts to leave (a slow connection was counted as a slow server); what waits for an AI has the
-  limit of heavy operations; only reads repeated in a loop are a finding, not one row written for each person; five actions have names.
+- A question to the AI that Google does not answer: one call is waited for 25 s, not 45, then another model is asked, which also writes the
+  words. The whole question has one budget of 60 s from the start of the request (`src/Ai/ModelLadder.php`): every call, pause and the list of
+  models is inside it, and nothing starts with less than 5 s left. The time a question really took is in the Audit Log. When only the words are
+  late, the table is still shown. A usual answer takes as long as before.
+
+Counted another way (nothing is faster for that):
+- A file sent through `Support\Download`: the time is until it is ready and starts to leave (preparation); sending it to the reader is a row
+  of its own, "(sending the file)". Times from before this release are not compared with these. Some CSV exports still count both together.
+- Actions that wait for an AI are held to the limit of heavy operations (20 s), not to a page's (2 s).
+- "The same query N times" counts reads only. Slow queries and many queries in one load still count every query, writes too.
+- Five actions have names on the screen.
+
+Open: Sign In / Out over 2 s on the owner's site. Nothing was changed there; the cause is not known.
 
 ## 3.31.214
 ### Windows on an iPhone: the page behind no longer moves (owner, 2026-12-24, trying 3.31.213; docs/tasks/ai-ask-sheet.md)

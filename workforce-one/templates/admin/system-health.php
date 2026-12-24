@@ -107,6 +107,10 @@ $ago = static function (int $ts) { return $ts > 0 ? sprintf(/* translators: %s: 
     <h2><?php echo esc_html($label($route)); ?> <code style="font-size:12px"><?php echo esc_html($route); ?></code></h2>
     <?php if (!empty($detail['stat'])): $st = $detail['stat']; ?>
         <p><?php echo esc_html(sprintf(/* translators: 1: runs, 2: typical, 3: slow, 4: worst, 5: queries */ __('%1$s runs · typical %2$s · slow %3$s · worst %4$s · %5$d queries per load', 'workforce-one'), number_format_i18n($st['n']), $seconds($st['p50']), $seconds($st['p95']), $seconds($st['ms_max']), $st['q_avg'])); ?></p>
+        <?php if (!empty($detail['send'])): $sd = $detail['send']; ?>
+        <p data-health-send><?php echo esc_html(sprintf(/* translators: 1: typical time, 2: slow time, 3: worst time */ __('These are the times until the file is ready and starts to leave the server (preparation time). Sending it to the reader is counted apart, and depends on their connection: typical %1$s · slow %2$s · worst %3$s. A PHP process may stay busy until it is sent.', 'workforce-one'), $seconds($sd['p50']), $seconds($sd['p95']), $seconds($sd['ms_max']))); ?>
+            <br><?php echo esc_html(sprintf(/* translators: %s: a version */ __('Before version %s both were counted together: a lower time since then is a new way of counting, not a faster download.', 'workforce-one'), $detail['send_since'])); ?></p>
+        <?php endif; ?>
         <?php
         // Where the time went (3.31.150): measured on the loads with query detail only, so the number of loads is always said.
         $parts = function ($sp) use ($seconds) {

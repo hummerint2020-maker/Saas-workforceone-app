@@ -401,12 +401,12 @@ trait EWS_Ai_Reports_Trait {
             if(!$scope['emps']){$this->audit('ai_report_ask','reports',0,'ai_empty | '.$text);return 'ai_empty';}
             $ctx=$this->air_ctx($scope);
             if(function_exists('set_time_limit'))@set_time_limit(240);
-            $deadline=time()+AiSettings::ASK_ALL;
+            $deadline=$this->ai_ask_until();
             $data=$this->air_pick_data($scope,$ctx,$text);
             $provider=$this->ai_report_provider();
             [$r1,$pick,$plan,$again]=$this->air_pick($provider,$scope,$ctx,$data,$text,$deadline);
             $base=$r1['model'].' | HTTP '.$r1['status'].(count($r1['tries'])>1?' | tried '.implode(', ',$r1['tries']):'').($again?' | asked again: '.$again:'');
-            if($r1['fail']){$why=Gemini::errorText($r1['body'])?:$r1['err'];$this->audit('ai_report_ask','reports',0,$base.' | '.$r1['fail']['error'].($why!==''?' ('.$why.')':'').' | '.$text);return $r1['fail']['error']==='busy'?'ai_busy503':'ai_'.$r1['fail']['error'];}
+            if($r1['fail']){$why=Gemini::errorText($r1['body'])?:$r1['err'];$this->audit('ai_report_ask','reports',0,$base.' | '.$r1['fail']['error'].($why!==''?' ('.$why.')':'').' | '.$this->air_took().' | '.$text);return $r1['fail']['error']==='busy'?'ai_busy503':'ai_'.$r1['fail']['error'];}
             $lang=ReportQueries::answerLanguage($pick,$text);   // 3.31.191: Franco-Arabic is answered in Arabic
             if(!$plan['ok']){
                 $said=ReportQueries::safePick($pick,$ctx);
@@ -471,11 +471,11 @@ trait EWS_Ai_Reports_Trait {
         if($r['fail']&&$r['fail']['error']!=='unreadable')return [$r,null,['ok'=>false,'reason'=>'unclear'],''];
         [$pick,$plan,$problem]=$read($r['json']);
         if($r['json']===null&&!$r['fail'])$r['fail']=['error'=>'unreadable'];   // the answer was cut, not the question unclear
-        if($problem===''||$deadline-time()<15+AiSettings::ASK_WAIT)return [$r,$pick,$plan,''];
+        if($problem===''||$deadline-microtime(true)<15+AiSettings::ASK_WAIT)return [$r,$pick,$plan,''];
         $why=['unreadable'=>'It was not complete JSON.','metric'=>'metric is missing, or does not belong to the query.','day'=>'date must be YYYY-MM-DD, or weekday one day of the week; several days of one name cannot be asked together (then query none, reason out_of_scope).',
             'condition'=>'op and value do not fit the query: a condition on people needs a *_people query, on departments group_by, and op needs its value.',
             'field'=>'A field has a value that is not allowed, or start and end are missing, reversed or more than 13 months ago.'][$problem];
-        $r2=$ask($data+['try_again'=>['your_pick'=>is_array($r['json'])?$r['json']:null,'problem'=>$why]],time()+($provider==='gemini'?15:30));   // one request: no time is left for the first call's own tries
+        $r2=$ask($data+['try_again'=>['your_pick'=>is_array($r['json'])?$r['json']:null,'problem'=>$why]],min($deadline,microtime(true)+15));   // 15 s: the words still need theirs
         [$pick2,$plan2,$problem2]=$r2['fail']?[null,[],'failed']:$read($r2['json']);
         if($problem2!=='')return [$r,$pick,$plan,$problem.', no better'];
         $r2['tries']=array_merge((array)$r['tries'],(array)$r2['tries']);
@@ -500,7 +500,7 @@ trait EWS_Ai_Reports_Trait {
             if(!empty($plan['all_expected_on_time']))$explain.=' Each matching employee arrived on time on every expected workday in the period.';
         }
         if(!empty($res['_ranking']))$explain.=' This is a ranking: say who is first (every name in headline.names; if headline.equal is given, that many are equal) with their figure, not how many rows there are. A figure of 0 is still an answer here; say nobody only when headline.what says nobody. Never say there is nobody else, nor how many others there are. If headline.next is given, name those after the first, in order, each with their figure. Never describe the report or its table.';
-        $r2=time()<$deadline-10?$this->ai_ask_report($provider,$explain,$sent,ReportAnswer::schema(),$deadline,4096):null;   // 3.31.212: thinking counts too; at 1024 a list of ten names was cut and only the table showed
+        $r2=microtime(true)<$deadline-10?$this->ai_ask_report($provider,$explain,$sent,ReportAnswer::schema(),$deadline,4096):null;   // 3.31.212: thinking counts too; at 1024 a list of ten names was cut and only the table showed
         $read=$r2&&!$r2['fail']?ReportAnswer::read($r2['json'],$sent):['text'=>'','status'=>$r2&&$r2['fail']?'failed':'late'];
         $chat=$this->air_chat();
         // The result is kept as shown (at most MAX_SHOWN rows), so the page never computes a report again to show it.
@@ -508,7 +508,7 @@ trait EWS_Ai_Reports_Trait {
             'scope'=>$this->air_history_scope($plan),'result'=>$res,'at'=>current_time('mysql')];
         if($replace!==null&&isset($chat[$replace]))$chat[$replace]=$entry;else $chat[]=$entry;
         set_transient($this->air_chat_key(),array_slice(array_values($chat),-AiSettings::MEMORY),2*HOUR_IN_SECONDS);
-        $this->audit('ai_report_ask','reports',0,$audit.' | '.($read['status']==='ok'?'answered':'table only: '.$read['status']).' | '.$text);
+        $this->audit('ai_report_ask','reports',0,$audit.' | '.($read['status']==='ok'?'answered':'table only: '.$read['status']).' | '.$this->air_took().' | '.$text);
         return $read['status']==='ok'?'ai_ok':'ai_table';
     }
 
@@ -529,8 +529,11 @@ trait EWS_Ai_Reports_Trait {
         if(!is_array($res)||isset($res['_choose'])){$this->audit('ai_report_ask','reports',0,'choice | '.(is_string($res)?$res:'ai_person').' | '.(string)$last['q']);return is_string($res)?$res:'ai_person';}
         if(function_exists('set_time_limit'))@set_time_limit(240);
         $plan['employee_name']=(string)$res['scope']['employee'];
-        return $this->air_answer($plan,$res,(string)$last['q'],(string)($last['lang']??''),time()+AiSettings::ASK_ALL,'choice',$at);
+        return $this->air_answer($plan,$res,(string)$last['q'],(string)($last['lang']??''),$this->ai_ask_until(),'choice',$at);
     }
+
+    /** How long this question really took, from the start of the page request (the budget is AiSettings::ASK_ALL): for the Audit Log. */
+    private function air_took(){ return number_format(max(0,microtime(true)-(float)($_SERVER['REQUEST_TIME_FLOAT']??microtime(true))),1,'.','').' s'; }
 
     /** Which answer a button belongs to: a button pressed on an older page is refused. @param array<string,mixed> $c */
     private function air_ref(array $c){ return substr(md5((string)wp_json_encode([$c['q']??'',$c['at']??'',$c['plan']??[]])),0,12); }

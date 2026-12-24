@@ -3,6 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 use WorkforceOne\Ai\Gemini;
 use WorkforceOne\Ai\Groq;
+use WorkforceOne\Ai\ModelLadder;
 use WorkforceOne\Settings\AiSettings;
 use WorkforceOne\Support\SecretBox;
 
@@ -60,8 +61,8 @@ trait EWS_Ai_Trait {
     }
 
     /** Asks Google which models this key may use and the best one ('' when none); kept for next time unless $keep is false. @param string[] $exclude */
-    private function ai_gemini_discover(array $exclude=[],$keep=true){
-        $res=wp_remote_get(Gemini::modelsUrl(),['timeout'=>15,'redirection'=>0,'sslverify'=>true,'limit_response_size'=>1048576,'headers'=>['x-goog-api-key'=>$this->ai_key()]]);
+    private function ai_gemini_discover(array $exclude=[],$keep=true,$wait=15){
+        $res=wp_remote_get(Gemini::modelsUrl(),['timeout'=>(int)$wait,'redirection'=>0,'sslverify'=>true,'limit_response_size'=>1048576,'headers'=>['x-goog-api-key'=>$this->ai_key()]]);
         $model=is_wp_error($res)?'':Gemini::pickModel((int)wp_remote_retrieve_response_code($res),(string)wp_remote_retrieve_body($res),$exclude);
         if($keep&&$model!==''&&$model!==get_option('ews_planner_gemini_model','')){
             update_option('ews_planner_gemini_model',$model,false);
@@ -70,52 +71,26 @@ trait EWS_Ai_Trait {
         return $model;
     }
 
-    /** @var string the model that answered when the usual one was busy or hung: the rest of this request asks it first (3.31.215) */
+    /** @var string the model that answered when the usual one was busy or silent: the rest of this request asks it first (3.31.215) */
     private $ai_model_awake='';
 
     /**
-     * One question to Gemini with the planner's order of tries (docs/tasks/schedule-planner.md, 3.31.170): a model this key may not
-     * use → ask which it may, keep the best, once more; the limit (429) → another model, kept; busy or no answer → once more after
-     * 2 s, then another model (not kept). One that kept us waiting to the end is not asked again: another model at once (3.31.215).
-     * No new try starts after $deadline (a unix time), and none waits past it.
-     * $make($model) returns the request body for that model.
-     * @return array{status:int,body:string,retry:string,err:string,model:string,tries:list<string>,fail:?array<string,mixed>}
+     * One question to Gemini: the order of tries and the shared time budget are src/Ai/ModelLadder.php's. $make($model) returns the request body
+     * for that model. @param float|int $deadline a unix time: nothing is waited for past it
+     * @return array{status:int,body:string,retry:string,err:string,model:string,tries:list<string>,fail:?array<string,mixed>,other:bool}
      */
     private function ai_gemini_ask(callable $make,$timeout,$deadline){
-        $model=$this->ai_model_awake!==''?$this->ai_model_awake:$this->ai_gemini_model();
-        $tries=[];
-        $hung=false;
-        $ask=function($m)use($make,$timeout,$deadline,&$tries,&$hung){
-            $t=microtime(true);$wait=max(5,min((int)$timeout,(int)$deadline-time()));
-            [$st,$b,$r,$err]=$this->ai_gemini_post($m,$make($m),$wait);
-            $hung=$st===0&&microtime(true)-$t>=$wait-1;
-            $tries[]=$m.' '.($st?:'timeout');
-            return [$st,$b,$r,$err,Gemini::failure($st,$b,$r)];
-        };
-        $left=function()use($deadline,$timeout){return time()+min(15,(int)$timeout)<(int)$deadline;};
-        [$st,$b,$r,$err,$fail]=$ask($model);
-        if($fail&&$fail['error']==='model'&&$left()){
-            $other=$this->ai_gemini_discover();
-            if($other!==''&&$other!==$model){$model=$other;[$st,$b,$r,$err,$fail]=$ask($model);}
-        }
-        if($fail&&$fail['error']==='quota'&&$left()){
-            $other=$this->ai_gemini_discover([$model]);
-            if($other!==''){$model=$other;[$st,$b,$r,$err,$fail]=$ask($model);}
-        }
-        if($fail&&in_array($fail['error'],['busy','reach'],true)&&$left()){
-            if(!$hung){
-                sleep(2);
-                [$st,$b,$r,$err,$fail]=$ask($model);
-            }
-            if($fail&&in_array($fail['error'],['busy','reach'],true)&&$left()){
-                $other=$this->ai_gemini_discover([$model],false);
-                if($other!==''){
-                    $model=$other;[$st,$b,$r,$err,$fail]=$ask($model);
-                    if(!$fail)$this->ai_model_awake=$model;
-                }elseif($hung)[$st,$b,$r,$err,$fail]=$ask($model);   // nothing else to ask: the same one once more, as before
-            }
-        }
-        return ['status'=>$st,'body'=>$b,'retry'=>$r,'err'=>$err,'model'=>$model,'tries'=>$tries,'fail'=>$fail];
+        $ladder=new ModelLadder(function($m,$wait)use($make){return $this->ai_gemini_post($m,$make($m),$wait);},
+            function($exclude,$keep,$wait){return $this->ai_gemini_discover($exclude,$keep,$wait);},function(){return microtime(true);},function($s){sleep($s);});
+        $r=$ladder->run($this->ai_model_awake!==''?$this->ai_model_awake:$this->ai_gemini_model(),(float)$timeout,(float)$deadline);
+        if($r['other'])$this->ai_model_awake=$r['model'];
+        return $r;
+    }
+
+    /** When a question's budget ends: counted from the start of the page request, so what came before the first call is in it (3.31.215). */
+    private function ai_ask_until(){
+        $now=microtime(true);$t=(float)($_SERVER['REQUEST_TIME_FLOAT']??$now);
+        return ($t>0&&$t<=$now?$t:$now)+AiSettings::ASK_ALL;
     }
 
     /* ------------------------------------------------------------------ Feature Configuration: AI on reports */
@@ -145,7 +120,9 @@ trait EWS_Ai_Trait {
         $key=$this->ai_report_key('groq');
         $r=['status'=>0,'model'=>Groq::MODEL,'tries'=>[],'json'=>null,'body'=>'','err'=>'','fail'=>['error'=>'key']];
         if($key==='')return $r;
-        $response=wp_remote_post(Groq::URL,['timeout'=>min(AiSettings::ASK_WAIT,max(1,$deadline-time())),'redirection'=>0,'sslverify'=>true,'limit_response_size'=>262144,
+        $wait=ModelLadder::room(AiSettings::ASK_WAIT,$deadline-microtime(true));
+        if(!$wait){$r['fail']=['error'=>'reach'];$r['err']='no time left';return $r;}
+        $response=wp_remote_post(Groq::URL,['timeout'=>$wait,'redirection'=>0,'sslverify'=>true,'limit_response_size'=>262144,
             'headers'=>['Content-Type'=>'application/json','Authorization'=>'Bearer '.$key],'body'=>wp_json_encode(Groq::body($instruction,$data,$schema))]);
         if(is_wp_error($response)){$r['fail']=['error'=>'reach'];$r['err']=$response->get_error_message();return $r;}
         $r['status']=(int)wp_remote_retrieve_response_code($response);

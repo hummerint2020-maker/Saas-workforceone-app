@@ -8,7 +8,7 @@ Usage: WP_CLI="wp --path=/path/to/wp" python3 tests/e2e_system_health.py <state-
 Needs tests/e2e_setup.php users (admin/admin, emp1/emp1pass) at http://127.0.0.1:8080.
 Wipes Workforce One test data; never run against a real site.
 """
-import json, os, re, sys, threading, time, urllib.parse
+import html, json, os, re, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -211,6 +211,26 @@ check('the jobs tab says which job is late', 'data-job="ews_corrections_tick"' i
 check('...also a job that is scheduled with arguments (a push batch), without showing them', re.search(r'data-job="ews_push_deliver".*?Overdue', jobs_page, re.S) and 'uuid-late' not in jobs_page and 'uuid-later' not in jobs_page)
 check('...and a queue with nothing waiting is not "not scheduled"', 'Waits for work' in jobs_page and any(x['rule'] == 'cron_overdue' and x['route'] == 'cron:ews_push_deliver' for x in opt('ews_health_findings')))
 check('the queries and errors tabs open', 'data-health-queries' in adm.req(SCREEN + '&tab=queries')[1] and 'data-health-errors' in adm.req(SCREEN + '&tab=errors')[1])
+
+# ---------------------------------------------------------------- 3.31.215: a file's preparation and its sending are two figures; the window is 7 days; two ways of counting are not compared
+pdf = re.search(r'href="([^"]*action=ews_schedule_pdf[^"]*)"', emp.req('/app/?ews_view=schedule')[1])
+got = emp.req(re.sub(r'^https?://[^/]+', '', html.unescape(pdf.group(1))))[0] if pdf else 0
+sent = {x['route']: int(x['n']) for x in rows('hourly') if x['route'].endswith('post:ews_schedule_pdf')}
+check('a file: one row for having it ready, one for sending it', got == 200 and set(sent) == {'post:ews_schedule_pdf', 'send:post:ews_schedule_pdf'} and sent['post:ews_schedule_pdf'] == sent['send:post:ews_schedule_pdf'], (bool(pdf), got, sent))
+php('''$ver=EWS_VERSION;$row=function($route,$day,$v,$n,$ms,$b)use($wpdb,$p){$wpdb->insert($p.'ews_health_daily',['route'=>$route,'day'=>$day,'version'=>$v,'n'=>$n,'ms_sum'=>$n*$ms,'ms_max'=>$ms,'b'.$b=>$n,'last_at'=>gmdate('Y-m-d H:i:s')]);};
+    $t=gmdate('Y-m-d');$row('post:ews_t_old',gmdate('Y-m-d',time()-7*86400),$ver,50,9000,12);$row('post:ews_t_in',gmdate('Y-m-d',time()-6*86400),$ver,50,9000,12);
+    $row('post:ews_t_file',gmdate('Y-m-d',time()-3*86400),'3.31.214',50,9000,12);$row('post:ews_t_file',$t,'3.31.215',50,20,0);$row('send:post:ews_t_file',$t,'3.31.215',50,9000,12);
+    foreach([[7,'old'],[6,'in']] as [$n,$r])$wpdb->insert($p.'ews_health_queries',['day'=>gmdate('Y-m-d',time()-$n*86400),'route'=>'post:ews_t_'.$r,'fp'=>'t'.$r,'caller'=>'t_reads','shape'=>'SELECT ?','n'=>900,'requests'=>1,'us_sum'=>1,'us_max'=>1,'max_repeat'=>900]);
+    $wpdb->insert($p.'ews_health_queries',['day'=>$t,'route'=>'post:ews_t_file','fp'=>'tw','caller'=>'t_writes','shape'=>'INSERT INTO {p}x','n'=>900,'requests'=>1,'us_sum'=>1,'us_max'=>5000000,'max_repeat'=>900]);''')
+x = json.loads(php('''$o=new EWS_Manager_V31_1();$m=new ReflectionMethod($o,'health_findings_input');$m->setAccessible(true);$i=$m->invoke($o);
+    echo wp_json_encode(array_map(function($f){return $f['key'];},\\WorkforceOne\\Health\\Findings::evaluate($i,\\WorkforceOne\\Health\\Settings::settings([]))));''').splitlines()[-1])
+t = {k for k in x if 'ews_t_' in k}
+check('the findings look at 7 days, the oldest in and the day before it out', {'slow:post:ews_t_in', 'repeat:post:ews_t_in'} <= t and not any('ews_t_old' in k for k in t), sorted(t))
+check('a file: neither the old way of counting nor the reader\'s connection is a finding; its slow write still is, its repeated writes are not', {k for k in t if 'ews_t_file' in k} == {'slow_query:post:ews_t_file:t_writes'}, sorted(t))
+det = adm.req(SCREEN + '&tab=route&route=' + urllib.parse.quote('post:ews_t_file'))[1]
+check('...its page says which time this is, the sending apart, and that earlier versions counted both', 'data-health-send' in det and 'preparation time' in det and 'Before version 3.31.215' in det)
+check('...and a page that sends no file says nothing of it', 'data-health-send' not in adm.req(SCREEN + '&tab=route&route=' + urllib.parse.quote('admin:ews31-employees'))[1])
+php('''foreach(['daily','queries'] as $t)$wpdb->query("DELETE FROM {$p}ews_health_$t WHERE route LIKE '%ews\\\\_t\\\\_%'");''')
 
 # ---------------------------------------------------------------- the admin notice
 page = adm.req('/wp-admin/admin.php?page=ews31')[1]

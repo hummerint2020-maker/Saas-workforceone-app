@@ -40,7 +40,7 @@ In CHANGELOG.md, in the plugin folder.
 == Changelog ==
 
 = 3.31.215 =
-* Faster: My requests reads the changes of all the leaves at once, and sending an announcement asks once who has read it. A question to the AI waits less when Google does not answer. System health: opening a file no longer counts the reader's connection, and what waits for the AI has its own limit.
+* Fewer database reads on My requests and when an announcement is sent. A question to the AI ends within a minute even when Google does not answer. System health: a file's preparation and its sending are counted apart, and what waits for the AI has its own limit (another way of counting, not a faster download).
 
 = 3.31.214 =
 * On a phone, the page behind an open window no longer moves, and the window with its close button and its field stays above the keyboard. In every window of the app.

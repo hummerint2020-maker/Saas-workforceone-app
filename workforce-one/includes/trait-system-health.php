@@ -356,9 +356,11 @@ trait EWS_System_Health_Trait {
     /** @param array<string,mixed>|null $err */
     private function health_finish_inner($err){
         global $wpdb;
-        // A file is done once it starts to leave: how long the reader's connection takes to receive it is not the server's time (3.31.215).
-        $sent=\WorkforceOne\Support\Download::startedAt();
-        $ms=(int)round((($sent>0?$sent:microtime(true))-$this->health['t0'])*1000);
+        // A file: the time until it is ready and starts to leave is the page's; handing it over, which lasts as long as the reader's connection
+        // takes it (and keeps this PHP process busy), is counted apart as "send:<route>" (3.31.215).
+        $sent=\WorkforceOne\Support\Download::startedAt();$end=microtime(true);
+        $ms=(int)round((($sent>0?$sent:$end)-$this->health['t0'])*1000);
+        $send_ms=$sent>0?(int)round(($end-$sent)*1000):null;
         $dead=is_array($err) && in_array($err['type'],[E_ERROR,E_PARSE,E_CORE_ERROR,E_COMPILE_ERROR,E_USER_ERROR,E_RECOVERABLE_ERROR],true);
         $fatal=$dead && Messages::relative((string)$err['file'],dirname(__DIR__))!=='';
         $status=function_exists('http_response_code')?(int)http_response_code():0;
@@ -406,6 +408,7 @@ trait EWS_System_Health_Trait {
         $own=!in_array($route,['rest:other','post:other'],true) && strpos($route,'other:')!==0;
         if($own || $sampled)$this->health_record($route,$ms,$nq,$mem,$mem_pct,$failed,$fatal,$sampled,$pq,$pq_us,count($this->health['errors']),
             ['db_us'=>$sampled?$this->health_db_us($agg):null,'ext_calls'=>(int)$this->health['ext_calls'],'ext_us'=>(int)$this->health['ext_us']]);
+        if($own && $send_ms!==null)$this->health_record(Routes::send($route),$send_ms,0,0,0,false,false,false,0,0,0);
         $this->health_write_queries($route,$agg);
         $this->health_write_errors($route,$at);
     }
@@ -643,17 +646,28 @@ trait EWS_System_Health_Trait {
         return ['next'=>0,'every'=>''];
     }
 
+    /** The routes that send files, by what was counted for sending them. @return array<string,bool> */
+    private function health_send_routes($from){
+        global $wpdb;
+        $o=[];
+        foreach((array)$wpdb->get_col($wpdb->prepare("SELECT DISTINCT route FROM %i WHERE day>=%s AND route LIKE %s",$this->health_tables()['daily'],$from,$wpdb->esc_like(Routes::send('')).'%')) as $r)$o[substr((string)$r,strlen(Routes::send('')))]=true;
+        return $o;
+    }
+
     /** The findings' input: the last 7 days, the last 3 against the 7 before, queries, new errors, jobs. @return array<string,mixed> */
     private function health_findings_input(){
         global $wpdb;
         $t=$this->health_tables();$day=function($ago){return gmdate('Y-m-d',time()-$ago*86400);};
         $hist=function($r){$h=[];for($i=0;$i<Stats::BUCKETS;$i++)$h[]=(int)$r['b'.$i];return $h;};
         $routes=[];
+        $sends=$this->health_send_routes($day(9));
         $cols=implode(',',$this->health_sum_columns());
         // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are the plugin's own, built from $wpdb->prefix; column names and expressions come from fixed lists in the code
         foreach((array)$wpdb->get_results($wpdb->prepare("SELECT route,day,version,{$cols},ms_max,mem_pct_max FROM {$t['daily']} WHERE day>=%s ORDER BY day,id",$day(9)),ARRAY_A) as $r){
         // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             $route=(string)$r['route'];$recent=$r['day']>=$day(2);$week=$r['day']>=$day(6);
+            // Before the two were counted apart, a file's time was both: never put beside today's (3.31.215).
+            if(isset($sends[$route]) && version_compare((string)$r['version'],Routes::SEND_SINCE,'<'))continue;
             $x=$routes[$route]??null;
             if(!$x)$x=['n'=>0,'failed'=>0,'fatal'=>0,'hist'=>Stats::empty(),'ms_max'=>0,'pq_sum'=>0,'pq_n'=>0,'mem_pct'=>0,'max_repeat'=>0,'repeat_caller'=>'','rh'=>Stats::empty(),'rn'=>0,'bh'=>Stats::empty(),'bn'=>0,'rv'=>'','bv'=>'']+array_fill_keys($this->health_split_columns(),0);
             if($week){
@@ -703,6 +717,7 @@ trait EWS_System_Health_Trait {
             $names=$this->admin_nav_tab_labels();
             return $names[$slug]??($slug==='ews31'?__('Home','workforce-one'):$slug);
         }
+        if(Routes::isSend((string)$route))return sprintf(/* translators: %s: a page or an action that sends a file */__('%s (sending the file)','workforce-one'),$this->health_route_label(substr((string)$route,strlen(Routes::send('')))));
         // The routes that are not one page of the plugin (3.31.126: they showed as "app:default", "rest:other"…).
         $named=['app:default'=>__('App: Dashboard','workforce-one'),'rest:other'=>__('API: WordPress and other plugins','workforce-one'),'post:other'=>__('Actions: WordPress and other plugins','workforce-one'),
             'post:ews_ai_ask'=>__('AI on reports: a question','workforce-one'),'post:ews_ai_summary_regen'=>__('AI on reports: the weekly summary','workforce-one'),'post:ews_sp_ask'=>__('Schedule planner: a question to the AI','workforce-one'),
@@ -921,7 +936,7 @@ trait EWS_System_Health_Trait {
         if(!in_array($tab,['overview','route','jobs','queries','errors','settings'],true))$tab='overview';
         if($tab==='route' && !isset($_GET['route']))$tab='overview';   // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $days=intval(wp_unslash($_GET['days']??7));if(!in_array($days,[1,7,30,90],true))$days=7;
-        $areas=['','wp-admin','App','Actions','API','Jobs','Other'];
+        $areas=['','wp-admin','App','Actions','API','Jobs','Sending files','Other'];
         $area=sanitize_text_field(wp_unslash($_GET['area']??''));if(!in_array($area,$areas,true))$area='';
         $sort=sanitize_key($_GET['sort']??'cost');
         $route=isset($_GET['route'])?preg_replace('/[^A-Za-z0-9_:\-\/{} .]/','',(string)wp_unslash($_GET['route'])):''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only route characters are kept
@@ -967,7 +982,7 @@ trait EWS_System_Health_Trait {
             foreach($d as $day=>$x){if($prev!==null && $x['version']!==$prev)$marks[]=$i;$prev=$x['version'];$i++;}
             $stat=$this->health_route_stats($days,$route)[$route]??null;
             if($stat){$hs=$this->health_settings();$stat['slow_limit']=Routes::heavy($route)?(int)$hs['heavy_ms']:(int)$hs['slow_ms'];}
-            $vars['detail']=['stat'=>$stat,'chart_time'=>$this->health_chart(['typical'=>array_column($d,'p50'),'slow (1 in 20)'=>array_column($d,'p95')],array_map(function($k){return date_i18n('j M',strtotime($k));},array_keys($d)),$marks,'ms'),
+            $vars['detail']=['stat'=>$stat,'send'=>$this->health_route_stats($days,Routes::send($route))[Routes::send($route)]??null,'send_since'=>Routes::SEND_SINCE,'chart_time'=>$this->health_chart(['typical'=>array_column($d,'p50'),'slow (1 in 20)'=>array_column($d,'p95')],array_map(function($k){return date_i18n('j M',strtotime($k));},array_keys($d)),$marks,'ms'),
                 'chart_q'=>$this->health_chart([__('queries per load','workforce-one')=>array_column($d,'q')],array_map(function($k){return date_i18n('j M',strtotime($k));},array_keys($d)),$marks,'n')];
             $vars['queries']=(array)$wpdb->get_results($wpdb->prepare("SELECT caller,shape,SUM(n) n,SUM(requests) requests,SUM(us_sum) us_sum,MAX(us_max) us_max,MAX(max_repeat) max_repeat FROM %i WHERE route=%s AND day>=%s GROUP BY caller,shape ORDER BY SUM(us_sum) DESC LIMIT 30",$t['queries'],$route,gmdate('Y-m-d',time()-29*86400)),ARRAY_A);
             $vars['errors']=(array)$wpdb->get_results($wpdb->prepare("SELECT level,file,line,message,SUM(n) n,MAX(last_at) last_at FROM %i WHERE route=%s AND day>=%s GROUP BY level,file,line,message ORDER BY SUM(n) DESC LIMIT 30",$t['errors'],$route,gmdate('Y-m-d',time()-29*86400)),ARRAY_A);
