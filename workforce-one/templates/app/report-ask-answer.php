@@ -8,7 +8,10 @@
  * @var array<string,mixed> $c the stored answer; ref and follow on the last one
  * @var bool $groq
  * @var string $ui_lang
- * @var callable $num @var callable $label @var callable $table @var array<string,string> $kinds from report-ask-table.php
+ * @var callable $num from report-ask-table.php, as the next three
+ * @var callable $label
+ * @var callable $table
+ * @var array<string,string> $kinds
  */
 if (!defined('ABSPATH')) exit;
 

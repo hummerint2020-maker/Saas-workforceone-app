@@ -16,6 +16,7 @@
  * @var array{requests:bool,schedule:bool}  $more    3.31.175: the sub-switches
  * @var array<string,string>    $ready    the ready questions, in order
  * @var bool                    $groq
+ * @var bool                    $any_more from report-ask-table.php
  */
 if (!defined('ABSPATH')) exit;
 

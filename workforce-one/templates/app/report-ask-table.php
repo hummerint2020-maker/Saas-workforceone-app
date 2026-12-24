@@ -53,12 +53,12 @@ $num = function ($k, $v) use ($pct, $ui_lang, $indic) {
 $fmt = $num;
 $label = function ($k) use ($labels) { return $labels[$k] ?? $k; };
 // A list answer (3.31.175): one row per request, person or day; each cell carries its column's name for the phone layout (one card a row).
-$list = function (array $r, array $cols) use ($label, $kinds, $hows, $num, $ui_lang, $indic) {
+$list = function (array $r, array $cols) use ($label, $kinds, $hows, $num, $ui_lang) {
     $head = ['kind' => __('Request', 'workforce-one'), 'name' => __('Employee', 'workforce-one'), 'department' => __('Department', 'workforce-one'), 'since' => __('Since', 'workforce-one'),
         'hours' => __('Working hours', 'workforce-one'), 'approver' => __('Waiting with', 'workforce-one'), 'date' => __('Day', 'workforce-one'), 'planned' => __('Planned', 'workforce-one'),
         'from' => __('From', 'workforce-one'), 'to' => __('To', 'workforce-one'), 'by' => __('Changed by', 'workforce-one'), 'at' => __('When', 'workforce-one'), 'how' => __('How', 'workforce-one')];
     $numeric = ['hours'];
-    $cell = function (string $c, array $row) use ($label, $kinds, $hows, $num, $ui_lang, $indic): string {
+    $cell = function (string $c, array $row) use ($label, $kinds, $hows, $num, $ui_lang): string {
         $v = $row[$c] ?? '';
         switch ($c) {
             case 'kind': return '<span class="wfo-ai-tag">' . esc_html($kinds[(string) $v] ?? (string) $v) . '</span>';
