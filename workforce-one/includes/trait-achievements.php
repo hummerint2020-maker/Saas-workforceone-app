@@ -83,13 +83,23 @@ trait EWS_Achievements_Trait {
         // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, the rest fixed text
         if(!$wpdb->get_var("SHOW COLUMNS FROM {$awards} LIKE 'period'"))return;   // the ALTER failed: SchemaCheck reports it
         // Updated after 1 January: a streak longer than the year is old was worked in the year before.
+        $wpdb->last_error='';
         $wpdb->query("UPDATE IGNORE {$awards} SET period=YEAR(earned_at)-1 WHERE period='' AND earned_at>='2027-01-01' AND metric_value>DAYOFYEAR(earned_at) AND achievement_id IN (SELECT id FROM {$defs} WHERE category='attendance')");
-        $wpdb->query("UPDATE IGNORE {$awards} SET period=YEAR(earned_at) WHERE period=''");
+        if($wpdb->last_error==='')$wpdb->query("UPDATE IGNORE {$awards} SET period=YEAR(earned_at) WHERE period=''");
+        if($wpdb->last_error!=='')$this->ews_step_errors[]='ews_employee_achievements.period: '.$wpdb->last_error;   // the seed's queries below would clear it
         if(!(defined('DB_ENGINE') && DB_ENGINE==='sqlite')){
             $keys=(array)$wpdb->get_col("SHOW INDEX FROM {$awards}",2);
             if(in_array('employee_achievement_period',$keys,true) && in_array('employee_achievement',$keys,true))$wpdb->query("ALTER TABLE {$awards} DROP INDEX employee_achievement");
         }
         // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    }
+
+    /** The season turned on in January of its first year: a streak badge given these days for days of December belongs to the year before. */
+    private function achievements_season_started(){
+        global $wpdb;
+        $year=(string)(int)current_time('Y');
+        if((int)$this->option('ews_achievements_season_from')!==(int)$year)return;
+        $wpdb->query($wpdb->prepare("UPDATE IGNORE {$wpdb->prefix}ews_employee_achievements SET period=%s WHERE period=%s AND metric_value>DAYOFYEAR(earned_at) AND achievement_id IN (SELECT id FROM {$wpdb->prefix}ews_achievements WHERE category='attendance')",(string)((int)$year-1),$year));
     }
 
     /** The first season's year, 0 while the yearly season is off. */
@@ -103,6 +113,7 @@ trait EWS_Achievements_Trait {
     private function profile_achievements($employee_id,$mine){
         if(!$this->achievements_enabled())return ['rows'=>null,'season'=>null];
         $rows=$this->employee_achievements($employee_id);$today=current_time('Y-m-d');
+        foreach($rows as $a)[$a->name,$a->description]=$this->achievement_text($a);   // in the app; wp-admin stays English
         if(!Season::active($today,$this->achievement_season_from()))return ['rows'=>$rows,'season'=>null];
         $year=(int)Season::year($today);$by_year=Season::group($rows);
         return ['rows'=>$rows,'season'=>['year'=>$year,'count'=>count($by_year[$year]??[]),'html'=>$this->render_template('app/achievements-season',['season_year'=>$year,'by_year'=>$by_year,'mine'=>(bool)$mine])]];
@@ -172,7 +183,7 @@ trait EWS_Achievements_Trait {
             $this->notify($uid,'achievement',__('🎉 Achievement Unlocked!','workforce-one'),sprintf('%s %s — %s',$achievement->icon,$name,$description),['entity_id'=>(int)$achievement->id,'url'=>add_query_arg('ews_view','profile',$this->app_home_url())]);
             if($switched)restore_previous_locale();
         }
-        $this->audit('achievement_earned','employee_achievement',(int)$wpdb->insert_id,sprintf('%s earned %s (%s)',$emp->name,$achievement->name,$achievement->slug));
+        $this->audit('achievement_earned','employee_achievement',$award_id,sprintf('%s earned %s (%s)',$emp->name,$achievement->name,$achievement->slug));
         return true;
     }
 
@@ -209,23 +220,28 @@ trait EWS_Achievements_Trait {
         $back=function($day,$n){return gmdate('Y-m-d',strtotime($day.' 12:00:00 UTC')-$n*DAY_IN_SECONDS);};
         $new=(string)$through>=StreakRules::SINCE;
         $floor=$new?StreakRules::floor((string)$through,$this->achievement_season_from()):$back($through,$window-1);
-        $today=current_time('Y-m-d');
+        $today=current_time('Y-m-d');$yesterday=$back($today,1);
         foreach(array_chunk($ids,200) as $left){
-            if($new)$this->shift_prime_people($left);   // the late rule asks each day's shift
+            $group=$left;$primed=false;
+            $prime=function()use($group,&$primed){if(!$primed){$this->shift_prime_people($group);$primed=true;}};   // everyone's shift in one read, only when a day asks for it
             for($to=(string)$through;$left && $to>=$floor;$to=$back($from,1)){
                 $from=max($floor,$back($to,$window-1));
                 [$plan,$events]=$this->achievement_days_read($left,$from,$to);
                 $holidays=$this->company_leave_dates($from,$to);
                 foreach($left as $k=>$eid){
-                    $r=StreakRules::walkBack($to,$from,$working,function($date)use($eid,$plan,$events,$holidays,$live,$today){
+                    $r=StreakRules::walkBack($to,$from,$working,function($date)use($eid,$plan,$events,$holidays,$live,$today,$yesterday,$prime){
                         $status=$plan[$eid][$date]??null;$type=$status===null?null:$this->schedule_type_config($status);$e=$events[$eid][$date]??[];
                         return StreakRules::day($date,['status'=>$status,'rule'=>$type?(string)$type['attendance_rule']:null,'needs_in'=>$type && !empty($type['requires_sign_in']),
                             'holiday'=>isset($holidays[$date]),'in'=>$e['in']??null,'out'=>$e['out']??null,'late_event'=>!empty($e['late_event'])],
-                            function()use($eid,$date,$e){$h=$this->working_hours($eid,$date);return Lateness::isLate((int)strtotime($e['in']),Lateness::shiftStart($date,(string)$h['start']),(int)$this->attendance_grace_period($eid,$date));},
-                            function()use($eid,$date,$live,$today){return $live && ($date>=$today || $date===$this->attendance_day($eid));});
+                            function()use($eid,$date,$e,$prime){$prime();$h=$this->working_hours($eid,$date);return Lateness::isLate((int)strtotime($e['in']),Lateness::shiftStart($date,(string)$h['start']),(int)$this->attendance_grace_period($eid,$date));},
+                            function()use($eid,$date,$live,$today,$yesterday,$prime){
+                                if(!$live || $date<$yesterday)return false;   // only last night's shift can still be running
+                                if($date>=$today)return true;
+                                $prime();return $date===$this->attendance_day($eid);
+                            });
                     });
                     $out[$eid]+=$r['count'];
-                    if($r['ended'] || $out[$eid]>=$target)unset($left[$k]);
+                    if($r['ended'] || $out[$eid]>=$target || empty($plan[$eid]))unset($left[$k]);   // nothing planned in a whole window: before they joined
                 }
             }
         }
@@ -407,8 +423,6 @@ trait EWS_Achievements_Trait {
         global $wpdb;
         $this->ensure_achievements_schema();
         $defs=$wpdb->prefix.'ews_achievements';$awards=$wpdb->prefix.'ews_employee_achievements';
-        $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT a.*,d.slug,d.name,d.description,d.category,d.rule_type,d.threshold,d.icon,d.badge_style FROM %i a INNER JOIN %i d ON d.id=a.achievement_id WHERE a.employee_id=%d ORDER BY a.earned_at DESC,a.id DESC",$awards,$defs,$employee_id));
-        foreach($rows as $a)[$a->name,$a->description]=$this->achievement_text($a);
-        return $rows;
+        return (array)$wpdb->get_results($wpdb->prepare("SELECT a.*,d.slug,d.name,d.description,d.category,d.rule_type,d.threshold,d.icon,d.badge_style FROM %i a INNER JOIN %i d ON d.id=a.achievement_id WHERE a.employee_id=%d ORDER BY a.earned_at DESC,a.id DESC",$awards,$defs,$employee_id));
     }
 }

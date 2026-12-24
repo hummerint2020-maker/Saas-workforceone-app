@@ -114,7 +114,7 @@ php(AW + "$wpdb->query(\"ALTER TABLE $t ADD UNIQUE KEY employee_achievement(empl
 r = json.loads(php(RUN).splitlines()[-1])
 k, rows = json.loads(php(KEYS).splitlines()[-1])
 check('...an update stopped half way is finished by the next one', r['f'] is False and 'employee_achievement' not in k and rows[2] == ['990003', '2027'], (r, k, rows))
-# The new key cannot be made (two rows the same): the old one stays and the administrator is told.
+# The new key cannot be made (two rows the same): the administrator is told.
 php(AW + "$wpdb->query(\"ALTER TABLE $t DROP INDEX employee_achievement_period\"); $wpdb->query(\"INSERT INTO $t (employee_id,achievement_id,earned_at,metric_value,period) SELECT employee_id,achievement_id,earned_at,metric_value,period FROM $t WHERE employee_id=990001\");")
 r = json.loads(php("$wpdb->suppress_errors(true); " + RUN).splitlines()[-1])
 check('...a key that could not be made is reported, not marked done', r['v'] in (False, None, '') and r['f'] and any('employee_achievement_period' in e for e in r['f']['errors']), r)

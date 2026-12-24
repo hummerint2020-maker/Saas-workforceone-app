@@ -381,6 +381,9 @@ private function ensure_break_schema(){
             ) {$c};");
         }
 
+        /** @var string[] errors a step kept itself, because its later queries clear $wpdb->last_error */
+        private $ews_step_errors=[];
+
         private function ews_schema_target(){ return '3.31.216'; }   // 3.31.216: Achievements by year: ews_employee_achievements.period and its key
         // 3.31.169: Schedule change requests: ews_schedule_change_requests, ews_schedule_change_days; the Schedule Change workflow row
         // 3.31.166: System messages: the new capability ews_manage_messages reaches the roles (no table change)
@@ -428,7 +431,7 @@ private function ensure_break_schema(){
             /* Existing schema routines are retained; they now run only once
                when the plugin schema version changes. Each one's database errors are collected
                (3.31.92): the version is marked done only when every step worked. */
-            $failed=[];
+            $failed=[];$this->ews_step_errors=[];
             $step=function($name,callable $fn)use($wpdb,&$failed){
                 $wpdb->last_error='';
                 $fn();
@@ -451,6 +454,7 @@ private function ensure_break_schema(){
             $this->repair_stale_location_integrity();
             // And what the steps were for is there: the core tables and the columns added to them later.
             foreach(\WorkforceOne\Support\SchemaCheck::missing($this->ews_schema_tables(),$this->ews_schema_columns()) as $m)$failed[]='missing '.$m;
+            foreach($this->ews_step_errors as $m)$failed[]=$m;
             foreach(\WorkforceOne\Support\SchemaCheck::wrongKeys($this->ews_schema_keys()) as $m)$failed[]=$m;
             if($failed){
                 // Not marked done: tried again in 10 minutes, and the administrator is told what failed.

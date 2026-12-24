@@ -153,7 +153,16 @@ check('a swap counts in the year it was completed (the approver\'s decision, els
       [r['y26'], r['y27'], r['y28'], r['off']] == [2, 1, 0, 3] and r['have'] == ['swap-1 2027', 'swap-1 2026'], r)
 
 # The switch.
-php("delete_option('ews_achievements_season'); delete_option('ews_achievements_season_from');")
+# A swap completed on 31 December and first seen in January; many people at once cost no more reads than a few; the season turned on in January.
+r = run(CLEAN + "$y=(int)current_time('Y'); update_option('ews_achievements_season',1,false); update_option('ews_achievements_season_from',$y,false); $at=($y-1).'-12-31 21:00:00'; $wpdb->insert($p.'ews_schedule_swaps',['requester_employee_id'=>$e2,'target_employee_id'=>$e,'work_date'=>$y.'-01-05','requester_status'=>'Office','target_status'=>'WFH','status'=>'Approved','requested_by'=>1,'created_at'=>$at,'responded_at'=>$at,'decided_at'=>$at]); $c('employee_achievements',$e); $c('employee_achievements',$e); echo wp_json_encode([$have(),$y-1]);")
+check('a swap completed on 31 December and first seen in the new year is the old year\'s', r[0] == ['swap-1 %d' % r[1]], r)
+r = run(CLEAN + """$ids=[];for($i=0;$i<40;$i++){$wpdb->insert($p.'ews_employees',['name'=>'Ach Many '.$i,'domain_name'=>'ach.many.'.$i,'active'=>1]);$ids[]=(int)$wpdb->insert_id;} $t=current_time('Y-m-d');
+    foreach($ids as $x)for($i=1;$i<4;$i++)$day($add($t,-$i),'Office','09:00:00',$i===1?null:'17:00:00',$x); $defs=$c('achievement_definitions','attendance'); $n=function($ids) use($c,$defs,$t,$wpdb){$q=$wpdb->num_queries;$c('achievement_streaks',$ids,$t,$defs,true);return $wpdb->num_queries-$q;};
+    $c('achievement_streaks',[$ids[0]],$t,$defs,true); $o=[$n(array_slice($ids,1,4)),$n(array_slice($ids,5,35))]; $wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name LIKE 'ach.many.%'"); echo wp_json_encode($o);""")
+check('the admin page: 35 people with an unfinished yesterday cost as many reads as 4', r[1] <= r[0], r)
+r = run(CLEAN + "$y=(int)current_time('Y'); update_option('ews_achievements_season_from',$y,false); $i=function($s) use($wpdb,$p){return (int)$wpdb->get_var($wpdb->prepare(\"SELECT id FROM {$p}ews_achievements WHERE slug=%s\",$s));}; foreach([['attendance-20',20],['attendance-5',5]] as $x)$wpdb->insert($p.'ews_employee_achievements',['employee_id'=>$e,'achievement_id'=>$i($x[0]),'metric_value'=>$x[1],'period'=>(string)$y,'earned_at'=>$y.'-01-08 10:00:00']); $c('achievements_season_started'); echo wp_json_encode([$have(),$y]);")
+check('turned on in January: a streak badge given for December\'s days moves to the year before', r[0] == ['attendance-20 %d' % (r[1] - 1), 'attendance-5 %d' % r[1]], r)
+php("delete_option('ews_achievements_season'); delete_option('ews_achievements_season_from'); delete_option('ews_achievements_season_off');")
 n_set, page = form_nonce(adm, PAGE, 'ews_achievements_settings_save')
 year = int(php("$t=current_time('Y-m-d'); echo substr($t,5,2)==='01'?substr($t,0,4):(int)substr($t,0,4)+1;"))
 check('the season is off by default and the page says when it would start', 'name="achievements_season"' in page and not re.search(r'name="achievements_season"[^>]*checked', page) and 'First season: %d' % year in page)
@@ -170,7 +179,7 @@ php(CALL % (eid, other) + CLEAN + "$t=current_time('Y-m-d'); for($i=1;$i<4;$i++)
 manual = int(q("SELECT COUNT(*) c FROM {p}ews_employee_achievements")[0]['c'])
 st, page, _ = adm.req(PAGE)
 row = page[page.index('Successful Swaps</th>'):]
-if php("echo current_time('m-d')>='01-04'?'1':'0';") == '1' or year > 2027:
+if True:
     check('the admin page before today\'s Sign In shows the streak, not 0', '3 / ' in row, row[:900])
 total = re.search(r'Earned achievements</div><div class="v">(\d+)', page)
 check('the total counts each badge once', total and int(total.group(1)) == manual, (total and total.group(1), manual))
@@ -190,7 +199,7 @@ r = run(CLEAN + "update_user_meta(%d,'locale','ar'); $wpdb->insert($p.'ews_sched
 check('the notification is in the receiver\'s language', len(r[0]) == 1 and 'روح الفريق' in r[0][0] and r[1] == 'en_US', r)
 if AR == 'made':
     php("unlink(WP_LANG_DIR.'/ar.mo');")
-php("$k=json_decode(%s,true); update_option('ews_working_days',$k[0],false); update_option('ews_working_hours',$k[1],false); update_option('ews_grace_period',$k[2],false); delete_option('ews_achievements_season'); delete_option('ews_achievements_season_from'); $wpdb->query(\"DELETE FROM {$p}ews_employees WHERE domain_name='ach.other'\");" % json.dumps(KEEP))
+php("$k=json_decode(%s,true); foreach(['ews_working_days','ews_working_hours','ews_grace_period'] as $i=>$o)if($k[$i]===false)delete_option($o); else update_option($o,$k[$i],false); delete_option('ews_achievements_season'); delete_option('ews_achievements_season_from'); delete_option('ews_achievements_season_off'); $wpdb->query(\"DELETE FROM {$p}ews_employees WHERE domain_name='ach.other'\");" % json.dumps(KEEP))
 
 n_set, _ = form_nonce(adm, PAGE, 'ews_achievements_settings_save')
 adm.post('ews_achievements_settings_save', _wpnonce=n_set)

@@ -12,8 +12,12 @@ final class AchievementsSeasonTest extends TestCase
         $this->assertSame(2027, Season::firstFor('2027-01-01'));
         $this->assertSame(2027, Season::firstFor('2027-01-31'));
         $this->assertSame(2028, Season::firstFor('2027-02-01'));
-        $this->assertSame(2027, Season::fromWhenOn(2027, '2027-06-10'), 'turned off and on again: the running season goes on');
-        $this->assertSame(2027, Season::fromWhenOn(0, '2026-12-31'));
+        $this->assertSame(2027, Season::fromWhenOn(0, '', '2026-12-31'));
+        $this->assertSame(2027, Season::fromWhenOn(2027, '2027-05-02', '2027-06-10'), 'turned off and on in one year: the running season goes on');
+        $this->assertSame(2027, Season::fromWhenOn(2027, '2028-05-02', '2028-06-10'));
+        $this->assertSame(2029, Season::fromWhenOn(2027, '2026-12-30', '2028-06-10'), 'never started: not in the middle of a year');
+        $this->assertSame(2029, Season::fromWhenOn(2027, '2027-05-02', '2028-06-10'), 'off over a new year');
+        $this->assertSame(2027, Season::fromWhenOn(2027, '2026-12-28', '2026-12-30'));
     }
 
     public function testWhatKeepsABadgeFromBeingGivenAgain(): void
@@ -32,6 +36,7 @@ final class AchievementsSeasonTest extends TestCase
         $g = Season::group([$a(4, '2027'), $a(3, '2026'), $a(2, '2027-01'), $a(1, '')]);
         $this->assertSame([2027, 2026, 0], array_keys($g));
         $this->assertSame([4, 2], array_column($g[2027], 'id'));
+        $this->assertSame([2026], array_keys(Season::group([(object) ['period' => '', 'earned_at' => '2026-05-01 10:00:00']])));
     }
 
     /** @param array<string,mixed> $o */

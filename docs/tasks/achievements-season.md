@@ -225,3 +225,21 @@ Stored names stay English (project rule). `achievement_text()` maps the 8 built-
 8. **My 2026: the wording "shifts taken over for colleagues".** Swaps only exchange office and home days. Recommended: "Swaps you accepted for colleagues".
 9. **My 2026: longest streak, given that hours for the older months may not be exact?** Recommended: show it with the start date of the records, and leave it out if you know the hours or Ramadan times were different.
 10. **A badge HR gives by hand in January for last year's work?** Recommended: it counts in the new year for now; a year choice can be added later.
+
+---
+
+## Release 1 (3.31.216): what differs from the design, and the review
+
+- The corrected rules are by day: a day before 1 January 2027 keeps the old rule (`StreakRules::before()`), whatever the season.
+- `ews_achievements_season` is the switch, `ews_achievements_season_from` its first year; turned off and on inside one year the season goes on,
+  over a new year or before it started it begins like the first time.
+- The MariaDB run of `e2e_schema.py` was done by hand (10.11); CI runs it on MySQL 8.
+
+Read-only review, all findings but one part fixed: the expected Golden actions; one read of the shifts for the admin page and only last night's
+shift asked whether it still runs; a season that never started came back in the middle of a later year; turned on in January, a streak badge
+given for December's days moves to the year before; the audit row of an award names the award; wp-admin keeps the English names; a year that could
+not be filled in is reported; someone with nothing planned in a window is not followed further back. The reviewer compared the old and the new
+streak of days before 2027 on 60,000 random histories: no difference.
+
+Not done: the year beside a badge on the wp-admin employee profile (its date is there). Known: a swap badge earned in the first days of January
+before the season is turned on, with swaps of December, counts as the new year's. Turning the season on before 1 January avoids both.

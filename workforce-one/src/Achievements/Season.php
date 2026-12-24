@@ -16,10 +16,15 @@ final class Season
         return (int) substr($today, 0, 4) + (substr($today, 5, 2) === '01' ? 0 : 1);
     }
 
-    /** The first year to keep when it is turned on again: a season already running or still to come goes on. */
-    public static function fromWhenOn(int $saved, string $today): int
+    /**
+     * The first year when it is turned on: turned off and on in the same year of a season already running, that one goes on; otherwise it starts
+     * like the first time, so no year starts in its middle.
+     * @param int $saved the first year it had (0 = never on)
+     * @param string $off the day it was turned off ('' = never)
+     */
+    public static function fromWhenOn(int $saved, string $off, string $today): int
     {
-        return $saved > 0 ? $saved : self::firstFor($today);
+        return $off !== '' && self::year($off) === self::year($today) && self::active($today, $saved) ? $saved : self::firstFor($today);
     }
 
     public static function active(string $day, int $from): bool
@@ -48,7 +53,7 @@ final class Season
     public static function group(array $awards): array
     {
         $out = [];
-        foreach ($awards as $a) $out[(int) substr((string) ($a->period ?? ''), 0, 4)][] = $a;
+        foreach ($awards as $a) $out[(int) substr((string) ($a->period ?? '') ?: (string) ($a->earned_at ?? ''), 0, 4)][] = $a;   // no year yet: the one it was earned in
         krsort($out);
         return $out;
     }

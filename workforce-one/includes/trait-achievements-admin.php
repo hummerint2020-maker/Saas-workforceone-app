@@ -15,6 +15,9 @@ trait EWS_Achievements_Admin_Trait {
         exit;
     }
 
+    /** The first season if it were turned on now. */
+    private function achievement_season_next(){return Season::fromWhenOn((int)$this->option('ews_achievements_season_from'),(string)$this->option('ews_achievements_season_off'),current_time('Y-m-d'));}
+
     /** One progress column for the template, or null when the filter hides it. */
     private function achievements_admin_cell($p,$category,$defs,$show){
         if(!$show)return null;
@@ -54,7 +57,7 @@ trait EWS_Achievements_Admin_Trait {
         }
         $error=sanitize_key($_GET['achievement_error']??'');
         $this->print_template('admin/achievements',[
-            'enabled'=>$enabled,'season'=>(bool)$this->option('ews_achievements_season'),'season_from'=>Season::fromWhenOn((int)$this->option('ews_achievements_season_from'),current_time('Y-m-d')),'search'=>$search,'progress_type'=>$type,'stats'=>$stats,'rows'=>$rows,'employees'=>$employees,
+            'enabled'=>$enabled,'season'=>(bool)$this->option('ews_achievements_season'),'season_from'=>$this->achievement_season_from()?:$this->achievement_season_next(),'search'=>$search,'progress_type'=>$type,'stats'=>$stats,'rows'=>$rows,'employees'=>$employees,
             // Manual grants are stored as definitions too; they are not automatic achievements.
             'automatic'=>array_values(array_filter($defs,function($d){return $d->rule_type!=='manual';})),
             'icons'=>ManualGrant::ICONS,'styles'=>ManualGrant::STYLES,
@@ -74,9 +77,11 @@ trait EWS_Achievements_Admin_Trait {
         // Only a form that shows the season's box may change it.
         if(!empty($_POST['season_shown'])){
             $on=!empty($_POST['achievements_season']);$was=(bool)$this->option('ews_achievements_season');
-            if($on && !$was)update_option('ews_achievements_season_from',Season::fromWhenOn((int)$this->option('ews_achievements_season_from'),current_time('Y-m-d')),false);
             if($on!==$was){
+                if($on)update_option('ews_achievements_season_from',$this->achievement_season_next(),false);
+                else update_option('ews_achievements_season_off',current_time('Y-m-d'),false);
                 update_option('ews_achievements_season',$on,false);
+                if($on)$this->achievements_season_started();
                 $this->audit('achievement_season_update','settings',0,$on?'on, first season '.(int)$this->option('ews_achievements_season_from'):'off');
             }
         }
