@@ -179,7 +179,9 @@ step "Creating the database"
 progress step=database
 clpctl db:add --domainName="$DOMAIN" --databaseName="$DB_NAME" --databaseUserName="$DB_USER" --databaseUserPassword="$DB_PW"
 
-wpc() { sudo -u "$SITE_USER" -H -- wp --path="$ROOT_DIR" --quiet "$@"; }
+# From "/": run from a folder the site user cannot enter (root's /root, where SSH and cron start), WP-CLI cannot
+# start its own helpers (rewrite flush, mysqldump, sendmail) and the step fails.
+wpc() { ( cd / && sudo -u "$SITE_USER" -H -- wp --path="$ROOT_DIR" --quiet "$@" ); }
 
 step "Installing WordPress"
 progress step=wordpress
