@@ -90,6 +90,9 @@ These depend on how CloudPanel behaves on your server, so look once and tell me 
 
 - After the first site: `ls /etc/nginx/sites-enabled/` shows `<slug>.<domain>.conf`, and `ls /var/lib/mysql/`
   shows `wfo_<slug>`. The agent uses these to refuse making a site twice.
+- After the first site, the job's log line says `result: ok`. If it says `checks_failed at uploads_check`, CloudPanel's
+  WordPress vhost on your version lets PHP run from `wp-content/uploads`: new_company.sh prints the one line to add
+  in **Sites → the site → Vhost**. Tell me, and I will add it for every new site.
 - After a test removal: CloudPanel's Sites and Databases pages no longer show the test company, and
   `id wfo-<slug>` says "no such user".
 - `clpctl db:export` and `clpctl db:delete` exist on your CloudPanel version (`clpctl list`), and the site's
