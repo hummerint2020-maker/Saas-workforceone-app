@@ -167,6 +167,14 @@ log = sent()
 h = j.get('html', '').split('wfo-ai-me')[-1]
 check('...the made-up number is not in the data sent (else the next check proves nothing)', len(log) == 2 and '437' not in json.dumps(data_of(log[1])), len(log))
 check('the AI\'s words not usable: the plugin\'s own sentences are shown, and said to be its own', j.get('code') == 'ai_table' and 'employees was late on' in h and '437' not in h and 'The words above' in h, h[:600])
+# 3.31.202: the report's own year (or day, or month) is not a figure: only a date.
+queue(reply(LATE), reply({'answer': 'Lina Late was late %s times.' % DAY[:4], 'points': []}))
+st, j = ask(adm, 'who was late once more?')
+h = j.get('html', '').split('wfo-ai-me')[-1]
+check('a wrong number equal to a part of the report\'s date: withheld too', j.get('code') == 'ai_table' and '%s times' % DAY[:4] not in h, (j.get('code'), h[:300]))
+queue(reply(LATE), reply({'answer': 'Lina Late was late on %s.' % DAY, 'points': []}))
+st, j = ask(adm, 'when was that?')
+check('...and the date itself is kept', j.get('code') == 'ai_ok' and 'was late on %s.' % DAY in j.get('html', ''), j.get('code'))
 queue(reply({'query': 'attendance_totals', 'period': 'last_month', 'metric': 'attendance_rate', 'language': 'en'}), reply({'answer': 'Fine.', 'points': []}))
 st, j = ask(adm, 'attendance last month?')
 d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
