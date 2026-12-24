@@ -18,6 +18,7 @@ const queue = (...r) => { fs.writeFileSync('/tmp/ai-queue.json', JSON.stringify(
 const asked = () => +php("echo count((array)get_option('ews_e2e_ai_log',[]));");
 const LATE = { query: 'attendance_people', metric: 'late', op: 'gt', value: 0, period: 'today', sort: 'desc', language: 'en' };
 (async () => {
+  const grace = php("echo wp_json_encode(get_option('ews_grace_period',null));");
   php(`$d=WPMU_PLUGIN_DIR;if(!is_dir($d))wp_mkdir_p($d);copy('${path.join(__dirname, 'e2e_ai_reports_mu.php')}',$d.'/ews-e2e-ai-mu.php');
     file_put_contents($d.'/ews-e2e-rtl.php','<?php add_action("init",function(){if(isset($_GET["wfo_rtl"])){$GLOBALS["wp_locale"]->text_direction="rtl";}});');
     foreach(['ews_time_logs','ews_schedule','ews_company_calendar'] as $t)$wpdb->query("DELETE FROM {$p}$t");
@@ -148,6 +149,9 @@ const LATE = { query: 'attendance_people', metric: 'late', op: 'gt', value: 0, p
     check('no JavaScript errors', errors.length === 0, errors);
   } finally {
     await browser.close();
+    // The next suites get the site as the setup makes it: its employee active, its hours, nobody of ours.
+    php(`$wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name LIKE 'askb%'");$g=json_decode('${grace}',true);$g===null?delete_option('ews_grace_period'):update_option('ews_grace_period',$g,false);`);
+    execFileSync(wp[0], wp.slice(1).concat(['eval-file', path.join(__dirname, 'e2e_setup.php')]), { env: Object.assign({ S: '/tmp' }, process.env) });
     php("@unlink(WPMU_PLUGIN_DIR.'/ews-e2e-ai-mu.php');@unlink(WPMU_PLUGIN_DIR.'/ews-e2e-rtl.php');foreach(['ews_feature_ai_reports','ews_ai_reports','ews_ai_usage','ews_planner_gemini_key','ews_e2e_ai_queue','ews_e2e_ai_log'] as $o)delete_option($o);");
   }
   console.log(`\n${ok} passed, ${fail} failed`);
