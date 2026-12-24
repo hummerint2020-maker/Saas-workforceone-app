@@ -42,6 +42,7 @@ final class MemoryLeaveReturnStore implements LeaveReturnStore
         usort($c, static function ($a, $b) { return $b->id <=> $a->id; });
         return array_map(static function ($x) { return clone $x; }, array_slice($c, 0, $limit));
     }
+    public function currentChanges(array $leaveIds): array { $o = []; foreach ($leaveIds as $l) if ($c = $this->changes((int) $l, 1)) $o[(int) $l] = $c[0]; return $o; }
     public function changeCount(int $leaveId): int { return count($this->changes($leaveId, 1000)); }
     public function insertChange(array $row): int { if ($this->w('insertChange')) return 0; $id = $this->nextChange++; $this->changes[$id] = (object) (['id' => $id] + $row); return $id; }
     public function closeChange(int $id, array $set): bool { if ($this->w('closeChange')) return false; if ($this->changes[$id]->status === 'Pending') foreach ($set as $k => $v) $this->changes[$id]->$k = $v; return true; }

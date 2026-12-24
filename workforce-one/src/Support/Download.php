@@ -25,6 +25,20 @@ final class Download
         'ews_payslip_pdf', 'ews_poll_export', 'ews_schedule_pdf', 'ews_settings_export', 'ews_task_file', 'ews_whatsapp_log_export',
     ];
 
+    /** When the last file started to leave (3.31.215); 0: none. System health stops its clock there. @var float */
+    private static $started = 0.0;
+
+    /** For an export that writes its own file: call it right before the first byte goes out. */
+    public static function starting(): void
+    {
+        self::$started = microtime(true);
+    }
+
+    public static function startedAt(): float
+    {
+        return self::$started;
+    }
+
     public static function send(string $body, string $type, string $filename): void
     {
         while (ob_get_level() > 0 && @ob_end_clean()) {
@@ -37,6 +51,7 @@ final class Download
             header('X-Content-Type-Options: nosniff');
             if (!ini_get('zlib.output_compression') && ob_get_level() === 0) header('Content-Length: ' . strlen($body));
         }
+        self::starting();
         echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary file
         flush();
     }
@@ -61,6 +76,7 @@ final class Download
             header('X-Content-Type-Options: nosniff');
             if (!ini_get('zlib.output_compression') && ob_get_level() === 0) header('Content-Length: ' . strlen($body));
         }
+        self::starting();
         echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary file
         flush();
     }
@@ -90,6 +106,7 @@ final class Download
             header('Referrer-Policy: no-referrer');
             if (!ini_get('zlib.output_compression') && ob_get_level() === 0) header('Content-Length: ' . strlen($body));
         }
+        self::starting();
         echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary file
         flush();
     }

@@ -89,4 +89,12 @@ final class HealthQueryShapeTest extends TestCase
         $this->assertSame('notice', M::level(E_NOTICE));
         $this->assertSame(M::fingerprint('warning', 'a.php', 3), M::fingerprint('warning', 'a.php', 3));
     }
+
+    /** 3.31.215: only reads repeated in a loop are a finding. */
+    public function testReads(): void
+    {
+        foreach (['SELECT * FROM {p}x WHERE id=?' => true, '(SELECT a FROM b) UNION (SELECT ?)' => true, 'show tables like ?' => true, 'SELECT id FROM' => true, 'UPDATE {p}x SET' => false, 'INSERT INTO `' => false, 'DELETE FROM' => false, 'SELECTED' => false, '' => false] as $s => $want) {
+            $this->assertSame($want, Q::reads((string) $s), (string) $s);
+        }
+    }
 }

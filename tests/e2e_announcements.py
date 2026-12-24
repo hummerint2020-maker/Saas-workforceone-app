@@ -14,7 +14,7 @@ Needs tests/e2e_setup.php users (admin/admin, emp1/emp1pass) at http://127.0.0.1
 import datetime, html, json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request, uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from e2e_support import B, HERE, S, WP, Session, check, php, q, results, wp  # noqa: E402
+from e2e_support import B, HERE, S, WP, Session, check, php, q, results, wp, break_writes  # noqa: E402
 
 wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
 SAVED = os.path.join(S, 'announcements_saved.ser')
@@ -542,6 +542,41 @@ def main():
     x = [x for x in notes(ids['hr'][1]) if x['title'] == 'Paused: Lost level'][0]
     check('...and one with no permission at all is told without a link they cannot open', 'ann_act' not in x['link'] and 'correct' not in x['message'], x)
     php("update_option('ews_announce_grants',json_decode('%s',true),true);" % g0)
+
+    # One batch (3.31.215: who has read is one read for the batch): read before it, read while it runs, another round, stopped ones, a failure.
+    P = [ids['rep'], ids['out'], ids['sub']]
+    to = {'mode': 'choose', 'people[]': [x[0] for x in P]}
+    b1, b2, b3, b4 = [write(hr, title='Batch %d' % i, body='x', **to) for i in (1, 2, 3, 4)]
+    heard = lambda a: [int(php("echo (int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$p}ews_notifications WHERE entity='announcement' AND entity_id=%d AND user_id=%d\");" % (a, x[1])).splitlines()[-1]) for x in P]
+    waits = lambda a: [x['todo'] for x in q("SELECT todo FROM {p}ews_announcement_people WHERE announcement_id=%d ORDER BY FIELD(employee_id,%d,%d,%d)" % (a, *[x[0] for x in P]))]
+    owe = lambda a, todo='new': php("$wpdb->query(\"UPDATE {$p}ews_announcement_people SET todo='%s',todo_at='2020-01-01 00:00:00' WHERE announcement_id=%d\");" % (todo, a))
+    read = lambda a, x, r, ok=1: php("$wpdb->query(\"INSERT INTO {$p}ews_announcement_reads (announcement_id,employee_id,round,version,user_id,opened_at,confirmed_at) VALUES (%d,%d,%d,1,%d,NOW(),%s)\");" % (a, x[0], r, x[1], 'NOW()' if ok else 'NULL'))
+    check('(each heard of the four once)', [heard(b) for b in (b1, b2, b3, b4)] == [[1, 1, 1]] * 4, [heard(b) for b in (b1, b2, b3, b4)])
+    # b1: the first has read it. b2: round 2, the first read round 1 only. b3: important, the first only opened it, the second confirmed. b4: withdrawn.
+    php("$wpdb->query(\"UPDATE {$p}ews_announcements SET round=2 WHERE id=%d\");$wpdb->query(\"UPDATE {$p}ews_announcements SET important=1 WHERE id=%d\");$wpdb->query(\"UPDATE {$p}ews_announcements SET status='withdrawn' WHERE id=%d\");" % (b2, b3, b4))
+    read(b1, P[0], 1); read(b2, P[0], 1); read(b3, P[0], 1, 0); read(b3, P[1], 1)
+    for b in (b1, b2, b3, b4):
+        owe(b)
+    # The database refuses a notification: nothing of the batch is kept, nobody heard; the next run sends all of it, once.
+    break_writes('ews_notifications', 'INSERT')
+    drain()
+    left, none = [waits(b) for b in (b1, b2, b3, b4)], [heard(b) for b in (b1, b2, b3, b4)]
+    break_writes()
+    check('a batch the database refused: all of it still waits, nobody heard', left == [['new'] * 3] * 4 and none == [[1, 1, 1]] * 4, (left, none))
+    drain()
+    check('...tried again, four announcements in one batch: who read this round is left out, an earlier round or only opening an important one is not, a withdrawn one goes to nobody',
+          [heard(b) for b in (b1, b2, b3, b4)] == [[1, 2, 2], [2, 2, 2], [2, 1, 2], [1, 1, 1]] and all(w == [''] * 3 for w in map(waits, (b1, b2, b3, b4))), ([heard(b) for b in (b1, b2, b3, b4)], [waits(b) for b in (b1, b2, b3, b4)]))
+    drain()
+    check('...and nothing is left to send twice', [heard(b) for b in (b1, b2, b3, b4)] == [[1, 2, 2], [2, 2, 2], [2, 1, 2], [1, 1, 1]])
+    # Read by the last one, from another connection, while the batch is being sent: nobody missed, nobody twice; the reminder after it leaves them out.
+    owe(b1)
+    php('''$n=0;add_filter('query',function($s)use(&$n,$p){if(!$n&&strpos($s,'SET todo=')!==false){$n=1;$o=new wpdb(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST);
+        $o->query("INSERT INTO {$p}ews_announcement_reads (announcement_id,employee_id,round,version,user_id,opened_at,confirmed_at) VALUES (%d,%d,1,1,%d,NOW(),NOW())");}return $s;});do_action('ews_announce_send');echo $n;''' % (b1, P[2][0], P[2][1]))
+    h = heard(b1)
+    check('read by someone while the batch runs: the others hear once, that person once at most', h[:2] == [1, 3] and h[2] in (2, 3) and waits(b1) == [''] * 3 and len(q("SELECT id FROM {p}ews_announcement_reads WHERE announcement_id=%d AND employee_id=%d" % (b1, P[2][0]))) == 1, h)
+    owe(b1, 'remind')
+    drain()
+    check('...and the reminder after it goes only to who has not read it', [heard(b1)[i] - h[i] for i in range(3)] == [0, 1, 0], (h, heard(b1)))
 
     # Paused in the middle of sending: nothing is lost, nobody is told twice, and others' announcements still go.
     php("""for($i=0;$i<130;$i++){$u=wp_insert_user(['user_login'=>'anx'.$i,'user_pass'=>'x','user_email'=>'anx'.$i.'@an.example.com']);if(is_wp_error($u))$u=username_exists('anx'.$i);$wpdb->insert($p.'ews_employees',['name'=>'An X'.$i,'domain_name'=>'anx'.$i,'email'=>'anx'.$i.'@an.example.com','wp_user_id'=>$u,'active'=>1,'department_id'=>%d]);}""" % D2)

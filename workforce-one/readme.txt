@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.214
+Stable tag: 3.31.215
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.215 =
+* Fewer database reads on My requests and when an announcement is sent. A question in AI on reports ends within a minute even when Google does not answer. System health: a file's preparation and its sending are counted apart, and what waits for the AI has its own limit (another way of counting, not a faster download).
 
 = 3.31.214 =
 * On a phone, the page behind an open window no longer moves, and the window with its close button and its field stays above the keyboard. In every window of the app.

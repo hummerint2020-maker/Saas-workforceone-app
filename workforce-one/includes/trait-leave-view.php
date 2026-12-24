@@ -47,6 +47,7 @@ trait EWS_Leave_View_Trait {
 
     /** Leave return (3.31.161): each cancellation row carries the change it shows (->round), so a decision never lands on a newer one. */
     private function leave_view_rounds($entity,array $rows){
+        if($entity==='leave_cancellation')$this->leave_changes_prime(array_column($rows,'id'));
         if($entity==='leave_cancellation')foreach($rows as $r)$r->round=$this->leave_round_token((int)$r->id);
         return $rows;
     }
