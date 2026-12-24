@@ -153,10 +153,10 @@ summary = adm.req('/app/?ews_view=reports&report_type=summary&start=%s&end=%s' %
 check('...the same numbers as the Attendance Summary (2 late in the period)', d2.get('totals', {}).get('late') == 2, d2.get('totals'))
 check('...the Audit Log keeps the question and the query, not the answer', any('answered' in x and 'Who was late' in x and 'attendance_people' in x and 'were late on' not in x for x in audit('ai_report_ask')))
 
-# A number that was not sent: the words are withheld, the table stays.
-queue(reply(pick), reply({'answer': 'Lina Late was late 17 times.'}))
+# A number that was not sent: the words are withheld, the table stays. Not a number up to 31: the parts of the dates sent are allowed.
+queue(reply(pick), reply({'answer': 'Lina Late was late 437 times.'}))
 st, j = ask(adm, 'And again?')
-check('a made-up number: the words withheld, the table shown', j.get('ok') and j.get('code') == 'ai_table' and 'had a number that is not in the report' in j.get('html', '') and 'late 17 times' not in j.get('html', ''), str(j)[:300])
+check('a made-up number: the words withheld, the table shown', j.get('ok') and j.get('code') == 'ai_table' and 'had a number that is not in the report' in j.get('html', '') and 'late 437 times' not in j.get('html', ''), str(j)[:300])
 
 # A follow-up carries the conversation.
 queue(reply(dict(pick, period='custom')), reply({'answer': 'Same as before.'}))

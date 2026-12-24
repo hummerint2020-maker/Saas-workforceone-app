@@ -53,3 +53,9 @@ loosened the number check (its numbers are not allowed). The plugin's own senten
 No key was available: the instructions were not run against Gemini or Groq. `tests/ai_eval/answers.php` runs 13 questions over a
 made-up company; the owner can run it from the Actions tab ("AI evaluation", answers = yes) with the evaluation key in the
 repository's secrets.
+
+### Known gap in the number check (found 2026-12-24)
+The check allows the parts of the dates sent, so a wrong figure that equals the report's day of the month, month or year passes: on a
+report for 17 December, "late 17 times" is shown. In the main sentence this is as old as the check (the owner, 2026-11-29: "سيبها حاليا");
+since 3.31.201 it also holds for a point beside a name (`namedNumbersOk()` allows `period` and `period_label`). The table under it is always the
+plugin's own. Possible fix, not made: allow those numbers only inside a written date. The owner decides.
