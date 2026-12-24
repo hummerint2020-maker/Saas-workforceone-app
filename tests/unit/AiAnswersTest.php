@@ -175,14 +175,18 @@ final class AiAnswersTest extends TestCase
         $across = ['period' => ['start' => '2026-11-28', 'end' => '2026-12-13'], 'late' => 40];
         $ok = [
             [$day, ['Lina was late on 17 December, 50 min.', 'Thursday 17 December 2026: 50 min.', 'On December 17, 50 min late.', 'December 17, 2026: 50 min.', 'December 17th was the day.', 'the 17th of December', 'on the 17th', 'Dec. 17, 2026',
-                'on 2026-12-17: 50', 'on 17/12/2026', 'on 12/17/2026', 'يوم 17/12', 'ليلى اتأخرت ٥٠ دقيقة يوم ١٧ ديسمبر.', 'ليلى اتأخرت يوم ١٧.', '١٧ من ديسمبر', 'في ديسمبر ٢٠٢٦', 'in 2026', 'خلال سنة ٢٠٢٦', 'في شهر ١٢']],
-            [$month, ['31 late in 11–24 December 2026', '11-24 December', 'from December 11 to December 24', 'between 11 and 24 December', '٣١ تأخير في ١١–٢٤ ديسمبر ٢٠٢٦', 'من ١١ لـ٢٤ ديسمبر', 'من ١١ إلى ٢٤ ديسمبر', 'من يوم ١١ لحد يوم ٢٤ ديسمبر']],
+                'on 2026-12-17: 50', 'on 17/12/2026', 'on 12/17/2026', 'يوم 17/12', 'ليلى اتأخرت ٥٠ دقيقة يوم ١٧ ديسمبر.', 'ليلى اتأخرت يوم ١٧.', '١٧ من ديسمبر', 'في ديسمبر ٢٠٢٦', 'in 2026', 'خلال سنة ٢٠٢٦', 'في شهر ١٢',
+                'The lowest day was Thursday, December 17 (50).', 'December 17 was the day.', 'It was December 17', 'أقل يوم كان الخميس ١٧ (٥٠).', '17-12-2026', '2026/12/17', '١٧ / ١٢ / ٢٠٢٦', 'يوم ١٧ من الشهر', 'the 17th of the month']],
+            [$month, ['31 late in 11–24 December 2026', '11-24 December', 'from December 11 to December 24', 'between 11 and 24 December', '٣١ تأخير في ١١–٢٤ ديسمبر ٢٠٢٦', 'من ١١ لـ٢٤ ديسمبر', 'من ١١ إلى ٢٤ ديسمبر', 'من يوم ١١ لحد يوم ٢٤ ديسمبر',
+                'between December 11 and 24', 'December 11–24', 'من ١١ وحتى ٢٤ ديسمبر', 'من يوم ١١ لـ٢٤', "11\u{2011}24 December", '١١ـ٢٤ ديسمبر']],
             [$across, ['40 in 28 November – 13 December 2026', 'from 28 November to 13 December', 'من ٢٨ نوفمبر لـ١٣ ديسمبر ٢٠٢٦']],
         ];
         $no = [
             [$day, ['Lina was late 17 times.', 'ليلى اتأخرت ١٧ مرة', '17 people were late', 'late 12 times', 'late 2026 times', 'ليلى اتأخرت ١٧ مرة يوم ١٧ ديسمبر', 'In December 17 people were late', 'في ديسمبر ١٧ موظف اتأخروا', 'كل يوم ١٧ موظف', 'every day 17 left',
-                'for the 17th time', '17%', '12/17 of them', 'شهر ١٢ مرة', '17 may have been late', 'on 18 December', 'on 17 November', 'on 17 December 2025', 'يوم ١٨ ديسمبر']],
-            [$month, ['24 late in 11–24 December', '١١ اتأخروا', 'من ١١ لـ٢٥ ديسمبر', '11–24 people']],
+                'for the 17th time', '17%', '12/17 of them', 'شهر ١٢ مرة', '17 may have been late', 'on 18 December', 'on 17 November', 'on 17 December 2025', 'يوم ١٨ ديسمبر',
+                // The review: a date taken out never joins the word before it to the number after it; a count is not the start of a range.
+                'يوم ١٧ ديسمبر ١٧ اتأخروا', 'يوم ١٧/١٢ ١٧ اتأخروا', 'day 17 December 17 were late', 'Late arrivals: 17 – 17 December 2026', 'On December 17 of them were late', 'يوم ١٧ من الموظفين اتأخروا', 'the 17th consecutive late day', 'a total of 2026 sign-ins', 'In December 17.']],
+            [$month, ['24 to 11 December', 'من يوم ١١ لـ٢٥', '24 late in 11–24 December', '١١ اتأخروا', 'من ١١ لـ٢٥ ديسمبر', '11–24 people']],
         ];
         foreach ($ok as [$sent, $texts]) foreach ($texts as $t) $this->assertTrue(A::figuresOk($t, $sent), $t);
         foreach ($no as [$sent, $texts]) foreach ($texts as $t) $this->assertFalse(A::figuresOk($t, $sent), $t);

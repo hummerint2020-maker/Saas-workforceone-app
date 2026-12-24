@@ -66,7 +66,15 @@ check (the owner, 2026-11-29: "سيبها حاليا"); since 3.31.201 also in a
 - `ReportAnswer::figures()` and `figuresOk()`: the numbers sent without the dates' parts. Used by `read()` (the main sentence and the
   weekly summary), each point and `namedNumbersOk()` (dates of the period, the person's row and facts only).
 - `allowed()` stays for call 1's clarifying question and suggestion: a question about a date states no figure.
+- A date taken out leaves a mark, not a space, and the days of a range must go up: "يوم ١٧ ديسمبر ١٧ اتأخروا" and "17 – 17 December" keep
+  their count (review).
 - A date the patterns do not know has its numbers checked as figures: the words are then withheld and the plugin's own are shown. It
   fails on the safe side.
 - Not changed: 0 to 10 are always allowed in the main sentence and in a point that names nobody ("two of them"), so a wrong small
   number there is not caught.
+- Known limit: a count written straight after a date word, with no counted word after it ("يوم ١٧ اتأخروا" for 17 people), reads as the
+  date. A sentence cannot be told apart there.
+
+**Review (read-only, 2026-12-24):** 6 findings. Fixed: the count after a removed date (1), month-first English dates (2), other date
+forms (3), a count read as the start of a range (4), more counted words (5). Not changed: a number in a name beside a month word (6),
+which is taken out of the data and of the text alike.
