@@ -79,16 +79,22 @@ again had 14 s, now 19, and is one request by rule, not by the time left.
 
 1. **The failure rate lost its old loads: right.** A file's rows from before 3.31.215 were left out whole but for their PHP fatals, so an HTTP 500
    without one was not counted. Now every load and every failure of the 7 days counts for the failure rate, both over the same loads (`n`,
-   `failed`); the times have a count of their own (`timed_n`), of the loads whose time can be compared. "Slow" asks for enough of those, and says
-   that number. The stored rows are only read. Tests: 6 failures with HTTP 500 among 50 old slow loads, then 60 healthy ones on 3.31.215: the
+   `failed`); the times have a count of their own (`timed_n`), of the loads whose time can be compared. "Slow" asks for enough of those, and is
+   ranked by them. The stored rows are only read. Tests: 6 failures with HTTP 500 among 50 old slow loads, then 60 healthy ones on 3.31.215: the
    failure rate is found and nothing is said of the time; the same 6 among 1,050: no finding; the old row is as it was.
 2. **Golden on main (run 51580045924, 21 pages): the clock, not the code or the data.** The run read its pages from 11:57 to 12:05 UTC. WordPress
    changes every form's security code (nonce) at 00:00 and 12:00 UTC, and that fell inside the second reading of the *old*
    code, so its last 21 pages differed from the first reading. Shown on a test site with the clock moved over 12:00: the harness as it was fails the same way, and the two readings are the same once
-   those codes are masked. Now, only when 00:00 or 12:00 UTC passed in between, the pages that differ are read again on all three sides and
-   compared in full. Nothing is masked and no page is skipped: with the clock over 12:00, a page that is really unstable and a page the new
-   code really changes both still fail; without the clock, as before.
+   those codes are masked. Now, when 00:00 or 12:00 UTC passed while the pages were read, all the readings are thrown away and every page
+   is read again on every side, once, then judged as in any other run. Nothing is masked and no page is excused: with the clock over 12:00, a page
+   that is different on every load and a page the new code really changes both still fail. (The first version read only the differing pages again; the
+   review below showed that a page that changes by the minute could pass that way.)
 3. **Attendance:** nothing changed here; the cause of Sign In / Out stays a separate question (Open, above).
+
+## Review of this round (read-only)
+
+The failure rate: no bug found. Fixed: Golden reads everything again, not only the differing pages (above); a sentence here that was not true; a
+unit test for the number and the rank of "slow".
 
 ## Notes
 

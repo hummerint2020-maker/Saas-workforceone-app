@@ -240,32 +240,28 @@ try:
 
     pages = {}
     sessions = None
-    t0 = tick()
-    for side, target in (('base', BASE), ('base2', BASE), ('head', HEAD)):
-        point(target)
-        restore()
-        start()
-        # One login for all sides: the same session, so the same nonces on every page.
-        if sessions is None:
-            sessions = {'admin': Session('admin', 'admin'), 'emp1': Session('emp1', 'emp1pass'),
-                        'gdmgr': Session('gdmgr', 'gdmgr-pass'), 'gdreq': Session('gdreq', 'gdreq-pass'), 'acomar': Session('acomar', 'acomar-pass'), 'atrmgr': Session('atr_mgr', 'atr_mgr-pass'), 'cxhr': Session('cxhr', 'cxhr-pass')}
-        pages[side] = render(side, sessions, ctx)
-        stop()
-        os.makedirs(os.path.join(S, 'golden-pages', side), exist_ok=True)
-        for i, (html, _q, _st) in pages[side].items():
-            open(os.path.join(S, 'golden-pages', side, '%02d.html' % i), 'w').write(html)
-    # The two readings of the old code fell on both sides of a nonce tick (the push of 2026-12-24 ran over 12:00 UTC: 21 pages): they say nothing,
-    # so those pages are read again on all three sides, and those readings are the ones compared. Without a tick in between, a page the old code
-    # gives twice in two ways still fails below: nothing in the pages themselves is overlooked.
-    crossed = [i for i in pages['head'] if pages['base'][i][0] != pages['base2'][i][0]] if tick() != t0 else []
-    if crossed:
-        print('A nonce tick (00:00 / 12:00 UTC) passed while the pages were read: %d read again on all sides' % len(crossed))
+    # When a nonce tick passes while the pages are read (the push of 2026-12-24 ran over 12:00 UTC: 21 pages), the readings on its two sides say
+    # nothing about each other: all of them are thrown away and every page is read again on every side, once, in the same order. The checks below
+    # see one whole set of readings, as in any other run; no page is excused.
+    for again in (False, True):
+        t0 = tick()
         for side, target in (('base', BASE), ('base2', BASE), ('head', HEAD)):
             point(target)
             restore()
             start()
-            pages[side].update(render(side, sessions, ctx, set(crossed)))
+            # One login for all sides: the same session, so the same nonces on every page.
+            if sessions is None:
+                sessions = {'admin': Session('admin', 'admin'), 'emp1': Session('emp1', 'emp1pass'),
+                            'gdmgr': Session('gdmgr', 'gdmgr-pass'), 'gdreq': Session('gdreq', 'gdreq-pass'), 'acomar': Session('acomar', 'acomar-pass'), 'atrmgr': Session('atr_mgr', 'atr_mgr-pass'), 'cxhr': Session('cxhr', 'cxhr-pass')}
+            pages[side] = render(side, sessions, ctx)
             stop()
+            os.makedirs(os.path.join(S, 'golden-pages', side), exist_ok=True)
+            for i, (html, _q, _st) in pages[side].items():
+                open(os.path.join(S, 'golden-pages', side, '%02d.html' % i), 'w').write(html)
+        if tick() == t0:
+            break
+        if not again:
+            print('A nonce tick (00:00 / 12:00 UTC) passed while the pages were read: all of them are read again on every side')
     # A page that differs is fetched once more on both sides (a clock boundary between two sides is not a difference).
     differ = [i for i in pages['head'] if pages['base'][i][0] != pages['head'][i][0] and pages['base'][i][0] == pages['base2'][i][0]]
     if differ:

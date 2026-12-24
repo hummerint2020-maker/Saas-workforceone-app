@@ -147,5 +147,8 @@ final class HealthFindingsTest extends TestCase
         $slow = $this->route(14);
         $this->assertSame([], $this->rules(['routes' => ['post:ews_announce_file' => ['n' => 100, 'timed_n' => 5] + $slow]]), 'too few times to judge');
         $this->assertSame(['slow:post:ews_announce_file' => 'slow'], $this->rules(['routes' => ['post:ews_announce_file' => ['timed_n' => 100] + $slow]]));
+        $f = F::evaluate(['routes' => ['post:ews_announce_file' => ['n' => 1000, 'timed_n' => 30] + $slow]], $this->s());
+        $this->assertSame(30, $f[0]['args']['n'], 'it is a finding about the 30 loads with a time');
+        $this->assertSame(30.0 * ($f[0]['args']['p95'] - $f[0]['args']['limit']), $f[0]['impact'], 'and it is ranked by them');
     }
 }
