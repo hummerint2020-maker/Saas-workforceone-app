@@ -236,6 +236,7 @@ def follow(sess, value):
     return st, json.loads(body)
 
 
+php("delete_user_option(get_user_by('login','admin')->ID,'ews_ai_uses');")   # this suite asks more than the 20 a day
 uses = lambda: php("$u=get_user_option('ews_ai_uses',get_user_by('login','admin')->ID); echo (int)($u['n']??0);").strip()
 queue(reply(dict(pick, metric='commitment_rate', op='none', value=0, limit=1, sort='asc')), reply({'answer': 'Three of them.'}))
 st, j = ask(adm, 'Who is the least committed that day?')

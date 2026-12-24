@@ -259,3 +259,16 @@ A real iPhone (Safari and installed app) needs a manual check of keyboard and ba
 - /home/user/WFplugin/workforce-one/assets/js/report-ask.js
 - /home/user/WFplugin/workforce-one/assets/css/app-ai.css
 - /home/user/WFplugin/workforce-one/src/Ai/AnswerCard.php (new)
+
+---
+
+# What was built (3.31.213)
+
+As designed, with these differences:
+
+- `headline()` stays inside `air_labels()`. The card reads the values already stored with the answer, so what the AI is sent does not change.
+- Digits follow the page's language alone, not the question's.
+- A ranking where nobody had a day on time says "Never on time", not "0 days".
+- The no-JavaScript path uses `:target` (`#wfo-ai-sheet`), as designed; the redirect after a question lands there.
+
+Not proved here: the keyboard and the Back swipe on a real iPhone.
