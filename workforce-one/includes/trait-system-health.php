@@ -667,15 +667,16 @@ trait EWS_System_Health_Trait {
         // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             $route=(string)$r['route'];$recent=$r['day']>=$day(2);$week=$r['day']>=$day(6);
             $x=$routes[$route]??null;
-            if(!$x)$x=['n'=>0,'failed'=>0,'fatal'=>0,'hist'=>Stats::empty(),'ms_max'=>0,'pq_sum'=>0,'pq_n'=>0,'mem_pct'=>0,'max_repeat'=>0,'repeat_caller'=>'','rh'=>Stats::empty(),'rn'=>0,'bh'=>Stats::empty(),'bn'=>0,'rv'=>'','bv'=>'']+array_fill_keys($this->health_split_columns(),0);
-            // Before the two were counted apart, a file's time was both: never put beside today's (3.31.215). What else happened still counts.
+            if(!$x)$x=['n'=>0,'timed_n'=>0,'failed'=>0,'fatal'=>0,'hist'=>Stats::empty(),'ms_max'=>0,'pq_sum'=>0,'pq_n'=>0,'mem_pct'=>0,'max_repeat'=>0,'repeat_caller'=>'','rh'=>Stats::empty(),'rn'=>0,'bh'=>Stats::empty(),'bn'=>0,'rv'=>'','bv'=>'']+array_fill_keys($this->health_split_columns(),0);
+            // Before the two were counted apart, a file's time was both: never put beside today's (3.31.215). Its loads and what went wrong
+            // in them still count, for the whole week: only its times (timed_n, the histogram, the longest, the split) are left out.
             if(isset($sends[$route]) && version_compare((string)$r['version'],Routes::SEND_SINCE,'<')){
-                if($week){$x['fatal']+=(int)$r['fatal'];$x['pq_sum']+=(int)$r['pq_sum'];$x['pq_n']+=(int)$r['pq_n'];$x['mem_pct']=max($x['mem_pct'],(int)$r['mem_pct_max']);}
+                if($week){$x['n']+=(int)$r['n'];$x['failed']+=(int)$r['failed'];$x['fatal']+=(int)$r['fatal'];$x['pq_sum']+=(int)$r['pq_sum'];$x['pq_n']+=(int)$r['pq_n'];$x['mem_pct']=max($x['mem_pct'],(int)$r['mem_pct_max']);}
                 $routes[$route]=$x;
                 continue;
             }
             if($week){
-                $x['n']+=(int)$r['n'];$x['failed']+=(int)$r['failed'];$x['fatal']+=(int)$r['fatal'];$x['hist']=Stats::merge($x['hist'],$hist($r));
+                $x['n']+=(int)$r['n'];$x['timed_n']+=(int)$r['n'];$x['failed']+=(int)$r['failed'];$x['fatal']+=(int)$r['fatal'];$x['hist']=Stats::merge($x['hist'],$hist($r));
                 $x['ms_max']=max($x['ms_max'],(int)$r['ms_max']);$x['pq_sum']+=(int)$r['pq_sum'];$x['pq_n']+=(int)$r['pq_n'];$x['mem_pct']=max($x['mem_pct'],(int)$r['mem_pct_max']);
                 foreach($this->health_split_columns() as $c)$x[$c]+=(int)($r[$c]??0);
             }

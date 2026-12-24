@@ -137,4 +137,15 @@ final class HealthFindingsTest extends TestCase
             $this->assertSame([1, 9000], [count($f), $f[0]['args']['ms']]);
         }
     }
+
+    /** 3.31.215: failures are counted over every load, times only over those that can be compared. */
+    public function testFailuresAndTimesHaveTheirOwnLoads(): void
+    {
+        $run = function (array $o): array { return $this->rules(['routes' => ['post:ews_announce_file' => $this->route(0, $o)]]); };
+        $this->assertSame(['fail_rate:post:ews_announce_file' => 'fail_rate'], $run(['n' => 100, 'timed_n' => 60, 'failed' => 5]), '5 in 100, the failures all in loads without a comparable time');
+        $this->assertSame([], $run(['n' => 1000, 'timed_n' => 60, 'failed' => 5]), 'over all of them it is under the limit');
+        $slow = $this->route(14);
+        $this->assertSame([], $this->rules(['routes' => ['post:ews_announce_file' => ['n' => 100, 'timed_n' => 5] + $slow]]), 'too few times to judge');
+        $this->assertSame(['slow:post:ews_announce_file' => 'slow'], $this->rules(['routes' => ['post:ews_announce_file' => ['timed_n' => 100] + $slow]]));
+    }
 }

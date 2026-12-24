@@ -11,7 +11,7 @@ snapshot, a PHP server is started, and every page of pages.json is fetched with 
 Usage: WP_CLI="wp --path=/path/to/wp" python3 tests/golden/run.py <state-dir> --base <base-plugin-dir> [--keep]
 Needs the port 8080 free (it starts and stops its own server) and the tests/e2e_setup.php users. Never on a real site.
 """
-import difflib, json, os, re, shlex, subprocess, sys, time, urllib.parse
+import difflib, json, math, os, re, shlex, subprocess, sys, time, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TESTS = os.path.dirname(HERE)
@@ -120,6 +120,11 @@ def normalise(html):
     for pat, to in CFG['normalise']:
         html = re.sub(pat, to, html)
     return html
+
+
+def tick():
+    """WordPress's nonce tick: every nonce on every page changes at 00:00 and 12:00 UTC (wp_nonce_tick(), half of nonce_life)."""
+    return math.ceil(time.time() / 43200)
 
 
 def render(side, sessions, ctx, only=None):
@@ -235,6 +240,7 @@ try:
 
     pages = {}
     sessions = None
+    t0 = tick()
     for side, target in (('base', BASE), ('base2', BASE), ('head', HEAD)):
         point(target)
         restore()
@@ -248,6 +254,18 @@ try:
         os.makedirs(os.path.join(S, 'golden-pages', side), exist_ok=True)
         for i, (html, _q, _st) in pages[side].items():
             open(os.path.join(S, 'golden-pages', side, '%02d.html' % i), 'w').write(html)
+    # The two readings of the old code fell on both sides of a nonce tick (the push of 2026-12-24 ran over 12:00 UTC: 21 pages): they say nothing,
+    # so those pages are read again on all three sides, and those readings are the ones compared. Without a tick in between, a page the old code
+    # gives twice in two ways still fails below: nothing in the pages themselves is overlooked.
+    crossed = [i for i in pages['head'] if pages['base'][i][0] != pages['base2'][i][0]] if tick() != t0 else []
+    if crossed:
+        print('A nonce tick (00:00 / 12:00 UTC) passed while the pages were read: %d read again on all sides' % len(crossed))
+        for side, target in (('base', BASE), ('base2', BASE), ('head', HEAD)):
+            point(target)
+            restore()
+            start()
+            pages[side].update(render(side, sessions, ctx, set(crossed)))
+            stop()
     # A page that differs is fetched once more on both sides (a clock boundary between two sides is not a difference).
     differ = [i for i in pages['head'] if pages['base'][i][0] != pages['head'][i][0] and pages['base'][i][0] == pages['base2'][i][0]]
     if differ:

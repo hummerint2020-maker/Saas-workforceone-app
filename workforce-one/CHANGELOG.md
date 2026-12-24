@@ -14,7 +14,8 @@ Less work, shorter waits:
 
 Counted another way (nothing is faster for that):
 - A file sent through `Support\Download`: the time is until it is ready and starts to leave (preparation); sending it to the reader is a row
-  of its own, "(sending the file)". Times from before this release are not compared with these. The WhatsApp log and the Attendance sample still count both together.
+  of its own, "(sending the file)". Times from before this release are not compared with these. The loads and failures of those days still
+  count in the failure rate. The WhatsApp log and the Attendance sample still count both together.
 - Actions that wait for an AI are held to the limit of heavy operations (20 s), not to a page's (2 s).
 - "The same query N times" counts reads only. Slow queries and many queries in one load still count every query, writes too.
 - Five actions have names on the screen.

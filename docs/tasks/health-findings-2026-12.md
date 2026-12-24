@@ -75,6 +75,21 @@ The budget was claimed for the planner too; the duration was missing from the Au
 also hid its old fatal errors; the page called old times preparation time; one export counted its Excel and its CSV differently; the pick asked
 again had 14 s, now 19, and is one request by rule, not by the time left.
 
+# Fourth review (Codex, final, of 4ea97e6; passed on by the owner)
+
+1. **The failure rate lost its old loads: right.** A file's rows from before 3.31.215 were left out whole but for their PHP fatals, so an HTTP 500
+   without one was not counted. Now every load and every failure of the 7 days counts for the failure rate, both over the same loads (`n`,
+   `failed`); the times have a count of their own (`timed_n`), of the loads whose time can be compared. "Slow" asks for enough of those, and says
+   that number. The stored rows are only read. Tests: 6 failures with HTTP 500 among 50 old slow loads, then 60 healthy ones on 3.31.215: the
+   failure rate is found and nothing is said of the time; the same 6 among 1,050: no finding; the old row is as it was.
+2. **Golden on main (run 51580045924, 21 pages): the clock, not the code or the data.** The run read its pages from 11:57 to 12:05 UTC. WordPress
+   changes every form's security code (nonce) at 00:00 and 12:00 UTC, and that fell inside the second reading of the *old*
+   code, so its last 21 pages differed from the first reading. Shown on a test site with the clock moved over 12:00: the harness as it was fails the same way, and the two readings are the same once
+   those codes are masked. Now, only when 00:00 or 12:00 UTC passed in between, the pages that differ are read again on all three sides and
+   compared in full. Nothing is masked and no page is skipped: with the clock over 12:00, a page that is really unstable and a page the new
+   code really changes both still fail; without the clock, as before.
+3. **Attendance:** nothing changed here; the cause of Sign In / Out stays a separate question (Open, above).
+
 ## Notes
 
 - The photo of an announcement stays `no-store` (3.31.91: private photos are never kept by the browser), so each opening downloads it again.
