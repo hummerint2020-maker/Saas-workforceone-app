@@ -33,13 +33,13 @@ final class AiGroqTest extends TestCase
     public function testANamedMonthSetsThePeriod(): void
     {
         $c = $this->ctx();
-        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'this_month'], $c, 'نسبة الحضور في أكتوبر؟');
+        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'this_month', 'metric' => 'attendance_rate'], $c, 'نسبة الحضور في أكتوبر؟');
         $this->assertSame(['2026-10-01', '2026-10-31'], [$p['start'], $p['end']]);
-        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'last_month'], $c, 'Attendance in December');
+        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'last_month', 'metric' => 'attendance_rate'], $c, 'Attendance in December');
         $this->assertSame(['2026-12-01', '2026-12-03'], [$p['start'], $p['end']]);   // the current month: up to today
-        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'custom', 'start' => '2026-10-05', 'end' => '2026-10-10'], $c, 'الأسبوع الأول من أكتوبر');
+        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'custom', 'start' => '2026-10-05', 'end' => '2026-10-10', 'metric' => 'attendance_rate'], $c, 'الأسبوع الأول من أكتوبر');
         $this->assertSame(['2026-10-05', '2026-10-10'], [$p['start'], $p['end']]);   // a narrower range is kept
-        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'this_month'], $c, 'Attendance in March');
+        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'this_month', 'metric' => 'attendance_rate'], $c, 'Attendance in March');
         $this->assertSame('2026-03-01', $p['start']);
     }
 
@@ -55,7 +55,7 @@ final class AiGroqTest extends TestCase
         $this->assertSame(5, Q::validate(['query' => 'attendance_people', 'metric' => 'late', 'limit' => 20], $c, 'أول 5 موظفين اتأخروا')['display_limit']);
         $this->assertSame(PHP_INT_MAX, Q::validate(['query' => 'attendance_people', 'metric' => 'late'], $c, 'مين اتأخر؟')['display_limit']);
         // Without the question (as before 3.31.175.3) nothing is overridden.
-        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'this_month'], $c);
+        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'this_month', 'metric' => 'attendance_rate'], $c);
         $this->assertSame(['attendance_totals', '2026-12-01'], [$p['query'], $p['start']]);
         $this->assertArrayNotHasKey('display_limit', $p);
     }
@@ -75,9 +75,9 @@ final class AiGroqTest extends TestCase
         $p = Q::validate(['query' => 'attendance_people', 'metric' => 'late'], $c, 'Rank employees by how many times they were late');
         $this->assertSame(['', null], [$p['op'], $p['value']]);
         // 4. A range ending in a month, and a person called June.
-        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'custom', 'start' => '2026-10-01', 'end' => '2026-11-30'], $c, 'attendance in the two months ending in november');
+        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'custom', 'start' => '2026-10-01', 'end' => '2026-11-30', 'metric' => 'attendance_rate'], $c, 'attendance in the two months ending in november');
         $this->assertSame(['2026-10-01', '2026-11-30'], [$p['start'], $p['end']]);
-        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'this_month', 'employee_name' => 'June'], $c, 'Attendance for June');
+        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'this_month', 'employee_name' => 'June', 'metric' => 'attendance_rate'], $c, 'Attendance for June');
         $this->assertSame('2026-12-01', $p['start']);
         // 8. Every working day stops at yesterday.
         $p = Q::validate(['query' => 'attendance_totals', 'period' => 'this_month'], $c, 'مين حضر في ميعاده كل ايام الشغل الشهر ده');

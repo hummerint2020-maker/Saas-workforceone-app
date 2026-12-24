@@ -1,5 +1,54 @@
 # Changelog
 
+## 3.31.214
+### Windows on an iPhone: the page behind no longer moves (owner, 2026-12-24, trying 3.31.213; docs/tasks/ai-ask-sheet.md)
+- With the keyboard up, a scroll in an open window moved the page behind it, and the window's head with its close button went off the screen.
+  Fixed in one place for every window of the app (`assets/js/workforce-one.js`, `app-shell.css`): the page is held while a window is open and
+  put back where it was; a finger moves only what scrolls; the window stays in the part of the screen that is seen.
+- The page no longer shows between a sheet and the keyboard.
+- The AI box: its outlines take the company's colour; the small print is hidden while the keyboard is up, to leave room for the conversation.
+- Touch screens only; on a computer only the AI box's outlines change.
+
+## 3.31.213
+### AI on reports as a chat sheet (owner's choice B, 2026-12-24; docs/tasks/ai-ask-sheet.md, docs/mockups/ai-ask)
+- In the Reports page: one bar and one row of ready questions. They open a sheet: from the bottom on a phone, at the side on a computer. It
+  opens at the last answer, the field stays at the bottom, and a phone's Back button closes it.
+- An answer shows the figure or the name first (`src/Ai/AnswerCard.php`, from the stored result), then the sentence, a few bars or lines, and
+  how the question was read. The full table is closed under "All the figures", with the measure asked for first.
+- Buttons after the last answer (`src/Ai/AskButtons.php`): the period before, compared, who, by department... The plugin computes them: no AI
+  and no daily question (owner). The page sends only the button's key, checked against what that answer offers.
+- A ready question or a suggestion is asked at once. All of them are in Egyptian Arabic; the overtime one shows only while overtime is on.
+- Arabic-Indic digits in the card, the table and the dates on an Arabic page. "What is sent?" opens the full sentence.
+- Fixed: requests grouped by kind showed the kind's code.
+- Without JavaScript the sheet shows in the page and everything is a form.
+
+## 3.31.212
+### AI on reports: more questions about attendance (owner, 2026-12-23: "who is the most committed, or the most not committed")
+- Commitment: days on time out of the days they had to come. Late and absent days both lower it; leave does not count. The punctuality
+  rate leaves absence out, so someone absent half the month could come first. With the same rate, more days decide.
+- "Not committed" is the lowest first, whatever the AI picked. "Committed to the times" (بالمواعيد) stays the punctuality rate.
+- Time worked: who worked the most hours, and totals by department.
+- "Who came" (مين حضر) counts everyone who came; it used to leave out who came late. "Never absent" leaves out someone on leave the whole time.
+- The explanation of a long list no longer goes missing: the model's thinking used up the room for its words.
+- A ranking names who comes next with their figures, shows everyone equal in the last place, and "which department" shows them all.
+- Four more ready questions in the box. The two measures show only when asked about; the other tables keep their columns.
+
+## 3.31.211
+### AI on reports understands the question (owner, 2026-12-23: "its answers are bad"; docs/tasks/ai-understanding.md)
+- The cause: the lighter models left fields out of what they picked, and a missing measure was read as the attendance rate, so another
+  question was answered. The fields that decide the answer are now required, a missing measure is never guessed, and the instruction is
+  shorter and in steps, with the measures beside each query.
+- New `src/Ai/PickRepair.php`: small slips are put right by fixed rules before the strict check (a measure of the neighbouring report, a
+  department by its Arabic or English name, one day by date or weekday for every report, "this week" picked as last week, a period past
+  today). What cannot be put right is asked once more, in the same question. A weekday that is also today is asked about, once.
+- "Who was late the most" and "which department" name who is first, with everyone who is equal, instead of a count of rows. Leave by
+  department or team is computed (it used to be one total).
+- **Comparisons give other numbers than before:** a week is compared with the same days of the week before, a whole month with the whole
+  month before, and this month so far with the same days of last month.
+- Under each answer: how the question was read (measure, condition, order, period, compared with), and a note when the period was cut to today.
+- A period over 3 months says so. The Audit Log keeps the fixed values of a pick that was refused.
+- Evaluation: a busy provider is asked again and counted apart; 36 more questions, with requests and the schedule.
+
 ## 3.31.210
 ### Files on an iPhone (owner, 2026-12-23: "I export, open it in Excel, and cannot get back to the app")
 - Every file the plugin makes (Excel, CSV, PDF, a task's attachment) opens in the phone's share sheet over the page: open it in Excel, save it, send

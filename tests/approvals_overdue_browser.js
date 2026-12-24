@@ -113,6 +113,7 @@ const TABLES = "['ews_approval_workflows','ews_approval_workflow_steps','ews_lea
     const bar = await page.evaluate(() => { const b = document.querySelector('[data-apv-bulk]').getBoundingClientRect(), t = document.querySelector('.wfo-tabbar').getBoundingClientRect(); return [Math.round(b.bottom), Math.round(t.top || innerHeight), document.querySelector('[data-apv-bulk-go]').textContent]; });
     check('the button says how many, above the tab bar', bar[2] === 'Approve 2' && bar[0] <= bar[1], bar);
     if (process.env.AO_SHOTS) await page.screenshot({ path: `${process.env.AO_SHOTS}/ao-select.png` });
+    await page.waitForTimeout(1100);   // decisions are kept to the second: the rejection above must not share it with these two
     await Promise.all([page.waitForURL(/apv_bulk=/), page.locator('[data-apv-bulk-go]').click()]);
     check('both are approved: the message, and both are in the last decisions', /2 requests approved/.test(await page.locator('.wfo-apv-toast').innerText()) && await karim.count() === 0 && (await page.locator('[data-decision]').allInnerTexts()).slice(0, 2).every(t => /Karim Adel|Mostafa Ali/.test(t)), await page.locator('.wfo-apv-toast').allInnerTexts());
     await Promise.all([page.waitForNavigation(), page.getByRole('link', { name: 'Show older' }).click()]); await page.waitForTimeout(150);

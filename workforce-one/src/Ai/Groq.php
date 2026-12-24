@@ -20,6 +20,7 @@ final class Groq
         $schema['type'] = 'object';
         foreach ($schema['properties'] as &$property) $property['type'] = strtolower($property['type']);
         unset($property);
+        unset($schema['propertyOrdering']);   // Gemini's own word (3.31.211)
         $schema['additionalProperties'] = false;
         return [
             'model' => self::MODEL,

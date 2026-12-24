@@ -124,9 +124,9 @@ trait EWS_Ai_Trait {
         return $sealed===''?'':(string)SecretBox::open($sealed,$this->ai_groq_secret());
     }
 
-    private function ai_ask_report($provider,$instruction,array $data,array $schema,$deadline){
+    private function ai_ask_report($provider,$instruction,array $data,array $schema,$deadline,$tokens=1024){
         if($provider==='gemini'){
-            $r=$this->ai_gemini_ask(function($model)use($instruction,$data,$schema){return Gemini::body($instruction,$data,$schema,$model);},45,$deadline);
+            $r=$this->ai_gemini_ask(function($model)use($instruction,$data,$schema,$tokens){return Gemini::body($instruction,$data,$schema,$model,$tokens);},45,$deadline);
             $r['json']=Gemini::json($r['body']);
             return $r;
         }

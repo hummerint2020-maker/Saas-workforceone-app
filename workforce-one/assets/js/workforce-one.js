@@ -587,3 +587,97 @@ document.addEventListener("DOMContentLoaded",function(){if(document.querySelecto
     });
     window.addEventListener("pageshow",clear);
 })();
+
+/* The page behind an open window stays where it is, and the window stays above the keyboard (owner, 2026-12-24, from their iPhone).
+   One place for every window of the app: the sheets and the More menu (<dialog>), and the older ones made of a <div>.
+   - An iPhone moves the page under an open window once the keyboard is up, whatever its overflow says. So while a window is open the page
+     is fixed in place, and put back where it was after; a finger on something that does not scroll moves nothing.
+   - The keyboard covers the page without making it smaller, and the iPhone slides what is seen down it. The part that is seen is given to
+     app-shell.css (html.wfo-kb, --wfo-kb-*), which keeps the window inside it.
+   Touch screens only; the rules for a computer are in app-shell.css. */
+(function(){
+    var OVER="dialog[open],.ews-ux-modal,.ews-modal-backdrop,.ews-profile-modal-backdrop,.ews-face-modal,.ews-fi-drawer,.ews-location-gate,.ews-file-box,.wfo-om-dialog,.wfo-photo-view,.wfo-attg-scrim";
+    var root=document.documentElement,held=null,tick=0,v=window.visualViewport,ruler=null,last=0;
+    function touch(){return !!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches);}
+    function isOver(){return Array.prototype.some.call(document.querySelectorAll(OVER),function(e){return e.getClientRects().length>0;});}
+    /* The first thing from e up to the page that can still scroll the way a finger goes (dx, dy; both 0: up or down at all). */
+    function scroller(e,dx,dy){
+        for(;e&&e!==document.body&&e!==root;e=e.parentElement){
+            var s=getComputedStyle(e);
+            if(Math.abs(dx)>Math.abs(dy)){
+                if(/auto|scroll/.test(s.overflowX)&&e.scrollWidth>e.clientWidth+1)return e;
+            }else if(/auto|scroll/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+1
+                &&(dy<=0||e.scrollTop>0)&&(dy>=0||e.scrollTop+e.clientHeight<e.scrollHeight-1))return e;
+        }
+        return null;
+    }
+    /* Anything around e that scrolls, either way. */
+    function scrolls(e){return !!(scroller(e,0,-1)||scroller(e,0,1)||scroller(e,1,0));}
+    var from=null;
+    function down(e){from=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;}
+    function still(e){
+        if(!from||e.touches.length>1||!e.cancelable||(v&&v.scale>1.01))return;   // two fingers, or a zoomed page: theirs to move
+        var t=e.target.nodeType===1?e.target:e.target.parentElement,p=e.touches[0],dx=p.clientX-from.x,dy=p.clientY-from.y;
+        if(!t||t.matches("input[type=range]"))return;
+        // The dimmed part around a <dialog> counts as the dialog itself.
+        var r=t.nodeName==="DIALOG"?t.getBoundingClientRect():null;
+        if(!r||(from.x>=r.left&&from.x<=r.right&&from.y>=r.top&&from.y<=r.bottom)){
+            // Stopping a finger's first move stops the whole swipe, so a move too small to have a direction is let through.
+            if(Math.abs(dx)<5&&Math.abs(dy)<5?scrolls(t):scroller(t,dx,dy))return;
+        }
+        e.preventDefault();
+    }
+    /* The keyboard, judged by the height alone: once the iPhone slides the page, nothing is left "under" what is seen. */
+    function fit(){
+        // The ruler is as tall as what a window is placed against: with Safari's bar hidden that is more than the page says.
+        var page=ruler?ruler.offsetHeight:0,up=held!==null&&!!v&&v.scale<=1.01&&Math.max(page,window.innerHeight)-v.height>120;
+        root.classList.toggle("wfo-kb",up);
+        if(!up){last=0;return;}
+        var top=Math.max(0,Math.round(v.offsetTop)),h=Math.round(v.height);
+        root.style.setProperty("--wfo-kb-t",top+"px");
+        root.style.setProperty("--wfo-kb-h",h+"px");
+        root.style.setProperty("--wfo-kb-b",Math.max(0,Math.round(page-top-h))+"px");
+        if(h!==last){last=h;reveal();}
+    }
+    /* The field being written in is not left under the keyboard or the window's edge. */
+    function reveal(){
+        var f=document.activeElement,s=f&&f.closest&&f.closest(OVER)?scroller(f.parentElement,0,0):null;
+        if(!s)return;
+        var a=f.getBoundingClientRect(),b=s.getBoundingClientRect();
+        if(a.bottom>b.bottom-12)s.scrollTop+=a.bottom-b.bottom+24;else if(a.top<b.top+12)s.scrollTop+=a.top-b.top-24;
+    }
+    function hold(){
+        var b=document.body;
+        held=window.pageYOffset;
+        var top=b.getBoundingClientRect().top-(parseFloat(getComputedStyle(b).marginTop)||0);
+        b.style.position="fixed";b.style.top=top+"px";b.style.left="0";b.style.right="0";
+        ruler=document.createElement("div");ruler.setAttribute("aria-hidden","true");ruler.style.cssText="position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none";root.appendChild(ruler);
+        document.addEventListener("touchstart",down,{passive:true});document.addEventListener("touchmove",still,{passive:false});
+        if(v){v.addEventListener("resize",seen);v.addEventListener("scroll",seen);}
+    }
+    function release(){
+        var b=document.body.style,y=held,smooth=root.style.scrollBehavior;
+        held=null;
+        fit();
+        if(ruler){ruler.remove();ruler=null;}
+        b.position=b.top=b.left=b.right="";
+        root.style.scrollBehavior="auto";window.scrollTo(0,y);root.style.scrollBehavior=smooth;
+        document.removeEventListener("touchstart",down,{passive:true});document.removeEventListener("touchmove",still,{passive:false});
+        if(v){v.removeEventListener("resize",seen);v.removeEventListener("scroll",seen);}
+    }
+    function look(){
+        tick=0;
+        var over=isOver();
+        if(over&&held===null)hold();else if(!over&&held!==null)release();
+        if(held!==null)fit();
+    }
+    function seen(){if(!tick)tick=window.requestAnimationFrame(look);}
+    /* For a page that is about to be replaced (skeleton.js): it shows from its top, also under an open menu. */
+    window.wfoPage={held:function(){return held!==null;},toTop:function(){if(held!==null){held=0;document.body.style.top="0";}}};
+    function start(){
+        if(!touch()||!window.MutationObserver||!window.requestAnimationFrame||!document.querySelector(".wfo-app"))return;
+        new MutationObserver(seen).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["open","hidden","class"]});
+        look();
+    }
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();

@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary (commercial, see LICENSE.txt).
 msgid ""
 msgstr ""
-"Project-Id-Version: Workforce One 3.31.210\n"
+"Project-Id-Version: Workforce One 3.31.213\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/workforce-one\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T17:50:14+00:00\n"
+"POT-Creation-Date: 2026-12-24T00:18:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -42,8 +42,8 @@ msgstr ""
 #: includes/trait-admin-nav.php:24
 #: includes/trait-system-health.php:701
 #: templates/app/planner-prefs.php:11
-#: templates/app/report-ask.php:34
-#: templates/app/report-ask.php:36
+#: templates/app/report-ask-table.php:30
+#: templates/app/report-ask-table.php:32
 msgid "Home"
 msgstr ""
 
@@ -53,7 +53,7 @@ msgstr ""
 #: includes/trait-system-messages.php:43
 #: templates/admin/features.php:365
 #: templates/app/announcement-form.php:56
-#: templates/app/report-ask.php:35
+#: templates/app/report-ask-table.php:31
 msgid "People"
 msgstr ""
 
@@ -222,7 +222,7 @@ msgstr ""
 #: includes/trait-whatsapp.php:213
 #: templates/admin/features.php:424
 #: templates/app/corrections.php:104
-#: templates/app/report-ask.php:191
+#: templates/app/report-ask-answer.php:155
 msgid "Schedule"
 msgstr ""
 
@@ -419,8 +419,8 @@ msgstr ""
 #: templates/app/insights-pulse.php:35
 #: templates/app/insights-pulse.php:47
 #: templates/app/new-request.php:50
-#: templates/app/report-ask.php:34
-#: templates/app/report-ask.php:41
+#: templates/app/report-ask-table.php:30
+#: templates/app/report-ask-table.php:37
 #: templates/app/requests-waiting.php:127
 #: templates/app/requests.php:51
 msgid "Leave"
@@ -431,7 +431,7 @@ msgstr ""
 #: includes/trait-leave.php:953
 #: includes/trait-leave.php:976
 #: includes/trait-my-approvals.php:383
-#: templates/app/report-ask.php:41
+#: templates/app/report-ask-table.php:37
 msgid "Leave cancellation"
 msgstr ""
 
@@ -448,7 +448,7 @@ msgstr ""
 #: includes/trait-whatsapp.php:214
 #: templates/app/new-request.php:86
 #: templates/app/pay.php:62
-#: templates/app/report-ask.php:41
+#: templates/app/report-ask-table.php:37
 msgid "Overtime"
 msgstr ""
 
@@ -461,7 +461,7 @@ msgstr ""
 #: includes/trait-overtime.php:423
 #: includes/trait-whatsapp.php:214
 #: templates/app/new-request.php:71
-#: templates/app/report-ask.php:42
+#: templates/app/report-ask-table.php:38
 msgid "Early leave"
 msgstr ""
 
@@ -474,8 +474,8 @@ msgstr ""
 #: includes/trait-swap.php:581
 #: includes/trait-swap.php:642
 #: includes/trait-whatsapp.php:214
-#: templates/app/report-ask.php:42
-#: templates/app/report-ask.php:46
+#: templates/app/report-ask-table.php:38
+#: templates/app/report-ask-table.php:42
 msgid "Shift swap"
 msgstr ""
 
@@ -487,7 +487,7 @@ msgstr ""
 #: includes/trait-my-approvals.php:384
 #: includes/trait-my-approvals.php:618
 #: includes/trait-whatsapp.php:215
-#: templates/app/report-ask.php:42
+#: templates/app/report-ask-table.php:38
 msgid "Attendance correction"
 msgstr ""
 
@@ -518,7 +518,7 @@ msgstr ""
 #: includes/trait-whatsapp-log.php:68
 #: templates/admin/corrections.php:65
 #: templates/app/approvals-overdue.php:41
-#: templates/app/report-ask.php:31
+#: templates/app/report-ask-table.php:27
 #: templates/app/requests-waiting.php:26
 #: templates/app/requests.php:25
 msgid "Waiting"
@@ -542,7 +542,7 @@ msgstr ""
 #: templates/admin/hr-letters.php:54
 #: templates/admin/leave-holidays.php:59
 #: templates/app/approvals-overdue.php:48
-#: templates/app/report-ask.php:31
+#: templates/app/report-ask-table.php:27
 #: templates/app/requests-waiting.php:26
 #: templates/app/requests.php:25
 #: templates/app/schedule.php:54
@@ -564,7 +564,7 @@ msgstr ""
 #: templates/admin/hr-letters.php:37
 #: templates/app/approvals-overdue.php:48
 #: templates/app/presence.php:21
-#: templates/app/report-ask.php:31
+#: templates/app/report-ask-table.php:27
 #: templates/app/requests-waiting.php:26
 #: templates/app/requests.php:25
 #: templates/app/schedule.php:54
@@ -578,7 +578,7 @@ msgstr ""
 #: templates/admin/hr-letters.php:37
 #: templates/app/announcement-reads.php:46
 #: templates/app/announcements-sent.php:20
-#: templates/app/report-ask.php:32
+#: templates/app/report-ask-table.php:28
 #: templates/app/requests-waiting.php:26
 #: templates/app/requests.php:25
 msgid "Withdrawn"
@@ -592,7 +592,7 @@ msgstr ""
 #: templates/admin/hr-letters.php:37
 #: templates/admin/substitutes.php:17
 #: templates/app/presence.php:21
-#: templates/app/report-ask.php:32
+#: templates/app/report-ask-table.php:28
 #: templates/app/requests-waiting.php:26
 #: templates/app/requests.php:25
 #: templates/app/schedule.php:54
@@ -627,7 +627,7 @@ msgstr[1] ""
 #: includes/trait-admin-requests.php:283
 #: includes/trait-approvals.php:564
 #: includes/trait-approvals.php:565
-#: templates/app/report-ask.php:72
+#: templates/app/report-ask-table.php:76
 #, php-format
 msgid "%1$s for %2$s"
 msgstr ""
@@ -825,7 +825,7 @@ msgstr ""
 #: includes/trait-admin-requests.php:398
 #: includes/trait-my-approvals.php:385
 #: templates/admin/requests-reports.php:54
-#: templates/app/report-ask.php:53
+#: templates/app/report-ask-table.php:57
 msgid "Request"
 msgstr ""
 
@@ -862,8 +862,8 @@ msgstr ""
 #: templates/admin/whatsapp-log.php:74
 #: templates/app/attendance.php:286
 #: templates/app/attendance.php:360
-#: templates/app/report-ask.php:53
-#: templates/app/report-ask.php:113
+#: templates/app/report-ask-table.php:57
+#: templates/app/report-ask-table.php:118
 #: templates/app/reports.php:55
 #: templates/app/schedule.php:130
 msgid "Employee"
@@ -875,8 +875,8 @@ msgstr ""
 #: templates/admin/corrections.php:119
 #: templates/admin/corrections.php:126
 #: templates/admin/org-chart.php:45
-#: templates/app/report-ask.php:53
-#: templates/app/report-ask.php:114
+#: templates/app/report-ask-table.php:57
+#: templates/app/report-ask-table.php:119
 msgid "Department"
 msgstr ""
 
@@ -1310,137 +1310,255 @@ msgid_plural "The instalments come off your pay from %1$s, for %2$d months."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-ai-reports.php:467
+#: includes/trait-ai-reports.php:571
+msgid "And last month?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:571
+msgid "And last week?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:571
+msgid "And yesterday?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:572
+msgid "And this month?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:572
+msgid "And this week?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:572
+msgid "And today?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:575
+msgid "And next week?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:576
+msgid "Compared with the period before?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:577
+msgid "Who are they?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:578
+msgid "And who is the highest?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:578
+msgid "And who is the lowest?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:579
+msgid "How long were they late in all?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:580
+msgid "All the waiting requests?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:581
+msgid "By department?"
+msgstr ""
+
+#. translators: %s: a department
+#: includes/trait-ai-reports.php:583
+#, php-format
+msgid "Who, in %s?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:590
+msgid "Who is the least committed this month?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:590
+msgid "Who was late more than 3 times this month?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:590
+msgid "Attendance rate this month compared with last month"
+msgstr ""
+
+#: includes/trait-ai-reports.php:591
+msgid "Which requests are overdue, and with whom?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:591
+msgid "Who is in the office on Sunday?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:591
+msgid "Who is the most committed this month?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:592
+msgid "Which department was absent the most this month?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:592
+msgid "Who was absent the most last month?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:592
+msgid "Who worked the most hours last week?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:593
+msgid "Who has pending leave requests?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:593
+msgid "Who has more than 3 overtime requests this month?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:593
+msgid "Who has fewer than 3 office days next week?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:594
+msgid "What changed in this week after it became final?"
+msgstr ""
+
+#: includes/trait-ai-reports.php:637
 msgid "Gemini's explanation could not be checked against the numbers (or Google did not answer in time), so only the plugin's own table is shown."
 msgstr ""
 
-#: includes/trait-ai-reports.php:468
+#: includes/trait-ai-reports.php:638
 msgid "The conversation was cleared."
 msgstr ""
 
-#: includes/trait-ai-reports.php:469
+#: includes/trait-ai-reports.php:639
 msgid "Write a question of up to 300 characters."
 msgstr ""
 
-#: includes/trait-ai-reports.php:470
+#: includes/trait-ai-reports.php:640
 msgid "You have used today's questions. You can ask again tomorrow."
 msgstr ""
 
-#: includes/trait-ai-reports.php:471
+#: includes/trait-ai-reports.php:641
 msgid "The site has used today's questions. You can ask again tomorrow."
 msgstr ""
 
-#: includes/trait-ai-reports.php:472
+#: includes/trait-ai-reports.php:642
 msgid "Your previous question is still being answered. Try again in a moment."
 msgstr ""
 
-#: includes/trait-ai-reports.php:473
+#: includes/trait-ai-reports.php:643
 msgid "There is nothing in your reports for this: no employees in your scope."
 msgstr ""
 
-#: includes/trait-ai-reports.php:474
+#: includes/trait-ai-reports.php:644
 msgid "No single employee in your reports matches that name. Choose the employee in the Reports filter."
 msgstr ""
 
-#: includes/trait-ai-reports.php:477
+#: includes/trait-ai-reports.php:647
 msgid "More than 5 employees in your reports match that name. Write the full name."
 msgstr ""
 
-#: includes/trait-ai-reports.php:478
+#: includes/trait-ai-reports.php:648
 msgid "That choice is no longer available. Ask the question again."
 msgstr ""
 
-#: includes/trait-ai-reports.php:479
+#: includes/trait-ai-reports.php:649
 msgid "Gemini could not tell what to look up. Try asking about attendance or leave, with a period, for example \"Who was late more than 3 times this month?\"."
 msgstr ""
 
-#: includes/trait-ai-reports.php:480
+#: includes/trait-ai-reports.php:650
 msgid "That is outside the reports you can see."
 msgstr ""
 
-#: includes/trait-ai-reports.php:481
+#: includes/trait-ai-reports.php:651
 msgid "This box answers questions about attendance, leave, requests and the schedule only."
 msgstr ""
 
-#: includes/trait-ai-reports.php:481
+#: includes/trait-ai-reports.php:651
 msgid "This box answers questions about attendance and leave numbers only."
 msgstr ""
 
-#: includes/trait-ai-reports.php:482
+#: includes/trait-ai-reports.php:652
 msgid "I can't answer about attendance, leave or requests that have not happened yet. About what is coming I can only tell you what is in the schedule, up to the end of next week."
 msgstr ""
 
-#: includes/trait-ai-reports.php:483
+#: includes/trait-ai-reports.php:653
 msgid "That day is not a working day."
 msgstr ""
 
-#: includes/trait-ai-reports.php:484
+#: includes/trait-ai-reports.php:654
+msgid "That period is too long for one answer. Ask about up to 3 months, or up to a month for the schedule."
+msgstr ""
+
+#: includes/trait-ai-reports.php:655
 msgid "Changes to a final week are recorded only while the week lock is on."
 msgstr ""
 
-#: includes/trait-ai-reports.php:485
+#: includes/trait-ai-reports.php:656
 msgid "The Gemini key has reached Google's limit for now. Try again later."
 msgstr ""
 
-#: includes/trait-ai-reports.php:486
+#: includes/trait-ai-reports.php:657
 #: includes/trait-schedule-planner.php:304
 msgid "Google refused the API key. An administrator can paste a new key in Feature Configuration."
 msgstr ""
 
-#: includes/trait-ai-reports.php:487
+#: includes/trait-ai-reports.php:658
 #: includes/trait-schedule-planner.php:305
 msgid "The Gemini model is not available to this key."
 msgstr ""
 
-#: includes/trait-ai-reports.php:488
+#: includes/trait-ai-reports.php:659
 msgid "Google is busy right now. Try again in a moment."
 msgstr ""
 
-#: includes/trait-ai-reports.php:489
+#: includes/trait-ai-reports.php:660
 msgid "Google could not be reached in time. Try again."
 msgstr ""
 
-#: includes/trait-ai-reports.php:490
+#: includes/trait-ai-reports.php:661
 msgid "Gemini's answer could not be read. Try asking again."
 msgstr ""
 
-#: includes/trait-ai-reports.php:491
+#: includes/trait-ai-reports.php:662
 msgid "Questions about the reports are not available."
 msgstr ""
 
-#: includes/trait-ai-reports.php:492
+#: includes/trait-ai-reports.php:663
 msgid "The page has expired. Reload it and ask again."
 msgstr ""
 
-#: includes/trait-ai-reports.php:497
+#: includes/trait-ai-reports.php:668
 msgid "The report table is ready. A verified explanation is unavailable."
 msgstr ""
 
-#: includes/trait-ai-reports.php:498
+#: includes/trait-ai-reports.php:669
 msgid "Try naming a report measure and a time period."
 msgstr ""
 
-#: includes/trait-ai-reports.php:499
+#: includes/trait-ai-reports.php:670
 msgid "Groq reached its API limit. Try again later."
 msgstr ""
 
-#: includes/trait-ai-reports.php:500
+#: includes/trait-ai-reports.php:671
 msgid "Groq refused the API key. Update the key in Feature Configuration."
 msgstr ""
 
-#: includes/trait-ai-reports.php:501
+#: includes/trait-ai-reports.php:672
 msgid "The report model is unavailable for this Groq key."
 msgstr ""
 
-#: includes/trait-ai-reports.php:502
+#: includes/trait-ai-reports.php:673
 msgid "Groq is busy. Try again shortly."
 msgstr ""
 
-#: includes/trait-ai-reports.php:503
+#: includes/trait-ai-reports.php:674
 msgid "Could not reach Groq. Try again shortly."
 msgstr ""
 
-#: includes/trait-ai-reports.php:504
+#: includes/trait-ai-reports.php:675
 msgid "The Groq response could not be read. Try again."
 msgstr ""
 
@@ -1661,6 +1779,8 @@ msgstr[1] ""
 #: includes/trait-announcements.php:434
 #: templates/app/announcement-check.php:41
 #: templates/app/announcement-form.php:60
+#: templates/app/report-ask-answer.php:25
+#: templates/app/report-ask-answer.php:50
 msgid ", "
 msgstr ""
 
@@ -2509,7 +2629,8 @@ msgstr ""
 
 #: includes/trait-approvals.php:559
 #: includes/trait-my-approvals.php:170
-#: templates/app/report-ask.php:70
+#: templates/app/report-ask-answer.php:106
+#: templates/app/report-ask-table.php:74
 msgid "Administrators"
 msgstr ""
 
@@ -2959,8 +3080,8 @@ msgstr ""
 #: templates/app/dw-day.php:52
 #: templates/app/insights-pulse.php:53
 #: templates/app/new-request.php:111
-#: templates/app/report-ask.php:54
-#: templates/app/report-ask.php:113
+#: templates/app/report-ask-table.php:58
+#: templates/app/report-ask-table.php:118
 #: templates/app/schedule.php:275
 msgid "Day"
 msgstr ""
@@ -2974,7 +3095,7 @@ msgstr ""
 #: includes/trait-leave.php:949
 #: templates/admin/corrections.php:81
 #: templates/admin/daily-workers.php:233
-#: templates/app/report-ask.php:93
+#: templates/app/report-ask-table.php:97
 msgid "Change"
 msgstr ""
 
@@ -3035,7 +3156,7 @@ msgstr ""
 #: templates/app/dw-day.php:59
 #: templates/app/dw-day.php:97
 #: templates/app/dw-day.php:181
-#: templates/app/report-ask.php:22
+#: templates/app/report-ask-table.php:17
 msgid "Present"
 msgstr ""
 
@@ -3061,7 +3182,7 @@ msgstr ""
 #: templates/app/insights-pulse.php:48
 #: templates/app/my-profile.php:44
 #: templates/app/pay.php:61
-#: templates/app/report-ask.php:23
+#: templates/app/report-ask-table.php:18
 #: templates/app/schedule.php:40
 msgid "Absent"
 msgstr ""
@@ -3739,8 +3860,8 @@ msgstr ""
 #: templates/app/corrections.php:104
 #: templates/app/insights-pulse.php:36
 #: templates/app/insights-pulse.php:48
-#: templates/app/report-ask.php:35
-#: templates/app/report-ask.php:36
+#: templates/app/report-ask-table.php:31
+#: templates/app/report-ask-table.php:32
 msgid "Not set"
 msgstr ""
 
@@ -4073,6 +4194,7 @@ msgstr ""
 #: templates/app/office-minimum-managers.php:58
 #: templates/app/office-minimum-teams.php:17
 #: templates/app/overtime.php:116
+#: templates/app/report-ask.php:40
 #: templates/app/schedule-change-sheet.php:13
 #: templates/app/schedule.php:270
 #: templates/app/schedule.php:287
@@ -4556,7 +4678,7 @@ msgstr ""
 #: templates/app/insights-pulse.php:36
 #: templates/app/insights-pulse.php:48
 #: templates/app/new-request.php:159
-#: templates/app/report-ask.php:35
+#: templates/app/report-ask-table.php:31
 msgid "Other"
 msgstr ""
 
@@ -5543,7 +5665,7 @@ msgstr ""
 #: includes/trait-my-approvals.php:385
 #: includes/trait-schedule-change.php:296
 #: includes/trait-schedule-change.php:357
-#: templates/app/report-ask.php:43
+#: templates/app/report-ask-table.php:39
 msgid "Schedule change"
 msgstr ""
 
@@ -7945,8 +8067,8 @@ msgstr ""
 #: templates/app/new-request.php:109
 #: templates/app/new-request.php:112
 #: templates/app/planner-prefs.php:11
-#: templates/app/report-ask.php:34
-#: templates/app/report-ask.php:36
+#: templates/app/report-ask-table.php:30
+#: templates/app/report-ask-table.php:32
 msgid "Office"
 msgstr ""
 
@@ -8889,7 +9011,7 @@ msgstr ""
 #: includes/trait-whatsapp-log.php:224
 #: templates/admin/whatsapp-log.php:46
 #: templates/admin/whatsapp-log.php:74
-#: templates/app/report-ask.php:55
+#: templates/app/report-ask-table.php:59
 msgid "When"
 msgstr ""
 
@@ -9095,7 +9217,7 @@ msgid "Paid on"
 msgstr ""
 
 #: templates/admin/advances.php:37
-#: templates/app/report-ask.php:55
+#: templates/app/report-ask-table.php:59
 msgid "How"
 msgstr ""
 
@@ -9372,8 +9494,8 @@ msgstr ""
 
 #: templates/admin/corrections.php:143
 #: templates/admin/hr-letters.php:97
-#: templates/app/report-ask.php:35
-#: templates/app/report-ask.php:36
+#: templates/app/report-ask-table.php:31
+#: templates/app/report-ask-table.php:32
 msgid "Off"
 msgstr ""
 
@@ -9505,7 +9627,7 @@ msgid "Save correction"
 msgstr ""
 
 #: templates/admin/daily-workers.php:61
-#: templates/app/report-ask.php:38
+#: templates/app/report-ask-table.php:34
 msgid "Changes"
 msgstr ""
 
@@ -10148,7 +10270,7 @@ msgstr ""
 #: templates/app/new-request.php:56
 #: templates/app/new-request.php:95
 #: templates/app/overtime.php:125
-#: templates/app/report-ask.php:55
+#: templates/app/report-ask-table.php:59
 #: templates/app/substitutes-bar.php:44
 msgid "From"
 msgstr ""
@@ -10176,7 +10298,7 @@ msgstr ""
 
 #: templates/admin/employee-profile.php:118
 #: templates/admin/leave-return.php:101
-#: templates/app/report-ask.php:55
+#: templates/app/report-ask-table.php:59
 msgid "Changed by"
 msgstr ""
 
@@ -10815,7 +10937,7 @@ msgstr ""
 #: templates/app/attendance.php:136
 #: templates/app/attendance.php:150
 #: templates/app/attendance.php:178
-#: templates/app/report-ask.php:25
+#: templates/app/report-ask-table.php:20
 msgid "Leave days"
 msgstr ""
 
@@ -10823,8 +10945,8 @@ msgstr ""
 #: templates/app/attendance.php:138
 #: templates/app/attendance.php:148
 #: templates/app/attendance.php:153
-#: templates/app/report-ask.php:22
-#: templates/app/report-ask.php:26
+#: templates/app/report-ask-table.php:17
+#: templates/app/report-ask-table.php:22
 msgid "Attendance rate"
 msgstr ""
 
@@ -11630,7 +11752,7 @@ msgid "The names of the departments and teams the person can see."
 msgstr ""
 
 #: templates/admin/features.php:441
-msgid "The names of the employees in the answer, with their numbers (attendance, late, absent, leave)."
+msgid "The names of the employees in the answer, with their numbers (attendance, late, absent, leave, and the time worked when asked)."
 msgstr ""
 
 #: templates/admin/features.php:442
@@ -12623,7 +12745,7 @@ msgstr ""
 #: templates/app/new-request.php:57
 #: templates/app/new-request.php:96
 #: templates/app/overtime.php:126
-#: templates/app/report-ask.php:55
+#: templates/app/report-ask-table.php:59
 msgid "To"
 msgstr ""
 
@@ -13641,7 +13763,7 @@ msgstr ""
 #: templates/app/approvals-overdue.php:105
 #: templates/app/approvals.php:37
 #: templates/app/approvals.php:79
-#: templates/app/report-ask.php:32
+#: templates/app/report-ask-table.php:28
 #: templates/app/tasks.php:221
 #: templates/app/tasks.php:227
 msgid "Overdue"
@@ -13958,7 +14080,7 @@ msgid "Not editable yet"
 msgstr ""
 
 #: templates/admin/system-messages.php:141
-#: templates/app/report-ask.php:44
+#: templates/app/report-ask-table.php:40
 msgid "Edited"
 msgstr ""
 
@@ -13975,7 +14097,7 @@ msgstr ""
 #: templates/admin/system-messages.php:151
 #: templates/app/corrections.php:50
 #: templates/app/corrections.php:106
-#: templates/app/report-ask.php:199
+#: templates/app/report-ask-answer.php:158
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -14378,7 +14500,7 @@ msgstr ""
 #: templates/app/attendance.php:170
 #: templates/app/correction-days.php:43
 #: templates/app/insights-pulse-today.php:14
-#: templates/app/report-ask.php:23
+#: templates/app/report-ask-table.php:18
 #: templates/app/requests-waiting.php:100
 msgid "Late"
 msgstr ""
@@ -14386,7 +14508,7 @@ msgstr ""
 #: templates/app/ai-summary-card.php:42
 #: templates/app/correction-days.php:46
 #: templates/app/insights-pulse-today.php:15
-#: templates/app/report-ask.php:26
+#: templates/app/report-ask-table.php:22
 msgid "On leave"
 msgstr ""
 
@@ -15396,7 +15518,7 @@ msgid "Business Trip"
 msgstr ""
 
 #: templates/app/attendance-insights.php:25
-#: templates/app/report-ask.php:24
+#: templates/app/report-ask-table.php:19
 msgid "Missing Sign-out"
 msgstr ""
 
@@ -15671,7 +15793,7 @@ msgid "Show more"
 msgstr ""
 
 #: templates/app/attendance.php:201
-#: templates/app/report-ask.php:202
+#: templates/app/report-ask-answer.php:162
 msgid "Open in Reports"
 msgstr ""
 
@@ -17098,7 +17220,7 @@ msgstr ""
 
 #: templates/app/insights-pulse.php:35
 #: templates/app/insights-pulse.php:47
-#: templates/app/report-ask.php:34
+#: templates/app/report-ask-table.php:30
 msgid "Business trip"
 msgstr ""
 
@@ -18055,7 +18177,7 @@ msgstr ""
 #. translators: %s: team names
 #: templates/app/office-minimum-managers.php:21
 #: templates/app/office-minimum-managers.php:70
-#: templates/app/report-ask.php:35
+#: templates/app/report-ask-table.php:31
 msgid "In the office"
 msgstr ""
 
@@ -18720,7 +18842,7 @@ msgid "Clear the conversation? The days Gemini changed stay in the draft; Undo w
 msgstr ""
 
 #: templates/app/planner.php:87
-#: templates/app/report-ask.php:134
+#: templates/app/report-ask.php:39
 msgid "Clear the conversation"
 msgstr ""
 
@@ -18939,311 +19061,529 @@ msgstr ""
 msgid "Presence verified successfully."
 msgstr ""
 
-#: templates/app/report-ask.php:22
-msgid "Punctuality"
-msgstr ""
-
-#: templates/app/report-ask.php:23
-msgid "Time late"
-msgstr ""
-
-#: templates/app/report-ask.php:24
-msgid "Early leave time"
-msgstr ""
-
-#: templates/app/report-ask.php:25
-msgid "Approved requests"
-msgstr ""
-
-#: templates/app/report-ask.php:25
-msgid "Pending requests"
-msgstr ""
-
-#: templates/app/report-ask.php:31
-#: templates/app/requests-waiting.php:122
-msgid "All requests"
-msgstr ""
-
-#: templates/app/report-ask.php:33
-msgid "Waiting with no deadline"
-msgstr ""
-
-#: templates/app/report-ask.php:37
-msgid "Planned office, came"
-msgstr ""
-
-#: templates/app/report-ask.php:37
-msgid "Planned office, absent"
-msgstr ""
-
-#: templates/app/report-ask.php:37
-msgid "Came when not planned"
-msgstr ""
-
-#: templates/app/report-ask.php:38
-msgid "By requests"
-msgstr ""
-
-#: templates/app/report-ask.php:38
-msgid "By edits"
-msgstr ""
-
-#: templates/app/report-ask.php:39
-msgid "Not a working day"
-msgstr ""
-
-#: templates/app/report-ask.php:44
-msgid "Branch changed"
-msgstr ""
-
-#: templates/app/report-ask.php:44
-msgid "Leave request"
-msgstr ""
-
-#: templates/app/report-ask.php:45
-msgid "Leave cancelled"
-msgstr ""
-
-#: templates/app/report-ask.php:45
-msgid "Leave restored"
-msgstr ""
-
-#: templates/app/report-ask.php:45
-msgid "Holiday given back"
-msgstr ""
-
-#: templates/app/report-ask.php:46
-msgid "Schedule change request"
-msgstr ""
-
-#: templates/app/report-ask.php:53
-msgid "Since"
-msgstr ""
-
-#: templates/app/report-ask.php:54
-msgid "Working hours"
-msgstr ""
-
-#: templates/app/report-ask.php:54
-msgid "Waiting with"
-msgstr ""
-
-#: templates/app/report-ask.php:54
-msgid "Planned"
-msgstr ""
-
-#: templates/app/report-ask.php:68
-msgid "Automatic"
-msgstr ""
-
-#: templates/app/report-ask.php:68
-msgid "Administrator"
-msgstr ""
-
-#: templates/app/report-ask.php:84
-#: templates/app/report-ask.php:124
-msgid "No one matches."
-msgstr ""
-
-#: templates/app/report-ask.php:92
-msgid "Measure"
-msgstr ""
-
-#: templates/app/report-ask.php:92
-msgid "This period"
-msgstr ""
-
-#: templates/app/report-ask.php:93
-msgid "Before"
-msgstr ""
-
-#: templates/app/report-ask.php:113
-msgid "Group"
-msgstr ""
-
-#: templates/app/report-ask.php:127
-msgid "Who was late more than 3 times this month?"
-msgstr ""
-
-#: templates/app/report-ask.php:127
-msgid "Attendance rate this month compared with last month"
-msgstr ""
-
-#: templates/app/report-ask.php:127
-msgid "Who has pending leave requests?"
-msgstr ""
-
-#: templates/app/report-ask.php:128
-msgid "Who has more than 3 overtime requests this month?"
-msgstr ""
-
-#: templates/app/report-ask.php:128
-msgid "Which requests are overdue, and with whom?"
-msgstr ""
-
-#: templates/app/report-ask.php:129
-msgid "Who is in the office on Sunday?"
-msgstr ""
-
-#: templates/app/report-ask.php:129
-msgid "Who has fewer than 3 office days next week?"
-msgstr ""
-
-#: templates/app/report-ask.php:130
-msgid "What changed in this week after it became final?"
-msgstr ""
-
-#: templates/app/report-ask.php:132
-#: templates/app/report-ask.php:133
-msgid "Ask about the reports"
-msgstr ""
-
-#: templates/app/report-ask.php:133
-msgid "Ask about your reports. Groq explains the figures calculated by the plugin."
-msgstr ""
-
-#: templates/app/report-ask.php:133
-msgid "Ask in your own words about attendance, leave, requests and the schedule. The plugin computes the numbers; Gemini explains them."
-msgstr ""
-
-#: templates/app/report-ask.php:133
-msgid "Ask in your own words about attendance and leave. The plugin computes the numbers; Gemini explains them."
-msgstr ""
-
-#: templates/app/report-ask.php:134
-msgid "Clear the conversation?"
-msgstr ""
-
-#: templates/app/report-ask.php:144
-msgid "Reply in the box below."
-msgstr ""
-
-#: templates/app/report-ask.php:147
-msgid "Try:"
-msgstr ""
-
-#. translators: 1: how many people, 2: the name as typed
-#: templates/app/report-ask.php:151
+#. translators: %s: a number, for example "more than 3"
+#: templates/app/report-ask-answer.php:33
 #, php-format
-msgid "%1$d employees in your reports match \"%2$s\". Which one?"
+msgid "more than %s"
 msgstr ""
 
-#. translators: %d: how many people
-#: templates/app/report-ask.php:153
+#. translators: %s: a number
+#: templates/app/report-ask-answer.php:35
 #, php-format
-msgid "%d employees in your reports match that name. Which one?"
+msgid "at least %s"
 msgstr ""
 
-#: templates/app/report-ask.php:155
-msgid "This does not count as a new question."
+#. translators: %s: a number
+#: templates/app/report-ask-answer.php:37
+#, php-format
+msgid "less than %s"
 msgstr ""
 
-#: templates/app/report-ask.php:161
-msgid "Written by Groq from these numbers. It can be wrong."
+#. translators: %s: a number
+#: templates/app/report-ask-answer.php:39
+#, php-format
+msgid "at most %s"
 msgstr ""
 
-#: templates/app/report-ask.php:161
-msgid "Written by Gemini from these numbers. It can be wrong."
+#. translators: %s: a number
+#: templates/app/report-ask-answer.php:41
+#, php-format
+msgid "exactly %s"
 msgstr ""
 
-#: templates/app/report-ask.php:162
+#: templates/app/report-ask-answer.php:44
+msgid "on every working day"
+msgstr ""
+
+#. translators: %s: how many employees there are in all
+#: templates/app/report-ask-answer.php:53
+#, php-format
+msgid "of %s employee"
+msgid_plural "of %s employees"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: how many people have the same figure
+#: templates/app/report-ask-answer.php:55
+#, php-format
+msgid "%s with the same figure"
+msgid_plural "%s with the same figure"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: days on time, 2: days late, 3: days absent
+#: templates/app/report-ask-answer.php:57
+#, php-format
+msgid "on time %1$s, late %2$s, absent %3$s"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:58
+msgid "No attendance days in this period"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:59
+msgid "No attendance days in the period before"
+msgstr ""
+
+#. translators: %s: requests
+#: templates/app/report-ask-answer.php:62
+#, php-format
+msgid "%s more is waiting with no deadline"
+msgid_plural "%s more are waiting with no deadline"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: employees
+#: templates/app/report-ask-answer.php:64
+#, php-format
+msgid "for %s employee"
+msgid_plural "for %s employees"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: changes made by a request, 2: changes made by hand
+#: templates/app/report-ask-answer.php:66
+#, php-format
+msgid "%1$s by requests, %2$s by edits"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:68
+msgid "The same as before"
+msgstr ""
+
+#. translators: %s: a figure
+#: templates/app/report-ask-answer.php:70
+#, php-format
+msgid "up %s on before"
+msgstr ""
+
+#. translators: %s: a figure
+#: templates/app/report-ask-answer.php:70
+#, php-format
+msgid "down %s on before"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:74
+msgid "Nobody"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:74
+msgid "Nothing"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:74
+msgid "Never on time"
+msgstr ""
+
+#. translators: %s: how many more people
+#. translators: %s: how many more rows there are
+#: templates/app/report-ask-answer.php:84
+#: templates/app/report-ask-answer.php:110
+#, php-format
+msgid "+%s more"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:87
+msgid "employee"
+msgid_plural "employees"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/app/report-ask-answer.php:87
+msgid "request"
+msgid_plural "requests"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/app/report-ask-answer.php:88
+msgid "change"
+msgid_plural "changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/app/report-ask-answer.php:88
+msgid "team"
+msgid_plural "teams"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/app/report-ask-answer.php:88
+msgid "department"
+msgid_plural "departments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/app/report-ask-answer.php:97
 msgid "The explanation was withheld: it had a number that is not in the report. The numbers below are the plugin's own."
 msgstr ""
 
-#: templates/app/report-ask.php:163
+#: templates/app/report-ask-answer.php:98
 msgid "Groq did not return a verified explanation. The table shows the report figures."
 msgstr ""
 
-#: templates/app/report-ask.php:163
+#: templates/app/report-ask-answer.php:98
 msgid "Google did not explain these numbers this time. The numbers below are the plugin's own."
 msgstr ""
 
+#: templates/app/report-ask-answer.php:100
+#: templates/app/report-ask-table.php:96
+msgid "This period"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:100
+#: templates/app/report-ask-table.php:97
+msgid "Before"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:118
+msgid "lowest first"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:118
+msgid "highest first"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:119
+msgid "by department"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:120
+msgid "by team"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:121
+msgid "by kind"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:122
+msgid "now"
+msgstr ""
+
+#. translators: %s: an earlier period, for example "1–23 November 2026"
+#: templates/app/report-ask-answer.php:125
+#, php-format
+msgid "compared with %s"
+msgstr ""
+
+#. translators: %s: the measure, the condition and the period, for example "Late, more than 3, 1–23 December 2026"
+#: templates/app/report-ask-answer.php:130
+#, php-format
+msgid "I read it as: %s"
+msgstr ""
+
+#: templates/app/report-ask-answer.php:134
+msgid "Counted up to today: the rest of the period has not happened yet."
+msgstr ""
+
+#: templates/app/report-ask-answer.php:135
+msgid "No department or team has exactly the name you wrote. This is the closest one."
+msgstr ""
+
+#: templates/app/report-ask-answer.php:136
+msgid "Every waiting request is listed: the condition in the question was not applied."
+msgstr ""
+
+#: templates/app/report-ask-answer.php:137
+msgid "Your reports have one department, so this is its own figure."
+msgstr ""
+
 #. translators: %d: Ramadan working days in the period
-#: templates/app/report-ask.php:168
+#: templates/app/report-ask-answer.php:142
 #, php-format
 msgid "The period has %d Ramadan working day: lateness and early leave on it are counted from the Ramadan hours, where they apply."
 msgid_plural "The period has %d Ramadan working days: lateness and early leave on them are counted from the Ramadan hours, where they apply."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/app/report-ask.php:176
+#: templates/app/report-ask-answer.php:146
+msgid "Commitment = days on time out of the days they had to come. Late and absent days lower it; leave is not counted."
+msgstr ""
+
+#: templates/app/report-ask-answer.php:148
 msgid "Overdue = waiting longer than the step allows, as in My approvals. Early-leave requests and older requests with no approval path are never overdue."
 msgstr ""
 
 #. translators: %d: requests
-#: templates/app/report-ask.php:179
+#: templates/app/report-ask-answer.php:151
 #, php-format
 msgid "%d more request is waiting with no deadline."
 msgid_plural "%d more requests are waiting with no deadline."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/app/report-ask.php:180
+#: templates/app/report-ask-answer.php:152
 msgid "Days not planned yet count as \"Not set\"."
 msgstr ""
 
-#: templates/app/report-ask.php:181
+#: templates/app/report-ask-answer.php:153
 msgid "Sign-in places and times stay inside the plugin."
 msgstr ""
 
-#: templates/app/report-ask.php:181
+#: templates/app/report-ask-answer.php:153
 msgid "Sign-in places and times are read inside the plugin only and never sent to Google."
 msgstr ""
 
-#: templates/app/report-ask.php:183
+#: templates/app/report-ask-answer.php:154
 msgid "Any change after the week became final counts, even one an administrator made."
 msgstr ""
 
-#: templates/app/report-ask.php:191
+#: templates/app/report-ask-answer.php:155
 msgid "Leave & Balances"
 msgstr ""
 
-#: templates/app/report-ask.php:191
+#: templates/app/report-ask-answer.php:155
 msgid "Requests report"
 msgstr ""
 
-#: templates/app/report-ask.php:191
+#: templates/app/report-ask-answer.php:155
 msgid "Attendance Summary"
 msgstr ""
 
-#: templates/app/report-ask.php:192
-msgid "now"
+#: templates/app/report-ask-answer.php:160
+msgid "All the figures"
 msgstr ""
 
-#: templates/app/report-ask.php:202
+#: templates/app/report-ask-answer.php:162
 msgid "Open Requests"
 msgstr ""
 
-#: templates/app/report-ask.php:202
+#: templates/app/report-ask-answer.php:162
 msgid "Open the week in Attendance"
 msgstr ""
 
-#: templates/app/report-ask.php:207
+#: templates/app/report-ask-answer.php:164
+msgid "Ask next"
+msgstr ""
+
+#: templates/app/report-ask-table.php:17
+msgid "Punctuality"
+msgstr ""
+
+#: templates/app/report-ask-table.php:18
+msgid "Time late"
+msgstr ""
+
+#: templates/app/report-ask-table.php:19
+msgid "Early leave time"
+msgstr ""
+
+#: templates/app/report-ask-table.php:20
+msgid "Approved requests"
+msgstr ""
+
+#: templates/app/report-ask-table.php:20
+msgid "Pending requests"
+msgstr ""
+
+#: templates/app/report-ask-table.php:21
+msgid "Attended"
+msgstr ""
+
+#: templates/app/report-ask-table.php:21
+msgid "Commitment"
+msgstr ""
+
+#: templates/app/report-ask-table.php:21
+msgid "Time worked"
+msgstr ""
+
+#: templates/app/report-ask-table.php:27
+#: templates/app/requests-waiting.php:122
+msgid "All requests"
+msgstr ""
+
+#: templates/app/report-ask-table.php:29
+msgid "Waiting with no deadline"
+msgstr ""
+
+#: templates/app/report-ask-table.php:33
+msgid "Planned office, came"
+msgstr ""
+
+#: templates/app/report-ask-table.php:33
+msgid "Planned office, absent"
+msgstr ""
+
+#: templates/app/report-ask-table.php:33
+msgid "Came when not planned"
+msgstr ""
+
+#: templates/app/report-ask-table.php:34
+msgid "By requests"
+msgstr ""
+
+#: templates/app/report-ask-table.php:34
+msgid "By edits"
+msgstr ""
+
+#: templates/app/report-ask-table.php:35
+msgid "Not a working day"
+msgstr ""
+
+#: templates/app/report-ask-table.php:40
+msgid "Branch changed"
+msgstr ""
+
+#: templates/app/report-ask-table.php:40
+msgid "Leave request"
+msgstr ""
+
+#: templates/app/report-ask-table.php:41
+msgid "Leave cancelled"
+msgstr ""
+
+#: templates/app/report-ask-table.php:41
+msgid "Leave restored"
+msgstr ""
+
+#: templates/app/report-ask-table.php:41
+msgid "Holiday given back"
+msgstr ""
+
+#: templates/app/report-ask-table.php:42
+msgid "Schedule change request"
+msgstr ""
+
+#: templates/app/report-ask-table.php:57
+msgid "Since"
+msgstr ""
+
+#: templates/app/report-ask-table.php:58
+msgid "Working hours"
+msgstr ""
+
+#: templates/app/report-ask-table.php:58
+msgid "Waiting with"
+msgstr ""
+
+#: templates/app/report-ask-table.php:58
+msgid "Planned"
+msgstr ""
+
+#: templates/app/report-ask-table.php:72
+msgid "Automatic"
+msgstr ""
+
+#: templates/app/report-ask-table.php:72
+msgid "Administrator"
+msgstr ""
+
+#: templates/app/report-ask-table.php:88
+#: templates/app/report-ask-table.php:129
+msgid "No one matches."
+msgstr ""
+
+#: templates/app/report-ask-table.php:96
+msgid "Measure"
+msgstr ""
+
+#: templates/app/report-ask-table.php:118
+msgid "Group"
+msgstr ""
+
+#: templates/app/report-ask.php:29
+msgid "Ask about your reports. Groq explains the figures calculated by the plugin."
+msgstr ""
+
+#: templates/app/report-ask.php:29
+msgid "Ask in your own words about attendance, leave, requests and the schedule. The plugin computes the numbers; Gemini explains them."
+msgstr ""
+
+#: templates/app/report-ask.php:29
+msgid "Ask in your own words about attendance and leave. The plugin computes the numbers; Gemini explains them."
+msgstr ""
+
+#: templates/app/report-ask.php:30
+msgid "Sent to Groq: your question, report context and a sample of matching rows with names and figures."
+msgstr ""
+
+#: templates/app/report-ask.php:30
+msgid "Sent to Google: your question, and the department and employee names in the answer with their numbers only."
+msgstr ""
+
+#: templates/app/report-ask.php:30
+msgid "Sent to Google: your question, and the department and employee names in the report with their numbers only."
+msgstr ""
+
+#: templates/app/report-ask.php:32
+#: templates/app/report-ask.php:38
+msgid "Ask about the reports"
+msgstr ""
+
+#: templates/app/report-ask.php:33
+msgid "Ask about the reports…"
+msgstr ""
+
+#: templates/app/report-ask.php:36
+msgid "More questions"
+msgstr ""
+
+#: templates/app/report-ask.php:39
+msgid "Clear the conversation?"
+msgstr ""
+
+#: templates/app/report-ask.php:47
+msgid "Reply in the box below."
+msgstr ""
+
+#: templates/app/report-ask.php:50
+msgid "Try:"
+msgstr ""
+
+#. translators: 1: how many people, 2: the name as typed
+#: templates/app/report-ask.php:54
+#, php-format
+msgid "%1$d employees in your reports match \"%2$s\". Which one?"
+msgstr ""
+
+#. translators: %d: how many people
+#: templates/app/report-ask.php:56
+#, php-format
+msgid "%d employees in your reports match that name. Which one?"
+msgstr ""
+
+#: templates/app/report-ask.php:58
+msgid "This does not count as a new question."
+msgstr ""
+
+#: templates/app/report-ask.php:61
+msgid "Ready questions"
+msgstr ""
+
+#: templates/app/report-ask.php:65
 msgid "Groq is working on your question…"
 msgstr ""
 
-#: templates/app/report-ask.php:207
+#: templates/app/report-ask.php:65
 msgid "Gemini is working on it… This can take up to a minute."
 msgstr ""
 
-#: templates/app/report-ask.php:207
+#: templates/app/report-ask.php:65
 msgid "The question could not be sent. Try again."
 msgstr ""
 
-#: templates/app/report-ask.php:209
+#: templates/app/report-ask.php:67
 msgid "Your question"
 msgstr ""
 
-#: templates/app/report-ask.php:209
-msgid "e.g. Who was absent more than 2 days last week?"
+#: templates/app/report-ask.php:67
+msgid "Write your question…"
 msgstr ""
 
-#: templates/app/report-ask.php:210
+#: templates/app/report-ask.php:68
 msgid "Ask"
 msgstr ""
 
+#: templates/app/report-ask.php:70
+msgid "Written by Groq from these numbers. It can be wrong."
+msgstr ""
+
+#: templates/app/report-ask.php:70
+msgid "Written by Gemini from these numbers. It can be wrong."
+msgstr ""
+
 #. translators: %d: questions left today
-#: templates/app/report-ask.php:213
+#: templates/app/report-ask.php:70
 #, php-format
 msgid "%d question left today."
 msgid_plural "%d questions left today."
@@ -19251,18 +19591,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: questions left today
-#: templates/app/report-ask.php:213
-msgid "Sent to Groq: your question, report context and a sample of matching rows with names and figures."
-msgstr ""
-
-#. translators: %d: questions left today
-#: templates/app/report-ask.php:213
-msgid "Sent to Google: your question, and the department and employee names in the answer with their numbers only."
-msgstr ""
-
-#. translators: %d: questions left today
-#: templates/app/report-ask.php:213
-msgid "Sent to Google: your question, and the department and employee names in the report with their numbers only."
+#: templates/app/report-ask.php:71
+msgid "What is sent?"
 msgstr ""
 
 #: templates/app/reports.php:38

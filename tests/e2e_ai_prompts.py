@@ -135,7 +135,7 @@ check('a Franco-Arabic question: answered (two calls)', j.get('code') == 'ai_ok'
 s1 = body(c1)['generationConfig']['responseSchema'] if c1 else {}
 check('...call 1 asks for the language, a clarifying question and a suggestion', s1.get('properties', {}).get('language', {}).get('enum') == ['ar', 'en']
       and 'clarify' in s1.get('properties', {}) and 'suggestion' in s1.get('properties', {}), s1.get('required'))
-check('...call 1\'s instruction has the Egyptian examples', c1 and 'Examples (question' in instr(c1) and 'مين اتأخر أكتر من ٣ مرات' in instr(c1))
+check('...call 1\'s instruction has the Egyptian examples', c1 and 'EXAMPLES' in instr(c1) and 'مين اتأخر أكتر من ٣ مرات' in instr(c1))
 d2 = data_of(c2) if c2 else {}
 check('...call 2 is in Arabic (the pick\'s language), the period and the lateness written in Arabic', d2.get('language') == 'ar'
       and re.search(r'[٠-٩]', d2.get('period_label', '')) and any('دقيقة' in (r.get('late_minutes_text') or '') or 'دقايق' in (r.get('late_minutes_text') or '') for r in d2.get('rows', [])),
@@ -199,7 +199,7 @@ check('...a suggestion with a number the plugin did not send is not shown', j.ge
 uid = php("echo get_user_by('login','emp1')->ID;").strip()
 php("$u=new WP_User(%s); $u->add_cap('ews_view_reports'); $u->add_cap('ews_ai_reports_ask');" % uid)
 clear(emp)
-PERSON = {'query': 'attendance_totals', 'period': 'custom', 'start': DAY, 'end': DAY, 'employee_name': 'Ahmed', 'language': 'en'}
+PERSON = {'query': 'attendance_totals', 'metric': 'late', 'period': 'custom', 'start': DAY, 'end': DAY, 'employee_name': 'Ahmed', 'language': 'en'}
 queue(reply(PERSON))
 before = uses('emp1')
 st, j = ask(emp, 'How is Ahmed doing?')

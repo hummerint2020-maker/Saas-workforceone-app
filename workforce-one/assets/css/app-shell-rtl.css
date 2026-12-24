@@ -193,7 +193,15 @@ body.wfo-fullscreen .ews-app.wfo-app{max-width:none;margin:0;border-radius:0;min
 /* While a sheet, a list or the More menu is open, the page behind it does not move (owner, 2026-11-30): it cannot scroll, and a
    scroll that reaches the end of the sheet stops there instead of carrying on to the page. */
 html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
-dialog,.wfo-more-sheet,.wfo-sheet-body{overscroll-behavior:contain}
+dialog,.wfo-more-sheet,.wfo-sheet-body,.ews-profile-modal,.ews-ux-modal{overscroll-behavior:contain}
+/* A phone's keyboard is up (html.wfo-kb, workforce-one.js): a window stays inside the part of the page that is seen, its head and its
+   field included, wherever the iPhone has slid the page to. */
+html.wfo-kb dialog[open]:not(.wfo-more){--wfo-kb-gap:max(12px,env(safe-area-inset-top) + 6px);inset-block:calc(var(--wfo-kb-t) + var(--wfo-kb-gap)) var(--wfo-kb-b);max-height:calc(var(--wfo-kb-h) - var(--wfo-kb-gap))}
+html.wfo-kb :is(.ews-ux-modal,.ews-modal-backdrop,.ews-profile-modal-backdrop){inset-block:var(--wfo-kb-t) var(--wfo-kb-b)!important}
+html.wfo-kb .ews-profile-modal{max-height:calc(var(--wfo-kb-h) - 12px)!important}
+html.wfo-kb dialog .wfo-sheet-body{padding-block-end:20px}
+/* the sheet's colour goes on under the keyboard's see-through bar, so the page does not show there */
+@media (max-width:700px){html.wfo-kb dialog.wfo-sheet[open]{box-shadow:0 90px 0 var(--wfo-surface,#fff),0 200px 0 var(--wfo-surface,#fff),0 310px 0 var(--wfo-surface,#fff)}}
 
 /* A press is felt (3.31.207): smaller and darker for as long as the finger is on it; a link that opens a page stays so until it is there
    (.wfo-going, workforce-one.js). "scale" is its own property, so a button placed with transform does not move. */
