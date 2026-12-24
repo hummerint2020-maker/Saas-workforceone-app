@@ -29,7 +29,9 @@ final class Runner
         chmod($outFile, 0600);
         $spec = [0 => ['file', '/dev/null', 'r'], 1 => ['file', $outFile, 'a'], 2 => ['file', $outFile, 'a']];
         $env = ['PATH' => '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'LANG' => 'C.UTF-8', 'HOME' => '/root'];
-        $proc = proc_open(array_merge([$this->config->get('setsid')], $command), $spec, $pipes, null, $env);
+        // Working folder "/": the children run as a site user (sudo -u), and WP-CLI cannot start its own helpers
+        // (rewrite flush, mysqldump, sendmail) from a folder that user cannot enter, such as cron's /root.
+        $proc = proc_open(array_merge([$this->config->get('setsid')], $command), $spec, $pipes, '/', $env);
         if (!is_resource($proc)) {
             throw new \RuntimeException('Could not start ' . basename($command[1] ?? $command[0]));
         }

@@ -179,7 +179,9 @@ step "Creating the database"
 progress step=database
 clpctl db:add --domainName="$DOMAIN" --databaseName="$DB_NAME" --databaseUserName="$DB_USER" --databaseUserPassword="$DB_PW"
 
-wpc() { sudo -u "$SITE_USER" -H -- wp --path="$ROOT_DIR" --quiet "$@"; }
+# From "/": run from a folder the site user cannot enter (root's /root, where SSH and cron start), WP-CLI cannot
+# start its own helpers (rewrite flush, mysqldump, sendmail) and the step fails.
+wpc() { ( cd / && sudo -u "$SITE_USER" -H -- wp --path="$ROOT_DIR" --quiet "$@" ); }
 
 step "Installing WordPress"
 progress step=wordpress
@@ -348,7 +350,15 @@ fi
 progress "cert=$CERT"
 case "$PRIVATE_FILES" in "outside the website"*) progress private=ok;; "set ("*) progress private=unchecked;; *) progress private=bad;; esac
 [[ $UPLOADS_PHP == blocked ]] && progress uploads_php=blocked || progress uploads_php=runs
-case "$SUBSCRIPTION" in "connected to"*) progress hq=connected;; "HQ did not answer"*) progress hq=waiting;; "not connected (no"*) progress hq=none;; *) progress hq=failed;; esac
+# A plugin build without HQ's signing key (staging, before the key goes into the code): HQ answered and sent a licence,
+# only its signature could not be checked. Not a failed site; the staging checklist adds the key afterwards. Any other
+# outcome (HQ refused the key, a config problem) stays a failure.
+case "$SUBSCRIPTION" in
+  "connected to"*) progress hq=connected;;
+  "HQ did not answer"*) progress hq=waiting;;
+  "not connected (no"*) progress hq=none;;
+  *) if [[ ${LIC_KEYS:-} == no_trusted_keys && ${LIC_RESULT:-} == unverified ]]; then progress hq=no_keys; else progress hq=failed; fi;;
+esac
 progress done=1
 
 echo

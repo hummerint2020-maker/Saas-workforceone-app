@@ -162,7 +162,7 @@ SLUG='' PROGRESS='' KEYFILE=''
 while [[ $# -gt 0 ]]; do case "$1" in --slug) SLUG=$2;; --progress-file) PROGRESS=$2;; --license-key-file) KEYFILE=$2;; esac; shift 2; done
 T=__T__
 echo run >> "$T/runs/$SLUG"
-B="$T/behaviour/$SLUG"; FAIL_AT=''; SLEEP_AT=''; CERT=ok
+B="$T/behaviour/$SLUG"; FAIL_AT=''; SLEEP_AT=''; CERT=ok; HQV=connected
 [[ -f $B ]] && source "$B"
 [[ $(cat "$KEYFILE") == __KEY__ ]] || { echo "bad key" >&2; exit 3; }
 mkdir -p "$T/home/wfo-$SLUG"
@@ -171,7 +171,7 @@ for s in preflight credentials site database wordpress private_dir hq_config plu
   [[ $s == "$FAIL_AT" ]] && { echo "failed at $s"; exit 1; }
   [[ $s == "$SLEEP_AT" ]] && sleep 6
 done
-printf 'cert=%s\nprivate=ok\nuploads_php=blocked\nhq=connected\ndone=1\n' "$CERT" >> "$PROGRESS"
+printf 'cert=%s\nprivate=ok\nuploads_php=blocked\nhq=%s\ndone=1\n' "$CERT" "$HQV" >> "$PROGRESS"
 '''.replace('__T__', T).replace('__KEY__', KEY))
 SUDO = T + '/sudo'
 open(SUDO, 'w').write('#!/bin/bash\n# Fake sudo: drops "-u user -H --" and runs the rest.\nwhile [[ $1 != -- ]]; do shift; done; shift; exec "$@"\n')
@@ -330,6 +330,15 @@ open(T + '/behaviour/nocert', 'w').write('CERT=failed\n')
 jc = add_job('nocert')
 agent()
 check(result_of(jc).get('result_code') == 'checks_failed' and result_of(jc).get('failed_step') == 'certificate' and result_of(jc).get('site_url'), 'no certificate: checks_failed at certificate, with the site address')
+# A plugin build without HQ's signing key (staging): the site is made; only a real HQ failure fails the checks.
+open(T + '/behaviour/nokeys', 'w').write('HQV=no_keys\n')
+jn = add_job('nokeys')
+agent()
+check(result_of(jn).get('result_code') == 'ok', 'hq=no_keys (no HQ signing key in the plugin yet): ok')
+open(T + '/behaviour/hqfail', 'w').write('HQV=failed\n')
+jh = add_job('hqfail')
+agent()
+check(result_of(jh).get('result_code') == 'checks_failed' and result_of(jh).get('failed_step') == 'first_check', 'hq=failed: checks_failed at first_check')
 open(T + '/check_exit', 'w').write('1')
 jk = add_job('checkfail')
 agent()

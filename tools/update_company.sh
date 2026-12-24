@@ -60,7 +60,8 @@ for SLUG in "${SLUGS[@]}"; do
     echo "[$SLUG] skipped: no site found for $SITE_USER"; FAILED=1; continue
   fi
   PLUGINS="$ROOT_DIR/wp-content/plugins"
-  wpc() { sudo -u "$SITE_USER" -H -- wp --path="$ROOT_DIR" --quiet "$@"; }
+  # From "/": WP-CLI cannot start mysqldump or its other helpers from a folder the site user cannot enter (/root).
+  wpc() { ( cd / && sudo -u "$SITE_USER" -H -- wp --path="$ROOT_DIR" --quiet "$@" ); }
   BEFORE=$(wpc option get ews_schema_version 2>/dev/null || echo '?')
 
   # 1) Save the database first. No copy, no update.
@@ -69,10 +70,12 @@ for SLUG in "${SLUGS[@]}"; do
   [[ ! -e $DUMP ]] || DUMP="${DUMP%.sql.gz}-$$.sql.gz"   # never overwrite an earlier copy
   # wp-cli reads the database login from wp-config.php; the dump streams to root's folder, the
   # site user never writes there. --single-transaction: a consistent copy without locking the site.
-  if ( umask 077; sudo -u "$SITE_USER" -H -- wp --path="$ROOT_DIR" --quiet db export - \
-         --single-transaction --quick --no-tablespaces | gzip > "$DUMP" ) \
-     && gzip -t "$DUMP" 2>/dev/null \
-     && [[ $(zcat "$DUMP" | tail -n 1) == *'Dump completed'* ]]; then
+  # No --no-tablespaces here: WP-CLI adds it itself when the dump program knows it, and passing it again made WP-CLI
+  # also send "--tablespaces=''", which the dump refuses.
+  dump_db() { ( set -o pipefail; umask 077; cd / && sudo -u "$SITE_USER" -H -- wp --path="$ROOT_DIR" --quiet db export - \
+         --single-transaction --quick "$@" | gzip > "$DUMP" ) && gzip -t "$DUMP" 2>/dev/null \
+       && [[ $(zcat "$DUMP" | tail -n 1) == *'Dump completed'* ]]; }
+  if dump_db; then
     echo "[$SLUG] database saved: $DUMP ($(du -h "$DUMP" | cut -f1))"
   else
     rm -f "$DUMP"

@@ -61,7 +61,7 @@ ROOT_DIR="/home/$SITE_USER/htdocs/$DOMAIN"
 CREDS="$CREDS_DIR/$SLUG.txt"
 VHOST="/etc/nginx/sites-enabled/$DOMAIN.conf"
 # WP-CLI as the site user, without its own config file or packages (the site user could plant one).
-wpc() { sudo -u "$SITE_USER" -H -- env WP_CLI_CONFIG_PATH=/dev/null wp --path="$ROOT_DIR" --quiet --skip-plugins --skip-themes --skip-packages "$@"; }
+wpc() { ( cd / && sudo -u "$SITE_USER" -H -- env WP_CLI_CONFIG_PATH=/dev/null wp --path="$ROOT_DIR" --quiet --skip-plugins --skip-themes --skip-packages "$@" ); }
 
 # Hold the agent's lock for the whole run: the agent never works on anything while this runs.
 exec 9>>"$LOCK_FILE"
@@ -127,7 +127,8 @@ if [[ -d /var/lib/mysql/$DB_NAME && -f $ROOT_DIR/wp-config.php ]]; then
     USERS=$(wpc user list --format=count 2>/dev/null) || die "the site's users could not be counted."
     [[ $USERS =~ ^[0-9]+$ ]] || die "the site's users could not be counted."
     (( USERS <= 2 )) || die "the site has $USERS users (new_company.sh makes 2): people are using it."
-    PREFIX=$(wpc db prefix 2>/dev/null) || die "the site's table prefix could not be read."
+    # Not "db prefix": WP-CLI prints it as a log line, which --quiet hides.
+    PREFIX=$(wpc config get table_prefix 2>/dev/null) || die "the site's table prefix could not be read."
     [[ $PREFIX =~ ^[A-Za-z0-9_]+$ ]] || die "the site's table prefix could not be read."
     TABLES=$(wpc db query "SHOW TABLES LIKE '${PREFIX}ews%'" --skip-column-names 2>/dev/null) || die "the site's tables could not be listed."
     for t in $TABLES; do
@@ -164,7 +165,9 @@ install -d -m 700 /root/wfo-backups "$REMOVED"
 whole() { gzip -t "$1" 2>/dev/null && [[ $(zcat "$1" | tail -n 1) == *'Dump completed'* ]]; }
 if [[ -d /var/lib/mysql/$DB_NAME ]]; then
   DUMP="$REMOVED/$SLUG-$STAMP.sql.gz"
-  if [[ -f $ROOT_DIR/wp-config.php ]] && ( set -o pipefail; umask 077; wpc db export - --single-transaction --quick --no-tablespaces | gzip > "$DUMP" ) && whole "$DUMP"; then
+  # No --no-tablespaces: WP-CLI adds it itself when the dump program knows it; given again, WP-CLI also sends
+  # "--tablespaces=''", which the dump refuses.
+  if [[ -f $ROOT_DIR/wp-config.php ]] && ( set -o pipefail; umask 077; wpc db export - --single-transaction --quick | gzip > "$DUMP" ) && whole "$DUMP"; then
     :
   else
     rm -f "$DUMP"
