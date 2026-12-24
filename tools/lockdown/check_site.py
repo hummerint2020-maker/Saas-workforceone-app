@@ -12,7 +12,7 @@ files are kept in WFO_PRIVATE_DIR, outside the website folder, readable by the s
 It creates one test user ("sneaky", removed at the end) and a temporary probe file in uploads.
 --insecure accepts a self-signed certificate (before Let's Encrypt).
 """
-import http.cookiejar, re, ssl, sys, urllib.parse, urllib.request, subprocess, html, os, glob
+import http.cookiejar, re, ssl, sys, urllib.parse, urllib.request, subprocess, html, os, glob, json
 if len(sys.argv) < 2: sys.exit(__doc__)
 SLUG=sys.argv[1]
 creds=open('/root/wfo-companies/%s.txt' % SLUG).read()
@@ -61,7 +61,10 @@ check('every Workforce One admin page opens for the company'+(' (%d wait for the
 if waiting:
     st,body,_=req('/wp-admin/admin.php?page=ews31-subscription')
     check('the Subscription page opens while the others wait for HQ', st==200 and 'Fatal error' not in body, st)
-st,body,_=req('/app/'); check('the employee app page opens', st==200 and 'Fatal error' not in body, st)
+st,body,_=req('/app/')
+# Being prepared (no paid period yet) or suspended: the plugin answers the app with its own full page and a 403.
+closed=st==403 and 'subscription-closed' in body and 'Fatal error' not in body
+check('the employee app page opens'+(' (it shows "Being prepared" until the subscription starts)' if closed else ''), (st==200 and 'Fatal error' not in body) or closed, st)
 for pg in ['plugins.php','plugin-install.php','plugin-editor.php','themes.php','theme-editor.php','customize.php','update-core.php','tools.php','import.php','site-health.php']:
     st,body,_=req('/wp-admin/'+pg)
     check('blocked: '+pg, st in (403,500) or any(d in body for d in DENIED), (st, body[:120]))
@@ -72,10 +75,15 @@ st,page,_=req('/wp-admin/options-general.php')
 nonce=re.search(r'name="_wpnonce" value="([^"]+)"',page)
 check('company can open General Settings', st==200 and nonce, st)
 if nonce:
+    # This runs on the customer's real site: every field the company may change is sent back as it is now, so only
+    # the locked ones (site address, registration, default role) are tried. Nothing renamed, no "confirm your new
+    # admin email" mail to an outside address.
+    now=json.loads(wp('echo wp_json_encode(array_map(function($k){return (string)get_option($k);},["blogname"=>"blogname","blogdescription"=>"blogdescription","admin_email"=>"admin_email","timezone_string"=>"timezone_string","gmt_offset"=>"gmt_offset","date_format"=>"date_format","time_format"=>"time_format","start_of_week"=>"start_of_week","WPLANG"=>"WPLANG"]));') or '{}')
+    tz=now.get('timezone_string') or 'UTC%+g'%float(now.get('gmt_offset') or 0)
     form={'option_page':'general','action':'update','_wpnonce':nonce.group(1),'_wp_http_referer':'/wp-admin/options-general.php',
-          'blogname':'Lock Test Co','blogdescription':'','siteurl':'https://evil.example','home':'https://evil.example',
-          'new_admin_email':'it@lock.test','users_can_register':'1','default_role':'administrator','timezone_string':'Africa/Cairo',
-          'date_format':'F j, Y','time_format':'g:i a','start_of_week':'6','WPLANG':''}
+          'blogname':now.get('blogname',''),'blogdescription':now.get('blogdescription',''),'siteurl':'https://evil.example','home':'https://evil.example',
+          'new_admin_email':now.get('admin_email',''),'users_can_register':'1','default_role':'administrator','timezone_string':tz,
+          'date_format':now.get('date_format','F j, Y'),'time_format':now.get('time_format','g:i a'),'start_of_week':now.get('start_of_week','1'),'WPLANG':now.get('WPLANG','')}
     req('/wp-admin/options.php',form)
 vals=wp('echo get_option("default_role"),"|",get_option("users_can_register"),"|",get_option("siteurl");')
 check('default_role, registration and site address unchanged', vals.split('|')[0]=='subscriber' and vals.split('|')[1] in ('','0') and vals.split('|')[2]==B, vals)
@@ -96,7 +104,9 @@ myid=wp('echo get_user_by("login","%s")->ID;'%COMPANY[0])
 st,page,_=req('/wp-admin/profile.php')
 n=re.search(r'name="_wpnonce" value="([^"]+)"',page)
 if n:
-    req('/wp-admin/profile.php',{'_wpnonce':n.group(1),'from':'profile','checkuser_id':myid,'user_id':myid,'action':'update','email':'it@lock.test','nickname':COMPANY[0],'display_name':'Lock Test Co','role':'administrator'})
+    # The company's own email, nickname and display name are sent back unchanged; only the role is tried.
+    me=json.loads(wp('$u=get_user_by("ID",%s); echo wp_json_encode(["email"=>$u->user_email,"nickname"=>get_user_meta($u->ID,"nickname",true),"display_name"=>$u->display_name,"first_name"=>$u->first_name,"last_name"=>$u->last_name]);'%myid) or '{}')
+    req('/wp-admin/profile.php',{'_wpnonce':n.group(1),'from':'profile','checkuser_id':myid,'user_id':myid,'action':'update','email':me.get('email',''),'nickname':me.get('nickname') or COMPANY[0],'display_name':me.get('display_name',''),'first_name':me.get('first_name',''),'last_name':me.get('last_name',''),'role':'administrator'})
 check('the company cannot make itself Administrator', 'administrator' not in wp('echo implode(",",get_user_by("ID",%s)->roles);'%myid))
 
 # code is not writable by PHP running as the site

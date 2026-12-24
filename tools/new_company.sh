@@ -350,7 +350,14 @@ fi
 progress "cert=$CERT"
 case "$PRIVATE_FILES" in "outside the website"*) progress private=ok;; "set ("*) progress private=unchecked;; *) progress private=bad;; esac
 [[ $UPLOADS_PHP == blocked ]] && progress uploads_php=blocked || progress uploads_php=runs
-case "$SUBSCRIPTION" in "connected to"*) progress hq=connected;; "HQ did not answer"*) progress hq=waiting;; "not connected (no"*) progress hq=none;; *) progress hq=failed;; esac
+# A plugin build without HQ's signing key (staging, before the key goes into the code) cannot check any licence;
+# that is not a failed site, the staging checklist adds the key afterwards.
+case "$SUBSCRIPTION" in
+  "connected to"*) progress hq=connected;;
+  "HQ did not answer"*) progress hq=waiting;;
+  "not connected (no"*) progress hq=none;;
+  *) if [[ ${LIC_KEYS:-} == no_trusted_keys ]]; then progress hq=no_keys; else progress hq=failed; fi;;
+esac
 progress done=1
 
 echo
