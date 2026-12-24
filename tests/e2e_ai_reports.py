@@ -184,7 +184,7 @@ queue(reply({'query': 'attendance_totals', 'period': 'custom', 'start': DAY, 'en
 st, j = ask(adm, 'What about that day?')
 check('no measure in the pick: asked again, answered, one question counted', j.get('code') == 'ai_ok' and len(sent()) == 3
       and int(php("$u=get_user_option('ews_ai_uses',get_user_by('login','admin')->ID); echo (int)($u['n']??0);").strip()) == int(used) + 1, (j.get('code'), len(sent()), used))
-check('...how it was read is under the answer', 'Attendance Summary · Late · ' in j.get('html', ''), re.findall(r'wfo-ai-foot"><span>([^<]*)', j.get('html', '')))
+check('...how it was read is under the answer', 'I read it as: Late, highest first, ' in html.unescape(j.get('html', '')) or 'I read it as: Late, ' in j.get('html', ''), re.findall(r'I read it as[^<]*', j.get('html', '')))
 check('...the Audit Log says it was asked again', any('asked again: metric' in x for x in audit('ai_report_ask')))
 
 # 3.31.211: a ranking names who is first, with whoever is equal.
@@ -229,6 +229,33 @@ queue(reply({'query': 'attendance_totals', 'metric': 'absent', 'group_by': 'depa
 st, j = ask(adm, 'Which departments had more than 1 absence?')
 d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
 check('departments with a condition: only those that meet it', d2.get('rows') == [] and (d2.get('headline') or {}).get('value') == 0, (d2.get('rows'), d2.get('headline')))
+# 3.31.213: the buttons after the last answer: no provider, no question counted, only what that answer offers, in the person's own scope.
+def follow(sess, value):
+    n = form_nonce(sess.req(REP)[1], 'ews_ai_ask')
+    st, body, _ = sess.req('/wp-admin/admin-post.php', {'action': 'ews_ai_ask', '_wpnonce': n or 'x', 'follow': value, 'ajax': '1'})
+    return st, json.loads(body)
+
+
+uses = lambda: php("$u=get_user_option('ews_ai_uses',get_user_by('login','admin')->ID); echo (int)($u['n']??0);").strip()
+queue(reply(dict(pick, metric='commitment_rate', op='none', value=0, limit=1, sort='asc')), reply({'answer': 'Three of them.'}))
+st, j = ask(adm, 'Who is the least committed that day?')
+d2 = data_of(sent()[1]) if len(sent()) == 2 else {}
+check('what is kept for the card is not sent', not any(k.startswith('_') for k in d2), [k for k in d2 if k.startswith('_')])
+btn = re.findall(r'name="follow" value="([^"]+)"', j.get('html', ''))
+check('the last answer has its buttons', [b.split('|')[0] for b in btn] == ['flip', 'by_dept'], btn)
+before = uses()
+queue()
+st, j = follow(adm, btn[0])
+h = j.get('html', '')
+check('a button: answered by the plugin, nothing sent, no question counted', st == 200 and j.get('code') == 'ai_ok' and sent() == [] and uses() == before, (st, j.get('code'), len(sent())))
+check('...the other end of the ranking, and it is in the conversation', 'And who is the highest?</p>' in h and re.search(r'data-ai-fig.{0,400}(Mona Manager|Omar Ontime)', h.split('And who is the highest?</p>')[-1], re.S) is not None, h[-600:])
+check('...no "withheld" warning on it', 'did not explain' not in h.split('And who is the highest?</p>')[-1] and 'was withheld' not in h.split('And who is the highest?</p>')[-1])
+st, j2 = follow(adm, btn[0])
+check('the same button again, from the older page: refused', st == 409 and j2.get('code') == 'ai_choice' and sent() == [], (st, j2.get('code')))
+new = re.findall(r'name="follow" value="([^"]+)"', h)
+st, j2 = follow(adm, 'drop|' + new[0].split('|')[1])
+check('a key that is not offered: refused', st == 409 and j2.get('code') == 'ai_choice', (st, j2.get('code')))
+check('...the Audit Log has the button and the refusals', any(x.startswith('follow | flip') for x in audit('ai_report_ask')) and any('follow | refused | old' in x for x in audit('ai_report_ask')) and any('follow | refused | key' in x for x in audit('ai_report_ask')))
 queue(reply({'query': 'attendance_totals', 'metric': 'late', 'place': 'المبيعات', 'period': 'custom', 'start': DAY, 'end': DAY}), reply({'answer': 'مرة واحدة.'}))
 st, j = ask(adm, 'التأخير في المبيعات')
 d2 = data_of(sent()[1]) if len(sent()) == 2 else {}

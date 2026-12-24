@@ -11580,13 +11580,13 @@ msgid "No one matches."
 msgstr "لا يوجد من يطابق."
 
 msgid "Who was late more than 3 times this month?"
-msgstr "من تأخر أكثر من 3 مرات هذا الشهر؟"
+msgstr "مين اتأخر أكتر من ٣ مرات الشهر ده؟"
 
 msgid "Attendance rate this month compared with last month"
-msgstr "نسبة الحضور هذا الشهر مقارنة بالشهر الماضي"
+msgstr "نسبة الحضور الشهر ده مقارنة بالشهر اللي فات"
 
 msgid "Who has pending leave requests?"
-msgstr "من لديه طلبات إجازة معلّقة؟"
+msgstr "مين عنده طلبات إجازة لسه متوافقش عليها؟"
 
 msgid "Ask about the reports"
 msgstr "اسأل عن التقارير"
@@ -12036,19 +12036,19 @@ msgid "Automatic"
 msgstr "تلقائي"
 
 msgid "Who has more than 3 overtime requests this month?"
-msgstr "من لديه أكثر من 3 طلبات عمل إضافي هذا الشهر؟"
+msgstr "مين عنده أكتر من ٣ طلبات أوفر تايم الشهر ده؟"
 
 msgid "Which requests are overdue, and with whom?"
-msgstr "ما الطلبات المتأخرة، وعند من تنتظر؟"
+msgstr "إيه الطلبات المتأخرة، وواقفة عند مين؟"
 
 msgid "Who is in the office on Sunday?"
-msgstr "من في المكتب يوم الأحد؟"
+msgstr "مين في المكتب يوم الأحد؟"
 
 msgid "Who has fewer than 3 office days next week?"
-msgstr "من لديه أقل من 3 أيام في المكتب الأسبوع القادم؟"
+msgstr "مين عنده أقل من ٣ أيام في المكتب الأسبوع الجاي؟"
 
 msgid "What changed in this week after it became final?"
-msgstr "ما الذي تغيّر في هذا الأسبوع بعد أن أصبح نهائيًا؟"
+msgstr "إيه اللي اتغير في الأسبوع ده بعد ما بقى نهائي؟"
 
 msgid "Ask in your own words about attendance, leave, requests and the schedule. The plugin computes the numbers; Gemini explains them."
 msgstr "اسأل بكلماتك عن الحضور والإجازات والطلبات والجدول. البرنامج يحسب الأرقام، وGemini يشرحها."
@@ -15022,3 +15022,206 @@ msgstr "كل الطلبات المستنية ظاهرة: الشرط اللي ف�
 
 msgid "Attended"
 msgstr "حضر"
+
+msgid "Ask about the reports…"
+msgstr "اسأل عن التقارير…"
+
+msgid "More questions"
+msgstr "أسئلة أكتر"
+
+msgid "Ready questions"
+msgstr "أسئلة جاهزة"
+
+msgid "Write your question…"
+msgstr "اكتب سؤالك…"
+
+msgid "What is sent?"
+msgstr "إيه اللي بيتبعت؟"
+
+msgid "All the figures"
+msgstr "كل الأرقام"
+
+msgid "Ask next"
+msgstr "اسأل بعدها"
+
+#, php-format
+msgid "I read it as: %s"
+msgstr "فهمت السؤال: %s"
+
+msgid "Nobody"
+msgstr "محدش"
+
+msgid "Nothing"
+msgstr "مفيش"
+
+#, php-format
+msgid "+%s more"
+msgstr "و%s كمان"
+
+#, php-format
+msgid "on time %1$s, late %2$s, absent %3$s"
+msgstr "في الميعاد %1$s، تأخير %2$s، غياب %3$s"
+
+msgid "No attendance days in this period"
+msgstr "مفيش أيام حضور في الفترة دي"
+
+#, php-format
+msgid "%1$s by requests, %2$s by edits"
+msgstr "%1$s بطلبات، %2$s بتعديل"
+
+msgid "The same as before"
+msgstr "زي اللي قبلها"
+
+#, php-format
+msgid "up %s on before"
+msgstr "زيادة %s عن اللي قبلها"
+
+#, php-format
+msgid "down %s on before"
+msgstr "أقل %s عن اللي قبلها"
+
+msgid "by department"
+msgstr "حسب القسم"
+
+msgid "by team"
+msgstr "حسب الفريق"
+
+msgid "by kind"
+msgstr "حسب النوع"
+
+msgid "And last month?"
+msgstr "والشهر اللي فات؟"
+
+msgid "And last week?"
+msgstr "والأسبوع اللي فات؟"
+
+msgid "And yesterday?"
+msgstr "وامبارح؟"
+
+msgid "And this month?"
+msgstr "والشهر ده؟"
+
+msgid "And this week?"
+msgstr "والأسبوع ده؟"
+
+msgid "And today?"
+msgstr "والنهارده؟"
+
+msgid "And next week?"
+msgstr "والأسبوع الجاي؟"
+
+msgid "Compared with the period before?"
+msgstr "مقارنة بالفترة اللي قبلها؟"
+
+msgid "Who are they?"
+msgstr "مين هم؟"
+
+msgid "And who is the highest?"
+msgstr "ومين الأعلى؟"
+
+msgid "And who is the lowest?"
+msgstr "ومين الأقل؟"
+
+msgid "How long were they late in all?"
+msgstr "اتأخروا قد إيه في المجموع؟"
+
+msgid "All the waiting requests?"
+msgstr "وكل الطلبات المستنية؟"
+
+msgid "By department?"
+msgstr "حسب القسم؟"
+
+#, php-format
+msgid "Who, in %s?"
+msgstr "مين في %s؟"
+
+msgid "Which department was absent the most this month?"
+msgstr "أنهي قسم غيابه أكتر الشهر ده؟"
+
+#, php-format
+msgid "of %s employee"
+msgid_plural "of %s employees"
+msgstr[0] "من %s موظف"
+msgstr[1] "من %s موظف"
+msgstr[2] "من %s موظف"
+msgstr[3] "من %s موظف"
+msgstr[4] "من %s موظف"
+msgstr[5] "من %s موظف"
+
+#, php-format
+msgid "%s with the same figure"
+msgid_plural "%s with the same figure"
+msgstr[0] "%s بنفس الرقم"
+msgstr[1] "%s بنفس الرقم"
+msgstr[2] "%s بنفس الرقم"
+msgstr[3] "%s بنفس الرقم"
+msgstr[4] "%s بنفس الرقم"
+msgstr[5] "%s بنفس الرقم"
+
+#, php-format
+msgid "%s more is waiting with no deadline"
+msgid_plural "%s more are waiting with no deadline"
+msgstr[0] "%s كمان مستني من غير ميعاد"
+msgstr[1] "%s كمان مستني من غير ميعاد"
+msgstr[2] "%s كمان مستني من غير ميعاد"
+msgstr[3] "%s كمان مستني من غير ميعاد"
+msgstr[4] "%s كمان مستني من غير ميعاد"
+msgstr[5] "%s كمان مستني من غير ميعاد"
+
+#, php-format
+msgid "for %s employee"
+msgid_plural "for %s employees"
+msgstr[0] "لـ%s موظف"
+msgstr[1] "لـ%s موظف"
+msgstr[2] "لـ%s موظف"
+msgstr[3] "لـ%s موظف"
+msgstr[4] "لـ%s موظف"
+msgstr[5] "لـ%s موظف"
+
+msgid "employee"
+msgid_plural "employees"
+msgstr[0] "موظفين"
+msgstr[1] "موظف"
+msgstr[2] "موظفين"
+msgstr[3] "موظفين"
+msgstr[4] "موظف"
+msgstr[5] "موظف"
+
+msgid "request"
+msgid_plural "requests"
+msgstr[0] "طلبات"
+msgstr[1] "طلب"
+msgstr[2] "طلبين"
+msgstr[3] "طلبات"
+msgstr[4] "طلب"
+msgstr[5] "طلب"
+
+msgid "change"
+msgid_plural "changes"
+msgstr[0] "تغييرات"
+msgstr[1] "تغيير"
+msgstr[2] "تغييرين"
+msgstr[3] "تغييرات"
+msgstr[4] "تغيير"
+msgstr[5] "تغيير"
+
+msgid "team"
+msgid_plural "teams"
+msgstr[0] "فرق"
+msgstr[1] "فريق"
+msgstr[2] "فريقين"
+msgstr[3] "فرق"
+msgstr[4] "فريق"
+msgstr[5] "فريق"
+
+msgid "department"
+msgid_plural "departments"
+msgstr[0] "أقسام"
+msgstr[1] "قسم"
+msgstr[2] "قسمين"
+msgstr[3] "أقسام"
+msgstr[4] "قسم"
+msgstr[5] "قسم"
+
+msgid "Never on time"
+msgstr "ولا يوم في الميعاد"

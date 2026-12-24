@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.31.213
+### AI on reports as a chat sheet (owner's choice B, 2026-12-24; docs/tasks/ai-ask-sheet.md, docs/mockups/ai-ask)
+- In the Reports page: one bar and one row of ready questions. They open a sheet: from the bottom on a phone, at the side on a computer. It
+  opens at the last answer, the field stays at the bottom, and a phone's Back button closes it.
+- An answer shows the figure or the name first (`src/Ai/AnswerCard.php`, from the stored result), then the sentence, a few bars or lines, and
+  how the question was read. The full table is closed under "All the figures", with the measure asked for first.
+- Buttons after the last answer (`src/Ai/AskButtons.php`): the period before, compared, who, by department... The plugin computes them: no AI
+  and no daily question (owner). The page sends only the button's key, checked against what that answer offers.
+- A ready question or a suggestion is asked at once. All of them are in Egyptian Arabic; the overtime one shows only while overtime is on.
+- Arabic-Indic digits in the card, the table and the dates on an Arabic page. "What is sent?" opens the full sentence.
+- Fixed: requests grouped by kind showed the kind's code.
+- Without JavaScript the sheet shows in the page and everything is a form.
+
 ## 3.31.212
 ### AI on reports: more questions about attendance (owner, 2026-12-23: "who is the most committed, or the most not committed")
 - Commitment: days on time out of the days they had to come. Late and absent days both lower it; leave does not count. The punctuality
