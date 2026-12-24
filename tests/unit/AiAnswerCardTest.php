@@ -122,4 +122,40 @@ final class AiAnswerCardTest extends TestCase
         $this->assertNull(B::apply('drop table', $plan, $r, $ctx));
         $this->assertSame(['all_waiting' => ''], B::follow(['query' => 'requests_overdue', 'period' => 'now', 'metric' => 'overdue'] + $plan, ['kind' => 'list', 'rows' => [1]], true));
     }
+
+    /** Review of 3.31.213. */
+    public function testNothingMisleads(): void
+    {
+        // Compared with a day off: no "up 88%", no bar of 0.
+        $zero = ['attendance_rate' => 0, 'present' => 0, 'late' => 0, 'absent' => 0];
+        $r = ['kind' => 'totals', 'metric' => 'attendance_rate', 'totals' => ['attendance_rate' => 88, 'present' => 7, 'late' => 0, 'absent' => 1], 'previous' => $zero, 'change' => ['attendance_rate' => ['diff' => 88, 'direction' => 'up']]];
+        $c = $this->card($r, ['query' => 'attendance_totals']);
+        $this->assertSame([[['nodata_before']], ['present', 'absent']], [$c['sub'], array_column($c['viz']['rows'], 'key')]);
+        $c = $this->card(['scope' => ['employee' => 'Omar']] + $r, ['query' => 'attendance_totals']);
+        $this->assertSame([['label', 'attendance_rate'], ['nodata_before']], $c['sub']);
+        $c = $this->card(['previous' => ['present' => 1] + $zero] + $r, ['query' => 'attendance_totals']);
+        $this->assertSame('change', $c['sub'][0][0]);
+        // Nobody: the measure once, and the category of the list, not another measure.
+        $this->assertSame([['only']], $this->card(['kind' => 'people', 'rows' => [], 'rows_total' => 0])['sub']);
+        $c = $this->card(['kind' => 'list', 'metric' => 'office', 'category' => 'home', 'totals' => ['people' => 12]], ['query' => 'schedule_day']);
+        $this->assertSame([['label' => 'home'], []], [$c['title'], $c['sub']]);
+    }
+
+    /** A button's "they" are the people of the answer, and its condition is not lost (review of 3.31.213). */
+    public function testButtonsKeepTheMeaning(): void
+    {
+        $ctx = ['today' => '2026-12-23', 'departments' => [], 'weeks' => [], 'ranges' => ['this_month' => ['2026-12-01', '2026-12-31'], 'last_month' => ['2026-11-01', '2026-11-30']]];
+        $plan = ['query' => 'attendance_people', 'family' => 'attendance', 'period' => 'this_month', 'start' => '2026-12-01', 'end' => '2026-12-22', 'metric' => 'present', 'op' => 'gt', 'value' => 0, 'sort' => 'desc', 'group_by' => 'none', 'department' => 0, 'team' => '', 'notes' => ['near_place', 'own_department', 'until_today'], 'all_expected_on_time' => true];
+        $r = ['kind' => 'people', 'rows' => [['name' => 'Omar', 'present' => 15, 'late' => 0]], 'scope' => ['employee' => '']];
+        $p = B::apply('prev', $plan, $r, $ctx);
+        $this->assertSame([true, '2026-11-30', ['near_place', 'own_department']], [$p['all_expected_on_time'], $p['end'], $p['notes']]);
+        $p = B::apply('now', ['period' => 'last_month'] + $plan, $r, $ctx);
+        $this->assertSame([true, '2026-12-22'], [$p['all_expected_on_time'], $p['end']], 'up to yesterday, as the question itself');
+        $p = B::apply('by_dept', $plan, $r, $ctx);
+        $this->assertSame([false, ['near_place', 'until_today']], [$p['all_expected_on_time'], $p['notes']]);
+        $late = function ($op, $value, $n) use ($plan) { return isset(B::follow(['metric' => 'late', 'op' => $op, 'value' => $value] + $plan, ['kind' => 'people', 'rows' => [['name' => 'A', 'late' => $n]], 'scope' => ['employee' => '']], false)['minutes']); };
+        $this->assertSame([true, true, false, false, false], [$late('gt', 0, 4), $late('', null, 4), $late('gt', 3, 4), $late('eq', 0, 0), $late('', null, 0)]);
+        $dept = function ($m, $v) use ($plan) { return isset(B::follow(['query' => 'attendance_totals', 'group_by' => 'department', 'metric' => $m] + $plan, ['kind' => 'groups', 'rows' => [['name' => 'Ops', $m => $v]], 'scope' => ['employee' => '']], true)['in_top']); };
+        $this->assertSame([true, false, true], [$dept('absent', 3), $dept('absent', 0), $dept('commitment_rate', 0)]);
+    }
 }

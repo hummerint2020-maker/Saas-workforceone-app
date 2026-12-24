@@ -504,7 +504,7 @@ trait EWS_Ai_Reports_Trait {
         $read=$r2&&!$r2['fail']?ReportAnswer::read($r2['json'],$sent):['text'=>'','status'=>$r2&&$r2['fail']?'failed':'late'];
         $chat=$this->air_chat();
         // The result is kept as shown (at most MAX_SHOWN rows), so the page never computes a report again to show it.
-        $entry=['q'=>$text,'text'=>$read['text'],'status'=>$read['status'],'lang'=>$lang,'plan'=>array_intersect_key($plan,array_flip(['query','family','start','end','metric','op','value','department','team','employee_name','kind','category','sort','group_by','notes','period','limit','display_limit'])),
+        $entry=['q'=>$text,'text'=>$read['text'],'status'=>$read['status'],'lang'=>$lang,'plan'=>array_intersect_key($plan,array_flip(['query','family','start','end','metric','op','value','department','team','employee_name','kind','category','sort','group_by','notes','period','limit','display_limit','all_expected_on_time'])),
             'scope'=>$this->air_history_scope($plan),'result'=>$res,'at'=>current_time('mysql')];
         if($replace!==null&&isset($chat[$replace]))$chat[$replace]=$entry;else $chat[]=$entry;
         set_transient($this->air_chat_key(),array_slice(array_values($chat),-AiSettings::MEMORY),2*HOUR_IN_SECONDS);
@@ -559,7 +559,7 @@ trait EWS_Ai_Reports_Trait {
         if(!is_array($res)||isset($res['_choose'])){$this->audit('ai_report_ask','reports',0,'follow | '.$key.' | '.(is_string($res)?$res:'ai_person'));return is_string($res)?$res:'ai_person';}
         $rm=$this->air_ramadan($res,$plan);
         if($rm)$res['ramadan']=$rm;
-        $chat[]=['q'=>$this->air_follow_label($key,$offer[$key],$plan),'text'=>'','status'=>'plain','lang'=>(string)($last['lang']??''),'plan'=>array_diff_key($plan,['employee_id'=>1,'compare'=>1,'all_expected_on_time'=>1]),
+        $chat[]=['q'=>$this->air_follow_label($key,$offer[$key],$plan),'text'=>'','status'=>'plain','lang'=>(string)($last['lang']??''),'plan'=>array_diff_key($plan,['employee_id'=>1,'compare'=>1]),
             'scope'=>$this->air_history_scope($plan),'result'=>$res,'at'=>current_time('mysql')];
         set_transient($this->air_chat_key(),array_slice(array_values($chat),-AiSettings::MEMORY),2*HOUR_IN_SECONDS);
         $this->audit('ai_report_ask','reports',0,'follow | '.$key.' | '.wp_json_encode(array_intersect_key($plan,array_flip(['query','start','end','department','team','metric','op','value','group_by','sort','kind','category']))));

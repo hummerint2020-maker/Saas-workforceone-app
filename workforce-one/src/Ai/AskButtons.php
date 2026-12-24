@@ -51,12 +51,15 @@ final class AskButtons
             elseif (in_array($p, ['last_month', 'last_week', 'yesterday'], true) && $q !== 'leave_people') $o['now'] = (string) array_search($p, self::BACK, true);
         }
         if ($q === 'requests_overdue' && $m === 'overdue') $o['all_waiting'] = '';
-        if ($kind === 'groups' && ($plan['group_by'] ?? '') === 'department' && isset($rows[0]['name']) && in_array($q, ['attendance_totals', 'leave_totals'], true)) $o['in_top'] = (string) $rows[0]['name'];
+        if ($kind === 'groups' && ($plan['group_by'] ?? '') === 'department' && isset($rows[0]['name']) && (!empty($rows[0][$m]) || in_array($m, AnswerCard::RATES, true))
+            && in_array($q, ['attendance_totals', 'leave_totals'], true)) $o['in_top'] = (string) $rows[0]['name'];
         if (!$one && $kind === 'totals' && $att && in_array($m, self::COUNTS, true) && !empty($r['totals'][$m])) $o['who'] = '';
         if (!$one && $q === 'schedule_day' && $kind === 'totals' && in_array($m, ReportQueries::CATEGORIES, true) && !empty($r['totals'][$m])) $o['who'] = '';
         if ($kind === 'totals' && in_array($q, ['attendance_totals', 'leave_totals', 'requests_totals'], true) && empty($r['compare_period'])) $o['compare'] = '';
         if (!$one && !empty($r['_ranking']) && $kind === 'people' && in_array($m, ['commitment_rate', 'attendance_rate', 'punctuality_rate'], true)) $o['flip'] = ($plan['sort'] ?? 'desc') === 'asc' ? 'desc' : 'asc';
-        if (!$one && $q === 'attendance_people' && $m === 'late' && $rows) $o['minutes'] = '';
+        // "They" are everyone who was late: not after "never late" or "more than 3 times", whose people are others.
+        $op = (string) ($plan['op'] ?? '');
+        if (!$one && $q === 'attendance_people' && $m === 'late' && !empty($rows[0]['late']) && ($op === '' || ($op === 'gt' && (int) ($plan['value'] ?? 0) === 0))) $o['minutes'] = '';
         if ($q === 'schedule_people' && $p === 'this_week') $o['next_week'] = '';
         if ($admin && !$one && $kind !== 'groups' && in_array($q, ['attendance_people', 'attendance_totals', 'leave_people', 'leave_totals'], true) && empty($plan['department']) && ($plan['team'] ?? '') === '') $o['by_dept'] = '';
         return array_slice($o, 0, self::MAX, true);
@@ -77,14 +80,21 @@ final class AskButtons
             $end = !$future && $x[1] > $ctx['today'] ? (string) $ctx['today'] : (string) $x[1];
             return $end < $x[0] ? null : ['period' => $period, 'start' => (string) $x[0], 'end' => $end];
         };
-        $plan['notes'] = array_values(array_intersect((array) ($plan['notes'] ?? []), ['own_department']));
-        $plan['all_expected_on_time'] = false;
+        // What was said about the question stays only where it still holds: a guessed department, one department's own figure, the days counted.
+        $keep = ['near_place'];
+        if (in_array($key, ['prev', 'now', 'compare'], true)) $keep[] = 'own_department';
+        if (!in_array($key, ['prev', 'now', 'next_week'], true)) $keep[] = 'until_today';
+        $plan['notes'] = array_values(array_intersect((array) ($plan['notes'] ?? []), $keep));
+        $every = !empty($plan['all_expected_on_time']) && in_array($key, ['prev', 'now'], true);   // "every working day": the same condition in the other period
+        $plan['all_expected_on_time'] = $every;
         $all = ['limit' => ReportQueries::MAX_ROWS, 'display_limit' => PHP_INT_MAX, 'compare' => null];
         switch ($key) {
             case 'prev':
             case 'now':
                 $to = $key === 'prev' ? (self::BACK[$plan['period'] ?? ''] ?? '') : (string) array_search($plan['period'] ?? '', self::BACK, true);
                 $d = $to !== '' ? $give($to) : null;
+                // As ReportQueries::validate(): up to yesterday, so nobody is left out for a day they have not signed in yet.
+                if ($every && $d !== null && $d['end'] >= $ctx['today'] && $d['start'] < $ctx['today']) $d['end'] = gmdate('Y-m-d', strtotime($ctx['today'] . ' 12:00 -1 day'));
                 return $d === null ? null : array_merge($plan, $d, ['compare' => null]);
             case 'next_week':
                 $d = $give('next_week');

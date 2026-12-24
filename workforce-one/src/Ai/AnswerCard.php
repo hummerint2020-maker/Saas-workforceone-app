@@ -65,7 +65,8 @@ final class AnswerCard
     {
         $sub = [];
         $viz = ['type' => 'none'];
-        if (is_array($r['previous'] ?? null) && isset($r['previous'][$m])) {
+        $empty = self::noBefore($r);
+        if (!$empty && is_array($r['previous'] ?? null) && isset($r['previous'][$m])) {
             $c = (array) ($r['change'][$m] ?? []);
             $dir = (string) ($c['direction'] ?? 'same');
             $sub[] = ['change', $dir, $c['diff'] ?? 0, self::good($m, $dir)];
@@ -81,6 +82,7 @@ final class AnswerCard
             $viz = self::bars('present', self::keys($t, ['present', 'late', 'absent']));
         }
         if (self::noDays($m, $t)) $sub[] = ['nodata'];
+        if ($empty) $sub[] = ['nodata_before'];
         return ['fig' => ['metric' => $m, 'value' => $t[$m]], 'title' => ['label' => $m], 'sub' => $sub, 'viz' => $viz];
     }
 
@@ -91,11 +93,13 @@ final class AnswerCard
         if (($plan['query'] ?? '') === 'schedule_day') {
             foreach (ReportQueries::CATEGORIES as $c) if (!empty($t[$c])) return ['fig' => ['word' => $c], 'title' => ['names' => [$name], 'more' => 0], 'sub' => [], 'viz' => ['type' => 'none']];
         }
-        if (is_array($r['previous'] ?? null) && isset($r['previous'][$m])) {
+        $empty = self::noBefore($r);
+        if (!$empty && is_array($r['previous'] ?? null) && isset($r['previous'][$m])) {
             $dir = (string) ($r['change'][$m]['direction'] ?? 'same');
             $sub[] = ['change', $dir, $r['change'][$m]['diff'] ?? 0, self::good($m, $dir)];
         } elseif ($m === 'commitment_rate') $sub[] = ['days', (int) ($t['present'] ?? 0), (int) ($t['late'] ?? 0), (int) ($t['absent'] ?? 0)];
         if (self::noDays($m, $t)) $sub[] = ['nodata'];
+        if ($empty) $sub[] = ['nodata_before'];
         return ['fig' => ['metric' => $m, 'value' => $t[$m]], 'title' => ['names' => [$name], 'more' => 0], 'sub' => $sub, 'viz' => ['type' => 'none']];
     }
 
@@ -111,7 +115,7 @@ final class AnswerCard
     /** @param list<array<string,mixed>> $rows @return array<string,mixed> */
     private static function groups(string $m, array $rows, int $total): array
     {
-        if (!$rows) return ['fig' => ['word' => 'nothing'], 'title' => ['label' => $m], 'sub' => [['cond']], 'viz' => ['type' => 'none']];
+        if (!$rows) return ['fig' => ['word' => 'nothing'], 'title' => ['label' => $m], 'sub' => [['only']], 'viz' => ['type' => 'none']];
         return ['fig' => ['count' => $total], 'title' => ['count' => 'groups'], 'sub' => [['cond']], 'viz' => self::bars($m, self::named($rows, $m))];
     }
 
@@ -165,7 +169,7 @@ final class AnswerCard
         }
         if ($q === 'schedule_day') {
             $c = (string) ($r['category'] ?? $m);
-            if (!$rows) return self::nobody($c);
+            if (!$rows) return array_merge(self::nobody($c), ['sub' => []]);
             return ['fig' => ['count' => $total], 'title' => ['count' => 'employees'], 'sub' => array_merge([['label', $c]], isset($t['people']) ? [['of', (int) $t['people']]] : []), 'viz' => $lines];
         }
         if ($q === 'schedule_changes') {
@@ -178,7 +182,14 @@ final class AnswerCard
     /** @return array<string,mixed> */
     private static function nobody(string $m): array
     {
-        return ['fig' => ['word' => 'nobody'], 'title' => ['label' => $m], 'sub' => [['cond']], 'viz' => ['type' => 'none']];
+        return ['fig' => ['word' => 'nobody'], 'title' => ['label' => $m], 'sub' => [['only']], 'viz' => ['type' => 'none']];
+    }
+
+    /** Compared with a period nobody had to come in (a day off, a new site): there is no change to show. @param array<string,mixed> $r */
+    private static function noBefore(array $r): bool
+    {
+        $p = $r['previous'] ?? null;
+        return is_array($p) && isset($p['present'], $p['late'], $p['absent']) && (int) $p['present'] + (int) $p['late'] + (int) $p['absent'] === 0;
     }
 
     /** @param array<string,mixed> $t */

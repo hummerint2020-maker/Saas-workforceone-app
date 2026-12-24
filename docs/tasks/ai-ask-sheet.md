@@ -272,3 +272,21 @@ As designed, with these differences:
 - The no-JavaScript path uses `:target` (`#wfo-ai-sheet`), as designed; the redirect after a question lands there.
 
 Not proved here: the keyboard and the Back swipe on a real iPhone.
+
+## Review (read-only, 3.31.213)
+
+Eleven findings, all fixed, each with a test unless said:
+
+1. The Dashboard's weekly card shares `app-ai.css`: its button had become purple on purple. The link rules are now inside the sheet only.
+2. "And last month?" after "on time every working day" lost the condition. It is stored, kept for the other period, and said in the reading line.
+3. "How long were they late in all?" answered about other people after "never late" or "more than 3 times". It is offered only when "they" are everyone who was late.
+4. Compared with a period with no attendance days, the card showed "up 88%". It now says there were no attendance days before.
+5. A list of nobody at home could be named "Office". It names its own category.
+6. "Nobody · Late · Late": the measure is said once.
+7. "Who, in X?" was offered when no department had any.
+8. A button's waiting state showed a lone icon (CSS; no test).
+9. The reading line for schedule changes did not say "Changes" (no test).
+10. "This is its own figure" stayed on a list of names; a guessed department lost its warning.
+11. The keyboard's focus was lost after Clear or a refused button.
+
+Found on the way: `tests/e2e_ai_reports.py` was never run by CI, and one of its checks looked for a sentence the Features page no longer has. The check is corrected and the suite is in CI.

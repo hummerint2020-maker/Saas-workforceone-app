@@ -15225,3 +15225,9 @@ msgstr[5] "قسم"
 
 msgid "Never on time"
 msgstr "ولا يوم في الميعاد"
+
+msgid "on every working day"
+msgstr "في كل أيام الشغل"
+
+msgid "No attendance days in the period before"
+msgstr "مفيش أيام حضور في الفترة اللي قبلها"

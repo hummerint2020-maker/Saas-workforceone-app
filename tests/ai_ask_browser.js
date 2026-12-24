@@ -128,6 +128,10 @@ const LATE = { query: 'attendance_people', metric: 'late', op: 'gt', value: 0, p
     await d.locator('.wfo-ai-bar').click(); d.once('dialog', x => x.accept());
     await d.locator('.wfo-ai-clear').click(); await k.done();
     check('Clear empties it, the sheet stays, and the ready questions are back', await k.open() && await d.locator('.wfo-ai-me').count() === 0 && await d.locator('.wfo-ai-clear').count() === 0 && await d.locator('[data-ai-ready]').evaluate(e => e.open));
+    check('...and the keyboard is still in the sheet', await d.evaluate(() => !!document.activeElement.closest('.wfo-ai-sheet') && document.activeElement !== document.body));
+    // The Dashboard's weekly card uses the same stylesheet: its button keeps white words on its colour (review 3.31.213).
+    const btn = await d.evaluate(() => { const x = document.createElement('div'); x.className = 'wfo-ai-foot'; x.innerHTML = '<a class="ews-btn" href="#">x</a>'; (document.querySelector('.wfo-ai-ask').parentNode).appendChild(x); const c = getComputedStyle(x.firstChild), o = c.color; x.remove(); return o; });
+    check('the weekly card\'s button keeps its colour', btn === 'rgb(255, 255, 255)', btn);
 
     // ---- no JavaScript
     const bare = await login({ viewport: { width: 390, height: 800 }, javaScriptEnabled: false }).catch(e => { throw e; }); k = kit(bare);

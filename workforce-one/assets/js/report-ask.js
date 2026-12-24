@@ -122,10 +122,12 @@
             .then(function (r) { return r.json(); })
             .then(function (j) {
                 if (!take(j.html)) { undo(); say((j.message && j.message.text) || field.getAttribute('data-failed')); return; }
-                if (!j.ok) { if (typed) input.value = typed; status(''); last(); return; }
+                if (typed && !j.ok) input.value = typed;
                 last();
-                var x = read();
-                if (had && !document.contains(had) && x) x.focus({ preventScroll: true });
+                var x = null;
+                if (j.ok) x = read(); else status('');
+                // The button pressed is no longer there (answered, refused, cleared): the last answer, or the conversation, has the focus.
+                if (had && !document.contains(had)) (x || log).focus({ preventScroll: true });
             })
             .catch(function () { undo(); say(field.getAttribute('data-failed')); })
             .then(function () { busy = false; input.readOnly = false; box.removeAttribute('aria-busy'); });

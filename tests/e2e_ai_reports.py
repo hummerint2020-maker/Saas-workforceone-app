@@ -113,7 +113,7 @@ check('off: the Roles page does not show the AI permissions', 'Ask AI about repo
 check('off: no summary tick is scheduled', php("echo wp_next_scheduled('ews_ai_summary_tick')?1:0;").strip() == '0')
 fp = adm.req(FEAT)[1]
 check('Features: the Google Gemini card and the AI on reports section (off), with what is sent', 'id="ews-gemini"' in fp and 'id="ews-ai-reports"' in fp
-      and 'name="ai_reports_enabled" value="1" >' in fp and 'What is sent to Google' in fp)
+      and 'name="ai_reports_enabled" value="1" >' in fp and 'Report questions are sent to the selected provider' in fp)
 
 # ------------------------------------------------------------------ Features
 st, qs, _ = features(ai_reports_enabled=1, ai_per_user_day='0')
@@ -257,6 +257,15 @@ new = re.findall(r'name="follow" value="([^"]+)"', h)
 st, j2 = follow(adm, 'drop|' + new[0].split('|')[1])
 check('a key that is not offered: refused', st == 409 and j2.get('code') == 'ai_choice', (st, j2.get('code')))
 check('...the Audit Log has the button and the refusals', any(x.startswith('follow | flip') for x in audit('ai_report_ask')) and any('follow | refused | old' in x for x in audit('ai_report_ask')) and any('follow | refused | key' in x for x in audit('ai_report_ask')))
+# "Every working day" is a condition: said in the reading line, and kept by "last month".
+queue(reply({'query': 'attendance_people', 'metric': 'present', 'op': 'gt', 'value': 0, 'period': 'this_month'}), reply({'answer': 'Nobody.'}))
+st, j = ask(adm, 'مين حضر في ميعاده كل ايام الشغل الشهر ده؟')
+one = html.unescape(j.get('html', '')).split('I read it as')[-1][:120]
+btn = [b for b in re.findall(r'name="follow" value="([^"]+)"', j.get('html', '')) if b.startswith('prev|')]
+queue()
+st, j = follow(adm, btn[0] if btn else 'x|x')
+two = html.unescape(j.get('html', '')).split('I read it as')[-1][:120]
+check('every working day: the condition is said, and the button keeps it', 'on every working day' in one and 'on every working day' in two and one != two, (one, two))
 queue(reply({'query': 'attendance_totals', 'metric': 'late', 'place': 'المبيعات', 'period': 'custom', 'start': DAY, 'end': DAY}), reply({'answer': 'مرة واحدة.'}))
 st, j = ask(adm, 'التأخير في المبيعات')
 d2 = data_of(sent()[1]) if len(sent()) == 2 else {}

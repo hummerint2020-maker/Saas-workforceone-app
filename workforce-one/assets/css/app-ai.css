@@ -6,6 +6,7 @@
 .wfo-ai-sum-head > svg{color:var(--wfo-pri-ink,var(--wfo-pri,#5b3fd9));flex:none}
 .wfo-ai-note,.wfo-ai-label{font-size:12px;color:var(--wfo-muted-2,#5f6584);margin:0}
 .wfo-ai-label{display:flex;align-items:center;gap:5px}
+.wfo-ai-label[hidden]{display:none}
 .wfo-ai-label svg{color:var(--wfo-pri-ink,var(--wfo-pri,#5b3fd9));flex:none}
 .wfo-ai-a.is-withheld{border-color:#f0d58a;background:var(--wfo-surface-2,#fffdf5)}
 .wfo-ai-a.is-withheld .wfo-ai-label{color:var(--wfo-warn,#7a5600)}
@@ -19,6 +20,8 @@
 .wfo-ai-table .num{text-align:end;font-variant-numeric:tabular-nums}
 .wfo-ai-table .is-up{color:var(--wfo-bad,#b3261e)}
 .wfo-ai-table .is-down{color:var(--wfo-bad,#b3261e)}
+.wfo-ai-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--wfo-muted-2,#5f6584)}
+.wfo-ai-foot .ews-btn{display:inline-flex;align-items:center;gap:5px}
 .wfo-ai-actions{display:flex;gap:8px;flex-wrap:wrap}
 .wfo-ai-stats{display:flex;gap:10px;flex-wrap:wrap}
 .wfo-ai-stat{display:flex;flex-direction:column;gap:1px;min-width:110px;padding:8px 12px;border-radius:10px;background:var(--wfo-surface,#fff);border:1px solid var(--wfo-line-2,#e6e8f2)}
@@ -118,8 +121,8 @@ dialog.wfo-ai-sheet[open]{display:flex;flex-direction:column}
 :is(.wfo-ai-all,.wfo-ai-ready) > summary::before{content:"";width:7px;height:7px;margin:0 4px 4px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
 :is(.wfo-ai-all,.wfo-ai-ready)[open] > summary::before{margin-block-end:-4px;transform:rotate(-135deg)}
 .wfo-ai-all .wfo-ai-note{margin-block-start:8px;line-height:1.6}
-.wfo-ai-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--wfo-muted,#5F6584);font-size:12.5px}
-.wfo-app .wfo-ai-foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--wfo-pri-ink,var(--wfo-pri-dark,#4B34B2));font-size:13.5px;font-weight:600}
+.wfo-ai-all .wfo-ai-foot{gap:10px;color:var(--wfo-muted,#5F6584);font-size:12.5px}
+.wfo-app .wfo-ai-all .wfo-ai-foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--wfo-pri-ink,var(--wfo-pri-dark,#4B34B2));font-size:13.5px;font-weight:600}
 .wfo-ai-next,.wfo-ai-ready > div{display:flex;flex-wrap:wrap;gap:8px}
 .wfo-ai-ready > div{padding-block-end:4px}
 .wfo-ai-chat .wfo-ai-chip{flex:0 1 auto;max-width:100%}

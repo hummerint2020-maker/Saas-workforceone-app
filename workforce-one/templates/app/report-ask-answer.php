@@ -40,11 +40,15 @@ elseif ($op === 'lte') $cond = sprintf(__('at most %s', 'workforce-one'), $val);
 /* translators: %s: a number */
 elseif ($op === 'eq') $cond = sprintf(__('exactly %s', 'workforce-one'), $val);
 
+// "On time every working day": the condition the question asked for, said in the reading line too.
+if (!empty($plan['all_expected_on_time'])) $cond = __('on every working day', 'workforce-one');
+
 $name_of = function (string $v) use ($plan, $kinds) { return ($plan['group_by'] ?? '') === 'kind' ? ($kinds[$v] ?? $v) : $v; };
 $say = function (array $t) use ($n, $num, $label, $m, $cond, $ui_lang): string {
     switch ($t[0]) {
         case 'label': return $label((string) $t[1]);
         case 'cond': return implode(__(', ', 'workforce-one'), array_filter([$label($m), $cond], 'strlen'));
+        case 'only': return $cond;
         /* translators: %s: how many employees there are in all */
         case 'of': return sprintf(_n('of %s employee', 'of %s employees', (int) $t[1], 'workforce-one'), $n($t[1]));
         /* translators: %s: how many people have the same figure */
@@ -52,6 +56,7 @@ $say = function (array $t) use ($n, $num, $label, $m, $cond, $ui_lang): string {
         /* translators: 1: days on time, 2: days late, 3: days absent */
         case 'days': return sprintf(__('on time %1$s, late %2$s, absent %3$s', 'workforce-one'), $n($t[1]), $n($t[2]), $n($t[3]));
         case 'nodata': return __('No attendance days in this period', 'workforce-one');
+        case 'nodata_before': return __('No attendance days in the period before', 'workforce-one');
         case 'day': return Wording::day((string) $t[1], $ui_lang);
         /* translators: %s: requests */
         case 'no_deadline': return sprintf(_n('%s more is waiting with no deadline', '%s more are waiting with no deadline', (int) $t[1], 'workforce-one'), $n($t[1]));
@@ -108,7 +113,7 @@ $card = AnswerCard::make($c);
     // How the question was read, as one sentence, so a wrong reading is seen at once (3.31.211).
     $what = [];
     if (!empty($plan['kind'])) $what[] = $kinds[(string) $plan['kind']] ?? '';
-    if ($q_name !== 'schedule_changes') $what[] = $label(!empty($plan['category']) ? (string) $plan['category'] : $m);
+    $what[] = $label($q_name === 'schedule_changes' ? 'changes' : (!empty($plan['category']) ? (string) $plan['category'] : $m));
     $what[] = $cond;
     if (!empty($r['_ranking'])) $what[] = ($plan['sort'] ?? 'desc') === 'asc' ? __('lowest first', 'workforce-one') : __('highest first', 'workforce-one');
     if (($plan['group_by'] ?? 'none') === 'department') $what[] = __('by department', 'workforce-one');
