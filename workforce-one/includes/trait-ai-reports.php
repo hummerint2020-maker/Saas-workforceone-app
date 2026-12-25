@@ -260,7 +260,8 @@ trait EWS_Ai_Reports_Trait {
     private function air_rows(array $out,array $rows,array $plan){
         $m=$plan['metric'];
         if($out['kind']==='groups'&&$plan['op']!=='')$rows=array_values(array_filter($rows,function($r)use($m,$plan){return ReportQueries::passes($r[$m]??0,$plan['op'],$plan['value']);}));
-        $ranking=ReportQueries::ranking($plan,(string)$out['kind']);
+        // One person is never a ranking of one: "is Ali not committed?" gets Ali's own figure (3.32.0).
+        $ranking=ReportQueries::ranking($plan,(string)$out['kind'])&&!($out['kind']==='people'&&(string)($out['scope']['employee']??'')!=='');
         // A rate is ranked among those who have one: nobody expected at work is not "the lowest attendance".
         if(($ranking||$plan['op']!==''||$m==='commitment_rate')&&in_array($m,['attendance_rate','punctuality_rate','commitment_rate'],true)&&in_array($out['kind'],['people','groups'],true))$rows=array_values(array_filter($rows,function($r)use($m){return ($r['present']??0)+($r['late']??0)+($m!=='punctuality_rate'?($r['absent']??0):0)>0;}));
         // The same for "never absent" and "the least late": someone on leave for the whole period did not come at all.
@@ -289,7 +290,7 @@ trait EWS_Ai_Reports_Trait {
             $first=$rows[0][$m]??0;
             $ties=0;foreach($rows as $row){if(($row[$m]??0)!=$first||($exact($row)===$exact($rows[0])&&$commit($row)!=$commit($rows[0])))break;   // shown as the same figure: equal
                 $ties++;}
-            $out['_ties']=$out['tied_first']=$ties;   // the sentences and the card name the same first ones
+            $out['_ties']=$ties;
             if($out['kind']==='groups'&&($plan['display_limit']??0)===1)$plan['display_limit']=ReportQueries::MAX_ROWS;   // "which department": the first is the answer, the others are what it is compared with
             if(($first!=0||$plan['sort']==='asc')&&isset($plan['display_limit'])&&$plan['display_limit']<$ties)$plan['display_limit']=min($ties,ReportQueries::MAX_ROWS);
             // "The top 3" with two people equal in third place shows both (a few more at most).

@@ -228,6 +228,13 @@ trait EWS_Announcements_Send_Trait {
     /** The daily cleanup: a draft nobody touched for a week, with its files. Also while off. */
     public function announce_purge_drafts(){
         if(!$this->option('ews_announcements_made') || !$this->announce_store()->exists())return 0;
+        // While the subscription pauses writing, a draft can't be touched: none is deleted then, nor in the week after (3.32.0).
+        if($this->license_mode()!=='full'){update_option('ews_announce_drafts_paused',time(),false);return 0;}
+        $paused=(int)get_option('ews_announce_drafts_paused');
+        if($paused){
+            if(time()-$paused<Rules::DRAFT_DAYS*DAY_IN_SECONDS)return 0;
+            delete_option('ews_announce_drafts_paused');
+        }
         $n=0;
         foreach($this->announce_store()->staleDrafts(gmdate('Y-m-d H:i:s',strtotime(current_time('mysql').' UTC')-Rules::DRAFT_DAYS*DAY_IN_SECONDS),200) as $a)if($this->announce_store()->deleteDraft((int)$a->id)){$this->announce_drop_files([(int)$a->photo_id,(int)$a->pdf_id]);$n++;}
         return $n;

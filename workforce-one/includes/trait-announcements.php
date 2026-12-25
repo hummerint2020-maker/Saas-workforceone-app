@@ -38,7 +38,8 @@ trait EWS_Announcements_Trait {
     /** On: the switch and its tables, both from the autoloaded options (no query). */
     public function announce_on(){
         $all=wp_load_alloptions();
-        return !empty($all['ews_feature_announcements']) && !empty($all['ews_announcements_made']);
+        // The plan lock too (licensing): this reads the loaded options, past the pre_option filter.
+        return !empty($all['ews_feature_announcements']) && !empty($all['ews_announcements_made']) && !$this->license_feature_locked('announcements');
     }
 
     /* ------------------------------------------------------------------ permissions */

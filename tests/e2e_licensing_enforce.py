@@ -272,6 +272,23 @@ check('...saving does not change the stored choice', got == '1', got)
 hq_says(mode='full', status='active', features={'tasks': True})
 check('...allowed again: the choice comes back', js("wp_cache_delete('ews_feature_tasks','options'); echo wp_json_encode(get_option('ews_feature_tasks'));") in ('1', 1))
 
+# Announcements read the loaded options themselves: the plan's lock counts there too (3.32.0).
+an_before = js("echo wp_json_encode([get_option('ews_feature_announcements',null),get_option('ews_announcements_made',null)]);")
+for name, was in zip(('ews_feature_announcements', 'ews_announcements_made'), an_before):
+    atexit.register(lambda n=name, w=was: php("delete_option('%s');" % n if w is None else "update_option('%s',%s,true);" % (n, json.dumps(w))))
+php("update_option('ews_feature_announcements',1,true); update_option('ews_announcements_made',2,true);")
+AN_ON = ("foreach($GLOBALS['wp_filter']['ews_privacy_cleanup']->callbacks as $cbs) foreach($cbs as $cb) if(is_array($cb['function']) && is_a($cb['function'][0],'EWS_Manager_V31_1')) $o=$cb['function'][0];"
+         " echo wp_json_encode($o->announce_on());")
+check('announcements: on while the plan has them', js(AN_ON) is True)
+hq_says(mode='full', status='active', features={'tasks': True, 'announcements': False})
+check('...off when the plan does not', js(AN_ON) is False)
+hq_says(mode='full', status='active', features={'tasks': True, 'announcements': True})
+check('...and back with the plan', js(AN_ON) is True)
+hq_says(mode='limited', status='past_due')
+php("delete_option('ews_announce_drafts_paused'); do_action('ews_privacy_cleanup');")
+check('...limited: no draft is deleted, and the week starts again after it', js("echo (int)get_option('ews_announce_drafts_paused');") > 0 or not js("echo wp_json_encode((bool)$wpdb->get_var(\"SHOW TABLES LIKE '{$wpdb->prefix}ews_announcements'\"));"))
+php("delete_option('ews_announce_drafts_paused');")
+
 # ------------------------------------------------------------------ off again
 php("delete_option('ews_e2e_hq_enforce');")
 check('WFO_HQ_ENFORCE removed: back to observing', mode()[2] is False and gate(adm, 'ews_brand_new_action') == 'passed')

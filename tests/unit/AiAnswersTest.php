@@ -44,6 +44,24 @@ final class AiAnswersTest extends TestCase
         $this->assertSame(['Highest punctuality rate in 1–10 December 2026: 100%, shared by 12 employees, among them A A, B B, C C.'], F::build($this->res(['filter' => null, 'metric' => 'punctuality_rate', 'rows' => $rows, 'rows_total' => 23, 'tied_first' => 12]), 'en'));
     }
 
+    /** 3.32.0: a ranking's sentence names the same first ones as its card, from the whole list and not from the rows shown. */
+    public function testARankingSaysWhatItsCardSays(): void
+    {
+        $rows = array_map(function ($i) { return ['name' => 'E' . $i, 'department' => 'Ops', 'commitment_rate' => 100, 'present' => 21 - $i]; }, range(1, 5));
+        $rank = ['filter' => null, 'metric' => 'commitment_rate', 'rows' => $rows, 'rows_total' => 20, 'sort' => 'desc', '_ranking' => true, 'tied_first' => 12];
+        $one = implode(' ', F::build($this->res($rank + ['_ties' => 1]), 'en'));
+        $this->assertStringContainsString('E1 (100%)', $one);
+        $this->assertStringNotContainsString('shared by', $one, 'more days on time decide it: E1 is first alone');
+        $this->assertStringContainsString('shared by 12 employees', implode(' ', F::build($this->res($rank + ['_ties' => 12]), 'en')), 'the whole list, not the 5 shown');
+        $g = ['kind' => 'groups', 'group_by' => 'department', 'filter' => null, 'metric' => 'commitment_rate', 'rows_total' => 3, 'sort' => 'desc', '_ranking' => true, '_ties' => 1,
+            'rows' => [['name' => 'Sales', 'commitment_rate' => 90], ['name' => 'HR', 'commitment_rate' => 90], ['name' => 'Ops', 'commitment_rate' => 70]]];
+        $this->assertStringContainsString(': Sales (90%)', F::build($this->res($g), 'en')[0]);
+        // "Nobody below 100%" is said only for "who is the least committed".
+        $none = ['filter' => null, 'metric' => 'commitment_rate', 'rows' => [], 'rows_total' => 0, '_ranking' => true, 'totals' => ['present' => 8, 'late' => 1, 'absent' => 1, 'commitment_rate' => 80]];
+        $this->assertStringContainsString('below 100%', F::build($this->res($none + ['sort' => 'asc']), 'en')[0]);
+        $this->assertStringContainsString('nothing to show', F::build($this->res($none + ['kind' => 'groups', 'group_by' => 'department', 'sort' => 'desc']), 'en')[0]);
+    }
+
     public function testTotalsSayHowTheyCompare(): void
     {
         $t = ['attendance_rate' => 91, 'punctuality_rate' => 80, 'present' => 160, 'late' => 40, 'absent' => 20, 'late_minutes' => 600, 'early_minutes' => 0, 'missing_sign_out' => 0];

@@ -157,6 +157,7 @@ final class Options
         // Announcements (3.31.205, docs/tasks/announcements.md): off by default; all three autoloaded, so nothing is read while off.
         'ews_feature_announcements' => ['group' => 'features', 'label' => 'Announcements (HR to anyone, a manager to their own team, with who has read it)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_announcements_made' => ['group' => 'features', 'label' => 'Announcements: the tables were made (1), and the roles have its later permission (2)', 'kind' => 'int', 'default' => 0, 'internal' => true],
+        'ews_announce_drafts_paused' => ['group' => 'features', 'label' => 'Announcements: when the subscription last paused writing, so no draft is deleted for a week', 'kind' => 'int', 'default' => 0, 'internal' => true],
         'ews_announce_grants' => ['group' => 'access', 'label' => 'Announcements: people given the permission by name', 'kind' => 'grouped', 'default' => [], 'builtin' => 'nobody', 'page' => 'ews31-roles'],
         // WhatsApp notifications (3.31.178, docs/tasks/whatsapp.md): off by default; nothing is read or written while off.
         'ews_feature_whatsapp' => ['group' => 'features', 'label' => 'WhatsApp notifications (through Unlimited Messaging)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],

@@ -247,7 +247,8 @@ final class ReportFacts
         $first = $at($rows[0]);
         $last = $at($rows[count($rows) - 1]);
         $asc = isset($r['sort']) ? $r['sort'] === 'asc' : $first < $last;
-        $tied = max((int) ($r['tied_first'] ?? 0), count(array_filter($rows, function ($x) use ($at, $first) { return $at($x) == $first; })));
+        // A ranking counts its own first ones, as the card does: the same commitment rate over more days comes first (3.32.0).
+        $tied = !empty($r['_ranking']) && isset($r['_ties']) ? (int) $r['_ties'] : max((int) ($r['tied_first'] ?? 0), count(array_filter($rows, function ($x) use ($at, $first) { return $at($x) == $first; })));
         $names = function (array $xs): array { return array_map(function ($x) { return (string) $x['name']; }, $xs); };
         $lead = function (bool $filtered) use ($asc, $isRate, $m, $lang, $ar, $when): string {
             if ($filtered) return $ar ? ($asc ? 'الأقل' : ($isRate ? 'الأعلى' : 'الأكتر')) : ($asc ? 'Lowest' : ($isRate ? 'Highest' : 'Most'));
@@ -442,8 +443,11 @@ final class ReportFacts
         };
         $asc = isset($r['sort']) ? $r['sort'] === 'asc' : $v[0] < $v[count($v) - 1];
         $a = $v[0]; $z = $v[count($v) - 1];
-        $out = [$ar ? ($asc ? 'الأقل' : 'الأعلى') . " في $n $when: " . $who($a) . ' (' . self::value($m, $a, $lang) . ')' . ($whole ? '، و' . ($asc ? 'الأعلى' : 'الأقل') . ': ' . $who($z) . ' (' . self::value($m, $z, $lang) . ')' : '') . '.'
-            : ($asc ? 'Lowest ' : 'Highest ') . "$n $when: " . $who($a) . ' (' . self::value($m, $a, $lang) . ')' . ($whole ? '; ' . ($asc ? 'highest' : 'lowest') . ': ' . $who($z) . ' (' . self::value($m, $z, $lang) . ')' : '') . '.'];
+        // The first ones of a ranking, as the card names them (the same commitment rate over more days comes first).
+        $ties = !empty($r['_ranking']) ? (int) ($r['_ties'] ?? 0) : 0;
+        $top = $ties > 0 ? self::join(array_map($nm, array_slice($rows, 0, min($ties, 3))), $lang) . ($ties > 3 ? ($ar ? ' وغيرهم' : ' and others') : '') : $who($a);
+        $out = [$ar ? ($asc ? 'الأقل' : 'الأعلى') . " في $n $when: " . $top . ' (' . self::value($m, $a, $lang) . ')' . ($whole ? '، و' . ($asc ? 'الأعلى' : 'الأقل') . ': ' . $who($z) . ' (' . self::value($m, $z, $lang) . ')' : '') . '.'
+            : ($asc ? 'Lowest ' : 'Highest ') . "$n $when: " . $top . ' (' . self::value($m, $a, $lang) . ')' . ($whole ? '; ' . ($asc ? 'highest' : 'lowest') . ': ' . $who($z) . ' (' . self::value($m, $z, $lang) . ')' : '') . '.'];
         $sum = (float) ($r['totals'][$m] ?? 0);
         $rate = in_array($m, self::RATES, true);
         // Teams can share people, so a share of the whole is said for departments and kinds only.
@@ -462,7 +466,7 @@ final class ReportFacts
         $when = self::when($r, $lang);
         $t = (array) ($r['totals'] ?? []);
         $some = !isset($t['present'], $t['late'], $t['absent']) || $t['present'] + $t['late'] + $t['absent'] > 0;
-        if ($some && $r['metric'] === 'commitment_rate') return $ar ? "مفيش نسبة التزام أقل من 100% $when." : "Nobody had a commitment rate below 100% $when.";
+        if ($some && $r['metric'] === 'commitment_rate' && ($r['kind'] ?? '') === 'people' && ($r['sort'] ?? '') === 'asc') return $ar ? "مفيش نسبة التزام أقل من 100% $when." : "Nobody had a commitment rate below 100% $when.";
         if ($some && is_array($r['filter'] ?? null)) {
             $c = self::condition((string) $r['metric'], (string) $r['filter']['op'], (int) $r['filter']['value'], $lang);
             return $ar ? "$c[none] $when." : "Nobody $c[none] $when.";

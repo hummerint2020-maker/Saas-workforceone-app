@@ -38,6 +38,21 @@ Left out: WFplugin PR #107 (achievements: progress, "Beat your best", drawn badg
 added and not decided on. The compact attendance page, the hidden row of days, "waiting first" and "overdue first" are the company's own
 choices (`FeatureLocks::LOCAL_ONLY`), never locked by a plan.
 
+Announcements read the switch from the loaded options, so they also ask for the plan's lock (as WhatsApp does): a plan can turn them off.
+Drafts untouched for a week are deleted by the nightly cleanup; not while the subscription pauses writing, nor in the week after.
+
+## Found in the review and fixed
+
+A read-only review compared the merge with both parents. Fixed, each with a test where a unit or e2e test can hold it:
+
+1. A commitment ranking said "shared by 5" (the rows shown) when 12 had the same rate, and named others than its card. Both now name the same first ones.
+2. The plan's lock did not reach Announcements (above).
+3. "Is Ali not committed?" at 100%: the sentence said there was nothing about Ali. One person is no longer treated as a ranking.
+4. "Nobody below 100%" was said for a department question with no departments.
+5. Drafts deleted while the subscription paused writing (above).
+
+New companies get the plugin from the agent's release tag, so they stay on 3.31.202 until a release is tagged after this merge.
+
 ## The database
 
 This repository's own releases made no table change, so `ews_schema_target()` goes from 3.31.169 to WFplugin's 3.31.216 by WFplugin's own
