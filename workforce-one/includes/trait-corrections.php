@@ -520,7 +520,7 @@ trait EWS_Corrections_Trait {
         return true;
     }
 
-    /** After an approval was saved (3.31.132): the payroll carry, the Audit Log and the employee's note. */
+    /** After an approval was saved (3.31.132): the payroll carry, the Audit Log, the employee's note and the badges the day completes. */
     private function cx_finalize_after(array $p,$direct){
         $c=$p['c'];$id=(int)$c->id;
         $carried=$this->cx_payroll_carry($this->cx_get($id),$p['before']);
@@ -528,6 +528,7 @@ trait EWS_Corrections_Trait {
         if((int)$c->employee_user_id)$this->notify((int)$c->employee_user_id,'correction',__('Correction approved','workforce-one'),
             /* translators: 1: day, 2: the change */
             sprintf(__('Your correction for %1$s was approved: %2$s.','workforce-one'),$this->cx_day_label((string)$c->work_date),$this->cx_change_text($c)),['entity_id'=>$id,'url'=>add_query_arg('ews_view','corrections',$this->app_home_url())]);
+        $this->achievement_day_corrected((int)$c->employee_id,(string)$c->work_date);
     }
 
     /* ------------------------------------------------------------------ payroll */

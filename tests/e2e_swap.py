@@ -173,8 +173,11 @@ st, page, _ = emp1.req('/app/?ews_view=schedule')
 check('the requester sees it in its own "Waiting for approval" group, not under Decided', 'data-swap-awaiting' in page and re.search(r'data-swap-awaiting.*?Waiting for approval', page, re.S) is not None)
 _, qs, _ = emp1.post('ews_swap_decide', _wpnonce=emp1.nonce('ews_swap_create', view='schedule'), swap_id=s6, decision='approve')
 check('someone else cannot approve it', swap(s6)['status'] == 'Awaiting', (qs, swap(s6)))
+php("$wpdb->query(\"DELETE FROM {$p}ews_employee_achievements\");")
 _, qs, _ = emp3.post('ews_swap_decide', _wpnonce=swap_form_nonce(emp3, 'ews_swap_decide', s6), swap_id=s6, decision='approve')
+swap_badges = "SELECT COUNT(*) c FROM {p}ews_employee_achievements a JOIN {p}ews_achievements d ON d.id=a.achievement_id WHERE d.slug='swap-1' AND a.employee_id=%d" % e2
 check('the approver approves: the days are swapped', qs.get('swap_done') == 'approved' and swap(s6)['status'] == 'Approved' and sched(e1) == 'WFH' and sched(e2) == 'Office', (qs, swap(s6), sched(e1), sched(e2)))
+check('...and the colleague has the badge at the approval, before anyone opens a profile (3.31.216)', int(q(swap_badges)[0]['c']) == 1)
 
 _, qs, _ = create(e2)
 s7 = last()
@@ -365,9 +368,11 @@ configure_swap('LEVEL_2', e3, e4)
 set_schedule(e1, 'Office'); set_schedule(e2, 'WFH')
 create(e2)
 a7 = last()
+php("$wpdb->query(\"DELETE FROM {$p}ews_employee_achievements\");")
 qs = admin(a7, 'approve')
 check('a swap the colleague has not answered yet: the administrator decides it directly, with no approval request',
       qs.get('request_notice') == 'approved' and swap(a7)['status'] == 'Approved' and engine(a7) == (None, []) and sched(e1) == 'WFH', (qs, swap(a7), engine(a7)))
+check('...and the badge comes with that approval too', int(q(swap_badges)[0]['c']) == 1)
 configure_swap('PEER')
 
 # 3.31.130: an app approver's decision and the exchange are one transaction. Whatever fails after the level was decided (a day changed

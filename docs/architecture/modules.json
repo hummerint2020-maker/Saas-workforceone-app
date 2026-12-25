@@ -1234,7 +1234,13 @@
         "poll_options",
         "poll_votes"
       ],
-      "api": []
+      "api": [
+        "achievement_evaluate_attendance",
+        "achievement_evaluate_people",
+        "achievement_day_corrected",
+        "achievement_evaluate_swap_acceptance",
+        "achievement_evaluate_swap_milestones"
+      ]
     },
     "reports": {
       "label": "Reports",

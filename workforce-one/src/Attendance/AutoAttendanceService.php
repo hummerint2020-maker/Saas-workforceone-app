@@ -78,12 +78,15 @@ final class AutoAttendanceService
                 $have[(int) $r->employee_id . '|' . $r->work_date . '|' . ($r->event_type === 'sign_out' ? 'out' : 'in')] = true;
             }
         }
+        $closed = [];
         foreach ($rules as $i => $rule) {
             $eid = (int) $rule->employee_id;
             foreach ($due[$i] as $a) {
                 if (isset($have[$eid . '|' . $a['work_date'] . '|' . ($a['type'] === 'sign_out' ? 'out' : 'in')])) continue;
                 $sch = $this->workingDay($eid, $a['work_date']);
-                if ($sch) $this->event($eid, $a['work_date'], $a['type'], $a['time'], $sch, (int) $rule->id, $a['event_date']);
+                if (!$sch) continue;
+                $r = $this->event($eid, $a['work_date'], $a['type'], $a['time'], $sch, (int) $rule->id, $a['event_date']);
+                if ($r['ok'] && $a['type'] === 'sign_out') $closed[$a['work_date']][] = $eid;
             }
             if ($rule->recurrence !== 'one_time') continue;
             // A one-time rule stays enabled until each of its actions has reached its time and been handled (an overnight Sign Out is due the next day).
@@ -100,6 +103,7 @@ final class AutoAttendanceService
                 $this->rules->disable((int) $rule->id, $this->clock->now());
             }
         }
+        foreach ($closed as $day => $ids) $this->site->dayClosed($ids, (string) $day);   // last, off the locks (3.31.216)
     }
 
     /**
@@ -182,6 +186,7 @@ final class AutoAttendanceService
         $signedOut = 0;
         $skipped = 0;
         $failed = 0;
+        $closed = [];
         foreach ($this->logs->openSignInsOn($date) as $row) {
             $signIn = $this->logs->byId((int) $row->sign_in_id);
             if (!$signIn) { $failed++; continue; }
@@ -211,6 +216,7 @@ final class AutoAttendanceService
                 if (!$newId) { $failed++; continue; }
                 if (!$this->firstKept($eid, $date, 'sign_out', $newId)) { $skipped++; continue; }
                 $signedOut++;
+                $closed[] = $eid;
                 $emp = $this->site->employee((int) $signIn->employee_id);
                 $name = $emp ? $emp->name : ('Employee #' . (int) $signIn->employee_id);
                 $this->audit->record('auto_sign_out', 'time_log', $newId, $name . ' / ' . $signIn->scheduled_status . ' / ' . $now . ' / source=Auto / bulk=1');
@@ -231,6 +237,7 @@ final class AutoAttendanceService
             }
         }
         $this->audit->record('auto_sign_out_bulk', 'time_log', 0, 'Date=' . $date . ' / signed_out=' . $signedOut . ' / skipped=' . $skipped . ' / failed=' . $failed);
+        if ($closed) $this->site->dayClosed($closed, $date);
         return ['signed_out' => $signedOut, 'skipped' => $skipped, 'failed' => $failed];
     }
 

@@ -92,6 +92,22 @@ final class AchievementsSeasonTest extends TestCase
         $this->assertSame('2026-03-06', R::floor('2027-03-10', 0));
     }
 
+    public function testACorrectedDayReachesTheEndOfItsStreak(): void
+    {
+        $all = [0, 1, 2, 3, 4, 5, 6];
+        $s = function (array $m) { return function (string $d) use ($m) { return $m[$d] ?? R::COUNT; }; };
+        $this->assertSame('2027-01-08', R::lastCounted('2027-01-05', '2027-01-08', $all, $s([])));
+        $this->assertSame('2027-01-06', R::lastCounted('2027-01-05', '2027-01-08', $all, $s(['2027-01-07' => R::BREAK])), 'the streak ended since');
+        $this->assertSame('2027-01-07', R::lastCounted('2027-01-05', '2027-01-08', $all, $s(['2027-01-08' => R::SKIP])), 'today before Sign Out');
+        $this->assertSame('', R::lastCounted('2027-01-05', '2027-01-08', $all, $s(['2027-01-05' => R::BREAK])), 'the day still ends it');
+        $this->assertSame('', R::lastCounted('2027-01-08', '2027-01-08', $all, $s(['2027-01-08' => R::SKIP])));
+        $this->assertSame('2026-12-31', Season::lastDayWith('2026-12-30', '2027-01-04', 2027), 'December belongs to its own year');
+        $this->assertSame('2027-01-04', Season::lastDayWith('2026-12-30', '2027-01-04', 0), 'season off');
+        $this->assertSame('2027-01-04', Season::lastDayWith('2027-01-02', '2027-01-04', 2027));
+        $this->assertSame('2027-12-31', Season::lastDayWith('2027-12-30', '2028-01-04', 2027));
+        $this->assertSame('2026-12-31', Season::lastDayWith('2025-12-30', '2027-01-04', 2027), 'before the first season one streak runs over the years');
+    }
+
     public function testTheBuiltInNames(): void
     {
         $w = ['swap-1' => ['روح الفريق', 'وصف']];

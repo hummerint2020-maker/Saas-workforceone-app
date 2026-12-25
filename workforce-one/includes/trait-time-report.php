@@ -162,6 +162,7 @@ trait EWS_Time_Report_Trait {
         // The checks, the geofence and the write: ManualRecordService, in the order they always ran.
         $r=$this->services()->manualRecords()->save($id,$employee_id,$work_date,$type,$event_at,$date_valid,$lat,$lng,$acc,$this->time_event_label($type),get_current_user_id());
         if($r['error'])$this->time_report_redirect($back+['time_error'=>$r['error']]);
+        $this->achievement_day_corrected($employee_id,$work_date);
         $this->time_report_redirect($back+['time_notice'=>'saved']);
     }
 

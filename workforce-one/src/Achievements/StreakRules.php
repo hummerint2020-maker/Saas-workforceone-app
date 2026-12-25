@@ -70,6 +70,24 @@ final class StreakRules
         return ['count' => $count, 'ended' => false];
     }
 
+    /**
+     * The last counted day of the streak a day is part of, up to another day (3.31.216): a day corrected afterwards may complete a streak that
+     * has ended since. '' when the day itself ends the streak, or nothing is counted from it on.
+     * @param int[] $workingDays 0 (Sunday) to 6
+     * @param callable(string):string $state the day's COUNT, SKIP or BREAK
+     */
+    public static function lastCounted(string $day, string $to, array $workingDays, callable $state): string
+    {
+        $last = '';
+        for ($t = (int) strtotime($day . ' 12:00:00 UTC'), $end = (int) strtotime($to . ' 12:00:00 UTC'); $t <= $end; $t += 86400) {
+            if (!in_array((int) gmdate('w', $t), $workingDays, true)) continue;
+            $s = $state(gmdate('Y-m-d', $t));
+            if ($s === self::BREAK) break;
+            if ($s === self::COUNT) $last = gmdate('Y-m-d', $t);
+        }
+        return $last;
+    }
+
     /** The first day a streak through this day may reach: 1 January in a season, else about a year back. */
     public static function floor(string $through, int $seasonFrom): string
     {

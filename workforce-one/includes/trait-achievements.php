@@ -220,7 +220,6 @@ trait EWS_Achievements_Trait {
         $back=function($day,$n){return gmdate('Y-m-d',strtotime($day.' 12:00:00 UTC')-$n*DAY_IN_SECONDS);};
         $new=(string)$through>=StreakRules::SINCE;
         $floor=$new?StreakRules::floor((string)$through,$this->achievement_season_from()):$back($through,$window-1);
-        $today=current_time('Y-m-d');$yesterday=$back($today,1);
         foreach(array_chunk($ids,200) as $left){
             $group=$left;$primed=false;
             $prime=function()use($group,&$primed){if(!$primed){$this->shift_prime_people($group);$primed=true;}};   // everyone's shift in one read, only when a day asks for it
@@ -229,23 +228,34 @@ trait EWS_Achievements_Trait {
                 [$plan,$events]=$this->achievement_days_read($left,$from,$to);
                 $holidays=$this->company_leave_dates($from,$to);
                 foreach($left as $k=>$eid){
-                    $r=StreakRules::walkBack($to,$from,$working,function($date)use($eid,$plan,$events,$holidays,$live,$today,$yesterday,$prime){
-                        $status=$plan[$eid][$date]??null;$type=$status===null?null:$this->schedule_type_config($status);$e=$events[$eid][$date]??[];
-                        return StreakRules::day($date,['status'=>$status,'rule'=>$type?(string)$type['attendance_rule']:null,'needs_in'=>$type && !empty($type['requires_sign_in']),
-                            'holiday'=>isset($holidays[$date]),'in'=>$e['in']??null,'out'=>$e['out']??null,'late_event'=>!empty($e['late_event'])],
-                            function()use($eid,$date,$e,$prime){$prime();$h=$this->working_hours($eid,$date);return Lateness::isLate((int)strtotime($e['in']),Lateness::shiftStart($date,(string)$h['start']),(int)$this->attendance_grace_period($eid,$date));},
-                            function()use($eid,$date,$live,$today,$yesterday,$prime){
-                                if(!$live || $date<$yesterday)return false;   // only last night's shift can still be running
-                                if($date>=$today)return true;
-                                $prime();return $date===$this->attendance_day($eid);
-                            });
-                    });
+                    $r=StreakRules::walkBack($to,$from,$working,$this->achievement_day_state($eid,$plan[$eid]??[],$events[$eid]??[],$holidays,$live,$prime));
                     $out[$eid]+=$r['count'];
                     if($r['ended'] || $out[$eid]>=$target || empty($plan[$eid]))unset($left[$k]);   // nothing planned in a whole window: before they joined
                 }
             }
         }
         return $out;
+    }
+
+    /**
+     * What each day does to one person's streak, from the days read (StreakRules::day()).
+     * @param bool $live a day whose shift is still running is passed over
+     * @param callable():void $prime reads the shifts, once, when a day asks for them
+     * @return callable(string):string
+     */
+    private function achievement_day_state($eid,array $plan,array $events,array $holidays,$live,callable $prime){
+        $today=current_time('Y-m-d');$yesterday=gmdate('Y-m-d',strtotime($today.' 12:00:00 UTC')-DAY_IN_SECONDS);
+        return function($date)use($eid,$plan,$events,$holidays,$live,$today,$yesterday,$prime){
+            $status=$plan[$date]??null;$type=$status===null?null:$this->schedule_type_config($status);$e=$events[$date]??[];
+            return StreakRules::day($date,['status'=>$status,'rule'=>$type?(string)$type['attendance_rule']:null,'needs_in'=>$type && !empty($type['requires_sign_in']),
+                'holiday'=>isset($holidays[$date]),'in'=>$e['in']??null,'out'=>$e['out']??null,'late_event'=>!empty($e['late_event'])],
+                function()use($eid,$date,$e,$prime){$prime();$h=$this->working_hours($eid,$date);return Lateness::isLate((int)strtotime($e['in']),Lateness::shiftStart($date,(string)$h['start']),(int)$this->attendance_grace_period($eid,$date));},
+                function()use($eid,$date,$live,$today,$yesterday,$prime){
+                    if(!$live || $date<$yesterday)return false;   // only last night's shift can still be running
+                    if($date>=$today)return true;
+                    $prime();return $date===$this->attendance_day($eid);
+                });
+        };
     }
 
     /** SQL: the awards that keep a badge from being given again on this day (Season::blocking()). */
@@ -266,17 +276,45 @@ trait EWS_Achievements_Trait {
         return array_values(array_filter($eligible,function($a)use($have){return !isset($have[(int)$a->id]);}));
     }
 
-    private function achievement_evaluate_attendance($employee_id,$date){
-        if(!$this->employee_attendance_enabled((int)$employee_id))return;
-        $key=absint($employee_id).'|'.sanitize_text_field($date);
-        if(isset($this->ews_achievement_evaluated[$key]))return;
-        $this->ews_achievement_evaluated[$key]=true;
+    /** The badges a closed attendance day earned: after a Sign Out. */
+    private function achievement_evaluate_attendance($employee_id,$date){ $this->achievement_evaluate_people([$employee_id],$date); }
+
+    /** The same for many people signed out of one day at once (Auto Attendance): their days are read together. */
+    private function achievement_evaluate_people(array $ids,$date){
+        if(!$this->achievements_enabled())return;
+        $left=[];
+        foreach(array_unique(array_filter(array_map('absint',$ids))) as $eid){
+            if(!$this->employee_attendance_enabled($eid))continue;
+            $key=$eid.'|'.sanitize_text_field($date);
+            if(isset($this->ews_achievement_evaluated[$key]))continue;
+            $this->ews_achievement_evaluated[$key]=true;
+            $left[]=$eid;
+        }
+        if(!$left)return;
         $achievements=(array)$this->achievement_definitions('attendance');
         if(!$achievements)return;
-        $streak=(int)($this->achievement_streaks([$employee_id],$date,$achievements)[absint($employee_id)]??0);
-        if($streak<=0)return;
-        $eligible=array_filter($achievements,function($a)use($streak){return (int)$a->threshold<=$streak;});
-        foreach($this->achievements_not_awarded($employee_id,$eligible,$date) as $achievement)$this->award_achievement($employee_id,$achievement,$streak,false,true,$date);
+        foreach($this->achievement_streaks($left,$date,$achievements) as $eid=>$streak){
+            if($streak<=0)continue;
+            $eligible=array_filter($achievements,function($a)use($streak){return (int)$a->threshold<=$streak;});
+            foreach($this->achievements_not_awarded($eid,$eligible,$date) as $achievement)$this->award_achievement($eid,$achievement,$streak,false,true,$date);
+        }
+    }
+
+    /**
+     * A past day was corrected (an approved correction, a record saved by an administrator): the badges of the streak it is now part of, up to
+     * that streak's last day, which may be days ago. Call it once the change is saved, outside any transaction.
+     */
+    private function achievement_day_corrected($employee_id,$day){
+        $eid=absint($employee_id);$day=(string)$day;$today=current_time('Y-m-d');
+        $working=array_map('intval',(array)$this->option('ews_working_days'));
+        if(!$eid || !$working || !preg_match('/^\d{4}-\d\d-\d\d$/',$day) || $day>$today || !$this->achievement_definitions('attendance') || !$this->employee_attendance_enabled($eid))return;
+        $to=min(Season::lastDayWith($day,$today,$this->achievement_season_from()),gmdate('Y-m-d',strtotime($day.' 12:00:00 UTC')+369*DAY_IN_SECONDS));
+        [$plan,$events]=$this->achievement_days_read([$eid],$day,$to);
+        $state=$this->achievement_day_state($eid,$plan[$eid]??[],$events[$eid]??[],$this->company_leave_dates($day,$to),true,function()use($eid){$this->shift_prime_people([$eid]);});
+        $last=StreakRules::lastCounted($day,$to,$working,$state);
+        if($last==='')return;
+        unset($this->ews_achievement_evaluated[$eid.'|'.$last]);   // a second correction in the same request changes the same streak
+        $this->achievement_evaluate_people([$eid],$last);
     }
 
     /**

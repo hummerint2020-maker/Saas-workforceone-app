@@ -152,6 +152,32 @@ r = run(CLEAN + """$sw=function($at,$dec=null) use($wpdb,$p,$e,$e2){ $wpdb->inse
 check('a swap counts in the year it was completed (the approver\'s decision, else the acceptance); all of them while the season is off',
       [r['y26'], r['y27'], r['y28'], r['off']] == [2, 1, 0, 3] and r['have'] == ['swap-1 2027', 'swap-1 2026'], r)
 
+# Every way a day is closed or put right, and every final approval of a swap, gives the badge at once (review of 3.31.216).
+AUTO = "$t=current_time('Y-m-d'); $y=$add($t,-1); $times=function($d) use($wpdb,$p,$e){return (int)$wpdb->get_var($wpdb->prepare(\"SELECT COUNT(*) FROM {$p}ews_time_logs WHERE employee_id=%d AND work_date=%s AND event_type='sign_out'\",$e,$d));}; "
+r = run(CLEAN + AUTO + """for($i=1;$i<5;$i++)$day($add($t,-$i)); $day($t,'Office','00:00:00',null); $wpdb->query("DELETE FROM {$p}ews_auto_attendance_rules");
+    $wpdb->insert($p.'ews_auto_attendance_rules',['employee_id'=>$e,'recurrence'=>'one_time','run_date'=>$t,'sign_out_time'=>'00:01','enabled'=>1,'created_by'=>1,'created_at'=>current_time('mysql')]);
+    $a=$have(); $c('services')->autoAttendance()->tick($t,$y,'23:59'); $o=[$a,$have(),$times($t)]; $c('services')->autoAttendance()->tick($t,$y,'23:59'); $o[]=count($have()); $wpdb->query("DELETE FROM {$p}ews_auto_attendance_rules"); echo wp_json_encode($o);""")
+check('an automatic Sign Out gives the badge, once', r[0] == [] and [x.split()[0] for x in r[1]] == ['attendance-5'] and r[2] == 1 and r[3] == 1, r)
+r = run(CLEAN + AUTO + """foreach([$e,$e2] as $w){for($i=1;$i<5;$i++)$day($add($t,-$i),'Office','09:00:00','17:00:00',$w); $day($t,'Office','00:00:00',null,$w);} $x=$c('services')->autoAttendance()->bulkSignOut($t,current_time('mysql'));
+    echo wp_json_encode([$x['signed_out'],$have(),(int)$wpdb->get_var("SELECT COUNT(*) FROM {$p}ews_employee_achievements a JOIN {$p}ews_achievements d ON d.id=a.achievement_id WHERE a.employee_id=$e2 AND d.slug='attendance-5'")]);""")
+check('the bulk Sign Out gives everyone their badge', r[0] == 2 and [x.split()[0] for x in r[1]] == ['attendance-5'] and r[2] == 1, r)
+FIX = "update_option('ews_feature_corrections',1,false); $wpdb->query(\"DELETE FROM {$p}ews_attendance_corrections\"); $fix=function($d) use($wpdb,$p,$e,$c){ wp_set_current_user(1); $wpdb->insert($p.'ews_attendance_corrections',['employee_id'=>$e,'work_date'=>$d,'type'=>'out','sign_out_at'=>\"$d 17:00:00\",'reason'=>'forgot','status'=>'pending_hr','needs_hr'=>1,'requested_by'=>1,'requested_at'=>current_time('mysql')]); return $c('cx_finalize',(int)$wpdb->insert_id,true,'ok',false,'pending_hr'); }; "
+r = run(CLEAN + AUTO + FIX + """for($i=2;$i<8;$i++)$day($add($t,-$i),'Office','09:00:00',$i===4?null:'17:00:00'); $day($y,'Office',null,null); $c('achievement_evaluate_attendance',$e,$add($t,-2)); $a=$have();
+    $x=$fix($add($t,-4)); $o=[$a,$x,$have(),(int)$wpdb->get_var("SELECT MAX(metric_value) FROM {$p}ews_employee_achievements a JOIN {$p}ews_achievements d ON d.id=a.achievement_id WHERE d.rule_type<>'manual'")]; echo wp_json_encode($o);""")
+check('an approved correction of a past day gives the badge of the streak it completes, though that streak ended since', r[0] == [] and r[1] == 'approved' and [x.split()[0] for x in r[2]] == ['attendance-5'] and r[3] == 6, r)
+r = run(CLEAN + AUTO + FIX + """for($i=1;$i<7;$i++)$day($add($t,-$i),'Office','09:00:00',in_array($i,[2,4],true)?null:'17:00:00'); $x=[$fix($add($t,-4))]; $o=[count($have())]; $x[]=$fix($add($t,-2)); echo wp_json_encode([$x,$o,$have()]);""")
+check('two corrections approved one after the other: the badge comes with the second', r[0] == ['approved', 'approved'] and r[1] == [0] and [x.split()[0] for x in r[2]] == ['attendance-5'], r)
+php("delete_option('ews_feature_corrections'); $wpdb->query(\"DELETE FROM {$p}ews_attendance_corrections\");")
+d4 = run(CLEAN + AUTO + "for($i=1;$i<7;$i++)$day($add($t,-$i),'Office','09:00:00',$i===4?null:'17:00:00'); echo wp_json_encode([$add($t,-4),count($have())]);")
+st, page, _ = adm.req('/wp-admin/admin.php?page=ews31-time-report&start=%s&end=%s' % (d4[0], d4[0]))
+n_time, _ = form_nonce(adm, '/wp-admin/admin.php?page=ews31-time-report&start=%s&end=%s&add_time=1' % (d4[0], d4[0]), 'ews31_time_save')
+_, qs, _ = adm.post('ews31_time_save', _wpnonce=n_time, employee_id=eid, work_date=d4[0], event_type='sign_out', event_at=d4[0] + 'T17:00')
+r = run("echo wp_json_encode($have());")
+check('a Sign Out added by an administrator gives it too', d4[1] == 0 and qs.get('time_notice') == 'saved' and [x.split()[0] for x in r] == ['attendance-5'], (qs, r))
+r = run(CLEAN + AUTO + """update_option('ews_achievements_season',1,false); update_option('ews_achievements_season_from',(int)substr($t,0,4)+1,false); update_option('ews_feature_achievements',0,false);
+    for($i=1;$i<6;$i++)$day($add($t,-$i)); $q=$wpdb->num_queries; $c('achievement_day_corrected',$e,$add($t,-3)); $c('achievement_evaluate_people',[$e2],$y); $o=[$have(),$wpdb->num_queries-$q]; update_option('ews_feature_achievements',1,false); delete_option('ews_achievements_season'); delete_option('ews_achievements_season_from'); echo wp_json_encode($o);""")
+check('the feature off: no badge and no read', r[0] == [] and r[1] == 0, r)
+
 # The switch.
 # A swap completed on 31 December and first seen in January; many people at once cost no more reads than a few; the season turned on in January.
 r = run(CLEAN + "$y=(int)current_time('Y'); update_option('ews_achievements_season',1,false); update_option('ews_achievements_season_from',$y,false); $at=($y-1).'-12-31 21:00:00'; $wpdb->insert($p.'ews_schedule_swaps',['requester_employee_id'=>$e2,'target_employee_id'=>$e,'work_date'=>$y.'-01-05','requester_status'=>'Office','target_status'=>'WFH','status'=>'Approved','requested_by'=>1,'created_at'=>$at,'responded_at'=>$at,'decided_at'=>$at]); $c('employee_achievements',$e); $c('employee_achievements',$e); echo wp_json_encode([$have(),$y-1]);")

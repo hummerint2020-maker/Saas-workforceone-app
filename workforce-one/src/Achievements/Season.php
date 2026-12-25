@@ -49,6 +49,13 @@ final class Season
         return $from > 0 ? ['<', (string) $from] : ['', ''];
     }
 
+    /** The last day a streak that holds this day may reach: today, or the 31 December before a season it is not part of. */
+    public static function lastDayWith(string $day, string $today, int $from): string
+    {
+        if (!self::active($today, $from) || self::year($day) === self::year($today)) return $today;
+        return (self::active($day, $from) ? self::year($day) : (string) ($from - 1)) . '-12-31';
+    }
+
     /** Awards by year, the newest year first; the order inside a year stays. @param object[] $awards with ->period @return array<int,object[]> */
     public static function group(array $awards): array
     {

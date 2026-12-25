@@ -311,8 +311,7 @@ trait EWS_Swap_Trait {
     /**
      * Decision taken from the wp-admin Requests page. Returns a Hub outcome; the caller redirects. With levels the administrator
      * decides the current level only, as for leave and overtime (3.31.120): the decision and, on the last level, the exchange are
-     * one transaction, so a schedule changed since the request leaves the level open. Unlike a peer acceptance it does not count
-     * towards collaboration achievements.
+     * one transaction, so a schedule changed since the request leaves the level open.
      */
     private function swap_admin_decide($id,$decision){
             global $wpdb;$table=$this->ensure_swap_schema();
@@ -351,6 +350,7 @@ trait EWS_Swap_Trait {
             $id=(int)$r->id;
             $actor=wp_get_current_user()->display_name;
             $this->swap_audit($approve?'SCHEDULE_SWAP_ACCEPTED':'SCHEDULE_SWAP_REJECTED',$r,($approve?'Swap approved by administrator ':'Swap rejected by administrator ').$actor);
+            if($approve)$this->achievement_evaluate_swap_milestones((int)$r->target_employee_id);
             $title=$approve?__('Schedule Swap Completed','workforce-one'):__('Schedule Swap Rejected','workforce-one');
             $type=$approve?'success':'warning';
             $this->swap_notify($this->swap_employee_user_id($r->requester_employee_id),$title,$approve?__('Your schedule swap was completed by an administrator.','workforce-one'):__('Your schedule swap request was rejected by an administrator.','workforce-one'),$type,$id,true,$this->swap_requester_url());   // pushed like every other decision (3.31.156, SW-m)
@@ -408,6 +408,7 @@ trait EWS_Swap_Trait {
     /** Audit row and the two participants' notes after the days were exchanged and committed (3.31.130). */
     private function swap_approved_after($r){
             $this->swap_audit('SCHEDULE_SWAP_APPROVED',$r,'Swap approved');
+            $this->achievement_evaluate_swap_milestones((int)$r->target_employee_id);   // at the final approval, not at the next visit to the profile (3.31.216)
             foreach([(int)$r->requester_employee_id,(int)$r->target_employee_id] as $eid)
                 $this->swap_notify($this->swap_employee_user_id($eid),__('Schedule Swap Completed','workforce-one'),
                     /* translators: 1: day, 2: the requester's day before, 3: the requester's day now */

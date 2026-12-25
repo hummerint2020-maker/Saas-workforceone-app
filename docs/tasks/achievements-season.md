@@ -243,3 +243,19 @@ streak of days before 2027 on 60,000 random histories: no difference.
 
 Not done: the year beside a badge on the wp-admin employee profile (its date is there). Known: a swap badge earned in the first days of January
 before the season is turned on, with swaps of December, counts as the new year's. Turning the season on before 1 January avoids both.
+
+### Second review (2026-12-25): a badge waited although it was earned
+
+Both findings were older than 3.31.216 (design, finding 5 and "Auto attendance events count, but do not trigger evaluation"). Fixed in it:
+
+- **Swaps:** `swap_approved_after()` (an approver, or approved at once) and `swap_admin_done()` (the administrator) evaluate the colleague's
+  swap badges after the COMMIT. The counts are the same as before; only the moment changes.
+- **Auto Attendance:** the five-minute tick and the bulk Sign Out hand everyone they signed out of a day to `AttendanceSite::dayClosed()`, one call a
+  day, after the locks: `achievement_evaluate_people()` reads their days together.
+- **Corrections** (`cx_finalize_after()`: HR, a level, an offline press approved by hand) and **a record saved by an administrator**:
+  `achievement_day_corrected()`. The day may be days ago and its streak may have ended since, so the streak is read up to its own last counted
+  day (`StreakRules::lastCounted()`); a December day corrected in January stops at 31 December when a season starts between them
+  (`Season::lastDayWith()`), and its badge is 2026's.
+- Still at the next Sign Out: a leave approved for a past day, a holiday added afterwards and a day changed in the schedule. The streak heals, the
+  badge comes with the next Sign Out.
+- No badge is taken back when a record is removed (as before).

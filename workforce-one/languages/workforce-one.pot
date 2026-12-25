@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T22:46:26+00:00\n"
+"POT-Creation-Date: 2026-12-25T00:15:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -35,71 +35,71 @@ msgstr ""
 msgid "https://wfoneapp.com"
 msgstr ""
 
-#: includes/trait-achievements.php:112
+#: includes/trait-achievements.php:125
 msgid "Perfect Start"
 msgstr ""
 
-#: includes/trait-achievements.php:112
+#: includes/trait-achievements.php:125
 msgid "5 consecutive working days with on-time attendance."
 msgstr ""
 
-#: includes/trait-achievements.php:113
+#: includes/trait-achievements.php:126
 msgid "Consistency"
 msgstr ""
 
-#: includes/trait-achievements.php:113
+#: includes/trait-achievements.php:126
 msgid "10 consecutive working days with on-time attendance."
 msgstr ""
 
-#: includes/trait-achievements.php:114
+#: includes/trait-achievements.php:127
 msgid "Attendance Pro"
 msgstr ""
 
-#: includes/trait-achievements.php:114
+#: includes/trait-achievements.php:127
 msgid "20 consecutive working days with on-time attendance."
 msgstr ""
 
-#: includes/trait-achievements.php:115
+#: includes/trait-achievements.php:128
 msgid "Attendance Master"
 msgstr ""
 
-#: includes/trait-achievements.php:115
+#: includes/trait-achievements.php:128
 msgid "50 consecutive working days with on-time attendance."
 msgstr ""
 
-#: includes/trait-achievements.php:116
+#: includes/trait-achievements.php:129
 msgid "Team Player"
 msgstr ""
 
-#: includes/trait-achievements.php:116
+#: includes/trait-achievements.php:129
 msgid "Helped a teammate by completing a successful schedule swap."
 msgstr ""
 
-#: includes/trait-achievements.php:117
+#: includes/trait-achievements.php:130
 msgid "Helpful Teammate"
 msgstr ""
 
-#: includes/trait-achievements.php:117
+#: includes/trait-achievements.php:130
 msgid "Completed 5 successful schedule swaps with teammates."
 msgstr ""
 
-#: includes/trait-achievements.php:118
+#: includes/trait-achievements.php:131
 msgid "Team Supporter"
 msgstr ""
 
-#: includes/trait-achievements.php:118
+#: includes/trait-achievements.php:131
 msgid "Completed 10 successful schedule swaps with teammates."
 msgstr ""
 
-#: includes/trait-achievements.php:119
+#: includes/trait-achievements.php:132
 msgid "Collaboration Champion"
 msgstr ""
 
-#: includes/trait-achievements.php:119
+#: includes/trait-achievements.php:132
 msgid "Completed 25 successful schedule swaps with teammates."
 msgstr ""
 
-#: includes/trait-achievements.php:170
+#: includes/trait-achievements.php:183
 msgid "🎉 Achievement Unlocked!"
 msgstr ""
 
@@ -533,10 +533,10 @@ msgstr ""
 #: includes/trait-admin-requests.php:198
 #: includes/trait-admin-requests.php:336
 #: includes/trait-my-approvals.php:384
-#: includes/trait-swap.php:531
-#: includes/trait-swap.php:576
-#: includes/trait-swap.php:581
-#: includes/trait-swap.php:642
+#: includes/trait-swap.php:532
+#: includes/trait-swap.php:577
+#: includes/trait-swap.php:582
+#: includes/trait-swap.php:643
 #: includes/trait-whatsapp.php:214
 #: templates/app/report-ask-table.php:38
 #: templates/app/report-ask-table.php:42
@@ -545,9 +545,9 @@ msgstr ""
 
 #: includes/trait-admin-requests.php:198
 #: includes/trait-admin-requests.php:346
-#: includes/trait-corrections.php:1096
-#: includes/trait-corrections.php:1126
-#: includes/trait-corrections.php:1130
+#: includes/trait-corrections.php:1097
+#: includes/trait-corrections.php:1127
+#: includes/trait-corrections.php:1131
 #: includes/trait-my-approvals.php:384
 #: includes/trait-my-approvals.php:618
 #: includes/trait-whatsapp.php:215
@@ -577,7 +577,7 @@ msgstr ""
 
 #. translators: %d: employee ID
 #: includes/trait-admin-requests.php:204
-#: includes/trait-corrections.php:592
+#: includes/trait-corrections.php:593
 #: includes/trait-leave-files.php:261
 #: includes/trait-whatsapp-log.php:68
 #: templates/admin/corrections.php:65
@@ -591,10 +591,10 @@ msgstr ""
 #. translators: %d: employee ID
 #. translators: %d: number of requests
 #: includes/trait-admin-requests.php:204
-#: includes/trait-corrections.php:592
-#: includes/trait-corrections.php:698
-#: includes/trait-corrections.php:701
+#: includes/trait-corrections.php:593
+#: includes/trait-corrections.php:699
 #: includes/trait-corrections.php:702
+#: includes/trait-corrections.php:703
 #: includes/trait-frontend.php:680
 #: includes/trait-leave-files.php:261
 #: includes/trait-whatsapp-log.php:60
@@ -616,8 +616,8 @@ msgstr ""
 #. translators: %d: employee ID
 #. translators: %d: number of requests
 #: includes/trait-admin-requests.php:204
-#: includes/trait-corrections.php:592
-#: includes/trait-corrections.php:699
+#: includes/trait-corrections.php:593
+#: includes/trait-corrections.php:700
 #: includes/trait-frontend.php:680
 #: includes/trait-leave-files.php:261
 #: includes/trait-whatsapp-log.php:60
@@ -637,7 +637,7 @@ msgstr ""
 
 #. translators: %d: employee ID
 #: includes/trait-admin-requests.php:205
-#: includes/trait-corrections.php:592
+#: includes/trait-corrections.php:593
 #: includes/trait-leave-files.php:261
 #: templates/admin/hr-letters.php:37
 #: templates/app/announcement-reads.php:46
@@ -1008,7 +1008,7 @@ msgstr ""
 #: includes/trait-reports.php:672
 #: includes/trait-reports.php:692
 #: includes/trait-reports.php:873
-#: includes/trait-time-report.php:224
+#: includes/trait-time-report.php:225
 msgid "The export could not be completed. Please try again."
 msgstr ""
 
@@ -1124,7 +1124,7 @@ msgid "Write why you reject it, then reject it again."
 msgstr ""
 
 #: includes/trait-advances.php:134
-#: includes/trait-corrections.php:642
+#: includes/trait-corrections.php:643
 #: includes/trait-frontend.php:247
 #: includes/trait-frontend.php:270
 #: includes/trait-hr-letters.php:158
@@ -1235,7 +1235,7 @@ msgstr ""
 
 #. translators: %d: months
 #: includes/trait-advances.php:263
-#: includes/trait-corrections.php:1095
+#: includes/trait-corrections.php:1096
 #: includes/trait-leave.php:967
 #: includes/trait-overtime.php:343
 #: includes/trait-overtime.php:376
@@ -2220,7 +2220,7 @@ msgid "You do not have access to this."
 msgstr ""
 
 #: includes/trait-api-auth.php:98
-#: includes/trait-corrections.php:645
+#: includes/trait-corrections.php:646
 #: templates/app/tasks.php:198
 msgid "Something went wrong. Please try again."
 msgstr ""
@@ -2667,7 +2667,7 @@ msgid "Team manager"
 msgstr ""
 
 #: includes/trait-approvals.php:479
-#: includes/trait-corrections.php:1131
+#: includes/trait-corrections.php:1132
 #: includes/trait-my-approvals.php:369
 #: templates/admin/corrections.php:85
 #: templates/admin/substitutes.php:19
@@ -2681,13 +2681,13 @@ msgstr ""
 
 #: includes/trait-approvals.php:480
 #: includes/trait-approvals.php:481
-#: includes/trait-swap.php:571
+#: includes/trait-swap.php:572
 msgid "Approver"
 msgstr ""
 
 #. translators: %s: colleague's name
 #: includes/trait-approvals.php:480
-#: includes/trait-swap.php:565
+#: includes/trait-swap.php:566
 msgid "Colleague"
 msgstr ""
 
@@ -2729,7 +2729,7 @@ msgid "Next"
 msgstr ""
 
 #: includes/trait-approvals.php:577
-#: includes/trait-corrections.php:700
+#: includes/trait-corrections.php:701
 #: includes/trait-schedule-change.php:344
 msgid "Closed automatically"
 msgstr ""
@@ -2928,7 +2928,7 @@ msgid "Your correction for %1$s was rejected: %2$s"
 msgstr ""
 
 #: includes/trait-corrections.php:528
-#: includes/trait-corrections.php:692
+#: includes/trait-corrections.php:693
 msgid "Correction approved"
 msgstr ""
 
@@ -2938,203 +2938,203 @@ msgstr ""
 msgid "Your correction for %1$s was approved: %2$s."
 msgstr ""
 
-#: includes/trait-corrections.php:587
+#: includes/trait-corrections.php:588
 msgid "Forgot Sign Out"
 msgstr ""
 
-#: includes/trait-corrections.php:587
+#: includes/trait-corrections.php:588
 msgid "Forgot Sign In"
 msgstr ""
 
-#: includes/trait-corrections.php:587
+#: includes/trait-corrections.php:588
 msgid "Wrong time"
 msgstr ""
 
-#: includes/trait-corrections.php:587
+#: includes/trait-corrections.php:588
 msgid "Whole day missing"
 msgstr ""
 
-#: includes/trait-corrections.php:592
-#: includes/trait-corrections.php:1127
+#: includes/trait-corrections.php:593
+#: includes/trait-corrections.php:1128
 #: templates/admin/corrections.php:65
 msgid "Waiting for HR"
 msgstr ""
 
-#: includes/trait-corrections.php:612
-#: includes/trait-corrections.php:855
+#: includes/trait-corrections.php:613
+#: includes/trait-corrections.php:856
 #: templates/admin/corrections.php:56
 msgid "Attendance corrections are switched off."
 msgstr ""
 
-#: includes/trait-corrections.php:613
+#: includes/trait-corrections.php:614
 msgid "Your account is not linked to an employee."
 msgstr ""
 
-#: includes/trait-corrections.php:614
+#: includes/trait-corrections.php:615
 msgid "This kind of correction is not available."
 msgstr ""
 
-#: includes/trait-corrections.php:615
+#: includes/trait-corrections.php:616
 msgid "Choose a valid day."
 msgstr ""
 
-#: includes/trait-corrections.php:616
+#: includes/trait-corrections.php:617
 msgid "You cannot correct a day that has not come yet."
 msgstr ""
 
 #. translators: %d: number of days
-#: includes/trait-corrections.php:618
+#: includes/trait-corrections.php:619
 #, php-format
 msgid "This day is more than %d day ago, so it cannot be corrected from the app. Ask HR to correct it."
 msgid_plural "This day is more than %d days ago, so it cannot be corrected from the app. Ask HR to correct it."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-corrections.php:619
+#: includes/trait-corrections.php:620
 msgid "You already asked to correct this day. Wait for the decision."
 msgstr ""
 
-#: includes/trait-corrections.php:620
+#: includes/trait-corrections.php:621
 msgid "Write what happened."
 msgstr ""
 
-#: includes/trait-corrections.php:621
+#: includes/trait-corrections.php:622
 msgid "Attach a photo for this kind of correction."
 msgstr ""
 
-#: includes/trait-corrections.php:622
+#: includes/trait-corrections.php:623
 msgid "The photo could not be saved. Use a JPG, PNG or WebP image."
 msgstr ""
 
-#: includes/trait-corrections.php:623
+#: includes/trait-corrections.php:624
 msgid "The photo is larger than 8 MB."
 msgstr ""
 
-#: includes/trait-corrections.php:624
+#: includes/trait-corrections.php:625
 msgid "Enter the correct time."
 msgstr ""
 
-#: includes/trait-corrections.php:625
+#: includes/trait-corrections.php:626
 msgid "That time has not come yet today."
 msgstr ""
 
-#: includes/trait-corrections.php:626
+#: includes/trait-corrections.php:627
 msgid "A Sign In is already recorded for this day: choose \"Wrong time\" to change it."
 msgstr ""
 
-#: includes/trait-corrections.php:627
+#: includes/trait-corrections.php:628
 msgid "There is no Sign In on this day: choose \"Forgot Sign In\" or \"Whole day missing\"."
 msgstr ""
 
-#: includes/trait-corrections.php:628
+#: includes/trait-corrections.php:629
 msgid "A Sign Out is already recorded for this day: choose \"Wrong time\" to change it."
 msgstr ""
 
-#: includes/trait-corrections.php:629
+#: includes/trait-corrections.php:630
 msgid "This day already has a Sign In or Sign Out: choose another kind of correction."
 msgstr ""
 
-#: includes/trait-corrections.php:630
+#: includes/trait-corrections.php:631
 msgid "That day is before you joined: there is nothing to correct."
 msgstr ""
 
-#: includes/trait-corrections.php:631
+#: includes/trait-corrections.php:632
 msgid "This is a day off, a holiday or a leave day with nothing recorded: there is nothing to correct. Ask HR if you worked that day."
 msgstr ""
 
-#: includes/trait-corrections.php:632
+#: includes/trait-corrections.php:633
 msgid "That time is not recorded on this day."
 msgstr ""
 
-#: includes/trait-corrections.php:633
+#: includes/trait-corrections.php:634
 msgid "Sign Out must be after Sign In."
 msgstr ""
 
-#: includes/trait-corrections.php:634
+#: includes/trait-corrections.php:635
 msgid "That is the time already recorded."
 msgstr ""
 
-#: includes/trait-corrections.php:635
+#: includes/trait-corrections.php:636
 #: templates/app/correction-sheet.php:57
 msgid "You have used all your corrections for this month."
 msgstr ""
 
-#: includes/trait-corrections.php:636
+#: includes/trait-corrections.php:637
 msgid "Write why you reject it: the employee will see it."
 msgstr ""
 
-#: includes/trait-corrections.php:637
+#: includes/trait-corrections.php:638
 msgid "You cannot decide your own request."
 msgstr ""
 
-#: includes/trait-corrections.php:638
+#: includes/trait-corrections.php:639
 msgid "You cannot decide this request."
 msgstr ""
 
-#: includes/trait-corrections.php:639
+#: includes/trait-corrections.php:640
 #: includes/trait-whatsapp-approvals.php:230
 msgid "This request was already decided."
 msgstr ""
 
-#: includes/trait-corrections.php:640
+#: includes/trait-corrections.php:641
 msgid "The day changed since this request was made, so it cannot be applied. Reject it, or ask HR to correct the day."
 msgstr ""
 
-#: includes/trait-corrections.php:641
+#: includes/trait-corrections.php:642
 #: includes/trait-swap.php:166
 msgid "The approval could not be recorded. Please try again."
 msgstr ""
 
-#: includes/trait-corrections.php:643
+#: includes/trait-corrections.php:644
 msgid "It could not be saved; nothing was changed. Please try again."
 msgstr ""
 
-#: includes/trait-corrections.php:687
+#: includes/trait-corrections.php:688
 #: includes/trait-daily-workers.php:545
 msgid "Not saved"
 msgstr ""
 
-#: includes/trait-corrections.php:692
+#: includes/trait-corrections.php:693
 msgid "No approval was needed: your day is corrected."
 msgstr ""
 
-#: includes/trait-corrections.php:693
 #: includes/trait-corrections.php:694
+#: includes/trait-corrections.php:695
 msgid "Request sent"
 msgstr ""
 
-#: includes/trait-corrections.php:693
+#: includes/trait-corrections.php:694
 msgid "Your request went to HR for approval. You will get a notification when it is decided."
 msgstr ""
 
-#: includes/trait-corrections.php:694
+#: includes/trait-corrections.php:695
 msgid "Your manager will review it. You will get a notification when it is decided."
 msgstr ""
 
-#: includes/trait-corrections.php:698
+#: includes/trait-corrections.php:699
 msgid "The day is corrected. The original record is kept, and the correction is in the Audit Log under your name."
 msgstr ""
 
-#: includes/trait-corrections.php:699
+#: includes/trait-corrections.php:700
 msgid "The employee will see your note."
 msgstr ""
 
-#: includes/trait-corrections.php:700
+#: includes/trait-corrections.php:701
 msgid "The day is now a leave, a holiday or a day off, so nothing was applied. The employee was told. HR can still correct the day directly."
 msgstr ""
 
-#: includes/trait-corrections.php:701
+#: includes/trait-corrections.php:702
 msgid "The request moved to the next approval level."
 msgstr ""
 
-#: includes/trait-corrections.php:702
+#: includes/trait-corrections.php:703
 msgid "The request now goes to HR for the second approval."
 msgstr ""
 
-#: includes/trait-corrections.php:1094
+#: includes/trait-corrections.php:1095
 #: includes/trait-overtime.php:342
 #: includes/trait-overtime.php:375
-#: includes/trait-swap.php:534
+#: includes/trait-swap.php:535
 #: templates/admin/corrections.php:81
 #: templates/admin/corrections.php:165
 #: templates/admin/daily-workers.php:233
@@ -3150,12 +3150,12 @@ msgstr ""
 msgid "Day"
 msgstr ""
 
-#: includes/trait-corrections.php:1094
+#: includes/trait-corrections.php:1095
 msgid "Correction"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-corrections.php:1094
+#: includes/trait-corrections.php:1095
 #: includes/trait-leave.php:964
 #: templates/admin/corrections.php:81
 #: templates/admin/daily-workers.php:233
@@ -3163,13 +3163,13 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
-#: includes/trait-corrections.php:1114
+#: includes/trait-corrections.php:1115
 #: includes/trait-overtime.php:363
 #: includes/trait-overtime.php:382
 msgid "Anyone who can manage Sign In / Out"
 msgstr ""
 
-#: includes/trait-corrections.php:1114
+#: includes/trait-corrections.php:1115
 msgid "The correction approval workflow is not set yet, so it is decided as before"
 msgstr ""
 
@@ -4702,7 +4702,7 @@ msgid "Pending"
 msgstr ""
 
 #: includes/trait-frontend.php:680
-#: includes/trait-swap.php:537
+#: includes/trait-swap.php:538
 #: templates/app/approvals-overdue.php:48
 #: templates/app/schedule.php:54
 msgid "Accepted"
@@ -7670,11 +7670,11 @@ msgstr ""
 msgid "No employees to show."
 msgstr ""
 
-#: includes/trait-schema.php:505
+#: includes/trait-schema.php:509
 msgid "The Workforce One database update did not finish."
 msgstr ""
 
-#: includes/trait-schema.php:506
+#: includes/trait-schema.php:510
 msgid "It is tried again every 10 minutes. If this stays, send this to your host or developer:"
 msgstr ""
 
@@ -7707,12 +7707,12 @@ msgstr ""
 msgid "%1$d day(s) went back to your balance: your %2$s leave (%3$s – %4$s) was charged for company holidays (%5$s). It now counts %6$s day(s)."
 msgstr ""
 
-#: includes/trait-services.php:425
+#: includes/trait-services.php:426
 msgid "You did not sign out today"
 msgstr ""
 
 #. translators: %s: time
-#: includes/trait-services.php:427
+#: includes/trait-services.php:428
 #, php-format
 msgid "You signed in at %s. If you have left, request a correction with the time you left."
 msgstr ""
@@ -7965,7 +7965,7 @@ msgstr ""
 
 #: includes/trait-swap.php:264
 #: includes/trait-swap.php:354
-#: includes/trait-swap.php:422
+#: includes/trait-swap.php:423
 msgid "Schedule Swap Rejected"
 msgstr ""
 
@@ -7978,7 +7978,7 @@ msgstr ""
 #: includes/trait-swap.php:290
 #: includes/trait-swap.php:293
 #: includes/trait-swap.php:354
-#: includes/trait-swap.php:412
+#: includes/trait-swap.php:413
 msgid "Schedule Swap Completed"
 msgstr ""
 
@@ -8029,100 +8029,100 @@ msgid "%1$s and %2$s agreed to swap %3$s: %4$s ↔ %5$s."
 msgstr ""
 
 #. translators: 1: day, 2: the requester's day before, 3: the requester's day now
-#: includes/trait-swap.php:414
+#: includes/trait-swap.php:415
 #, php-format
 msgid "Your schedule swap for %1$s was approved: %2$s ↔ %3$s."
 msgstr ""
 
 #. translators: %s: day
-#: includes/trait-swap.php:424
+#: includes/trait-swap.php:425
 #, php-format
 msgid "The schedule swap for %s was not approved."
 msgstr ""
 
 #. translators: 1: day, 2: colleague's name
-#: includes/trait-swap.php:533
+#: includes/trait-swap.php:534
 #, php-format
 msgid "%1$s with %2$s (they accepted)"
 msgstr ""
 
 #. translators: %s: colleague's name
-#: includes/trait-swap.php:539
+#: includes/trait-swap.php:540
 #, php-format
 msgid "%s accepted"
 msgstr ""
 
 #. translators: %s: colleague's name
-#: includes/trait-swap.php:557
+#: includes/trait-swap.php:558
 #, php-format
 msgid "With %s · waiting for their answer"
 msgstr ""
 
 #. translators: %s: colleague's name
-#: includes/trait-swap.php:558
+#: includes/trait-swap.php:559
 #, php-format
 msgid "With %s · the day passed before they answered"
 msgstr ""
 
 #. translators: %s: colleague's name
-#: includes/trait-swap.php:559
+#: includes/trait-swap.php:560
 #, php-format
 msgid "With %s · they accepted"
 msgstr ""
 
 #. translators: %s: colleague's name
-#: includes/trait-swap.php:560
+#: includes/trait-swap.php:561
 #, php-format
 msgid "With %s · the days were exchanged"
 msgstr ""
 
 #. translators: %s: colleague's name
-#: includes/trait-swap.php:561
+#: includes/trait-swap.php:562
 #, php-format
 msgid "With %s · withdrawn"
 msgstr ""
 
 #. translators: %s: colleague's name
-#: includes/trait-swap.php:563
+#: includes/trait-swap.php:564
 #, php-format
 msgid "With %s · they declined"
 msgstr ""
 
 #. translators: %s: colleague's name
-#: includes/trait-swap.php:563
+#: includes/trait-swap.php:564
 #, php-format
 msgid "With %s · not approved"
 msgstr ""
 
 #. translators: %s: colleague's name
-#: includes/trait-swap.php:564
+#: includes/trait-swap.php:565
 #, php-format
 msgid "With %s"
 msgstr ""
 
-#: includes/trait-swap.php:566
+#: includes/trait-swap.php:567
 msgid "Waiting for their answer"
 msgstr ""
 
-#: includes/trait-swap.php:566
+#: includes/trait-swap.php:567
 msgid "Did not answer"
 msgstr ""
 
-#: includes/trait-swap.php:566
+#: includes/trait-swap.php:567
 msgid "Answered"
 msgstr ""
 
-#: includes/trait-swap.php:571
+#: includes/trait-swap.php:572
 msgid "After they accept"
 msgstr ""
 
 #. translators: %s: colleague's name
-#: includes/trait-swap.php:581
+#: includes/trait-swap.php:582
 #, php-format
 msgid "Swap with %s"
 msgstr ""
 
-#: includes/trait-swap.php:591
+#: includes/trait-swap.php:592
 #: templates/app/attendance-insights.php:23
 #: templates/app/attendance.php:100
 #: templates/app/dashboard.php:152
@@ -8136,7 +8136,7 @@ msgstr ""
 msgid "Office"
 msgstr ""
 
-#: includes/trait-swap.php:591
+#: includes/trait-swap.php:592
 #: templates/app/attendance-insights.php:23
 #: templates/app/attendance.php:100
 #: templates/app/dashboard.php:152
@@ -8148,46 +8148,46 @@ msgstr ""
 msgid "WFH"
 msgstr ""
 
-#: includes/trait-swap.php:635
+#: includes/trait-swap.php:636
 msgid "Your or their day changed since; you can only decline it."
 msgstr ""
 
-#: includes/trait-swap.php:635
+#: includes/trait-swap.php:636
 msgid "After you accept, it goes to the approver."
 msgstr ""
 
-#: includes/trait-swap.php:636
+#: includes/trait-swap.php:637
 msgid "Shift swap · asked of you"
 msgstr ""
 
-#: includes/trait-swap.php:639
+#: includes/trait-swap.php:640
 #: templates/app/schedule.php:249
 msgid "Accept"
 msgstr ""
 
-#: includes/trait-swap.php:639
+#: includes/trait-swap.php:640
 msgid "Decline"
 msgstr ""
 
 #. translators: %s: colleague's first name
-#: includes/trait-swap.php:641
 #: includes/trait-swap.php:642
+#: includes/trait-swap.php:643
 msgid "You will work"
 msgstr ""
 
 #. translators: %s: colleague's first name
-#: includes/trait-swap.php:641
 #: includes/trait-swap.php:642
+#: includes/trait-swap.php:643
 #, php-format
 msgid "%s will work"
 msgstr ""
 
-#: includes/trait-swap.php:670
+#: includes/trait-swap.php:671
 msgid "Swap request withdrawn"
 msgstr ""
 
 #. translators: 1: colleague, 2: day
-#: includes/trait-swap.php:672
+#: includes/trait-swap.php:673
 #, php-format
 msgid "%1$s withdrew the swap request for %2$s."
 msgstr ""

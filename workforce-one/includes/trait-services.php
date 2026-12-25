@@ -376,6 +376,7 @@ trait EWS_Services_Trait {
                 public function breakEnabled(): bool { return (bool)($this->call)('break_enabled'); }
                 public function clearBreakEvents(int $breakId): void { ($this->call)('break_clear_events',$breakId); }
                 public function ensureBreakTable(): void { ($this->call)('ensure_break_schema'); }
+                public function dayClosed(array $employeeIds,string $day): void { ($this->call)('achievement_evaluate_people',$employeeIds,$day); }
             },
             new class($call) implements ManualRecordSite {
                 private $call;
