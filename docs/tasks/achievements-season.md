@@ -316,3 +316,12 @@ Not taken up: Team Challenges and The Comeback (ideas of the 2026-12-25 review).
 - An untrimmed type name in the plan is read as the reports read it. The preview's note is under the card, at full width.
 - The e2e puts back everything it changes, and previews with real figures too.
 - Different from the design: the first Dashboard of the year costs about 8 reads, once for each person, not 4.
+
+## Release 3: progress, Beat Your Best and drawn badges (mockup, 2026-12-25)
+
+Owner: "ابدأ الموكب", and during it "وعايزين نضيف صور للانجازا جديده" (read as: new pictures for the badges, in place of the emoji).
+Mockup: `docs/mockups/achievements-progress/index.html`. Waiting for the owner's choices before the design.
+
+- Two looks for the progress: one road with the badges and last year's best on the same line (recommended), or two tiles.
+- Ten drawn badges (inline SVG): the eight built-in ones, the full month and a new record. Attendance purple, swaps green, monthly and record
+  orange; the frame changes with the level. Badges given by hand keep the emoji the administrator picked; push and WhatsApp texts keep emoji too.
