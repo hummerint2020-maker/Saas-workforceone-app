@@ -292,6 +292,14 @@ Owner, 2026-12-25: "ضيف Beat Your Best للخطة وابدأ الكارت ا�
 - **Date in tests:** one filter, `ews_year_card_today`, asked only when the switch is on; set by a test-only mu-plugin.
 - No schema change. An error never stops the Dashboard: caught, audited, no button.
 
+### The owner's answers (2026-12-25)
+
+- The longest streak on the card is by the corrected rules, also for 2026: it is the number to beat later. Someone with a badge of 50 days from
+  2026 may read a shorter longest streak, because a late day ends it now.
+- The button is on the Dashboard only.
+- A day off or a holiday that was worked is not in the days present, as in the reports.
+- A Preview for the administrator, with their own figures (sample figures when they have no attendance), nothing saved.
+
 ### Beat Your Best (planned, with "how far to the next badge")
 
 The person against their own longest streak of the year before ("your best in 2026: 23 days; one more makes a new record"). Not a comparison with

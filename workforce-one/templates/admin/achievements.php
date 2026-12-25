@@ -6,6 +6,9 @@
  * @var bool $enabled
  * @var bool $season                  the yearly season is on
  * @var int $season_from             its first year (what it would be, while it is off)
+ * @var bool $year_card               the Year in review card is on
+ * @var array{now:bool,year:int,from:string,to:string} $year_next  the days it shows, now or next
+ * @var string $year_preview           the app with the card for the administrator only ('' = no employee record, or Achievements off)
  * @var string $search
  * @var string $progress_type          all | attendance | swap
  * @var array{tracked:int,near:int,earned:int} $stats
@@ -45,6 +48,10 @@ $cell = static function ($p, string $remaining_label, string $complete_label) {
         <label><input type="checkbox" name="achievements_enabled" value="1" <?php checked($enabled); ?>> Enable Achievements</label>
         <input type="hidden" name="season_shown" value="1">
         <p style="margin:14px 0 0"><label><input type="checkbox" name="achievements_season" value="1" <?php checked($season); ?>> <strong>Yearly season</strong></label><br><span class="wfo-ach-muted">Every badge can be earned again each year, counted from 1 January. Earlier badges stay on the profile, under their year. First season: <?php echo (int) $season_from; ?>.</span></p>
+        <input type="hidden" name="year_card_shown" value="1">
+        <p style="margin:14px 0 0"><label><input type="checkbox" name="achievements_year_card" value="1" <?php checked($year_card); ?>> <strong>Year in review</strong></label><br><span class="wfo-ach-muted">A card at the top of My Profile from 1 to 31 January, for the year that ended: days present, longest streak, colleagues helped and badges. Only the employee sees it. The first time they open the Dashboard in the new year, a button points to it; it shows on that day only. <?php
+            echo esc_html(sprintf($year_next['now'] ? 'Now: %1$s, until %2$s.' : 'Next: %1$s, from %3$s to %2$s.', 'the year ' . $year_next['year'], date_i18n('j F Y', strtotime($year_next['to'])), date_i18n('j F Y', strtotime($year_next['from'])))); ?></span><br>
+            <?php if ($year_preview !== ''): ?><a href="<?php echo esc_url($year_preview); ?>" target="_blank" rel="noopener">Preview with my own figures</a> <span class="wfo-ach-muted">Only you see it, and nothing is saved.</span><?php else: ?><span class="wfo-ach-muted">To preview it, turn Achievements on and use an administrator linked to an employee.</span><?php endif; ?></p>
         <p><button class="button button-primary">Save Achievement Settings</button></p>
     </form>
 </div>

@@ -1222,6 +1222,7 @@
       "traits": [
         "achievements",
         "achievements-admin",
+        "achievements-year",
         "recognition",
         "engagement-admin",
         "polls"
@@ -1239,6 +1240,8 @@
         "achievement_evaluate_people",
         "achievement_day_corrected",
         "achievement_swap_approved",
+        "achievement_year_card",
+        "achievement_year_button",
         "achievement_evaluate_swap_acceptance",
         "achievement_evaluate_swap_milestones"
       ]

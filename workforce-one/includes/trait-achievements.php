@@ -241,11 +241,12 @@ trait EWS_Achievements_Trait {
      * What each day does to one person's streak, from the days read (StreakRules::day()).
      * @param bool $live a day whose shift is still running is passed over
      * @param callable():void $prime reads the shifts, once, when a day asks for them
+     * @param bool $corrected the rules of 2027 for the days before it too
      * @return callable(string):string
      */
-    private function achievement_day_state($eid,array $plan,array $events,array $holidays,$live,callable $prime){
+    private function achievement_day_state($eid,array $plan,array $events,array $holidays,$live,callable $prime,$corrected=false){
         $today=current_time('Y-m-d');$yesterday=gmdate('Y-m-d',strtotime($today.' 12:00:00 UTC')-DAY_IN_SECONDS);
-        return function($date)use($eid,$plan,$events,$holidays,$live,$today,$yesterday,$prime){
+        return function($date)use($eid,$plan,$events,$holidays,$live,$today,$yesterday,$prime,$corrected){
             $status=$plan[$date]??null;$type=$status===null?null:$this->schedule_type_config($status);$e=$events[$date]??[];
             return StreakRules::day($date,['status'=>$status,'rule'=>$type?(string)$type['attendance_rule']:null,'needs_in'=>$type && !empty($type['requires_sign_in']),
                 'holiday'=>isset($holidays[$date]),'in'=>$e['in']??null,'out'=>$e['out']??null,'late_event'=>!empty($e['late_event'])],
@@ -254,7 +255,7 @@ trait EWS_Achievements_Trait {
                     if(!$live || $date<$yesterday)return false;   // only last night's shift can still be running
                     if($date>=$today)return true;
                     $prime();return $date===$this->attendance_day($eid);
-                });
+                },(bool)$corrected);
         };
     }
 
@@ -335,14 +336,15 @@ trait EWS_Achievements_Trait {
     /**
      * Successful swaps a person accepted, for this day's season: those completed in its year; before the first season (or while it is off)
      * all of them up to then. A swap is completed when the approver decided it, else when it was accepted.
+     * @param bool $year_only those of this day's year, season or not
      * @return array<int,int> employee id => swaps
      */
-    private function achievement_swap_counts(array $ids,$day){
+    private function achievement_swap_counts(array $ids,$day,$year_only=false){
         global $wpdb;
         $ids=array_filter(array_map('absint',$ids));
         if(!$ids)return [];
         $from=$this->achievement_season_from();$done="COALESCE(decided_at,responded_at,created_at)";$when='';
-        if(Season::active((string)$day,$from))$when=$wpdb->prepare(" AND {$done}>=%s AND {$done}<%s",Season::year((string)$day).'-01-01',((int)Season::year((string)$day)+1).'-01-01'); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- a fixed list of columns
+        if($year_only || Season::active((string)$day,$from))$when=$wpdb->prepare(" AND {$done}>=%s AND {$done}<%s",Season::year((string)$day).'-01-01',((int)Season::year((string)$day)+1).'-01-01'); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- a fixed list of columns
         elseif($from>0)$when=$wpdb->prepare(" AND {$done}<%s",$from.'-01-01'); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- a fixed list of columns
         $out=[];
         // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the IN list holds integers only; $when is prepared above

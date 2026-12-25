@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary (commercial, see LICENSE.txt).
 msgid ""
 msgstr ""
-"Project-Id-Version: Workforce One 3.31.216\n"
+"Project-Id-Version: Workforce One 3.31.217\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/workforce-one\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T00:15:16+00:00\n"
+"POT-Creation-Date: 2026-12-25T01:14:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -346,7 +346,7 @@ msgstr ""
 
 #: includes/trait-admin-nav.php:63
 #: templates/app/employee.php:61
-#: templates/app/my-profile.php:135
+#: templates/app/my-profile.php:137
 msgid "Achievements"
 msgstr ""
 
@@ -396,7 +396,7 @@ msgid "WhatsApp log"
 msgstr ""
 
 #: includes/trait-admin-nav.php:70
-#: templates/app/my-profile.php:104
+#: templates/app/my-profile.php:106
 msgid "Email"
 msgstr ""
 
@@ -406,8 +406,8 @@ msgstr ""
 
 #: includes/trait-admin-nav.php:72
 #: templates/admin/features.php:309
-#: templates/app/my-profile.php:120
-#: templates/app/my-profile.php:123
+#: templates/app/my-profile.php:122
+#: templates/app/my-profile.php:125
 msgid "Appearance"
 msgstr ""
 
@@ -973,7 +973,7 @@ msgstr ""
 #: templates/admin/system-health.php:158
 #: templates/admin/system-messages.php:133
 #: templates/app/attendance.php:360
-#: templates/app/my-profile.php:183
+#: templates/app/my-profile.php:185
 msgid "Status"
 msgstr ""
 
@@ -2138,7 +2138,7 @@ msgstr ""
 #: templates/app/dw-day.php:137
 #: templates/app/employees.php:23
 #: templates/app/employees.php:42
-#: templates/app/my-profile.php:100
+#: templates/app/my-profile.php:102
 msgid "Name"
 msgstr ""
 
@@ -2266,9 +2266,9 @@ msgid "Payout"
 msgstr ""
 
 #: includes/trait-app-layout.php:92
-#: templates/app/layout.php:85
-#: templates/app/layout.php:114
-#: templates/app/my-profile.php:74
+#: templates/app/layout.php:86
+#: templates/app/layout.php:115
+#: templates/app/my-profile.php:76
 msgid "My Profile"
 msgstr ""
 
@@ -2822,69 +2822,69 @@ msgstr ""
 msgid "Unable to record Sign In. Please contact the administrator."
 msgstr ""
 
-#: includes/trait-attendance.php:217
+#: includes/trait-attendance.php:218
 msgid "Your WordPress account is not linked to an active employee."
 msgstr ""
 
-#: includes/trait-attendance.php:218
+#: includes/trait-attendance.php:219
 msgid "Face verification is required before Sign In. Please complete Face Verification and try again."
 msgstr ""
 
-#: includes/trait-attendance.php:219
+#: includes/trait-attendance.php:220
 msgid "Today is a General Leave day. Sign In is not required."
 msgstr ""
 
-#: includes/trait-attendance.php:220
+#: includes/trait-attendance.php:221
 msgid "Today is not a working day for you."
 msgstr ""
 
 #. translators: %s: start time
-#: includes/trait-attendance.php:221
+#: includes/trait-attendance.php:222
 #, php-format
 msgid "Sign In is not available yet. Your working hours start at %s."
 msgstr ""
 
 #. translators: %s: cutoff time
-#: includes/trait-attendance.php:224
+#: includes/trait-attendance.php:225
 #, php-format
 msgid "Sign In is no longer available. The Sign In cutoff was %s."
 msgstr ""
 
 #. translators: %s: cutoff time
-#: includes/trait-attendance.php:225
+#: includes/trait-attendance.php:226
 msgid "You have already signed in today."
 msgstr ""
 
-#: includes/trait-attendance.php:226
+#: includes/trait-attendance.php:227
 msgid "Please Resume Work before signing out."
 msgstr ""
 
-#: includes/trait-attendance.php:227
+#: includes/trait-attendance.php:228
 msgid "You cannot sign out before signing in."
 msgstr ""
 
-#: includes/trait-attendance.php:228
+#: includes/trait-attendance.php:229
 msgid "You have already signed out today."
 msgstr ""
 
-#: includes/trait-attendance.php:230
+#: includes/trait-attendance.php:231
 msgid "Unable to record this action."
 msgstr ""
 
-#: includes/trait-attendance.php:409
+#: includes/trait-attendance.php:410
 msgid "This week is final. To change a day, ask HR."
 msgstr ""
 
-#: includes/trait-attendance.php:409
+#: includes/trait-attendance.php:410
 msgid "This day is an approved leave. A manager cannot change it; HR records a return from leave."
 msgstr ""
 
-#: includes/trait-attendance.php:452
+#: includes/trait-attendance.php:453
 msgid "The week of this day is final"
 msgstr ""
 
 #. translators: %d: leave request number
-#: includes/trait-attendance.php:468
+#: includes/trait-attendance.php:469
 #, php-format
 msgid "Approved leave (#%d): HR records a return from leave"
 msgstr ""
@@ -3244,7 +3244,7 @@ msgstr ""
 #: templates/app/insights-pulse-today.php:15
 #: templates/app/insights-pulse.php:36
 #: templates/app/insights-pulse.php:48
-#: templates/app/my-profile.php:45
+#: templates/app/my-profile.php:46
 #: templates/app/pay.php:61
 #: templates/app/report-ask-table.php:18
 #: templates/app/schedule.php:40
@@ -3787,7 +3787,7 @@ msgstr ""
 #: includes/trait-daily-workers.php:1650
 #: templates/app/attendance.php:360
 #: templates/app/leave.php:149
-#: templates/app/my-profile.php:183
+#: templates/app/my-profile.php:185
 #: templates/app/new-request.php:74
 #: templates/app/new-request.php:87
 #: templates/app/overtime.php:117
@@ -3879,7 +3879,7 @@ msgstr ""
 #: templates/admin/employee-profile.php:96
 #: templates/admin/employee-profile.php:104
 #: templates/admin/employees.php:77
-#: templates/app/my-profile.php:101
+#: templates/app/my-profile.php:103
 msgid "Gender"
 msgstr ""
 
@@ -3998,7 +3998,7 @@ msgstr ""
 
 #. translators: %s: sign-in time
 #: includes/trait-employee-profile.php:98
-#: templates/app/my-profile.php:92
+#: templates/app/my-profile.php:94
 #: templates/app/time.php:70
 msgid "Ramadan hours"
 msgstr ""
@@ -4221,7 +4221,7 @@ msgstr ""
 #: templates/app/announcement-edit.php:32
 #: templates/app/attendance.php:381
 #: templates/app/employee.php:87
-#: templates/app/my-profile.php:212
+#: templates/app/my-profile.php:214
 #: templates/app/schedule.php:254
 #: templates/app/substitutes-bar.php:30
 msgid "Cancel"
@@ -4250,10 +4250,10 @@ msgstr ""
 #: templates/app/dw-payout.php:84
 #: templates/app/insights-pulse.php:42
 #: templates/app/insights-pulse.php:117
-#: templates/app/layout.php:117
+#: templates/app/layout.php:118
 #: templates/app/leave.php:47
-#: templates/app/my-profile.php:187
-#: templates/app/my-profile.php:206
+#: templates/app/my-profile.php:189
+#: templates/app/my-profile.php:208
 #: templates/app/new-request.php:23
 #: templates/app/office-minimum-managers.php:58
 #: templates/app/office-minimum-teams.php:17
@@ -5213,7 +5213,7 @@ msgstr ""
 #: templates/app/corrections.php:107
 #: templates/app/leave-files-field.php:25
 #: templates/app/leave-files.php:26
-#: templates/app/my-profile.php:201
+#: templates/app/my-profile.php:203
 msgid "Photo"
 msgstr ""
 
@@ -5506,6 +5506,7 @@ msgstr ""
 #: includes/trait-schedule-change.php:299
 #: includes/trait-schedule-change.php:357
 #: includes/trait-whatsapp-approvals.php:115
+#: templates/app/achievements-year.php:27
 #, php-format
 msgid "%s day"
 msgid_plural "%s days"
@@ -6035,8 +6036,8 @@ msgstr ""
 
 #. translators: %s: "Add to Home Screen"
 #: includes/trait-occasions.php:123
-#: templates/app/layout.php:86
-#: templates/app/layout.php:126
+#: templates/app/layout.php:87
+#: templates/app/layout.php:127
 msgid "Hide decorations"
 msgstr ""
 
@@ -6197,7 +6198,7 @@ msgstr ""
 #: templates/app/correction-sheet.php:37
 #: templates/app/correction-sheet.php:48
 #: templates/app/dashboard.php:96
-#: templates/app/my-profile.php:183
+#: templates/app/my-profile.php:185
 #: templates/app/time.php:86
 #: templates/app/time.php:109
 #: templates/app/time.php:155
@@ -6215,7 +6216,7 @@ msgstr ""
 #: templates/app/correction-sheet.php:37
 #: templates/app/correction-sheet.php:48
 #: templates/app/dashboard.php:95
-#: templates/app/my-profile.php:183
+#: templates/app/my-profile.php:185
 #: templates/app/time.php:88
 #: templates/app/time.php:96
 #: templates/app/time.php:108
@@ -7008,7 +7009,7 @@ msgstr ""
 #: templates/app/attendance-insights.php:23
 #: templates/app/attendance.php:74
 #: templates/app/dashboard.php:49
-#: templates/app/my-profile.php:45
+#: templates/app/my-profile.php:46
 #: templates/app/office-minimum-managers.php:71
 #: templates/app/schedule.php:40
 #: templates/app/time.php:67
@@ -7019,13 +7020,13 @@ msgstr ""
 #: includes/trait-schedule-view.php:83
 #: templates/app/dashboard.php:50
 #: templates/app/dashboard.php:74
-#: templates/app/my-profile.php:45
+#: templates/app/my-profile.php:46
 #: templates/app/schedule.php:40
 msgid "General Leave"
 msgstr ""
 
 #: includes/trait-schedule-api.php:16
-#: templates/app/my-profile.php:68
+#: templates/app/my-profile.php:69
 msgid "Company Default"
 msgstr ""
 
@@ -7975,20 +7976,20 @@ msgstr ""
 msgid "%1$s rejected your schedule swap for %2$s."
 msgstr ""
 
-#: includes/trait-swap.php:290
-#: includes/trait-swap.php:293
+#: includes/trait-swap.php:291
+#: includes/trait-swap.php:294
 #: includes/trait-swap.php:354
 #: includes/trait-swap.php:413
 msgid "Schedule Swap Completed"
 msgstr ""
 
 #. translators: 1: day, 2: colleague, 3: your day before, 4: your day now
-#: includes/trait-swap.php:292
+#: includes/trait-swap.php:293
 #, php-format
 msgid "Your schedule swap for %1$s with %2$s is complete: %3$s ↔ %4$s."
 msgstr ""
 
-#: includes/trait-swap.php:293
+#: includes/trait-swap.php:294
 msgid "Your schedule has been updated after the swap."
 msgstr ""
 
@@ -8008,22 +8009,22 @@ msgstr ""
 msgid "A schedule swap offered to you was rejected by an administrator."
 msgstr ""
 
-#: includes/trait-swap.php:390
+#: includes/trait-swap.php:391
 msgid "Swap accepted, waiting for approval"
 msgstr ""
 
 #. translators: 1: colleague, 2: day
-#: includes/trait-swap.php:392
+#: includes/trait-swap.php:393
 #, php-format
 msgid "%1$s accepted your swap for %2$s. It is applied once it is approved."
 msgstr ""
 
-#: includes/trait-swap.php:402
+#: includes/trait-swap.php:403
 msgid "Shift swap to approve"
 msgstr ""
 
 #. translators: 1: employee, 2: colleague, 3: day, 4: status, 5: status
-#: includes/trait-swap.php:404
+#: includes/trait-swap.php:405
 #, php-format
 msgid "%1$s and %2$s agreed to swap %3$s: %4$s ↔ %5$s."
 msgstr ""
@@ -9410,7 +9411,7 @@ msgstr ""
 #: templates/app/announcements.php:27
 #: templates/app/approvals-overdue.php:59
 #: templates/app/approvals.php:44
-#: templates/app/my-profile.php:69
+#: templates/app/my-profile.php:70
 #: templates/app/notifications.php:38
 #: templates/app/requests-waiting.php:126
 #: templates/app/requests.php:51
@@ -9768,7 +9769,7 @@ msgstr ""
 #: templates/admin/daily-workers.php:149
 #: templates/admin/hr-letters.php:97
 #: templates/admin/hr-letters.php:106
-#: templates/app/my-profile.php:83
+#: templates/app/my-profile.php:85
 msgid "Active"
 msgstr ""
 
@@ -10334,7 +10335,7 @@ msgstr ""
 #: templates/admin/system-health.php:195
 #: templates/admin/system-messages.php:122
 #: templates/app/announcement-edit.php:32
-#: templates/app/my-profile.php:128
+#: templates/app/my-profile.php:130
 #: templates/app/planner-prefs.php:26
 #: templates/app/substitutes-bar.php:56
 #: templates/app/whatsapp-card.php:92
@@ -10376,7 +10377,7 @@ msgstr ""
 #: templates/admin/employee-profile.php:118
 #: templates/admin/features.php:571
 #: templates/app/corrections.php:105
-#: templates/app/my-profile.php:107
+#: templates/app/my-profile.php:109
 msgid "Shift"
 msgstr ""
 
@@ -11613,7 +11614,7 @@ msgstr ""
 #: templates/app/attendance.php:236
 #: templates/app/employees.php:23
 #: templates/app/insights-pulse.php:62
-#: templates/app/my-profile.php:105
+#: templates/app/my-profile.php:107
 #: templates/app/office-minimum-teams.php:21
 #: templates/app/reports.php:54
 #: templates/app/tasks.php:169
@@ -14588,7 +14589,7 @@ msgstr ""
 #. translators: %s: date
 #: templates/app/achievements-season.php:16
 #: templates/app/employee.php:67
-#: templates/app/my-profile.php:141
+#: templates/app/my-profile.php:143
 #, php-format
 msgid "Earned %s"
 msgstr ""
@@ -14609,6 +14610,75 @@ msgid "%1$s badges (%2$d)"
 msgid_plural "%1$s badges (%2$d)"
 msgstr[0] ""
 msgstr[1] ""
+
+#. translators: %d: a year
+#: templates/app/achievements-year-button.php:11
+#, php-format
+msgid "See your %d"
+msgstr ""
+
+#: templates/app/achievements-year.php:21
+msgid "Preview, only you see it. You have no attendance this year, so these are sample figures."
+msgstr ""
+
+#: templates/app/achievements-year.php:21
+msgid "Preview, only you see it."
+msgstr ""
+
+#. translators: %d: a year
+#: templates/app/achievements-year.php:22
+#, php-format
+msgid "Your %d"
+msgstr ""
+
+#. translators: %s: a date
+#: templates/app/achievements-year.php:23
+#, php-format
+msgid "Since %s"
+msgstr ""
+
+#. translators: %s: a date
+#: templates/app/achievements-year.php:24
+msgid "day present"
+msgid_plural "days present"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/app/achievements-year.php:27
+msgid "Longest streak"
+msgstr ""
+
+#. translators: %s: number of days
+#: templates/app/achievements-year.php:28
+msgid "Helped a colleague"
+msgstr ""
+
+#. translators: %s: number of times
+#: templates/app/achievements-year.php:28
+#, php-format
+msgid "%s time"
+msgid_plural "%s times"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of times
+#: templates/app/achievements-year.php:29
+msgid "Badges"
+msgstr ""
+
+#: templates/app/achievements-year.php:32
+msgid "Thank you for a full year."
+msgstr ""
+
+#: templates/app/achievements-year.php:32
+msgid "Thank you for your work this year."
+msgstr ""
+
+#. translators: %d: a year
+#: templates/app/achievements-year.php:32
+#, php-format
+msgid "Season %d is on."
+msgstr ""
 
 #: templates/app/ai-summary-card.php:32
 #: templates/app/ai-summary-card.php:34
@@ -15880,7 +15950,7 @@ msgid "%1$d of %2$d days"
 msgstr ""
 
 #: templates/app/attendance.php:174
-#: templates/app/layout.php:91
+#: templates/app/layout.php:92
 msgid "Loading…"
 msgstr ""
 
@@ -16327,7 +16397,7 @@ msgstr ""
 #. translators: %d: number of requests waiting
 #: templates/app/corrections.php:52
 #: templates/app/corrections.php:65
-#: templates/app/layout.php:44
+#: templates/app/layout.php:45
 #: templates/app/overtime.php:80
 #, php-format
 msgid "%d waiting"
@@ -16660,7 +16730,7 @@ msgstr ""
 
 #: templates/app/dashboard.php:160
 #: templates/app/dashboard.php:180
-#: templates/app/my-profile.php:150
+#: templates/app/my-profile.php:152
 msgid "View Schedule"
 msgstr ""
 
@@ -16689,7 +16759,7 @@ msgid "Sign Out:"
 msgstr ""
 
 #: templates/app/dashboard.php:177
-#: templates/app/my-profile.php:150
+#: templates/app/my-profile.php:152
 msgid "My Week"
 msgstr ""
 
@@ -16776,8 +16846,8 @@ msgstr ""
 
 #: templates/app/dw-day.php:90
 #: templates/app/dw-day.php:101
-#: templates/app/layout.php:104
-#: templates/app/layout.php:111
+#: templates/app/layout.php:105
+#: templates/app/layout.php:112
 msgid "More"
 msgstr ""
 
@@ -17062,9 +17132,9 @@ msgstr ""
 #. translators: %s: "Add to Home Screen"
 #. translators: %s: app name
 #: templates/app/dw-worker.php:63
-#: templates/app/layout.php:64
-#: templates/app/layout.php:86
-#: templates/app/layout.php:126
+#: templates/app/layout.php:65
+#: templates/app/layout.php:87
+#: templates/app/layout.php:127
 #: templates/app/login.php:47
 msgid "Log out"
 msgstr ""
@@ -17106,7 +17176,7 @@ msgid "Not provided"
 msgstr ""
 
 #: templates/app/employee.php:54
-#: templates/app/my-profile.php:106
+#: templates/app/my-profile.php:108
 msgid "Supervisor"
 msgstr ""
 
@@ -17116,7 +17186,7 @@ msgstr ""
 
 #. translators: %d: a year
 #: templates/app/employee.php:61
-#: templates/app/my-profile.php:135
+#: templates/app/my-profile.php:137
 #, php-format
 msgid "Season %d"
 msgstr ""
@@ -17128,7 +17198,7 @@ msgstr ""
 
 #. translators: %d: number of achievements
 #: templates/app/employee.php:61
-#: templates/app/my-profile.php:135
+#: templates/app/my-profile.php:137
 #, php-format
 msgid "%d earned"
 msgid_plural "%d earned"
@@ -17432,39 +17502,39 @@ msgstr ""
 msgid "Nobody planned this week: %s."
 msgstr ""
 
-#: templates/app/layout.php:40
+#: templates/app/layout.php:41
 msgid "signed in"
 msgstr ""
 
-#: templates/app/layout.php:40
+#: templates/app/layout.php:41
 msgid "not signed in yet"
 msgstr ""
 
-#: templates/app/layout.php:40
+#: templates/app/layout.php:41
 msgid "signed out"
 msgstr ""
 
-#: templates/app/layout.php:57
-#: templates/app/layout.php:95
+#: templates/app/layout.php:58
+#: templates/app/layout.php:96
 msgid "Workforce One navigation"
 msgstr ""
 
-#: templates/app/layout.php:81
+#: templates/app/layout.php:82
 msgid "My Profile menu"
 msgstr ""
 
-#: templates/app/layout.php:125
+#: templates/app/layout.php:126
 msgid "Mobile shortcut:"
 msgstr ""
 
 #. translators: %s: "Add to Home Screen"
-#: templates/app/layout.php:125
+#: templates/app/layout.php:126
 #, php-format
 msgid "Use your browser menu → %s to keep Workforce One one tap away."
 msgstr ""
 
 #. translators: %s: "Add to Home Screen"
-#: templates/app/layout.php:125
+#: templates/app/layout.php:126
 msgid "Add to Home Screen"
 msgstr ""
 
@@ -17802,312 +17872,312 @@ msgstr ""
 msgid "Daily worker? Sign in with your mobile"
 msgstr ""
 
-#: templates/app/my-profile.php:57
+#: templates/app/my-profile.php:58
 msgid "Appearance saved."
 msgstr ""
 
-#: templates/app/my-profile.php:58
+#: templates/app/my-profile.php:59
 msgid "Profile picture reset to initials."
 msgstr ""
 
-#: templates/app/my-profile.php:58
+#: templates/app/my-profile.php:59
 msgid "Avatar selected successfully."
 msgstr ""
 
-#: templates/app/my-profile.php:58
+#: templates/app/my-profile.php:59
 msgid "Profile picture updated successfully."
 msgstr ""
 
-#: templates/app/my-profile.php:59
+#: templates/app/my-profile.php:60
 msgid "Could not save the appearance. Please try again."
 msgstr ""
 
-#: templates/app/my-profile.php:60
+#: templates/app/my-profile.php:61
 msgid "Image must be 2 MB or smaller."
 msgstr ""
 
-#: templates/app/my-profile.php:60
+#: templates/app/my-profile.php:61
 msgid "Please upload a JPG, PNG, or WebP image."
 msgstr ""
 
-#: templates/app/my-profile.php:60
+#: templates/app/my-profile.php:61
 msgid "Could not upload the profile picture. Please try again."
 msgstr ""
 
-#: templates/app/my-profile.php:61
+#: templates/app/my-profile.php:62
 msgid "Password updated successfully."
 msgstr ""
 
-#: templates/app/my-profile.php:64
+#: templates/app/my-profile.php:65
 msgid "Current password is incorrect."
 msgstr ""
 
-#: templates/app/my-profile.php:64
+#: templates/app/my-profile.php:65
 msgid "New passwords do not match."
 msgstr ""
 
-#: templates/app/my-profile.php:65
+#: templates/app/my-profile.php:66
 msgid "New password must be at least 8 characters and include uppercase, lowercase, number and special character."
 msgstr ""
 
-#: templates/app/my-profile.php:66
+#: templates/app/my-profile.php:67
 msgid "New password must be different from the current password."
 msgstr ""
 
-#: templates/app/my-profile.php:66
+#: templates/app/my-profile.php:67
 msgid "Could not update your password. Please try again."
 msgstr ""
 
-#: templates/app/my-profile.php:69
+#: templates/app/my-profile.php:70
 msgid "Men"
 msgstr ""
 
-#: templates/app/my-profile.php:69
+#: templates/app/my-profile.php:70
 msgid "Women"
 msgstr ""
 
-#: templates/app/my-profile.php:69
+#: templates/app/my-profile.php:70
 msgid "Professional"
 msgstr ""
 
-#: templates/app/my-profile.php:69
+#: templates/app/my-profile.php:70
 msgid "Casual"
 msgstr ""
 
-#: templates/app/my-profile.php:69
+#: templates/app/my-profile.php:70
 msgid "Fun"
 msgstr ""
 
-#: templates/app/my-profile.php:77
+#: templates/app/my-profile.php:79
 msgid "Edit profile picture"
 msgstr ""
 
-#: templates/app/my-profile.php:90
+#: templates/app/my-profile.php:92
 msgid "Today · Planned"
 msgstr ""
 
-#: templates/app/my-profile.php:90
+#: templates/app/my-profile.php:92
 msgid "Schedule status"
 msgstr ""
 
-#: templates/app/my-profile.php:91
+#: templates/app/my-profile.php:93
 msgid "Today · Attendance"
 msgstr ""
 
 #. translators: %s: sign-in time
-#: templates/app/my-profile.php:91
+#: templates/app/my-profile.php:93
 #, php-format
 msgid "In %s"
 msgstr ""
 
 #. translators: %s: sign-in time
-#: templates/app/my-profile.php:91
+#: templates/app/my-profile.php:93
 msgid "Not signed in"
 msgstr ""
 
 #. translators: %s: sign-in time
-#: templates/app/my-profile.php:92
+#: templates/app/my-profile.php:94
 msgid "Working Hours"
 msgstr ""
 
-#: templates/app/my-profile.php:98
+#: templates/app/my-profile.php:100
 msgid "My Information"
 msgstr ""
 
-#: templates/app/my-profile.php:98
+#: templates/app/my-profile.php:100
 msgid "Your personal and work information"
 msgstr ""
 
-#: templates/app/my-profile.php:102
+#: templates/app/my-profile.php:104
 msgid "Employee since"
 msgstr ""
 
-#: templates/app/my-profile.php:103
+#: templates/app/my-profile.php:105
 msgid "Domain"
 msgstr ""
 
 #. translators: 1: date, 2: shift name
-#: templates/app/my-profile.php:107
+#: templates/app/my-profile.php:109
 #, php-format
 msgid "From %1$s: %2$s"
 msgstr ""
 
-#: templates/app/my-profile.php:109
+#: templates/app/my-profile.php:111
 msgid "This is what appears on your HR letters. Something wrong? Ask HR to correct it."
 msgstr ""
 
-#: templates/app/my-profile.php:114
+#: templates/app/my-profile.php:116
 msgid "Security"
 msgstr ""
 
-#: templates/app/my-profile.php:114
+#: templates/app/my-profile.php:116
 msgid "Keep your Workforce One account secure."
 msgstr ""
 
-#: templates/app/my-profile.php:115
-#: templates/app/my-profile.php:206
+#: templates/app/my-profile.php:117
+#: templates/app/my-profile.php:208
 msgid "Reset Password"
 msgstr ""
 
-#: templates/app/my-profile.php:120
+#: templates/app/my-profile.php:122
 msgid "Light or dark colours on this account"
 msgstr ""
 
-#: templates/app/my-profile.php:124
+#: templates/app/my-profile.php:126
 msgid "Light"
 msgstr ""
 
-#: templates/app/my-profile.php:124
+#: templates/app/my-profile.php:126
 msgid "Dark"
 msgstr ""
 
-#: templates/app/my-profile.php:124
+#: templates/app/my-profile.php:126
 msgid "Same as phone"
 msgstr ""
 
 #. translators: %d: a year
-#: templates/app/my-profile.php:135
+#: templates/app/my-profile.php:137
 msgid "Your earned milestones"
 msgstr ""
 
-#: templates/app/my-profile.php:138
+#: templates/app/my-profile.php:140
 msgid "Your achievements will appear here as you reach milestones."
 msgstr ""
 
-#: templates/app/my-profile.php:150
+#: templates/app/my-profile.php:152
 msgid "Your schedule for this week"
 msgstr ""
 
-#: templates/app/my-profile.php:166
+#: templates/app/my-profile.php:168
 msgid "Leave Balance"
 msgstr ""
 
-#: templates/app/my-profile.php:166
+#: templates/app/my-profile.php:168
 msgid "Your leave entitlement and usage"
 msgstr ""
 
-#: templates/app/my-profile.php:166
+#: templates/app/my-profile.php:168
 msgid "View Leave"
 msgstr ""
 
-#: templates/app/my-profile.php:170
+#: templates/app/my-profile.php:172
 msgid "available"
 msgstr ""
 
 #. translators: %d: percent
-#: templates/app/my-profile.php:171
+#: templates/app/my-profile.php:173
 #, php-format
 msgid "%d%% used"
 msgstr ""
 
 #. translators: 1: days used, 2: days pending, 3: percent used
-#: templates/app/my-profile.php:172
+#: templates/app/my-profile.php:174
 #, php-format
 msgid "Used %1$s · Pending %2$s · %3$d%% used"
 msgstr ""
 
-#: templates/app/my-profile.php:182
+#: templates/app/my-profile.php:184
 msgid "Recent Attendance"
 msgstr ""
 
-#: templates/app/my-profile.php:182
+#: templates/app/my-profile.php:184
 msgid "Your latest attendance records"
 msgstr ""
 
-#: templates/app/my-profile.php:182
+#: templates/app/my-profile.php:184
 msgid "View All"
 msgstr ""
 
-#: templates/app/my-profile.php:183
+#: templates/app/my-profile.php:185
 msgid "Total Hours"
 msgstr ""
 
-#: templates/app/my-profile.php:183
+#: templates/app/my-profile.php:185
 msgid "No attendance records in the selected period."
 msgstr ""
 
-#: templates/app/my-profile.php:187
+#: templates/app/my-profile.php:189
 msgid "Profile Picture"
 msgstr ""
 
-#: templates/app/my-profile.php:189
+#: templates/app/my-profile.php:191
 msgid "Choose how you appear across Workforce One."
 msgstr ""
 
-#: templates/app/my-profile.php:189
+#: templates/app/my-profile.php:191
 msgid "Your profile picture belongs to your Workforce One employee profile, not the WordPress user profile."
 msgstr ""
 
-#: templates/app/my-profile.php:191
+#: templates/app/my-profile.php:193
 msgid "Choose Avatar"
 msgstr ""
 
-#: templates/app/my-profile.php:192
-#: templates/app/my-profile.php:201
+#: templates/app/my-profile.php:194
+#: templates/app/my-profile.php:203
 msgid "Upload Photo"
 msgstr ""
 
-#: templates/app/my-profile.php:193
+#: templates/app/my-profile.php:195
 msgid "Use Initials"
 msgstr ""
 
-#: templates/app/my-profile.php:196
+#: templates/app/my-profile.php:198
 msgid "Choose your avatar"
 msgstr ""
 
-#: templates/app/my-profile.php:196
+#: templates/app/my-profile.php:198
 msgid "Pick an avatar to use across Workforce One."
 msgstr ""
 
-#: templates/app/my-profile.php:197
+#: templates/app/my-profile.php:199
 msgid "Filter avatars"
 msgstr ""
 
-#: templates/app/my-profile.php:199
+#: templates/app/my-profile.php:201
 msgid "Save Avatar"
 msgstr ""
 
-#: templates/app/my-profile.php:201
+#: templates/app/my-profile.php:203
 msgid "JPG, PNG or WebP · maximum 2 MB"
 msgstr ""
 
-#: templates/app/my-profile.php:208
+#: templates/app/my-profile.php:210
 msgid "Current Password"
 msgstr ""
 
-#: templates/app/my-profile.php:209
+#: templates/app/my-profile.php:211
 msgid "New Password"
 msgstr ""
 
-#: templates/app/my-profile.php:210
+#: templates/app/my-profile.php:212
 msgid "Confirm New Password"
 msgstr ""
 
-#: templates/app/my-profile.php:211
+#: templates/app/my-profile.php:213
 msgid "Password requirements"
 msgstr ""
 
-#: templates/app/my-profile.php:211
+#: templates/app/my-profile.php:213
 msgid "At least 8 characters"
 msgstr ""
 
-#: templates/app/my-profile.php:211
+#: templates/app/my-profile.php:213
 msgid "One uppercase letter"
 msgstr ""
 
-#: templates/app/my-profile.php:211
+#: templates/app/my-profile.php:213
 msgid "One lowercase letter"
 msgstr ""
 
-#: templates/app/my-profile.php:211
+#: templates/app/my-profile.php:213
 msgid "One number"
 msgstr ""
 
-#: templates/app/my-profile.php:211
+#: templates/app/my-profile.php:213
 msgid "One special character"
 msgstr ""
 
-#: templates/app/my-profile.php:212
+#: templates/app/my-profile.php:214
 msgid "Update Password"
 msgstr ""
 

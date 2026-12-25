@@ -23,10 +23,11 @@ final class StreakRules
      *        Sign In was typed as late by an administrator
      * @param callable():bool $late whether the Sign In is late for that day's shift (asked only when it decides)
      * @param callable():bool $open whether the day's shift is still running (asked only when a Sign In or Sign Out is missing)
+     * @param bool $corrected the corrected rules for a day before them too (a year's longest streak, compared with the next year's)
      */
-    public static function day(string $date, array $d, callable $late, callable $open): string
+    public static function day(string $date, array $d, callable $late, callable $open, bool $corrected = false): string
     {
-        return $date < self::SINCE ? self::before($d, $open) : self::now($d, $late, $open);
+        return $date < self::SINCE && !$corrected ? self::before($d, $open) : self::now($d, $late, $open);
     }
 
     private static function now(array $d, callable $late, callable $open): string
@@ -68,6 +69,23 @@ final class StreakRules
             if ($s === self::COUNT) $count++;
         }
         return ['count' => $count, 'ended' => false];
+    }
+
+    /**
+     * The longest streak between two days, both included.
+     * @param int[] $workingDays 0 (Sunday) to 6
+     * @param callable(string):string $state the day's COUNT, SKIP or BREAK
+     */
+    public static function longest(string $from, string $to, array $workingDays, callable $state): int
+    {
+        $best = $run = 0;
+        for ($t = (int) strtotime($from . ' 12:00:00 UTC'), $end = (int) strtotime($to . ' 12:00:00 UTC'); $t <= $end; $t += 86400) {
+            if (!in_array((int) gmdate('w', $t), $workingDays, true)) continue;
+            $s = $state(gmdate('Y-m-d', $t));
+            if ($s === self::BREAK) $run = 0;
+            elseif ($s === self::COUNT) $best = max($best, ++$run);
+        }
+        return $best;
     }
 
     /**

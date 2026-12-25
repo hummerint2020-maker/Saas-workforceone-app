@@ -15321,3 +15321,54 @@ msgstr[2] "إنجازات %1$s (%2$d)"
 msgstr[3] "إنجازات %1$s (%2$d)"
 msgstr[4] "إنجازات %1$s (%2$d)"
 msgstr[5] "إنجازات %1$s (%2$d)"
+
+msgid "See your %d"
+msgstr "شاهد سنتك في %d"
+
+msgid "Your %d"
+msgstr "سنتك في %d"
+
+msgid "Since %s"
+msgstr "منذ %s"
+
+msgid "day present"
+msgid_plural "days present"
+msgstr[0] "يوم حضور"
+msgstr[1] "يوم حضور"
+msgstr[2] "يوم حضور"
+msgstr[3] "أيام حضور"
+msgstr[4] "يوم حضور"
+msgstr[5] "يوم حضور"
+
+msgid "Longest streak"
+msgstr "أطول سلسلة"
+
+msgid "Helped a colleague"
+msgstr "ساعدت زميلك"
+
+msgid "%s time"
+msgid_plural "%s times"
+msgstr[0] "%s مرة"
+msgstr[1] "%s مرة"
+msgstr[2] "%s مرة"
+msgstr[3] "%s مرات"
+msgstr[4] "%s مرة"
+msgstr[5] "%s مرة"
+
+msgid "Badges"
+msgstr "الإنجازات"
+
+msgid "Thank you for a full year."
+msgstr "شكرًا على سنة كاملة."
+
+msgid "Thank you for your work this year."
+msgstr "شكرًا على عملك هذا العام."
+
+msgid "Season %d is on."
+msgstr "بدأ موسم %d."
+
+msgid "Preview, only you see it."
+msgstr "معاينة لا يراها غيرك."
+
+msgid "Preview, only you see it. You have no attendance this year, so these are sample figures."
+msgstr "معاينة لا يراها غيرك. ليس لديك حضور هذا العام، لذلك هذه أرقام للتوضيح."
