@@ -78,6 +78,7 @@ case "$SLUG" in www|hq|admin|api|app|mail|staging|test) die "slug: '$SLUG' is re
 # The name goes into the logins file, one "Label: value" per line, which check_site.py reads back: no line
 # breaks or other control characters, and at most 100 characters.
 [[ $NAME != *[[:cntrl:]]* ]] || die "name: no line breaks or other control characters."
+[[ $NAME != -* ]] || die "name: must not start with - (WP-CLI would read it as one of its options)."
 # Counted in characters even without a UTF-8 locale (bash would count an Arabic name in bytes).
 NAME_CHARS=$(python3 -I -c 'import sys; print(len(sys.argv[1].encode("utf-8","surrogateescape").decode("utf-8","replace")))' "$NAME" 2>/dev/null || echo "${#NAME}")
 (( NAME_CHARS <= 100 )) || die "name: at most 100 characters."
@@ -86,6 +87,8 @@ PLAIN_EMAIL='^[A-Za-z0-9][A-Za-z0-9._%+-]{0,63}@[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A
 [[ -f $PLUGIN ]] || die "plugin zip not found: $PLUGIN"
 LOCKDOWN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lockdown/wfo-lockdown.php"
 [[ -f $LOCKDOWN ]] || die "lockdown plugin not found: $LOCKDOWN"
+COMPANY_NAME_PHP="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/site/company_name.php"
+[[ -f $COMPANY_NAME_PHP ]] || die "company name script not found: $COMPANY_NAME_PHP"
 [[ $ADMIN_USER =~ ^[a-z0-9._-]{3,40}$ && $ADMIN_USER != wfo-operator ]] || die "admin user: 3-40 lowercase letters, digits, . _ -, and not wfo-operator."
 command -v clpctl >/dev/null || die "clpctl not found; install CloudPanel first."
 command -v openssl >/dev/null || die "openssl not found."
@@ -247,6 +250,10 @@ rm -f "$TMP_ZIP"
 wpc post create --post_type=page --post_status=publish --post_title=App --post_name=app --post_content='[employee_app]'
 # Long-break alerts go to the company admin, never to the operator account (Workforce One 3.31.199; owner's choice, Dec 23 2026).
 wpc option update ews_feature_break_escalation_company_admin 1
+# The app and its sign-in page show the company's own name from the start, not the plugin's built-in brand name
+# (Settings -> Appearance -> Company name). The script goes in on standard input, so the site user never reads tools/.
+CN_OUT=$(wpc eval-file - "$NAME" < "$COMPANY_NAME_PHP" 2>&1 || true)
+[[ $CN_OUT == *company_name=set* ]] || echo "Warning: could not set the company name in the app; set it in Settings -> Appearance."
 
 step "Lockdown: Company Admin login, no code changes from wp-admin, code owned by root"
 progress step=lockdown

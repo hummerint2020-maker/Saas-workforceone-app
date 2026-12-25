@@ -40,7 +40,8 @@ WP_CLI="wp --path=/var/www/html" python3 tools/load_signin.py cleanup
 
 `tools/new_company.sh` sets up one company on a CloudPanel VPS: its own site at
 `https://<slug>.<base domain>` (own Linux user, database and PHP-FPM pool), WordPress, Workforce One,
-the app page, Cairo time, a real cron job instead of WP-Cron and a Let's Encrypt certificate. The
+the app page with the company's name on it (Settings -> Appearance -> Company name), Cairo time, a real cron
+job instead of WP-Cron and a Let's Encrypt certificate. The
 logins are saved in `/root/wfo-companies/<slug>.txt` (root only).
 
 Private files (face photos, HR letters, leave attachments, correction photos) go to
@@ -120,4 +121,8 @@ go to the EWS roles and WordPress Administrators only, so a Company Admin does n
 - `new_company.sh`: makes one company site (CloudPanel). Usually run by the agent, not by hand.
 - `update_company.sh`: updates the plugin on company sites, with a database copy first.
 - `remove_failed_company.sh`: removes what a failed site creation left, before HQ's "Cleaned up — retry".
-- `agent/`: the provisioning agent; its install guide is `agent/README.md`.
+- `site/company_name.php`: run by `new_company.sh` inside the new site (on standard input) to set the company name.
+  Sites made before it show the built-in name "BA Team" until the company admin sets theirs in Settings ->
+  Appearance (or root runs `sudo -u <site user> -H -- wp --path=<site> eval-file - "<name>" < tools/site/company_name.php`).
+- `agent/`: the provisioning agent; its install guide is `agent/README.md`. `agent/invite.php` sends the company
+  admin a welcome email ("[company] Your Workforce One site is ready") with WordPress's link to choose a password.

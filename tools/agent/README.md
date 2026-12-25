@@ -65,7 +65,8 @@ install -m 644 /opt/wfo-agent/tools/agent/logrotate/wfo-agent /etc/logrotate.d/w
 3. Within a minute or two the job moves to "running". A site takes up to 30 minutes, mostly the certificate.
 4. Watch it on the server: `tail -f /var/log/wfo-agent.log` (Ctrl+C to stop watching).
 5. When the job says "succeeded", open the site address. On the company page press **Send invite** and check that
-   the company admin's email arrives (the site needs working email for this; see step 7).
+   the company admin's welcome email arrives, "[company] Your Workforce One site is ready", with a link to choose a
+   password that works once, for 24 hours (the site needs working email for this; see step 7).
 
 ## 6. When a site fails
 

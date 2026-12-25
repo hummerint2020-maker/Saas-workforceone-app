@@ -24,9 +24,9 @@ jobs:
           tools: none
       - name: php -l
         run: find workforce-one tests -name '*.php' -not -path '*/assets/vendor/*' -print0 | xargs -0 -n1 php -l
-      - name: php -l (the provisioning agent, PHP 8.1+)
+      - name: php -l (the provisioning agent and site scripts, PHP 8.1+)
         if: matrix.php != '7.4'
-        run: find tools/agent -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: find tools/agent tools/site -name '*.php' -print0 | xargs -0 -n1 php -l
 
   static:
     name: PHPStan + PHP compatibility
@@ -251,6 +251,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_break_escalation.py "$S"
       - name: Employee accounts by invitation (3.31.200)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_employee_accounts.py "$S"
+      - name: Hosting scripts inside a company site (company name, admin welcome email)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_hosting_scripts.py "$S"
       - name: App frame, navigation and login (employee app)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_layout.py "$S"
       - name: Appearance (theme) and the app frame's phone bar
