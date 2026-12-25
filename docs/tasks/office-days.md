@@ -4,16 +4,18 @@ Mockup: `docs/mockups/office-days/index.html` (https://claude.ai/artifact/LzBx5M
 
 ## The owner's words so far (2026-12-25)
 - People come to the office two days a week. A missed day, or a day late past the grace, is owed as an extra office day. Today it is simply forgotten.
-- A report, behind a permission the owner gives to whom they choose.
+- A report run on request, behind a permission the owner gives to whom they choose: any period, press Run. Nothing runs by itself, nothing is
+  saved, no forgiving of a day and no notice.
 - The day need not be made up in the very next week: four weeks. No days in advance.
 - The first late day of a month is let go.
 
 ## Assumed in the mockup, to be confirmed
-- The late day still counts as one of the two. Any day above the two pays the oldest day owed.
+- The rule's numbers (days a week, weeks to make up, the first late day) are chosen before each run; 2, 4 and on by default.
+- The late day still counts as one of the days asked for. Any day above them pays the oldest day owed.
 - Leave lowers the number asked for, and a week on leave adds a week to the time left.
-- Past the four weeks a day shows as overdue and stays until it is made up or forgiven with a written reason.
-- Two levels of the permission: own team, whole company. One notice at the start of the week to those who have it.
-- Off by default; the count starts from a new week, never for the past.
+- Whole weeks only: a period from the middle of a week counts from its start, a week still running is left out. Each run starts from zero, so what
+  was owed before the period is not in it.
+- Two levels of the permission: own team, whole company. Off by default.
 
 ## To look at in the design
 - What counts as a day in the office: the planned day with a Sign In, or a verified place.
