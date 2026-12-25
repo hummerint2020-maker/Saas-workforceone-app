@@ -102,9 +102,11 @@ These depend on how CloudPanel behaves on your server, so look once and tell me 
   is being made, its passwords pass through command lines for a few seconds, which other users on the server can
   see. Hiding other users' processes (`hidepid` on `/proc`) stops that, but it can disturb logins and CloudPanel on
   some systems, so do it only with someone who manages servers.
-- Email from company sites: the invitation is a welcome email with WordPress's own "set your password" link. Until company sites can
-  send email (an SMTP plugin or the server's mail), keep auto-invite off and give the password from the logins file
-  in `/root/wfo-companies/<slug>.txt`, then press **Confirm admin access** in HQ.
+- Email from company sites: the invitation is a welcome email with WordPress's own "set your password" link. Company
+  sites can't add plugins (the Company Admin can't, and the code is locked to root), so their email has to go through
+  the server itself, connected once to an email sending service (SMTP). Ask me for those steps when you have the
+  service's account. Until then, keep auto-invite off and give the password from the logins file in
+  `/root/wfo-companies/<slug>.txt`, then press **Confirm admin access** in HQ.
 
 ## Updating the agent
 
