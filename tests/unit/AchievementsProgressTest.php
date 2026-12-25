@@ -112,6 +112,6 @@ final class AchievementsProgressTest extends TestCase
     {
         $src = (string) file_get_contents(dirname(__DIR__, 2) . '/workforce-one/includes/trait-achievements.php');
         preg_match_all("/\\['([a-z]+-\\d+)','[^']+','[^']+','[a-z]+','[a-z_]+',\\d+,'([^']+)'/u", $src, $m);
-        $this->assertSame(array_diff_key(Builtin::ICONS, ['new-best' => 1]), array_combine($m[1], $m[2]));
+        $this->assertSame(array_diff_key(Builtin::ICONS, ['new-best' => 1, 'month-full' => 1]), array_combine($m[1], $m[2]));
     }
 }

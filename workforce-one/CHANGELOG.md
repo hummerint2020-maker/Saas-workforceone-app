@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.31.219
+### Achievements: the full month badge (owner, 2026-12-24 and 25; docs/tasks/achievements-season.md)
+New switch, off by default: **Full month badge** (Achievements).
+- For a calendar month with no late day, no absence, no missing Sign In or Sign Out, and at least 10 worked days. Holidays, approved leave, business
+  trips and days with nothing planned do not lose it. The first month is January 2027.
+- **When:** from 9:00 on the 1st of the next month, with a notice. Until the 10th a corrected day gives it at once; after that the month is closed.
+  Turned on by the 10th, the month that has just ended still counts.
+- **In My Profile:** one card a year with its twelve months, the full ones filled. A colleague sees only the full ones. Each month counts as a
+  badge. In wp-admin, the employee's profile names the month of each one.
+- A badge that was given stays when a record is changed later; an administrator can delete it.
+
+### Internal
+- `src/Achievements/MonthRules.php`, `includes/trait-achievements-month.php`, `templates/app/achievements-month.php`; hourly job
+  `ews_achievements_month_tick`, only while the switch is on. The award's `period` is the month (`2027-01`). No schema change.
+
 ## 3.31.218
 ### Achievements: how far, beat your best, drawn badges (owner, 2026-12-24 and 25; docs/tasks/achievements-season.md)
 Three new switches on the Achievements page, each off by default and working alone:

@@ -13,6 +13,8 @@
  * @var string $supervisor
  * @var object[]|null $achievements         null = section hidden
  * @var array{year:int,count:int,html:string}|null $achievements_season  by season (3.31.216); null = the plain list
+ * @var object[] $achievements_list    the plain list without the full months, which have a card of their own (3.31.219)
+ * @var string $achievements_months     those cards, HTML of templates/app/achievements-month.php ('' = none)
  * @var array{rows:object[],categories:array<string,string>,can_kudos:bool,sent:bool,error:string}|null $recognition
  * @var string $back_url
  * @var string $post_url
@@ -60,12 +62,15 @@ $show_work = !empty($cfg['show_team']) || !empty($cfg['show_email']) || !empty($
             <section class="wfo-profile-card" aria-labelledby="wfo-cach-title">
                 <div class="wfo-profile-card-head"><span class="wfo-profile-card-icon is-amber"><?php echo Icons::svg('trophy', 20); ?></span><div><h3 id="wfo-cach-title"><?php esc_html_e('Achievements', 'workforce-one'); ?></h3><p><?php echo $achievements_season ? esc_html(sprintf(/* translators: %d: a year */ __('Season %d', 'workforce-one'), $achievements_season['year'])) : esc_html__('Earned milestones', 'workforce-one'); ?></p></div><span class="wfo-profile-count"><?php echo esc_html(sprintf(/* translators: %d: number of achievements */ _n('%d earned', '%d earned', $achievements_season ? $achievements_season['count'] : count($achievements), 'workforce-one'), $achievements_season ? $achievements_season['count'] : count($achievements))); ?></span></div>
                 <?php if ($achievements_season): echo $achievements_season['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- templates/app/achievements-season.php escapes it
-                elseif (!$achievements): ?>
+                elseif (!$achievements && $achievements_months === ''): ?>
                     <p class="wfo-profile-empty"><?php esc_html_e('No achievements earned yet.', 'workforce-one'); ?></p>
                 <?php else: ?>
+<?php if ($achievements_months !== '') echo $achievements_months; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- templates/app/achievements-month.php escapes it ?>
+<?php if ($achievements_list): ?>
                 <ul class="wfo-profile-achievements">
-                    <?php foreach ($achievements as $a): ?><li class="ews-achievement-card"><?php if (!empty($a->art)): ?><span class="ews-achievement-icon is-art"><?php echo $a->art; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- BadgeArt, fixed markup ?></span><?php else: ?><span class="ews-achievement-icon <?php echo esc_attr($a->badge_style ?: 'circle'); ?>"><?php echo esc_html($a->icon); ?></span><?php endif; ?><div><div class="ews-achievement-name"><?php echo esc_html($a->name); ?></div><div class="ews-achievement-desc"><?php echo esc_html($a->description); ?></div><div class="ews-achievement-date"><?php echo esc_html(sprintf(/* translators: %s: date */ __('Earned %s', 'workforce-one'), date_i18n(get_option('date_format'), strtotime($a->earned_at)))); ?></div></div></li><?php endforeach; ?>
+                    <?php foreach ($achievements_list as $a): ?><li class="ews-achievement-card"><?php if (!empty($a->art)): ?><span class="ews-achievement-icon is-art"><?php echo $a->art; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- BadgeArt, fixed markup ?></span><?php else: ?><span class="ews-achievement-icon <?php echo esc_attr($a->badge_style ?: 'circle'); ?>"><?php echo esc_html($a->icon); ?></span><?php endif; ?><div><div class="ews-achievement-name"><?php echo esc_html($a->name); ?></div><div class="ews-achievement-desc"><?php echo esc_html($a->description); ?></div><div class="ews-achievement-date"><?php echo esc_html(sprintf(/* translators: %s: date */ __('Earned %s', 'workforce-one'), date_i18n(get_option('date_format'), strtotime($a->earned_at)))); ?></div></div></li><?php endforeach; ?>
                 </ul>
+<?php endif; ?>
                 <?php endif; ?>
             </section>
             <?php endif; ?>

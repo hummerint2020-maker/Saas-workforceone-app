@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.218
+Stable tag: 3.31.219
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.219 =
+* New, off by default (Achievements): the full month badge, for a month with no late day, no absence and at least 10 worked days. The full months of a year share one card in My Profile.
 
 = 3.31.218 =
 * New, three switches, off by default (Achievements): progress to the next badge in My Profile; Beat your best, the person's own longest streak of the year before as a number to beat; and drawn badges in place of the emoji.

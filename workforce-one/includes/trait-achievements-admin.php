@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-use WorkforceOne\Achievements\{ManualGrant,Season,YearCard};
+use WorkforceOne\Achievements\{ManualGrant,MonthRules,Season,YearCard};
 
 /**
  * wp-admin "Achievements": feature switch, progress overview, manual grants, and removing an award
@@ -46,7 +46,7 @@ trait EWS_Achievements_Admin_Trait {
         $rows=[];$stats=['tracked'=>0,'near'=>0,'earned'=>0];
         foreach($enabled?$this->achievement_admin_progress_data($employees,$defs):[] as $p){
             $stats['tracked']++;
-            $stats['earned']+=count($p['attendance']['earned']??[]);   // both columns carry all of the person's awards: counted once (3.31.216)
+            $stats['earned']+=(int)$p['awards'];   // both columns carry all of the person's awards: counted once (3.31.216)
             $att=$this->achievements_admin_cell($p['attendance'],'attendance',$defs,true);
             $swap=$this->achievements_admin_cell($p['swap'],'collaboration',$defs,true);
             foreach([$att,$swap] as $c)if(!empty($c['near']))$stats['near']++;
@@ -60,6 +60,7 @@ trait EWS_Achievements_Admin_Trait {
             'enabled'=>$enabled,'season'=>(bool)$this->option('ews_achievements_season'),'season_from'=>$this->achievement_season_from()?:$this->achievement_season_next(),'year_card'=>(bool)$this->option('ews_achievements_year_card'),'year_next'=>YearCard::next(current_time('Y-m-d')),
             'year_preview'=>$enabled&&$this->current_employee()?add_query_arg('wfo_year_preview','1',$this->app_home_url()):'',
             'progress_on'=>(bool)$this->option('ews_achievements_progress'),'best_on'=>$this->achievement_best_on(),'art_on'=>(bool)$this->option('ews_achievements_art'),
+            'month_on'=>(bool)$this->option('ews_achievements_full_month'),'month_from'=>date_i18n('F Y',strtotime(($this->option('ews_achievements_full_month') && $this->option('ews_achievements_full_month_from')?(string)$this->option('ews_achievements_full_month_from'):MonthRules::firstFor($this->achievement_today())).'-15 12:00:00')),
             'search'=>$search,'progress_type'=>$type,'stats'=>$stats,'rows'=>$rows,'employees'=>$employees,
             // Manual grants are stored as definitions too; they are not automatic achievements.
             'automatic'=>array_values(array_filter($defs,function($d){return in_array($d->rule_type,['streak','swap_milestone'],true);})),
@@ -88,13 +89,14 @@ trait EWS_Achievements_Admin_Trait {
                 $this->audit('achievement_season_update','settings',0,$on?'on, first season '.(int)$this->option('ews_achievements_season_from'):'off');
             }
         }
-        // The same for the others: the Year in review card (3.31.217), the progress, Beat your best and the drawn badges (3.31.218).
-        foreach(['year_card'=>'ews_achievements_year_card','progress'=>'ews_achievements_progress','beat_best'=>'ews_achievements_beat_best','art'=>'ews_achievements_art'] as $k=>$option){
+        // The same for the others: the Year in review card (3.31.217), the progress, Beat your best and the drawn badges (3.31.218), the full month (3.31.219).
+        foreach(['year_card'=>'ews_achievements_year_card','progress'=>'ews_achievements_progress','beat_best'=>'ews_achievements_beat_best','art'=>'ews_achievements_art','full_month'=>'ews_achievements_full_month'] as $k=>$option){
             if(empty($_POST[$k.'_shown']))continue;
             $on=!empty($_POST['achievements_'.$k]);
             if($on===(bool)$this->option($option))continue;
             update_option($option,$on,false);
             if($k==='beat_best' && $on)delete_metadata('user',0,$this->achievement_best_key(),'',true);   // corrections made while it was off were not noticed
+            if($k==='full_month')$this->achievement_month_switched($on);
             $this->audit('achievement_'.$k.'_update','settings',0,$on?'enabled':'disabled');
         }
         $this->achievements_admin_redirect(['achievement_notice'=>'saved']);
@@ -126,7 +128,7 @@ trait EWS_Achievements_Admin_Trait {
         check_admin_referer('ews_achievement_award_delete_'.$award_id);
         global $wpdb;
         $awards=$wpdb->prefix.'ews_employee_achievements';$defs=$wpdb->prefix.'ews_achievements';
-        $row=$wpdb->get_row($wpdb->prepare("SELECT a.id,a.achievement_id,d.name,d.slug,d.rule_type FROM %i a INNER JOIN %i d ON d.id=a.achievement_id WHERE a.id=%d AND a.employee_id=%d LIMIT 1",$awards,$defs,$award_id,$employee_id));
+        $row=$wpdb->get_row($wpdb->prepare("SELECT a.id,a.achievement_id,a.period,d.name,d.slug,d.rule_type FROM %i a INNER JOIN %i d ON d.id=a.achievement_id WHERE a.id=%d AND a.employee_id=%d LIMIT 1",$awards,$defs,$award_id,$employee_id));
         if(!$row)wp_die('Achievement award not found.');
         if($wpdb->delete($awards,['id'=>$award_id,'employee_id'=>$employee_id],['%d','%d'])===false)wp_die('Could not delete the achievement award.');
         if($row->rule_type==='manual'){
@@ -134,7 +136,7 @@ trait EWS_Achievements_Admin_Trait {
             $this->invalidate_achievement_definitions_cache();
         }
         $name=$this->people_name($employee_id)?:'Employee #'.$employee_id;
-        $this->audit('achievement_award_deleted','employee_achievement',$award_id,sprintf('%s achievement award removed: %s (%s)',$name,$row->name,$row->slug));
+        $this->audit('achievement_award_deleted','employee_achievement',$award_id,sprintf('%s achievement award removed: %s (%s)',$name,$row->name,$row->slug).(MonthRules::is($row)?' '.$row->period:''));
         wp_safe_redirect(add_query_arg(['page'=>'ews31-employee-profile','employee_id'=>$employee_id,'achievement_deleted'=>1],admin_url('admin.php')));
         exit;
     }

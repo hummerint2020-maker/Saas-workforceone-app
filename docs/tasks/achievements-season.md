@@ -402,3 +402,16 @@ cursor after 20 seconds. The unique key and one read keep it to one badge. A fai
 
 **Risks.** Everybody's notice comes on the 1st. Changing holidays, shifts or working days on days 1–10 changes the verdict. An employee may ask
 for a correction for 7 days only, so an older forgotten Sign Out is fixed by an administrator.
+
+### The owner's answers (2026-12-25)
+
+- One card a year with its months, not a badge a month. No line about the running month. Turned on by the 10th, the month that has just ended
+  counts. No notice about a missing Sign Out in this release.
+
+### What differs from the design
+
+- The closing pass after the 10th runs only when no pass was finished on the 10th, and does not look for rows made after the 10th: where the jobs
+  stood still that long, a late correction counts too.
+- The job is not in System health's fixed list of jobs, like the announcements' (a new row there would show with the switch off).
+- The person's own card shows from the first month on, empty until there is a full one.
+- The pass goes on by its saved state, not by an argument; the tests set the hour with the filter `ews_achievements_month_hour`.
