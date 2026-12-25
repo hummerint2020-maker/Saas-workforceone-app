@@ -316,3 +316,57 @@ Not taken up: Team Challenges and The Comeback (ideas of the 2026-12-25 review).
 - An untrimmed type name in the plan is read as the reports read it. The preview's note is under the card, at full width.
 - The e2e puts back everything it changes, and previews with real figures too.
 - Different from the design: the first Dashboard of the year costs about 8 reads, once for each person, not 4.
+
+## Release 3: progress, Beat Your Best and drawn badges (mockup, 2026-12-25)
+
+Owner: "ابدأ الموكب", and during it "وعايزين نضيف صور للانجازا جديده" (read as: new pictures for the badges, in place of the emoji).
+Mockup: `docs/mockups/achievements-progress/index.html`. Published at https://claude.ai/artifact/NPNLaAQJd8Nozbq5Ca6Nux
+
+- Two looks for the progress: one road with the badges and last year's best on the same line (recommended), or two tiles.
+- Ten drawn badges (inline SVG): the eight built-in ones, the full month and a new record. Attendance purple, swaps green, monthly and record
+  orange; the frame changes with the level. Badges given by hand keep the emoji the administrator picked; push and WhatsApp texts keep emoji too.
+
+### The owner's answers (2026-12-25)
+
+- The one road (look 1).
+- The drawn badges have their own switch, off by default: off, the emoji stay.
+- Breaking last year's best gives a badge ("رقم جديد", once a year) and a notice on that day.
+- The goal shows only when last year's best was 5 days or more.
+- Beat Your Best works only while the yearly season is on; the page says when it is waiting for it.
+- Colleagues see the "New best" badge, without the number of days.
+- The drawn badges are in the employee app only.
+
+### Design (3.31.218, base 3.31.217; the architect's, shortened)
+
+No schema change. Three switches, off: `ews_achievements_progress` (A), `ews_achievements_beat_best` (B), `ews_achievements_art` (C).
+
+**Last year's best (B).** Only while the yearly season is active for the day, so the running streak is this year's. User meta `ews_best_streak` =
+`2026|<employee>|23|<day worked out>`, 0 too. Worked out once: on My Profile, or at a Sign Out whose streak is 6 or more (25 people a read, each
+batch saved). Again from 1 February when it was worked out in January, and when a day of the year before is corrected. The Year in review card
+and B share `achievement_year_days()`, so the number is the same. A leave, a holiday or a plan changed for last year is noticed on 1 February, and always before the badge is
+given: the winner's best is then worked out afresh.
+
+**At a Sign Out,** after the ordinary badges: skip under 6; best under 5: skip; below the highest attendance badge the streak is exact: compare.
+From there on `achievement_streaks()` may have stopped early: `Best::possible()` first (the working days since 1 January, free), then whether the
+badge is held, then an exact count. A Sign Out under 6 days: no more queries; above it one or two.
+
+**The badge:** slug `new-best`, category `record`, rule `year_best`, icon 🎉; its definition is made when the first one is given. Period = the year,
+so the unique key keeps it once a year. Its notice says the days and last year's best. Turned on in the middle of the year: at the next Sign Out of
+someone whose running streak is already above; an ended streak gives nothing.
+
+**The road (A):** `includes/trait-achievements-progress.php`, `achievement_progress()`: one read of the person's days from 1 January (exact streak
+and this year's longest). Pure `src/Achievements/Road.php`. Steps are the active attendance badges; a badge held this season is lit and not offered
+again. Hidden: with attendance off; the swap row without a department and with no swap. B without A: the road with last year's best only.
+
+**The art (C):** pure `src/Achievements/BadgeArt.php` with ten drawings; only when the slug and the stored icon are the built-in ones. In the lists,
+the season view, a colleague's profile, the Year in review card and the road. `aria-hidden`, never mirrored, no ids.
+
+**Tests:** RoadTest, BestTest, BadgeArtTest; `e2e_achievements_progress.py` with the test-only filter `ews_achievements_today`.
+
+### The review (2026-12-25, read-only), all fixed
+
+- A night shift of 31 December closed on 1 January left the kept best a day short, so a tie could take the year's one badge: closing a day of
+  last year clears it, and a winner's best is worked out afresh before the badge is given.
+- A year of days for 500 people in one cron run kept every day's hours in memory: given back after each batch.
+- A day reset by an administrator, a record moved from last year and a correction while Achievements is off clear the kept best too.
+- "A new streak has started" no longer shows at 0 days; a plan that could not be read hides the road.

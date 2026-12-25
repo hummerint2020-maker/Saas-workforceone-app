@@ -159,9 +159,11 @@ trait EWS_Time_Report_Trait {
         $back=['start'=>$date_valid?$work_date:current_time('Y-m-d')];$back['end']=$back['start'];
         $num=function($key){$v=sanitize_text_field(wp_unslash($_POST[$key]??''));return ($v!==''&&is_numeric($v))?(float)$v:null;}; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- inside admin_time_save(), after check_admin_referer()
         $lat=$num('latitude');$lng=$num('longitude');$acc=$num('accuracy');
+        $was=$id && $this->achievement_best_on()?$this->services()->timeLogStore()->byId($id):null;   // the day it is moved from
         // The checks, the geofence and the write: ManualRecordService, in the order they always ran.
         $r=$this->services()->manualRecords()->save($id,$employee_id,$work_date,$type,$event_at,$date_valid,$lat,$lng,$acc,$this->time_event_label($type),get_current_user_id());
         if($r['error'])$this->time_report_redirect($back+['time_error'=>$r['error']]);
+        if($was)$this->achievement_best_forget((int)$was->employee_id,(string)$was->work_date);
         $this->achievement_day_corrected($employee_id,$work_date);
         $this->time_report_redirect($back+['time_notice'=>'saved']);
     }
@@ -174,6 +176,7 @@ trait EWS_Time_Report_Trait {
         if(!$employee_id||!$this->valid_date($date))$this->time_report_redirect(['time_error'=>'invalid']);
         if(!$this->time_report_may_manage($employee_id))$this->time_report_redirect(['start'=>$date,'end'=>$date,'time_error'=>'scope']);
         [$deleted,$break_deleted]=$this->services()->manualRecords()->reset($employee_id,$date);
+        $this->achievement_best_forget($employee_id,$date);
         $this->time_report_redirect(['start'=>$date,'end'=>$date,'time_reset'=>$deleted,'break_reset'=>$break_deleted]);
     }
 

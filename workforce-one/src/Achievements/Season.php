@@ -49,6 +49,22 @@ final class Season
         return $from > 0 ? ['<', (string) $from] : ['', ''];
     }
 
+    /**
+     * The badges someone has for this day's season, as blocking() counts them.
+     * @param object[] $awards with ->achievement_id and ->period
+     * @return array<int,true> achievement id => true
+     */
+    public static function held(array $awards, string $day, int $from): array
+    {
+        [$cmp, $year] = self::blocking($day, $from);
+        $out = [];
+        foreach ($awards as $a) {
+            $y = substr((string) ($a->period ?? ''), 0, 4);
+            if ($cmp === '' || ($cmp === '=' ? $y === $year : $y < $year)) $out[(int) $a->achievement_id] = true;
+        }
+        return $out;
+    }
+
     /** The last day a streak that holds this day may reach: today, or the 31 December before a season it is not part of. */
     public static function lastDayWith(string $day, string $today, int $from): string
     {

@@ -30,25 +30,44 @@ trait EWS_Achievements_Year_Trait {
      * @return array{days:int,streak:int,helped:int,since:string}|null null = the days could not be read
      */
     private function achievement_year_figures($employee_id,$year){
-        global $wpdb;
         $nothing=['days'=>0,'streak'=>0,'helped'=>0,'since'=>''];
         if(!$this->employee_attendance_enabled((int)$employee_id))return $nothing;   // as in the reports
-        $eid=(int)$employee_id;$from=$year.'-01-01';$to=$year.'-12-31';
+        $eid=(int)$employee_id;
+        $y=$this->achievement_year_days([$eid],(int)$year);
+        if($y===null || !isset($y[$eid]))return null;
+        if(!$y[$eid]['days'])return $nothing;
+        return $y[$eid]+['helped'=>(int)($this->achievement_swap_counts([$eid],$year.'-12-31',true)[$eid]??0)];
+    }
+
+    /**
+     * Some people's days of a year, read together: the days present (as in the reports), the longest streak by the corrected rules, and since when.
+     * Someone with events and no plan at all is left out: their plan was not read.
+     * @return array<int,array{days:int,streak:int,since:string}>|null null = the days could not be read
+     */
+    private function achievement_year_days(array $ids,$year){
+        global $wpdb;
+        $from=$year.'-01-01';$to=$year.'-12-31';
         $working=array_map('intval',(array)$this->option('ews_working_days'));
-        [$plan,$events]=$this->achievement_days_read([$eid],$from,$to);
+        [$plans,$logs]=$this->achievement_days_read($ids,$from,$to);
         $failed=$wpdb->last_error!=='';
-        $plan=array_map('trim',$plan[$eid]??[]);$events=$events[$eid]??[];$holidays=$this->company_leave_dates($from,$to);
-        if($failed || $wpdb->last_error!=='' || ($events && !$plan))return null;   // events of a year with no plan at all: the plan was not read
-        $days=0;
-        foreach($events as $date=>$e){
-            $type=isset($e['in'],$plan[$date])?$this->schedule_type_config($plan[$date]):null;
-            if($type && YearCard::present($date,$working,isset($holidays[$date]),(string)$type['attendance_rule'],!empty($type['requires_sign_in'])))$days++;
+        $holidays=$this->company_leave_dates($from,$to);
+        if($failed || $wpdb->last_error!=='')return null;
+        $primed=false;$prime=function()use($ids,&$primed){if(!$primed){$this->shift_prime_people($ids);$primed=true;}};
+        $out=[];
+        foreach($ids as $eid){
+            $plan=array_map('trim',$plans[$eid]??[]);$events=$logs[$eid]??[];
+            if($events && !$plan)continue;
+            $days=0;
+            foreach($events as $date=>$e){
+                $type=isset($e['in'],$plan[$date])?$this->schedule_type_config($plan[$date]):null;
+                if($type && YearCard::present($date,$working,isset($holidays[$date]),(string)$type['attendance_rule'],!empty($type['requires_sign_in'])))$days++;
+            }
+            if(!$days){$out[$eid]=['days'=>0,'streak'=>0,'since'=>''];continue;}
+            $known=array_merge(array_keys($plan),array_keys($events));
+            $state=$this->achievement_day_state($eid,$plan,$events,$holidays,true,$prime,true);
+            $out[$eid]=['days'=>$days,'streak'=>StreakRules::longest($from,min($to,current_time('Y-m-d')),$working,$state),'since'=>YearCard::since((string)min($known),(int)$year)];
         }
-        if(!$days)return $nothing;
-        $known=array_merge(array_keys($plan),array_keys($events));
-        $state=$this->achievement_day_state($eid,$plan,$events,$holidays,true,function()use($eid){$this->shift_prime_people([$eid]);},true);
-        return ['days'=>$days,'streak'=>StreakRules::longest($from,min($to,current_time('Y-m-d')),$working,$state),
-            'helped'=>(int)($this->achievement_swap_counts([$eid],$to,true)[$eid]??0),'since'=>YearCard::since((string)min($known),(int)$year)];
+        return $out;
     }
 
     /** What the button did for this person, on any device (WordPress has read the user's meta already). */
@@ -69,6 +88,7 @@ trait EWS_Achievements_Year_Trait {
             $f=$this->achievement_year_figures((int)$emp->id,$now['year']);
             if(!$f)return '';
             $sample=$now['preview'] && !$f['days'];
+            if(!$now['preview'] && $this->achievement_best_on())$this->achievement_best_save((int)$emp->wp_user_id,(int)$emp->id,$now['year'],$f['streak'],$now['today']);   // the same number as the goal
             if($sample)$f=['days'=>221,'streak'=>34,'helped'=>3,'since'=>''];   // an administrator who does not sign in still sees what it looks like
             if(!$f['days'])return '';
             if(!YearCard::seen($now['year'],$this->achievement_year_saved()))$this->achievement_year_stamp($now,YearCard::DONE);
