@@ -320,8 +320,15 @@ Not taken up: Team Challenges and The Comeback (ideas of the 2026-12-25 review).
 ## Release 3: progress, Beat Your Best and drawn badges (mockup, 2026-12-25)
 
 Owner: "ابدأ الموكب", and during it "وعايزين نضيف صور للانجازا جديده" (read as: new pictures for the badges, in place of the emoji).
-Mockup: `docs/mockups/achievements-progress/index.html`. Waiting for the owner's choices before the design.
+Mockup: `docs/mockups/achievements-progress/index.html`. Published at https://claude.ai/artifact/NPNLaAQJd8Nozbq5Ca6Nux
 
 - Two looks for the progress: one road with the badges and last year's best on the same line (recommended), or two tiles.
 - Ten drawn badges (inline SVG): the eight built-in ones, the full month and a new record. Attendance purple, swaps green, monthly and record
   orange; the frame changes with the level. Badges given by hand keep the emoji the administrator picked; push and WhatsApp texts keep emoji too.
+
+### The owner's answers (2026-12-25)
+
+- The one road (look 1).
+- The drawn badges have their own switch, off by default: off, the emoji stay.
+- Breaking last year's best gives a badge ("رقم جديد", once a year) and a notice on that day.
+- The goal shows only when last year's best was 5 days or more.
