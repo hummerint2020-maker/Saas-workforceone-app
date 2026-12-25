@@ -19,9 +19,9 @@ notes; you can paste them too. Do the steps on a test (staging) server first.
 # PHP for the command line with curl, sudo, git, python3 and zip (CloudPanel servers usually have all of them).
 apt-get update && apt-get install -y php8.3-cli php8.3-curl sudo git python3 zip
 
-# The code, at a fixed release. AGENT_VERSION is the release tag I give you with the go-ahead. The first one is Agents;
-# later ones have names without dots (agent2, agent3, ...).
-AGENT_VERSION=Agents
+# The code, at a fixed release. AGENT_VERSION is the release tag I give you with the go-ahead, a name without dots
+# (agent2, agent3, ...). Don't install the older release "Agents": agent2 fixes the bugs found on staging.
+AGENT_VERSION=agent2
 git clone --branch "$AGENT_VERSION" --depth 1 https://github.com/hummerint2020-maker/Saas-workforceone-app.git /opt/wfo-agent \
   && chown -R root:root /opt/wfo-agent \
   && chmod -R a+rX,go-w /opt/wfo-agent
@@ -102,14 +102,15 @@ These depend on how CloudPanel behaves on your server, so look once and tell me 
   is being made, its passwords pass through command lines for a few seconds, which other users on the server can
   see. Hiding other users' processes (`hidepid` on `/proc`) stops that, but it can disturb logins and CloudPanel on
   some systems, so do it only with someone who manages servers.
-- Email from company sites: the invitation is WordPress's own "set your password" email. Until company sites can
+- Email from company sites: the invitation is a welcome email with WordPress's own "set your password" link. Until company sites can
   send email (an SMTP plugin or the server's mail), keep auto-invite off and give the password from the logins file
   in `/root/wfo-companies/<slug>.txt`, then press **Confirm admin access** in HQ.
 
 ## Updating the agent
 
 ```bash
-AGENT_VERSION=agent2
+# The release tag I give you with the go-ahead (agent3, agent4, ...).
+AGENT_VERSION=agent3
 cd /opt/wfo-agent && git fetch --depth 1 origin tag "$AGENT_VERSION" && git checkout -q "$AGENT_VERSION" \
   && chmod -R a+rX,go-w /opt/wfo-agent \
   && rm -f /root/workforce-one.zip && zip -qr /root/workforce-one.zip workforce-one && chmod 600 /root/workforce-one.zip \
