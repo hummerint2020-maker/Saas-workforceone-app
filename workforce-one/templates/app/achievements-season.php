@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) exit;
 $list = static function (array $rows): void {
     echo '<ul class="wfo-profile-achievements">';
     foreach ($rows as $a) {
-        echo '<li class="ews-achievement-card"><span class="ews-achievement-icon ' . esc_attr($a->badge_style ?: 'circle') . '">' . esc_html($a->icon) . '</span><div><div class="ews-achievement-name">' . esc_html($a->name) . '</div><div class="ews-achievement-desc">' . esc_html($a->description) . '</div><div class="ews-achievement-date">'
+        echo '<li class="ews-achievement-card">' . (!empty($a->art) ? '<span class="ews-achievement-icon is-art">' . $a->art : '<span class="ews-achievement-icon ' . esc_attr($a->badge_style ?: 'circle') . '">' . esc_html($a->icon)) . '</span><div><div class="ews-achievement-name">' . esc_html($a->name) . '</div><div class="ews-achievement-desc">' . esc_html($a->description) . '</div><div class="ews-achievement-date">'
             . esc_html(sprintf(/* translators: %s: date */ __('Earned %s', 'workforce-one'), date_i18n(get_option('date_format'), strtotime($a->earned_at)))) . '</div></div></li>';
     }
     echo '</ul>';
@@ -22,7 +22,7 @@ else echo '<p class="wfo-profile-empty">' . esc_html($mine ? __('A new season ha
 foreach ($by_year as $y => $rows):
     if ($y === $season_year) continue; ?>
 <details class="wfo-ach-year">
-    <summary><span><?php echo esc_html(sprintf(/* translators: 1: a year, 2: number of badges */ _n('%1$s badges (%2$d)', '%1$s badges (%2$d)', count($rows), 'workforce-one'), (string) $y, count($rows))); ?></span><span class="wfo-ach-year-icons" aria-hidden="true"><?php foreach (array_slice($rows, 0, 5) as $a) echo '<span>' . esc_html($a->icon) . '</span>'; ?></span></summary>
+    <summary><span><?php echo esc_html(sprintf(/* translators: 1: a year, 2: number of badges */ _n('%1$s badges (%2$d)', '%1$s badges (%2$d)', count($rows), 'workforce-one'), (string) $y, count($rows))); ?></span><span class="wfo-ach-year-icons" aria-hidden="true"><?php foreach (array_slice($rows, 0, 5) as $a) echo '<span>' . (!empty($a->art) ? $a->art : esc_html($a->icon)) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- BadgeArt, fixed markup ?></span></summary>
     <?php $list($rows); ?>
 </details>
 <?php endforeach; ?>

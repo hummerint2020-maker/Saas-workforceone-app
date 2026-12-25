@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-use WorkforceOne\Achievements\{Builtin,Season,StreakRules};
+use WorkforceOne\Achievements\{BadgeArt,Builtin,Season,StreakRules};
 use WorkforceOne\Attendance\Lateness;
 
 trait EWS_Achievements_Trait {
@@ -113,7 +113,11 @@ trait EWS_Achievements_Trait {
     private function profile_achievements($employee_id,$mine){
         if(!$this->achievements_enabled())return ['rows'=>null,'season'=>null];
         $rows=$this->employee_achievements($employee_id);$today=current_time('Y-m-d');
-        foreach($rows as $a)[$a->name,$a->description]=$this->achievement_text($a);   // in the app; wp-admin stays English
+        $art=(bool)$this->option('ews_achievements_art');
+        foreach($rows as $a){
+            [$a->name,$a->description]=$this->achievement_text($a);   // in the app; wp-admin stays English
+            if($art)$a->art=BadgeArt::of((string)$a->slug,(string)$a->icon);   // the drawn badges (3.31.218): '' = its emoji
+        }
         if(!Season::active($today,$this->achievement_season_from()))return ['rows'=>$rows,'season'=>null];
         $year=(int)Season::year($today);$by_year=Season::group($rows);
         return ['rows'=>$rows,'season'=>['year'=>$year,'count'=>count($by_year[$year]??[]),'html'=>$this->render_template('app/achievements-season',['season_year'=>$year,'by_year'=>$by_year,'mine'=>(bool)$mine])]];
@@ -130,6 +134,7 @@ trait EWS_Achievements_Trait {
             'swap-5'=>[__('Helpful Teammate','workforce-one'),__('Completed 5 successful schedule swaps with teammates.','workforce-one')],
             'swap-10'=>[__('Team Supporter','workforce-one'),__('Completed 10 successful schedule swaps with teammates.','workforce-one')],
             'swap-25'=>[__('Collaboration Champion','workforce-one'),__('Completed 25 successful schedule swaps with teammates.','workforce-one')],
+            'new-best'=>[__('New best','workforce-one'),__('A longer on-time streak than in the year before.','workforce-one')],
         ]);
     }
 
@@ -154,8 +159,11 @@ trait EWS_Achievements_Trait {
         return (bool)$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE employee_id=%d AND achievement_id=%d LIMIT 1",$table,$employee_id,$achievement_id));
     }
 
-    /** @param string $day the day it was earned ('' = today): the award belongs to its year */
-    private function award_achievement($employee_id,$achievement,$metric_value=0,$force=false,$skip_awarded_check=false,$day=''){
+    /**
+     * @param string $day the day it was earned ('' = today): the award belongs to its year
+     * @param (callable():array{0:string,1:string})|null $words the notice's title and text, in the receiver's language (null = the usual ones)
+     */
+    private function award_achievement($employee_id,$achievement,$metric_value=0,$force=false,$skip_awarded_check=false,$day='',?callable $words=null){
         if(!$this->achievements_enabled() && !$force)return false;
         global $wpdb;
         if(!$employee_id || !$achievement || (!$skip_awarded_check && $this->achievement_awarded($employee_id,(int)$achievement->id)))return false;
@@ -180,7 +188,8 @@ trait EWS_Achievements_Trait {
         if($uid){
             $switched=switch_to_locale(get_user_locale($uid));   // in the receiver's language: someone else's action may give it (a swap, a grant)
             [$name,$description]=$this->achievement_text($achievement);
-            $this->notify($uid,'achievement',__('🎉 Achievement Unlocked!','workforce-one'),sprintf('%s %s — %s',$achievement->icon,$name,$description),['entity_id'=>(int)$achievement->id,'url'=>add_query_arg('ews_view','profile',$this->app_home_url())]);
+            [$title,$text]=$words?$words():[__('🎉 Achievement Unlocked!','workforce-one'),sprintf('%s %s — %s',$achievement->icon,$name,$description)];
+            $this->notify($uid,'achievement',$title,$text,['entity_id'=>(int)$achievement->id,'url'=>add_query_arg('ews_view','profile',$this->app_home_url())]);
             if($switched)restore_previous_locale();
         }
         $this->audit('achievement_earned','employee_achievement',$award_id,sprintf('%s earned %s (%s)',$emp->name,$achievement->name,$achievement->slug));
@@ -208,19 +217,21 @@ trait EWS_Achievements_Trait {
      * The streak of on-time days up to a day, for some people (rules: StreakRules). Read in windows as long as the highest badge needs; from
      * 2027 on, a streak that reaches the start of its window without an end is followed further back (days off and leaves are passed over).
      * @param bool $live a day whose shift is still running does not end the streak (the admin page); false for a Sign Out, which closes its day
+     * @param bool $exact count to the end, not only as far as the highest badge (Beat Your Best): the whole year in one read, 25 people at a time
      * @return array<int,int> employee id => days
      */
-    private function achievement_streaks(array $ids,$through,array $defs,$live=false){
+    private function achievement_streaks(array $ids,$through,array $defs,$live=false,$exact=false){
         $ids=array_values(array_unique(array_filter(array_map('absint',$ids))));
         $out=array_fill_keys($ids,0);
         $working=array_map('intval',(array)$this->option('ews_working_days'));
         if(!$ids || !$working || !preg_match('/^\d{4}-\d\d-\d\d$/',(string)$through))return $out;
         $target=1;foreach($defs as $d)$target=max($target,(int)$d->threshold);
-        $window=max(7,min(370,(int)ceil(($target*7)/count($working))+7));
+        $window=$exact?370:max(7,min(370,(int)ceil(($target*7)/count($working))+7));
+        if($exact)$target=PHP_INT_MAX;
         $back=function($day,$n){return gmdate('Y-m-d',strtotime($day.' 12:00:00 UTC')-$n*DAY_IN_SECONDS);};
         $new=(string)$through>=StreakRules::SINCE;
         $floor=$new?StreakRules::floor((string)$through,$this->achievement_season_from()):$back($through,$window-1);
-        foreach(array_chunk($ids,200) as $left){
+        foreach(array_chunk($ids,$exact?25:200) as $left){
             $group=$left;$primed=false;
             $prime=function()use($group,&$primed){if(!$primed){$this->shift_prime_people($group);$primed=true;}};   // everyone's shift in one read, only when a day asks for it
             for($to=(string)$through;$left && $to>=$floor;$to=$back($from,1)){
@@ -233,6 +244,7 @@ trait EWS_Achievements_Trait {
                     if($r['ended'] || $out[$eid]>=$target || empty($plan[$eid]))unset($left[$k]);   // nothing planned in a whole window: before they joined
                 }
             }
+            if($exact)$this->working_hours_forget();
         }
         return $out;
     }
@@ -304,6 +316,7 @@ trait EWS_Achievements_Trait {
             if(isset($this->ews_achievement_evaluated[$key]))continue;
             $this->ews_achievement_evaluated[$key]=true;
             $left[]=$eid;
+            $this->achievement_best_forget($eid,(string)$date);   // the night of 31 December, closed on 1 January
         }
         if(!$left)return;
         $achievements=(array)$this->achievement_definitions('attendance');
@@ -313,6 +326,7 @@ trait EWS_Achievements_Trait {
         foreach($this->achievements_not_awarded($eligible,$date) as $eid=>$list){
             if($list)$this->achievement_after_saved(function()use($list,$eid,$streaks,$date){foreach($list as $achievement)$this->award_achievement($eid,$achievement,$streaks[$eid],false,true,$date);},$eid);
         }
+        $this->achievement_best_check($streaks,(string)$date,$achievements);
     }
 
     /**
@@ -320,8 +334,9 @@ trait EWS_Achievements_Trait {
      * streak it is now part of, up to that streak's last day, which may be days ago. Call it once the change is saved, outside any transaction.
      */
     private function achievement_day_corrected($employee_id,$day){
-        if(!$this->achievements_enabled())return;
         $eid=absint($employee_id);$day=(string)$day;$today=current_time('Y-m-d');
+        $this->achievement_best_forget($eid,$day);   // before the switch: Achievements may be turned on again later
+        if(!$this->achievements_enabled())return;
         $working=array_map('intval',(array)$this->option('ews_working_days'));
         if(!$eid || !$working || !preg_match('/^\d{4}-\d\d-\d\d$/',$day) || $day>$today || !$this->achievement_definitions('attendance') || !$this->people_employee($eid,true) || !$this->employee_attendance_enabled($eid))return;
         $to=min(Season::lastDayWith($day,$today,$this->achievement_season_from()),gmdate('Y-m-d',strtotime($day.' 12:00:00 UTC')+369*DAY_IN_SECONDS));

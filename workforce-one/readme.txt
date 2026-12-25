@@ -40,7 +40,7 @@ In CHANGELOG.md, in the plugin folder.
 == Changelog ==
 
 = 3.32.0 =
-* The main version's updates since 19 December (3.31.197 to 3.31.217) in the SaaS version, with the subscription work kept. Company announcements, the compact attendance page, "waiting first" and "overdue first" lists, files that open safely on an iPhone, better answers in AI on reports, and the achievements' yearly season are all here. The entries marked "(SaaS)" below are this version's own; the others are the main version's.
+* The main version's updates since 19 December (3.31.197 to 3.31.218) in the SaaS version, with the subscription work kept. Company announcements, the compact attendance page, "waiting first" and "overdue first" lists, files that open safely on an iPhone, better answers in AI on reports, and the achievements' yearly season, progress and drawn badges are all here. The entries marked "(SaaS)" below are this version's own; the others are the main version's.
 * In limited mode an announcement can still be read, confirmed and its list downloaded; writing a new one waits until the subscription is active.
 
 = 3.31.202 (SaaS) =
@@ -60,6 +60,9 @@ In CHANGELOG.md, in the plugin folder.
 
 = 3.31.197 (SaaS) =
 * Subscription (SaaS): the site can check in with Workforce One HQ every 12 hours and show its plan on a new Subscription page (Settings). Off unless WFO_HQ_URL is set in wp-config.php; nothing is enforced yet.
+
+= 3.31.218 =
+* New, three switches, off by default (Achievements): progress to the next badge in My Profile; Beat your best, the person's own longest streak of the year before as a number to beat; and drawn badges in place of the emoji.
 
 = 3.31.217 =
 * New, off by default: Year in review. From 1 to 31 January My Profile opens with a card about the year that ended, and a button on the Dashboard points to it once.

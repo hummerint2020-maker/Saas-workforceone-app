@@ -1227,6 +1227,7 @@
         "achievements",
         "achievements-admin",
         "achievements-year",
+        "achievements-progress",
         "recognition",
         "engagement-admin",
         "polls"
@@ -1246,6 +1247,9 @@
         "achievement_swap_approved",
         "achievement_year_card",
         "achievement_year_button",
+        "achievement_progress",
+        "achievement_best_on",
+        "achievement_best_forget",
         "achievement_evaluate_swap_acceptance",
         "achievement_evaluate_swap_milestones"
       ]

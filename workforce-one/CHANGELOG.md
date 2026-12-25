@@ -1,7 +1,7 @@
 # Changelog
 
 ## 3.32.0
-### The main version's updates (3.31.197 to 3.31.217) in the SaaS version (owner, 2026-12-25; docs/tasks/sync-3.32.0.md)
+### The main version's updates (3.31.197 to 3.31.218) in the SaaS version (owner, 2026-12-25; docs/tasks/sync-3.32.0.md)
 Every release of WFplugin since 19 December, with the subscription work kept. The two repositories used 3.31.197 to 3.31.202 for different
 releases: below, those of this repository are marked "(SaaS)", the others are WFplugin's. From here on this repository numbers its releases
 3.32.x, so a number means one thing.
@@ -121,6 +121,21 @@ Off unless `WFO_HQ_URL` is set in wp-config.php. Without it nothing is registere
   site shows the answer as not verified.
 - Tests: `tests/unit/LicensingTokenTest.php` (including a licence made by HQ's own code, `tests/fixtures/licence-v1-vector.json`),
   `tests/unit/LicensingClientTest.php`, `tests/unit/LicensingViewTest.php`, `tests/e2e_licensing.py` (the page and the button too) with a fake HQ (`tests/e2e_licensing_mu.php`).
+## 3.31.218
+### Achievements: how far, beat your best, drawn badges (owner, 2026-12-24 and 25; docs/tasks/achievements-season.md)
+Three new switches on the Achievements page, each off by default and working alone:
+- **Show progress to the next badge:** in the person's own My Profile, the running streak on a road with the attendance badges, the days left to
+  the next one, and the swaps left to the next swap badge.
+- **Beat your best:** a flag on that road at the person's own longest streak of the year before, from 5 days up. The day the running one passes it:
+  the badge "New best", once a year, and a notice. Never a comparison with colleagues; they see the badge without the number. Works while the
+  Yearly season is on. The number is the one on the Year in review card.
+- **Drawn badges:** pictures for the built-in badges in the employee app, the same on every phone. A badge given by hand, and one whose emoji was
+  changed, keep the emoji.
+
+### Internal
+- `src/Achievements/{Road,Best,BadgeArt}.php`, `includes/trait-achievements-progress.php`; user meta `ews_best_streak`; the badge's definition
+  (`new-best`) is made when the first one is given. No schema change.
+
 ## 3.31.217
 ### Year in review (owner, 2026-12-24 and 25; docs/tasks/achievements-season.md)
 - New switch, off by default: **Year in review** (Achievements). From 1 to 31 January a card at the top of My Profile, for the person only: days

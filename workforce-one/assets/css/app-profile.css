@@ -236,3 +236,46 @@
 .wfo-app .wfo-profile .wfo-yr .wfo-yr-end{max-width:none;margin-top:16px;font-size:14px}
 @media (max-width:360px){.wfo-yr>svg{width:130px}.wfo-app .wfo-profile .wfo-yr{padding:20px 16px}.wfo-app .wfo-profile .wfo-yr h2,.wfo-app .wfo-profile .wfo-yr p{max-width:calc(100% - 125px)}}
 @media print{.wfo-app .wfo-profile .wfo-yr{-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}}
+
+/* The drawn badges (3.31.218) */
+.wfo-bdg{display:block;width:100%;height:100%;overflow:visible}
+.wfo-bdg text{font-family:inherit}
+.wfo-app .wfo-profile .ews-achievement-icon.is-art{width:48px;height:52px;border-radius:0;background:none;clip-path:none}
+.wfo-ach-year-icons .wfo-bdg{width:26px;height:28px}
+.wfo-yr-icons .wfo-bdg{width:34px;height:37px}
+
+/* The road to the next badge (3.31.218) */
+.wfo-road-badge{display:grid;place-items:center;flex:0 0 auto;width:36px;height:39px;font-size:24px;line-height:1}
+.wfo-road-badge.is-off,.wfo-road-mark.is-off{filter:grayscale(1);opacity:.45}
+.wfo-app .wfo-profile .wfo-road-now{display:flex;align-items:baseline;gap:8px;font-weight:600;color:var(--wfo-ink)}
+.wfo-road-now strong{font-size:42px;font-weight:700;line-height:1;color:var(--wfo-pri-ink,var(--wfo-pri))}
+.wfo-road-track{display:block;height:12px;border-radius:12px;background:var(--wfo-pri-soft);overflow:hidden}
+.wfo-road-track i{display:block;height:100%;border-radius:12px;background:var(--wfo-pri)}
+.wfo-road{position:relative;margin:50px 16px 44px}
+.wfo-road.no-badges{margin-top:16px}
+.wfo-road.no-flag{margin-bottom:18px}
+.wfo-road.is-passed .wfo-road-track i{background:var(--wfo-ok,#0F7A4B)}
+.wfo-road-mark,.wfo-road-flag{position:absolute;transform:translateX(-50%)}
+.wfo-road-mark{top:-38px}
+.wfo-road-mark .wfo-road-badge{width:28px;height:31px;font-size:20px}
+.wfo-road-flag{top:-5px;width:4px;height:32px;border-radius:4px;background:var(--wfo-warn,#B86A00)}
+.wfo-road-flag b{position:absolute;top:34px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:600;color:var(--wfo-warn,#8A4F00)}
+.wfo-road-flag.is-start b{left:-6px;transform:none}
+.wfo-road-flag.is-end b{left:auto;right:-6px;transform:none}
+.wfo-road-lines{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.wfo-road-lines li{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border-radius:var(--wfo-r-ctl);background:var(--wfo-surface-2,#F3F4FA);color:var(--wfo-ink)}
+.wfo-road-lines li>div{min-width:0}
+.wfo-road-lines b{display:block;font-size:14px;font-weight:600}
+.wfo-road-lines div>span{font-size:13px;color:var(--wfo-muted)}
+.wfo-road-lines .is-won{background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F6B43)}
+.wfo-road-lines .is-won div>span{color:inherit}
+.wfo-road-swaps{margin-top:14px;padding-top:12px;border-top:1px solid var(--wfo-line)}
+.wfo-road-swaps.is-first{margin-top:0;padding-top:0;border-top:0}
+.wfo-road-swaps-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px;color:var(--wfo-ink)}
+.wfo-road-swaps-head .wfo-road-badge{width:28px;height:31px;font-size:20px}
+.wfo-road-swaps-head b{flex:1 1 auto;min-width:0;font-weight:600}
+.wfo-road-swaps-head>span:last-child{flex:0 0 auto;font-weight:600;color:var(--wfo-pri-ink,var(--wfo-pri))}
+.wfo-road-swaps .wfo-road-track{height:9px}
+.wfo-app .wfo-profile .wfo-road-swaps p{margin-top:6px;font-size:13px;color:var(--wfo-muted)}
+.wfo-road-box{padding-bottom:14px;border-bottom:1px solid var(--wfo-line)}
+@media print{.wfo-road-track,.wfo-road-track i,.wfo-road-flag,.wfo-bdg{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

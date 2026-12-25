@@ -15371,6 +15371,81 @@ msgstr "معاينة لا يراها غيرك."
 msgid "Preview, only you see it. You have no attendance in %d, so these are sample figures."
 msgstr "معاينة لا يراها غيرك. ليس لديك حضور في %d، لذلك هذه أرقام للتوضيح."
 
+msgid "New best"
+msgstr "رقم جديد"
+
+msgid "A longer on-time streak than in the year before."
+msgstr "سلسلة حضور في الموعد أطول من العام السابق."
+
+msgid "🎉 New best! %s"
+msgstr "🎉 رقم جديد! %s"
+
+msgid "You beat your longest streak of %1$d, which was %2$s."
+msgstr "كسرت أطول سلسلة لك في %1$d، وكانت %2$s."
+
+msgid "Your streak starts with your next day on time"
+msgstr "سلسلتك تبدأ مع أول يوم حضور في الموعد"
+
+msgid "Every day on time counts"
+msgstr "كل يوم حضور في موعدك يُحسب"
+
+msgid "A new streak has started"
+msgstr "بدأت سلسلة جديدة"
+
+msgid "Your longest this year: %s"
+msgstr "أطول سلسلة لك هذا العام: %s"
+
+msgid "%s to go"
+msgstr "بقي %s"
+
+msgid "for “%s”"
+msgstr "وتحصل على «%s»"
+
+msgid "You have every attendance badge"
+msgstr "حصلت على كل إنجازات الحضور"
+
+msgid "Keep going to raise your best"
+msgstr "أكمل سلسلتك لترفع رقمك"
+
+msgid "%s to beat your best"
+msgstr "بقي %s لتكسر رقمك"
+
+msgid "Your longest streak in %1$d: %2$s"
+msgstr "أطول سلسلة لك في %1$d: %2$s"
+
+msgid "You are level with your %d best"
+msgstr "وصلت إلى رقمك في %d"
+
+msgid "One more day beats it"
+msgstr "يوم واحد آخر وتكسره"
+
+msgid "New best: %s"
+msgstr "رقم جديد: %s"
+
+msgid "Your %1$d best was %2$s"
+msgstr "رقمك في %1$d كان %2$s"
+
+msgid "You beat your %d best this year"
+msgstr "كسرت رقمك في %d هذا العام"
+
+msgid "Your streak now"
+msgstr "سلسلتك الآن"
+
+msgid "Your best %s"
+msgstr "رقمك %s"
+
+msgid "You have every swap badge"
+msgstr "حصلت على كل إنجازات التبديل"
+
+msgid "%s more swap with your colleagues"
+msgid_plural "%s more swaps with your colleagues"
+msgstr[0] "بقي %s تبديل مع زملائك"
+msgstr[1] "بقي %s تبديل مع زملائك"
+msgstr[2] "بقي %s تبديل مع زملائك"
+msgstr[3] "بقي %s تبديلات مع زملائك"
+msgstr[4] "بقي %s تبديلًا مع زملائك"
+msgstr[5] "بقي %s تبديل مع زملائك"
+
 msgid "Gemini's explanation could not be checked against the numbers (or Google did not answer in time), so the plugin's own words and table are shown."
 msgstr "تعذّر التحقق من شرح Gemini مقابل الأرقام (أو لم تُجب Google في الوقت المحدد)، لذلك يظهر شرح البرنامج نفسه وجدوله."
 

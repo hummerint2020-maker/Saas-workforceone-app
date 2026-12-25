@@ -4,11 +4,11 @@ Owner, 2026-12-25: bring the updates made to the main version (WFplugin) into th
 
 ## What comes in
 
-WFplugin `main` at 3.31.217 (91c02c94): 21 releases, 93 commits, merged with their history. The two repositories share the commit 4012f343.
+WFplugin `main` at 3.31.218 (368f8c3f): 22 releases, merged with their history (3.31.218 was merged there while this was being tested, so it came in a second merge). The two repositories share the commit 4012f343.
 Both then used 3.31.197 to 3.31.202 for different releases, so this one is 3.32.0, above both. In CHANGELOG.md and readme.txt this repository's
 own ones are marked "(SaaS)". Later releases here are 3.32.x.
 
-Left out: WFplugin PR #107 (achievements: progress, "Beat your best", drawn badges), not merged there.
+Left out: WFplugin PR #108 (3.31.219, the full month badge), not merged there.
 
 ## Conflicts (17 files) and what was kept
 

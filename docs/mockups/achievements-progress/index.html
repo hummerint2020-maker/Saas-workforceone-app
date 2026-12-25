@@ -1,0 +1,156 @@
+<title>اكسر رقمك</title>
+<meta name="claude:search" content="Phone mockup of an employee app's achievements card: how far to the next badge and the person's own best streak of last year, in two designs side by side. A slider changes the days of the streak and both phones follow; buttons change the language and the dark look. Yellow band, purple app screens. Also a set of ten drawn badges in place of emoji, the new-record notice, special cases and the admin switches.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1430);--ink:light-dark(#13235B,#eef0ff);--mut:light-dark(#4d567a,#b3b9dc);--band:light-dark(#FFC83D,#24307a);--line:light-dark(#dfe2f0,#333d78);--soft:light-dark(#f1f2fa,#1a2149)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 Alexandria,system-ui,Tahoma,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1100px;margin:auto}
+.top{background:var(--band);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2rem)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.2;margin:0 0 8px;font-weight:800}h2{font-size:clamp(23px,3vw,30px);line-height:1.3;margin:0 0 6px}h1+p,h2+p{max-width:62ch;margin:0 0 22px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:28px;background:var(--bg);border-radius:18px;padding:16px 18px}
+.ctl label{flex:1 1 320px;font-weight:600}.ctl output{font-size:22px;font-weight:800}
+.ctl input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:light-dark(#5B3FD9,#b3a2ff)}
+.ctl button,.jump button{font:600 15px/1.2 inherit;font-family:inherit;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:none;color:var(--ink);border-radius:12px;cursor:pointer}
+.jump{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}.jump button{border-width:1px;font-weight:500}
+.ctl [aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible,input:focus-visible{outline:3px solid #5B3FD9;outline-offset:3px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px;align-items:start}
+figure{margin:0}figcaption{margin:0 auto 14px;max-width:374px}figcaption b{display:block;font-size:19px}figcaption span{font-size:15px}
+.ph{--s:#fff;--b:#F3F4FA;--i:#141A33;--m:#6A7090;--l:#E8E9F2;--p:#5B3FD9;--ps:#EBE8FA;--w:#8A4F00;--ws:#FFF2DE;--g:#0F7A4B;--gs:#E6F7EF;--y:#E39B12;
+ max-width:374px;margin:auto;background:#0b0e1f;border-radius:38px;padding:10px;box-shadow:0 24px 48px rgba(19,35,91,.28);color-scheme:light}
+.dk .ph{--s:#1B2145;--b:#11162F;--i:#F1F2FF;--m:#A9B0D6;--l:#2F3767;--p:#B3A2FF;--ps:#2C2763;--w:#FFD48A;--ws:#46371B;--g:#7FE0B2;--gs:#173B33;--y:#FFC83D;box-shadow:0 0 0 2px #3a4480,0 24px 48px rgba(0,0,0,.4)}
+.scr{background:var(--b);color:var(--i);border-radius:29px;overflow:hidden;font-size:14px;line-height:1.5;padding:14px 12px}
+.card{background:var(--s);border-radius:20px;padding:16px;box-shadow:0 8px 24px rgba(19,35,91,.08)}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}.hd>div{flex:1}.hd b{font-size:16px;display:block}.hd small,.sub{color:var(--m);font-size:13px}
+.ic{width:38px;height:38px;border-radius:12px;background:var(--ws);color:var(--w);display:grid;place-items:center;flex:none}
+.pill{background:var(--ws);color:var(--w);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:600;flex:none}
+/* 1: one road */
+.big{display:flex;align-items:baseline;gap:8px}.big strong{font-size:46px;line-height:1;font-weight:800;color:var(--p)}.big span{font-weight:600}
+.road{position:relative;margin:52px 14px 44px}.road.nr{margin-bottom:18px}.road .t{height:12px;border-radius:12px;background:var(--ps)}.road .t i{display:block;height:100%;border-radius:12px;background:var(--p);transition:width .25s}
+.road.win .t i{background:var(--g)}
+.road u{position:absolute;text-decoration:none;top:-37px;transform:translateX(50%);display:grid;justify-items:center;font-size:20px;line-height:1.2;filter:grayscale(1);opacity:.45;transition:.25s}[dir=ltr] .road u{transform:translateX(-50%)}
+.road u.on{filter:none;opacity:1}
+.road s{position:absolute;text-decoration:none;top:-5px;width:4px;height:34px;border-radius:4px;background:var(--y);transform:translateX(50%)}[dir=ltr] .road s{transform:translateX(-50%)}
+.road s b{position:absolute;top:36px;inset-inline-end:-10px;white-space:nowrap;font-size:13px;font-weight:600;color:var(--w)}
+.say{display:grid;gap:8px;margin:0;padding:0;list-style:none}.say li{display:flex;gap:10px;align-items:center;border-radius:14px;padding:10px 12px;background:var(--b)}
+.say em{font-style:normal;font-size:20px;flex:none}.say b{display:block}.say .win{background:var(--gs);color:var(--g)}.say .win .sub{color:inherit}
+.sw{border-top:1px solid var(--l);margin-top:14px;padding-top:12px}.sw>div:first-child{display:flex;justify-content:space-between;gap:10px;font-weight:600}.sw i{font-style:normal;color:var(--p)}
+.tr{height:9px;border-radius:9px;background:var(--ps);margin:8px 0 6px;overflow:hidden}.tr span{display:block;height:100%;background:var(--p);border-radius:9px;transition:width .25s}
+/* 2: two tiles */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>div{border-radius:16px;background:var(--b);padding:14px 10px;text-align:center;display:grid;justify-items:center;align-content:start;gap:3px}
+.two .em{font-size:44px;line-height:1;height:92px;display:grid;place-items:center}.two b{font-size:15px;line-height:1.35}.two .tr{width:100%;margin:6px 0 2px;background:var(--l)}
+.ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,var(--b) 80%,transparent 82%),conic-gradient(var(--c) var(--v),var(--l) 0)}.ring strong{font-size:30px;line-height:1;font-weight:800}
+.two .win{background:var(--gs);color:var(--g)}.two .win .ring{background:radial-gradient(closest-side,var(--gs) 80%,transparent 82%),conic-gradient(var(--c) var(--v),var(--l) 0)}.two .win .sub{color:inherit}
+/* the other parts */
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}.cases h3{margin:0 0 8px;font-size:17px}.cases .ph{max-width:none;padding:0;background:none;box-shadow:none;border-radius:0}.cases .scr{border-radius:20px;border:1px solid var(--line)}
+.nt{display:flex;gap:12px;align-items:flex-start}.nt em{font-style:normal;font-size:26px;line-height:1.2}.nt b{display:block;font-size:15px}
+.alt{background:var(--soft)}
+.adm{background:#fff;color:#1d2327;border:1px solid #c3c4c7;border-radius:8px;padding:clamp(16px,3vw,26px);direction:ltr;text-align:left;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light;max-width:680px}
+.adm label{display:flex;gap:12px;padding:13px 0;cursor:pointer}.adm label+label{border-top:1px solid #e2e4e7}.adm input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#2271b1}.adm label b{display:block}.adm label span span{color:#50575e}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* badges */
+.bdg{display:inline-block;overflow:visible;vertical-align:middle}.off{filter:grayscale(1);opacity:.45}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,196px),1fr));gap:26px 18px;margin-top:8px}.set div{text-align:center}.set b{display:block;margin-top:8px;font-size:17px;line-height:1.35}.set span{display:block;color:var(--mut);font-size:14px}.set i{font-style:normal}
+.yr{margin-top:12px;border-radius:20px;padding:16px;color:#fff;background:linear-gradient(135deg,#13235B,#37319A 55%,#5B3FD9);display:flex;justify-content:space-between;align-items:center}.yr b{font-size:22px;display:block;line-height:1.2}.yr p{margin:0;display:flex;gap:5px}
+.bg{display:flex;gap:12px;align-items:center;border:1px solid var(--l);border-radius:14px;padding:9px 12px;margin-top:9px}.bg b{display:block}
+</style>
+<div class="band top"><div class="in">
+<h1>اكسر رقمك</h1>
+<p>الموظف يشوف فاضله قد إيه على الإنجاز الجاي، ويحاول يكسر أطول سلسلة عملها في 2026. الأسماء والأرقام هنا للتوضيح بس.</p>
+<div class="ctl"><label for="days">أيام السلسلة دلوقتي: <output id="out" for="days">18</output><input type="range" id="days" min="0" max="55" value="18"></label>
+<button id="lang" aria-pressed="false">الشاشات بالإنجليزي</button><button id="dark" aria-pressed="false">الوضع الداكن</button>
+<div class="jump" id="jump"></div></div>
+<div class="row"><figure><figcaption><b>الشكل الأول: طريق واحد (ترشيحي)</b><span>الإنجازات والرقم القديم على نفس الخط، فيبان هو فين منهم.</span></figcaption><div class="ph"><div class="scr" id="A"></div></div></figure>
+<figure><figcaption><b>الشكل التاني: كارتين جنب بعض</b><span>كل هدف لوحده. أبسط في القراءة، بس مش بيربط الاتنين ببعض.</span></figcaption><div class="ph"><div class="scr" id="B"></div></div></figure></div>
+</div></div>
+<div class="band"><div class="in"><h2>صور جديدة للإنجازات</h2>
+<p>عشر رسومات بدل الإيموجي، شكلها واحد على كل الموبايلات. إنجازات الحضور بنفسجي، والتعاون أخضر، وشكل الإطار بيتغير مع كل مستوى.</p>
+<div class="ctl alt"><button id="old" aria-pressed="false">رجّع الإيموجي للمقارنة</button></div>
+<div class="row"><div class="set" id="set"></div><figure><figcaption><b>شكلها في «ملفي»</b><span>في قايمة الإنجازات، وعلى كارت سنة 2026.</span></figcaption><div class="ph"><div class="scr" id="P"></div></div></figure></div></div></div>
+<div class="band alt"><div class="in"><h2>حالات تانية</h2>
+<p>الكلام بيتغير حسب كل موظف. الموظف بس اللي بيشوف الجزء ده، ومفيش أي مقارنة بزمايله.</p>
+<div class="cases" id="cases"></div></div></div>
+<div class="band"><div class="in"><h2>عند الأدمن: زرارين، والاتنين مقفولين</h2>
+<p>كل واحد يشتغل لوحده. لو شغّلت الأول بس، بيظهر الإنجاز الجاي من غير الرقم القديم.</p>
+<div class="adm"><label><input type="checkbox" id="s1"><span><b>Show progress to the next badge</b><span>Only the employee sees it, in My Profile.</span></span></label>
+<label><input type="checkbox" id="s2"><span><b>Beat your best</b><span>The employee's own longest streak of the year before, as a number to beat. Counted with the rules of 2027, the same number as on the Year in review card.</span></span></label></div></div></div>
+<script>{
+const REC=23,BADGES=[[5,'a5'],[10,'a10'],[20,'a20'],[50,'a50']];
+/* the badges: one light from the top left, a rim, a face, its shaded half, a symbol and a ribbon with the number */
+const Y='#FFC83D',YD='#E39B12',W='#fff',NAVY='#13235B';
+const ring=(n,a,b,x=50,y=46)=>Array.from({length:n*2},(_,i)=>{const q=Math.PI*i/n-Math.PI/2,k=i%2?b:a;return (x+k*Math.cos(q)).toFixed(1)+' '+(y+k*Math.sin(q)).toFixed(1)}).join('L');
+const SHAPE={
+ disc:c=>`<circle cx="50" cy="46" r="43" fill="${c[0]}"/><circle cx="50" cy="46" r="36" fill="${c[1]}"/><path d="M50 10a36 36 0 0 1 0 72z" fill="${c[2]}"/>`,
+ shield:c=>`<path d="M50 1 91 13v32c0 24-17 38-41 48C26 83 9 69 9 45V13z" fill="${c[0]}"/><path d="M50 9 83 19v26c0 19-13 31-33 40-20-9-33-21-33-40V19z" fill="${c[1]}"/><path d="M50 9 83 19v26c0 19-13 31-33 40z" fill="${c[2]}"/>`,
+ burst:c=>`<path d="M${ring(12,47,39)}z" fill="${c[0]}" stroke="${c[0]}" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="46" r="34" fill="${c[1]}"/><path d="M50 12a34 34 0 0 1 0 68z" fill="${c[2]}"/>`,
+ royal:c=>`<path d="M${ring(8,49,36)}z" fill="${YD}" stroke="${YD}" stroke-width="4" stroke-linejoin="round"/><path d="M${ring(8,43,33)}z" fill="${Y}"/><circle cx="50" cy="46" r="31" fill="${c[1]}"/><path d="M50 15a31 31 0 0 1 0 62z" fill="${c[2]}"/>`};
+const head1=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><path d="M${x-r*1.75} ${y+r*3.1}a${r*1.75} ${r*1.9} 0 0 1 ${r*3.5} 0z" fill="${c}"/>`;
+const star=(x,y,a,c)=>`<path d="M${ring(5,a,a*.42,x,y)}z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`;
+const SYM={
+ sun:`<g stroke="${Y}" stroke-width="4" stroke-linecap="round"><path d="M50 21v7M31 29l5 5M69 29l-5 5M23 45h6M71 45h6"/></g><path d="M34 54a16 16 0 0 1 32 0z" fill="${Y}"/><path d="M50 38a16 16 0 0 1 16 16H50z" fill="${YD}"/><path d="M25 59h50M33 66h34" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`,
+ fire:`<path d="M52 16c2 12 18 17 18 35a20 20 0 0 1-40 0c0-9 5-14 9-19 1 6 3 9 6 10 2-9 0-17 7-26z" fill="${Y}"/><path d="M52 16c2 12 18 17 18 35a20 20 0 0 1-20 20z" fill="${YD}"/><path d="M51 45c1 6 8 8 8 15a9 9 0 0 1-18 0c0-6 7-8 10-15z" fill="${W}"/>`,
+ gem:`<path d="M35 26h30l12 15-27 32-27-32z" fill="#7FE3FF"/><path d="M50 26h15l12 15H61z" fill="#38BDF0"/><path d="M61 41h16L50 73z" fill="#1693C9"/><path d="M39 41h22L50 73z" fill="#38BDF0"/><path d="M35 26h15L39 41H23z" fill="#D6F6FF"/><path d="m39 41 11-15 11 15z" fill="#fff"/>`,
+ crown:`<path d="m28 60-5-27 14 11 13-19 13 19 14-11-5 27z" fill="${Y}"/><path d="m50 25 13 19 14-11-5 27H50z" fill="${YD}"/><path d="M28 60h44v7H28z" fill="${W}"/><g fill="${W}"><circle cx="23" cy="32" r="4"/><circle cx="50" cy="24" r="4.5"/><circle cx="77" cy="32" r="4"/></g>`,
+ pair:head1(38,35,9,W)+head1(63,38,8.5,Y),
+ swap:`<g fill="none" stroke="${W}" stroke-width="5.5" stroke-linecap="round"><path d="M29 41a22 22 0 0 1 38-9M71 51a22 22 0 0 1-38 9"/></g><path d="m73 24 0 15-15-2zM27 68l0-15 15 2z" fill="${W}"/>${star(50,46,11,Y)}`,
+ team:head1(31,42,7,'#B9F2DB')+head1(69,42,7,'#8FDCC0')+head1(50,33,10,Y),
+ cup:`<path d="M36 25h28v14a14 14 0 0 1-28 0z" fill="${Y}"/><path d="M50 25h14v14a14 14 0 0 1-14 14z" fill="${YD}"/><path d="M36 29H26c0 10 4 15 12 16M64 29h10c0 10-4 15-12 16" fill="none" stroke="${Y}" stroke-width="4"/><path d="M47 52h6v9h-6z" fill="${YD}"/><path d="M37 61h26v7H37z" fill="${W}"/>${star(50,37,7,W)}`,
+ month:`<rect x="28" y="24" width="44" height="44" rx="7" fill="${W}"/><path d="M28 31a7 7 0 0 1 7-7h30a7 7 0 0 1 7 7v6H28z" fill="${Y}"/><path d="M39 19v10M61 19v10" stroke="${NAVY}" stroke-width="4" stroke-linecap="round"/><path d="m39 52 8 8 15-15" fill="none" stroke="#0F8A55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
+ peak:`<path d="M20 68 45 35l12 15 7-8 17 26z" fill="${W}"/><path d="m45 35 12 15-5 18H45z" fill="#D9D3FF"/><path d="M45 36V15" stroke="${NAVY}" stroke-width="3.5" stroke-linecap="round"/><path d="m46 15 20 6-20 8z" fill="${Y}"/>`};
+const V=['#4329B0','#6B50E6','#5B3FD9'],G=['#0A6B4A','#17A673','#0F8F62'],O=['#B4460F','#F0793A','#E0632A'];
+const B={a5:['disc',V,'sun','5'],a10:['shield',V,'fire','10'],a20:['burst',V,'gem','20'],a50:['royal',V,'crown','50'],s1:['disc',G,'pair','1'],s5:['shield',G,'swap','5'],s10:['burst',G,'team','10'],s25:['royal',G,'cup','25'],mo:['disc',O,'month',''],nb:['shield',O,'peak','']};
+const OLD={a5:'🏅',a10:'🔥',a20:'💎',a50:'👑',s1:'🤝',s5:'🌟',s10:'🏆',s25:'💎',mo:'📅',nb:'🎉'};
+let emoji=0;
+const bdg=(k,w,off)=>{if(emoji)return `<span class="${off?'off':''}" style="font-size:${w*.78}px;line-height:1.2" aria-hidden="true">${OLD[k]}</span>`;const [sh,c,sy,n]=B[k];
+ return `<svg class="bdg${off?' off':''}" width="${w}" height="${w*1.08}" viewBox="0 0 100 108" aria-hidden="true">${SHAPE[sh](c)}${SYM[sy]}${n?`<path d="M14 82h16v20H14l6-10zM86 82H70v20h16l-6-10z" fill="#0b1640"/><rect x="23" y="78" width="54" height="22" rx="5" fill="${NAVY}"/><text x="50" y="95.5" text-anchor="middle" font-family="Alexandria,system-ui,sans-serif" font-weight="800" font-size="19" fill="#fff" direction="ltr">${n}</text>`:''}</svg>`};
+const ar=n=>n==1?'يوم واحد':n==2?'يومان':n>=3&&n<=10?n+' أيام':n+' يومًا',en=n=>n+(n==1?' day':' days');
+const T={ar:{dir:'rtl',d:ar,h:'الإنجازات',s:'موسم 2027',c:n=>n?n+' إنجازات':'0 إنجاز',now:'سلسلتك الآن',names:['بداية ممتازة','ثبات','محترف الالتزام','أستاذ الالتزام'],
+next:(n,b)=>[`بقي ${ar(n)}`,`وتحصل على «${b}»`],all:['حصلت على كل إنجازات الحضور','أكمل سلسلتك لترفع رقمك'],
+rec:(n,r)=>[`بقي ${ar(n)} لتكسر رقمك`,`أطول سلسلة لك في 2026: ${ar(r)}`],eq:r=>['وصلت إلى رقمك في 2026','يوم واحد آخر وتكسره'],win:(n,r)=>[`رقم جديد: ${ar(n)}`,`رقمك في 2026 كان ${ar(r)}`],zero:['سلسلتك تبدأ مع أول يوم في الموعد','كل يوم حضور في موعدك يُحسب'],
+flag:r=>`رقمك ${r}`,sw:'زميل خدوم',sws:'بقي تبديلان مع زملائك',of:'من',t1:'الإنجاز القادم',t2:'اكسر رقمك',days:'يوم',
+cs:[['موظف جديد، مالوش رقم من 2026','مفيش رقم قديم يكسره. بيظهر الإنجاز الجاي بس.'],['السلسلة اتقطعت','مفيش لوم. بيشوف أحسن رقم ليه السنة دي، ويبدأ تاني.'],['لحظة كسر الرقم','إشعار مرة واحدة في السنة، يوم ما يكسر الرقم.']],
+br:['بدأت سلسلة جديدة','أطول سلسلة لك هذا العام: 12 يومًا'],nt:['رقم جديد! 24 يومًا','كسرت أطول سلسلة لك في 2026، وكانت 23 يومًا.','الآن']},
+en:{dir:'ltr',d:en,h:'Achievements',s:'Season 2027',c:n=>n+' earned',now:'Your streak now',names:['Perfect Start','Consistency','Attendance Pro','Attendance Master'],
+next:(n,b)=>[`${en(n)} to go`,`for “${b}”`],all:['You have every attendance badge','Keep going to raise your best'],
+rec:(n,r)=>[`${en(n)} to beat your best`,`Your longest streak in 2026: ${en(r)}`],eq:r=>['You are level with your 2026 best','One more day beats it'],win:(n,r)=>[`New best: ${en(n)}`,`Your 2026 best was ${en(r)}`],zero:['Your streak starts with your next day on time','Every day on time counts'],
+flag:r=>`Your best ${r}`,sw:'Helpful Teammate',sws:'2 more swaps with colleagues',of:'of',t1:'Next badge',t2:'Beat your best',days:'days',
+cs:[['موظف جديد، مالوش رقم من 2026','مفيش رقم قديم يكسره. بيظهر الإنجاز الجاي بس.'],['السلسلة اتقطعت','مفيش لوم. بيشوف أحسن رقم ليه السنة دي، ويبدأ تاني.'],['لحظة كسر الرقم','إشعار مرة واحدة في السنة، يوم ما يكسر الرقم.']],
+br:['A new streak has started','Your longest this year: 12 days'],nt:['New best! 24 days','You beat your longest streak of 2026, which was 23 days.','now']}};
+const $=i=>document.getElementById(i);let L='ar',N=18;
+const cup='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 21h7M10 17h4v4h-4z"/></svg>';
+const head=(t,n)=>`<div class="hd"><span class="ic">${cup}</span><div><b>${t.h}</b><small>${t.s}</small></div><span class="pill">${t.c(BADGES.filter(b=>b[0]<=n).length+1)}</span></div>`;
+const line=(i,x,w)=>`<li${w?' class="win"':''}><em aria-hidden="true">${i}</em><div><b>${x[0]}</b><span class="sub">${x[1]}</span></div></li>`;
+const swap=t=>`<div class="sw"><div><span>${bdg('s5',26)} ${t.sw}</span><i>3 ${t.of} 5</i></div><div class="tr"><span style="width:60%"></span></div><span class="sub">${t.sws}</span></div>`;
+const recs=(t,n,r)=>n>r?t.win(n,r):n==r?t.eq(r):t.rec(r+1-n,r);
+function road(t,n,r,extra){const k=BADGES.findIndex(b=>b[0]>n),nx=k<0?null:BADGES[k];
+ const end=r&&n<=r?Math.max(r+1,nx?nx[0]:0):nx?nx[0]:n+3,at=v=>Math.min(100,v/end*100);
+ const marks=BADGES.filter(b=>b[0]<=end).map(b=>`<u class="${b[0]<=n?'on':''}" style="inset-inline-start:${at(b[0])}%">${bdg(b[1],28)}</u>`).join('');
+ const flag=r?`<s style="inset-inline-start:${at(r)}%"><b>${t.flag(r)}</b></s>`:'';
+ const li=extra||(n?'':line('🌱',t.zero));
+ return `<div class="big"><strong>${n}</strong><span>${t.now}</span></div><div class="road${r?n>r?' win':'':' nr'}">${marks}${flag}<div class="t"><i style="width:${at(n)}%"></i></div></div><ul class="say">${li}${line(bdg(nx?nx[1]:'a50',38),nx?t.next(nx[0]-n,t.names[k]):t.all)}${r?line(bdg('nb',38,n<=r),recs(t,n,r),n>r):''}</ul>`}
+function tiles(t,n,r){const k=BADGES.findIndex(b=>b[0]>n),nx=k<0?null:BADGES[k],a=nx?t.next(nx[0]-n,t.names[k]):t.all,b=recs(t,n,r),w=n>r;
+ return `<div class="two"><div><span class="sub">${t.t1}</span><span class="em">${bdg(nx?nx[1]:'a50',72)}</span><b>${a[0]}</b><span class="sub">${a[1]}</span><div class="tr"><span style="width:${nx?n/nx[0]*100:100}%"></span></div><span class="sub">${n} ${t.of} ${nx?nx[0]:50}</span></div>
+ <div class="${w?'win':''}"><span class="sub">${t.t2}</span><span class="ring" style="--v:${Math.min(100,n/(r+1)*100)}%;--c:${w?'var(--g)':'var(--y)'}"><strong>${n}</strong></span><b>${b[0]}</b><span class="sub">${b[1]}</span></div></div>`}
+function draw(){const t=T[L];$('out').textContent=N;$('days').value=N;
+ for(const i of 'AB'){$(i).dir=t.dir;$(i).lang=L}
+ $('A').innerHTML=`<section class="card">${head(t,N)}${road(t,N,REC)}${swap(t)}</section>`;
+ $('B').innerHTML=`<section class="card">${head(t,N)}${tiles(t,N,REC)}${swap(t)}</section>`;
+ drawSet(t);
+ const body=[`<section class="card">${road(t,7,0)}</section>`,`<section class="card">${road(t,2,REC,line('🌱',t.br))}</section>`,`<section class="card nt"><em>${bdg('nb',54)}</em><div><b>${t.nt[0]}</b><span class="sub">${t.nt[1]}<br>${t.nt[2]}</span></div></section>`];
+ $('cases').innerHTML=t.cs.map((c,i)=>`<div><h3>${c[0]}</h3><p>${c[1]}</p><div class="ph"><div class="scr" dir="${t.dir}" lang="${L}">${body[i]}</div></div></div>`).join('');
+ for(const b of $('jump').children)b.setAttribute('aria-pressed',+b.dataset.n==N)}
+const SET=[['a5','بداية ممتازة','5 أيام ورا بعض في الميعاد'],['a10','ثبات','10 أيام ورا بعض'],['a20','محترف الالتزام','20 يوم ورا بعض'],['a50','أستاذ الالتزام','50 يوم ورا بعض'],['s1','روح الفريق','أول مرة تساعد زميلك'],['s5','زميل خدوم','ساعدت 5 مرات'],['s10','داعم الفريق','ساعدت 10 مرات'],['s25','بطل التعاون','ساعدت 25 مرة'],['mo','شهر كامل','من غير تأخير ولا غياب'],['nb','رقم جديد','كسرت رقم السنة اللي فاتت']];
+function drawSet(t){const ls=L=='ar'?[['mo','شهر كامل','يناير 2027، بلا تأخير ولا غياب'],['a20','محترف الالتزام','20 يوم عمل متتالية بالحضور في الموعد.'],['s1','روح الفريق','ساعد زميلًا بإتمام تبديل شيفت ناجح.'],['a50','أستاذ الالتزام','لم تحصل عليه بعد',1]]:[['mo','Full month','January 2027, never late or absent'],['a20','Attendance Pro','20 consecutive working days on time.'],['s1','Team Player','Helped a teammate with a shift swap.'],['a50','Attendance Master','Not earned yet',1]];
+ $('set').innerHTML=SET.map(x=>`<div>${bdg(x[0],104)}<b>${x[1]}</b><span>${x[2]}</span></div>`).join('');
+ $('P').dir=t.dir;$('P').lang=L;$('P').innerHTML=`<section class="card">${head(t,30)}${ls.map(x=>`<div class="bg">${bdg(x[0],50,x[3])}<div><b>${x[1]}</b><span class="sub">${x[2]}</span></div></div>`).join('')}</section><div class="yr"><div>${t.h}<b>4</b></div><p>${['a20','a10','a5','s1'].map(k=>bdg(k,38)).join('')}</p></div>`}
+$('old').onclick=e=>{emoji=1-emoji;e.currentTarget.setAttribute('aria-pressed',!!emoji);draw()};
+$('jump').innerHTML=[[0,'أول السنة'],[4,'فاضل يوم'],[18,'قرب من الاتنين'],[23,'وصل لرقمه'],[24,'كسر الرقم'],[50,'خد كل الإنجازات']].map(x=>`<button type="button" data-n="${x[0]}">${x[1]}</button>`).join('');
+$('jump').onclick=e=>{const b=e.target.closest('button');if(b){N=+b.dataset.n;draw()}};
+$('days').oninput=e=>{N=+e.target.value;draw()};
+$('lang').onclick=e=>{L=L=='ar'?'en':'ar';e.currentTarget.setAttribute('aria-pressed',L=='en');draw()};
+$('dark').onclick=e=>{e.currentTarget.setAttribute('aria-pressed',document.body.classList.toggle('dk'))};
+document.documentElement.lang='ar';document.documentElement.dir='rtl';draw()}
+</script>
