@@ -370,3 +370,35 @@ the season view, a colleague's profile, the Year in review card and the road. `a
 - A year of days for 500 people in one cron run kept every day's hours in memory: given back after each batch.
 - A day reset by an administrator, a record moved from last year and a correction while Achievements is off clear the kept best too.
 - "A new streak has started" no longer shows at 0 days; a plan that could not be read hides the road.
+
+## Release 4: the full month badge (3.31.219, base 3.31.218)
+
+Mockup: `docs/mockups/achievements-month/index.html` (https://claude.ai/artifact/8kszEnAHKUixUvUyeanYkX).
+
+### Design (the architect's, 2026-12-25, shortened)
+
+**Data.** Definition `month-full` (category `month`, rule `full_month`, threshold 10, 📅, sort 46), made when the first one is given, like
+`new-best`; never category `attendance`, whose thresholds are streaks. The award's `period` is the month (`2027-01`), `metric_value` the worked
+days. No schema change. Options: `ews_achievements_full_month` (off), `ews_achievements_full_month_from` (the first month),
+`ews_achievements_month_state` (where the daily pass is).
+
+**What a 7-character period breaks:** `achievement_blocking_sql()` and `achievements_not_awarded()` (January would block February),
+`award_achievement()` (writes only the year) and `achievement_awarded()` (once for life), the admin page's total (keyed by badge), the wp-admin
+employee profile (the same row twelve times, no month), the audit's text, and the icon strips. `Season::group()`, `Season::held()`, the Year
+card and the delete link work as they are.
+
+**Evaluation.** An hourly event, one pass a site day from 9:00, on days 1–10, over the active people 100 at a time, under a lock, resumed from a
+cursor after 20 seconds. The unique key and one read keep it to one badge. A failed read does not move the cursor.
+- A clean month is given on the 1st. A night shift of the last day still running: the next day.
+- A day corrected on days 1–10 gives the month at once (`achievement_day_corrected()`), from the 11th on nothing.
+- After the 10th one closing pass gives what a site whose cron stood still has missed (until the end of the month), without people who have an
+  attendance row made after the 10th.
+- A badge given stays, also when a record is changed afterwards; an administrator can delete it.
+- Archived people and people whose attendance is off: nothing. Joined in the month: 10 worked days are enough.
+
+**Rule** (`src/Achievements/MonthRules.php`, pure): the days of `StreakRules`: no BREAK, and at least 10 COUNT. A worked day off is not counted.
+
+**Off:** no event, no definition, the same HTML. The switch is read before the date, so Golden does not depend on the day of the month.
+
+**Risks.** Everybody's notice comes on the 1st. Changing holidays, shifts or working days on days 1–10 changes the verdict. An employee may ask
+for a correction for 7 days only, so an older forgotten Sign Out is fixed by an administrator.
