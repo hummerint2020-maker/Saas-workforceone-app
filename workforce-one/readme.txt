@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.216
+Stable tag: 3.31.217
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.217 =
+* New, off by default: Year in review. From 1 to 31 January My Profile opens with a card about the year that ended, and a button on the Dashboard points to it once.
 
 = 3.31.216 =
 * Achievements: a yearly season (off by default), and from 1 January 2027 leaves and holidays no longer end a streak while a late Sign In does.

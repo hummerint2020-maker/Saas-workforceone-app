@@ -211,3 +211,28 @@
 .wfo-theme-seg span{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 6px;border-radius:calc(var(--wfo-r-ctl) - 4px);font-size:13px;font-weight:600;color:var(--wfo-muted);cursor:pointer;text-align:center}
 .wfo-theme-seg input:checked+span{background:var(--wfo-surface);color:var(--wfo-ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .wfo-theme-seg input:focus-visible+span{outline:2px solid var(--wfo-pri);outline-offset:1px}
+
+/* Year in review (3.31.217): January, first on the page */
+.wfo-app .wfo-profile .wfo-yr{position:relative;box-sizing:border-box;padding:22px 24px;border-radius:var(--wfo-r-card);background:var(--wfo-hero);color:#fff;overflow:hidden;scroll-margin-top:16px}
+.wfo-app .wfo-profile .wfo-yr:focus{outline:none}
+.wfo-yr>svg{position:absolute;inset-inline-end:8px;top:-4px;width:170px;height:auto;pointer-events:none}
+[dir=rtl] .wfo-yr>svg{transform:scaleX(-1)}
+.wfo-app .wfo-profile .wfo-yr h2,.wfo-app .wfo-profile .wfo-yr p{position:relative;max-width:calc(100% - 180px);color:#fff}
+.wfo-app .wfo-profile .wfo-yr h2{font-size:20px;font-weight:600;line-height:1.35}
+.wfo-app .wfo-profile .wfo-yr .wfo-yr-since{margin-top:2px;font-size:13px;opacity:.9}
+.wfo-app .wfo-profile .wfo-yr .wfo-yr-days{max-width:none;margin-top:22px}
+.wfo-yr-days strong{display:block;white-space:nowrap;font-size:clamp(64px,20vw,92px);font-weight:700;line-height:1;color:var(--wfo-hl)}
+.wfo-yr-days span{font-size:17px;font-weight:600}
+.wfo-yr dl{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
+.wfo-yr dl>div{flex:1 1 130px;min-width:0;box-sizing:border-box;padding:12px 14px;border-radius:var(--wfo-r-sm);background:rgba(10,14,40,.28)}
+.wfo-yr dt{font-size:13px;opacity:.92}
+.wfo-yr dd{margin:2px 0 0;font-size:24px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.wfo-yr dl>.wfo-yr-badges{flex:1 1 100%}
+@media (min-width:760px){.wfo-yr dl>.wfo-yr-badges{flex:2 1 260px}}
+.wfo-yr .wfo-yr-badges dd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wfo-yr-icons{display:flex;align-items:center;gap:6px}
+.wfo-yr-icons i{font-style:normal}
+.wfo-yr-icons small{font-size:14px}
+.wfo-app .wfo-profile .wfo-yr .wfo-yr-end{max-width:none;margin-top:16px;font-size:14px}
+@media (max-width:360px){.wfo-yr>svg{width:130px}.wfo-app .wfo-profile .wfo-yr{padding:20px 16px}.wfo-app .wfo-profile .wfo-yr h2,.wfo-app .wfo-profile .wfo-yr p{max-width:calc(100% - 125px)}}
+@media print{.wfo-app .wfo-profile .wfo-yr{-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}}

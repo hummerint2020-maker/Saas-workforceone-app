@@ -160,7 +160,7 @@ trait EWS_App_Layout_Trait {
         $bar=\WorkforceOne\Ui\MobileBar::split($mobile);
         $clock=$bar['center']&&$emp?\WorkforceOne\Ui\MobileBar::clockState($this->today_events((int)$emp->id),true):'';
         $occ=$this->occasion_frame($active);   // Occasions (3.31.145): all '' while off
-        return $this->render_template('app/layout',['occasion'=>$occ,
+        return $this->render_template('app/layout',['occasion'=>$occ,'year_button'=>$this->achievement_year_button($active),   // Year in review (3.31.217): '' while off
             'title'=>$title,'body'=>$body,'active'=>$active,'skeleton'=>$this->skeleton_enabled(),'theme'=>$this->app_theme(),'greeting'=>$this->app_header_greeting,'desktop_items'=>$desktop,'mobile_items'=>$mobile,'bar'=>$bar,'clock_state'=>$clock,
             // The built-in tagline is translated; one typed in Appearance is shown as entered.
             'company_name'=>$look['company_name'],'app_name'=>$look['app_name'],'logo_url'=>$look['logo_url'],

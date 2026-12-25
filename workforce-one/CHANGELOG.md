@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.31.217
+### Year in review (owner, 2026-12-24 and 25; docs/tasks/achievements-season.md)
+- New switch, off by default: **Year in review** (Achievements). From 1 to 31 January a card at the top of My Profile, for the person only: days
+  present in the year that ended, the longest streak, how often they helped a colleague, and the badges.
+- **A button on the Dashboard, once:** on the first day the person opens it in the new year. It leads to the card, and is gone once the card was
+  seen or that day is over, on every device.
+- Days present are those of the reports (no day off, no holiday). The longest streak is by the rules of 2027, also for 2026. A figure of 0 is left
+  out; someone with no attendance in the year gets neither the card nor the button; someone who started later reads "Since <date>".
+- The administrator can preview it before January with their own figures, from the same page; nothing is saved.
+
+### Internal
+- `src/Achievements/YearCard.php`, `includes/trait-achievements-year.php`, `StreakRules::longest()`; user meta `ews_year_card`. No schema change.
+
 ## 3.31.216
 ### Achievements for the new year (owner, 2026-12-24; docs/tasks/achievements-season.md)
 - New switch, off by default: **Yearly season** (Achievements). Every badge can be earned again each year, counted from 1 January; the badges of

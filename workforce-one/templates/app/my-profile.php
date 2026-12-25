@@ -24,6 +24,7 @@
  * @var array<int,array{date:string,in:string,out:string,total:string,status:string}> $recent
  * @var int $year
  * @var array<int,array{name:string,entitlement:float,available:float,used:float,pending:float}> $leave_balances
+ * @var string $year_card              Year in review (3.31.217): the rendered card, '' while off and outside January
  * @var object[]|null $achievements    null = Achievements switched off
  * @var array{year:int,count:int,html:string}|null $achievements_season  by season (3.31.216); null = the plain list
  * @var string $display_image
@@ -70,6 +71,7 @@ $filters = ['all' => __('All', 'workforce-one'), 'Men' => __('Men', 'workforce-o
 ?>
 <div class="ews-my-profile wfo-profile">
     <?php if ($notice !== ''): ?><div class="ews-profile-notice wfo-profile-notice<?php echo $notice_ok ? '' : ' error'; ?>" role="status"><?php echo Icons::svg($notice_ok ? 'check' : 'alert', 18, 2.2); ?><span><?php echo esc_html($notice); ?></span></div><?php endif; ?>
+<?php if (!empty($year_card)) echo $year_card; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- templates/app/achievements-year.php escapes it ?>
 
     <section class="wfo-profile-hero" aria-label="<?php esc_attr_e('My Profile', 'workforce-one'); ?>">
         <div class="wfo-profile-photo">

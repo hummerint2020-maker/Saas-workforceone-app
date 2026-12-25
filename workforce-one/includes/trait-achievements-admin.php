@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-use WorkforceOne\Achievements\{ManualGrant,Season};
+use WorkforceOne\Achievements\{ManualGrant,Season,YearCard};
 
 /**
  * wp-admin "Achievements": feature switch, progress overview, manual grants, and removing an award
@@ -57,7 +57,9 @@ trait EWS_Achievements_Admin_Trait {
         }
         $error=sanitize_key($_GET['achievement_error']??'');
         $this->print_template('admin/achievements',[
-            'enabled'=>$enabled,'season'=>(bool)$this->option('ews_achievements_season'),'season_from'=>$this->achievement_season_from()?:$this->achievement_season_next(),'search'=>$search,'progress_type'=>$type,'stats'=>$stats,'rows'=>$rows,'employees'=>$employees,
+            'enabled'=>$enabled,'season'=>(bool)$this->option('ews_achievements_season'),'season_from'=>$this->achievement_season_from()?:$this->achievement_season_next(),'year_card'=>(bool)$this->option('ews_achievements_year_card'),'year_next'=>YearCard::next(current_time('Y-m-d')),
+            'year_preview'=>$enabled&&$this->current_employee()?add_query_arg('wfo_year_preview','1',$this->app_home_url()):'',
+            'search'=>$search,'progress_type'=>$type,'stats'=>$stats,'rows'=>$rows,'employees'=>$employees,
             // Manual grants are stored as definitions too; they are not automatic achievements.
             'automatic'=>array_values(array_filter($defs,function($d){return $d->rule_type!=='manual';})),
             'icons'=>ManualGrant::ICONS,'styles'=>ManualGrant::STYLES,
@@ -83,6 +85,14 @@ trait EWS_Achievements_Admin_Trait {
                 update_option('ews_achievements_season',$on,false);
                 if($on)$this->achievements_season_started();
                 $this->audit('achievement_season_update','settings',0,$on?'on, first season '.(int)$this->option('ews_achievements_season_from'):'off');
+            }
+        }
+        // The same for the Year in review card (3.31.217).
+        if(!empty($_POST['year_card_shown'])){
+            $on=!empty($_POST['achievements_year_card']);
+            if($on!==(bool)$this->option('ews_achievements_year_card')){
+                update_option('ews_achievements_year_card',$on,false);
+                $this->audit('achievement_year_card_update','settings',0,$on?'enabled':'disabled');
             }
         }
         $this->achievements_admin_redirect(['achievement_notice'=>'saved']);

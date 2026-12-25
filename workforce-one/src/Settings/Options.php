@@ -199,6 +199,7 @@ final class Options
         'ews_achievements_season' => ['group' => 'features', 'label' => 'Achievements: a new season every year', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-achievements'],
         'ews_achievements_season_from' => ['group' => 'features', 'label' => 'Achievements: the first season\'s year (set when it is turned on)', 'kind' => 'int', 'default' => 0, 'internal' => true],
         'ews_achievements_season_off' => ['group' => 'features', 'label' => 'Achievements: the day the season was turned off', 'kind' => 'text', 'default' => '', 'internal' => true],
+        'ews_achievements_year_card' => ['group' => 'features', 'label' => 'Achievements: Year in review card in January', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-achievements'],
         'ews_feature_achievements' => ['group' => 'features', 'label' => 'Achievements', 'kind' => 'bool', 'default' => true, 'page' => 'ews31-achievements'],
         'ews_feature_recognition' => ['group' => 'features', 'label' => 'Recognition', 'kind' => 'bool', 'default' => true, 'page' => 'ews31-features'],
         'ews_recognition_allow_kudos' => ['group' => 'features', 'label' => 'Kudos between colleagues', 'kind' => 'bool', 'default' => true, 'page' => 'ews31-features'],
