@@ -1,0 +1,112 @@
+<title>أيام المكتب</title>
+<meta name="claude:search" content="Mockup of a manager's report in an employee app: which people owe make-up office days, since when and how long they have left. A phone and a wide table show the same report side by side; tapping a person opens eight weeks of attendance and the reason of each owed day, and a day can be forgiven with a written reason. Buttons step through the weeks, filter, and change the language and the dark look. Deep blue band, purple app screens.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1430);--ink:light-dark(#13235B,#eef0ff);--mut:light-dark(#4d567a,#b3b9dc);--line:light-dark(#dfe2f0,#333d78);--soft:light-dark(#EEF6FF,#1a2149);--band:light-dark(#BFE3FF,#1d3a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 Alexandria,system-ui,Tahoma,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:auto}.alt{background:var(--soft)}
+.top{background:var(--band);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2rem)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.2;margin:0 0 8px;font-weight:800}h2{font-size:clamp(23px,3vw,30px);line-height:1.3;margin:0 0 6px}h1+p,h2+p{max-width:64ch;margin:0 0 22px}
+button,select,input{font:inherit}button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #5B3FD9;outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:28px;background:var(--bg);border-radius:18px;padding:14px 16px}
+.ctl button{font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:none;color:var(--ink);border-radius:12px}.ctl [aria-pressed=true]{background:var(--ink);color:var(--bg)}.ctl button:disabled{opacity:.35;cursor:default}
+.ctl output{font-weight:700;flex:1 1 210px}
+.row{display:grid;grid-template-columns:minmax(0,374px) minmax(0,1fr);gap:32px;align-items:start}@media(max-width:900px){.row{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}figcaption{margin-bottom:12px}figcaption b{display:block;font-size:19px}figcaption span{font-size:15px}
+.app{--s:#fff;--b:#F3F4FA;--i:#141A33;--m:#5F6584;--l:#E3E5F0;--p:#5B3FD9;--ps:#EBE8FA;--w:#8A4F00;--ws:#FFF2DE;--g:#0F6B43;--gs:#E3F5EB;--r:#B3261E;--rs:#FDECEA;color-scheme:light;background:var(--b);color:var(--i);font-size:14px;line-height:1.5}
+.dk .app{--s:#1B2145;--b:#11162F;--i:#F1F2FF;--m:#B0B6DA;--l:#323A6C;--p:#B3A2FF;--ps:#2C2763;--w:#FFD48A;--ws:#46371B;--g:#7FE0B2;--gs:#173B33;--r:#FFB0A8;--rs:#4A2130;color-scheme:dark}
+.ph{max-width:374px;margin:auto;background:#0b0e1f;border-radius:38px;padding:10px;box-shadow:0 24px 48px rgba(19,35,91,.28)}.dk .ph,.dk .win{box-shadow:0 0 0 2px #3a4480}
+.ph .app{border-radius:29px;overflow:hidden;padding:16px 12px}.win{border-radius:18px;overflow:hidden;box-shadow:0 24px 48px rgba(19,35,91,.22)}.win .app{padding:22px}
+.rh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}.rh b{font-size:19px;display:block;line-height:1.3}.sub{color:var(--m);font-size:13px}
+.x{border:1px solid var(--l);background:var(--s);color:var(--i);border-radius:12px;min-height:40px;padding:0 14px;font-weight:600;flex:none}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.kp div{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--m)}.kp strong{display:block;font-size:26px;line-height:1.15;color:var(--i);font-weight:800}.kp .r strong{color:var(--r)}
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.fl button,.fl select{min-height:40px;border-radius:99px;border:1px solid var(--l);background:var(--s);color:var(--i);padding:0 14px;font-size:14px;font-weight:600}.fl [aria-pressed=true]{background:var(--p);border-color:var(--p);color:#fff}.dk .fl [aria-pressed=true]{color:#11162F}.fl select{font-size:16px;font-weight:500}
+.pc{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:start;background:var(--s);color:inherit;border:1px solid var(--l);border-radius:16px;padding:12px;margin-bottom:8px}
+.pc[aria-expanded=true]{border-color:var(--p);box-shadow:0 0 0 1px var(--p)}
+.owe{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:800;line-height:1;background:var(--ps);color:var(--p)}.owe.r{background:var(--rs);color:var(--r)}.owe.w{background:var(--ws);color:var(--w)}.owe.g{background:var(--gs);color:var(--g)}
+.pc b{font-size:15px;display:block}.tag{border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;background:var(--ps);color:var(--p);white-space:nowrap}.tag.r{background:var(--rs);color:var(--r)}.tag.w{background:var(--ws);color:var(--w)}.tag.g{background:var(--gs);color:var(--g)}
+.dt{background:var(--s);border:1px solid var(--l);border-radius:16px;padding:14px;margin:0 0 12px}.dt h3{margin:0 0 8px;font-size:15px}
+.wk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:0 0 14px;padding:0;list-style:none;text-align:center;font-size:13px}.ph .wk{grid-template-columns:repeat(4,minmax(0,1fr))}.wk li{background:var(--b);border-radius:10px;padding:7px 0 5px;color:var(--m)}.wk strong{display:block;font-size:19px;line-height:1.2;color:var(--i)}.wk .s{background:var(--rs)}.wk .s strong{color:var(--r)}.wk .p{background:var(--gs)}.wk .p strong{color:var(--g)}.wk .t{background:var(--ws)}.wk .t strong{color:var(--w)}
+.db{list-style:none;margin:0;padding:0}.db li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--l)}.db li>div{flex:1 1 170px}.db b{display:block}.db .off b{text-decoration:line-through;color:var(--m)}
+.fg{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}.fg input{flex:1 1 150px;font-size:16px;min-height:44px;border:1px solid var(--m);border-radius:12px;background:var(--s);color:var(--i);padding:0 12px}.pri{background:var(--p);color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600}.dk .pri{color:#11162F}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--s);border:1px solid var(--l);border-radius:14px}th{font-size:13px;font-weight:600;color:var(--m);text-align:start;padding:10px 12px;white-space:nowrap}td{padding:10px 12px;border-top:1px solid var(--l);vertical-align:middle}td .owe{width:36px;height:36px;font-size:18px;border-radius:11px}
+tr.go{cursor:pointer}tr.go:hover td{background:var(--b)}td button.nm{background:none;border:0;color:inherit;font-weight:600;padding:8px 0;text-align:start}td .dt{border:0;padding:6px 0;margin:0}
+.none{text-align:center;padding:26px 10px;color:var(--m)}
+.nt{background:var(--s);border-radius:18px;padding:16px;display:flex;gap:12px}.nt i{font-style:normal;width:40px;height:40px;border-radius:12px;background:var(--ps);color:var(--p);display:grid;place-items:center;flex:none}.nt b{display:block;font-size:15px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 40px;margin:0}.rules dt{font-weight:700;font-size:18px}.rules dd{margin:2px 0 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px;align-items:start}
+.adm{background:#fff;color:#1d2327;border:1px solid #c3c4c7;border-radius:8px;padding:18px 22px;direction:ltr;text-align:left;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}.adm label{display:flex;gap:12px;padding:11px 0;align-items:center}.adm label+label{border-top:1px solid #e2e4e7}.adm label>span{flex:1}.adm small{display:block;color:#50575e;font-size:13px}.adm input[type=checkbox]{width:20px;height:20px;accent-color:#2271b1}.adm input[type=number]{width:70px;min-height:36px;font-size:16px;border:1px solid #8c8f94;border-radius:4px;padding:0 8px}.adm select{min-height:36px;font-size:16px;border:1px solid #8c8f94;border-radius:4px;background:#fff;color:inherit}
+</style>
+<div class="band top"><div class="in">
+<h1>أيام المكتب</h1>
+<p>ريبورت بيفتكر بدالكم: مين عليه أيام مكتب تعويض، ومن إمتى، وفاضله قد إيه. الأسماء والأرقام تجريبية، بس الحساب شغال بجد: غيّر الأسبوع وشوف الأيام بتتسدد إزاي.</p>
+<div class="ctl"><button id="pv" aria-label="الأسبوع السابق">الأسبوع اللي قبله</button><output id="wko"></output><button id="nx">الأسبوع اللي بعده</button><button id="lang" aria-pressed="false">الشاشات بالإنجليزي</button><button id="dark" aria-pressed="false">الوضع الداكن</button></div>
+<div class="row"><figure><figcaption><b>على الموبايل</b><span>دوس على أي اسم تشوف الأسباب.</span></figcaption><div class="ph"><div class="app" id="A"></div></div></figure>
+<figure><figcaption><b>على الكمبيوتر</b><span>نفس الريبورت، جنب باقي الريبورتات.</span></figcaption><div class="win"><div class="app" id="B"></div></div></figure></div>
+</div></div>
+<div class="band"><div class="in"><h2>القاعدة اللي بيحسب بيها</h2><p>زي ما اتفقنا، ومعاها اللي افترضته أنا في الحالات الصغيرة.</p>
+<dl class="rules"><div><dt>المطلوب يومين في الأسبوع</dt><dd>الإجازة بتقلل المطلوب. أسبوع كله إجازة مفيش فيه مطلوب.</dd></div><div><dt>يوم ناقص = يوم تعويض</dt><dd>بيتحسب آخر الأسبوع، مش قبل كده.</dd></div><div><dt>تأخير بعد السماح = يوم تعويض</dt><dd>أول تأخير في الشهر بيعدّي. ويوم التأخير نفسه بيتحسب من اليومين.</dd></div><div><dt>التعويض يوم زيادة عن اليومين</dt><dd>في أي أسبوع، وبيسدد أقدم يوم الأول.</dd></div><div><dt>المهلة 4 أسابيع</dt><dd>بعدها يظهر «متأخر» ويفضل عليه. المهلة بتطول بأسابيع الإجازة.</dd></div><div><dt>مفيش يوم مقدّم</dt><dd>نزل 3 أيام ومش عليه حاجة؟ مابيتحسبش لبعدين.</dd></div></dl></div></div>
+<div class="band alt"><div class="in"><div class="two"><div><h2>إشعار أول الأسبوع</h2><p>لصاحب الصلاحية بس، ومرة واحدة. مفيش حد عليه أيام؟ مفيش إشعار.</p><div class="ph"><div class="app" id="N"></div></div></div>
+<div><h2>عند الأدمن</h2><p>مقفول في الأول. ولما يتفتح بيبدأ العدّ من أسبوع جديد.</p><div class="adm"><label><input type="checkbox" id="a1"><span>Office days report<small>Who owes office days, since when, and why.</small></span></label><label><span>Office days a week<small>One person can have another number.</small></span><input type="number" id="a2" value="2" min="1" max="5"></label><label><span>Weeks to make a day up</span><input type="number" id="a3" value="4" min="1" max="12"></label><label><input type="checkbox" id="a4" checked><span>The first late day of a month is let go</span></label></div>
+<div class="adm" style="margin-top:14px"><label><span><b>Roles &amp; Permissions</b><small>Office days report</small></span><select id="a5"><option>No access</option><option selected>Own team</option><option>Whole company</option></select></label></div></div></div></div></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const D0=Date.UTC(2026,10,1,12),DAY=864e5,at=(w,d)=>D0+(w*7+d)*DAY;
+/* one entry a week: the office days as day of the week (0 = Sunday) and, after a dot, minutes late past the grace; V = a week on leave */
+const P=[
+ {n:['أحمد سامي','Ahmed Samy'],t:0,w:['1 3','2','0 3','1 4','2.12 4','1 3','0 2.25','1 3']},
+ {n:['منى عادل','Mona Adel'],t:1,w:['0 2','1 3','1 3','0 2','3','1 2','0 4','1 3']},
+ {n:['يوسف نبيل','Youssef Nabil'],t:0,w:['1 2','0 3','2 4','1 3','','V','0 1 3','2 4']},
+ {n:['كريم حسن','Karim Hassan'],t:2,w:['0 1','2 3','1 4','3','2.9 3','1 3','0 2 4','1.18 3']},
+ {n:['سارة محمود','Sara Mahmoud'],t:1,w:['1 4','0 2','1 3','2 4','0 1','3','1 2','0 3']},
+ {n:['ليلى ماجد','Laila Maged'],t:2,w:['0 3','1 2','4','0 2','1 2 3','0 4','2 3','1 4']},
+ {n:['هدى فؤاد','Hoda Fouad'],t:1,w:['2 3','1.6 4','0 2','1 3','0 3','2 4','1 2','0 3']},
+ {n:['عمر طارق','Omar Tarek'],t:0,w:['0 1','2 4','1 3','0 2','1 4','2 3','0 1 4','1 2']}];
+const T={ar:{dir:'rtl',loc:'ar-EG-u-nu-latn',teams:['المبيعات','خدمة العملاء','المخازن'],h:'أيام المكتب',upto:d=>`حتى نهاية ${d}`,xl:'Excel',k:['عليهم أيام','متأخرون عن المهلة','عوّضوا هذا الشهر'],f:['عليهم أيام','متأخر','الكل'],all:'كل الفرق',th:['الموظف','عليه','منذ','المهلة','السبب','هذا الأسبوع'],
+ late:'متأخر',left:n=>n==0?'اليوم آخر يوم':n==1?'باقي يوم':n==2?'باقي يومان':n<11?`باقي ${n} أيام`:`باقي ${n} يومًا`,ok:'لا شيء عليه',since:d=>`منذ ${d}`,rs:'يوم ناقص',rl:m=>`تأخر ${m} دقيقة`,mix:'نقص وتأخير',wks:'آخر الأسابيع: أيام المكتب',lv:'إجازة',ow:'الأيام التي عليه',dl:d=>`المهلة حتى ${d}`,wk:d=>`أسبوع ${d}`,fg:'سامحه',why:'السبب',sv:'حفظ',fgd:x=>`تمت المسامحة: ${x}`,free:(d,m)=>`${d}: تأخر ${m} دقيقة، وهي أول مرة في الشهر فلم تُحسب`,pd:(a,b)=>`${a}: تم تعويضه في أسبوع ${b}`,no:'لا أحد هنا',nt:n=>[n==1?'شخص واحد عليه أيام مكتب':n==2?'شخصان عليهما أيام مكتب':`${n} أشخاص عليهم أيام مكتب`,'افتح التقرير لترى من، ومنذ متى.','الأحد 9:00 ص'],of:(a,b)=>`${a} من ${b}`},
+en:{dir:'ltr',loc:'en-GB',teams:['Sales','Customer care','Warehouse'],h:'Office days',upto:d=>`Up to the end of ${d}`,xl:'Excel',k:['Owe days','Past their time','Made up this month'],f:['Owe days','Overdue','Everyone'],all:'All teams',th:['Employee','Owes','Since','Time left','Why','This week'],
+ late:'Overdue',left:n=>n==0?'Last day today':n+(n==1?' day left':' days left'),ok:'Owes nothing',since:d=>`Since ${d}`,rs:'One day short',rl:m=>`${m} min late`,mix:'Short and late',wks:'The last weeks: office days',lv:'Leave',ow:'The days owed',dl:d=>`Until ${d}`,wk:d=>`Week of ${d}`,fg:'Forgive',why:'Reason',sv:'Save',fgd:x=>`Forgiven: ${x}`,free:(d,m)=>`${d}: ${m} min late, the first of the month, not counted`,pd:(a,b)=>`${a}: made up in the week of ${b}`,no:'Nobody here',nt:n=>[n==1?'1 person owes office days':`${n} people owe office days`,'Open the report to see who, and since when.','Sunday 9:00 am'],of:(a,b)=>`${a} of ${b}`}};
+let L='ar',W=7,F=0,TM=-1,open=0,asking='',forgiven={};
+const need=()=>Math.max(1,+$('a2').value||2),weeks=()=>Math.max(1,+$('a3').value||4);
+const fmt=t=>new Date(t).toLocaleDateString(T[L].loc,{day:'numeric',month:'short',timeZone:'UTC'});
+function ledger(p,i){const now=at(W,4),debts=[],free=[],wk=[],months={};
+ for(let w=0;w<=W;w++){const raw=p.w[w];if(raw==='V'){debts.forEach(d=>{if(!d.paid)d.due+=7*DAY});wk.push({v:1,w});continue}
+  const days=raw?raw.split(' ').map(x=>{const [d,m]=x.split('.');return {t:at(w,+d),m:+m||0}}):[];let late=0;
+  days.forEach(d=>{if(!d.m)return;const k=new Date(d.t).getUTCMonth();if($('a4').checked&&!months[k]){months[k]=1;free.push(d);return}late++;debts.push({t:d.t,m:d.m,due:d.t+weeks()*7*DAY,id:i+'-'+w+'-'+d.t})});
+  let extra=days.length-need();for(let s=0;s<-extra;s++)debts.push({t:at(w,4),due:at(w,4)+weeks()*7*DAY,id:i+'-'+w+'-s'+s,w});
+  let paid=0;for(;extra>0;extra--){const d=debts.filter(d=>!d.paid&&!forgiven[d.id]).sort((a,b)=>a.t-b.t)[0];if(!d)break;d.paid=at(w,0);paid++}
+  wk.push({w,n:days.length,short:days.length<need(),late,paid})}
+ const own=debts.filter(d=>!d.paid&&!forgiven[d.id]).sort((a,b)=>a.t-b.t);own.forEach(d=>d.left=Math.round((d.due-now)/DAY));
+ return {p,i,wk,own,free,paid:debts.filter(d=>d.paid),forg:debts.filter(d=>!d.paid&&forgiven[d.id]),over:own.filter(d=>d.left<0).length,left:own.length?Math.min(...own.map(d=>d.left)):1e9}}
+const tone=r=>!r.own.length?'g':r.over?'r':r.left<=7?'w':'';
+const time=(t,d)=>d<0?t.late:t.left(d);
+const why=(t,r)=>{const s=r.own.some(d=>!d.m),l=r.own.some(d=>d.m);return s&&l?t.mix:l?t.rl(r.own.find(d=>d.m).m):s?t.rs:'—'};
+function detail(t,r,k){return `<div class="dt"><h3>${t.wks}</h3><ul class="wk">${r.wk.map(w=>`<li class="${w.v?'':w.paid?'p':w.short?'s':w.late?'t':''}"><strong>${w.v?'–':w.n}</strong>${w.v?t.lv:new Date(at(w.w,0)).getUTCDate()+'/'+(new Date(at(w.w,0)).getUTCMonth()+1)}</li>`).join('')}</ul>
+ ${r.own.length||r.forg.length?`<h3>${t.ow}</h3>`:''}<ul class="db">${r.own.map(d=>`<li><div><b>${d.m?t.rl(d.m)+' · '+fmt(d.t):t.rs+' · '+t.wk(fmt(at(d.w,0)))}</b><span class="sub">${t.dl(fmt(d.due))}</span></div><span class="tag ${d.left<0?'r':d.left<=7?'w':''}">${time(t,d.left)}</span>${asking===k+d.id?`<form class="fg" data-id="${d.id}"><input id="why-${k}" aria-label="${t.why}" placeholder="${t.why}" maxlength="120" required><button class="pri">${t.sv}</button></form>`:`<button class="x" data-ask="${k+d.id}">${t.fg}</button>`}</li>`).join('')}${r.forg.map(d=>`<li class="off"><div><b>${d.m?t.rl(d.m)+' · '+fmt(d.t):t.rs+' · '+fmt(d.t)}</b><span class="sub">${esc(t.fgd(forgiven[d.id]))}</span></div></li>`).join('')}${r.paid.map(d=>`<li><span class="sub">✓ ${t.pd((d.m?t.rl(d.m):t.rs)+' · '+fmt(d.t),fmt(d.paid))}</span></li>`).join('')}${r.free.map(d=>`<li><span class="sub">${t.free(fmt(d.t),d.m)}</span></li>`).join('')}</ul></div>`}
+function draw(){const t=T[L],all=P.map(ledger),mon=new Date(at(W,4)).getUTCMonth();
+ const inTeam=all.filter(r=>TM<0||r.p.t===TM),list=inTeam.filter(r=>F===2||(F===1?r.over:r.own.length)).sort((a,b)=>b.over-a.over||a.left-b.left||b.own.length-a.own.length);
+ const made=inTeam.reduce((n,r)=>n+(r.paid.some(d=>new Date(d.paid).getUTCMonth()===mon)?1:0),0);
+ const head=`<div class="rh"><div><b>${t.h}</b><span class="sub">${t.upto(fmt(at(W,4)))}</span></div><button class="x" type="button">${t.xl}</button></div><div class="kp"><div><strong>${inTeam.filter(r=>r.own.length).length}</strong>${t.k[0]}</div><div class="r"><strong>${inTeam.filter(r=>r.over).length}</strong>${t.k[1]}</div><div><strong>${made}</strong>${t.k[2]}</div></div>`;
+ const fl=k=>`<div class="fl">${t.f.map((x,i)=>`<button type="button" data-f="${i}" aria-pressed="${F===i}">${x}</button>`).join('')}<select id="tm-${k}" aria-label="${t.all}"><option value="-1">${t.all}</option>${t.teams.map((x,i)=>`<option value="${i}"${TM===i?' selected':''}>${x}</option>`).join('')}</select></div>`;
+ const nm=r=>r.p.n[L=='ar'?0:1];
+ for(const k of 'ABN'){$(k).dir=t.dir;$(k).lang=L}
+ $('A').innerHTML=head+fl('A')+(list.map(r=>`<button type="button" class="pc" data-p="${r.i}" aria-expanded="${open===r.i}"><span class="owe ${tone(r)}">${r.own.length}</span><span><b>${nm(r)}</b><span class="sub">${r.own.length?t.since(fmt(r.own[0].t)):t.teams[r.p.t]}</span></span><span class="tag ${tone(r)}">${r.own.length?time(t,r.left):t.ok}</span></button>${open===r.i?detail(t,r,'A'):''}`).join('')||`<p class="none">${t.no}</p>`);
+ $('B').innerHTML=head+fl('B')+`<div class="tw"><table><thead><tr>${t.th.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${list.map(r=>{const w=r.wk[r.wk.length-1];return `<tr class="go" data-p="${r.i}"><td><button type="button" class="nm" aria-expanded="${open===r.i}">${nm(r)}</button><br><span class="sub">${t.teams[r.p.t]}</span></td><td><span class="owe ${tone(r)}">${r.own.length}</span></td><td>${r.own.length?fmt(r.own[0].t):'—'}</td><td><span class="tag ${tone(r)}">${r.own.length?time(t,r.left):t.ok}</span></td><td>${why(t,r)}</td><td>${w.v?t.lv:t.of(w.n,need())}</td></tr>${open===r.i?`<tr><td colspan="6">${detail(t,r,'B')}</td></tr>`:''}`}).join('')||`<tr><td colspan="6" class="none">${t.no}</td></tr>`}</tbody></table></div>`;
+ const n=t.nt(all.filter(r=>r.own.length).length);$('N').innerHTML=`<div class="nt"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-3v19M12 8h8v13M2 21h20M7.5 8h1M7.5 12h1M7.5 16h1M15.5 12h1M15.5 16h1"/></svg></i><div><b>${n[0]}</b><span class="sub">${n[1]}<br>${n[2]}</span></div></div>`;
+ $('wko').textContent=`آخر أسبوع: ${new Date(at(W,0)).getUTCDate()} لـ ${new Date(at(W,4)).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'UTC'})}`;$('pv').disabled=W<2;$('nx').disabled=W>6}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ask],[data-f],[data-p]');if(!b||e.target.closest('form'))return;
+ if(b.dataset.ask){asking=b.dataset.ask;draw();document.querySelector('.fg input')?.focus();return}
+ if(b.dataset.f){F=+b.dataset.f;draw();return}
+ const p=+b.dataset.p;open=open===p?-1:p;asking='';draw()});
+document.addEventListener('submit',e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v){forgiven[e.target.dataset.id]=v;asking='';draw()}});
+document.addEventListener('change',e=>{if(e.target.id.startsWith('tm-')){TM=+e.target.value;draw()}else if(/^a[234]$/.test(e.target.id))draw()});
+$('pv').onclick=()=>{W--;asking='';draw()};$('nx').onclick=()=>{W++;asking='';draw()};
+$('lang').onclick=e=>{L=L=='ar'?'en':'ar';e.currentTarget.setAttribute('aria-pressed',L=='en');draw()};
+$('dark').onclick=e=>{e.currentTarget.setAttribute('aria-pressed',document.body.classList.toggle('dk'))};
+document.documentElement.lang='ar';document.documentElement.dir='rtl';draw()}
+</script>
