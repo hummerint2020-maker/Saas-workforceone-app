@@ -12,7 +12,7 @@
 - A Sign Out late in the night always closes the streak of its own shift's day.
 - **Badges no longer wait** for the person's next Sign Out or visit to the profile: an automatic Sign Out (a rule or the bulk one), an approved
   attendance correction and a record saved by an administrator give the attendance badge at once, and the final approval of a swap (an approver
-  or an administrator) gives the swap badge. A corrected past day gives the badge of the streak it completes, even one that ended since. The
+  or an administrator) gives the swap badge. A corrected past day, or an offline Sign Out that arrived late, gives the badge of the streak it completes, even one that ended since. The
   first automatic Sign Out after the update may give someone who never signs out themselves several badges together.
 
 ### Internal

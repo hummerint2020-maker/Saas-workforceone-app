@@ -167,6 +167,10 @@ r = run(CLEAN + AUTO + FIX + """for($i=2;$i<8;$i++)$day($add($t,-$i),'Office','0
 check('an approved correction of a past day gives the badge of the streak it completes, though that streak ended since', r[0] == [] and r[1] == 'approved' and [x.split()[0] for x in r[2]] == ['attendance-5'] and r[3] == 6, r)
 r = run(CLEAN + AUTO + FIX + """for($i=1;$i<7;$i++)$day($add($t,-$i),'Office','09:00:00',in_array($i,[2,4],true)?null:'17:00:00'); $x=[$fix($add($t,-4))]; $o=[count($have())]; $x[]=$fix($add($t,-2)); echo wp_json_encode([$x,$o,$have()]);""")
 check('two corrections approved one after the other: the badge comes with the second', r[0] == ['approved', 'approved'] and r[1] == [0] and [x.split()[0] for x in r[2]] == ['attendance-5'], r)
+r = run(CLEAN + AUTO + """for($i=2;$i<7;$i++)$day($add($t,-$i)); $day($y,'Office',null,null); $x=$c('attendance_site_at',current_time('timestamp')-4*86400,time()-4*86400); $x['evaluateAchievements']($e,$add($t,-4)); $o=[$have()];
+    $wpdb->query("DELETE FROM {$p}ews_employee_achievements WHERE employee_id=$e"); $wpdb->update($p.'ews_employees',['active'=>0],['id'=>$e]); $m2=new EWS_Manager_V31_1(); $r=new ReflectionMethod($m2,'achievement_day_corrected'); $r->setAccessible(true); $r->invoke($m2,$e,$add($t,-4)); $o[]=$have();
+    $wpdb->update($p.'ews_employees',['active'=>1],['id'=>$e]); echo wp_json_encode($o);""")
+check('an offline Sign Out that arrives after later days were closed gives the badge of the whole streak; an archived person gets none', [x.split()[0] for x in r[0]] == ['attendance-5'] and r[1] == [], r)
 php("delete_option('ews_feature_corrections'); $wpdb->query(\"DELETE FROM {$p}ews_attendance_corrections\");")
 d4 = run(CLEAN + AUTO + "for($i=1;$i<7;$i++)$day($add($t,-$i),'Office','09:00:00',$i===4?null:'17:00:00'); echo wp_json_encode([$add($t,-4),count($have())]);")
 st, page, _ = adm.req('/wp-admin/admin.php?page=ews31-time-report&start=%s&end=%s' % (d4[0], d4[0]))
@@ -175,7 +179,7 @@ _, qs, _ = adm.post('ews31_time_save', _wpnonce=n_time, employee_id=eid, work_da
 r = run("echo wp_json_encode($have());")
 check('a Sign Out added by an administrator gives it too', d4[1] == 0 and qs.get('time_notice') == 'saved' and [x.split()[0] for x in r] == ['attendance-5'], (qs, r))
 r = run(CLEAN + AUTO + """update_option('ews_achievements_season',1,false); update_option('ews_achievements_season_from',(int)substr($t,0,4)+1,false); update_option('ews_feature_achievements',0,false);
-    for($i=1;$i<6;$i++)$day($add($t,-$i)); $q=$wpdb->num_queries; $c('achievement_day_corrected',$e,$add($t,-3)); $c('achievement_evaluate_people',[$e2],$y); $o=[$have(),$wpdb->num_queries-$q]; update_option('ews_feature_achievements',1,false); delete_option('ews_achievements_season'); delete_option('ews_achievements_season_from'); echo wp_json_encode($o);""")
+    for($i=1;$i<6;$i++)$day($add($t,-$i)); $q=$wpdb->num_queries; $c('achievement_day_corrected',$e,$add($t,-3)); $c('achievement_evaluate_people',[$e2],$y); $n=$wpdb->num_queries-$q; $o=[$have(),$n]; update_option('ews_feature_achievements',1,false); delete_option('ews_achievements_season'); delete_option('ews_achievements_season_from'); echo wp_json_encode($o);""")
 check('the feature off: no badge and no read', r[0] == [] and r[1] == 0, r)
 
 # The switch.

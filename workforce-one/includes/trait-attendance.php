@@ -139,6 +139,7 @@ trait EWS_Attendance_Trait {
                 'localTime'=>function()use($local){return $local;},
                 'localMysql'=>function()use($local){return gmdate('Y-m-d H:i:s',$local);},
                 'unixTime'=>function()use($unix){return $unix;},
+                'evaluateAchievements'=>function($eid,$day){$this->achievement_day_corrected($eid,$day);},   // the days after it may be closed already (3.31.216)
             ]);
         }
 

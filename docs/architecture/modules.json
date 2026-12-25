@@ -1238,6 +1238,7 @@
         "achievement_evaluate_attendance",
         "achievement_evaluate_people",
         "achievement_day_corrected",
+        "achievement_swap_approved",
         "achievement_evaluate_swap_acceptance",
         "achievement_evaluate_swap_milestones"
       ]

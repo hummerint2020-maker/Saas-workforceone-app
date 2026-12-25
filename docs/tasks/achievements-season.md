@@ -248,8 +248,8 @@ before the season is turned on, with swaps of December, counts as the new year's
 
 Both findings were older than 3.31.216 (design, finding 5 and "Auto attendance events count, but do not trigger evaluation"). Fixed in it:
 
-- **Swaps:** `swap_approved_after()` (an approver, or approved at once) and `swap_admin_done()` (the administrator) evaluate the colleague's
-  swap badges after the COMMIT. The counts are the same as before; only the moment changes.
+- **Swaps:** an approver's last approval, one approved at once and the administrator's evaluate the colleague's swap badges
+  (`achievement_swap_approved()`), after the COMMIT, the lock and the swap's own notices. The counts are the same as before; only the moment changes.
 - **Auto Attendance:** the five-minute tick and the bulk Sign Out hand everyone they signed out of a day to `AttendanceSite::dayClosed()`, one call a
   day, after the locks: `achievement_evaluate_people()` reads their days together.
 - **Corrections** (`cx_finalize_after()`: HR, a level, an offline press approved by hand) and **a record saved by an administrator**:
@@ -259,3 +259,9 @@ Both findings were older than 3.31.216 (design, finding 5 and "Auto attendance e
 - Still at the next Sign Out: a leave approved for a past day, a holiday added afterwards and a day changed in the schedule. The streak heals, the
   badge comes with the next Sign Out.
 - No badge is taken back when a record is removed (as before).
+
+The review of this change (read-only), all fixed: an offline Sign Out that arrives after later days were closed was evaluated only up to its own
+day, so a streak ended since lost its badge (it now goes through `achievement_day_corrected()`); an archived employee's corrected record gave a
+badge and a notice (none now); a failure while giving a badge can no longer hide a saved decision or stop the others of a batch (an audit row
+instead); what many people already have is one read; nothing is read while the feature is off. Known: the first automatic Sign Outs after the
+update may give people who never sign out themselves up to four badges each.

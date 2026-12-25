@@ -265,26 +265,40 @@ trait EWS_Achievements_Trait {
         return $cmp===''?'':$wpdb->prepare($cmp==='='?' AND LEFT(period,4)=%s':' AND LEFT(period,4)<%s',$year);
     }
 
-    /** The definitions of these the employee does not have yet for this day's season. @return object[] */
-    private function achievements_not_awarded($employee_id,array $eligible,$day){
+    /**
+     * The definitions of these each person does not have yet for this day's season, one read for all of them.
+     * @param array<int,object[]> $eligible employee id => definitions
+     * @return array<int,object[]>
+     */
+    private function achievements_not_awarded(array $eligible,$day){
+        $eligible=array_filter($eligible);
         if(!$eligible)return [];
-        global $wpdb;
-        $ids=implode(',',array_map(function($a){return (int)$a->id;},$eligible));
-        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- the plugin's own table; the IN list holds integers only; the last part is prepared by achievement_blocking_sql()
-        $have=array_fill_keys(array_map('intval',(array)$wpdb->get_col($wpdb->prepare("SELECT achievement_id FROM {$wpdb->prefix}ews_employee_achievements WHERE employee_id=%d AND achievement_id IN ({$ids})",absint($employee_id)).$this->achievement_blocking_sql($day))),true);
+        global $wpdb;$ids=[];$have=[];
+        foreach($eligible as $list)foreach($list as $a)$ids[(int)$a->id]=(int)$a->id;
+        $people=implode(',',array_map('absint',array_keys($eligible)));$ids=implode(',',$ids);
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- the plugin's own table; the IN lists hold integers only; the last part is prepared by achievement_blocking_sql()
+        foreach((array)$wpdb->get_results("SELECT employee_id,achievement_id FROM {$wpdb->prefix}ews_employee_achievements WHERE employee_id IN ({$people}) AND achievement_id IN ({$ids})".$this->achievement_blocking_sql($day)) as $r)$have[(int)$r->employee_id][(int)$r->achievement_id]=true;
         // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
-        return array_values(array_filter($eligible,function($a)use($have){return !isset($have[(int)$a->id]);}));
+        foreach($eligible as $eid=>$list)$eligible[$eid]=array_values(array_filter($list,function($a)use($have,$eid){return !isset($have[(int)$eid][(int)$a->id]);}));
+        return $eligible;
+    }
+
+    /** Gives badges after something else was saved: a failure here (another plugin's hook on a notification) never undoes or hides that. @param callable():void $give */
+    private function achievement_after_saved(callable $give,$employee_id){
+        try{$give();}
+        catch(\Throwable $e){$this->audit('achievement_award_failed','employee_achievement',0,'emp='.(int)$employee_id.' err='.$e->getMessage());}
     }
 
     /** The badges a closed attendance day earned: after a Sign Out. */
-    private function achievement_evaluate_attendance($employee_id,$date){ $this->achievement_evaluate_people([$employee_id],$date); }
+    private function achievement_evaluate_attendance($employee_id,$date){
+        if($this->employee_attendance_enabled((int)$employee_id))$this->achievement_evaluate_people([$employee_id],$date);
+    }
 
-    /** The same for many people signed out of one day at once (Auto Attendance): their days are read together. */
+    /** The same for many people signed out of one day at once (Auto Attendance), whose attendance is on: their days, and what they have, are read together. */
     private function achievement_evaluate_people(array $ids,$date){
         if(!$this->achievements_enabled())return;
         $left=[];
         foreach(array_unique(array_filter(array_map('absint',$ids))) as $eid){
-            if(!$this->employee_attendance_enabled($eid))continue;
             $key=$eid.'|'.sanitize_text_field($date);
             if(isset($this->ews_achievement_evaluated[$key]))continue;
             $this->ews_achievement_evaluated[$key]=true;
@@ -293,21 +307,22 @@ trait EWS_Achievements_Trait {
         if(!$left)return;
         $achievements=(array)$this->achievement_definitions('attendance');
         if(!$achievements)return;
-        foreach($this->achievement_streaks($left,$date,$achievements) as $eid=>$streak){
-            if($streak<=0)continue;
-            $eligible=array_filter($achievements,function($a)use($streak){return (int)$a->threshold<=$streak;});
-            foreach($this->achievements_not_awarded($eid,$eligible,$date) as $achievement)$this->award_achievement($eid,$achievement,$streak,false,true,$date);
+        $streaks=$this->achievement_streaks($left,$date,$achievements);$eligible=[];
+        foreach($streaks as $eid=>$streak)if($streak>0)$eligible[$eid]=array_filter($achievements,function($a)use($streak){return (int)$a->threshold<=$streak;});
+        foreach($this->achievements_not_awarded($eligible,$date) as $eid=>$list){
+            if($list)$this->achievement_after_saved(function()use($list,$eid,$streaks,$date){foreach($list as $achievement)$this->award_achievement($eid,$achievement,$streaks[$eid],false,true,$date);},$eid);
         }
     }
 
     /**
-     * A past day was corrected (an approved correction, a record saved by an administrator): the badges of the streak it is now part of, up to
-     * that streak's last day, which may be days ago. Call it once the change is saved, outside any transaction.
+     * A past day was corrected (an approved correction, a record saved by an administrator, an offline press that arrived late): the badges of the
+     * streak it is now part of, up to that streak's last day, which may be days ago. Call it once the change is saved, outside any transaction.
      */
     private function achievement_day_corrected($employee_id,$day){
+        if(!$this->achievements_enabled())return;
         $eid=absint($employee_id);$day=(string)$day;$today=current_time('Y-m-d');
         $working=array_map('intval',(array)$this->option('ews_working_days'));
-        if(!$eid || !$working || !preg_match('/^\d{4}-\d\d-\d\d$/',$day) || $day>$today || !$this->achievement_definitions('attendance') || !$this->employee_attendance_enabled($eid))return;
+        if(!$eid || !$working || !preg_match('/^\d{4}-\d\d-\d\d$/',$day) || $day>$today || !$this->achievement_definitions('attendance') || !$this->people_employee($eid,true) || !$this->employee_attendance_enabled($eid))return;
         $to=min(Season::lastDayWith($day,$today,$this->achievement_season_from()),gmdate('Y-m-d',strtotime($day.' 12:00:00 UTC')+369*DAY_IN_SECONDS));
         [$plan,$events]=$this->achievement_days_read([$eid],$day,$to);
         $state=$this->achievement_day_state($eid,$plan[$eid]??[],$events[$eid]??[],$this->company_leave_dates($day,$to),true,function()use($eid){$this->shift_prime_people([$eid]);});
@@ -346,7 +361,7 @@ trait EWS_Achievements_Trait {
         if($count<=0)return 0;
         $given=0;
         $eligible=array_filter((array)$this->achievement_definitions('collaboration'),function($a)use($count){return (int)$a->threshold<=$count;});
-        foreach($this->achievements_not_awarded($employee_id,$eligible,$day) as $achievement)if($this->award_achievement($employee_id,$achievement,$count,false,true,$day))$given++;
+        foreach($this->achievements_not_awarded([$employee_id=>$eligible],$day)[$employee_id]??[] as $achievement)if($this->award_achievement($employee_id,$achievement,$count,false,true,$day))$given++;
         return $given;
     }
 
@@ -356,6 +371,11 @@ trait EWS_Achievements_Trait {
         $r=$wpdb->get_row($wpdb->prepare("SELECT id FROM %i WHERE id=%d AND status='Accepted' LIMIT 1",$table,absint($swap_id)));
         if(!$r)return;
         $this->achievement_evaluate_swap_milestones($target_employee_id);
+    }
+
+    /** A swap got its final approval: the colleague's badge, at once (3.31.216); after the notices of the swap itself. */
+    private function achievement_swap_approved($employee_id){
+        $this->achievement_after_saved(function()use($employee_id){$this->achievement_evaluate_swap_milestones((int)$employee_id);},$employee_id);
     }
 
     private function create_manual_achievement($employee_id,$name,$description,$icon,$badge_style){
