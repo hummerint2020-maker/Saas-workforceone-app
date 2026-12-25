@@ -415,3 +415,17 @@ for a correction for 7 days only, so an older forgotten Sign Out is fixed by an 
 - The job is not in System health's fixed list of jobs, like the announcements' (a new row there would show with the switch off).
 - The person's own card shows from the first month on, empty until there is a full one.
 - The pass goes on by its saved state, not by an argument; the tests set the hour with the filter `ews_achievements_month_hour`.
+
+### The review (2026-12-25, read-only)
+
+Fixed:
+1. A leave, a holiday or a plan changed on the 10th after 9:00 was lost: on the 10th the job looks every hour.
+2. People, or the badge's definition, that could not be read or made ended the day as done: the pass stops there and tries again in an hour.
+3. Shifts that could not be read would have measured a late day with today's shift: the same.
+4. The empty card said "your first full month" to someone with months of another year: it names the year.
+5. The switch is autoloaded and read from there: no query on any page while off, on every WordPress version, and Golden's traces stay the same.
+6. Tests that passed for another reason (off, two runs at once) and cases not covered (a run out of time, the lock, the night shift by the real
+   clock, the failed reads).
+
+Left as it is: a badge deleted by the 10th while its month is still clean comes back the next day, as every automatic badge does and as the
+delete dialog says; written in the changelog.

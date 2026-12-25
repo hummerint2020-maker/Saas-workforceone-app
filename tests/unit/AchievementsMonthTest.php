@@ -71,6 +71,8 @@ final class AchievementsMonthTest extends TestCase
         $this->assertSame(200, M::start('2027-02-01', '2027-01', $s('2027-02-01', 200, false)), 'goes on from where it was');
         $this->assertSame(0, M::start('2027-02-02', '2027-01', $s('2027-02-01', 200, false)));
         $this->assertSame(0, M::start('2027-02-10', '2027-01', $s('2027-02-09', 0, true)));
+        $this->assertSame(0, M::start('2027-02-10', '2027-01', $s('2027-02-10', 0, true)), 'every hour on the last day');
+        $this->assertSame(200, M::start('2027-02-10', '2027-01', $s('2027-02-10', 200, false)));
         $this->assertNull(M::start('2027-02-11', '2027-01', $s('2027-02-10', 0, true)), 'the month is closed');
         $this->assertSame(0, M::start('2027-02-15', '2027-01', $s('2027-02-07', 0, true)), 'the jobs stood still');
         $this->assertNull(M::start('2027-02-16', '2027-01', $s('2027-02-15', 0, true)));

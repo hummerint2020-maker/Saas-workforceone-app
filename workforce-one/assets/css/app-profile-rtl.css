@@ -279,7 +279,8 @@
 .wfo-app .wfo-profile .wfo-road-swaps p{margin-top:6px;font-size:13px;color:var(--wfo-muted)}
 .wfo-road-box{padding-bottom:14px;border-bottom:1px solid var(--wfo-line)}
 /* The full months of a year (3.31.219) */
-.wfo-mon{margin-bottom:10px;padding:12px;border:1px solid var(--wfo-line);border-radius:var(--wfo-r-ctl)}
+.wfo-mon{padding:12px;border:1px solid var(--wfo-line);border-radius:var(--wfo-r-ctl)}
+.wfo-ach-year .wfo-mon{margin-bottom:10px}
 .wfo-mon-head{display:flex;align-items:center;gap:10px}
 .wfo-mon-head>div{flex:1 1 auto;min-width:0}
 .wfo-mon-head strong{flex:0 0 auto;font-size:30px;font-weight:700;line-height:1;color:var(--wfo-warn,#B4460F)}

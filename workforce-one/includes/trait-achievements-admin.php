@@ -94,7 +94,7 @@ trait EWS_Achievements_Admin_Trait {
             if(empty($_POST[$k.'_shown']))continue;
             $on=!empty($_POST['achievements_'.$k]);
             if($on===(bool)$this->option($option))continue;
-            update_option($option,$on,false);
+            update_option($option,$on,$k==='full_month');   // this one is asked on every page: autoloaded
             if($k==='beat_best' && $on)delete_metadata('user',0,$this->achievement_best_key(),'',true);   // corrections made while it was off were not noticed
             if($k==='full_month')$this->achievement_month_switched($on);
             $this->audit('achievement_'.$k.'_update','settings',0,$on?'enabled':'disabled');

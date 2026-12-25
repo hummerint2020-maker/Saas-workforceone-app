@@ -46,10 +46,12 @@ final class MonthRules
         $same = ($state['month'] ?? '') === $month;
         $day = (string) ($state['day'] ?? '');
         if ($same && !empty($state['done'])) {
-            // After the time to correct, only what a site whose jobs stood still has missed.
-            if ($day === $today || $day >= substr($today, 0, 8) . sprintf('%02d', self::LAST_DAY)) return null;
+            // The last day to correct is looked at every hour: a leave approved in the afternoon counts too. After it, only what a site whose jobs
+            // stood still has missed.
+            $last = substr($today, 0, 8) . sprintf('%02d', self::LAST_DAY);
+            if ($today !== $last && ($day === $today || $day >= $last)) return null;
         }
-        return $same && $day === $today ? (int) ($state['after'] ?? 0) : 0;
+        return $same && $day === $today && empty($state['done']) ? (int) ($state['after'] ?? 0) : 0;
     }
 
     /**

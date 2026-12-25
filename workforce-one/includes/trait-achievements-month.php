@@ -10,7 +10,11 @@ use WorkforceOne\Achievements\{BadgeArt,Builtin,MonthRules};
  */
 trait EWS_Achievements_Month_Trait {
 
-    private function achievement_month_on(){ return $this->option('ews_achievements_full_month') && $this->achievements_enabled(); }
+    /** The switch is autoloaded, so asking costs no query on any page. */
+    private function achievement_month_on(){
+        $all=wp_load_alloptions();
+        return !empty($all['ews_achievements_full_month']) && $this->achievements_enabled();
+    }
 
     /** Its hourly job, only while it is on. */
     public function achievement_month_schedule(){
@@ -26,11 +30,12 @@ trait EWS_Achievements_Month_Trait {
 
     /** The job: one pass over the active people a day; stopped after 20 seconds, it goes on a minute later from where it was. */
     public function achievement_month_tick(){
+        global $wpdb;
         if(!$this->achievement_month_on()){wp_unschedule_hook('ews_achievements_month_tick');return;}
         $today=$this->achievement_today();
         $due=MonthRules::due($today,(string)$this->option('ews_achievements_full_month_from'));
         if(!$due)return;
-        $this->ews_with_lock('achievements_month',function()use($today,$due){
+        $this->ews_with_lock('achievements_month',function()use($today,$due,$wpdb){
             wp_cache_delete('ews_achievements_month_state','options');wp_cache_delete('notoptions','options');   // as it is now, not as this request read it before the lock
             $state=(array)get_option('ews_achievements_month_state',[]);
             $after=MonthRules::start($today,$due['month'],$state);
@@ -38,7 +43,10 @@ trait EWS_Achievements_Month_Trait {
             /** The hour (0 to 23, site time) from which a day's badges are given. */
             if(($state['day']??'')!==$today && (int)current_time('G')<(int)apply_filters('ews_achievements_month_hour',MonthRules::HOUR))return;
             $ids=array_filter(array_map('intval',(array)$this->people_active_ids(true)),function($id)use($after){return $id>$after;});
-            sort($ids);$groups=array_chunk($ids,100);$stop=microtime(true)+20;
+            if($wpdb->last_error!=='')return;   // the people could not be read: again in an hour
+            /** Seconds one run may take. */
+            $stop=microtime(true)+(int)apply_filters('ews_achievements_month_seconds',20);
+            sort($ids);$groups=array_chunk($ids,100);
             foreach($groups as $i=>$group){
                 if(!$this->achievement_month_people($group,$due))return;   // the days could not be read: the same people again in an hour
                 $this->working_hours_forget();
@@ -61,7 +69,7 @@ trait EWS_Achievements_Month_Trait {
      * Gives the month to those of these people who earned it and do not have it.
      * @param int[] $ids active, with attendance on
      * @param array{month:string,first:string,last:string,open:bool} $due
-     * @return bool false = the days could not be read
+     * @return bool false = the days could not be read, or the badge could not be made
      */
     private function achievement_month_people(array $ids,array $due){
         global $wpdb;
@@ -77,21 +85,30 @@ trait EWS_Achievements_Month_Trait {
         $holidays=$this->company_leave_dates($due['first'],$due['last']);
         if($wpdb->last_error!=='')return false;
         $working=array_map('intval',(array)$this->option('ews_working_days'));
-        $primed=false;$prime=function()use($ids,&$primed){if(!$primed){$this->shift_prime_people($ids);$primed=true;}};
+        $ids=array_filter($ids,function($eid)use($events){return count($events[$eid]??[])>=MonthRules::MIN;});
+        if(!$ids)return true;
+        // Each person's shift, then its history: without them a late day would be measured with other hours. One read each, checked apart.
+        foreach(['people_shift_ids','shift_prime_people'] as $read){
+            $wpdb->last_error='';
+            $this->$read($ids);
+            if($wpdb->last_error!=='')return false;
+        }
+        $give=[];
         foreach($ids as $eid){
-            if(count($events[$eid]??[])<MonthRules::MIN)continue;
-            $this->achievement_after_saved(function()use($eid,$plan,$events,$holidays,$working,$prime,$due){
-                $r=MonthRules::judge($due['first'],$due['last'],$working,$this->achievement_day_state($eid,array_map('trim',$plan[$eid]??[]),$events[$eid],$holidays,false,$prime),
+            $this->achievement_after_saved(function()use($eid,$plan,$events,$holidays,$working,$due,&$give){
+                $r=MonthRules::judge($due['first'],$due['last'],$working,$this->achievement_day_state($eid,array_map('trim',$plan[$eid]??[]),$events[$eid],$holidays,false,static function(){}),
                     function()use($eid,$due){return $this->attendance_day($eid)===$due['last'];});
-                if($r['result']===MonthRules::GIVE)$this->achievement_month_give($eid,$r['worked'],$due);
+                if($r['result']===MonthRules::GIVE)$give[$eid]=$r['worked'];
             },$eid);
         }
+        if(!$give)return true;
+        $def=$this->achievement_month_definition();
+        if(!$def)return false;
+        foreach($give as $eid=>$worked)$this->achievement_after_saved(function()use($eid,$def,$worked,$due){$this->achievement_month_give($eid,$def,$worked,$due);},$eid);
         return true;
     }
 
-    private function achievement_month_give($eid,$worked,array $due){
-        $def=$this->achievement_month_definition();
-        if(!$def)return;
+    private function achievement_month_give($eid,$def,$worked,array $due){
         $this->award_achievement($eid,$def,$worked,false,true,$due['last'],function()use($worked,$due){
             $month=date_i18n('F',strtotime($due['last'].' 12:00:00'));
             /* translators: %s: a month's name */
@@ -129,13 +146,14 @@ trait EWS_Achievements_Month_Trait {
     private function achievement_month_cards(array $rows,$employee_id,$mine,$today){
         $years=MonthRules::byYear($rows);$year=(int)substr($today,0,4);
         $first=$mine && !isset($years[$year]) && $this->achievement_month_on() && substr($today,0,7)>=(string)$this->option('ews_achievements_full_month_from') && $this->employee_attendance_enabled((int)$employee_id);
+        $before=(bool)$years;
         if($first){$years[$year]=[];krsort($years);}
         if(!$years)return [];
-        $icon=Builtin::ICONS[MonthRules::SLUG];$name=$this->achievement_text((object)['slug'=>MonthRules::SLUG,'name'=>Builtin::STORED[MonthRules::SLUG][0],'description'=>Builtin::STORED[MonthRules::SLUG][1]])[0];
+        $icon=Builtin::ICONS[MonthRules::SLUG];$title=$this->achievement_text((object)['slug'=>MonthRules::SLUG,'name'=>Builtin::STORED[MonthRules::SLUG][0],'description'=>Builtin::STORED[MonthRules::SLUG][1]])[0];
         $art=$this->option('ews_achievements_art')?BadgeArt::of(MonthRules::SLUG,$icon):'';
         $names=[];for($m=1;$m<=12;$m++)$names[$m]=date_i18n('M',strtotime(sprintf('2027-%02d-15 12:00:00',$m)));
         $out=[];
-        foreach($years as $y=>$months)$out[$y]=$this->render_template('app/achievements-month',['name'=>$name,'icon'=>$icon,'art'=>$art,'year'=>$y,'months'=>$months,'names'=>$names,'mine'=>(bool)$mine,'now'=>$y===$year?(int)substr($today,5,2):0]);
+        foreach($years as $y=>$months)$out[$y]=$this->render_template('app/achievements-month',['title'=>$title,'icon'=>$icon,'art'=>$art,'year'=>$y,'months'=>$months,'before'=>$before,'names'=>$names,'mine'=>(bool)$mine,'now'=>$y===$year?(int)substr($today,5,2):0]);
         return $out;
     }
 }

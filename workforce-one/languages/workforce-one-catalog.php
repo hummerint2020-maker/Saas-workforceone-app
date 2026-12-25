@@ -4038,6 +4038,7 @@ return [
 'Your draft'=>['m'=>'general','r'=>['templates/app/announcement-form.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Your earned milestones'=>['m'=>'people','r'=>['templates/app/my-profile.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Your first full month will appear here'=>['m'=>'engagement','r'=>['templates/app/achievements-month.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
+'Your full months of %d will appear here'=>['m'=>'engagement','r'=>['templates/app/achievements-month.php'],'n'=>1,'c'=>'translators: %d: a year','p'=>0,'j'=>0,'k'=>'ui'],
 'Your last decisions'=>['m'=>'approvals','r'=>['templates/app/approvals-overdue.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Your latest attendance records'=>['m'=>'people','r'=>['templates/app/my-profile.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Your leave entitlement and usage'=>['m'=>'people','r'=>['templates/app/my-profile.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],

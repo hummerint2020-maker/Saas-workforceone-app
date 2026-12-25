@@ -9,7 +9,8 @@ New switch, off by default: **Full month badge** (Achievements).
   Turned on by the 10th, the month that has just ended still counts.
 - **In My Profile:** one card a year with its twelve months, the full ones filled. A colleague sees only the full ones. Each month counts as a
   badge. In wp-admin, the employee's profile names the month of each one.
-- A badge that was given stays when a record is changed later; an administrator can delete it.
+- A badge that was given stays when a record is changed later; an administrator can delete it. Deleted by the 10th while the month is still
+  clean, it is given again the next day, as the delete dialog says.
 
 ### Internal
 - `src/Achievements/MonthRules.php`, `includes/trait-achievements-month.php`, `templates/app/achievements-month.php`; hourly job
