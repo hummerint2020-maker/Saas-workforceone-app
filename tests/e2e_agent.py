@@ -363,8 +363,9 @@ check(result_of(js).get('result_code') == 'ok' and runs('survive') == 1, 'the sc
 open(T + '/behaviour/dies', 'w').write('SLEEP_AT=database\n')
 jd = add_job('dies')
 p = agent(wait=False)
-for _ in range(100):
-    if progress_has(jd, 'step=database'):
+# The script can write its progress before the agent has saved the script's pid, so wait for both.
+for _ in range(300):
+    if progress_has(jd, 'step=database') and ((state_of(jd) or {}).get('child') or {}).get('pid'):
         break
     time.sleep(0.1)
 child = state_of(jd)['child']['pid']
