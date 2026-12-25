@@ -26,7 +26,15 @@
   "signin:loc_inside_out": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else",
   "signin:loc_out_of_enforcement_on_out": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else",
   "signin:fault_lock_null": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else",
-  "signin:out_after_breaks": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else"
+  "signin:out_after_breaks": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else",
+  "records:man_edit_not_found": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else",
+  "records:man_fault_update": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else",
+  "records:man_mgr_edit_other_departments_row": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else",
+  "records:man_mgr_move_to_other_department": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else",
+  "records:reset_with_breaks": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else",
+  "records:reset_nothing_left": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else",
+  "records:reset_with_correction_rows": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else",
+  "records:reset_fault_delete": "3.31.218: a closed or corrected day also reads the new Beat your best switch (off); nothing else"
  },
  "hooks_added": []
 }

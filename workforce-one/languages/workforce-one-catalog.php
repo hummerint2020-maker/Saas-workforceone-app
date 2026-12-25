@@ -4040,7 +4040,7 @@ return [
 'Your location could not be determined. Turn on Location Services/GPS and reload this page.'=>['m'=>'locations','r'=>['templates/app/presence.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Your location could not be determined. Turn on Location Services/GPS and try again.'=>['m'=>'app','r'=>['assets/js/time.js'],'n'=>1,'c'=>'','p'=>0,'j'=>1,'k'=>'ui'],
 'Your longest streak in %1$d: %2$s'=>['m'=>'engagement','r'=>['templates/app/achievements-progress.php'],'n'=>1,'c'=>'translators: 1: a year, 2: a number of days, as "23 days"','p'=>0,'j'=>0,'k'=>'ui'],
-'Your longest this year: %s'=>['m'=>'engagement','r'=>['templates/app/achievements-progress.php'],'n'=>2,'c'=>'translators: %s: a number of days, as "12 days"','p'=>0,'j'=>0,'k'=>'ui'],
+'Your longest this year: %s'=>['m'=>'engagement','r'=>['templates/app/achievements-progress.php'],'n'=>3,'c'=>'translators: %s: a number of days, as "12 days"','p'=>0,'j'=>0,'k'=>'ui'],
 'Your manager'=>['m'=>'approvals','r'=>['includes/trait-substitutes.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Your manager %s reviews it. The original record never changes.'=>['m'=>'attendance','r'=>['templates/app/correction-sheet.php'],'n'=>1,'c'=>'translators: %s: manager\'s name','p'=>0,'j'=>0,'k'=>'ui'],
 'Your manager asked HR to change:'=>['m'=>'schedule','r'=>['includes/trait-schedule-change.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'notification'],

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T12:39:17+00:00\n"
+"POT-Creation-Date: 2026-12-25T12:58:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -36,7 +36,7 @@ msgid "https://wfoneapp.com"
 msgstr ""
 
 #. translators: %s: number of days
-#: includes/trait-achievements-progress.php:147
+#: includes/trait-achievements-progress.php:153
 #: includes/trait-leave.php:960
 #: includes/trait-leave.php:1087
 #: includes/trait-my-approvals.php:391
@@ -52,13 +52,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a number of days, as "24 days"
-#: includes/trait-achievements-progress.php:149
+#: includes/trait-achievements-progress.php:155
 #, php-format
 msgid "🎉 New best! %s"
 msgstr ""
 
 #. translators: 1: a year, 2: a number of days, as "23 days"
-#: includes/trait-achievements-progress.php:151
+#: includes/trait-achievements-progress.php:157
 #, php-format
 msgid "You beat your longest streak of %1$d, which was %2$s."
 msgstr ""
@@ -1044,7 +1044,7 @@ msgstr ""
 #: includes/trait-reports.php:672
 #: includes/trait-reports.php:692
 #: includes/trait-reports.php:873
-#: includes/trait-time-report.php:225
+#: includes/trait-time-report.php:228
 msgid "The export could not be completed. Please try again."
 msgstr ""
 
@@ -14614,19 +14614,22 @@ msgstr ""
 msgid "Your streak starts with your next day on time"
 msgstr ""
 
-#: templates/app/achievements-progress.php:24
-msgid "Every day on time counts"
-msgstr ""
-
-#: templates/app/achievements-progress.php:25
-msgid "A new streak has started"
-msgstr ""
-
 #. translators: %s: a number of days, as "12 days"
+#: templates/app/achievements-progress.php:24
 #: templates/app/achievements-progress.php:25
 #: templates/app/achievements-progress.php:31
 #, php-format
 msgid "Your longest this year: %s"
+msgstr ""
+
+#. translators: %s: a number of days, as "12 days"
+#: templates/app/achievements-progress.php:24
+msgid "Every day on time counts"
+msgstr ""
+
+#. translators: %s: a number of days, as "12 days"
+#: templates/app/achievements-progress.php:25
+msgid "A new streak has started"
 msgstr ""
 
 #. translators: %s: a number of days, as "2 days"
