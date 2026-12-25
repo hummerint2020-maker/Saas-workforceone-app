@@ -332,3 +332,29 @@ Mockup: `docs/mockups/achievements-progress/index.html`. Published at https://cl
 - The drawn badges have their own switch, off by default: off, the emoji stay.
 - Breaking last year's best gives a badge ("رقم جديد", once a year) and a notice on that day.
 - The goal shows only when last year's best was 5 days or more.
+
+### Design (3.31.218, base 3.31.217; the architect's, shortened)
+
+No schema change. Three switches, off: `ews_achievements_progress` (A), `ews_achievements_beat_best` (B), `ews_achievements_art` (C).
+
+**Last year's best (B).** Only while the yearly season is active for the day, so the running streak is this year's. User meta `ews_best_streak` =
+`2026|<employee>|23|<day worked out>`, 0 too. Worked out once: on My Profile, or at a Sign Out whose streak is 6 or more (25 people a read, each
+batch saved). Again from 1 February when it was worked out in January, and when a day of the year before is corrected. The Year in review card
+and B share `achievement_year_days()`, so the number is the same. A leave added to last year after January is not noticed.
+
+**At a Sign Out,** after the ordinary badges: skip under 6; best under 5: skip; below the highest attendance badge the streak is exact: compare.
+From there on `achievement_streaks()` may have stopped early: `Best::possible()` first (the working days since 1 January, free), then whether the
+badge is held, then an exact count. Normal Sign Out: no more queries.
+
+**The badge:** slug `new-best`, category `record`, rule `year_best`, icon 🎉; its definition is made when the first one is given. Period = the year,
+so the unique key keeps it once a year. Its notice says the days and last year's best. Turned on in the middle of the year: at the next Sign Out of
+someone whose running streak is already above; an ended streak gives nothing.
+
+**The road (A):** `includes/trait-achievements-progress.php`, `achievement_progress()`: one read of the person's days from 1 January (exact streak
+and this year's longest). Pure `src/Achievements/Road.php`. Steps are the active attendance badges; a badge held this season is lit and not offered
+again. Hidden: with attendance off; the swap row without a department and with no swap. B without A: the road with last year's best only.
+
+**The art (C):** pure `src/Achievements/BadgeArt.php` with ten drawings; only when the slug and the stored icon are the built-in ones. In the lists,
+the season view, a colleague's profile, the Year in review card and the road. `aria-hidden`, never mirrored, no ids.
+
+**Tests:** RoadTest, BestTest, BadgeArtTest; `e2e_achievements_progress.py` with the test-only filter `ews_achievements_today`.
