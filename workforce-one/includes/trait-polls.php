@@ -301,7 +301,7 @@ trait EWS_Polls_Trait {
         }
         rewind($f);$csv=stream_get_contents($f);
         $this->audit('poll_export','poll',$id,(int)$poll->anonymous?'counts':'counts and voters');
-        nocache_headers();header('Content-Type:text/csv; charset=utf-8');header('Content-Disposition:attachment; filename=poll_'.$id.'.csv');echo "\xEF\xBB\xBF".$csv;exit; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a CSV file download, not HTML
+        nocache_headers();header('Content-Type:text/csv; charset=utf-8');header('Content-Disposition:attachment; filename=poll_'.$id.'.csv');\WorkforceOne\Support\Download::starting();echo "\xEF\xBB\xBF".$csv;exit; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a CSV file download, not HTML
     }
 
     /** Back to the page the vote came from (Dashboard or Polls), with the outcome. */

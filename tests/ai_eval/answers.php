@@ -95,6 +95,15 @@ $cases = [
     ['الإجازات الشهر ده كام يوم؟', ['query' => 'leave_totals', 'period' => 'this_month', 'metric' => 'leave_days']],
     ['Who was late more than twice this month?', ['query' => 'attendance_people', 'period' => 'this_month', 'metric' => 'late', 'op' => 'gt', 'value' => 2]],
     ['How is attendance this week?', ['query' => 'attendance_totals', 'period' => 'this_week', 'metric' => 'attendance_rate']],
+    // 3.32.0: the rankings and measures of 3.31.211 and 3.31.212 (docs/tasks/ai-understanding.md) in the plugin's own sentences.
+    ['مين أكتر واحد اتأخر الشهر ده؟', ['query' => 'attendance_people', 'period' => 'this_month', 'metric' => 'late', 'op' => 'gt', 'value' => 0, 'sort' => 'desc', 'limit' => 1]],
+    ['مين أكتر واحد مش ملتزم الشهر ده؟', ['query' => 'attendance_people', 'period' => 'this_month', 'metric' => 'commitment_rate', 'sort' => 'asc', 'limit' => 3]],
+    ['نسبة الالتزام الشهر ده كام؟', ['query' => 'attendance_totals', 'period' => 'this_month', 'metric' => 'commitment_rate']],
+    ['مين حضر أكتر من ٥ أيام الشهر ده؟', ['query' => 'attendance_people', 'period' => 'this_month', 'metric' => 'attended', 'op' => 'gt', 'value' => 5]],
+    ['مين اشتغل أكتر من ٦٠ ساعة الشهر ده؟', ['query' => 'attendance_people', 'period' => 'this_month', 'metric' => 'worked_minutes', 'op' => 'gt', 'value' => 3600]],
+    ['Who worked the most hours this month?', ['query' => 'attendance_people', 'period' => 'this_month', 'metric' => 'worked_minutes', 'sort' => 'desc', 'limit' => 3]],
+    ['أنهي أقسام غيابها أكتر من يوم الشهر ده؟', ['query' => 'attendance_totals', 'period' => 'this_month', 'metric' => 'absent', 'op' => 'gt', 'value' => 1, 'group_by' => 'department']],
+    ['Which departments were late more than 30 times this month?', ['query' => 'attendance_totals', 'period' => 'this_month', 'metric' => 'late', 'op' => 'gt', 'value' => 30, 'group_by' => 'department']],
 ];
 
 $opt = getopt('', ['dry', 'show', 'provider:', 'model:', 'delay:']);

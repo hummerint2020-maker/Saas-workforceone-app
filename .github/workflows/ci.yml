@@ -55,6 +55,8 @@ jobs:
           php tests/ai_eval/answers.php --dry
       - name: Translations complete
         run: python3 tests/check_translations.py
+      - name: Every file to download is on the list that keeps an iPhone in the app
+        run: python3 tests/check_file_exports.py
       - name: Module boundaries do not grow (docs/architecture/modules.md)
         run: python3 tests/check_modules.py
       - name: Extracted Notifications inbox boundary
@@ -173,6 +175,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_settings_pages.py "$S"
       - name: Achievements page behaviour tests
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_achievements.py "$S"
+      - name: Year in review card behaviour tests
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_year_card.py "$S"
       - name: Engagement settings pages behaviour tests
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_engagement.py "$S"
       - name: Smart Nudges job reads (the reminders read for everyone at once are the same as one by one)
@@ -221,7 +225,7 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_requests.py "$S"
       - name: Leave attachments (off by default; refused on an exposed server; required types; photos without EXIF; who may open them; add/remove while waiting; retention)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_files.py "$S"
-      - name: AI on reports (off by default, the key, a question, what is sent, scope, limits, failures, the weekly summary)
+      - name: AI on reports (off by default, the key, a question, what is sent, the scope, the answer, the buttons after it, the daily limits, failures, the weekly summary)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_reports.py "$S"
       - name: AI on reports part 2 (sub-switches off by default; requests counted as the Hub, overdue with whom; the schedule, the plan against attendance, final-week changes; the future refused; nothing private sent)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ai_reports_2.py "$S"
@@ -329,6 +333,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_lifecycle.py "$S"
       - name: Employee Polls
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_polls.py "$S"
+      - name: Announcements (off by default; its permissions never open wp-admin; who a writer may choose; one notification each, also after a stop midway; confirm, ask again, withdraw; planned; reminders and leave; files)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_announcements.py "$S"
       - name: Installable app (PWA)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_pwa.py "$S"
       - name: Settings Overview (all settings, defaults, export)
@@ -361,6 +367,10 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_approval_engine.py "$S"
       - name: My approvals and My requests (off by default, the inbox, deciding there, a reason to reject, overdue, administrators, withdrawing)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_my_approvals.py "$S"
+      - name: My requests, waiting first (off by default; with whom, since when, which step; ready letters; two months and Show older)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_requests_waiting.py "$S"
+      - name: My approvals, overdue first (off by default; what each decision needs on its card; the last decisions from every way they are stored; private ones stay private)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_approvals_overdue.py "$S"
       - name: My approvals, requests outside an approval workflow (QA 6)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_my_approvals_legacy.py "$S"
       - name: A substitute while a manager is away (off by default, routed "for" the manager, back on return, with a leave, I'll be away, HR)
@@ -412,6 +422,20 @@ jobs:
         run: WP_CLI="wp --path=$WP" node tests/org_chart_browser.js
       - name: My approvals in a browser (approve several at once, a reason to reject, Arabic on a phone, My requests)
         run: WP_CLI="wp --path=$WP" node tests/my_approvals_browser.js
+      - name: My requests, waiting first in a browser (four widths, both directions, dark; keyboard; New request)
+        run: WP_CLI="wp --path=$WP" S="$S" node tests/requests_waiting_browser.js
+      - name: My approvals, overdue first in a browser (four widths, both directions, dark; Reject in the card; several at once; no JavaScript)
+        run: WP_CLI="wp --path=$WP" S="$S" node tests/approvals_overdue_browser.js
+      - name: Announcements in a browser (four widths, both directions, dark; the writing form and its live count; no JavaScript)
+        run: WP_CLI="wp --path=$WP" S="$S" node tests/announcements_browser.js
+      - name: A press is felt in a browser (buttons, links until the next page, forms show they are working, reduced motion)
+        run: WP_CLI="wp --path=$WP" S="$S" node tests/press_feedback_browser.js
+      - name: Files on an iPhone open over the page (share sheet, a slow file, a refusal, a page instead of a file, an old phone; nothing changes elsewhere)
+        run: WP_CLI="wp --path=$WP" S="$S" node tests/files_iphone_browser.js
+      - name: AI on reports, the chat sheet in a browser (phone and computer, both directions, dark; asking, waiting, buttons, a refusal, Back, the keyboard; no JavaScript)
+        run: WP_CLI="wp --path=$WP" S="$S" node tests/ai_ask_browser.js
+      - name: Every window on a phone (the page behind is held and put back, the keyboard, an iPhone's sliding page, a computer as it was)
+        run: WP_CLI="wp --path=$WP" S="$S" node tests/windows_browser.js
       - name: Feature Configuration's new layout in a browser (tabs, search, a Save per card without a reload, the confirmation inside the page, someone else's save, view-only, no JavaScript, Arabic on a phone)
         run: WP_CLI="wp --path=$WP" FT_SHOTS="$S" node tests/features_tabs_browser.js
       - name: HR letters in a browser (the request sheet, approve and download, template chips, a phone)
@@ -432,6 +456,11 @@ jobs:
         run: node tests/tasks_search_browser.js
       - name: Attendance cards in a browser
         run: WP_CLI="wp --path=$WP" S="$S" node tests/attendance_cards_browser.js
+
+      - name: Attendance grid in a browser (Set… and the filter, the save bar, the days' names)
+        run: WP_CLI="wp --path=$WP" node tests/attendance_grid_browser.js
+      - name: Attendance, the compact layout in a browser (off by default; same controls, four widths, both directions)
+        run: WP_CLI="wp --path=$WP" node tests/attendance_compact_browser.js
       - name: Profile photo made smaller in the browser
         run: WP_CLI="wp --path=$WP" node tests/profile_photo_browser.js
       - name: WhatsApp card in a browser (number sent in the background, in place; one Leave line; readable buttons)

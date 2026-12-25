@@ -25,7 +25,7 @@ final class FeatureSections
     /** The classic page's hidden "*_present" fields at the top of its form (templates/admin/features.php); each belongs to one section. */
     public const PAGE_HIDDEN = ['corrections_present', 'daily_workers_present', 'office_minimum_present', 'week_lock_present', 'attendance_cards_present',
         'leave_type_present', 'att_page_cards_present', 'evidence_present', 'offline_present', 'org_present', 'my_approvals_present', 'app_api_present',
-        'substitutes_present', 'advances_present', 'hr_letters_present', 'health_present', 'system_messages_present', 'skeleton_present', 'dark_mode_present', 'insights_pulse_present'];
+        'substitutes_present', 'advances_present', 'hr_letters_present', 'health_present', 'system_messages_present', 'skeleton_present', 'dark_mode_present', 'insights_pulse_present', 'attendance_compact_present', 'attendance_hide_days_present', 'requests_waiting_first_present', 'approvals_overdue_first_present'];
 
     /**
      * A refused save's section and the fields to mark (3.31.185: the page marks them in red). [] fields: nothing on the page to mark.
@@ -44,7 +44,7 @@ final class FeatureSections
         'sp_days' => ['schedule_planner', ['sp_office_days']], 'sp_key' => ['schedule_planner', ['sp_gemini_key']], 'sp_sodium' => ['schedule_planner', ['sp_gemini_key']],
         'ai_provider' => ['ai_reports', ['ai_report_provider']], 'ai_groq_key' => ['ai_reports', ['ai_groq_key']], 'ai_groq_storage' => ['ai_reports', ['ai_groq_key']],
         'ai_groq_required' => ['ai_reports', ['ai_groq_key']], 'ai_limits' => ['ai_reports', ['ai_per_user_day', 'ai_site_day']], 'ai_hour' => ['ai_reports', ['ai_summary_hour']],
-        'lf_months' => ['leave_files', ['lf_months']], 'lf_exposed' => ['leave_files', ['leave_files_enabled']], 'lf_table' => ['leave_files', []],
+        'lf_months' => ['leave_files', ['lf_months']], 'lf_exposed' => ['leave_files', ['leave_files_enabled']], 'lf_table' => ['leave_files', []], 'an_table' => ['announcements', []],
         'offline_mode_needs' => ['offline_mode', ['offline_mode_enabled']], 'offline_mode_table' => ['offline_mode', []],
         'offline_mode_numbers' => ['offline_mode', ['offline_mode_delay', 'offline_mode_cap']],
         'wa_key' => ['whatsapp', ['wa_key']], 'wa_storage' => ['whatsapp', ['wa_key']], 'wa_required' => ['whatsapp', ['wa_key']], 'wa_account' => ['whatsapp', ['wa_account']],
@@ -67,13 +67,17 @@ final class FeatureSections
     public const SEARCH = [
         'tasks' => 'المهام مهمة تاسك tasks to-do', 'corrections' => 'تصحيح الحضور تصحيح نسيت البصمة corrections fix sign in out',
         'attendance_cards' => 'كروت الحضور attendance cards', 'leave_type' => 'نوع الإجازة الإجازات leave type',
-        'att_page_cards' => 'كروت صفحة الحضور attendance page cards', 'my_approvals' => 'موافقاتي طلباتي الموافقات الإجازات my approvals my requests leave return holidays',
+        'attendance_compact' => 'صفحة الحضور ترتيب مختصر attendance page compact layout',
+        'requests_waiting_first' => 'طلباتي المنتظر أولا my requests waiting first history balance',
+        'approvals_overdue_first' => 'موافقاتي المتأخر أولا آخر قراراتي my approvals overdue first last decisions',
+        'attendance_hide_days' => 'صفحة الحضور إخفاء صف الأيام تحديد الفرع attendance page hide row of days set branch', 'att_page_cards' => 'كروت صفحة الحضور attendance page cards', 'my_approvals' => 'موافقاتي طلباتي الموافقات الإجازات my approvals my requests leave return holidays',
         'hub_reports' => 'تقارير مركز الطلبات hub reports', 'advances' => 'السلف سلفة مرتب advances salary loan',
         'hr_letters' => 'خطابات HR خطاب شهادة letters certificate', 'occasions' => 'المناسبات عيد ميلاد تورتة occasions birthday cake founding',
         'app_api' => 'واجهة التطبيق API التطبيق app api refresh', 'health' => 'صحة النظام الأداء system health performance',
         'skeleton' => 'تحميل الصفحات هيكل skeleton loading', 'dark_mode' => 'الوضع الداكن الليلي dark mode night theme', 'insights_pulse' => 'مؤشرات الحضور الشكل الجديد attendance insights pulse ring', 'system_messages' => 'رسائل النظام system messages',
         'substitutes' => 'البدلاء بديل substitutes replacement', 'signin_attempts' => 'محاولات الحضور المرفوضة دليل refused sign in attempts evidence offline',
         'office_minimum' => 'الحد الأدنى للمكتب المكتب أقسام office minimum departments managers', 'ai_reports' => 'الذكاء الاصطناعي التقارير جيميني جروك ai reports gemini groq',
+        'announcements' => 'إعلانات الشركة إعلان تعميم announcements news company notice',
         'leave_files' => 'مرفقات الإجازات ملفات طبية leave attachments files medical', 'whatsapp' => 'واتساب واتس رسائل whatsapp messages notifications',
         'schedule_planner' => 'مخطط الجدول تخطيط الجدول جيميني schedule planner gemini', 'week_lock' => 'قفل الأسبوع قفل week lock cutoff',
         'schedule_change' => 'طلبات تغيير الجدول تغيير الجدول schedule change requests hr', 'daily_workers' => 'العمالة اليومية يومية daily workers',
@@ -110,6 +114,12 @@ final class FeatureSections
         'att_page_cards' => ['card' => 'ews-attendance-page-cards', 'tab' => 'attendance', 'label' => 'Attendance page cards',
             'fields' => ['att_page_cards_present', 'att_page_cards'], 'required' => ['att_page_cards_present'],
             'options' => ['ews_attendance_page_cards'], 'audited' => ['ews_attendance_page_cards']],
+        'attendance_compact' => ['card' => 'ews-attendance-compact', 'tab' => 'attendance', 'label' => 'Attendance page layout',
+            'fields' => ['attendance_compact_present', 'attendance_compact_enabled'], 'required' => ['attendance_compact_present'],
+            'options' => ['ews_feature_attendance_compact'], 'audited' => ['ews_feature_attendance_compact']],
+        'attendance_hide_days' => ['card' => 'ews-attendance-hide-days', 'tab' => 'attendance', 'label' => 'Attendance page: row of days',
+            'fields' => ['attendance_hide_days_present', 'attendance_hide_days_enabled'], 'required' => ['attendance_hide_days_present'],
+            'options' => ['ews_feature_attendance_hide_days'], 'audited' => ['ews_feature_attendance_hide_days']],
         'my_approvals' => ['card' => 'ews-my-approvals', 'tab' => 'requests', 'label' => 'My approvals and My requests',
             'fields' => ['my_approvals_present', 'my_approvals_enabled', 'my_requests_leave_present', 'my_requests_leave_enabled', 'leave_page_enabled',
                 'leave_return_present', 'leave_return_enabled', 'leave_holidays_present', 'leave_holidays_enabled',
@@ -119,6 +129,12 @@ final class FeatureSections
                 'ews_feature_leave_holidays', 'ews_feature_my_requests_cx_balance'],
             'audited' => ['ews_feature_my_requests_leave', 'ews_feature_leave_page', 'ews_feature_leave_return', 'ews_feature_leave_holidays', 'ews_feature_my_requests_cx_balance'],
             'dependents' => [['schedule_change', 'my_approvals_enabled']]],
+        'requests_waiting_first' => ['card' => 'ews-requests-waiting-first', 'tab' => 'requests', 'label' => 'My requests, waiting first',
+            'fields' => ['requests_waiting_first_present', 'requests_waiting_first_enabled'], 'required' => ['requests_waiting_first_present'],
+            'options' => ['ews_feature_requests_waiting_first'], 'audited' => ['ews_feature_requests_waiting_first']],
+        'approvals_overdue_first' => ['card' => 'ews-approvals-overdue-first', 'tab' => 'requests', 'label' => 'My approvals, overdue first',
+            'fields' => ['approvals_overdue_first_present', 'approvals_overdue_first_enabled'], 'required' => ['approvals_overdue_first_present'],
+            'options' => ['ews_feature_approvals_overdue_first'], 'audited' => ['ews_feature_approvals_overdue_first']],
         'hub_reports' => ['card' => 'ews-hub-reports', 'tab' => 'requests', 'label' => 'Requests Hub reports',
             'fields' => ['hub_reports_present', 'hub_reports_enabled'], 'required' => ['hub_reports_present'],
             'options' => ['ews_feature_hub_reports'], 'audited' => ['ews_feature_hub_reports']],
@@ -177,6 +193,10 @@ final class FeatureSections
         'leave_files' => ['card' => 'ews-leave-files', 'tab' => 'requests', 'label' => 'Leave attachments', 'cap' => 'admin',
             'fields' => ['leave_files_present', 'leave_files_enabled', 'lf_months'], 'required' => ['leave_files_present', 'lf_months'],
             'options' => ['ews_feature_leave_files', 'ews_leave_files'], 'audited' => ['ews_feature_leave_files', 'ews_leave_files']],
+        // Announcements (3.31.205, docs/tasks/announcements.md). Who may write one is on Roles & Permissions.
+        'announcements' => ['card' => 'ews-announcements', 'tab' => 'people', 'label' => 'Announcements',
+            'fields' => ['announcements_present', 'announcements_enabled'], 'required' => ['announcements_present'],
+            'options' => ['ews_feature_announcements'], 'audited' => ['ews_feature_announcements']],
         'whatsapp' => ['card' => 'wfo-wa', 'tab' => 'people', 'label' => 'WhatsApp notifications', 'cap' => 'admin',
             'fields' => ['whatsapp_present', 'whatsapp_enabled'], 'required' => ['whatsapp_present'],
             'options' => ['ews_whatsapp_key', 'ews_whatsapp_gateway', 'ews_whatsapp_settings', 'ews_whatsapp_approvals', 'ews_whatsapp_lid', 'ews_feature_whatsapp'],

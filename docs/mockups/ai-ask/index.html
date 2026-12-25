@@ -1,0 +1,122 @@
+<title>شكل اسأل عن التقارير</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Clickable mockup of the AI question box in the Workforce One reports page, in Egyptian Arabic. Three designs side by side with today's screen: answer first in the page, a chat sheet, and a board of ready questions. Press a question to see its answer on a phone and a desktop.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F4FA,#0F1220);--sf:light-dark(#fff,#181C2E);--sf2:light-dark(#F6F4FF,#1F2440);--ink:light-dark(#141A33,#E9EBF5);--mu:light-dark(#5F6584,#A3A9C4);--ln:light-dark(#E4E5F0,#2B3150);--pri:light-dark(#5B3FD9,#7459F0);--pi:light-dark(#4B34B2,#C3B6FF);--soft:light-dark(#EBE8FA,#2A2752);--bar:light-dark(#CFC6F5,#4A4390);--bad:light-dark(#B3261E,#FF8FA6);--ok:light-dark(#1D7A46,#5BD39A);--hl:#FFC83D}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 Alexandria,system-ui,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+#p{direction:rtl;max-width:1320px;margin:auto;padding-block:28px 56px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.25;margin:0 0 6px;text-wrap:balance}h2{font-size:21px;margin:44px 0 12px}p{margin:0}
+.mu{color:var(--mu)}button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0 8px}
+.pick button{text-align:start;padding:12px 14px;border:1.5px solid var(--ln);border-radius:14px;background:var(--sf);min-height:44px}
+.pick b{display:block;font-size:15px}.pick small{color:var(--mu);font-size:13px;display:block;line-height:1.5}
+.pick [aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}.pick [aria-pressed=true] small{color:#fff}
+.try{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 14px;align-items:center}.try>*{flex:none}
+.chip{border:1px solid var(--ln);background:var(--sf);color:var(--pi);border-radius:99px;padding:8px 14px;font-size:13px;min-height:40px;white-space:nowrap}
+.stage{display:grid;grid-template-columns:390px minmax(0,1fr);gap:26px;align-items:start}
+.dev{background:var(--bg);border:1px solid var(--ln);overflow:hidden;position:relative;box-shadow:0 14px 40px rgba(19,35,91,.14);display:flex;flex-direction:column}
+.dev.m{border:8px solid #11152B;border-radius:38px;height:760px;max-width:100%}.dev.w{border-radius:16px;height:760px}
+.scr{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px}
+.hero{background:linear-gradient(135deg,#13235B,#37319A 55%,#5B3FD9);color:#fff;padding:20px 18px 22px;border-radius:0 0 22px 22px}.hero small{opacity:.8;font-size:12.5px;display:block}.hero b{font-size:21px}
+.in{padding:14px 14px 0;display:grid;gap:12px}.w .in{padding:18px 22px 0}
+.tabs{display:flex;gap:4px;background:var(--sf);border-radius:14px;padding:5px;overflow:hidden}.tabs span{padding:8px 13px;border-radius:10px;font-size:13px;white-space:nowrap;color:var(--mu)}.tabs span:first-child{background:#13235B;color:#fff}
+.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.w .kp{grid-template-columns:repeat(4,1fr)}.kp div,.rows{background:var(--sf);border-radius:16px;padding:12px 14px}.kp small{color:var(--mu);font-size:12.5px;display:block}.kp b{font-size:22px}
+.rows div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ln);font-size:14px}.rows div:last-child{border:0}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:14px;display:grid;gap:12px}
+.hd{display:flex;align-items:center;gap:9px}.hd b{font-size:16px;flex:1}.hd svg,.sp{color:var(--pi)}svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lnk{background:none;border:0;color:var(--mu);font-size:13px;min-height:40px;padding:0 6px}
+form{display:flex;align-items:center;gap:6px;background:var(--bg);border:1.5px solid var(--ln);border-radius:16px;padding:5px 14px 5px 5px;margin:0}form:focus-within{border-color:var(--pri)}
+form input{flex:1;border:0;background:none;outline:0;font-size:16px;min-height:44px;text-overflow:ellipsis}
+.go{width:44px;height:44px;border:0;border-radius:12px;background:var(--pri);color:#fff;display:grid;place-items:center;flex:none}
+.sc{display:flex;gap:7px;overflow-x:auto;margin-inline:-14px;padding-inline:14px;scrollbar-width:none}.sc .chip{flex:none}.w .sc{flex-wrap:wrap}
+.me{justify-self:end;background:var(--pri);color:#fff;border-radius:16px 16px 16px 5px;padding:9px 14px;font-size:14px;max-width:88%}
+.a{display:grid;gap:12px}.a .txt{font-size:14.5px;line-height:1.75}
+.fig{display:flex;align-items:center;gap:14px;background:var(--sf2);border-radius:16px;padding:14px 16px}.fig .n{font-size:34px;font-weight:700;line-height:1.1;color:var(--pi);white-space:nowrap}.fig b{display:block;font-size:17px;line-height:1.4}.fig small{color:var(--mu);font-size:13px;display:block}
+.dn{color:var(--bad);font-weight:600}.up{color:var(--ok);font-weight:600}
+.bs{display:grid;gap:9px}.b{display:grid;grid-template-columns:96px 1fr 46px;gap:10px;align-items:center;font-size:14px}.b i{display:block;height:12px;border-radius:0 6px 6px 0;background:var(--bar)}.bs:not(.soft) .b:first-child i{background:var(--pri)}.b span:last-child{font-weight:600;text-align:end}.b em{background:var(--bg);border-radius:6px;display:block}
+.rd{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mu)}.rd svg{width:15px;height:15px}
+details{border-top:1px solid var(--ln)}summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--pi);font-size:13.5px;font-weight:600}summary::before{content:"";width:7px;height:7px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px}details[open] summary::before{transform:rotate(-135deg);margin-bottom:-4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px 4px;border-bottom:1px solid var(--ln);text-align:start;font-weight:400}th{color:var(--mu);font-size:12.5px}td:first-child{font-weight:500}
+.go2{display:inline-flex;gap:6px;align-items:center;color:var(--pi);font-size:13.5px;font-weight:600;background:none;border:0;min-height:44px;padding:0}
+.old{border-top:1px solid var(--ln)}.old button{display:flex;width:100%;gap:8px;justify-content:space-between;background:none;border:0;border-bottom:1px solid var(--ln);min-height:46px;align-items:center;font-size:14px;text-align:start}.old button:last-child{border:0}.old span{color:var(--mu);font-size:13px;white-space:nowrap}
+.sk{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--ln),var(--soft),var(--ln));background-size:200% 100%;animation:s 1.2s linear infinite}@keyframes s{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.sk,.sheet{animation:none!important}}
+.bar{display:flex;gap:10px;align-items:center;background:var(--sf);border:1.5px solid var(--bar);border-radius:18px;padding:8px 14px 8px 8px;width:100%;min-height:58px;text-align:start;color:var(--mu)}
+.dim{position:absolute;inset:0;background:rgba(10,14,35,.45);border:0;width:100%}
+.sheet{position:absolute;background:var(--sf);display:flex;flex-direction:column}.sheet.new{animation:u .25s ease-out}@keyframes u{from{transform:translateY(30px);opacity:0}}
+.m .sheet{inset:52px 0 0;border-radius:26px 26px 0 0}.w .sheet{inset:0 auto 0 0;width:min(460px,100%);border-inline-start:1px solid var(--ln)}
+.sheet .hd{padding:10px 16px;border-bottom:1px solid var(--ln)}.sheet .ch{flex:1;overflow-y:auto;padding:16px;display:grid;gap:14px;align-content:start}.sheet .ft{padding:10px 14px 14px;border-top:1px solid var(--ln);display:grid;gap:9px}
+.x{width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
+.cat{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.cat button{flex:none;border:0;background:none;padding:0 12px;min-height:42px;border-bottom:3px solid transparent;color:var(--mu);font-size:14px}.cat [aria-pressed=true]{color:var(--pi);border-color:var(--pri);font-weight:600}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:9px}.w .gr{grid-template-columns:repeat(4,1fr)}.gr button{border:1px solid var(--ln);background:var(--sf2);border-radius:16px;padding:13px;text-align:start;font-size:14px;line-height:1.5;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}.gr svg{color:var(--pi)}
+.nowimg{display:block;width:100%}.nb{padding:26px;display:grid;gap:12px;align-content:center}.nb li{margin-bottom:8px}
+.why{width:100%;background:var(--sf);border-radius:16px;overflow:hidden}.why td,.why th{padding:12px 16px;vertical-align:top;font-size:14.5px}.sco td:nth-child(n+2){text-align:center}.sco th:nth-child(n+2){text-align:center}
+@media(max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}.dev.m{width:390px;margin:auto}.pick{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){#w{display:none}}
+@media(max-width:440px){.dev.m{border-width:4px;border-radius:26px;width:100%}.w .kp,.w .gr{grid-template-columns:1fr 1fr}.why td,.why th{padding:10px 8px;font-size:13px}}
+</style>
+<div id="p">
+<h1>اسأل عن التقارير: ٣ أشكال جديدة</h1>
+<p class="mu">اختار شكل، وبعدين دوس على أي سؤال جوه الموبايل. الأسماء وهمية، وفي الموكب بعض الأزرار بتفتح إجابة قريبة كمثال.</p>
+<div class="pick" id="pick"></div>
+<div class="try" id="try"></div>
+<div class="stage"><div class="dev m" id="m"></div><div class="dev w" id="w"></div></div>
+<h2>اللي هيتغير في الأشكال التلاتة</h2>
+<table class="why"><tr><th>دلوقتي</th><th>بعد التعديل</th></tr>
+<tr><td>١١ سؤال جاهز تحت بعض، ومربع الكتابة بعدهم في آخر الصفحة</td><td>مربع الكتابة قدامك على طول، والأسئلة في سطر واحد</td></tr>
+<tr><td>الإجابة فقرة، وتحتها جدول بـ٨ قياسات حتى لو سألت عن واحد</td><td>الرقم أو الاسم كبير، وبعده جملة، والباقي تحت "كل الأرقام"</td></tr>
+<tr><td>على الموبايل، خانات المقارنة برّه الشاشة</td><td>كل الخانات باينة من غير سحب</td></tr>
+<tr><td>المحادثة بتفتح على أقدم سؤال</td><td>آخر إجابة هي اللي قدامك</td></tr>
+<tr><td>بعد الإجابة تكتب من الأول</td><td>أزرار للسؤال اللي بعده: "والشهر اللي فات؟"، "في المبيعات بس"</td></tr>
+<tr><td>الأسئلة الجاهزة نصها فصحى ونصها عامية</td><td>كلها بالعامية</td></tr></table>
+<h2>تقييمي</h2>
+<table class="why sco"><tr><th></th><th>دلوقتي</th><th>أ</th><th>ب</th><th>ج</th></tr>
+<tr><td>توصل للإجابة بسرعة</td><td>٤</td><td>٩</td><td>٨</td><td>٧</td></tr>
+<tr><td>التقرير نفسه مايتزقش لتحت</td><td>٣</td><td>٦</td><td>١٠</td><td>٥</td></tr>
+<tr><td>تكمّل أسئلة ورا بعض</td><td>٥</td><td>٧</td><td>٩</td><td>٦</td></tr>
+<tr><td>سهل لحد أول مرة يستخدمه</td><td>٥</td><td>٨</td><td>٨</td><td>٩</td></tr>
+<tr><td><b>المجموع من ٤٠</b></td><td><b>١٧</b></td><td><b>٣٠</b></td><td><b>٣٥</b></td><td><b>٢٧</b></td></tr></table>
+</div>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),I={s:'<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23"/></svg>',g:'<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',l:'<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',i:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',c:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',u:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>',b:'<svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>'};
+const Q={
+ commit:{q:'مين أكتر واحد مش ملتزم الشهر ده؟',s:'ليلى طارق',fig:['ولا يوم','ليلى طارق','في ميعادها، من ١٧ يوم شغل'],t:'ليلى هي الأقل التزامًا من ١ لـ٢٣ ديسمبر: اتأخرت ١١ يوم وغابت ٦.',soft:1,bh:'وبعدها',b:[['سارة نبيل',53,'٥٣٪'],['كريم عادل',53,'٥٣٪'],['أحمد محمود',65,'٦٥٪'],['علي حسن',76,'٧٦٪']],r:'الالتزام من ١ لـ٢٣ ديسمبر، الأقل الأول',f:['والشهر اللي فات؟','في المبيعات بس','مين أكتر واحد ملتزم؟'],d:[['الموظف','في ميعاده','متأخر','غايب'],['ليلى','٠','١١','٦'],['سارة','٩','٨','٠'],['كريم','٩','٤','٤'],['أحمد','١١','٠','٦']]},
+ late:{q:'مين اتأخر أكتر من ٣ مرات الشهر ده؟',s:'٤ موظفين',fig:['٤','موظفين اتأخروا أكتر من ٣ مرات','من ١٢ موظف'],t:'ليلى أكتر واحدة بـ١١ مرة، وبعدها سارة بـ٨. كريم وعلي ٤ مرات لكل واحد.',b:[['ليلى طارق',100,'١١'],['سارة نبيل',73,'٨'],['كريم عادل',36,'٤'],['علي حسن',36,'٤']],r:'اللي اتأخروا أكتر من ٣ مرات من ١ لـ٢٣ ديسمبر',f:['والشهر اللي فات؟','في المبيعات بس','اتأخروا كام ساعة؟'],d:[['الموظف','مرات','مدة التأخير'],['ليلى','١١','٧ س ٢٠ د'],['سارة','٨','٥ س ٢٠ د'],['كريم','٤','ساعتين ٤٠ د'],['علي','٤','ساعتين ٤٠ د']]},
+ cmp:{q:'نسبة الحضور مقارنة بالشهر اللي فات',s:'٩١٪ ▼ ١',fig:['٩١٪','نسبة الحضور الشهر ده','<span class="dn">▼ أقل ١٪</span> عن نفس أيام نوفمبر'],t:'الحضور قل حاجة بسيطة: ٩١٪ بدل ٩٢٪. الغياب زاد يومين.',b:[['ديسمبر',91,'٩١٪'],['نوفمبر',92,'٩٢٪']],r:'نسبة الحضور من ١ لـ٢٣ ديسمبر، مقارنة بنفس أيام نوفمبر',f:['أنهي قسم قل؟','مين غاب أكتر؟','الأسبوع ده؟'],d:[['','دلوقتي','قبل','الفرق'],['في ميعاده','١٣٩','١٤٠','<span class="dn">▼ ١</span>'],['متأخر','٢٧','٢٨','<span class="up">▼ ١</span>'],['غايب','١٧','١٥','<span class="dn">▲ ٢</span>']]},
+ dept:{q:'أنهي قسم غيابه أكتر الشهر ده؟',s:'Operations · ١٣',fig:['١٣ يوم','Operations','أكتر قسم غياب'],t:'Operations غاب ١٣ يوم من ١ لـ٢٣ ديسمبر، وSales غاب ٤.',b:[['Operations',100,'١٣'],['Sales',31,'٤']],r:'الغياب لكل قسم من ١ لـ٢٣ ديسمبر',f:['مين غاب في Operations؟','والشهر اللي فات؟'],d:[['القسم','غايب','متأخر'],['Operations','١٣','١١'],['Sales','٤','١٦']]},
+ ask:{q:'مين غاب يوم الخميس؟',s:'مستني ردك',ask:'النهارده خميس. تقصد أنهي يوم؟',o:['النهارده','الخميس اللي فات']}
+};
+const D=[['a','أ. الإجابة الأول','جوه الصفحة، آخر إجابة قدامك'],['b','ب. محادثة','سطر صغير بيفتح شاشة محادثة. ترشيحي'],['c','ج. لوحة أسئلة','أسئلة جاهزة حسب الموضوع'],['now','دلوقتي','الشكل الحالي للمقارنة']];
+const C={'الالتزام':['commit','late','dept','cmp'],'الحضور والغياب':['late','dept','cmp','ask'],'المقارنات':['cmp','dept']};
+const S={d:'b',h:['late','cmp','commit'],open:true,wait:false,cat:'الالتزام',board:false};
+const chips=(l=['commit','late','cmp','dept','ask'])=>`<div class="sc">${l.map(k=>`<button class="chip" data-q="${k}">${Q[k].q}</button>`).join('')}</div>`;
+const form=id=>`<form data-f><input id="${id}" aria-label="سؤالك" placeholder="اسأل عن الحضور والإجازات…" autocomplete="off"><button class="go" aria-label="اسأل">${I.g}</button></form>`;
+const wait=`<div class="a" role="status"><p class="rd">${I.s}بحسب الأرقام…</p><div class="sk" style="width:55%;height:40px"></div><div class="sk"></div><div class="sk" style="width:75%"></div></div>`;
+const ans=k=>{const x=Q[k];if(x.ask)return`<div class="a"><p class="txt"><b>${x.ask}</b></p><div class="sc">${x.o.map(o=>`<button class="chip" data-q="late">${o}</button>`).join('')}</div></div>`;
+ const [h,...r]=x.d;return`<div class="a"><div class="fig"><span class="n">${x.fig[0]}</span><div><b>${x.fig[1]}</b><small>${x.fig[2]}</small></div></div><p class="txt">${x.t}</p>${x.bh?`<p class="mu" style="font-size:13px;margin-bottom:-4px">${x.bh}</p>`:''}<div class="bs${x.soft?' soft':''}">${x.b.map(b=>`<div class="b"><span>${b[0]}</span><em><i style="width:${b[1]}%"></i></em><span>${b[2]}</span></div>`).join('')}</div><p class="rd">${I.i}فهمت السؤال: ${x.r}</p><details><summary>كل الأرقام</summary><table><tr>${h.map(c=>`<th>${c}</th>`).join('')}</tr>${r.map(w=>`<tr>${w.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table><button class="go2">افتحها في التقارير ${I.l}</button></details><div class="sc">${x.f.map(f=>`<button class="chip" data-t="${f}">${f}</button>`).join('')}</div></div>`};
+const report=`<div class="kp"><div><small>نسبة الحضور</small><b>٩١٪</b></div><div><small>الالتزام بالمواعيد</small><b>٨٤٪</b></div><div><small>متأخر</small><b>٢٧</b></div><div><small>غايب</small><b>١٧</b></div></div><div class="rows"><div><span>أحمد سمير</span><b>١٠٠٪</b></div><div><span>أحمد محمود</span><b>٦٥٪</b></div><div><span>سارة نبيل</span><b>١٠٠٪</b></div><div><span>علي حسن</span><b>١٠٠٪</b></div><div><span>ليلى طارق</span><b>٦٥٪</b></div></div>`;
+const last=()=>S.h[S.h.length-1],old=()=>S.h.slice(0,-1).reverse().slice(0,3);
+const V={
+ a:id=>`<section class="box"><div class="hd">${I.s}<b>اسأل عن التقارير</b><button class="lnk" data-c>امسح</button></div>${form(id)}${chips()}${S.h.length?`<div style="border-top:1px solid var(--ln);padding-top:12px;display:grid;gap:10px"><b>${Q[last()].q}</b>${S.wait?wait:ans(last())}</div>`:''}${old().length?`<div class="old">${old().map(k=>`<button data-q="${k}">${Q[k].q}<span>${Q[k].s}</span></button>`).join('')}</div>`:''}</section>${report}`,
+ b:()=>`<button class="bar" data-o><span class="go">${I.s}</span><span style="flex:1">اسأل عن التقارير…</span></button>${chips(['commit','late','cmp'])}${report}`,
+ c:id=>`<section class="box"><div class="hd">${I.s}<b>${S.board?'تحب تعرف إيه؟':'الإجابة'}</b>${S.board?'':`<button class="lnk" data-b>كل الأسئلة</button>`}</div>${S.board?`<div class="cat">${Object.keys(C).map(c=>`<button data-k="${c}" aria-pressed="${c===S.cat}">${c}</button>`).join('')}</div><div class="gr">${C[S.cat].map((k,i)=>`<button data-q="${k}">${[I.u,I.c,I.b,I.s][i]}${Q[k].q}</button>`).join('')}</div>`:`<b>${Q[last()].q}</b>${S.wait?wait:ans(last())}`}${form(id)}</section>${report}`};
+const sheet=id=>`<button class="dim" data-x aria-label="اقفل"></button><div class="sheet${S.nw?' new':''}" role="dialog" aria-label="اسأل عن التقارير"><div class="hd">${I.s}<b>اسأل عن التقارير</b>${S.h.length?'<button class="lnk" data-c>امسح المحادثة</button>':''}<button class="x" data-x aria-label="اقفل">${I.x}</button></div><div class="ch">${S.h.length?S.h.map((k,i)=>`<p class="me">${Q[k].q}</p>${S.wait&&i===S.h.length-1?wait:ans(k)}`).join(''):`<b>جرّب تسأل</b><div class="old">${Object.keys(Q).map(k=>`<button data-q="${k}">${Q[k].q}</button>`).join('')}</div>`}</div><div class="ft">${form(id)}<p class="rd" style="font-size:12px">الأرقام من البرنامج، والكلام من Gemini وممكن يغلط. فاضلك ١٨ سؤال النهارده.</p></div></div>`;
+const draw=()=>{
+ $('#pick').innerHTML=D.map(d=>`<button data-d="${d[0]}" aria-pressed="${S.d===d[0]}"><b>${d[1]}</b><small>${d[2]}</small></button>`).join('');
+ $('#try').hidden=S.d==='now';$('#try').innerHTML='<span class="mu">جرّب:</span>'+Object.keys(Q).map(k=>`<button class="chip" data-q="${k}">${Q[k].q}</button>`).join('');
+ for(const id of['m','w']){const e=$('#'+id);
+  if(S.d==='now'){e.innerHTML=id==='m'?'<div class="scr"><img class="nowimg" src="now-mobile.jpg" alt="الشاشة الحالية: الأسئلة الجاهزة تحت المحادثة ومربع الكتابة في الآخر"></div>':'<div class="scr nb"><b style="font-size:20px">أول ما تفتح الصفحة على الموبايل</b><ul><li>لازم تنزل شاشة ونص عشان توصل لمربع الكتابة.</li><li>المقارنة مقطوعة: خانة "قبل" نصها برّه، وخانة "الفرق" مش باينة.</li><li>التقرير نفسه بيبدأ بعد كل ده.</li></ul></div>';continue}
+  e.innerHTML=`<div class="scr"><div class="hero"><small>Workforce One</small><b>التقارير</b></div><div class="in"><div class="tabs"><span>ملخص الحضور</span><span>السجل اليومي</span><span>الإجازات</span></div>${V[S.d]('i'+id)}</div></div>${S.d==='b'&&S.open?sheet('s'+id):''}`;
+  const ch=$('.ch',e);if(ch){const l=ch.querySelectorAll('.me');if(l.length)ch.scrollTop=l[l.length-1].offsetTop-ch.offsetTop-12}}
+};
+let tm;const ask=k=>{S.h.push(k);if(S.h.length>6)S.h.shift();S.open=true;S.board=false;S.wait=true;draw();clearTimeout(tm);tm=setTimeout(()=>{S.wait=false;draw()},900)};
+const guess=t=>/ملتزم|التزام/.test(t)?'commit':/قسم|Operations/.test(t)?'dept':/مقارن|نسبة|الأسبوع/.test(t)?'cmp':/خميس/.test(t)?'ask':/فات/.test(t)?'cmp':'late';
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.d){S.d=d.d;S.open=d.d==='b';S.board=d.d==='c';S.wait=false;draw()}else if(d.q)ask(d.q);else if(d.t)ask(guess(d.t));else if('o'in d){S.open=S.nw=true;draw();S.nw=false}else if('x'in d){S.open=false;draw()}else if('c'in d){S.h=[];draw()}else if('b'in d){S.board=true;draw()}else if(d.k){S.cat=d.k;draw()}});
+document.addEventListener('submit',e=>{e.preventDefault();const v=$('input',e.target).value.trim();if(v)ask(guess(v))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.open){S.open=false;draw()}});
+draw();
+}</script>

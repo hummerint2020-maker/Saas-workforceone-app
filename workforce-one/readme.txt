@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.202
+Stable tag: 3.32.0
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -39,23 +39,92 @@ In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
 
-= 3.31.202 =
+= 3.32.0 =
+* The main version's updates since 19 December (3.31.197 to 3.31.217) in the SaaS version, with the subscription work kept. Company announcements, the compact attendance page, "waiting first" and "overdue first" lists, files that open safely on an iPhone, better answers in AI on reports, and the achievements' yearly season are all here. The entries marked "(SaaS)" below are this version's own; the others are the main version's.
+* In limited mode an announcement can still be read, confirmed and its list downloaded; writing a new one waits until the subscription is active.
+
+= 3.31.202 (SaaS) =
 * AI on reports and the AI weekly summary: the day, the month or the year of the report is accepted in the AI's words only where it is written as a date. A wrong number that happened to equal it ("late 17 times" on a report for the 17th) was shown; it is now withheld like any other wrong number.
 
-= 3.31.201 =
+= 3.31.201 (SaaS) =
 * AI on reports: better answers. The direct answer first, then up to three short points: who or what stands out, the lowest department and day, and how it compares with before. When the AI's words cannot be used, the plugin writes the explanation itself from the same numbers.
 
-= 3.31.200 =
+= 3.31.200 (SaaS) =
 * Employees: a new switch (off by default) makes the account when you add an employee: an email invitation to set their own password, a password you give, an existing user, or none yet; the list shows each account and can send the invitation again.
 
-= 3.31.199 =
+= 3.31.199 (SaaS) =
 * Breaks: a new switch (off by default) sends the long-break alert to the company admin too; on a site we host it then no longer reaches the support account.
 
-= 3.31.198 =
+= 3.31.198 (SaaS) =
 * Subscription (SaaS), phase 5: the site can apply the mode the subscription is in (limited mode keeps sign in/out, breaks and exports and pauses changes; suspended keeps the data downloads), the plan's employee and daily-worker limits and its features. Off unless WFO_HQ_URL and WFO_HQ_ENFORCE are set in wp-config.php.
 
-= 3.31.197 =
+= 3.31.197 (SaaS) =
 * Subscription (SaaS): the site can check in with Workforce One HQ every 12 hours and show its plan on a new Subscription page (Settings). Off unless WFO_HQ_URL is set in wp-config.php; nothing is enforced yet.
+
+= 3.31.217 =
+* New, off by default: Year in review. From 1 to 31 January My Profile opens with a card about the year that ended, and a button on the Dashboard points to it once.
+
+= 3.31.216 =
+* Achievements: a yearly season (off by default), and from 1 January 2027 leaves and holidays no longer end a streak while a late Sign In does.
+
+= 3.31.215 =
+* Fewer database reads on My requests and when an announcement is sent. A question in AI on reports ends within a minute even when Google does not answer. System health: a file's preparation and its sending are counted apart, and what waits for the AI has its own limit (another way of counting, not a faster download).
+
+= 3.31.214 =
+* On a phone, the page behind an open window no longer moves, and the window with its close button and its field stays above the keyboard. In every window of the app.
+
+= 3.31.213 =
+* AI on reports: the questions open in their own sheet, so the report is no longer pushed down. The answer shows the figure or the name first, with simple bars; everything else is under "All the figures". Buttons after an answer ("And last month?") are free and at once.
+
+= 3.31.212 =
+* AI on reports: ask who is the most or the least committed (days on time out of the days they had to come), and who worked the most hours; more ready questions about attendance.
+
+= 3.31.211 =
+* AI on reports understands questions much better: it answers the measure, the day and the department you asked about, or asks, and no longer answers another question. "Who was late the most" names the person. Under each answer you see how the question was read.
+* Comparing a week or a month now uses the matching days of the week or month before.
+
+= 3.31.210 =
+* On an iPhone or iPad, every exported file (Excel, CSV, PDF) opens in the share sheet over the page, so the app no longer has to be closed to come back.
+
+= 3.31.209 =
+* Announcements: choosing a department and someone in it says that the whole department gets it, with a button for only the people named. The writer's profile picture is shown.
+
+= 3.31.208 =
+* Announcements: a new permission lets an administrator, or whoever you give it to, change the times of any announcement, pause it and show it again, or cancel it. The writer is told what someone else did with theirs.
+
+= 3.31.207 =
+* Every button and link in the employee app answers when it is pressed, and one that takes a while shows it is working.
+
+= 3.31.206 =
+* Announcements: a tall photo is shown whole, the bell clears when an announcement is read, numbers read the right way in Arabic, and a draft can be deleted.
+
+= 3.31.205 =
+* Announcements in the employee app (Features → Announcements), off by default: HR writes to anyone and a manager to the people under them, with a photo or a PDF, now or at a chosen time. An important one asks everyone to confirm they read it. The writer sees who has. Who may write is on Roles & Permissions, by role or for one person.
+
+= 3.31.204 =
+* My approvals, overdue first: a tall photo stays inside its square.
+
+= 3.31.203 =
+* My approvals: a new look, overdue first, with what each decision needs on its card and your last decisions under them (Features, off by default).
+
+= 3.31.202 =
+* My requests: a new look (Features → My requests: waiting first), off by default. The requests waiting for a decision are on top, each with whom it is, since when and which step; then an HR letter that is ready; then the last two months, with "Show older". "New request" is a button that stays on the screen.
+
+= 3.31.201 =
+* Attendance: the Team and Branch filters, "Set…" and "Branch…" show an arrow on an iPhone too.
+
+= 3.31.200 =
+* Attendance on a phone, with the row of days hidden: the office minimum counters of the whole week fit in one short row, with no sideways scroll.
+
+= 3.31.199 =
+* Attendance: the row of days ("Set…" and "Branch…" above each day) can be hidden (Features → Attendance page: hide the row of days). Off by default, so it shows as today. The search and the filters stay.
+
+= 3.31.198 =
+* Attendance: a compact layout (Features → Attendance page: compact layout), off by default. The same page and features in less space, so the employees start much higher, on a computer and on a phone.
+
+= 3.31.197 =
+* Attendance: "Set…" above a day changes only the people on the screen. People hidden by the team filter or the search keep their day.
+* Attendance: the save bar stays at the bottom of the screen once there is a change to save, and on a computer the days' names stay at the top while you scroll.
 
 = 3.31.196 =
 * Occasions: a Christmas card (Features → Occasions), for Dec 25 or Jan 7 (Coptic Christmas). You switch it on and off like the others. Its moment: snow drifts down, the tree builds itself and lights up, a shooting star lands on top, gifts pop up, then "Merry Christmas".

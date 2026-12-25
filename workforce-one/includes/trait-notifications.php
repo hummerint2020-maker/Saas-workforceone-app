@@ -51,7 +51,7 @@ trait EWS_Notifications_Trait {
             'attendance'=>['label'=>'Refused Sign In','description'=>'An employee was refused Sign In several times in a day (to their managers).','push_default'=>1],
             'poll'=>['label'=>'Polls','description'=>'A new poll to answer.','push_default'=>1],
             'presence'=>['label'=>'Presence Verification','description'=>'A request to verify your presence, which expires in minutes.','push_default'=>1],
-        ];
+        ]+($this->announce_on()?['announcement'=>['label'=>'Announcements','description'=>'A company announcement, and the reminder to confirm an important one.','push_default'=>1]]:[]);   // 3.31.205: only while on
     }
 
     private function notification_policy_defaults(){
@@ -187,6 +187,16 @@ trait EWS_Notifications_Trait {
     private function notification_user_may_open($user_id,$link){
         $cap=\WorkforceOne\Notifications\Links::capability((string)$link,(string)wp_parse_url(admin_url('/'),PHP_URL_PATH));
         return $cap==='' || user_can((int)$user_id,'manage_options') || user_can((int)$user_id,$cap);
+    }
+
+    /** The current person read the thing itself (an announcement): the bell stops counting its notifications. */
+    private function notification_read_about($entity,$entity_id){
+        $this->notification_inbox()->markReadAbout(get_current_user_id(),(string)$entity,(int)$entity_id,current_time('mysql'));
+    }
+
+    /** Everyone's notifications about one thing (an announcement). @return list<int> */
+    private function notification_ids_about($entity,$entity_id){
+        return $this->notification_inbox()->idsAbout((string)$entity,(int)$entity_id);
     }
 
     /** Arriving from a notification on the phone (?ews_nid=): it is marked read. */
@@ -364,7 +374,7 @@ trait EWS_Notifications_Trait {
     private function notification_look($n){
         $by_entity=['leave'=>['leave','leave'],'vacation'=>['leave','leave'],'early_leave'=>['leave','leave'],'overtime'=>['overtime','away'],
             'swap'=>['swap','away'],'schedule'=>['calendar','wfh'],'break'=>['clock','teal'],'presence'=>['attendance','teal'],'attendance'=>['attendance','teal'],
-            'poll'=>['polls','pri'],'kudos'=>['trophy','gold'],'recognition'=>['trophy','gold'],'achievement'=>['trophy','gold'],'task'=>['tasks','wfh'],'payroll'=>['pay','office'],'signout_reminder'=>['clock','away']];
+            'poll'=>['polls','pri'],'announcement'=>['megaphone','pri'],'kudos'=>['trophy','gold'],'recognition'=>['trophy','gold'],'achievement'=>['trophy','gold'],'task'=>['tasks','wfh'],'payroll'=>['pay','office'],'signout_reminder'=>['clock','away']];
         $e=sanitize_key((string)($n->entity??''));
         if(isset($by_entity[$e]))return $by_entity[$e];
         $by_type=['success'=>['check','office'],'warning'=>['alert','away'],'error'=>['alert','absent']];

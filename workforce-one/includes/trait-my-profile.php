@@ -87,6 +87,7 @@ trait EWS_My_Profile_Trait {
         $avatar_urls=[];foreach(array_keys($catalog) as $key)$avatar_urls[$key]=$this->profile_avatar_url($key);
         $hours=$this->working_hours($eid);
         $initials=ProfileSummary::initials((string)$emp->name);
+        $achievements=$this->profile_achievements($eid,true);
 
         wp_enqueue_script('workforce-one-my-profile');
         wp_enqueue_style('workforce-one-profile-page');
@@ -102,7 +103,8 @@ trait EWS_My_Profile_Trait {
             'shift'=>$this->shift_for_employee($eid),'shift_next'=>$this->shift_upcoming($eid),'supervisor'=>$this->approval_related_employee($eid,'supervisor'),
             'team_label'=>$teams?implode(', ',array_map(function($x){return $x->name;},$teams)):'—',
             'week'=>$week,'recent'=>$this->my_profile_recent($eid,$today),'year'=>$year,'leave_balances'=>$leave_balances,
-            'achievements'=>$this->achievements_enabled()?$this->employee_achievements($eid):null,
+            'year_card'=>$this->achievement_year_card($emp,$achievements['rows']),   // Year in review (3.31.217): '' while off
+            'achievements'=>$achievements['rows'],'achievements_season'=>$achievements['season'],
             'display_image'=>$image_type==='photo'&&$image_url?$image_url:($image_type==='avatar'?$avatar_url:''),
             'initials'=>$initials!==''?$initials:'ME',
             'catalog'=>$catalog,'avatar_urls'=>$avatar_urls,'avatar_key'=>$avatar_key,

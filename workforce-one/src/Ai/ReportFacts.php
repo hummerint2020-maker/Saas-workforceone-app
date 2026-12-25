@@ -20,12 +20,13 @@ final class ReportFacts
     public const MIN_GROUP = 3;
     /** The attendance or punctuality rate before is said only when it moved by this many points (as the weekly summary). */
     public const RATE_STEP = 2;
-    private const RATES = ['attendance_rate', 'punctuality_rate', 'rate', 'office_share'];
-    private const MINUTES = ['late_minutes', 'early_minutes'];
+    private const RATES = ['attendance_rate', 'punctuality_rate', 'commitment_rate', 'rate', 'office_share'];
+    private const MINUTES = ['late_minutes', 'early_minutes', 'worked_minutes'];
 
     /** What a count of a metric is called: [en one, en many, ar one, ar two, ar 3-10, ar 11+]. */
     private const COUNTED = [
         'present' => ['on-time day', 'on-time days', 'يوم حضور في الميعاد', 'يومين حضور في الميعاد', 'أيام حضور في الميعاد', 'يوم حضور في الميعاد'],
+        'attended' => ['day attended', 'days attended', 'يوم حضور واحد', 'يومين حضور', 'أيام حضور', 'يوم حضور'],
         'late' => ['late arrival', 'late arrivals', 'مرة تأخير واحدة', 'مرتين تأخير', 'مرات تأخير', 'مرة تأخير'],
         'absent' => ['absent day', 'absent days', 'يوم غياب واحد', 'يومين غياب', 'أيام غياب', 'يوم غياب'],
         'missing_sign_out' => ['missing sign-out', 'missing sign-outs', 'مرة واحدة من غير تسجيل انصراف', 'مرتين من غير تسجيل انصراف', 'مرات من غير تسجيل انصراف', 'مرة من غير تسجيل انصراف'],
@@ -52,18 +53,21 @@ final class ReportFacts
     private const SHORT = [
         'late' => ['time', 'times', 'مرة واحدة', 'مرتين', 'مرات', 'مرة'], 'missing_sign_out' => ['time', 'times', 'مرة واحدة', 'مرتين', 'مرات', 'مرة'],
         'absent' => ['day', 'days', 'يوم واحد', 'يومين', 'أيام', 'يوم'], 'leave_days' => ['day', 'days', 'يوم واحد', 'يومين', 'أيام', 'يوم'],
-        'present' => ['day', 'days', 'يوم واحد', 'يومين', 'أيام', 'يوم'],
+        'present' => ['day', 'days', 'يوم واحد', 'يومين', 'أيام', 'يوم'], 'attended' => ['day', 'days', 'يوم واحد', 'يومين', 'أيام', 'يوم'],
     ];
     /** Late and absent have verbs, which read better than "had …": [en was, en were, ar he, ar they, ar he did not, ar they did not]. */
     private const VERBS = ['late' => ['late', 'late', 'اتأخر', 'اتأخروا', 'ماتأخرش', 'ماتأخروش'], 'absent' => ['absent', 'absent', 'غاب', 'غابوا', 'ماغابش', 'ماغابوش'],
-        'late_minutes_any' => ['late', 'late', 'اتأخر', 'اتأخروا', 'ماتأخرش', 'ماتأخروش'], 'early_minutes_any' => ['leaving early', 'leaving early', 'انصرف بدري', 'انصرفوا بدري', 'ماانصرفش بدري', 'ماانصرفوش بدري']];
+        'late_minutes_any' => ['late', 'late', 'اتأخر', 'اتأخروا', 'ماتأخرش', 'ماتأخروش'], 'early_minutes_any' => ['leaving early', 'leaving early', 'انصرف بدري', 'انصرفوا بدري', 'ماانصرفش بدري', 'ماانصرفوش بدري'],
+        'attended' => ['at work', 'at work', 'حضر', 'حضروا', 'ماحضرش', 'ماحضروش'], 'worked_minutes_any' => ['at work', 'at work', 'حضر', 'حضروا', 'ماحضرش', 'ماحضروش']];
     private const DAYS = ['day', 'days', 'يوم', 'يومين', 'أيام', 'يوم'];
+    private const GROUPS = ['department' => ['department', 'departments', 'قسم واحد', 'قسمين', 'أقسام', 'قسم'], 'team' => ['team', 'teams', 'فريق واحد', 'فريقين', 'فرق', 'فريق'], 'kind' => ['kind', 'kinds', 'نوع واحد', 'نوعين', 'أنواع', 'نوع']];
     private const PEOPLE = ['employee', 'employees', 'موظف واحد', 'موظفين اتنين', 'موظفين', 'موظف'];
 
     /** What a metric is called on its own (after "had …" / "عندهم …"). [en, ar] */
     private const NAMES = [
-        'attendance_rate' => ['attendance rate', 'نسبة الحضور'], 'rate' => ['attendance rate', 'نسبة الحضور'], 'punctuality_rate' => ['punctuality rate', 'نسبة الالتزام بالميعاد'],
+        'attendance_rate' => ['attendance rate', 'نسبة الحضور'], 'rate' => ['attendance rate', 'نسبة الحضور'], 'punctuality_rate' => ['punctuality rate', 'نسبة الالتزام بالميعاد'], 'commitment_rate' => ['commitment rate', 'نسبة الالتزام'],
         'office_share' => ['share in the office', 'نسبة الموجودين في المكتب'], 'late_minutes' => ['time late', 'وقت التأخير'], 'early_minutes' => ['early leave time', 'وقت الانصراف البدري'],
+        'worked_minutes' => ['time worked', 'وقت الشغل'], 'attended' => ['days attended', 'أيام حضور'],
         'present' => ['on-time days', 'حضور في الميعاد'], 'late' => ['late arrivals', 'تأخير'], 'absent' => ['absences', 'غياب'], 'missing_sign_out' => ['missing sign-outs', 'أيام من غير تسجيل انصراف'],
         'leave_days' => ['leave', 'إجازات'], 'approved_requests' => ['approved leave requests', 'طلبات إجازة متوافق عليها'], 'pending_requests' => ['pending leave requests', 'طلبات إجازة مستنية موافقة'],
         'all' => ['requests', 'طلبات'], 'waiting' => ['waiting requests', 'طلبات مستنية'], 'approved' => ['approved requests', 'طلبات متوافق عليها'], 'rejected' => ['rejected requests', 'طلبات مرفوضة'],
@@ -225,6 +229,11 @@ final class ReportFacts
         $when = self::when($r, $lang);
         $isRate = in_array($m, self::RATES, true);
         $out = [];
+        if (!empty($r['_ranking'])) {
+            // "Who was late the most?" (3.31.211): who is first, not how many were late.
+            if (!$rows) return [self::noneRanked($r, $lang)];
+            $f = null;
+        }
         if (is_array($f)) {
             $has = !empty($r['all_expected_on_time']) ? self::everyDay($lang) : self::condition($m, (string) $f['op'], (int) $f['value'], $lang);
             if ($n === 0) return [$ar ? $has['none'] . " $when." : "Nobody $has[one] $when."];
@@ -371,7 +380,7 @@ final class ReportFacts
         // Unasked: the rate before (context), when it moved enough to matter.
         $c = (array) ($r['context'] ?? []);
         $b = (array) ($c['before'] ?? []);
-        $key = $m === 'punctuality_rate' || $m === 'late' || $m === 'late_minutes' ? 'punctuality_rate' : 'attendance_rate';
+        $key = $m === 'commitment_rate' && isset($b[$m]) ? $m : ($m === 'punctuality_rate' || $m === 'late' || $m === 'late_minutes' ? 'punctuality_rate' : 'attendance_rate');
         if (!$ch && isset($b[$key], $t[$key])) {
             $was = self::label($b['period'] ?? null, $lang);
             if (abs($t[$key] - $b[$key]) >= self::RATE_STEP) $out[] = self::moved($key, $b[$key], $t[$key], $was, $lang);
@@ -416,7 +425,9 @@ final class ReportFacts
         $m = (string) $r['metric'];
         $rows = (array) ($r['rows'] ?? []);
         $when = self::when($r, $lang);
-        if (!$rows) return [$ar ? "مفيش بيانات $when." : "There is nothing to show $when."];
+        $f = empty($r['_ranking']) ? ($r['filter'] ?? null) : null;
+        if (is_array($f)) return self::matchingGroups($r, $f, $lang);
+        if (!$rows) return [self::noneRanked($r, $lang)];
         $nm = function (array $x) use ($ar) { $k = (string) $x['name']; return isset(self::KINDS[$k]) ? self::KINDS[$k][$ar ? 1 : 0] : $k; };
         $at = function (array $x) use ($m) { return $x[$m] ?? 0; };
         $v = array_map($at, $rows);
@@ -442,6 +453,42 @@ final class ReportFacts
             if ($share >= 40 && $share <= 100) $out[] = $ar ? 'نصيب ' . $nm($hi) . " $share% من الإجمالي (" . self::value($m, $sum, $lang) . ').' : $nm($hi) . " accounts for $share% of the total (" . self::value($m, $sum, $lang) . ').';
         } elseif ($rate && isset($r['totals'][$m])) $out[] = $ar ? "$n للكل: " . self::value($m, $sum, $lang) . '.' : self::cap($n, true) . ' overall: ' . self::value($m, $sum, $lang) . '.';
         return $out;
+    }
+
+    /** A ranking with nobody in it: nobody has any, everybody is committed, or there is nothing at all (3.31.212). @param array<string,mixed> $r */
+    private static function noneRanked(array $r, string $lang): string
+    {
+        $ar = $lang === 'ar';
+        $when = self::when($r, $lang);
+        $t = (array) ($r['totals'] ?? []);
+        $some = !isset($t['present'], $t['late'], $t['absent']) || $t['present'] + $t['late'] + $t['absent'] > 0;
+        if ($some && $r['metric'] === 'commitment_rate') return $ar ? "مفيش نسبة التزام أقل من 100% $when." : "Nobody had a commitment rate below 100% $when.";
+        if ($some && is_array($r['filter'] ?? null)) {
+            $c = self::condition((string) $r['metric'], (string) $r['filter']['op'], (int) $r['filter']['value'], $lang);
+            return $ar ? "$c[none] $when." : "Nobody $c[none] $when.";
+        }
+        return $ar ? "مفيش بيانات $when." : "There is nothing to show $when.";
+    }
+
+    /** "Which departments were absent more than 5 days?" (3.31.211): how many, and which. @param array<string,mixed> $r @param array<string,mixed> $f @return list<string> */
+    private static function matchingGroups(array $r, array $f, string $lang): array
+    {
+        $ar = $lang === 'ar';
+        $m = (string) $r['metric'];
+        $rows = (array) ($r['rows'] ?? []);
+        $n = (int) ($r['rows_total'] ?? count($rows));
+        $when = self::when($r, $lang);
+        $w = self::GROUPS[(string) ($r['group_by'] ?? '')] ?? self::GROUPS['department'];
+        $cmp = $ar ? ['gt' => 'أكتر من ', 'gte' => 'على الأقل ', 'lt' => 'أقل من ', 'lte' => 'بالكتير ', 'eq' => ''] : ['gt' => 'more than ', 'gte' => 'at least ', 'lt' => 'less than ', 'lte' => 'at most ', 'eq' => 'exactly '];
+        $q = ($cmp[(string) $f['op']] ?? '') . self::value($m, (int) $f['value'], $lang, true);
+        $name = self::name($m, $lang, true);
+        if (!$n) return [$ar ? "مفيش $w[5] $name فيه $q $when." : "No $w[0] had " . self::name($m, $lang) . " of $q $when."];
+        $list = self::join(array_map(function ($x) use ($m, $lang, $ar) {
+            $k = (string) $x['name'];
+            return (isset(self::KINDS[$k]) ? self::KINDS[$k][$ar ? 1 : 0] : $k) . ' (' . self::value($m, $x[$m] ?? 0, $lang, true) . ')';
+        }, array_slice($rows, 0, 3)), $lang);
+        $more = $n > 3 ? ($ar ? ' وغيرهم' : ' and others') : '';
+        return [$ar ? self::n($n, $w, $lang) . " $name " . ($n === 1 ? 'فيه' : 'فيهم') . " $q $when: $list$more." : self::n($n, $w, $lang) . ' had ' . self::name($m, $lang) . " of $q $when: $list$more."];
     }
 
     /** Day by day: the measure asked about first (its peak day), then the lowest and highest rate and the weekday that repeats. @param array<string,mixed> $r @return list<string> */
@@ -607,7 +654,7 @@ final class ReportFacts
         $c = ['office' => ['number in the office', 'عدد الموجودين في المكتب'], 'home' => ['number at home', 'عدد الشغالين من البيت'], 'leave' => ['number on leave', 'عدد اللي في إجازة'],
             'business_trip' => ['number on a business trip', 'عدد اللي في مأمورية'], 'off' => ['number off', 'عدد اللي عندهم راحة'], 'not_set' => ['number not planned yet', 'عدد اللي لسه من غير خطة']];
         if (isset($c[$m])) return $c[$m][$lang === 'ar' ? 1 : 0];
-        return $lang !== 'ar' ? $n : (['late' => 'التأخير', 'absent' => 'الغياب', 'present' => 'الحضور في الميعاد', 'missing_sign_out' => 'عدم تسجيل الانصراف', 'leave_days' => 'أيام الإجازات', 'all' => 'الطلبات',
+        return $lang !== 'ar' ? $n : (['late' => 'التأخير', 'absent' => 'الغياب', 'attended' => 'أيام الحضور', 'present' => 'الحضور في الميعاد', 'missing_sign_out' => 'عدم تسجيل الانصراف', 'leave_days' => 'أيام الإجازات', 'all' => 'الطلبات',
             'approved_requests' => 'طلبات الإجازة المتوافق عليها', 'pending_requests' => 'طلبات الإجازة المستنية', 'waiting' => 'الطلبات المستنية', 'approved' => 'الطلبات المتوافق عليها', 'rejected' => 'الطلبات المرفوضة',
             'withdrawn' => 'الطلبات المسحوبة', 'cancelled' => 'الطلبات الملغية', 'office_days' => 'أيام المكتب', 'home_days' => 'أيام الشغل من البيت', 'off_days' => 'أيام الراحة', 'not_set_days' => 'الأيام اللي من غير خطة'][$m] ?? $n);
     }
@@ -625,8 +672,10 @@ final class ReportFacts
             $late = $m === 'late_minutes';
             if ($lang === 'ar') {
                 $q = (['gt' => 'أكتر من ', 'gte' => 'على الأقل ', 'lt' => 'أقل من ', 'lte' => 'بالكتير ', 'eq' => ''][$op] ?? '') . $d;
+                if ($m === 'worked_minutes') return ['one' => "مجموع شغله $q", 'many' => "مجموع شغل كل واحد فيهم $q", 'none' => "محدش مجموع شغله $q"];
                 return ['one' => ($late ? 'مجموع تأخيره ' : 'مجموع انصرافه البدري ') . $q, 'many' => ($late ? 'مجموع تأخير كل واحد فيهم ' : 'مجموع الانصراف البدري لكل واحد فيهم ') . $q, 'none' => ($late ? 'محدش مجموع تأخيره ' : 'محدش مجموع انصرافه البدري ') . $q];
             }
+            if ($m === 'worked_minutes') { $x = 'worked ' . (['gt' => 'more than ', 'gte' => 'at least ', 'lt' => 'less than ', 'lte' => 'at most ', 'eq' => 'exactly '][$op] ?? '') . $d . ' in all'; return ['one' => $x, 'many' => $x, 'none' => $x]; }
             $q = ($late ? 'late by ' : 'leaving early by ') . (['gt' => 'more than ', 'gte' => 'at least ', 'lt' => 'less than ', 'lte' => 'at most ', 'eq' => 'exactly '][$op] ?? '') . $d . ' in all';
             return ['one' => "was $q", 'many' => "were $q", 'none' => "was $q"];
         }
@@ -654,7 +703,7 @@ final class ReportFacts
         elseif ($any) $x = "had $nm";
         elseif ($none) $x = "had no $nm";
         else $x = 'had ' . (['gt' => 'more than ', 'gte' => 'at least ', 'lt' => 'fewer than ', 'lte' => 'at most ', 'eq' => 'exactly '][$op] ?? '') . self::value($m, $v, $lang);
-        if ($rate && $m === 'punctuality_rate') $x = str_replace('had an ', 'had a ', $x);
+        if (in_array($m, ['punctuality_rate', 'commitment_rate'], true)) $x = str_replace('had an ', 'had a ', $x);
         return ['one' => $x, 'many' => $x, 'none' => $x];
     }
 
@@ -665,7 +714,7 @@ final class ReportFacts
         $n = self::name($m, $lang, true);
         if ($lang === 'ar') {
             $w = $was !== '' ? " مقارنة بـ$was" : '';
-            $he = in_array($m, ['late', 'absent', 'present', 'late_minutes', 'early_minutes', 'missing_sign_out'], true);
+            $he = in_array($m, ['late', 'absent', 'present', 'late_minutes', 'early_minutes', 'worked_minutes', 'missing_sign_out'], true);
             if ($from == $to) return $n . ($he ? ' زي ما هو' : ' زي ما هي') . "$w: $t.";
             return $n . ($to > $from ? ($he ? ' زاد' : ' زادت') : ($he ? ' قلّ' : ' قلّت')) . ' من ' . self::value($m, $from, $lang, true) . ' لـ' . self::value($m, $to, $lang, true) . "$w.";
         }

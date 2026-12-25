@@ -395,12 +395,32 @@ check('...the report is empty', 'No changed leave day in this period.' in hr_pag
 qs = adm.post('ews_leave_day_restore', _wpnonce=n, snap_id=rows[0][0] if rows else 0)[1]
 check('...twice: "already leave"', qs.get('lr_error') == 'kept', qs)
 
+# System health, 3.31.215: the newest change of every leave in the list is one read, and the same row as one by one.
+r = json.loads(php('''$o=new EWS_Manager_V31_1();$m=new ReflectionMethod($o,'leave_my_requests');$m->setAccessible(true);$n=0;$ids=[];
+    add_filter('query',function($q)use(&$n){if(strpos($q,'ews_leave_changes')!==false)$n++;return $q;});
+    $rows=$m->invoke($o,%d,50);$one=$n;$st=new \\WorkforceOne\\Leave\\Data\\WordPressLeaveReturnStore($wpdb);$ids=array_column($rows,'id');$all=$st->currentChanges($ids);$bad=[];
+    foreach($ids as $i){$c=$st->changes($i,1);if(($c[0]->id??0)!=($all[$i]->id??0))$bad[]=$i;}
+    echo wp_json_encode(['reads'=>$one,'leaves'=>count($rows),'with'=>count($all),'bad'=>$bad,'none'=>$st->currentChanges([])]);''' % E).splitlines()[-1])
+check('the list reads the changes of all its leaves at once, the same rows', r['reads'] == 1 and r['leaves'] > 5 and r['with'] > 1 and not r['bad'] and r['none'] == [], r)
+
+# Pages of the list, and a stale form after the list was primed in the same request: the decision reads the newest round itself.
+r = json.loads(php('''$o=new EWS_Manager_V31_1();$c=function($n,...$a)use($o){$m=new ReflectionMethod($o,$n);$m->setAccessible(true);return $m->invoke($o,...$a);};
+    $a=array_column($c('leave_my_requests',%d,3,0),'id');$b=array_column($c('leave_my_requests',%d,3,3),'id');$all=array_column($c('leave_my_requests',%d,6,0),'id');
+    $id=(int)$wpdb->get_var("SELECT leave_request_id FROM {$p}ews_leave_changes ORDER BY id DESC LIMIT 1");$c('leave_changes_prime',[$id]);$old=$c('leave_round_token',$id);
+    $wpdb->query("INSERT INTO {$p}ews_leave_changes (leave_request_id,employee_id,round,asked_from,end_before) SELECT leave_request_id,employee_id,99,asked_from,end_before FROM {$p}ews_leave_changes WHERE id=$old");$new=$wpdb->insert_id;
+    $shown=$c('leave_round_token',$id);$stale=$c('leave_round_matches',$id,$old);$fresh=$c('leave_round_matches',$id,$new);$wpdb->query("DELETE FROM {$p}ews_leave_changes WHERE id=$new");
+    echo wp_json_encode(['pages'=>array_merge($a,$b)==$all&&count($all)===6,'shown_old'=>$shown===$old&&$old>0,'stale'=>$stale,'fresh'=>$fresh]);''' % (E, E, E)).splitlines()[-1])
+check('pages of the list hold the right leaves; a round read for the list never decides: the older form is refused, the newer accepted', r == {'pages': True, 'shown_old': True, 'stale': False, 'fresh': True}, r)
+
 # Switched off again: a shortened leave keeps the one-change rule.
 S2, _ = make(40, 42)
 ask(S2, d(41))
 decide(S2, 'approve')
 features(my_requests_leave_enabled=True, leave_page_enabled=True)
 check('switched off again: the shortened leave offers no change', row(S2)['end_date'] == d(40) and 'value="ews_leave_cancel"' not in item(page(), S2), row(S2))
+
+n = php('''$o=new EWS_Manager_V31_1();$m=new ReflectionMethod($o,'leave_my_requests');$m->setAccessible(true);$n=0;add_filter('query',function($q)use(&$n){if(strpos($q,'ews_leave_changes')!==false)$n++;return $q;});$m->invoke($o,%d,50);echo $n;''' % E).splitlines()[-1]
+check('...and nothing is read of the changes', n == '0', n)
 
 print(f'{sum(results)} / {len(results)}')
 sys.exit(0 if all(results) else 1)

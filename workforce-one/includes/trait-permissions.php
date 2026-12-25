@@ -41,6 +41,11 @@ trait EWS_Permissions_Trait {
             ];
         }
 
+    /** What the Roles page lists and saves: with announcements made once on this site (3.31.205), its two permissions first. They are not in permission_defs(): having one must not open wp-admin. */
+    private function role_permission_defs(){
+            return array_merge($this->option('ews_announcements_made')?$this->announce_permission_defs():[],$this->permission_defs());
+        }
+
     private function role_defs(){
             return [
                 // Salaries: only WordPress administrators until a role is given "Manage Payroll" on the Roles page.

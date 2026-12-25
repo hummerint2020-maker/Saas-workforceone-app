@@ -241,9 +241,9 @@ final class AiAnswersTest extends TestCase
         $this->assertSame('attendance_rate', Q::validate(['query' => 'attendance_totals', 'period' => 'this_month', 'metric' => 'rate'], $c)['metric'] ?? null);
         $this->assertSame(3, Q::validate(['query' => 'attendance_people', 'period' => 'this_month', 'metric' => 'late', 'op' => 'gt', 'value' => '3'], $c)['value'] ?? null);
         $this->assertFalse(Q::validate(['query' => 'attendance_people', 'metric' => 'late', 'op' => 'gt', 'value' => '3x'], $c)['ok']);
-        $p = Q::validate(['query' => 'attendance_totals', 'period' => 'custom', 'start' => '2026-12-01', 'end' => '2026-12-31'], $c);
+        $p = Q::validate(['query' => 'attendance_totals', 'metric' => 'attendance_rate', 'period' => 'custom', 'start' => '2026-12-01', 'end' => '2026-12-31'], $c);
         $this->assertSame('2026-12-10', $p['end'] ?? null, 'this month by its dates: up to today');
-        $this->assertFalse(Q::validate(['query' => 'attendance_totals', 'period' => 'custom', 'start' => '2026-12-05', 'end' => '2026-12-20'], $c)['ok'], 'the future is still refused');
+        $this->assertFalse(Q::validate(['query' => 'attendance_totals', 'metric' => 'attendance_rate', 'period' => 'custom', 'start' => '2026-12-05', 'end' => '2026-12-20'], $c)['ok'], 'the future is still refused');
     }
 
     public function testWeekFacts(): void

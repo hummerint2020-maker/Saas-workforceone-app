@@ -70,13 +70,15 @@ trait EWS_People_View_Trait {
             foreach($recognition['rows'] as $row)$row->category_label=$this->recognition_category_label($row->category);
         }
 
+        $achievements=!empty($cfg['show_achievements'])?$this->profile_achievements($eid,false):['rows'=>null,'season'=>null];
+
         wp_enqueue_script('workforce-one-people');
         wp_enqueue_style('workforce-one-profile-page');
         wp_enqueue_style('workforce-one-people-page');
         return $this->render_template('app/employee',[
             'cfg'=>$cfg,'emp'=>$emp,'initials'=>ProfileSummary::initials((string)$emp->name)?:'ME','picture'=>!empty($cfg['show_photo'])?$this->people_picture($emp):'',
             'teams'=>$teams,'supervisor'=>$supervisor?(string)$supervisor->name:'',
-            'achievements'=>!empty($cfg['show_achievements']) && $this->achievements_enabled()?(array)$this->employee_achievements($eid):null,
+            'achievements'=>$achievements['rows'],'achievements_season'=>$achievements['season'],
             'recognition'=>$recognition,'back_url'=>$this->app_view_url('people'),'post_url'=>admin_url('admin-post.php'),
         ]);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended

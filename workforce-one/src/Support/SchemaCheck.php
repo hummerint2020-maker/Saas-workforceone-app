@@ -30,6 +30,12 @@ final class SchemaCheck
         'ews_api_tokens' => ['grace_uses'],
         'ews_schedule_swaps' => ['decided_by', 'decided_at'],
         'ews_leave_requests' => ['cancel_from'],
+        'ews_employee_achievements' => ['period'],
+    ];
+
+    /** A key that replaced another one: table => [the new key, the one that must be gone]. dbDelta drops none, and a failed ALTER is easy to miss. */
+    public const KEYS = [
+        'ews_employee_achievements' => ['employee_achievement_period', 'employee_achievement'],
     ];
 
     /**
@@ -46,6 +52,21 @@ final class SchemaCheck
             if (!isset($have[$t])) continue;
             $present = array_flip(array_map('strtolower', $columns[$t] ?? []));
             foreach ($cols as $c) if (!isset($present[$c])) $out[] = $t . '.' . $c;
+        }
+        return $out;
+    }
+
+    /**
+     * @param array<string,string[]> $keys table => the names of its keys; a table that is not there is left out
+     * @return string[] what did not work ("ews_x key y", "ews_x old key z")
+     */
+    public static function wrongKeys(array $keys): array
+    {
+        $out = [];
+        foreach (self::KEYS as $t => [$new, $old]) {
+            if (!isset($keys[$t])) continue;
+            if (!in_array($new, $keys[$t], true)) $out[] = $t . ' key ' . $new;
+            if (in_array($old, $keys[$t], true)) $out[] = $t . ' old key ' . $old;
         }
         return $out;
     }

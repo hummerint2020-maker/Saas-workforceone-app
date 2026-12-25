@@ -12,6 +12,7 @@
  * @var string[] $teams
  * @var string $supervisor
  * @var object[]|null $achievements         null = section hidden
+ * @var array{year:int,count:int,html:string}|null $achievements_season  by season (3.31.216); null = the plain list
  * @var array{rows:object[],categories:array<string,string>,can_kudos:bool,sent:bool,error:string}|null $recognition
  * @var string $back_url
  * @var string $post_url
@@ -57,8 +58,9 @@ $show_work = !empty($cfg['show_team']) || !empty($cfg['show_email']) || !empty($
 
             <?php if ($achievements !== null): ?>
             <section class="wfo-profile-card" aria-labelledby="wfo-cach-title">
-                <div class="wfo-profile-card-head"><span class="wfo-profile-card-icon is-amber"><?php echo Icons::svg('trophy', 20); ?></span><div><h3 id="wfo-cach-title"><?php esc_html_e('Achievements', 'workforce-one'); ?></h3><p><?php esc_html_e('Earned milestones', 'workforce-one'); ?></p></div><span class="wfo-profile-count"><?php echo esc_html(sprintf(/* translators: %d: number of achievements */ _n('%d earned', '%d earned', count($achievements), 'workforce-one'), count($achievements))); ?></span></div>
-                <?php if (!$achievements): ?>
+                <div class="wfo-profile-card-head"><span class="wfo-profile-card-icon is-amber"><?php echo Icons::svg('trophy', 20); ?></span><div><h3 id="wfo-cach-title"><?php esc_html_e('Achievements', 'workforce-one'); ?></h3><p><?php echo $achievements_season ? esc_html(sprintf(/* translators: %d: a year */ __('Season %d', 'workforce-one'), $achievements_season['year'])) : esc_html__('Earned milestones', 'workforce-one'); ?></p></div><span class="wfo-profile-count"><?php echo esc_html(sprintf(/* translators: %d: number of achievements */ _n('%d earned', '%d earned', $achievements_season ? $achievements_season['count'] : count($achievements), 'workforce-one'), $achievements_season ? $achievements_season['count'] : count($achievements))); ?></span></div>
+                <?php if ($achievements_season): echo $achievements_season['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- templates/app/achievements-season.php escapes it
+                elseif (!$achievements): ?>
                     <p class="wfo-profile-empty"><?php esc_html_e('No achievements earned yet.', 'workforce-one'); ?></p>
                 <?php else: ?>
                 <ul class="wfo-profile-achievements">

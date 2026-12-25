@@ -46,6 +46,12 @@ final class QueryShape
         return is_string($s) ? substr(trim($s), 0, self::MAX) : '[unparsed]';
     }
 
+    /** Whether a shape only reads: reads in a loop can be one read; rows written one by one often cannot (each needs its own id). */
+    public static function reads(string $shape): bool
+    {
+        return (bool) preg_match('/^\(?\s*(SELECT|SHOW|DESCRIBE)\b/i', $shape);
+    }
+
     public static function fingerprint(string $shape, string $caller): string
     {
         return substr(md5($shape . '|' . $caller), 0, 16);

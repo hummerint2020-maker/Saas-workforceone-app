@@ -48,31 +48,33 @@ final class AiReportsTest extends TestCase
         $ok = Q::validate(['query' => 'attendance_people', 'period' => 'this_month', 'metric' => 'late', 'op' => 'gt', 'value' => 3, 'department' => 'd1', 'limit' => 50], $this->ctx());
         $this->assertTrue($ok['ok']);
         $this->assertSame(['2026-11-01', '2026-11-29', 7, 'late', 'gt', 3, 20], [$ok['start'], $ok['end'], $ok['department'], $ok['metric'], $ok['op'], $ok['value'], $ok['limit']]);
-        $this->assertSame(['2026-11-29', '2026-11-29'], [Q::validate(['query' => 'attendance_totals', 'period' => 'this_week'], $this->ctx())['start'], Q::validate(['query' => 'attendance_totals', 'period' => 'this_week'], $this->ctx())['end']]);   // never after today
+        $this->assertSame(['2026-11-29', '2026-11-29'], [Q::validate(['query' => 'attendance_totals', 'metric' => 'late', 'period' => 'this_week'], $this->ctx())['start'], Q::validate(['query' => 'attendance_totals', 'metric' => 'late', 'period' => 'this_week'], $this->ctx())['end']]);   // never after today
         $refused = [
             ['query' => 'run_sql'],
-            ['query' => 'attendance_totals', 'sql' => 'x'],                                   // an unknown field
-            ['query' => 'attendance_totals', 'department' => 'd9'],                           // a department not sent (another one)
-            ['query' => 'attendance_totals', 'team' => 't9'],
+            ['query' => 'attendance_totals', 'metric' => 'late', 'sql' => 'x'],                                   // an unknown field
+            ['query' => 'attendance_totals', 'metric' => 'late', 'department' => 'd9'],                           // a department not sent (another one)
+            ['query' => 'attendance_totals', 'metric' => 'late', 'team' => 't9'],
             ['query' => 'attendance_totals', 'metric' => 'leave_days'],                       // a metric of another report
             ['query' => 'leave_people', 'metric' => 'salary'],
-            ['query' => 'attendance_totals', 'period' => 'custom', 'start' => '2026-11-01', 'end' => '2026-12-05'],   // the future
-            ['query' => 'attendance_totals', 'period' => 'custom', 'start' => '2026-11-20', 'end' => '2026-11-10'],   // reversed
-            ['query' => 'attendance_totals', 'period' => 'custom', 'start' => '2026-01-01', 'end' => '2026-11-01'],   // too long
-            ['query' => 'attendance_totals', 'period' => 'custom', 'start' => '2026-02-30', 'end' => '2026-03-01'],   // not a date
-            ['query' => 'attendance_people', 'op' => 'gt'],                                   // a threshold without a value
-            ['query' => 'attendance_people', 'op' => 'gt', 'value' => '3; DROP'],
-            ['query' => 'attendance_people', 'op' => 'gt', 'value' => 99999],
+            ['query' => 'attendance_totals', 'metric' => 'late', 'period' => 'custom', 'start' => '2026-11-01', 'end' => '2026-12-05'],   // the future
+            ['query' => 'attendance_totals', 'metric' => 'late', 'period' => 'custom', 'start' => '2026-11-20', 'end' => '2026-11-10'],   // reversed
+            ['query' => 'attendance_totals', 'metric' => 'late', 'period' => 'custom', 'start' => '2026-01-01', 'end' => '2026-11-01'],   // too long
+            ['query' => 'attendance_totals', 'metric' => 'late', 'period' => 'custom', 'start' => '2026-02-30', 'end' => '2026-03-01'],   // not a date
+            ['query' => 'attendance_people', 'metric' => 'late', 'op' => 'gt'],                                   // a threshold without a value
+            ['query' => 'attendance_people', 'metric' => 'late', 'op' => 'gt', 'value' => '3; DROP'],
+            ['query' => 'attendance_people', 'metric' => 'late', 'op' => 'gt', 'value' => 99999],
         ];
         foreach ($refused as $p) $this->assertFalse(Q::validate($p, $this->ctx())['ok'], json_encode($p));
+        $this->assertFalse(Q::validate(['query' => 'attendance_totals'], $this->ctx())['ok'], 'a missing measure is never read as the attendance rate (3.31.211)');
+        $this->assertSame('too_long', Q::validate(['query' => 'attendance_totals', 'metric' => 'late', 'period' => 'custom', 'start' => '2026-01-01', 'end' => '2026-11-01'], $this->ctx())['reason']);
         $this->assertSame('out_of_scope', Q::validate(['query' => 'attendance_totals', 'department' => 'd9'], $this->ctx())['reason']);
         $this->assertSame('not_a_report_question', Q::validate(['query' => 'none', 'reason' => 'not_a_report_question'], $this->ctx())['reason']);
         // Only an administrator groups by department.
-        $this->assertFalse(Q::validate(['query' => 'attendance_totals', 'group_by' => 'department'], $this->ctx(false))['ok']);
-        $this->assertTrue(Q::validate(['query' => 'attendance_totals', 'group_by' => 'department'], $this->ctx(true))['ok']);
-        $c = Q::validate(['query' => 'leave_totals', 'period' => 'last_month', 'compare' => 'previous_month'], $this->ctx());
+        $this->assertFalse(Q::validate(['query' => 'attendance_totals', 'metric' => 'absent', 'group_by' => 'department'], $this->ctx(false))['ok']);
+        $this->assertTrue(Q::validate(['query' => 'attendance_totals', 'metric' => 'absent', 'group_by' => 'department'], $this->ctx(true))['ok']);
+        $c = Q::validate(['query' => 'leave_totals', 'metric' => 'leave_days', 'period' => 'last_month', 'compare' => 'previous_month'], $this->ctx());
         $this->assertSame(['2026-09-01', '2026-09-30'], $c['compare']);
-        $this->assertSame(['2026-10-01', '2026-10-29'], Q::validate(['query' => 'leave_totals', 'period' => 'this_month', 'compare' => 'previous_month'], $this->ctx())['compare']);   // the same days a month back
+        $this->assertSame(['2026-10-01', '2026-10-29'], Q::validate(['query' => 'leave_totals', 'metric' => 'leave_days', 'period' => 'this_month', 'compare' => 'previous_month'], $this->ctx())['compare']);   // the same days a month back
         $this->assertSame(['2026-10-03', '2026-10-31'], Q::previousPeriod('2026-11-01', '2026-11-29'));
         $this->assertTrue(Q::passes(4, 'gt', 3));
         $this->assertFalse(Q::passes(3, 'gt', 3));

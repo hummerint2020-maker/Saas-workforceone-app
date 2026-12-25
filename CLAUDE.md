@@ -28,4 +28,5 @@ Then deliver the report and the zip. A release is never treated as approved: wai
 ## Conventions
 
 - HTML mockups before any new UI; new features are switchable and off by default.
+- A new file to download (Excel, CSV, PDF): send it with `Support\Download::send()` and add its action to `Support\Download::FILES`, nothing on the link. Otherwise, on an iPhone, the file replaces the installed app and there is no way back (3.31.210, `assets/js/files.js`; `tests/check_file_exports.py` checks it).
 - Always fetch and merge; never force-push. One release per approval type.

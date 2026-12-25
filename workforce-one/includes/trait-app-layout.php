@@ -43,6 +43,7 @@ trait EWS_App_Layout_Trait {
             case 'reports': case 'attendance-insights': return $this->can('ews_view_reports');
             case 'people': case 'employee': return $this->can('ews_view_people') && !empty($profiles['enabled']);
             case 'polls': return $this->polls_available();
+            case 'announcements': return $this->announce_view_allowed();
             case 'team': return $this->org_app_allowed();
             case 'approvals': return $this->my_approvals_allowed();
             case 'requests': return $this->my_requests_allowed();
@@ -58,7 +59,7 @@ trait EWS_App_Layout_Trait {
         // A swap notification opened after the swap moved on, or the answer to the last swap waiting (3.31.124):
         // My approvals says so instead of the Dashboard.
         // The My approvals page reads every card in full, so the permission check below builds them once, in full, not light then full (3.31.148).
-        if($view==='approvals')$this->my_approvals_full=true;
+        if($view==='approvals'){$this->my_approvals_full=true;$this->approvals_first=$this->approvals_overdue_on();}   // overdue first (3.31.203): the cards are built once, with their faces
         $swap_link=$view==='approvals' && (isset($_GET['apv_swap']) || isset($_GET['swap_done']) || isset($_GET['swap_error'])) && $this->my_approvals_enabled() && is_user_logged_in(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
         if($view==='vacation' && !$this->leave_page_shown())$view=$this->leave_page_view();   // the Leave page switched off (3.31.158; the address itself is redirected first)
         if(!$swap_link && !$this->app_view_allowed($view))$view='dashboard';
@@ -81,6 +82,7 @@ trait EWS_App_Layout_Trait {
             case 'employee': $content=$this->employee_profile_content(absint($_GET['employee_id']??0)); break;
             case 'presence': $content=$this->presence_content(); break;
             case 'polls': $content=$this->polls_content(); break;
+            case 'announcements': $content=$this->announcements_content(); break;
             case 'pay': $content=$this->pay_content(); break;
             case 'team': $content=$this->team_content(); break;
             case 'approvals': $content=$this->approvals_content(); break;
@@ -91,7 +93,7 @@ trait EWS_App_Layout_Trait {
         // The Schedule page has its own two lines instead (3.31.124).
         // Someone without an employee record has no lines there and keeps the link (3.31.124 review).
         if((in_array($view,['vacation','overtime','corrections'],true) || ($view==='schedule' && !$this->current_employee())) && $this->my_approvals_allowed())$content=$this->my_approvals_link().$content;
-        $titles=['pay'=>__('My Pay','workforce-one'),'dashboard'=>__('Dashboard','workforce-one'),'schedule'=>__('Schedule','workforce-one'),'time'=>__('Time','workforce-one'),'attendance'=>__('Attendance','workforce-one'),'employees'=>__('Employees','workforce-one'),'reports'=>__('Reports','workforce-one'),'attendance-insights'=>__('Attendance Insights','workforce-one'),'vacation'=>__('Leave','workforce-one'),'overtime'=>__('Overtime','workforce-one'),'corrections'=>__('Corrections','workforce-one'),'sites'=>__('My sites','workforce-one'),'payout'=>__('Payout','workforce-one'),'tasks'=>__('Tasks','workforce-one'),'notifications'=>__('Notifications','workforce-one'),'profile'=>__('My Profile','workforce-one'),'people'=>__('People','workforce-one'),'employee'=>__('Employee Profile','workforce-one'),'presence'=>__('Presence Verification','workforce-one'),'polls'=>__('Polls','workforce-one'),'team'=>__('My team','workforce-one'),'approvals'=>__('My approvals','workforce-one'),'requests'=>__('My requests','workforce-one')];
+        $titles=['announcements'=>__('Announcements','workforce-one'),'pay'=>__('My Pay','workforce-one'),'dashboard'=>__('Dashboard','workforce-one'),'schedule'=>__('Schedule','workforce-one'),'time'=>__('Time','workforce-one'),'attendance'=>__('Attendance','workforce-one'),'employees'=>__('Employees','workforce-one'),'reports'=>__('Reports','workforce-one'),'attendance-insights'=>__('Attendance Insights','workforce-one'),'vacation'=>__('Leave','workforce-one'),'overtime'=>__('Overtime','workforce-one'),'corrections'=>__('Corrections','workforce-one'),'sites'=>__('My sites','workforce-one'),'payout'=>__('Payout','workforce-one'),'tasks'=>__('Tasks','workforce-one'),'notifications'=>__('Notifications','workforce-one'),'profile'=>__('My Profile','workforce-one'),'people'=>__('People','workforce-one'),'employee'=>__('Employee Profile','workforce-one'),'presence'=>__('Presence Verification','workforce-one'),'polls'=>__('Polls','workforce-one'),'team'=>__('My team','workforce-one'),'approvals'=>__('My approvals','workforce-one'),'requests'=>__('My requests','workforce-one')];
         // A colleague's profile belongs to People in the menu.
         return $this->layout($titles[$view]??ucwords(str_replace('-',' ',$view)),$content,$view==='employee'?'people':$view);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
@@ -109,7 +111,7 @@ trait EWS_App_Layout_Trait {
             update_option('ews_nav_mobile_requests_106',1,false);
         }
         // Labels still equal to the built-in English defaults are translated; custom labels are shown as entered.
-        $i18n=['Dashboard'=>__('Dashboard','workforce-one'),'Schedule'=>__('Schedule','workforce-one'),'Sign In / Out'=>__('Sign In / Out','workforce-one'),'Leave'=>__('Leave','workforce-one'),'Overtime'=>__('Overtime','workforce-one'),'Corrections'=>__('Corrections','workforce-one'),'My sites'=>__('My sites','workforce-one'),'Payout'=>__('Payout','workforce-one'),'Tasks'=>__('Tasks','workforce-one'),'Attendance'=>__('Attendance','workforce-one'),'Reports'=>__('Reports','workforce-one'),'Attendance Insights'=>__('Attendance Insights','workforce-one'),'People'=>__('People','workforce-one'),'Polls'=>__('Polls','workforce-one'),'My Pay'=>__('My Pay','workforce-one'),'My team'=>__('My team','workforce-one'),'My approvals'=>__('My approvals','workforce-one'),'Approvals'=>__('Approvals','workforce-one'),'My requests'=>__('My requests','workforce-one'),'Requests'=>__('Requests','workforce-one')];
+        $i18n=['Announcements'=>__('Announcements','workforce-one'),'Dashboard'=>__('Dashboard','workforce-one'),'Schedule'=>__('Schedule','workforce-one'),'Sign In / Out'=>__('Sign In / Out','workforce-one'),'Leave'=>__('Leave','workforce-one'),'Overtime'=>__('Overtime','workforce-one'),'Corrections'=>__('Corrections','workforce-one'),'My sites'=>__('My sites','workforce-one'),'Payout'=>__('Payout','workforce-one'),'Tasks'=>__('Tasks','workforce-one'),'Attendance'=>__('Attendance','workforce-one'),'Reports'=>__('Reports','workforce-one'),'Attendance Insights'=>__('Attendance Insights','workforce-one'),'People'=>__('People','workforce-one'),'Polls'=>__('Polls','workforce-one'),'My Pay'=>__('My Pay','workforce-one'),'My team'=>__('My team','workforce-one'),'My approvals'=>__('My approvals','workforce-one'),'Approvals'=>__('Approvals','workforce-one'),'My requests'=>__('My requests','workforce-one'),'Requests'=>__('Requests','workforce-one')];
         $items=[];
         foreach(\WorkforceOne\Settings\Navigation::DEFAULTS as $key=>$def){
             if(!$this->app_view_allowed($key))continue;
@@ -120,8 +122,10 @@ trait EWS_App_Layout_Trait {
             $item=array_merge($def,(isset($cfg[$key])&&is_array($cfg[$key]))?$cfg[$key]:[]);
             $desktop=sanitize_text_field((string)($item['label']??''))?:$def['label'];
             $mobile=sanitize_text_field((string)($item['mobile_label']??''))?:$def['mobile_label'];
+            // The narrow side menu may break this long word, with a hyphen (3.31.205).
+            $long=$key==='announcements' && $desktop==='Announcements' && $i18n[$desktop]==='Announcements';
             $items[]=['key'=>$key,'icon'=>$def['icon'],'url'=>$this->app_view_url($key),'count'=>$with_counts&&$key==='approvals'?$this->my_approvals_count():0,
-                'desktop_label'=>$i18n[$desktop]??$desktop,'mobile_label'=>$i18n[$mobile]??$mobile,
+                'desktop_label'=>$long?"Announce\u{AD}ments":($i18n[$desktop]??$desktop),'mobile_label'=>$i18n[$mobile]??$mobile,
                 'desktop_visible'=>!empty($item['desktop_visible']),'mobile_visible'=>!empty($item['mobile_visible']),
                 'desktop_order'=>(int)($item['desktop_order']??$def['desktop_order']),'mobile_order'=>(int)($item['mobile_order']??$def['mobile_order'])];
         }
@@ -160,7 +164,7 @@ trait EWS_App_Layout_Trait {
         $bar=\WorkforceOne\Ui\MobileBar::split($mobile);
         $clock=$bar['center']&&$emp?\WorkforceOne\Ui\MobileBar::clockState($this->today_events((int)$emp->id),true):'';
         $occ=$this->occasion_frame($active);   // Occasions (3.31.145): all '' while off
-        return $this->render_template('app/layout',['occasion'=>$occ,
+        return $this->render_template('app/layout',['occasion'=>$occ,'year_button'=>$this->achievement_year_button($active),   // Year in review (3.31.217): '' while off
             'title'=>$title,'body'=>$body,'active'=>$active,'skeleton'=>$this->skeleton_enabled(),'theme'=>$this->app_theme(),'greeting'=>$this->app_header_greeting,'desktop_items'=>$desktop,'mobile_items'=>$mobile,'bar'=>$bar,'clock_state'=>$clock,
             // The built-in tagline is translated; one typed in Appearance is shown as entered.
             'company_name'=>$look['company_name'],'app_name'=>$look['app_name'],'logo_url'=>$look['logo_url'],

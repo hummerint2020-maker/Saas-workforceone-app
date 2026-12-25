@@ -11495,8 +11495,8 @@ msgstr "مسح المحادثة"
 msgid "This is the only arrangement that fits this week's rules (office minimums, office days, leave and preferred days): Plan again gave the same draft."
 msgstr "هذا هو الترتيب الوحيد الذي يناسب قواعد هذا الأسبوع (الحد الأدنى للمكتب، وأيام المكتب، والإجازات، والأيام المفضلة): أعطت «خطّط من جديد» المسودة نفسها."
 
-msgid "Gemini's explanation could not be checked against the numbers (or Google did not answer in time), so the plugin's own words and table are shown."
-msgstr "تعذّر التحقق من شرح Gemini مقابل الأرقام (أو لم تُجب Google في الوقت المحدد)، لذلك يظهر شرح البرنامج نفسه وجدوله."
+msgid "Gemini's explanation could not be checked against the numbers (or Google did not answer in time), so only the plugin's own table is shown."
+msgstr "تعذّر التحقق من شرح Gemini مقابل الأرقام (أو لم تُجب Google في الوقت المحدد)، لذلك يظهر جدول البرنامج نفسه فقط."
 
 msgid "The conversation was cleared."
 msgstr "تم مسح المحادثة."
@@ -11580,13 +11580,13 @@ msgid "No one matches."
 msgstr "لا يوجد من يطابق."
 
 msgid "Who was late more than 3 times this month?"
-msgstr "من تأخر أكثر من 3 مرات هذا الشهر؟"
+msgstr "مين اتأخر أكتر من ٣ مرات الشهر ده؟"
 
 msgid "Attendance rate this month compared with last month"
-msgstr "نسبة الحضور هذا الشهر مقارنة بالشهر الماضي"
+msgstr "نسبة الحضور الشهر ده مقارنة بالشهر اللي فات"
 
 msgid "Who has pending leave requests?"
-msgstr "من لديه طلبات إجازة معلّقة؟"
+msgstr "مين عنده طلبات إجازة لسه متوافقش عليها؟"
 
 msgid "Ask about the reports"
 msgstr "اسأل عن التقارير"
@@ -11600,11 +11600,11 @@ msgstr "مسح المحادثة؟"
 msgid "Written by Gemini from these numbers. It can be wrong."
 msgstr "كتبه Gemini من هذه الأرقام. قد يخطئ."
 
-msgid "The AI's explanation was withheld: it had a number that is not in the report. The words above and the numbers below are the plugin's own."
-msgstr "حُجب شرح الذكاء الاصطناعي لأنه تضمّن رقماً غير موجود في التقرير. الكلام أعلاه والأرقام أدناه من البرنامج نفسه."
+msgid "The explanation was withheld: it had a number that is not in the report. The numbers below are the plugin's own."
+msgstr "حُجب الشرح لأنه تضمّن رقماً غير موجود في التقرير. الأرقام أدناه من البرنامج نفسه."
 
-msgid "Google did not explain these numbers this time. The words above and the numbers below are the plugin's own."
-msgstr "لم تشرح Google هذه الأرقام هذه المرة. الكلام أعلاه والأرقام أدناه من البرنامج نفسه."
+msgid "Google did not explain these numbers this time. The numbers below are the plugin's own."
+msgstr "لم تشرح Google هذه الأرقام هذه المرة. الأرقام أدناه من البرنامج نفسه."
 
 msgid "Leave & Balances"
 msgstr "الإجازات والأرصدة"
@@ -11729,8 +11729,8 @@ msgstr "السؤال، وآخر 5 أسئلة وإجابات في المحادث�
 msgid "The names of the departments and teams the person can see."
 msgstr "أسماء الإدارات والفرق التي يمكن للشخص رؤيتها."
 
-msgid "The names of the employees in the answer, with their numbers (attendance, late, absent, leave)."
-msgstr "أسماء الموظفين الواردة في الإجابة مع أرقامهم (الحضور، التأخير، الغياب، الإجازات)."
+msgid "The names of the employees in the answer, with their numbers (attendance, late, absent, leave, and the time worked when asked)."
+msgstr "أسماء الموظفين الواردة في الإجابة مع أرقامهم (الحضور، التأخير، الغياب، الإجازات، ووقت الشغل لو اتسأل عنه)."
 
 msgid "The weekly summary: totals only, no names."
 msgstr "الملخص الأسبوعي: إجماليات فقط، دون أسماء."
@@ -12036,19 +12036,19 @@ msgid "Automatic"
 msgstr "تلقائي"
 
 msgid "Who has more than 3 overtime requests this month?"
-msgstr "من لديه أكثر من 3 طلبات عمل إضافي هذا الشهر؟"
+msgstr "مين عنده أكتر من ٣ طلبات أوفر تايم الشهر ده؟"
 
 msgid "Which requests are overdue, and with whom?"
-msgstr "ما الطلبات المتأخرة، وعند من تنتظر؟"
+msgstr "إيه الطلبات المتأخرة، وواقفة عند مين؟"
 
 msgid "Who is in the office on Sunday?"
-msgstr "من في المكتب يوم الأحد؟"
+msgstr "مين في المكتب يوم الأحد؟"
 
 msgid "Who has fewer than 3 office days next week?"
-msgstr "من لديه أقل من 3 أيام في المكتب الأسبوع القادم؟"
+msgstr "مين عنده أقل من ٣ أيام في المكتب الأسبوع الجاي؟"
 
 msgid "What changed in this week after it became final?"
-msgstr "ما الذي تغيّر في هذا الأسبوع بعد أن أصبح نهائيًا؟"
+msgstr "إيه اللي اتغير في الأسبوع ده بعد ما بقى نهائي؟"
 
 msgid "Ask in your own words about attendance, leave, requests and the schedule. The plugin computes the numbers; Gemini explains them."
 msgstr "اسأل بكلماتك عن الحضور والإجازات والطلبات والجدول. البرنامج يحسب الأرقام، وGemini يشرحها."
@@ -12088,10 +12088,6 @@ msgstr "أعداد وحالة طلبات الإجازة والانصراف ال�
 
 msgid "Who is in the office on a day, office days per person, the plan against attendance, and the changes after a week became final. The past, this week and next week only."
 msgstr "من في المكتب في يوم معيّن، وأيام المكتب لكل موظف، والمخطط مقابل الحضور، والتغييرات بعد أن يصبح الأسبوع نهائيًا. الماضي وهذا الأسبوع والأسبوع القادم فقط."
-
-#: templates/admin/features.php
-msgid "What the numbers are set against: the attendance rates of the period before, of the lowest and highest department and of the lowest day (groups of 3 people or more, no names of people)."
-msgstr "ما تُقارن به الأرقام: نسب الحضور للفترة السابقة، ولأقل قسم وأعلى قسم، ولأقل يوم (مجموعات من 3 أشخاص أو أكثر، دون أسماء أشخاص)."
 
 msgid "Requests (when on): their kind, counts and status; for overdue ones, since when, the working hours and the approver's name."
 msgstr "الطلبات (عند تشغيلها): نوعها وأعدادها وحالتها؛ وللمتأخر منها: منذ متى، وساعات العمل، واسم من ينتظر عنده."
@@ -12171,8 +12167,8 @@ msgstr "اسأل عن تقاريرك. يشرح Groq الأرقام التي تح
 msgid "Written by Groq from these numbers. It can be wrong."
 msgstr "كتب Groq هذا الشرح استنادًا إلى أرقام التقرير وقد يخطئ."
 
-msgid "Groq did not return a verified explanation. The words above and the table are the plugin's own."
-msgstr "تعذّر عرض شرح موثوق من Groq. الكلام أعلاه والجدول من البرنامج نفسه."
+msgid "Groq did not return a verified explanation. The table shows the report figures."
+msgstr "تعذّر عرض شرح موثوق من Groq. يعرض الجدول أرقام التقرير."
 
 msgid "Sign-in places and times stay inside the plugin."
 msgstr "تبقى أماكن تسجيل الحضور وأوقاته داخل الإضافة."
@@ -13650,8 +13646,6 @@ msgstr "رمضان %1$d: %2$s – %3$s · %4$d يومًا"
 msgid "Day %1$d of %2$d"
 msgstr "اليوم %1$d من %2$d"
 
-
-
 msgid "Off: nothing changes. Once on, review the dates, choose who is excepted, and set each shift's Ramadan times in Schedule Configuration."
 msgstr "معطّلة: لا يتغير شيء. بعد التفعيل راجع التواريخ، واختر المستثنين، وحدد مواعيد رمضان لكل وردية في إعدادات الجداول."
 
@@ -13921,6 +13915,1477 @@ msgstr "عيد الميلاد المجيد"
 
 msgid "Merry Christmas"
 msgstr "عيد ميلاد مجيد"
+
+msgid "Attendance page: compact layout"
+msgstr "صفحة الحضور: الترتيب المختصر"
+
+msgid "The same Attendance page in less space, so the employees start higher: the cards in one row, \"Set…\" and \"Branch…\" side by side, the office minimum warning and Plan the week on one line each. Days that have not come yet show their plan only. Nothing is removed. Off: the page looks as it does today."
+msgstr "نفس صفحة الحضور في مساحة أقل، فيبدأ الموظفون من مكان أعلى: الكروت في صف واحد، و«تحديد…» و«الفرع…» جنبًا إلى جنب، وتنبيه الحد الأدنى للمكتب و«خطّط الأسبوع» كل منهما في سطر واحد. الأيام التي لم تأتِ بعد تعرض خطتها فقط. لا يُحذف شيء. عند الإيقاف: تبقى الصفحة كما هي اليوم."
+
+msgid "Attendance page layout"
+msgstr "ترتيب صفحة الحضور"
+
+msgid "Attendance page: hide the row of days"
+msgstr "صفحة الحضور: إخفاء صف الأيام"
+
+msgid "Takes \"Set…\" and \"Branch…\" above each day off the Attendance page, so a day is not set for everyone from there. The search and the filters stay, and each person's day is still changed from the list. On a phone the office minimum counters stay in their place. Off: the row shows, as it does today."
+msgstr "يزيل «تحديد…» و«الفرع…» من فوق كل يوم في صفحة الحضور، فلا يُحدَّد يوم للجميع من هناك. يبقى البحث والتصفية، ويبقى تغيير يوم كل شخص من القائمة. على الهاتف تبقى عدادات الحد الأدنى للمكتب في مكانها. عند الإيقاف: يظهر الصف كما هو اليوم."
+
+msgid "Attendance page: row of days"
+msgstr "صفحة الحضور: صف الأيام"
+
+msgid "My requests: waiting first"
+msgstr "طلباتي: المنتظر أولًا"
+
+msgid "My requests, waiting first"
+msgstr "طلباتي، المنتظر أولًا"
+
+msgid "My requests, waiting first: My approvals is off"
+msgstr "طلباتي، المنتظر أولًا: موافقاتي متوقفة"
+
+msgid "A new look for My requests: the requests waiting for a decision on top, each with whom it is, since when and which step; then an HR letter ready to download or collect (14 days); then the history of the last two months, with \"Show older\". A request opens to its steps, Withdraw or Change the leave. Nothing is removed. Off: the page looks as it does today."
+msgstr "شكل جديد لصفحة طلباتي: الطلبات المنتظرة للقرار في الأعلى، وكل طلب عند من هو ومنذ متى وفي أي خطوة؛ ثم خطاب الموارد البشرية الجاهز للتنزيل أو الاستلام (14 يومًا)؛ ثم سجل آخر شهرين مع «عرض الأقدم». يُفتح الطلب على خطواته وسحبه أو تغيير الإجازة. لا يُحذف شيء. عند الإيقاف: تبقى الصفحة كما هي اليوم."
+
+msgid "My approvals and My requests is off, so this has no effect until it is on."
+msgstr "موافقاتي وطلباتي متوقفة، فلا أثر لهذا حتى تعمل."
+
+msgid "Ready for you"
+msgstr "جاهز لك"
+
+msgid "Nothing is waiting"
+msgstr "لا يوجد طلب منتظر"
+
+msgid "Every request has been decided."
+msgstr "تم البت في كل الطلبات."
+
+msgid "Waiting for an answer"
+msgstr "في انتظار الرد"
+
+msgid "since today"
+msgstr "منذ اليوم"
+
+msgid "since yesterday"
+msgstr "منذ أمس"
+
+msgid "Step %1$s of %2$s"
+msgstr "الخطوة %1$s من %2$s"
+
+msgid "Last step"
+msgstr "آخر خطوة"
+
+msgid "Who decided it"
+msgstr "من قرر الطلب"
+
+msgid "Sent %s"
+msgstr "أُرسل %s"
+
+msgid "Leave sent %s"
+msgstr "أُرسلت الإجازة %s"
+
+msgid "Keep it"
+msgstr "إبقاء الطلب"
+
+msgid "Show older"
+msgstr "عرض الأقدم"
+
+msgid "Nothing to show here."
+msgstr "لا يوجد ما يُعرض هنا."
+
+msgid "Nothing in the last two months."
+msgstr "لا يوجد شيء في آخر شهرين."
+
+msgid "Swap with %s"
+msgstr "تبديل مع %s"
+
+msgid "for %s day"
+msgid_plural "for %s days"
+msgstr[0] "منذ %s يوم"
+msgstr[1] "منذ %s يوم"
+msgstr[2] "منذ %s يوم"
+msgstr[3] "منذ %s أيام"
+msgstr[4] "منذ %s يومًا"
+msgstr[5] "منذ %s يوم"
+
+msgid "With %1$s"
+msgstr "عند %1$s"
+
+#, php-format
+msgid "%1$s: %2$d of %3$d in the office"
+msgstr "%1$s: %2$d من %3$d في المكتب"
+
+#, php-format
+msgid "%1$s: %2$d of %3$d managers in the office"
+msgstr "%1$s: %2$d من %3$d من المديرين في المكتب"
+
+#, php-format
+msgid "%s accepted"
+msgstr "%s وافق على التبديل"
+
+#, php-format
+msgid "%s will read this. Needed."
+msgstr "سيقرأ %s هذا السبب. مطلوب."
+
+#, php-format
+msgid "%s will read this. Optional."
+msgstr "سيقرأ %s هذا السبب. اختياري."
+
+#, php-format
+msgid "%s working h"
+msgstr "%s ساعة عمل"
+
+msgid "A new look for My approvals: the overdue requests on top, then what a colleague asked of the person, then the rest. What a decision needs is on the card: the balance after, who else is away, the office minimum. Reject asks for the reason in the card. Under them, the person's last 5 decisions, with \"Show older\" for two months. Nothing is removed. Off: the page looks as it does today."
+msgstr "شكل جديد لصفحة موافقاتي: الطلبات المتأخرة في الأعلى، ثم ما طلبه زميل من الشخص، ثم الباقي. ما يحتاجه القرار على البطاقة نفسها: الرصيد بعد الموافقة، ومن غيره في إجازة، والحد الأدنى في المكتب. والرفض يسأل عن السبب داخل البطاقة. وتحتها آخر 5 قرارات للشخص، مع \"عرض الأقدم\" لشهرين. لا يُحذف شيء. عند الإيقاف: تبقى الصفحة كما هي اليوم."
+
+msgid "Asked of you"
+msgstr "مطلوب ردك"
+
+msgid "Cancelled later"
+msgstr "أُلغي لاحقًا"
+
+#, php-format
+msgid "Decided by %s while you were away"
+msgstr "قرره %s أثناء غيابك"
+
+msgid "Declined"
+msgstr "اعتذرت"
+
+msgid "Job title"
+msgstr "المسمى الوظيفي"
+
+msgid "My approvals, overdue first: My approvals is off"
+msgstr "موافقاتي، المتأخر أولًا: موافقاتي متوقفة"
+
+msgid "My approvals: overdue first"
+msgstr "موافقاتي: المتأخر أولًا"
+
+#, php-format
+msgid "Now with %s"
+msgstr "الآن مع %s"
+
+msgid "Payroll closed for some of the days"
+msgstr "رواتب بعض الأيام مغلقة"
+
+msgid "Reject this request?"
+msgstr "رفض هذا الطلب؟"
+
+msgid "Rejected later"
+msgstr "رُفض لاحقًا"
+
+msgid "Show fewer"
+msgstr "عرض أقل"
+
+msgid "This request is no longer available."
+msgstr "هذا الطلب لم يعد متاحًا."
+
+#, php-format
+msgid "Today, %s"
+msgstr "اليوم، %s"
+
+msgid "Why do you reject it?"
+msgstr "ما سبب الرفض؟"
+
+msgid "Your last decisions"
+msgstr "آخر قراراتك"
+
+msgid "Your note"
+msgstr "ملاحظتك"
+
+msgid "Your substitute"
+msgstr "البديل عنك"
+
+#, php-format
+msgid "%s day left after"
+msgid_plural "%s days left after"
+msgstr[0] "يبقى %s يوم"
+msgstr[1] "يبقى %s يوم"
+msgstr[2] "يبقى %s يوم"
+msgstr[3] "تبقى %s أيام"
+msgstr[4] "يبقى %s يومًا"
+msgstr[5] "يبقى %s يوم"
+
+#, php-format
+msgid "%s other away"
+msgid_plural "%s others away"
+msgstr[0] "%s غيره في إجازة"
+msgstr[1] "%s غيره في إجازة"
+msgstr[2] "%s غيره في إجازة"
+msgstr[3] "%s غيره في إجازة"
+msgstr[4] "%s غيره في إجازة"
+msgstr[5] "%s غيره في إجازة"
+
+#, php-format
+msgid "Approve %s"
+msgid_plural "Approve %s"
+msgstr[0] "الموافقة على %s"
+msgstr[1] "الموافقة على %s"
+msgstr[2] "الموافقة على %s"
+msgstr[3] "الموافقة على %s"
+msgstr[4] "الموافقة على %s"
+msgstr[5] "الموافقة على %s"
+
+#, php-format
+msgid "You decided %s in the last 7 days."
+msgid_plural "You decided %s in the last 7 days."
+msgstr[0] "قررت في %s طلب خلال آخر 7 أيام."
+msgstr[1] "قررت في %s طلب خلال آخر 7 أيام."
+msgstr[2] "قررت في %s طلب خلال آخر 7 أيام."
+msgstr[3] "قررت في %s طلبات خلال آخر 7 أيام."
+msgstr[4] "قررت في %s طلبًا خلال آخر 7 أيام."
+msgstr[5] "قررت في %s طلب خلال آخر 7 أيام."
+
+#, php-format
+msgid "over %1$d month · %2$s a month"
+msgid_plural "over %1$d months · %2$s a month"
+msgstr[0] "على %1$d شهر · %2$s شهريًا"
+msgstr[1] "على %1$d شهر · %2$s شهريًا"
+msgstr[2] "على %1$d شهر · %2$s شهريًا"
+msgstr[3] "على %1$d أشهر · %2$s شهريًا"
+msgstr[4] "على %1$d شهرًا · %2$s شهريًا"
+msgstr[5] "على %1$d شهر · %2$s شهريًا"
+
+#, php-format
+msgid "Changed, please confirm again: %s"
+msgstr "تم تعديله، برجاء التأكيد من جديد: %s"
+
+#, php-format
+msgid "Changed: %s"
+msgstr "تم تعديله: %s"
+
+#, php-format
+msgid "Please read and confirm: %s"
+msgstr "برجاء القراءة والتأكيد: %s"
+
+#, php-format
+msgid "Not read yet: %s"
+msgstr "لم يُقرأ بعد: %s"
+
+#, php-format
+msgid "Confirm it by %s."
+msgstr "أكّده حتى %s."
+
+#, php-format
+msgid "Not sent: %s"
+msgstr "لم يُرسل: %s"
+
+#, php-format
+msgid "%1$s, %2$s"
+msgstr "%1$s، %2$s"
+
+msgid "Their team"
+msgstr "فريقه"
+
+msgid ", "
+msgstr "، "
+
+#, php-format
+msgid "%s on leave get it when they are back."
+msgstr "و%s في إجازة يصلهم عند عودتهم."
+
+msgid "Thank you. Your confirmation is saved."
+msgstr "شكرًا، تم حفظ تأكيدك."
+
+#, php-format
+msgid "Sent to %s."
+msgstr "تم الإرسال إلى %s."
+
+msgid "Planned. It will be sent at its time."
+msgstr "تمت الجدولة، وسيُرسل في موعده."
+
+msgid "Saved as a draft. It will not be sent until you send it."
+msgstr "تم الحفظ كمسودة، ولن يُرسل حتى ترسله أنت."
+
+msgid "The change is saved."
+msgstr "تم حفظ التعديل."
+
+#, php-format
+msgid "The change is saved, and %s are asked again."
+msgstr "تم حفظ التعديل، وطُلب التأكيد من جديد من %s."
+
+msgid "Withdrawn. It is no longer in anyone's list."
+msgstr "تم السحب، ولم يعد في قائمة أي شخص."
+
+msgid "Stopped. It will not be sent."
+msgstr "تم الإيقاف، ولن يُرسل."
+
+#, php-format
+msgid "Reminded %s."
+msgstr "تم تذكير %s."
+
+msgid "Write a title."
+msgstr "اكتب العنوان."
+
+msgid "Write the text."
+msgstr "اكتب النص."
+
+#, php-format
+msgid "It is too long: up to %1$s letters for the title and %2$s for the text."
+msgstr "النص طويل جدًا: العنوان حتى %1$s حرفًا والنص حتى %2$s حرف."
+
+msgid "Choose who gets it: a department, a branch or a person."
+msgstr "اختر من يصله: قسم أو فرع أو شخص."
+
+msgid "Nobody would get it: no one you chose is active with an app account."
+msgstr "لن يصل إلى أحد: لا يوجد بين من اخترتهم موظف نشط له حساب على التطبيق."
+
+msgid "A date is missing or not right. Choose it again."
+msgstr "يوجد تاريخ ناقص أو غير صحيح. اختره مرة أخرى."
+
+msgid "The time to send it has passed. Choose a later one, or send it now."
+msgstr "موعد الإرسال مرّ. اختر موعدًا بعده، أو أرسله الآن."
+
+msgid "\"Confirm by\" must be on or after the day it is sent."
+msgstr "تاريخ «التأكيد حتى» يجب أن يكون يوم الإرسال أو بعده."
+
+msgid "\"Show until\" must be on or after today, the day it is sent and \"Confirm by\"."
+msgstr "تاريخ «يظهر حتى» يجب أن يكون اليوم أو بعده، وألا يسبق يوم الإرسال أو «التأكيد حتى»."
+
+msgid "\"New employees too\" needs a \"Show until\" date."
+msgstr "خيار «الموظفون الجدد أيضًا» يحتاج إلى تاريخ «يظهر حتى»."
+
+msgid "It was changed in the meantime. Check it, then try again."
+msgstr "تغيّر في هذه الأثناء. راجعه ثم حاول مرة أخرى."
+
+msgid "The text changed since you opened it. Please read it again, then confirm."
+msgstr "تغيّر النص منذ أن فتحته. برجاء قراءته مرة أخرى ثم التأكيد."
+
+msgid "They were reminded less than a day ago. Try again tomorrow."
+msgstr "تم تذكيرهم قبل أقل من يوم. حاول غدًا."
+
+msgid "Everyone has read it."
+msgstr "الجميع قرأه."
+
+msgid "This announcement is not available."
+msgstr "هذا الإعلان غير متاح."
+
+#, php-format
+msgid "A file is larger than %s. Send a smaller copy."
+msgstr "يوجد ملف أكبر من %s. أرسل نسخة أصغر."
+
+msgid "The files together were too large to send. Send smaller ones."
+msgstr "حجم الملفات معًا أكبر من المسموح. أرسل ملفات أصغر."
+
+msgid "The photo must be a JPG or PNG."
+msgstr "الصورة يجب أن تكون JPG أو PNG."
+
+msgid "The file must be a PDF."
+msgstr "الملف يجب أن يكون PDF."
+
+msgid "Only a photo (JPG or PNG) and a PDF can be attached."
+msgstr "يمكن إرفاق صورة (JPG أو PNG) وملف PDF فقط."
+
+msgid "The photo is too large to open. Use a smaller one."
+msgstr "الصورة أكبر من أن تُفتح. استخدم صورة أصغر."
+
+msgid "This announcement was withdrawn."
+msgstr "تم سحب هذا الإعلان."
+
+msgid "This announcement has ended."
+msgstr "انتهى هذا الإعلان."
+
+msgid "Its writer no longer had the permission to send it."
+msgstr "لم تعد لدى كاتبه صلاحية إرساله."
+
+msgid "Its writer had left."
+msgstr "كاتبه ترك العمل."
+
+msgid "Its time passed more than a day before it could be sent."
+msgstr "مرّ على موعده أكثر من يوم قبل أن يمكن إرساله."
+
+msgid "Nobody it was for was active with an app account."
+msgstr "لم يكن بين من كُتب لهم موظف نشط له حساب على التطبيق."
+
+msgid "It was stopped before its time."
+msgstr "تم إيقافه قبل موعده."
+
+msgid "(no title)"
+msgstr "(بدون عنوان)"
+
+#, php-format
+msgid "Sends %s"
+msgstr "يُرسل %s"
+
+#, php-format
+msgid "Ended %s"
+msgstr "انتهى %s"
+
+msgid "Confirmed"
+msgstr "تم التأكيد"
+
+msgid "Opened, not confirmed"
+msgstr "فتحه ولم يؤكد"
+
+msgid "Not opened"
+msgstr "لم يفتحه"
+
+msgid "No app account"
+msgstr "بدون حساب على التطبيق"
+
+msgid "Employee ID"
+msgstr "رقم الموظف"
+
+msgid "Opened"
+msgstr "وقت الفتح"
+
+msgid "Confirmed an earlier text"
+msgstr "أكّد نصًا سابقًا"
+
+msgid "Opened an earlier text"
+msgstr "فتح نصًا سابقًا"
+
+msgid "Announcements"
+msgstr "الإعلانات"
+
+msgid "Announcements: private files can be opened by a direct link"
+msgstr "الإعلانات: الملفات الخاصة تُفتح برابط مباشر"
+
+msgid "Announcement"
+msgstr "إعلان"
+
+msgid "there is an important announcement for you."
+msgstr "لديك إعلان مهم."
+
+msgid "please read an important announcement."
+msgstr "برجاء قراءة إعلان مهم."
+
+msgid "News from the company in the employee app: HR to anyone, a manager to the people under them. With a photo or a PDF, now or at a time you choose. An important one asks everyone to confirm they read it, waits on their Dashboard until they do, and also goes by WhatsApp when that is on. The writer sees who has read it. Off by default."
+msgstr "أخبار الشركة في تطبيق الموظف: الموارد البشرية لأي شخص، والمدير لمن تحته. مع صورة أو ملف PDF، الآن أو في موعد تختاره. الإعلان المهم يطلب من الجميع تأكيد قراءته، ويبقى على الشاشة الرئيسية حتى يؤكدوه، ويُرسل أيضًا على واتساب إن كان مفعّلًا. ويرى الكاتب من قرأه. مغلق افتراضيًا."
+
+msgid "Who may write one:"
+msgstr "من يمكنه الكتابة:"
+
+msgid "Private files can be opened by a direct link on this server, the photos and PDFs of announcements too. Fix it as the warning at the top of the page says."
+msgstr "يمكن فتح الملفات الخاصة برابط مباشر على هذا الخادم، ومنها صور الإعلانات وملفاتها. أصلح ذلك كما يوضح التحذير أعلى الصفحة."
+
+msgid "To anyone"
+msgstr "لأي شخص"
+
+msgid "To their own team"
+msgstr "لفريقه فقط"
+
+msgid "Give announcements to one person"
+msgstr "امنح صلاحية الإعلانات لشخص معيّن"
+
+msgid "Whatever their role is. They get announcements only; nothing else changes for them. \"Their own team\" is everyone under them in the organization chart. \"Manage\" is to change the times of any announcement, pause it, show it again or cancel it."
+msgstr "مهما كان دوره. يحصل على الإعلانات فقط، ولا يتغير أي شيء آخر عنده. «فريقه» هم كل من تحته في الهيكل التنظيمي. و«الإدارة» هي تغيير مواعيد أي إعلان، وإيقافه مؤقتًا، وإعادة إظهاره، وإلغاؤه."
+
+msgid "That person was not found. Choose a name from the list."
+msgstr "لم يتم العثور على هذا الشخص. اختر اسمًا من القائمة."
+
+msgid "left: the permission no longer works"
+msgstr "ترك العمل: الصلاحية لم تعد تعمل"
+
+msgid "Search a name"
+msgstr "ابحث عن اسم"
+
+msgid "Permission"
+msgstr "الصلاحية"
+
+msgid "Add person"
+msgstr "أضف الشخص"
+
+#, php-format
+msgid "To: %s"
+msgstr "إلى: %s"
+
+msgid "Important"
+msgstr "مهم"
+
+#, php-format
+msgid "Late: it was due by %s"
+msgstr "متأخر: كان مطلوبًا حتى %s"
+
+#, php-format
+msgid "Confirm by %s"
+msgstr "التأكيد حتى %s"
+
+msgid "Read it"
+msgstr "اقرأه"
+
+msgid "Read and confirm"
+msgstr "اقرأ وأكّد"
+
+msgid "New announcement"
+msgstr "إعلان جديد"
+
+msgid "Check, then send"
+msgstr "راجع ثم أرسل"
+
+msgid "A notification now"
+msgstr "إشعار الآن"
+
+#, php-format
+msgid "A notification: %s"
+msgstr "إشعار: %s"
+
+#, php-format
+msgid "Also on WhatsApp: %s"
+msgstr "وعلى واتساب أيضًا: %s"
+
+#, php-format
+msgid "WhatsApp sends up to %s messages a day, so some get it later."
+msgstr "يرسل واتساب حتى %s رسالة في اليوم، لذلك يصل بعضهم لاحقًا."
+
+#, php-format
+msgid "They confirm by %s."
+msgstr "يؤكدون حتى %s."
+
+#, php-format
+msgid "A reminder on %s."
+msgstr "تذكير يوم %s."
+
+msgid "Too close for a reminder."
+msgstr "الموعد قريب جدًا، فلا يوجد تذكير."
+
+msgid "They confirm it, with no last day."
+msgstr "يؤكدونه بدون موعد أخير."
+
+#, php-format
+msgid "Shown until %s."
+msgstr "يظهر حتى %s."
+
+msgid "New employees get it too."
+msgstr "ويصل إلى الموظفين الجدد أيضًا."
+
+msgid "It does not reach them:"
+msgstr "لا يصل إليهم:"
+
+msgid "To change it, stop it first. It becomes a draft, and is not sent until you send it again."
+msgstr "لتعديله أوقفه أولًا. يصبح مسودة، ولا يُرسل حتى ترسله من جديد."
+
+msgid "Stop and change"
+msgstr "أوقفه وعدّله"
+
+msgid "A notification cannot be taken back. You can still change or withdraw the announcement."
+msgstr "لا يمكن استرجاع الإشعار بعد إرساله. لكن يمكنك تعديل الإعلان أو سحبه."
+
+#, php-format
+msgid "Send to %s"
+msgstr "أرسل إلى %s"
+
+msgid "Plan it"
+msgstr "جدوِله"
+
+msgid "Who has read it"
+msgstr "من قرأه"
+
+msgid "Change a sent announcement"
+msgstr "تعديل إعلان تم إرساله"
+
+msgid "Text"
+msgstr "النص"
+
+msgid "Confirm by"
+msgstr "التأكيد حتى"
+
+msgid "Show until"
+msgstr "يظهر حتى"
+
+msgid "Ask everyone to confirm again"
+msgstr "اطلب من الجميع التأكيد من جديد"
+
+msgid "Tell everyone it changed"
+msgstr "أبلغ الجميع أنه تغيّر"
+
+msgid "For a real change, turn it on; for a typing mistake, leave it off."
+msgstr "شغّله لو التغيير حقيقي، واتركه مغلقًا لو كان خطأ كتابة."
+
+msgid "Save and ask again"
+msgstr "احفظ واطلب من جديد"
+
+msgid "Photo and PDF"
+msgstr "صورة وملف PDF"
+
+msgid "PDF file"
+msgstr "ملف PDF"
+
+#, php-format
+msgid "Replace: %s"
+msgstr "استبدال: %s"
+
+#, php-format
+msgid "Do not add: %s"
+msgstr "لا تضف: %s"
+
+msgid "Nobody reports to you in the organization chart yet, so there is nobody to write to. Ask HR to set who your team is."
+msgstr "لا يوجد أحد تحتك في الهيكل التنظيمي بعد، فلا يوجد من تكتب له. اطلب من الموارد البشرية تحديد فريقك."
+
+msgid "No other active employee has an app account yet."
+msgstr "لا يوجد موظف نشط آخر له حساب على التطبيق بعد."
+
+msgid "Your draft"
+msgstr "مسودتك"
+
+msgid "All your team"
+msgstr "كل فريقك"
+
+msgid "Choose"
+msgstr "اختيار"
+
+msgid "Department, branch or name"
+msgstr "قسم أو فرع أو اسم"
+
+msgid "Search above to add someone by name."
+msgstr "ابحث بالأعلى لإضافة شخص بالاسم."
+
+msgid "Add people by name"
+msgstr "أضف أشخاصًا بالاسم"
+
+#, php-format
+msgid "%s person gets it"
+msgstr "يصل إلى %s شخص"
+
+#, php-format
+msgid "%s people get it"
+msgstr "يصل إلى %s من الأشخاص"
+
+#, php-format
+msgid "%s of them have no app account"
+msgstr "منهم %s بدون حساب على التطبيق"
+
+msgid "Someone in two of these gets it once."
+msgstr "من يكون في أكثر من اختيار يصله مرة واحدة."
+
+msgid "Everyone confirms they read it. It also goes by WhatsApp."
+msgstr "يؤكد الجميع أنهم قرأوه، ويُرسل أيضًا على واتساب."
+
+msgid "Everyone confirms they read it."
+msgstr "يؤكد الجميع أنهم قرأوه."
+
+msgid "A reminder the day before to those who have not. Leave it empty for no date."
+msgstr "تذكير قبلها بيوم لمن لم يؤكد. اتركه فارغًا لو بدون موعد."
+
+msgid "Now, or on a day and time you choose."
+msgstr "الآن، أو في يوم ووقت تختاره."
+
+msgid "Later"
+msgstr "لاحقًا"
+
+msgid "Day and time"
+msgstr "اليوم والوقت"
+
+msgid "Then it leaves the list. The record of who read it stays. Leave it empty to keep it."
+msgstr "بعده يختفي من القائمة، ويبقى سجل من قرأه. اتركه فارغًا ليبقى."
+
+msgid "New employees too"
+msgstr "الموظفون الجدد أيضًا"
+
+msgid "Whoever joins the company before that day gets it too."
+msgstr "يصل أيضًا إلى من ينضم إلى الشركة قبل ذلك اليوم."
+
+msgid "Save as a draft"
+msgstr "احفظ كمسودة"
+
+msgid "This is how it will look. It has not been sent."
+msgstr "هكذا سيظهر. لم يُرسل بعد."
+
+#, php-format
+msgid "On leave until %s"
+msgstr "في إجازة حتى %s"
+
+#, php-format
+msgid "Withdrawn: %s"
+msgstr "تم السحب: %s"
+
+#, php-format
+msgid "of %s confirmed"
+msgstr "من %s أكدوا"
+
+#, php-format
+msgid "of %s read it"
+msgstr "من %s قرأوه"
+
+#, php-format
+msgid "%s confirmed"
+msgstr "%s أكدوا"
+
+#, php-format
+msgid "%s read it"
+msgstr "%s قرأوه"
+
+#, php-format
+msgid "%s opened only"
+msgstr "%s فتحوه فقط"
+
+#, php-format
+msgid "%s not opened"
+msgstr "%s لم يفتحوه"
+
+msgid "Read the announcement"
+msgstr "اقرأ الإعلان"
+
+msgid "Not confirmed"
+msgstr "لم يؤكدوا"
+
+msgid "Not read yet"
+msgstr "لم يقرأوه بعد"
+
+msgid "Remind them"
+msgstr "ذكّرهم"
+
+#, php-format
+msgid "Last reminded: %s"
+msgstr "آخر تذكير: %s"
+
+#, php-format
+msgid "%s more"
+msgstr "%s آخرون"
+
+msgid "Everyone confirmed it"
+msgstr "الجميع أكّده"
+
+msgid "Everyone has read it"
+msgstr "الجميع قرأه"
+
+msgid "Change it"
+msgstr "عدّله"
+
+msgid "Export the list"
+msgstr "تصدير القائمة"
+
+msgid "Change it and send again"
+msgstr "عدّله وأرسله من جديد"
+
+msgid "Stop it"
+msgstr "أوقفه"
+
+msgid "Withdraw it"
+msgstr "اسحبه"
+
+msgid "It will not be sent, and its writer is told."
+msgstr "لن يُرسل، وسيُبلّغ كاتبه."
+
+msgid "It leaves everyone's list and cannot come back. The record of who read it stays."
+msgstr "يختفي من قائمة الجميع ولا يمكن إرجاعه. ويبقى سجل من قرأه."
+
+msgid "Yes, stop it"
+msgstr "نعم، أوقفه"
+
+#, php-format
+msgid "Photo: %s"
+msgstr "صورة: %s"
+
+msgid "Important · needs your OK"
+msgstr "مهم · مطلوب تأكيدك"
+
+msgid "The text was changed after it was first sent."
+msgstr "تم تعديل النص بعد إرساله أول مرة."
+
+#, php-format
+msgid "You confirmed it: %s"
+msgstr "أكدته: %s"
+
+msgid "Have you read it?"
+msgstr "هل قرأته؟"
+
+#, php-format
+msgid "%s sees who confirmed, and when."
+msgstr "يرى %s من أكّد ومتى."
+
+msgid "I have read and understood it"
+msgstr "قرأته وفهمته"
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Yours"
+msgstr "إعلاناتك"
+
+msgid "Everyone's"
+msgstr "إعلانات الجميع"
+
+msgid "Nothing sent yet"
+msgstr "لم يُرسل شيء بعد"
+
+msgid "Write the first one with \"New announcement\". You check who gets it before it goes."
+msgstr "اكتب أول إعلان من «إعلان جديد». تراجع من سيصله قبل إرساله."
+
+msgid "Show newer"
+msgstr "عرض الأحدث"
+
+msgid "For you"
+msgstr "لك"
+
+#, php-format
+msgid "Unread · %s"
+msgstr "غير مقروء · %s"
+
+msgid "Needs your OK"
+msgstr "مطلوب تأكيدك"
+
+msgid "Latest"
+msgstr "الأحدث"
+
+msgid "Unread:"
+msgstr "غير مقروء:"
+
+msgid "Important, confirmed"
+msgstr "مهم، تم تأكيده"
+
+msgid "You have read everything"
+msgstr "قرأت كل شيء"
+
+msgid "No important announcements"
+msgstr "لا توجد إعلانات مهمة"
+
+msgid "No announcements yet"
+msgstr "لا توجد إعلانات بعد"
+
+msgid "News from the company and from your manager appears here."
+msgstr "أخبار الشركة ومديرك تظهر هنا."
+
+msgid "Choose an announcement"
+msgstr "اختر إعلانًا"
+
+msgid "It opens here."
+msgstr "سيُفتح هنا."
+
+#, php-format
+msgid "%s person"
+msgid_plural "%s people"
+msgstr[0] "%s شخص"
+msgstr[1] "شخص واحد (%s)"
+msgstr[2] "شخصين (%s)"
+msgstr[3] "%s أشخاص"
+msgstr[4] "%s شخصًا"
+msgstr[5] "%s شخص"
+
+#, php-format
+msgid "%s person under them"
+msgid_plural "%s people under them"
+msgstr[0] "تحته %s شخص"
+msgstr[1] "تحته شخص واحد (%s)"
+msgstr[2] "تحته شخصان (%s)"
+msgstr[3] "تحته %s أشخاص"
+msgstr[4] "تحته %s شخصًا"
+msgstr[5] "تحته %s شخص"
+
+#, php-format
+msgid "and %s more"
+msgid_plural "and %s more"
+msgstr[0] "و%s غيرهم"
+msgstr[1] "و%s غيره"
+msgstr[2] "و%s غيرهما"
+msgstr[3] "و%s غيرهم"
+msgstr[4] "و%s غيرهم"
+msgstr[5] "و%s غيرهم"
+
+#, php-format
+msgid "%s person has no app account"
+msgid_plural "%s people have no app account"
+msgstr[0] "%s شخص بدون حساب على التطبيق"
+msgstr[1] "شخص واحد (%s) بدون حساب على التطبيق"
+msgstr[2] "شخصان (%s) بدون حساب على التطبيق"
+msgstr[3] "%s أشخاص بدون حساب على التطبيق"
+msgstr[4] "%s شخصًا بدون حساب على التطبيق"
+msgstr[5] "%s شخص بدون حساب على التطبيق"
+
+#, php-format
+msgid "%s person confirmed the text as it was."
+msgid_plural "%s people confirmed the text as it was."
+msgstr[0] "%s شخص أكدوا النص كما كان."
+msgstr[1] "شخص واحد (%s) أكّد النص كما كان."
+msgstr[2] "شخصان (%s) أكدا النص كما كان."
+msgstr[3] "%s أشخاص أكدوا النص كما كان."
+msgstr[4] "%s شخصًا أكدوا النص كما كان."
+msgstr[5] "%s شخص أكدوا النص كما كان."
+
+#, php-format
+msgid "%s person read the text as it was."
+msgid_plural "%s people read the text as it was."
+msgstr[0] "%s شخص قرأوا النص كما كان."
+msgstr[1] "شخص واحد (%s) قرأ النص كما كان."
+msgstr[2] "شخصان (%s) قرآ النص كما كان."
+msgstr[3] "%s أشخاص قرأوا النص كما كان."
+msgstr[4] "%s شخصًا قرأوا النص كما كان."
+msgstr[5] "%s شخص قرأوا النص كما كان."
+
+msgid "This site's scheduled jobs have not run for a while, so it may go later than its time, or not at all after a day. Tell the site's administrator."
+msgstr "المهام المجدولة لهذا الموقع لم تعمل منذ فترة، فقد يُرسل بعد موعده، أو لا يُرسل إذا مرّ يوم. أبلغ مسؤول الموقع."
+
+msgid "It was sent less than an hour ago. Give them time, then remind them."
+msgstr "أُرسل قبل أقل من ساعة. أمهلهم قليلًا ثم ذكّرهم."
+
+msgid "The draft was deleted."
+msgstr "تم حذف المسودة."
+
+msgid "Delete the draft"
+msgstr "احذف المسودة"
+
+msgid "It was never sent. It is deleted with its files, and cannot come back."
+msgstr "لم يُرسل أبدًا. سيُحذف مع ملفاته ولا يمكن إرجاعه."
+
+msgid "Yes, delete it"
+msgstr "نعم، احذفه"
+
+msgid "You can remind them from an hour after it was sent."
+msgstr "يمكنك تذكيرهم بعد ساعة من الإرسال."
+
+msgid "Open the file"
+msgstr "افتح الملف"
+
+msgctxt "announcements tab"
+msgid "Sent"
+msgstr "المُرسلة"
+
+msgid "Someone who manages announcements withdrew it. It is no longer in anyone's list; who read it stays."
+msgstr "سحبه أحد المسؤولين عن الإعلانات. لم يعد في قائمة أحد، ويبقى سجل من قرأه."
+
+msgid "The new times are saved."
+msgstr "حُفظت المواعيد الجديدة."
+
+msgid "Paused. Nobody sees it until it is shown again."
+msgstr "توقف مؤقتًا. لا يراه أحد إلى أن يُعاد إظهاره."
+
+msgid "It is back in everyone's list."
+msgstr "عاد إلى قائمة الجميع."
+
+#, php-format
+msgid "The change is saved. %s are asked again when it is shown again."
+msgstr "حُفظ التعديل. سيُطلب من %s التأكيد من جديد عند إعادة إظهاره."
+
+msgid "Its last day has passed. Choose a later \"Show until\" first, then show it again."
+msgstr "انتهى آخر يوم له. اختر «يظهر حتى» بتاريخ لاحق أولًا، ثم أظهره من جديد."
+
+msgid "This announcement is paused for now."
+msgstr "هذا الإعلان متوقف مؤقتًا."
+
+#, php-format
+msgid "Paused: %s"
+msgstr "متوقف مؤقتًا: %s"
+
+msgid "Someone who manages announcements paused it. Nobody sees it until they show it again."
+msgstr "أوقفه مؤقتًا أحد المسؤولين عن الإعلانات. لا يراه أحد إلى أن يعيد إظهاره."
+
+msgid "You can correct its text in the meantime."
+msgstr "يمكنك تصحيح نصه حتى ذلك الحين."
+
+#, php-format
+msgid "Shown again: %s"
+msgstr "عاد للظهور: %s"
+
+msgid "It is back in everyone's list as it was."
+msgstr "عاد إلى قائمة الجميع كما كان."
+
+#, php-format
+msgid "New times: %s"
+msgstr "مواعيد جديدة: %s"
+
+msgid "No last day."
+msgstr "بلا آخر يوم."
+
+#, php-format
+msgid "Paused: %s. Nobody sees it now."
+msgstr "متوقف مؤقتًا: %s. لا يراه أحد الآن."
+
+msgid "It returns to everyone's list as it was, and nobody is notified twice."
+msgstr "يعود إلى قائمة الجميع كما كان، ولا يصل إشعار ثانٍ لأحد."
+
+msgid "Show it again"
+msgstr "أظهره من جديد"
+
+msgid "Whoever manages announcements can show it again."
+msgstr "يمكن للمسؤول عن الإعلانات إعادة إظهاره."
+
+msgid "Pause it"
+msgstr "أوقفه مؤقتًا"
+
+msgid "It leaves everyone's list until you show it again. Who read and confirmed it stays as it is."
+msgstr "يختفي من قائمة الجميع إلى أن تعيده. سجل من قرأه وأكّده يبقى كما هو."
+
+msgid "Yes, pause it"
+msgstr "نعم، أوقفه مؤقتًا"
+
+msgid "Change its times"
+msgstr "غيّر مواعيده"
+
+msgid "The text does not change."
+msgstr "النص لا يتغيّر."
+
+msgid "The text does not change, and its writer is told the new times."
+msgstr "النص لا يتغيّر، ويصل كاتبه إشعار بالمواعيد الجديدة."
+
+msgid "Save the times"
+msgstr "حفظ المواعيد"
+
+msgid "Manage anyone's, without writing"
+msgstr "إدارة إعلانات الجميع، من غير كتابة"
+
+msgid "To anyone, and manage anyone's"
+msgstr "للجميع، وإدارة إعلانات الجميع"
+
+msgid "To their own team, and manage anyone's"
+msgstr "لفريقه، وإدارة إعلانات الجميع"
+
+msgctxt "announcement"
+msgid "Paused"
+msgstr "متوقف مؤقتًا"
+
+msgid "The time to send it has passed. Choose a later one."
+msgstr "فات وقت إرساله. اختر وقتًا لاحقًا."
+
+msgid "It will not be sent."
+msgstr "لن يُرسل."
+
+msgid "The announcement is paused."
+msgstr "الإعلان متوقف مؤقتًا."
+
+msgid "The announcement was withdrawn."
+msgstr "سُحب الإعلان."
+
+#, php-format
+msgid "Everyone in %s gets it, not only the people you named."
+msgstr "سيصل إلى كل من في %s، وليس فقط الأشخاص الذين اخترتهم."
+
+msgid "Only this person"
+msgstr "هذا الشخص فقط"
+
+#, php-format
+msgid "Only these %s people"
+msgstr "هؤلاء الأشخاص فقط (%s)"
+
+msgid "Preparing the file…"
+msgstr "جارٍ تجهيز الملف…"
+
+msgid "Open or save"
+msgstr "فتح أو حفظ"
+
+msgid "The file could not be prepared. Please try again."
+msgstr "تعذّر تجهيز الملف. حاول مرة أخرى."
+
+msgid "That period is too long for one answer. Ask about up to 3 months, or up to a month for the schedule."
+msgstr "الفترة دي أطول من إجابة واحدة. اسأل عن ٣ شهور بالكتير، أو شهر بالكتير للجدول."
+
+#, php-format
+msgid "more than %s"
+msgstr "أكتر من %s"
+
+#, php-format
+msgid "at least %s"
+msgstr "%s على الأقل"
+
+#, php-format
+msgid "less than %s"
+msgstr "أقل من %s"
+
+#, php-format
+msgid "at most %s"
+msgstr "%s بالكتير"
+
+#, php-format
+msgid "exactly %s"
+msgstr "%s بالظبط"
+
+msgid "lowest first"
+msgstr "الأقل الأول"
+
+msgid "highest first"
+msgstr "الأكتر الأول"
+
+#, php-format
+msgid "compared with %s"
+msgstr "مقارنة بـ %s"
+
+msgid "Counted up to today: the rest of the period has not happened yet."
+msgstr "محسوبة لحد النهارده: باقي الفترة لسه ماجاش."
+
+msgid "Your reports have one department, so this is its own figure."
+msgstr "التقارير عندك فيها قسم واحد، فده رقم القسم ده."
+
+msgid "No department or team has exactly the name you wrote. This is the closest one."
+msgstr "مفيش قسم أو فريق بالاسم اللي كتبته بالظبط. ده أقرب واحد."
+
+msgid "Commitment"
+msgstr "الالتزام"
+
+msgid "Time worked"
+msgstr "وقت الشغل"
+
+msgid "Who is the most committed this month?"
+msgstr "مين أكتر واحد ملتزم الشهر ده؟"
+
+msgid "Who is the least committed this month?"
+msgstr "مين أكتر واحد مش ملتزم الشهر ده؟"
+
+msgid "Who was absent the most last month?"
+msgstr "مين أكتر واحد غاب الشهر اللي فات؟"
+
+msgid "Who worked the most hours last week?"
+msgstr "مين اشتغل ساعات أكتر الأسبوع اللي فات؟"
+
+msgid "Commitment = days on time out of the days they had to come. Late and absent days lower it; leave is not counted."
+msgstr "الالتزام = الأيام اللي جه فيها في ميعاده من الأيام المطلوب يحضر فيها. التأخير والغياب بيقللوه، والإجازة مش محسوبة."
+
+msgid "Every waiting request is listed: the condition in the question was not applied."
+msgstr "كل الطلبات المستنية ظاهرة: الشرط اللي في السؤال ما اتطبقش."
+
+msgid "Attended"
+msgstr "حضر"
+
+msgid "Ask about the reports…"
+msgstr "اسأل عن التقارير…"
+
+msgid "More questions"
+msgstr "أسئلة أكتر"
+
+msgid "Ready questions"
+msgstr "أسئلة جاهزة"
+
+msgid "Write your question…"
+msgstr "اكتب سؤالك…"
+
+msgid "What is sent?"
+msgstr "إيه اللي بيتبعت؟"
+
+msgid "All the figures"
+msgstr "كل الأرقام"
+
+msgid "Ask next"
+msgstr "اسأل بعدها"
+
+#, php-format
+msgid "I read it as: %s"
+msgstr "فهمت السؤال: %s"
+
+msgid "Nobody"
+msgstr "محدش"
+
+msgid "Nothing"
+msgstr "مفيش"
+
+#, php-format
+msgid "+%s more"
+msgstr "و%s كمان"
+
+#, php-format
+msgid "on time %1$s, late %2$s, absent %3$s"
+msgstr "في الميعاد %1$s، تأخير %2$s، غياب %3$s"
+
+msgid "No attendance days in this period"
+msgstr "مفيش أيام حضور في الفترة دي"
+
+#, php-format
+msgid "%1$s by requests, %2$s by edits"
+msgstr "%1$s بطلبات، %2$s بتعديل"
+
+msgid "The same as before"
+msgstr "زي اللي قبلها"
+
+#, php-format
+msgid "up %s on before"
+msgstr "زيادة %s عن اللي قبلها"
+
+#, php-format
+msgid "down %s on before"
+msgstr "أقل %s عن اللي قبلها"
+
+msgid "by department"
+msgstr "حسب القسم"
+
+msgid "by team"
+msgstr "حسب الفريق"
+
+msgid "by kind"
+msgstr "حسب النوع"
+
+msgid "And last month?"
+msgstr "والشهر اللي فات؟"
+
+msgid "And last week?"
+msgstr "والأسبوع اللي فات؟"
+
+msgid "And yesterday?"
+msgstr "وامبارح؟"
+
+msgid "And this month?"
+msgstr "والشهر ده؟"
+
+msgid "And this week?"
+msgstr "والأسبوع ده؟"
+
+msgid "And today?"
+msgstr "والنهارده؟"
+
+msgid "And next week?"
+msgstr "والأسبوع الجاي؟"
+
+msgid "Compared with the period before?"
+msgstr "مقارنة بالفترة اللي قبلها؟"
+
+msgid "Who are they?"
+msgstr "مين هم؟"
+
+msgid "And who is the highest?"
+msgstr "ومين الأعلى؟"
+
+msgid "And who is the lowest?"
+msgstr "ومين الأقل؟"
+
+msgid "How long were they late in all?"
+msgstr "اتأخروا قد إيه في المجموع؟"
+
+msgid "All the waiting requests?"
+msgstr "وكل الطلبات المستنية؟"
+
+msgid "By department?"
+msgstr "حسب القسم؟"
+
+#, php-format
+msgid "Who, in %s?"
+msgstr "مين في %s؟"
+
+msgid "Which department was absent the most this month?"
+msgstr "أنهي قسم غيابه أكتر الشهر ده؟"
+
+#, php-format
+msgid "of %s employee"
+msgid_plural "of %s employees"
+msgstr[0] "من %s موظف"
+msgstr[1] "من %s موظف"
+msgstr[2] "من %s موظف"
+msgstr[3] "من %s موظف"
+msgstr[4] "من %s موظف"
+msgstr[5] "من %s موظف"
+
+#, php-format
+msgid "%s with the same figure"
+msgid_plural "%s with the same figure"
+msgstr[0] "%s بنفس الرقم"
+msgstr[1] "%s بنفس الرقم"
+msgstr[2] "%s بنفس الرقم"
+msgstr[3] "%s بنفس الرقم"
+msgstr[4] "%s بنفس الرقم"
+msgstr[5] "%s بنفس الرقم"
+
+#, php-format
+msgid "%s more is waiting with no deadline"
+msgid_plural "%s more are waiting with no deadline"
+msgstr[0] "%s كمان مستني من غير ميعاد"
+msgstr[1] "%s كمان مستني من غير ميعاد"
+msgstr[2] "%s كمان مستني من غير ميعاد"
+msgstr[3] "%s كمان مستني من غير ميعاد"
+msgstr[4] "%s كمان مستني من غير ميعاد"
+msgstr[5] "%s كمان مستني من غير ميعاد"
+
+#, php-format
+msgid "for %s employee"
+msgid_plural "for %s employees"
+msgstr[0] "لـ%s موظف"
+msgstr[1] "لـ%s موظف"
+msgstr[2] "لـ%s موظف"
+msgstr[3] "لـ%s موظف"
+msgstr[4] "لـ%s موظف"
+msgstr[5] "لـ%s موظف"
+
+msgid "employee"
+msgid_plural "employees"
+msgstr[0] "موظفين"
+msgstr[1] "موظف"
+msgstr[2] "موظفين"
+msgstr[3] "موظفين"
+msgstr[4] "موظف"
+msgstr[5] "موظف"
+
+msgid "request"
+msgid_plural "requests"
+msgstr[0] "طلبات"
+msgstr[1] "طلب"
+msgstr[2] "طلبين"
+msgstr[3] "طلبات"
+msgstr[4] "طلب"
+msgstr[5] "طلب"
+
+msgid "change"
+msgid_plural "changes"
+msgstr[0] "تغييرات"
+msgstr[1] "تغيير"
+msgstr[2] "تغييرين"
+msgstr[3] "تغييرات"
+msgstr[4] "تغيير"
+msgstr[5] "تغيير"
+
+msgid "team"
+msgid_plural "teams"
+msgstr[0] "فرق"
+msgstr[1] "فريق"
+msgstr[2] "فريقين"
+msgstr[3] "فرق"
+msgstr[4] "فريق"
+msgstr[5] "فريق"
+
+msgid "department"
+msgid_plural "departments"
+msgstr[0] "أقسام"
+msgstr[1] "قسم"
+msgstr[2] "قسمين"
+msgstr[3] "أقسام"
+msgstr[4] "قسم"
+msgstr[5] "قسم"
+
+msgid "Never on time"
+msgstr "ولا يوم في الميعاد"
+
+msgid "on every working day"
+msgstr "في كل أيام الشغل"
+
+msgid "No attendance days in the period before"
+msgstr "مفيش أيام حضور في الفترة اللي قبلها"
+
+msgid "AI on reports: a question"
+msgstr "الذكاء الاصطناعي في التقارير: سؤال"
+
+msgid "AI on reports: the weekly summary"
+msgstr "الذكاء الاصطناعي في التقارير: الملخص الأسبوعي"
+
+msgid "Schedule planner: a question to the AI"
+msgstr "مخطط الجدول: سؤال للذكاء الاصطناعي"
+
+msgid "Announcements: opening a photo or a file"
+msgstr "الإعلانات: فتح صورة أو ملف"
+
+msgid "Announcements: sending"
+msgstr "الإعلانات: الإرسال"
+
+msgid "%s (sending the file)"
+msgstr "%s (إرسال الملف)"
+
+msgid "Since version %4$s these are the times until the file is ready and starts to leave the server (preparation time). Sending it to the reader is counted apart, and depends on their connection: typical %1$s · slow %2$s · worst %3$s. A PHP process may stay busy until it is sent."
+msgstr "من نسخة %4$s دي الأوقات لحد ما الملف يجهز ويبدأ يخرج من السيرفر (وقت التجهيز). إرساله للشخص بيتحسب لوحده، وبيعتمد على سرعة النت عنده: المعتاد %1$s · البطيء %2$s · الأسوأ %3$s. ممكن عملية PHP تفضل مشغولة لحد ما الإرسال يخلص."
+
+msgid "Loads from before version %s that are still in this period count both together: a lower time since then is a new way of counting, not a faster download."
+msgstr "المرات اللي قبل نسخة %s ولسه جوه الفترة دي بتحسب الاتنين مع بعض: لو الوقت قلّ من بعدها، فده تغيير في طريقة الحساب، مش تنزيل أسرع."
+
+msgid "A page or action that sends a file: since version %s its time ends when the file starts to leave, and \"(sending the file)\" is a line of its own. A drop at that version is a new way of counting, not a faster download."
+msgstr "أي صفحة أو إجراء بيبعت ملف: من نسخة %s وقته بينتهي لما الملف يبدأ يخرج، و\"(إرسال الملف)\" بقى سطر لوحده. لو الوقت نزل عند النسخة دي، فده تغيير في طريقة الحساب، مش تنزيل أسرع."
+
+msgid "Perfect Start"
+msgstr "بداية ممتازة"
+
+msgid "5 consecutive working days with on-time attendance."
+msgstr "5 أيام عمل متتالية بالحضور في الموعد."
+
+msgid "Consistency"
+msgstr "ثبات"
+
+msgid "10 consecutive working days with on-time attendance."
+msgstr "10 أيام عمل متتالية بالحضور في الموعد."
+
+msgid "Attendance Pro"
+msgstr "محترف الالتزام"
+
+msgid "20 consecutive working days with on-time attendance."
+msgstr "20 يوم عمل متتالية بالحضور في الموعد."
+
+msgid "Attendance Master"
+msgstr "أستاذ الالتزام"
+
+msgid "50 consecutive working days with on-time attendance."
+msgstr "50 يوم عمل متتالية بالحضور في الموعد."
+
+msgid "Team Player"
+msgstr "روح الفريق"
+
+msgid "Helped a teammate by completing a successful schedule swap."
+msgstr "ساعد زميلًا بإتمام تبديل شيفت ناجح."
+
+msgid "Helpful Teammate"
+msgstr "زميل خدوم"
+
+msgid "Completed 5 successful schedule swaps with teammates."
+msgstr "أتم 5 تبديلات ناجحة مع زملائه."
+
+msgid "Team Supporter"
+msgstr "سند الفريق"
+
+msgid "Completed 10 successful schedule swaps with teammates."
+msgstr "أتم 10 تبديلات ناجحة مع زملائه."
+
+msgid "Collaboration Champion"
+msgstr "بطل التعاون"
+
+msgid "Completed 25 successful schedule swaps with teammates."
+msgstr "أتم 25 تبديلًا ناجحًا مع زملائه."
+
+msgid "Season %d"
+msgstr "موسم %d"
+
+msgid "A new season has started. Your first badge of the year will appear here."
+msgstr "بدأ موسم جديد. أول إنجاز لك هذا العام سيظهر هنا."
+
+msgid "%1$s badges (%2$d)"
+msgid_plural "%1$s badges (%2$d)"
+msgstr[0] "إنجازات %1$s (%2$d)"
+msgstr[1] "إنجازات %1$s (%2$d)"
+msgstr[2] "إنجازات %1$s (%2$d)"
+msgstr[3] "إنجازات %1$s (%2$d)"
+msgstr[4] "إنجازات %1$s (%2$d)"
+msgstr[5] "إنجازات %1$s (%2$d)"
+
+msgid "See your %d"
+msgstr "شاهد سنتك في %d"
+
+msgid "Your %d"
+msgstr "سنتك في %d"
+
+msgid "Since %s"
+msgstr "منذ %s"
+
+msgid "day present"
+msgid_plural "days present"
+msgstr[0] "يوم حضور"
+msgstr[1] "يوم حضور"
+msgstr[2] "يوم حضور"
+msgstr[3] "أيام حضور"
+msgstr[4] "يوم حضور"
+msgstr[5] "يوم حضور"
+
+msgid "Longest streak"
+msgstr "أطول سلسلة"
+
+msgid "Helped a colleague"
+msgstr "ساعدت زميلك"
+
+msgid "%s time"
+msgid_plural "%s times"
+msgstr[0] "%s مرة"
+msgstr[1] "%s مرة"
+msgstr[2] "%s مرة"
+msgstr[3] "%s مرات"
+msgstr[4] "%s مرة"
+msgstr[5] "%s مرة"
+
+msgid "Badges"
+msgstr "الإنجازات"
+
+msgid "Thank you for a full year."
+msgstr "شكرًا على سنة كاملة."
+
+msgid "Thank you for your work in %d."
+msgstr "شكرًا على عملك في %d."
+
+msgid "Season %d is on."
+msgstr "بدأ موسم %d."
+
+msgid "Preview, only you see it."
+msgstr "معاينة لا يراها غيرك."
+
+msgid "Preview, only you see it. You have no attendance in %d, so these are sample figures."
+msgstr "معاينة لا يراها غيرك. ليس لديك حضور في %d، لذلك هذه أرقام للتوضيح."
+
+msgid "Gemini's explanation could not be checked against the numbers (or Google did not answer in time), so the plugin's own words and table are shown."
+msgstr "تعذّر التحقق من شرح Gemini مقابل الأرقام (أو لم تُجب Google في الوقت المحدد)، لذلك يظهر شرح البرنامج نفسه وجدوله."
+
+msgid "The AI's explanation was withheld: it had a number that is not in the report. The words above and the numbers below are the plugin's own."
+msgstr "حُجب شرح الذكاء الاصطناعي لأنه تضمّن رقماً غير موجود في التقرير. الكلام أعلاه والأرقام أدناه من البرنامج نفسه."
+
+msgid "Google did not explain these numbers this time. The words above and the numbers below are the plugin's own."
+msgstr "لم تشرح Google هذه الأرقام هذه المرة. الكلام أعلاه والأرقام أدناه من البرنامج نفسه."
+
+#: templates/admin/features.php
+msgid "What the numbers are set against: the attendance rates of the period before, of the lowest and highest department and of the lowest day (groups of 3 people or more, no names of people)."
+msgstr "ما تُقارن به الأرقام: نسب الحضور للفترة السابقة، ولأقل قسم وأعلى قسم، ولأقل يوم (مجموعات من 3 أشخاص أو أكثر، دون أسماء أشخاص)."
+
+msgid "Groq did not return a verified explanation. The words above and the table are the plugin's own."
+msgstr "تعذّر عرض شرح موثوق من Groq. الكلام أعلاه والجدول من البرنامج نفسه."
 
 msgid "%1$s employees · %2$s daily workers · version %3$s · mode applied: none"
 msgstr "%1$s موظف · %2$s عامل يومية · الإصدار %3$s · الوضع المطبّق: لا شيء"

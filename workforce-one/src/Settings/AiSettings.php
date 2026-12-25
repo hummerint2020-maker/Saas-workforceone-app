@@ -16,6 +16,9 @@ final class AiSettings
     public const DEFAULTS = ['per_user_day' => 20, 'site_day' => 200, 'summary_hour' => 7, 'requests' => 0, 'schedule' => 0];
     /** A department gets its own summary from this many people (owner: smaller ones only count in the company's). */
     public const MIN_GROUP = 3;
+    /** A question on reports (3.31.215): how long one call to the AI is waited for (95 in 100 answer within 7 s), and the whole question, in seconds. */
+    public const ASK_WAIT = 25;
+    public const ASK_ALL = 60;
     /** The conversation keeps this many questions and answers (owner, like the planner). */
     public const MEMORY = 5;
 

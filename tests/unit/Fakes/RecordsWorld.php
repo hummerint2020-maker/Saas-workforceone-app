@@ -131,6 +131,7 @@ final class RecordsWorld
             public function breakEnabled(): bool { return $this->w->breaksOn; }
             public function clearBreakEvents(int $breakId): void { $this->w->log[] = "clearBreakEvents $breakId"; }
             public function ensureBreakTable(): void { $this->w->log[] = 'ensureBreakTable'; }
+            public function dayClosed(array $employeeIds, string $day): void { $this->w->log[] = 'dayClosed ' . implode(',', $employeeIds) . " $day"; }
         };
     }
 

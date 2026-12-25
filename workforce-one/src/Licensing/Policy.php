@@ -27,6 +27,7 @@ final class Policy
         'ews31_employee_details_export', 'ews_org_export', 'ews31_requests_export', 'ews_settings_export',
         'ews_payroll_export', 'ews_payroll_pdf', 'ews_payslip_pdf',
         'ews_corrections_export', 'ews_dw_export', 'ews_dw_payout_pdf', 'ews_poll_export', 'ews_whatsapp_log_export', 'ews_schedule_pdf',
+        'ews_announce_export',
     ];
 
     /** Viewing files and data, and the user's own view state. */
@@ -35,6 +36,8 @@ final class Policy
         'ews31_hr_letter_image', 'ews31_hr_letter_preview', 'ews_att_cards', 'ews_insights_today',
         'ews_notification_open', 'ews_notification_read', 'ews_notification_read_all',
         'ews_smart_nudge_dismiss', 'ews31_occasion_hide', 'ews_report_view_save', 'ews_report_view_delete', 'ews_private_files_check',
+        // Announcements (3.32.0): their files, and "I have read it" for one that was already sent; writing, sending and changing one is paused.
+        'ews_announce_file', 'ews_announce_confirm',
     ];
 
     /** The user's own account and devices. */

@@ -82,6 +82,10 @@ use WorkforceOne\Schedule\ScheduleChangeService;
 use WorkforceOne\Schedule\Data\ScheduleChangeSchema;
 use WorkforceOne\Schedule\Data\ScheduleChangeStore;
 use WorkforceOne\Schedule\Data\WordPressScheduleChangeStore;
+use WorkforceOne\Announcements\Data\AnnouncementQuery;
+use WorkforceOne\Announcements\Data\AnnouncementStore;
+use WorkforceOne\Announcements\Data\WordPressAnnouncementQuery;
+use WorkforceOne\Announcements\Data\WordPressAnnouncementStore;
 use WorkforceOne\HrLetters\Data\LetterQuery;
 use WorkforceOne\Requests\Data\HubReportQuery;
 use WorkforceOne\Requests\Data\WordPressHubReportQuery;
@@ -545,6 +549,19 @@ final class Services
         return $this->made[__FUNCTION__];
     }
 
+    /** The company announcements' tables (3.31.205). */
+    public function announcements(): AnnouncementStore
+    {
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new WordPressAnnouncementStore($this->db);
+        return $this->made[__FUNCTION__];
+    }
+
+    public function announcementQuery(): AnnouncementQuery
+    {
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new WordPressAnnouncementQuery($this->db, (string) ($this->tables['employees'] ?? ''));
+        return $this->made[__FUNCTION__];
+    }
+
     /** The files attached to leave requests (3.31.174). */
     public function leaveFiles(): LeaveFileStore
     {
@@ -649,6 +666,13 @@ final class Services
     public function approvalReads(): ApprovalReads
     {
         if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new ApprovalReads($this->approvalRequestStore());
+        return $this->made[__FUNCTION__];
+    }
+
+    /** What a person decided, for "Your last decisions" (3.31.203). */
+    public function decisionQuery(): \WorkforceOne\Approvals\Data\DecisionQuery
+    {
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new \WorkforceOne\Approvals\Data\WordPressDecisionQuery($this->db);
         return $this->made[__FUNCTION__];
     }
 

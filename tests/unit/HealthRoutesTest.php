@@ -72,4 +72,11 @@ final class HealthRoutesTest extends TestCase
         $this->assertTrue(R::heavy('post:ews31_report_xlsx'));
         $this->assertFalse(R::heavy('admin:ews31-payroll'));
     }
+
+    /** 3.31.215: what waits for an AI is held to the larger limit, but is not always sampled. */
+    public function testWaitingForAnAi(): void
+    {
+        foreach (['post:ews_ai_ask', 'post:ews_ai_summary_regen', 'post:ews_sp_ask'] as $r) $this->assertSame([true, false], [R::heavy($r), R::alwaysSampled($r)], $r);
+        $this->assertFalse(R::heavy('post:ews_announce_file'));
+    }
 }

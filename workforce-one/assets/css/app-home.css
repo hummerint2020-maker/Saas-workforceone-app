@@ -130,3 +130,15 @@
 /* Branches (3.31.72): "Planned for today" beside the branch, and an upcoming day's branch. */
 .wfo-app .wfo-home-branch-note{color:var(--wfo-pri-ink,var(--wfo-pri));font-weight:600}
 .wfo-app .wfo-week-list .wfo-week-branch{display:block;font-size:11.5px;color:var(--wfo-muted);font-weight:500}
+
+/* Year in review (3.31.217): the button to the card in My Profile. Under the falling snow, an occasion's moment and the phone bar. */
+.wfo-app .wfo-yr-fab{position:fixed;inset-inline-end:28px;bottom:28px;z-index:9970;display:flex;align-items:center;gap:9px;min-height:54px;box-sizing:border-box;padding-block:0;padding-inline:16px 22px;border-radius:999px;background:var(--wfo-hl);color:var(--wfo-hl-ink);font-size:15px;font-weight:700;line-height:1.3;text-decoration:none;box-shadow:0 10px 24px rgba(19,35,91,.35)}
+.wfo-app .wfo-yr-fab[hidden]{display:none}
+.wfo-app .wfo-yr-fab span{font-size:24px}
+.wfo-app .wfo-yr-fab:hover{color:var(--wfo-hl-ink);text-decoration:none}
+.wfo-app .wfo-yr-fab:focus-visible{outline:3px solid var(--wfo-pri);outline-offset:3px}
+body:has(.wfo-yr-fab:not([hidden])) #ews-pwa-install{display:none!important}   /* the "Add to Home Screen" banner sits where the button is */
+body:has(.wfo-om-bar) .wfo-yr-fab{display:none}   /* a page saved on the phone, shown with no connection */
+.wfo-app:has(.wfo-yr-fab:not([hidden])) .wfo-content{padding-bottom:76px}
+@media (max-width:900px){.wfo-app .wfo-yr-fab{inset-inline-end:16px;bottom:calc(108px + env(safe-area-inset-bottom))}}
+@media print{.wfo-app .wfo-yr-fab{display:none}}

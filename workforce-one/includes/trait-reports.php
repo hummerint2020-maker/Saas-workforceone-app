@@ -873,7 +873,7 @@ $styles.='<xf numFmtId="0" fontId="5" fillId="14" borderId="2" applyAlignment="1
         if($csv===false)wp_die(esc_html__('The export could not be completed. Please try again.','workforce-one'));
         $this->report_export_audit($type,'CSV',$s,$e);
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- the export's own php://temp stream or tmpfile(), removed after use; WP_Filesystem has no streams
-        nocache_headers();header('Content-Type:text/csv; charset=utf-8');header('Content-Disposition:attachment; filename='.$type.'_report_'.$s.'_to_'.$e.'.csv');echo "\xEF\xBB\xBF";fpassthru($csv);fclose($csv);exit;
+        nocache_headers();header('Content-Type:text/csv; charset=utf-8');header('Content-Disposition:attachment; filename='.$type.'_report_'.$s.'_to_'.$e.'.csv');\WorkforceOne\Support\Download::starting();echo "\xEF\xBB\xBF";fpassthru($csv);fclose($csv);exit;
     }
 
     public function report_email(){

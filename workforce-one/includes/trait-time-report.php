@@ -162,6 +162,7 @@ trait EWS_Time_Report_Trait {
         // The checks, the geofence and the write: ManualRecordService, in the order they always ran.
         $r=$this->services()->manualRecords()->save($id,$employee_id,$work_date,$type,$event_at,$date_valid,$lat,$lng,$acc,$this->time_event_label($type),get_current_user_id());
         if($r['error'])$this->time_report_redirect($back+['time_error'=>$r['error']]);
+        $this->achievement_day_corrected($employee_id,$work_date);
         $this->time_report_redirect($back+['time_notice'=>'saved']);
     }
 
@@ -227,6 +228,7 @@ trait EWS_Time_Report_Trait {
         header('Content-Type:text/csv; charset=utf-8');
         header('Content-Disposition:attachment; filename=sign_in_out_'.$start.'_to_'.$end.'.csv');
         rewind($f);
+        \WorkforceOne\Support\Download::starting();
         fpassthru($f);
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- a stream (php://temp or php://output) for the download; WP_Filesystem works on whole files and has no streams
         fclose($f);

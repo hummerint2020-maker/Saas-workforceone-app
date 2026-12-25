@@ -44,6 +44,7 @@ final class BreakCronServiceTest extends TestCase
             public function breakEnabled(): bool { return true; }
             public function clearBreakEvents(int $breakId): void {}
             public function ensureBreakTable(): void {}
+            public function dayClosed(array $employeeIds, string $day): void {}
         };
         $this->svc = new BreakCronService($this->breaks, $this->site);
     }

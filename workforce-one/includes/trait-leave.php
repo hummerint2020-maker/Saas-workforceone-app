@@ -66,6 +66,11 @@ trait EWS_Leave_Trait {
             return $this->leave_overlap((int)$employee_id,(string)$from,(string)$to);
         }
 
+    /** Who of these is on approved leave on a day => its last day (announcements' reminders, 3.31.205). @param list<int> $employee_ids @return array<int,string> */
+    private function leave_approved_until(array $employee_ids,$day){
+            return $employee_ids?$this->services()->leaveDays()->approvedUntil($employee_ids,(string)$day):[];
+        }
+
     /**
      * The type of each day of approved leave of these employees between $from and $to (3.31.152, the Attendance page's
      * Leave type): employee id => Y-m-d => the type's name ('' when the type is gone). One read; [] when it fails.
@@ -321,6 +326,21 @@ trait EWS_Leave_Trait {
             return $this->services()->leaveReturns()->currentChange((int)$leave_id);
         }
 
+    /** @var array<int,object|null> the newest change of the leaves a list is about to show (leave_changes_prime()); never read by a decision */
+    private $leave_changes_shown=[];
+
+    /** Before a list of leaves: their newest changes in one read, not one each (3.31.215). @param array<int,int|string> $leave_ids */
+    private function leave_changes_prime(array $leave_ids){
+            $ids=array_map('intval',$leave_ids);
+            if(!$ids || !$this->leave_return_on())return;
+            $this->leave_changes_shown=$this->services()->leaveReturns()->currentChanges($ids)+array_fill_keys($ids,null);
+        }
+
+    /** The change a list shows: as leave_changes_prime() read it, else read now. */
+    private function leave_change_shown($leave_id){
+            return array_key_exists((int)$leave_id,$this->leave_changes_shown)?$this->leave_changes_shown[(int)$leave_id]:$this->leave_change_current((int)$leave_id);
+        }
+
     /**
      * The round a decision form showed is still the current one (Leave return): the form posts the round's id; a form without it
      * (an older page, a round asked before 3.31.161) is not checked.
@@ -338,7 +358,7 @@ trait EWS_Leave_Trait {
     /** The change a decision form shows (Leave return on): its round row's id; 0 when off or when there is none. */
     private function leave_round_token($leave_id){
             if(!$this->leave_return_on())return 0;
-            $c=$this->leave_change_current((int)$leave_id);
+            $c=$this->leave_change_shown((int)$leave_id);
             return $c?(int)$c->id:0;
         }
 
@@ -348,7 +368,7 @@ trait EWS_Leave_Trait {
      */
     private function leave_round_has_approval($leave_id){
             if(!$this->leave_return_on())return true;
-            $c=$this->leave_change_current((int)$leave_id);
+            $c=$this->leave_change_shown((int)$leave_id);
             return !$c || (int)$c->approval_request_id>0;
         }
 
@@ -951,7 +971,24 @@ trait EWS_Leave_Trait {
                 // The office minimum warning, as on the Leave page (3.31.158, with Leave in My requests on).
                 'om'=>!$cancel && $this->my_requests_leave_on()?$this->om_leave_impact((int)$r->employee_id,(string)$r->start_date,(string)$r->end_date):null]
                 // Leave attachments (3.31.174): the files, before Approve and Reject; nothing while off.
-                +(!$cancel && $this->leave_files_on()?['files'=>$this->leave_files_for_card($r)]:[]);
+                +(!$cancel && $this->leave_files_on()?['files'=>$this->leave_files_for_card($r)]:[])
+                +($this->approvals_face?['face'=>$this->leave_approval_face($r,$cancel,$days_txt,$back_days,$back_from,$kept_until,$round?$round['n']:0,$left,$away)]:[]);
+        }
+
+    /**
+     * What My approvals, overdue first, shows of a leave (or its cancellation) before it is opened (3.31.203); from what the card already read.
+     * The office minimum is added by approvals_face_office(), from the card's own 'om'. @return array<string,mixed>
+     */
+    private function leave_approval_face($r,$cancel,$days_txt,$back_days,$back_from,$kept_until,$round,$left,$away){
+            $sig=[];$day=function($d){return date_i18n('D j M',strtotime((string)$d));};
+            if($kept_until!=='')$sig[]=['alert',__('Payroll closed for some of the days','workforce-one'),'warn'];
+            if($round>1)$sig[]=['alert',sprintf(/* translators: %d: how many times the leave was changed */__('Change %d of this leave','workforce-one'),$round),''];
+            if(!$cancel && $away)$sig[]=['people',sprintf(/* translators: %s: number of people */_n('%s other away','%s others away',(int)$away,'workforce-one'),number_format_i18n($away)),''];
+            if($left!==null && (int)$r->deduct_balance)$sig[]=['leave',sprintf(/* translators: %s: number of days */_n('%s day left after','%s days left after',(int)ceil(abs($left)),'workforce-one'),number_format_i18n($left,floor($left)==$left?0:1)),$left<0?'warn':''];
+            $face=['kind'=>(string)$r->type_name,'big'=>$days_txt,'line'=>$day($r->start_date).((string)$r->start_date===(string)$r->end_date?'':' – '.$day($r->end_date)),'signals'=>$sig,'quote'=>trim((string)$r->reason)];
+            if(!$cancel)return $face;
+            $back=$back_days!==null?sprintf(/* translators: %s: number of days */_n('%s day back','%s days back',(int)ceil($back_days),'workforce-one'),number_format_i18n($back_days,floor($back_days)==$back_days?0:1)):$days_txt;
+            return ['kind'=>__('Leave cancellation','workforce-one'),'big'=>$back,'line'=>(string)$r->type_name.' · '.($back_days!==null?sprintf(/* translators: %s: a day */__('from %s','workforce-one'),$day($back_from)):$face['line'])]+$face;
         }
 
     /**
@@ -995,6 +1032,7 @@ trait EWS_Leave_Trait {
             // Leave in My requests (3.31.158): asking to cancel an approved leave, and what became of it.
             $more=$this->my_requests_leave_on();$today=current_time('Y-m-d');
             $files=$this->leave_files_for_mine($rows);   // leave attachments (3.31.174): [] while off
+            if($more)$this->leave_changes_prime(array_column($rows,'id'));
             foreach($rows as $r){
                 if($more){$out[]=$this->leave_my_request_item($r,$today)+(isset($files[(int)$r->id])?['files'=>$files[(int)$r->id]]:[]);continue;}
                 $cancel=$r->status==='Approved' && $r->cancellation_status==='Pending';
@@ -1002,7 +1040,7 @@ trait EWS_Leave_Trait {
                 $state=$cancel?'waiting':(['Pending'=>'waiting','Approved'=>'approved','Rejected'=>'rejected'][$r->status]??($r->status==='Cancelled' && $r->cancellation_status!=='Approved'?'withdrawn':'cancelled'));
                 $out[]=['key'=>'leave-'.(int)$r->id,'tone'=>'leave','title'=>$r->type_name.' · '.$this->leave_day_range($r->start_date,$r->end_date),
                     'sub'=>$cancel?__('Cancellation asked','workforce-one'):'','state'=>$state,'when'=>(string)$r->requested_at,
-                    'approval'=>['vacation',$cancel?'leave_cancellation':'leave',(int)$r->id],'withdraw'=>$r->status==='Pending'?'leave':'','id'=>(int)$r->id]+(isset($files[(int)$r->id])?['files'=>$files[(int)$r->id]]:[]);
+                    'approval'=>['vacation',$cancel?'leave_cancellation':'leave',(int)$r->id],'withdraw'=>$r->status==='Pending'?'leave':'','id'=>(int)$r->id]+$this->leave_waiting_first_keys($r,$cancel)+($cancel && $this->requests_waiting?['state_label'=>__('Cancellation waiting','workforce-one')]:[])+(isset($files[(int)$r->id])?['files'=>$files[(int)$r->id]]:[]);
             }
             return $out;
         }
@@ -1025,7 +1063,7 @@ trait EWS_Leave_Trait {
             elseif($s['cancel_decided']==='approved')$note=sprintf(/* translators: %s: number of days */_n('%s day went back to your balance.','%s days went back to your balance.',(int)ceil((float)$r->requested_days),'workforce-one'),\WorkforceOne\Support\Format::number((float)$r->requested_days));
             // Leave return (3.31.161): a leave can be changed again; a return HR recorded says so, with its reason.
             if($this->leave_return_ask_on() && !$s['cancel_asked']){
-                $c=$this->leave_change_current((int)$r->id);
+                $c=$this->leave_change_shown((int)$r->id);
                 $open=(string)$r->status==='Approved' && ReturnRules::backRange((string)$r->start_date,(string)$r->end_date,$today)!==null;
                 if($c && (string)$c->source==='hr' && (string)$c->status==='Recorded'){
                     $sub=__('Back at work, recorded by HR','workforce-one');
@@ -1039,7 +1077,16 @@ trait EWS_Leave_Trait {
                 'sub'=>$sub,'state'=>$s['state'],'state_label'=>$s['cancel_asked']?__('Cancellation waiting','workforce-one'):'','note'=>$note,'when'=>(string)$r->requested_at,
                 'approval'=>['vacation',$cancel_path&&!$this->leave_round_has_approval((int)$r->id)?'leave_round':($cancel_path?'leave_cancellation':'leave'),(int)$r->id],'withdraw'=>$r->status==='Pending'?'leave':($s['cancel_asked']?'leave_cancel':''),'cancel'=>$s['cancellable'],'id'=>(int)$r->id,
                 // "Change the leave" (3.31.158, owner): cancel all of it before it starts, or the day back at work (today or later).
-                'change'=>$this->leave_change_offer($r,$s,$today),'again'=>$this->leave_return_ask_on()];
+                'change'=>$this->leave_change_offer($r,$s,$today),'again'=>$this->leave_return_ask_on()]+$this->leave_waiting_first_keys($r,$s['cancel_asked'],$sub);
+        }
+
+    /** What My requests, waiting first shows of a leave (3.31.202); [] while it is off. @return array<string,string> */
+    private function leave_waiting_first_keys($r,$cancel,$detail=''){
+            if(!$this->requests_waiting)return [];
+            // A cancellation's own date is on its approval, not here: 'since' stays empty rather than say the leave's.
+            return ['name'=>(string)$r->type_name,'line'=>$this->leave_day_range($r->start_date,$r->end_date).' · '.sprintf(/* translators: %s: number of days */_n('%s day','%s days',(int)ceil((float)$r->requested_days),'workforce-one'),\WorkforceOne\Support\Format::number((float)$r->requested_days)),
+                'since'=>$cancel?'':(string)$r->requested_at,'done_at'=>(string)max((string)($r->reviewed_at??''),(string)($r->cancelled_at??'')),'sent_leave'=>$cancel?'1':'','detail'=>$detail,
+                'keep'=>$r->status==='Approved' && (string)$r->end_date>=current_time('Y-m-d')?'1':''];   // still to come: it can be changed, so it stays in sight
         }
 
     /**

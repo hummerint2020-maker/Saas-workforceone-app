@@ -44,6 +44,55 @@ final class LicensingPolicyTest extends TestCase
         }
     }
 
+    /** 3.32.0: announcements came from the main version: reading goes on, writing and sending is paused. */
+    public function testAnnouncements(): void
+    {
+        foreach (['ews_announce_file', 'ews_announce_confirm', 'ews_announce_export'] as $a) $this->assertTrue(Policy::allowsAction('limited', $a), $a);
+        foreach (['save', 'send', 'edit', 'withdraw', 'times', 'pause', 'resume', 'discard', 'remind', 'pick'] as $a) $this->assertFalse(Policy::allowsAction('limited', 'ews_announce_' . $a), $a);
+        $this->assertTrue(Policy::allowsAction('blocked', 'ews_announce_export'));
+        $this->assertFalse(Policy::allowsAction('blocked', 'ews_announce_confirm'));
+        $this->assertTrue(CronPolicy::runs('ews_announce_send', 'limited'), 'one being sent is finished');
+        $this->assertFalse(CronPolicy::runs('ews_announce_tick', 'limited'), 'no new one goes out');
+        $this->assertFalse(CronPolicy::runs('ews_announce_send', 'blocked'));
+    }
+
+    /** Every admin-post action of the plugin is allowed or refused in limited mode on purpose: a new one that nobody decided on fails here. */
+    public function testEveryActionWasDecided(): void
+    {
+        $found = self::registeredActions();
+        $this->assertGreaterThan(200, count($found));
+        $lines = explode("\n", trim((string) file_get_contents(__DIR__ . '/../fixtures/limited-paused-actions.txt')));
+        $paused = array_values(array_filter($lines, static function (string $l): bool { return $l !== '' && $l[0] !== '#'; }));
+        $this->assertSame([], array_values(array_diff($found, Policy::actions('limited'), $paused)), 'allow it in Licensing\\Policy, or add it to tests/fixtures/limited-paused-actions.txt');
+        $this->assertSame([], array_values(array_intersect($paused, Policy::actions('limited'))), 'a paused action is not allowed too');
+        $this->assertSame([], array_values(array_diff($paused, $found)), 'every paused action exists');
+        $this->assertSame([], array_values(array_diff(Policy::actions('limited'), $found)), 'every allowed action exists');
+    }
+
+    /** The admin-post actions the code registers, written whole or in a loop over a list. @return list<string> */
+    private static function registeredActions(): array
+    {
+        $found = [];
+        $root = dirname(__DIR__, 2) . '/workforce-one/';
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)) as $f) {
+            if ($f->getExtension() !== 'php' || strpos($f->getPathname(), '/languages/') !== false) continue;
+            $code = (string) file_get_contents($f->getPathname());
+            preg_match_all('/add_action\(\s*\'admin_post_(?:nopriv_)?(ews\w*)\'\s*,/', $code, $m);
+            foreach ($m[1] as $a) $found[$a] = true;
+            $built = preg_match_all('/add_action\(\s*\'admin_post_(?!nopriv_)\w*\'\s*\./', $code);
+            // foreach (['x', 'k' => 'y'] as $m => $a) add_action('admin_post_ews_' . $a, …)
+            $n = preg_match_all('/foreach\s*\(\s*\[([^\]]+)\]\s*as\s*(?:\$\w+\s*=>\s*)?(\$\w+)\s*\)\s*\{?\s*add_action\(\s*\'admin_post_(\w+)\'\s*\.\s*\2\s*,/', $code, $m, PREG_SET_ORDER);
+            foreach ($m as $x) {
+                preg_match_all('/(?:\'\w+\'\s*=>\s*)?\'(\w+)\'/', $x[1], $items);
+                foreach ($items[1] as $a) $found[$x[3] . $a] = true;
+            }
+            if ($n !== $built) throw new \RuntimeException('an action name built in a way this test cannot read: ' . $f->getFilename());
+        }
+        $found = array_keys($found);
+        sort($found);
+        return $found;
+    }
+
     public function testBlockedKeepsOnlyTheExports(): void
     {
         $this->assertTrue(Policy::allowsAction('blocked', 'ews31_time_csv'));
@@ -112,5 +161,7 @@ final class LicensingPolicyTest extends TestCase
         // 3.31.199: where long-break alerts go is the site's (and the host's) choice, never a plan feature: off would send them back
         // to the support account on a hosted site.
         $this->assertSame([], \WorkforceOne\Licensing\FeatureLocks::knownFrom(['ews_feature_break_escalation_company_admin']));
+        // 3.32.0: another layout of a page is not a plan feature; announcements can be.
+        $this->assertSame(['announcements'], \WorkforceOne\Licensing\FeatureLocks::knownFrom(['ews_feature_attendance_compact', 'ews_feature_attendance_hide_days', 'ews_feature_requests_waiting_first', 'ews_feature_approvals_overdue_first', 'ews_feature_announcements']));
     }
 }

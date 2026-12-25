@@ -132,9 +132,9 @@ check('limited: applied', mode() == ['limited', 'licence', True, 'limited'], mod
 n_emp = q("SELECT COUNT(*) AS n FROM {p}ews_employees")[0]['n']
 check('...an admin save is refused, back with wfo_sub=limited', gate(adm, 'ews31_employee_save', name='X', domain_name='lx', email='lx@example.com', department_id=ctx['d']) == 'refused'
       and q("SELECT COUNT(*) AS n FROM {p}ews_employees")[0]['n'] == n_emp)
-for a in ['ews_leave_request', 'ews_overtime_request', 'ews_correction_request', 'ews_features_save', 'ews31_att_single', 'ews_brand_new_action']:
+for a in ['ews_leave_request', 'ews_overtime_request', 'ews_correction_request', 'ews_features_save', 'ews31_att_single', 'ews_announce_send', 'ews_announce_pause', 'ews_brand_new_action']:
     check('...refused in limited: %s' % a, gate(emp if 'request' in a else adm, a) == 'refused')
-for a in ['ews31_time_event', 'ews_break_start', 'ews_break_resume', 'ews31_report_download', 'ews31_time_csv', 'ews_notification_read', 'ews_profile_password_change', 'ews_license_refresh']:
+for a in ['ews31_time_event', 'ews_break_start', 'ews_break_resume', 'ews31_report_download', 'ews31_time_csv', 'ews_notification_read', 'ews_profile_password_change', 'ews_license_refresh', 'ews_announce_confirm', 'ews_announce_export']:
     check('...passes in limited: %s' % a, gate(emp if a in ('ews31_time_event', 'ews_break_start', 'ews_break_resume', 'ews_notification_read', 'ews_profile_password_change') else adm, a) == 'passed')
 for a in (' ews31_employee_save', '<b></b>ews31_employee_save', '%41ews31_employee_save', '\tews31_employee_save'):
     check('...a disguised action name is judged as core reads it: %r' % a, gate(adm, a) == 'refused')
@@ -151,10 +151,10 @@ check('...wp-admin: the bar and the refusal line', 'Limited mode: the subscripti
 ids0 = json.load(open(os.path.join(sys.argv[1], 'ids.json')))
 st, page, _ = emp.req('/app/')
 check('...the app: a neutral line for the employee, and the app works', st == 200 and 'Some features are paused for now' in page and 'Limited mode: the subscription' not in page, st)
-ran = js("$GLOBALS['ews_e2e_ran']=[]; foreach(['ews_tasks_tick','ews_auto_attendance_tick','ews_license_tick'] as $h){ add_action($h,function()use($h){$GLOBALS['ews_e2e_ran'][]=$h;},5); }"
+ran = js("$GLOBALS['ews_e2e_ran']=[]; foreach(['ews_tasks_tick','ews_announce_tick','ews_auto_attendance_tick','ews_license_tick'] as $h){ add_action($h,function()use($h){$GLOBALS['ews_e2e_ran'][]=$h;},5); }"
          " update_option('ews_e2e_hq_queue',[['sign'=>['mode'=>'limited','status'=>'past_due']]],false);"
-         " foreach(['ews_tasks_tick','ews_auto_attendance_tick','ews_license_tick'] as $h) do_action($h); echo wp_json_encode($GLOBALS['ews_e2e_ran']);")
-check('...cron: the tasks job is skipped, attendance and the licence check run', ran == ['ews_auto_attendance_tick', 'ews_license_tick'], ran)
+         " foreach(['ews_tasks_tick','ews_announce_tick','ews_auto_attendance_tick','ews_license_tick'] as $h) do_action($h); echo wp_json_encode($GLOBALS['ews_e2e_ran']);")
+check('...cron: the tasks and announcement jobs are skipped, attendance and the licence check run', ran == ['ews_auto_attendance_tick', 'ews_license_tick'], ran)
 check('...an import is refused', gate(adm, 'ews_org_import_apply') == 'refused')
 audit = q("SELECT details FROM {p}ews_audit_log WHERE action='license_mode' ORDER BY id DESC LIMIT 1")
 check('...the Audit Log names the change of mode', bool(audit) and 'limited' in audit[0]['details'], audit)

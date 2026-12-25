@@ -16,6 +16,10 @@ interface InboxStore
     public function since(int $userId, string $since, int $limit): array;
     public function findForUser(int $id, int $userId): ?object;
     public function markRead(int $id, int $userId, string $at, bool $unreadOnly): bool;
+    /** A person's unread ones about one thing (an announcement they just opened). @return int how many */
+    public function markReadAbout(int $userId, string $entity, int $entityId, string $at): int;
+    /** Everyone's notifications about one thing. @return list<int> */
+    public function idsAbout(string $entity, int $entityId): array;
     public function markAllRead(int $userId, string $at): void;
     public function deleteBefore(string $cutoff): void;
 }

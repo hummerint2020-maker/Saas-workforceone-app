@@ -1,0 +1,114 @@
+/* Employee app → My approvals, overdue first (3.31.203, docs/tasks/approvals-overdue-first.md; mockup docs/mockups/approvals-overdue-first/).
+   Loaded after app-approvals.css, only while ews_feature_approvals_overdue_first is on; everything is under .wfo-ao.
+   assets/css/app-approvals-overdue-rtl.css is generated with rtlcss (README.md). */
+.wfo-app .wfo-ao{max-width:none;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.wfo-app .wfo-ao :is(h2,h3,p,ul,dl,dd){margin:0;padding:0}
+.wfo-app .wfo-ao-main,.wfo-app .wfo-ao-side,.wfo-app .wfo-ao-sec{display:flex;flex-direction:column;gap:12px;min-width:0}
+.wfo-app .wfo-ao-main{gap:16px}
+.wfo-app .wfo-ao-box{border-radius:var(--wfo-r-card,20px);background:var(--wfo-surface,#fff);box-shadow:var(--wfo-shadow)}
+.wfo-app .wfo-ao-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;padding:0 2px}
+.wfo-app .wfo-ao .wfo-ao-head h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;line-height:1.3;color:var(--wfo-ink);outline:0;scroll-margin-top:16px}
+.wfo-app .wfo-ao-head em{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:99px;background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#8A4F00);font-style:normal;font-size:12px}
+.wfo-app .wfo-ao-head em.is-late{background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#A51D3E)}
+.wfo-app .wfo-ao .wfo-ao-head .wfo-apv-btn{min-height:36px;color:var(--wfo-ink-2,#3B4466);text-decoration:none}
+.wfo-app .wfo-ao .wfo-ao-week{margin:-10px 2px 0;font-size:12.5px;color:var(--wfo-muted)}
+
+/* a request */
+.wfo-app .wfo-ao [class*=tone-]{--tc:var(--wfo-pri)}
+.wfo-app .wfo-ao .tone-overtime{--tc:#A3245B}.wfo-app .wfo-ao .tone-correction{--tc:#0B7D74}.wfo-app .wfo-ao .tone-swap{--tc:#D9480F}.wfo-app .wfo-ao .tone-advance{--tc:#0B7A4B}.wfo-app .wfo-ao .tone-letter{--tc:#2E6E8E}.wfo-app .wfo-ao .tone-schedule{--tc:#7A4FD6}.wfo-app .wfo-ao .tone-face{--tc:#1F6FD1}
+.wfo-app .wfo-ao-card{padding:14px}
+.wfo-app .wfo-ao-card form{display:flex;flex-direction:column;gap:10px;margin:0}
+.wfo-app .wfo-ao-card.is-focus{box-shadow:0 0 0 3px var(--wfo-pri)}
+.wfo-app .wfo-ao-card.is-picked{outline:2px solid var(--wfo-pri)}
+.wfo-app .wfo-ao-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 11px}
+.wfo-app .wfo-ao .wfo-apv-pick{display:grid;place-items:center;min-width:28px;min-height:44px;margin:-6px -4px -6px 0}
+.wfo-app .wfo-ao-av{position:relative;flex:0 0 auto;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,var(--wfo-surface,#fff))}
+.wfo-app .wfo-ao-av img{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;object-fit:cover;object-position:center 25%;display:block}   /* out of the grid: a tall photo made its row, and itself, taller */
+.wfo-app .wfo-ao-av i{position:absolute;right:-5px;bottom:-5px;width:21px;height:21px;box-sizing:border-box;border:2px solid var(--wfo-surface,#fff);border-radius:8px;display:grid;place-items:center;background:var(--tc);color:#fff}
+[data-wfo-theme=dark] .wfo-ao-av{color:color-mix(in srgb,var(--tc) 50%,#fff);background:color-mix(in srgb,var(--tc) 32%,var(--wfo-surface))}
+.wfo-app .wfo-ao-who{flex:1 1 64px;min-width:0}
+.wfo-app .wfo-ao-who b{display:block;font-size:14.5px;font-weight:600;line-height:1.3;color:var(--wfo-ink);overflow-wrap:anywhere}
+.wfo-app .wfo-ao-who small{display:block;font-size:12.5px;line-height:1.45;color:var(--wfo-muted);overflow-wrap:anywhere}
+.wfo-app .wfo-ao-who :is(b,small),.wfo-app .wfo-ao-facts dd{text-align:left}   /* dir=auto is for the order of the words, not for the side they are on */
+.wfo-app .wfo-ao-wait{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--wfo-muted)}
+.wfo-app .wfo-ao-wait.is-late{padding:4px 10px;border-radius:99px;background:var(--wfo-bad-soft,#FFE8EC);color:var(--wfo-bad,#A51D3E)}
+.wfo-app .wfo-ao .wfo-ao-what{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;color:var(--wfo-ink-2,#3B4466);font-size:14px;overflow-wrap:anywhere}
+.wfo-app .wfo-ao-what strong{font-size:18px;font-weight:700;line-height:1.3;color:var(--wfo-ink)}
+.wfo-app .wfo-ao .wfo-ao-sig{display:flex;flex-wrap:wrap;gap:5px 14px;list-style:none;font-size:12.5px;line-height:1.45;color:var(--wfo-muted)}
+.wfo-app .wfo-ao-sig li{display:flex;align-items:flex-start;gap:5px;min-width:0;max-width:100%}
+.wfo-app .wfo-ao-sig .wfo-icon{flex:none;margin-top:2px}
+.wfo-app .wfo-ao-sig .is-warn{color:var(--wfo-warn,#8A4F00);font-weight:600}
+.wfo-app .wfo-ao-sig .is-brand{color:var(--wfo-pri-ink,var(--wfo-pri));font-weight:600}
+.wfo-app .wfo-ao-sig q{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wfo-app .wfo-ao .wfo-lf{margin:0}
+
+/* Details at the start of the card's last line, Reject and Approve at its end; opened, its text is above them */
+.wfo-app .wfo-ao-foot{position:relative;min-height:44px}
+.wfo-app .wfo-ao-more>summary{position:absolute;bottom:0;left:0;z-index:1;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;border-radius:10px;font-size:13px;font-weight:600;color:var(--wfo-ink-2,#3B4466);cursor:pointer}
+.wfo-app .wfo-ao summary{list-style:none;cursor:pointer}
+.wfo-app .wfo-ao summary::-webkit-details-marker{display:none}
+.wfo-app .wfo-ao :is(summary,a,button,textarea,input):focus-visible{outline:2px solid var(--wfo-pri);outline-offset:2px}
+.wfo-app .wfo-ao-chev{flex:0 0 auto;display:grid;place-items:center;width:20px;height:20px;color:var(--wfo-muted)}
+.wfo-app .wfo-ao-chev .wfo-icon{/*rtl:ignore*/transform:rotate(90deg);transition:transform .15s ease}
+.wfo-app .wfo-ao details[open]>summary .wfo-ao-chev .wfo-icon{/*rtl:ignore*/transform:rotate(-90deg)}
+.wfo-app .wfo-ao-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.wfo-app .wfo-ao-more~.wfo-ao-acts{padding-left:78px}   /* room for Details */
+.wfo-app .wfo-ao :is(.wfo-ao-acts,.wfo-ao-two,.wfo-apv-bulk) .wfo-apv-btn{min-height:44px;padding:0 18px;border-radius:12px;gap:6px;flex:0 1 auto;text-decoration:none}
+.wfo-app .wfo-ao-in{display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--wfo-ink)}
+.wfo-app .wfo-ao-more>.wfo-ao-in{margin-bottom:14px;padding-top:14px;border-top:1px solid var(--wfo-line)}
+.wfo-app .wfo-ao .wfo-ao-in h3{font-size:13.5px;font-weight:700;color:var(--wfo-ink)}
+.wfo-app .wfo-ao .wfo-ao-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 14px}
+.wfo-app .wfo-ao-facts dt{font-size:12px;color:var(--wfo-muted)}
+.wfo-app .wfo-ao-facts dd{font-size:13.5px;font-weight:600;color:var(--wfo-ink);overflow-wrap:anywhere;white-space:pre-line}
+.wfo-app .wfo-ao .wfo-apv-path li:last-child{padding-bottom:2px}
+
+/* Reject asks inside the card */
+.wfo-app .wfo-ao-no{display:grid;gap:8px;padding:14px;border-radius:16px;background:var(--wfo-bad-soft,#FFE8EC)}
+.wfo-app .wfo-ao-no b{font-size:14px;color:var(--wfo-ink)}
+.wfo-app .wfo-ao-no small{margin-top:-6px;font-size:12.5px;color:var(--wfo-ink-2,#3B4466)}
+.wfo-app .wfo-ao-no textarea{width:100%;min-height:64px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--wfo-line-2,#C6CBDD);border-radius:12px;background:var(--wfo-surface,#fff);color:var(--wfo-ink);font:inherit;font-size:16px;resize:vertical}
+.wfo-app .wfo-ao-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wfo-app .wfo-ao .wfo-apv-btn.is-no{border-color:#A51D3E;background:#A51D3E;color:#fff}
+
+/* what the person decided */
+.wfo-app .wfo-ao-rows{overflow:hidden}
+.wfo-app .wfo-ao-rows article+article{border-top:1px solid var(--wfo-line)}
+.wfo-app .wfo-ao-rows summary{display:flex;align-items:center;gap:13px;padding:12px 10px 12px 14px}
+.wfo-app .wfo-ao .wfo-ao-rows summary:focus-visible{outline-offset:-3px}
+.wfo-app .wfo-ao-who .is-now{color:var(--wfo-pri-ink,var(--wfo-pri))}
+.wfo-app .wfo-ao-who .is-after{color:var(--wfo-warn,#8A4F00)}
+.wfo-app .wfo-ao-end{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:42%}
+.wfo-app .wfo-ao-end small{font-size:12px;color:var(--wfo-muted)}
+.wfo-app .wfo-ao-rows .wfo-ao-in{padding:14px;background:var(--wfo-bg)}
+.wfo-app .wfo-ao .wfo-ao-none{padding:16px;font-size:13.5px;color:var(--wfo-muted)}
+.wfo-app .wfo-ao-empty{display:grid;justify-items:center;gap:4px;padding:30px 18px;text-align:center}
+.wfo-app .wfo-ao-empty>span{width:56px;height:56px;margin-bottom:8px;border-radius:20px;display:grid;place-items:center;background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F6B43)}
+.wfo-app .wfo-ao-empty strong{font-size:16px;color:var(--wfo-ink)}
+.wfo-app .wfo-ao-empty small{font-size:13px;color:var(--wfo-muted)}
+
+/* the kinds: chips on a phone, a column beside the requests on a computer; the substitute under them (above them on a phone) */
+.wfo-app .wfo-ao-kinds{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.wfo-app .wfo-ao-kinds::-webkit-scrollbar{display:none}
+.wfo-app .wfo-ao-kinds a{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border:1px solid var(--wfo-line);border-radius:99px;background:var(--wfo-surface,#fff);color:var(--wfo-ink-2,#3B4466);font-size:12.5px;text-decoration:none;white-space:nowrap}
+.wfo-app .wfo-ao-kinds .wfo-icon{display:none}
+.wfo-app .wfo-ao-kinds b{font-weight:600}
+.wfo-app .wfo-ao-kinds a[aria-current]{border-color:var(--wfo-pri);background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));font-weight:600}
+.wfo-app .wfo-ao-subs{order:-1;display:flex;flex-direction:column;gap:8px}
+.wfo-app .wfo-ao-subs:empty{display:none}
+.wfo-app .wfo-ao .wfo-apv-bulk{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:95;max-width:560px;margin:0 auto;box-sizing:border-box;border-radius:20px;box-shadow:0 10px 34px rgba(16,22,60,.28)}   /* fixed: the page's own scroller keeps a sticky bar at its end */
+.wfo-app .wfo-ao.is-picking{padding-bottom:84px}
+.wfo-app .wfo-ao .wfo-apv-bulk .wfo-apv-btn.is-ok{white-space:nowrap}
+body:has(.wfo-ao [data-apv-bulk]:not([hidden])) #ews-pwa-install{display:none!important}   /* the "Add to Home Screen" banner sits where the bar is */
+@media (max-width:480px){.wfo-app .wfo-ao .wfo-ao-acts .wfo-apv-btn{padding:0 14px}.wfo-app .wfo-ao.is-picking .wfo-ao-wait{order:9;margin-left:41px}}
+@media (min-width:1001px){
+    .wfo-app .wfo-ao{grid-template-columns:minmax(0,1fr) 280px;gap:22px}
+    .wfo-app .wfo-ao>.wfo-apv-toast{grid-column:1/-1}
+    .wfo-app .wfo-ao-main{grid-column:1;grid-row:2}
+    .wfo-app .wfo-ao-side{grid-column:2;grid-row:2;position:sticky;top:16px}
+    .wfo-app .wfo-ao-kinds{flex-direction:column;gap:2px;padding:12px;border-radius:var(--wfo-r-card,20px);background:var(--wfo-surface,#fff);box-shadow:var(--wfo-shadow)}
+    .wfo-app .wfo-ao-kinds a{gap:10px;min-height:40px;padding:0 10px;border:0;border-radius:12px;background:none;font-size:13.5px}
+    .wfo-app .wfo-ao-kinds .wfo-icon{display:block}
+    .wfo-app .wfo-ao-kinds span{flex:1}
+    .wfo-app .wfo-ao-subs{order:0}
+    .wfo-app .wfo-ao .wfo-apv-bulk{bottom:20px}
+}
