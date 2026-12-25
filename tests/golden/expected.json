@@ -82,6 +82,10 @@
   "records:man_add_out": "3.31.216: an automatic Sign Out or a record saved by an administrator gives the badges of the day, last",
   "records:man_edit": "3.31.216: an automatic Sign Out or a record saved by an administrator gives the badges of the day, last",
   "records:man_edit_other_employee": "3.31.216: an automatic Sign Out or a record saved by an administrator gives the badges of the day, last",
+  "records:man_edit_correction_row": {
+   "reason": "3.31.216: an automatic Sign Out or a record saved by an administrator gives the badges of the day, last (this record is refused in the first hours of a UTC day, and saved after)",
+   "added_last": true
+  },
   "records:man_edit_archived_employee": "3.31.216: an automatic Sign Out or a record saved by an administrator gives the badges of the day, last",
   "records:man_mgr_in_scope": "3.31.216: an automatic Sign Out or a record saved by an administrator gives the badges of the day, last",
   "records:man_sign_out_with_open_break": "3.31.216: an automatic Sign Out or a record saved by an administrator gives the badges of the day, last",

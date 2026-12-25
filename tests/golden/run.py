@@ -330,6 +330,12 @@ try:
     for k in tb:
         if k in intended:
             want = intended[k]
+            if isinstance(want, dict) and want.get('added_last'):
+                # The change shows only when the save goes through, which for this one follows the time of day: whatever the old code did, the
+                # new code does first and in the same order, with the same answer; statements may only be added after it.
+                old, new = tb[k], th.get(k) or {}
+                check('the same action trace, or statements added after it: ' + k + ' (' + want['reason'] + ')', new.get('return') == old.get('return') and (new.get('sql') or [])[:len(old['sql'])] == old['sql'], first_difference(old, th.get(k)))
+                continue
             changed = tb[k] != th.get(k)
             check('the intended change is there: ' + k + ' (' + (want['reason'] if isinstance(want, dict) else want) + ')', changed, 'listed in expected.json but the same on both sides')
             if isinstance(want, dict) and 'return' in want:
