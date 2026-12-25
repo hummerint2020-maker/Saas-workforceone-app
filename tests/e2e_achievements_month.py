@@ -12,7 +12,7 @@ from e2e_support import Session, check, ids, php, q, results, wp, HERE  # noqa: 
 PAGE = '/wp-admin/admin.php?page=ews31-achievements'
 PROFILE = '/app/?ews_view=profile'
 OPTIONS = ['ews_working_days', 'ews_working_hours', 'ews_grace_period', 'ews_feature_achievements', 'ews_achievements_season', 'ews_achievements_season_from',
-           'ews_achievements_progress', 'ews_achievements_beat_best', 'ews_achievements_art', 'ews_achievements_full_month', 'ews_achievements_full_month_from', 'ews_achievements_month_state']
+           'ews_achievements_progress', 'ews_achievements_beat_best', 'ews_achievements_art', 'ews_achievements_full_month', 'ews_achievements_full_month_from', 'ews_achievements_month_state', 'ews_achievements_month_late']
 wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
 eid, uid = ids()['eid'], ids()['uid']
 CLEAN = """foreach(['ews_time_logs','ews_schedule','ews_company_calendar','ews_schedule_swaps','ews_employee_achievements','ews_notifications'] as $t)$wpdb->query("DELETE FROM {$p}$t");
@@ -21,16 +21,16 @@ CLEAN = """foreach(['ews_time_logs','ews_schedule','ews_company_calendar','ews_s
 KEEP = php("$o=[]; foreach(json_decode('%s') as $k)$o[$k]=get_option($k); echo wp_json_encode($o);" % json.dumps(OPTIONS)).splitlines()[-1]
 php(CLEAN + "$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); copy('%s',$d.'/ews-e2e-achievements-month-mu.php');" % os.path.join(HERE, 'e2e_achievements_month_mu.php'))
 atexit.register(lambda: php("@unlink(WPMU_PLUGIN_DIR.'/ews-e2e-achievements-month-mu.php'); foreach(json_decode(%s,true) as $o=>$v)if($v===false)delete_option($o); else update_option($o,$v,$o==='ews_achievements_full_month'); " % json.dumps(KEEP) + CLEAN))
-php("""foreach(['season','progress','beat_best','art','full_month','full_month_from','month_state'] as $k)delete_option('ews_achievements_'.$k); update_option('ews_feature_achievements',1,false);
+php("""foreach(['season','progress','beat_best','art','full_month','full_month_from','month_state','month_late'] as $k)delete_option('ews_achievements_'.$k); update_option('ews_feature_achievements',1,false);
     update_option('ews_working_days',[0,1,2,3,4,5,6],false); update_option('ews_working_hours',['start'=>'09:00','normal_until'=>'17:00','end'=>'17:00'],false); update_option('ews_grace_period',10,false);""")
 adm, emp = Session('admin', 'admin'), Session('emp1', 'emp1pass')
 CALL = """$m=new EWS_Manager_V31_1(); $c=function($n,...$a) use($m){$r=new ReflectionMethod($m,$n);$r->setAccessible(true);return $r->invoke($m,...$a);}; $e=%d;
-    $day=function($d,$in='09:00:00',$out='17:00:00',$who=null,$st='Office') use($wpdb,$p,$e){ $who=$who?:$e; $wpdb->replace($p.'ews_schedule',['employee_id'=>$who,'work_date'=>$d,'status'=>$st]); $wpdb->delete($p.'ews_time_logs',['employee_id'=>$who,'work_date'=>$d]);
+    $day=function($d,$in='09:00:00',$out='17:00:00',$who=null,$st='Office') use($wpdb,$p,$e){ $who=$who?:$e; $wpdb->replace($p.'ews_schedule',['employee_id'=>$who,'work_date'=>$d,'status'=>$st,'updated_at'=>"$d 08:00:00"]); $wpdb->delete($p.'ews_time_logs',['employee_id'=>$who,'work_date'=>$d]);
         foreach(['sign_in'=>$in,'sign_out'=>$out] as $t=>$at)if($at)$wpdb->insert($p.'ews_time_logs',['employee_id'=>$who,'user_id'=>1,'work_date'=>$d,'event_type'=>$t,'event_at'=>"$d $at",'created_at'=>"$d $at"]); };
     $run=function($from,$n,$who=null) use($day){for($i=0;$i<$n;$i++)$day(gmdate('Y-m-d',strtotime("$from 12:00:00 UTC")+$i*86400),'09:00:00','17:00:00',$who);};
     $have=function($who=null) use($wpdb,$p,$e){ return $wpdb->get_col("SELECT CONCAT(a.period,' ',a.metric_value) FROM {$p}ews_employee_achievements a JOIN {$p}ews_achievements d ON d.id=a.achievement_id AND d.slug='month-full' WHERE a.employee_id=".($who?:$e)." ORDER BY a.period"); };
     $is=function($d){update_option('wfo_test_achievements_today',$d,false);}; $go=function(){(new EWS_Manager_V31_1())->achievement_month_tick();}; $tick=function($d) use($is,$go){$is($d);$go();};
-    $wipe=function() use($wpdb,$p){foreach(['ews_time_logs','ews_schedule','ews_company_calendar','ews_employee_achievements','ews_notifications'] as $t)$wpdb->query("DELETE FROM {$p}$t"); delete_option('ews_achievements_month_state');};
+    $wipe=function() use($wpdb,$p){foreach(['ews_time_logs','ews_schedule','ews_company_calendar','ews_employee_achievements','ews_notifications'] as $t)$wpdb->query("DELETE FROM {$p}$t"); delete_option('ews_achievements_month_state');delete_option('ews_achievements_month_late');};
     $on=function($from='2027-01'){update_option('ews_achievements_full_month',1,true);update_option('ews_achievements_full_month_from',$from,false);};
     $new=function($name,$more=[]) use($wpdb,$p){$wpdb->insert($p.'ews_employees',$more+['name'=>'Mon '.$name,'domain_name'=>'mon.'.$name,'email'=>"mon.$name@example.com",'active'=>1,'attendance_enabled'=>1,'created_at'=>'2027-01-01 08:00:00']);return (int)$wpdb->insert_id;};
 """ % eid
@@ -100,7 +100,7 @@ r = run("""$wipe(); $o=[]; $p2=[];
     $case('late',function($id) use($day){$day('2027-01-05','09:30:00','17:00:00',$id);}); $case('grace',function($id) use($day){$day('2027-01-05','09:08:00','17:00:00',$id);});
     $case('absent',function($id) use($day){$day('2027-01-05',null,null,$id,'Absent');}); $case('noin',function($id) use($day){$day('2027-01-05',null,null,$id);}); $case('noout',function($id) use($day){$day('2027-01-05','09:00:00',null,$id);});
     $case('vacation',function($id) use($day){$day('2027-01-05',null,null,$id,'Vacation');}); $case('early',function($id) use($day){$day('2027-01-05','09:00:00','13:00:00',$id);}); $case('wfh',function($id) use($day){$day('2027-01-05','09:00:00','17:00:00',$id,'WFH');});
-    $case('holiday',function($id) use($wpdb,$p){$wpdb->delete($p.'ews_time_logs',['employee_id'=>$id,'work_date'=>'2027-01-07']);}); $wpdb->insert($p.'ews_company_calendar',['event_date'=>'2027-01-07','title'=>'Christmas']);
+    $case('holiday',function($id) use($wpdb,$p){$wpdb->delete($p.'ews_time_logs',['employee_id'=>$id,'work_date'=>'2027-01-07']);}); $wpdb->insert($p.'ews_company_calendar',['event_date'=>'2027-01-07','title'=>'Christmas','created_at'=>'2027-01-01 08:00:00']);
     $case('archived',function($id) use($wpdb,$p){$wpdb->update($p.'ews_employees',['active'=>0],['id'=>$id]);}); $case('off',function($id) use($wpdb,$p){$wpdb->update($p.'ews_employees',['attendance_enabled'=>0],['id'=>$id]);});
     $tick('2027-02-01'); foreach($p2 as $n=>$id)if($have($id))$o[$n]=$have($id)[0]; echo wp_json_encode([$o,$wpdb->last_error,count($c('company_leave_dates','2027-01-01','2027-01-31'))]);""")
 check('late, absent, no Sign In, no Sign Out, nine days, archived, attendance off: nothing; a leave, a holiday, leaving early, the grace, WFH: the badge',
@@ -115,8 +115,36 @@ r = run("$tick('2027-02-12'); echo wp_json_encode($have());")
 check('...and the job does not give it afterwards', r == [], r)
 r = run("$wipe(); $run('2027-01-01',31); $day('2027-01-20',null,null); $tick('2027-02-03'); $a=$have(); $wpdb->update($p.'ews_schedule',['status'=>'Vacation'],['employee_id'=>$e,'work_date'=>'2027-01-20']); $tick('2027-02-04'); echo wp_json_encode([$a,$have()]);")
 check('a leave approved afterwards: the next day\'s run gives it', r == [[], ['2027-01 30']], r)
-r = run("$wipe(); $run('2027-01-01',31); $day('2027-01-20',null,null); $tick('2027-02-10'); $a=$have(); $wpdb->update($p.'ews_schedule',['status'=>'Vacation'],['employee_id'=>$e,'work_date'=>'2027-01-20']); $tick('2027-02-10'); echo wp_json_encode([$a,$have()]);")
-check('...on the 10th, within the hour', r == [[], ['2027-01 30']], r)
+LATE = "$wpdb->query(\"DELETE FROM {$p}ews_audit_log WHERE action='achievement_month_left_out'\"); $wipe(); $run('2027-01-01',31); $day('2027-01-20',null,null); $tick('2027-02-10'); $a=$have(); $wpdb->update($p.'ews_schedule',['status'=>'Vacation','updated_at'=>'%s'],['employee_id'=>$e,'work_date'=>'2027-01-20']); $go(); $b=$have(); $tick('2027-02-11'); echo wp_json_encode([$a,$b,$have(),(int)get_option('ews_achievements_month_state')['done'],(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$p}ews_audit_log WHERE action='achievement_month_left_out' AND details LIKE '2027-01: 1 full now%% employees $e%%'\")]);"
+r = run(LATE % '2027-02-10 23:30:00')
+check('a leave approved on the 10th at 23:30, after the last run of the day: the closing run gives it', r == [[], [], ['2027-01 30'], 1, 0], r)
+r = run(LATE % '2027-02-11 00:00:00')
+check('...approved a moment after the 10th: too late, though the closing run has not been', r == [[], [], [], 1, 1], r)
+r = run("$wipe(); $run('2027-01-01',31); $day('2027-01-20','09:00:00',null); $tick('2027-02-05'); $is('2027-02-10'); $wpdb->insert($p.'ews_time_logs',['employee_id'=>$e,'user_id'=>1,'work_date'=>'2027-01-20','event_type'=>'sign_out','event_at'=>'2027-01-20 17:00:00','created_at'=>'2027-02-10 23:50:00']); $tick('2027-02-11'); echo wp_json_encode($have());")
+check('a Sign Out saved late on the 10th counts in the closing run', r == ['2027-01 31'], r)
+r = run("$wipe(); $run('2027-01-01',31); $day('2027-01-20','09:00:00',null); $tick('2027-02-10'); $is('2027-02-11'); $day('2027-01-20'); $c('achievement_day_corrected',$e,'2027-01-20'); $l=get_option('ews_achievements_month_late'); $go(); $a=$have(); $k=get_option('ews_achievements_month_late'); $c('achievement_day_corrected',$e,'2027-01-20'); $tick('2027-02-12'); echo wp_json_encode([$l,$a,$k,get_option('ews_achievements_month_late'),$have()]);")
+check('a record saved on the 11th before the closing run is not counted by it, and nothing is kept after it', r == [{'month': '2027-01', 'ids': [eid]}, [], False, False, []], r)
+r = run("""$wipe(); $run('2027-01-01',31); $wpdb->delete($p.'ews_time_logs',['employee_id'=>$e,'work_date'=>'2027-01-07']); $o=[]; foreach(['2027-02-10 23:00:00','2027-02-11 08:00:00'] as $at){ $wpdb->query("DELETE FROM {$p}ews_company_calendar"); $wpdb->insert($p.'ews_company_calendar',['event_date'=>'2027-01-07','title'=>'x','created_at'=>$at]); $wpdb->query("DELETE FROM {$p}ews_employee_achievements"); delete_option('ews_achievements_month_state'); $tick('2027-02-11'); $o[]=$have(); } echo wp_json_encode($o);""")
+check('a holiday added on the 10th counts, one added on the 11th does not', r == [['2027-01 30'], []], r)
+
+form = next((x for x in re.findall(r'<form.*?</form>', adm.req('/wp-admin/admin.php?page=ews31-schedule-config')[1], re.S) if 'ews31_general_leave_save' in x), '')
+zone = php("$z=[get_option('timezone_string'),get_option('gmt_offset')]; update_option('timezone_string',''); update_option('gmt_offset',5); $wpdb->query(\"DELETE FROM {$p}ews_company_calendar\"); echo wp_json_encode($z);").splitlines()[-1]
+adm.post('ews31_general_leave_save', _wpnonce=re.search(r'name="_wpnonce" value="([^"]+)"', form).group(1), event_date='2027-01-07', title='By hand')
+r = run("$o=abs(strtotime((string)$wpdb->get_var(\"SELECT created_at FROM {$p}ews_company_calendar WHERE title='By hand'\"))-strtotime(current_time('mysql'))); $z=json_decode('%s'); update_option('gmt_offset',$z[1]); update_option('timezone_string',$z[0]); echo wp_json_encode($o);" % zone)
+check('...and a holiday is saved with the site\'s time, not the database\'s', r < 120, r)
+
+# A shift set after the month closed: for the month itself, or only from now on.
+r = run("""$o=[]; foreach([[['2000-01-01',null,'2027-02-11 08:00:00']],[['2000-01-01','2027-01-14','2027-02-11 08:00:00'],['2027-01-15',null,'2027-02-11 08:00:00']],[['2000-01-01','2027-01-14','2027-01-14 08:00:00'],['2027-01-15',null,'2027-01-14 08:00:00']]] as $h){
+    $wipe(); $run('2027-01-01',31); $wpdb->query("DELETE FROM {$p}ews_employee_shift_periods"); foreach($h as $x)$wpdb->insert($p.'ews_employee_shift_periods',['employee_id'=>$e,'shift_id'=>0,'from_date'=>$x[0],'to_date'=>$x[1],'reason'=>'','created_by'=>1,'created_at'=>$x[2]]);
+    $k=new ReflectionProperty($m,'ews_shift_periods_cache'); $k->setAccessible(true); $k->setValue(null,[]); $tick('2027-02-11'); $o[]=count($have()); } $wpdb->query("DELETE FROM {$p}ews_employee_shift_periods"); echo wp_json_encode($o);""")
+check('a shift set after the month closed leaves the month alone only when it is not about it', r == [1, 0, 1], r)
+
+# A badge that cannot be saved.
+r = run("""$wipe(); $f=$new('fails'); $run('2027-01-01',31); $run('2027-01-01',31,$f); $no=function($sql) use($p,$f){return strpos($sql,"INSERT INTO `{$p}ews_employee_achievements`")===0 && strpos($sql,"($f,")!==false?'INSERT INTO nowhere_at_all VALUES (1)':$sql;};
+    $s=function(){$x=get_option('ews_achievements_month_state');return [$x['day'],$x['done'],$x['tries']];}; $wpdb->suppress_errors(true); add_filter('query',$no); $tick('2027-02-10'); $o=[count($have()),count($have($f)),$s()]; $go(); $o[]=$s(); $x=get_option('ews_achievements_month_state'); $x['tries']=24; update_option('ews_achievements_month_state',$x,false); $tick('2027-02-11'); $o[]=$s(); $o[]=count($have($f)); remove_filter('query',$no); $wpdb->suppress_errors(false);
+    $go(); $o[]=count($have($f)); $o[]=$s(); $q=(int)$wpdb->get_var("SELECT COUNT(*) FROM {$p}ews_employee_achievements"); $go(); $o[]=$q===(int)$wpdb->get_var("SELECT COUNT(*) FROM {$p}ews_employee_achievements"); echo wp_json_encode($o);""")
+check('a badge that could not be saved in the last run of the 10th: tried again every hour, and given once it can be, once',
+      r == [1, 0, ['2027-02-10', True, 1], ['2027-02-10', True, 2], ['2027-02-11', True, 1], 0, 1, ['2027-02-11', True, 0], True], r)
 r = run("$wipe(); $run('2027-01-01',31); $day('2027-01-20','09:00:00',null); $wpdb->update($p.'ews_employees',['active'=>0],['id'=>$e]); $is('2027-02-05'); %s $a=$have(); $wpdb->update($p.'ews_employees',['active'=>1],['id'=>$e]); echo wp_json_encode([$a]);" % FIX)
 check('a correction of someone archived gives nothing', r == [[]], r)
 
@@ -134,8 +162,8 @@ check('a month before the first one is not given', r == [], r)
 
 # Many people: stopped in the middle, failed reads, two at once.
 r = run("""$wipe(); $wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name LIKE 'mon.%'"); $all=[]; for($i=0;$i<150;$i++)$all[]=$new('m'.$i);
-    $rows=[];$logs=[]; foreach($all as $id)for($d=4;$d<16;$d++){$x=sprintf('2027-01-%02d',$d);$rows[]="($id,'$x','Office')";$logs[]="($id,1,'$x','sign_in','$x 09:00:00','$x 09:00:00'),($id,1,'$x','sign_out','$x 17:00:00','$x 17:00:00')";}
-    foreach(array_chunk($rows,400) as $g)$wpdb->query("INSERT INTO {$p}ews_schedule (employee_id,work_date,status) VALUES ".implode(',',$g)); foreach(array_chunk($logs,400) as $g)$wpdb->query("INSERT INTO {$p}ews_time_logs (employee_id,user_id,work_date,event_type,event_at,created_at) VALUES ".implode(',',$g));
+    $rows=[];$logs=[]; foreach($all as $id)for($d=4;$d<16;$d++){$x=sprintf('2027-01-%02d',$d);$rows[]="($id,'$x','Office','$x 08:00:00')";$logs[]="($id,1,'$x','sign_in','$x 09:00:00','$x 09:00:00'),($id,1,'$x','sign_out','$x 17:00:00','$x 17:00:00')";}
+    foreach(array_chunk($rows,400) as $g)$wpdb->query("INSERT INTO {$p}ews_schedule (employee_id,work_date,status,updated_at) VALUES ".implode(',',$g)); foreach(array_chunk($logs,400) as $g)$wpdb->query("INSERT INTO {$p}ews_time_logs (employee_id,user_id,work_date,event_type,event_at,created_at) VALUES ".implode(',',$g));
     $n=function() use($wpdb,$p){return (int)$wpdb->get_var("SELECT COUNT(*) FROM {$p}ews_employee_achievements WHERE period='2027-01'");};
     $break=function($sql){return strpos($sql,'ews_schedule WHERE employee_id IN')!==false?'SELECT broken FROM nowhere_at_all':$sql;}; $wpdb->suppress_errors(true); add_filter('query',$break); $tick('2027-02-01'); $a=[$n(),get_option('ews_achievements_month_state')]; remove_filter('query',$break); $wpdb->suppress_errors(false);
     $people=function($sql){return strpos($sql,'SELECT id FROM')===0 && strpos($sql,'attendance_enabled')!==false?'SELECT broken FROM nowhere_at_all':$sql;}; $shift=function($sql){return strpos($sql,'SELECT id,default_shift_id')===0?'SELECT broken FROM nowhere_at_all':$sql;}; $history=function($sql){return strpos($sql,'ews_employee_shift_periods WHERE')!==false?'SELECT broken FROM nowhere_at_all':$sql;};
@@ -151,6 +179,8 @@ check('a run out of time leaves the rest to an event right after it', r[0] is Fa
 r = run("""delete_option('wfo_test_month_stop'); $wpdb->query("DELETE FROM {$p}ews_employee_achievements"); $wpdb->query("DELETE FROM {$p}ews_notifications"); delete_option('ews_achievements_month_state');
     $w2=new wpdb(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST); $w2->get_var("SELECT GET_LOCK('wfo_".substr(md5(DB_NAME.'|'.$wpdb->prefix),0,12)."_achievements_month',0)"); $go(); $a=(int)$wpdb->get_var("SELECT COUNT(*) FROM {$p}ews_employee_achievements"); $w2->close(); echo wp_json_encode([$a,get_option('ews_achievements_month_state')]);""")
 check('while another run works, this one does nothing', r == [0, False], r)
+r = run("$x=new ReflectionMethod($m,'health_cron_hooks'); $x->setAccessible(true); $o=[in_array('ews_achievements_month_tick',$x->invoke($m),true)]; update_option('ews_achievements_full_month',0,true); $o[]=in_array('ews_achievements_month_tick',$x->invoke($m),true); update_option('ews_achievements_full_month',1,true); echo wp_json_encode($o);")
+check('System health follows the job only while it is on', r == [True, False], r)
 two = [subprocess.Popen(os.environ['WP_CLI'].split() + ['eval', "do_action('ews_achievements_month_tick');"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for _ in range(2)]
 [t.wait() for t in two]
 r = run("echo wp_json_encode([(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$p}ews_employee_achievements\"),(int)$wpdb->get_var(\"SELECT COUNT(DISTINCT employee_id) FROM {$p}ews_employee_achievements\")]);")
@@ -165,7 +195,7 @@ for season in (0, 1):
     page = html()
     cards = card(page)
     name = 'season on' if season else 'season off'
-    check('%s: one card, twelve months, two of them full; the other badge in the list' % name, len(cards) == 1 and months(cards[0]) == ['Jan', 'Mar'] and cards[0].count('<li') == 12 and '>2</strong>' in cards[0] and 'ews-achievement-name">Full month<' in cards[0]
+    check('%s: one card, twelve months, two of them full; the other badge in the list' % name, len(cards) == 1 and months(cards[0]) == ['Jan', 'Mar'] and cards[0].count('<li') == 12 and '>2</strong>' in cards[0] and 'ews-achievement-name">Full month%s<' % ('' if season else ' · %d' % year) in cards[0]
           and page.count('class="ews-achievement-card"') == 1 and 'Team Player' in page and '3 earned' in page, cards)
     page = html(adm, '/app/?ews_view=employee&employee_id=%d' % eid)
     cards = card(page)

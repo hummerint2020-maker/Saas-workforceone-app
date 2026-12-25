@@ -123,6 +123,11 @@ final class WordPressScheduleDayStore implements ScheduleDayStore
         return (array) $this->db->get_results($this->db->prepare("SELECT employee_id,work_date,status FROM {$this->table} WHERE work_date BETWEEN %s AND %s", $from, $to));
     }
 
+    public function changedSince(string $from, string $to, string $since): array
+    {
+        return array_map('intval', (array) $this->db->get_col($this->db->prepare("SELECT DISTINCT employee_id FROM {$this->table} WHERE work_date BETWEEN %s AND %s AND updated_at>=%s", $from, $to, $since)));
+    }
+
     public function calendarEvents(string $start, string $end): array
     {
         return (array) $this->db->get_results($this->db->prepare(

@@ -49,11 +49,11 @@ final class AchievementsMonthTest extends TestCase
 
     public function testTheMonthOfADay(): void
     {
-        $jan = ['month' => '2027-01', 'first' => '2027-01-01', 'last' => '2027-01-31'];
-        $this->assertSame($jan + ['open' => true], M::due('2027-02-01', '2027-01'));
-        $this->assertSame($jan + ['open' => true], M::due('2027-02-10', '2027-01'));
-        $this->assertSame($jan + ['open' => false], M::due('2027-02-11', '2027-01'));
-        $this->assertSame($jan + ['open' => false], M::due('2027-02-28', '2027-01'));
+        $jan = ['month' => '2027-01', 'first' => '2027-01-01', 'last' => '2027-01-31', 'closes' => '2027-02-11 00:00:00'];
+        $this->assertEquals($jan + ['open' => true], M::due('2027-02-01', '2027-01'));
+        $this->assertEquals($jan + ['open' => true], M::due('2027-02-10', '2027-01'));
+        $this->assertEquals($jan + ['open' => false], M::due('2027-02-11', '2027-01'));
+        $this->assertEquals($jan + ['open' => false], M::due('2027-02-28', '2027-01'));
         $this->assertSame('2027-02-28', M::due('2027-03-31', '2027-01')['last']);
         $this->assertSame('2028-02-29', M::due('2028-03-01', '2027-01')['last']);
         $this->assertSame('2027-12', M::due('2028-01-01', '2027-01')['month']);
@@ -63,21 +63,30 @@ final class AchievementsMonthTest extends TestCase
         $this->assertNull(M::due('2027-02-05', ''));
     }
 
-    public function testOnePassADayAndOneForWhatWasMissed(): void
+    public function testOnePassADayAndAClosingOne(): void
     {
-        $s = function ($day, $after, $done) { return ['month' => '2027-01', 'day' => $day, 'after' => $after, 'done' => $done]; };
+        $s = function ($day, $after, $done, $tries = 0) { return ['month' => '2027-01', 'day' => $day, 'after' => $after, 'done' => $done, 'tries' => $tries]; };
         $this->assertSame(0, M::start('2027-02-01', '2027-01', []));
         $this->assertNull(M::start('2027-02-01', '2027-01', $s('2027-02-01', 0, true)));
         $this->assertSame(200, M::start('2027-02-01', '2027-01', $s('2027-02-01', 200, false)), 'goes on from where it was');
         $this->assertSame(0, M::start('2027-02-02', '2027-01', $s('2027-02-01', 200, false)));
         $this->assertSame(0, M::start('2027-02-10', '2027-01', $s('2027-02-09', 0, true)));
-        $this->assertSame(0, M::start('2027-02-10', '2027-01', $s('2027-02-10', 0, true)), 'every hour on the last day');
-        $this->assertSame(200, M::start('2027-02-10', '2027-01', $s('2027-02-10', 200, false)));
-        $this->assertNull(M::start('2027-02-11', '2027-01', $s('2027-02-10', 0, true)), 'the month is closed');
+        $this->assertNull(M::start('2027-02-10', '2027-01', $s('2027-02-10', 0, true)));
+        $this->assertSame(0, M::start('2027-02-11', '2027-01', $s('2027-02-10', 0, true)), 'the closing pass: what was corrected late on the 10th');
+        $this->assertNull(M::start('2027-02-12', '2027-01', $s('2027-02-11', 0, true)), 'the month is closed');
         $this->assertSame(0, M::start('2027-02-15', '2027-01', $s('2027-02-07', 0, true)), 'the jobs stood still');
-        $this->assertNull(M::start('2027-02-16', '2027-01', $s('2027-02-15', 0, true)));
-        $this->assertSame(0, M::start('2027-02-11', '2027-01', $s('2027-02-10', 300, false)));
+        $this->assertNull(M::start('2027-02-28', '2027-01', $s('2027-02-15', 0, true)));
         $this->assertSame(0, M::start('2027-03-01', '2027-02', $s('2027-02-15', 0, true)));
+    }
+
+    public function testABadgeThatCouldNotBeSavedIsTriedAgain(): void
+    {
+        $s = function ($day, $tries, $done = true, $after = 0) { return ['month' => '2027-01', 'day' => $day, 'after' => $after, 'done' => $done, 'tries' => $tries]; };
+        $this->assertSame(0, M::start('2027-02-05', '2027-01', $s('2027-02-05', 1)), 'an hour later, everybody');
+        $this->assertSame(0, M::start('2027-02-11', '2027-01', $s('2027-02-11', 1)), 'after the last day too');
+        $this->assertSame(0, M::start('2027-02-12', '2027-01', $s('2027-02-11', M::TRIES - 1)));
+        $this->assertNull(M::start('2027-02-12', '2027-01', $s('2027-02-11', M::TRIES)), 'not for ever');
+        $this->assertSame(300, M::start('2027-02-11', '2027-01', $s('2027-02-11', 2, false, 300)));
     }
 
     public function testTheMonthsOfAProfile(): void

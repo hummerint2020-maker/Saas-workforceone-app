@@ -14,6 +14,8 @@ final class MonthRules
     public const MIN = 10;
     public const SINCE = '2027-01';
     public const LAST_DAY = 10;
+    /** How many runs in a row try again to save a badge that could not be saved. */
+    public const TRIES = 24;
     /** The hour of the day from which the badges are given: the notices do not come at night. */
     public const HOUR = 9;
     public const GIVE = 'give';
@@ -28,29 +30,28 @@ final class MonthRules
 
     /**
      * The month to look at on this day, null when it is before the first one.
-     * @return array{month:string,first:string,last:string,open:bool}|null open = its days can still be corrected
+     * @return array{month:string,first:string,last:string,open:bool,closes:string}|null open = its days can still be corrected; closes = the
+     *         first moment they cannot ('Y-m-d H:i:s')
      */
     public static function due(string $today, string $from): ?array
     {
         $month = self::before($today);
         if ($from === '' || $month < max($from, self::SINCE)) return null;
-        return ['month' => $month, 'first' => $month . '-01', 'last' => self::lastDay($month), 'open' => (int) substr($today, 8, 2) <= self::LAST_DAY];
+        return ['month' => $month, 'first' => $month . '-01', 'last' => self::lastDay($month), 'open' => (int) substr($today, 8, 2) <= self::LAST_DAY,
+            'closes' => substr($today, 0, 8) . sprintf('%02d', self::LAST_DAY + 1) . ' 00:00:00'];
     }
 
     /**
-     * Where the day's pass over the people starts: after this person, or null when there is nothing left to do.
-     * @param array{month?:string,day?:string,after?:int,done?:bool} $state the last pass
+     * Where the day's pass over the people starts: after this person, or null when there is nothing left to do. One pass a day until LAST_DAY,
+     * and a closing one after it, for what was corrected since the last; a pass with a badge that could not be saved is made again.
+     * @param array{month?:string,day?:string,after?:int,done?:bool,tries?:int} $state the last pass; tries = passes in a row with such a badge
      */
     public static function start(string $today, string $month, array $state): ?int
     {
         $same = ($state['month'] ?? '') === $month;
         $day = (string) ($state['day'] ?? '');
-        if ($same && !empty($state['done'])) {
-            // The last day to correct is looked at every hour: a leave approved in the afternoon counts too. After it, only what a site whose jobs
-            // stood still has missed.
-            $last = substr($today, 0, 8) . sprintf('%02d', self::LAST_DAY);
-            if ($today !== $last && ($day === $today || $day >= $last)) return null;
-        }
+        $again = !empty($state['tries']) && (int) $state['tries'] < self::TRIES;
+        if ($same && !empty($state['done']) && !$again && ($day === $today || $day > substr($today, 0, 8) . sprintf('%02d', self::LAST_DAY))) return null;
         return $same && $day === $today && empty($state['done']) ? (int) ($state['after'] ?? 0) : 0;
     }
 

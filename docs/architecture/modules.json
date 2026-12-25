@@ -333,6 +333,7 @@
         "leave_type_enabled",
         "attendance_page_cards",
         "shift_prime_people",
+        "shift_periods_of",
         "schedule_table_name",
         "swap_notice_text",
         "sc_enabled",
@@ -1248,6 +1249,7 @@
         "achievement_best_on",
         "achievement_best_forget",
         "achievement_month_label",
+        "achievement_month_on",
         "achievement_evaluate_swap_acceptance",
         "achievement_evaluate_swap_milestones"
       ]

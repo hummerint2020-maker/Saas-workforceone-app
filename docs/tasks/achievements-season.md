@@ -410,16 +410,14 @@ for a correction for 7 days only, so an older forgotten Sign Out is fixed by an 
 
 ### What differs from the design
 
-- The closing pass after the 10th runs only when no pass was finished on the 10th, and does not look for rows made after the 10th: where the jobs
-  stood still that long, a late correction counts too.
-- The job is not in System health's fixed list of jobs, like the announcements' (a new row there would show with the switch off).
+- System health follows the job only while the switch is on (a new row there would show with it off).
 - The person's own card shows from the first month on, empty until there is a full one.
 - The pass goes on by its saved state, not by an argument; the tests set the hour with the filter `ews_achievements_month_hour`.
 
 ### The review (2026-12-25, read-only)
 
 Fixed:
-1. A leave, a holiday or a plan changed on the 10th after 9:00 was lost: on the 10th the job looks every hour.
+1. A leave, a holiday or a plan changed on the 10th after 9:00 was lost (see the next review for how it is done now).
 2. People, or the badge's definition, that could not be read or made ended the day as done: the pass stops there and tries again in an hour.
 3. Shifts that could not be read would have measured a late day with today's shift: the same.
 4. The empty card said "your first full month" to someone with months of another year: it names the year.
@@ -429,3 +427,17 @@ Fixed:
 
 Left as it is: a badge deleted by the 10th while its month is still clean comes back the next day, as every automatic badge does and as the
 delete dialog says; written in the changelog.
+
+### Second review (2026-12-25, before the merge), all fixed
+
+1. **A badge that could not be saved was lost** when it happened in the last pass: a pass now counts the badges it could not save, and everybody is
+   looked at again an hour later, also after the 10th, up to 24 passes in a row (counted anew for the closing pass).
+2. **The last hour of the 10th.** One closing pass from 9:00 on the 11th (or when the jobs run again) judges the month as it was at midnight: a leave
+   approved on the 10th at 23:30 counts. What was changed after midnight does not: people with a day of that month saved in the schedule since then
+   (`updated_at`), an attendance record saved or corrected since then (noted in `ews_achievements_month_late` until the pass is over), or a shift of
+   that month set since then are left out, and a holiday added since then is not seen. An audit row (`achievement_month_left_out`) names
+   those whose month is full now but was changed since, also by an edit that changed nothing, so a badge can be given by hand. Not covered:
+   settings of the whole company changed for the past (a shift's hours, the grace, the working days, a schedule type's rule).
+3. With the season off the card names its year. System health follows the job while the switch is on.
+4. A company holiday's `created_at` is now the site's time; it was the database's.
+5. The 20 seconds are looked at after each hundred people; they are not a limit on one run.

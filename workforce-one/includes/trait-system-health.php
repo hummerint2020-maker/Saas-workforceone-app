@@ -193,7 +193,7 @@ trait EWS_System_Health_Trait {
             add_action('http_api_debug',[$this,'health_http_end'],PHP_INT_MAX,5);
         }
         if(wp_doing_cron()){
-            foreach(Routes::CRON_HOOKS as $hook){
+            foreach($this->health_cron_hooks() as $hook){
                 add_action($hook,function()use($hook){$this->health_cron_start($hook);},PHP_INT_MIN);
                 add_action($hook,function()use($hook){$this->health_cron_end($hook);},PHP_INT_MAX);
             }
@@ -632,6 +632,9 @@ trait EWS_System_Health_Trait {
         wp_safe_redirect(add_query_arg(['page'=>'ews31-system-health','tab'=>'settings','health_done'=>'purged'],admin_url('admin.php')));exit;
     }
 
+    /** The jobs to follow: the full month badge's only while it is on (3.31.219). @return string[] */
+    private function health_cron_hooks(){ return $this->achievement_month_on()?array_merge(Routes::CRON_HOOKS,Routes::OPTIONAL_HOOKS):Routes::CRON_HOOKS; }
+
     /**
      * The next event of one of the plugin's jobs, whatever its arguments (a break's reminder or a push batch is scheduled with them, and
      * wp_next_scheduled() without them finds nothing). The arguments are never read out. @return array{next:int,every:string}
@@ -703,7 +706,7 @@ trait EWS_System_Health_Trait {
         $last=get_option('ews_health_cron_last',[]);$last=is_array($last)?$last:[];$cron=[];
         // A job late at two summaries in a row is late; one late only now is usually waiting for the cron run this summary is part of.
         $seen=get_option('ews_health_late',[]);$seen=is_array($seen)?$seen:[];$now_late=[];
-        foreach(Routes::CRON_HOOKS as $hook){
+        foreach($this->health_cron_hooks() as $hook){
             $next=$this->health_cron_info($hook)['next'];
             $late=$next && $next<time()?(int)floor((time()-$next)/60):0;
             if($late>(int)$this->health_settings()['cron_late_min'])$now_late[$hook]=true;
@@ -998,7 +1001,7 @@ trait EWS_System_Health_Trait {
             $vars['errors']=(array)$wpdb->get_results($wpdb->prepare("SELECT level,file,line,message,SUM(n) n,MIN(first_at) first_at,MAX(last_at) last_at FROM %i WHERE day>=%s GROUP BY level,file,line,message ORDER BY MAX(last_at) DESC LIMIT 100",$t['errors'],gmdate('Y-m-d',time()-29*86400)),ARRAY_A);
         }elseif($tab==='jobs'){
             $last=get_option('ews_health_cron_last',[]);$last=is_array($last)?$last:[];
-            foreach(Routes::CRON_HOOKS as $hook){
+            foreach($this->health_cron_hooks() as $hook){
                 $r='cron:'.$hook;$info=$this->health_cron_info($hook);$next=$info['next'];
                 $day=$wpdb->get_row($wpdb->prepare("SELECT SUM(n) n,SUM(failed) failed FROM %i WHERE route=%s AND hour>=%s",$t['hourly'],$r,gmdate('Y-m-d H:i:s',time()-86400)),ARRAY_A);
                 $week=$wpdb->get_var($wpdb->prepare("SELECT SUM(failed) FROM %i WHERE route=%s AND day>=%s",$t['daily'],$r,gmdate('Y-m-d',time()-6*86400)));

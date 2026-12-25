@@ -206,6 +206,7 @@ final class Options
         'ews_achievements_full_month' => ['group' => 'features', 'label' => 'Achievements: full month badge', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-achievements'],
         'ews_achievements_full_month_from' => ['group' => 'features', 'label' => 'Achievements: the first month the full month badge counts (set when it is turned on)', 'kind' => 'text', 'default' => '', 'internal' => true],
         'ews_achievements_month_state' => ['group' => 'features', 'label' => 'Achievements: how far the day\'s look at the month that ended has come', 'kind' => 'grouped', 'default' => [], 'builtin' => 'empty', 'internal' => true],
+        'ews_achievements_month_late' => ['group' => 'features', 'label' => 'Achievements: the people whose days of the month that ended were corrected after its last day', 'kind' => 'grouped', 'default' => [], 'builtin' => 'empty', 'internal' => true],
         'ews_feature_achievements' => ['group' => 'features', 'label' => 'Achievements', 'kind' => 'bool', 'default' => true, 'page' => 'ews31-achievements'],
         'ews_feature_recognition' => ['group' => 'features', 'label' => 'Recognition', 'kind' => 'bool', 'default' => true, 'page' => 'ews31-features'],
         'ews_recognition_allow_kudos' => ['group' => 'features', 'label' => 'Kudos between colleagues', 'kind' => 'bool', 'default' => true, 'page' => 'ews31-features'],

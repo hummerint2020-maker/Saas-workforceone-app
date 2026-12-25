@@ -5,7 +5,8 @@
 New switch, off by default: **Full month badge** (Achievements).
 - For a calendar month with no late day, no absence, no missing Sign In or Sign Out, and at least 10 worked days. Holidays, approved leave, business
   trips and days with nothing planned do not lose it. The first month is January 2027.
-- **When:** from 9:00 on the 1st of the next month, with a notice. Until the 10th a corrected day gives it at once; after that the month is closed.
+- **When:** from 9:00 on the 1st of the next month, with a notice. Until the end of the 10th a corrected day still
+  counts; after that the month is closed.
   Turned on by the 10th, the month that has just ended still counts.
 - **In My Profile:** one card a year with its twelve months, the full ones filled. A colleague sees only the full ones. Each month counts as a
   badge. In wp-admin, the employee's profile names the month of each one.
