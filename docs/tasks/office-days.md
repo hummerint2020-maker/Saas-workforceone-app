@@ -8,6 +8,7 @@ Mockup: `docs/mockups/office-days/index.html` (https://claude.ai/artifact/LzBx5M
   saved, no forgiving of a day and no notice.
 - The day need not be made up in the very next week: four weeks. No days in advance.
 - The first late day of a month is let go.
+- A day in the office is a day planned as office with a Sign In: the app already stops a Sign In from elsewhere on such a day.
 
 ## Assumed in the mockup, to be confirmed
 - The rule's numbers (days a week, weeks to make up, the first late day) are chosen before each run; 2, 4 and on by default.
@@ -18,5 +19,4 @@ Mockup: `docs/mockups/office-days/index.html` (https://claude.ai/artifact/LzBx5M
 - Two levels of the permission: own team, whole company. Off by default.
 
 ## To look at in the design
-- What counts as a day in the office: the planned day with a Sign In, or a verified place.
 - `Schedule planner` already keeps each person's number of office days a week.
