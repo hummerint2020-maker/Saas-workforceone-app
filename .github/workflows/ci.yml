@@ -168,6 +168,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_achievements.py "$S"
       - name: Year in review card behaviour tests
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_year_card.py "$S"
+      - name: Achievements progress, Beat your best and drawn badges behaviour tests
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_achievements_progress.py "$S"
       - name: Engagement settings pages behaviour tests
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_engagement.py "$S"
       - name: Smart Nudges job reads (the reminders read for everyone at once are the same as one by one)

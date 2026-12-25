@@ -332,6 +332,9 @@ Mockup: `docs/mockups/achievements-progress/index.html`. Published at https://cl
 - The drawn badges have their own switch, off by default: off, the emoji stay.
 - Breaking last year's best gives a badge ("رقم جديد", once a year) and a notice on that day.
 - The goal shows only when last year's best was 5 days or more.
+- Beat Your Best works only while the yearly season is on; the page says when it is waiting for it.
+- Colleagues see the "New best" badge, without the number of days.
+- The drawn badges are in the employee app only.
 
 ### Design (3.31.218, base 3.31.217; the architect's, shortened)
 

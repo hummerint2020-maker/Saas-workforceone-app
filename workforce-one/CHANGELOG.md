@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.31.218
+### Achievements: how far, beat your best, drawn badges (owner, 2026-12-24 and 25; docs/tasks/achievements-season.md)
+Three new switches on the Achievements page, each off by default and working alone:
+- **Show progress to the next badge:** in the person's own My Profile, the running streak on a road with the attendance badges, the days left to
+  the next one, and the swaps left to the next swap badge.
+- **Beat your best:** a flag on that road at the person's own longest streak of the year before, from 5 days up. The day the running one passes it:
+  the badge "New best", once a year, and a notice. Never a comparison with colleagues; they see the badge without the number. Works while the
+  Yearly season is on. The number is the one on the Year in review card.
+- **Drawn badges:** pictures for the built-in badges in the employee app, the same on every phone. A badge given by hand, and one whose emoji was
+  changed, keep the emoji.
+
+### Internal
+- `src/Achievements/{Road,Best,BadgeArt}.php`, `includes/trait-achievements-progress.php`; user meta `ews_best_streak`; the badge's definition
+  (`new-best`) is made when the first one is given. No schema change.
+
 ## 3.31.217
 ### Year in review (owner, 2026-12-24 and 25; docs/tasks/achievements-season.md)
 - New switch, off by default: **Year in review** (Achievements). From 1 to 31 January a card at the top of My Profile, for the person only: days

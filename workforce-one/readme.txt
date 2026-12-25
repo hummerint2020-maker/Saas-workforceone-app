@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.217
+Stable tag: 3.31.218
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.218 =
+* New, three switches, off by default (Achievements): progress to the next badge in My Profile; Beat your best, the person's own longest streak of the year before as a number to beat; and drawn badges in place of the emoji.
 
 = 3.31.217 =
 * New, off by default: Year in review. From 1 to 31 January My Profile opens with a card about the year that ended, and a button on the Dashboard points to it once.

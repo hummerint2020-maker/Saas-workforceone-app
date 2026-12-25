@@ -59,9 +59,10 @@ trait EWS_Achievements_Admin_Trait {
         $this->print_template('admin/achievements',[
             'enabled'=>$enabled,'season'=>(bool)$this->option('ews_achievements_season'),'season_from'=>$this->achievement_season_from()?:$this->achievement_season_next(),'year_card'=>(bool)$this->option('ews_achievements_year_card'),'year_next'=>YearCard::next(current_time('Y-m-d')),
             'year_preview'=>$enabled&&$this->current_employee()?add_query_arg('wfo_year_preview','1',$this->app_home_url()):'',
+            'progress_on'=>(bool)$this->option('ews_achievements_progress'),'best_on'=>$this->achievement_best_on(),'art_on'=>(bool)$this->option('ews_achievements_art'),
             'search'=>$search,'progress_type'=>$type,'stats'=>$stats,'rows'=>$rows,'employees'=>$employees,
             // Manual grants are stored as definitions too; they are not automatic achievements.
-            'automatic'=>array_values(array_filter($defs,function($d){return $d->rule_type!=='manual';})),
+            'automatic'=>array_values(array_filter($defs,function($d){return in_array($d->rule_type,['streak','swap_milestone'],true);})),
             'icons'=>ManualGrant::ICONS,'styles'=>ManualGrant::STYLES,
             'notice'=>ManualGrant::noticeMessage(sanitize_key($_GET['achievement_notice']??'')),
             'error'=>$error!==''?ManualGrant::errorMessage($error):null,
@@ -87,13 +88,14 @@ trait EWS_Achievements_Admin_Trait {
                 $this->audit('achievement_season_update','settings',0,$on?'on, first season '.(int)$this->option('ews_achievements_season_from'):'off');
             }
         }
-        // The same for the Year in review card (3.31.217).
-        if(!empty($_POST['year_card_shown'])){
-            $on=!empty($_POST['achievements_year_card']);
-            if($on!==(bool)$this->option('ews_achievements_year_card')){
-                update_option('ews_achievements_year_card',$on,false);
-                $this->audit('achievement_year_card_update','settings',0,$on?'enabled':'disabled');
-            }
+        // The same for the others: the Year in review card (3.31.217), the progress, Beat your best and the drawn badges (3.31.218).
+        foreach(['year_card'=>'ews_achievements_year_card','progress'=>'ews_achievements_progress','beat_best'=>'ews_achievements_beat_best','art'=>'ews_achievements_art'] as $k=>$option){
+            if(empty($_POST[$k.'_shown']))continue;
+            $on=!empty($_POST['achievements_'.$k]);
+            if($on===(bool)$this->option($option))continue;
+            update_option($option,$on,false);
+            if($k==='beat_best' && $on)delete_metadata('user',0,$this->achievement_best_key(),'',true);   // corrections made while it was off were not noticed
+            $this->audit('achievement_'.$k.'_update','settings',0,$on?'enabled':'disabled');
         }
         $this->achievements_admin_redirect(['achievement_notice'=>'saved']);
     }
