@@ -220,7 +220,6 @@
 .wfo-app .wfo-profile .wfo-yr h2,.wfo-app .wfo-profile .wfo-yr p{position:relative;max-width:calc(100% - 180px);color:#fff}
 .wfo-app .wfo-profile .wfo-yr h2{font-size:20px;font-weight:600;line-height:1.35}
 .wfo-app .wfo-profile .wfo-yr .wfo-yr-since{margin-top:2px;font-size:13px;opacity:.9}
-.wfo-app .wfo-profile .wfo-yr .wfo-yr-preview{margin-bottom:12px;padding:8px 12px;border-radius:var(--wfo-r-sm);background:rgba(255,255,255,.16);font-size:13px;font-weight:600}
 .wfo-app .wfo-profile .wfo-yr .wfo-yr-days{max-width:none;margin-top:22px}
 .wfo-yr-days strong{display:block;white-space:nowrap;font-size:clamp(64px,20vw,92px);font-weight:700;line-height:1;color:var(--wfo-hl)}
 .wfo-yr-days span{font-size:17px;font-weight:600}

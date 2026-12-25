@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T01:14:30+00:00\n"
+"POT-Creation-Date: 2026-12-25T01:21:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -5506,7 +5506,7 @@ msgstr ""
 #: includes/trait-schedule-change.php:299
 #: includes/trait-schedule-change.php:357
 #: includes/trait-whatsapp-approvals.php:115
-#: templates/app/achievements-year.php:27
+#: templates/app/achievements-year.php:26
 #, php-format
 msgid "%s day"
 msgid_plural "%s days"
@@ -14617,44 +14617,36 @@ msgstr[1] ""
 msgid "See your %d"
 msgstr ""
 
-#: templates/app/achievements-year.php:21
-msgid "Preview, only you see it. You have no attendance this year, so these are sample figures."
-msgstr ""
-
-#: templates/app/achievements-year.php:21
-msgid "Preview, only you see it."
-msgstr ""
-
 #. translators: %d: a year
-#: templates/app/achievements-year.php:22
+#: templates/app/achievements-year.php:21
 #, php-format
 msgid "Your %d"
 msgstr ""
 
 #. translators: %s: a date
-#: templates/app/achievements-year.php:23
+#: templates/app/achievements-year.php:22
 #, php-format
 msgid "Since %s"
 msgstr ""
 
 #. translators: %s: a date
-#: templates/app/achievements-year.php:24
+#: templates/app/achievements-year.php:23
 msgid "day present"
 msgid_plural "days present"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/app/achievements-year.php:27
+#: templates/app/achievements-year.php:26
 msgid "Longest streak"
 msgstr ""
 
 #. translators: %s: number of days
-#: templates/app/achievements-year.php:28
+#: templates/app/achievements-year.php:27
 msgid "Helped a colleague"
 msgstr ""
 
 #. translators: %s: number of times
-#: templates/app/achievements-year.php:28
+#: templates/app/achievements-year.php:27
 #, php-format
 msgid "%s time"
 msgid_plural "%s times"
@@ -14662,22 +14654,35 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of times
-#: templates/app/achievements-year.php:29
+#: templates/app/achievements-year.php:28
 msgid "Badges"
 msgstr ""
 
-#: templates/app/achievements-year.php:32
+#: templates/app/achievements-year.php:31
 msgid "Thank you for a full year."
 msgstr ""
 
-#: templates/app/achievements-year.php:32
-msgid "Thank you for your work this year."
+#. translators: %d: a year
+#: templates/app/achievements-year.php:31
+#, php-format
+msgid "Thank you for your work in %d."
 msgstr ""
 
 #. translators: %d: a year
-#: templates/app/achievements-year.php:32
+#: templates/app/achievements-year.php:31
 #, php-format
 msgid "Season %d is on."
+msgstr ""
+
+#. translators: %d: a year
+#: templates/app/achievements-year.php:33
+#, php-format
+msgid "Preview, only you see it. You have no attendance in %d, so these are sample figures."
+msgstr ""
+
+#. translators: %d: a year
+#: templates/app/achievements-year.php:33
+msgid "Preview, only you see it."
 msgstr ""
 
 #: templates/app/ai-summary-card.php:32

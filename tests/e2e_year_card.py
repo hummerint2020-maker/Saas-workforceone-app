@@ -12,15 +12,16 @@ import urllib.request  # noqa: E402
 
 PAGE = '/wp-admin/admin.php?page=ews31-achievements'
 HOME, PROFILE = '/app/', '/app/?ews_view=profile'
-RESET = ("foreach(['ews_achievements_year_card','wfo_test_year_card_today','ews_achievements_season','ews_achievements_season_from'] as $o)delete_option($o); "
-         "$wpdb->query(\"DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE '%ews_year_card'\");")
+OPTIONS = ['ews_working_days', 'ews_working_hours', 'ews_grace_period', 'ews_feature_achievements', 'ews_achievements_season', 'ews_achievements_season_from', 'ews_achievements_year_card']
+CLEAN = """foreach(['ews_time_logs','ews_schedule','ews_company_calendar','ews_schedule_swaps','ews_employee_achievements'] as $t)$wpdb->query("DELETE FROM {$p}$t");
+    $wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name='year.admin'"); $wpdb->query("DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE '%ews_year_card'"); delete_option('wfo_test_year_card_today');"""
 wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
-KEEP = php("echo wp_json_encode([get_option('ews_working_days'),get_option('ews_working_hours'),get_option('ews_grace_period'),get_option('ews_feature_achievements')]);").splitlines()[-1]
-php(RESET + "$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); copy('%s',$d.'/ews-e2e-year-card-mu.php');" % os.path.join(HERE, 'e2e_year_card_mu.php'))
-atexit.register(lambda: php("@unlink(WPMU_PLUGIN_DIR.'/ews-e2e-year-card-mu.php'); $k=json_decode(%s,true); foreach(['ews_working_days','ews_working_hours','ews_grace_period','ews_feature_achievements'] as $i=>$o)if($k[$i]===false)delete_option($o); else update_option($o,$k[$i],false); " % json.dumps(KEEP) + RESET))
+KEEP = php("$o=[]; foreach(json_decode('%s') as $k)$o[$k]=get_option($k); echo wp_json_encode($o);" % json.dumps(OPTIONS)).splitlines()[-1]
+php(CLEAN + "$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); copy('%s',$d.'/ews-e2e-year-card-mu.php');" % os.path.join(HERE, 'e2e_year_card_mu.php'))
+atexit.register(lambda: php("@unlink(WPMU_PLUGIN_DIR.'/ews-e2e-year-card-mu.php'); foreach(json_decode(%s,true) as $o=>$v)if($v===false)delete_option($o); else update_option($o,$v,false); " % json.dumps(KEEP) + CLEAN))
 php("""update_option('ews_feature_achievements',1,false); update_option('ews_working_days',[0,1,2,3,4],false);
-    update_option('ews_working_hours',['start'=>'09:00','normal_until'=>'17:00','end'=>'17:00'],false); update_option('ews_grace_period',10,false);
-    foreach(['ews_time_logs','ews_schedule','ews_company_calendar','ews_schedule_swaps','ews_employee_achievements'] as $t)$wpdb->query("DELETE FROM {$p}$t");""")
+    foreach(['ews_achievements_season','ews_achievements_season_from','ews_achievements_year_card'] as $o)delete_option($o);
+    update_option('ews_working_hours',['start'=>'09:00','normal_until'=>'17:00','end'=>'17:00'],false); update_option('ews_grace_period',10,false);""")
 eid, uid = ids()['eid'], ids()['uid']
 adm, emp = Session('admin', 'admin'), Session('emp1', 'emp1pass')
 DAY = """$day=function($d,$st='Office',$in='09:00:00',$out='17:00:00') use($wpdb,$p){ $wpdb->replace($p.'ews_schedule',['employee_id'=>%d,'work_date'=>$d,'status'=>$st]);
@@ -102,7 +103,7 @@ card()
 check('someone who opens My Profile first has seen it: no button after', button() == '' and meta() == '2026|2027-01-08|done', meta())
 php(DAY + "$day('2026-12-30'); $wpdb->delete($p.'ews_employee_achievements',['employee_id'=>%d]); $wpdb->query(\"DELETE FROM {$p}ews_schedule_swaps\"); $wpdb->query(\"DELETE FROM {$p}ews_time_logs WHERE work_date<'2026-03-10'\"); $wpdb->query(\"DELETE FROM {$p}ews_schedule WHERE work_date<'2026-03-10'\");" % eid)
 c = card()
-check('someone who started in March: since that day; a figure of 0 is left out; a day corrected afterwards counts at once', 'Since ' in c and 'March 10, 2026' in c and '7 days present' in c and 'Helped' not in c and 'Badges' not in c and 'your work this year' in c, c)
+check('someone who started in March: since that day; a figure of 0 is left out; a day corrected afterwards counts at once', 'Since ' in c and 'March 10, 2026' in c and '7 days present' in c and 'Helped' not in c and 'Badges' not in c and 'Thank you for your work in 2026.' in c, c)
 php("$wpdb->query(\"DELETE FROM {$p}ews_time_logs WHERE work_date<'2027-01-01'\"); $wpdb->query(\"DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE '%ews_year_card'\");")
 check('no attendance in the year: no card and no button, and not read again that day', card() == '' and button() == '' and meta() == '2026|2027-01-08|none', meta())
 php(DAY + "$day('2026-12-29');")
@@ -110,20 +111,29 @@ check('...a day approved since: the button comes the next day', button() == '')
 at('2027-01-09')
 check('...', button() != '' and meta() == '2026|2027-01-09|open' and '1 day present' in card(), meta())
 
+# Attendance switched off for them: not in the reports, no card. An unreadable plan saves nothing.
+php("$wpdb->update($p.'ews_employees',['attendance_enabled'=>0],['id'=>%d]); $wpdb->query(\"DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE '%%ews_year_card'\");" % eid)
+check('someone whose attendance is switched off has neither', button() == '' and card() == '')
+php("$wpdb->update($p.'ews_employees',['attendance_enabled'=>1],['id'=>%d]); $wpdb->query(\"DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE '%%ews_year_card'\"); $wpdb->query(\"DELETE FROM {$p}ews_schedule\");" % eid)
+check('attendance with no plan that could be read: nothing shown and nothing saved', button() == '' and meta() == '', meta())
+
 # The administrator's preview, before January.
 at('2026-12-25')
 php("delete_option('ews_achievements_year_card'); $wpdb->query(\"DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE '%ews_year_card'\");")
 check('an employee cannot preview', button(path='/app/?wfo_year_preview=1') == '' and card(path=PROFILE + '&wfo_year_preview=1') == '')
-A = php("$u=get_user_by('login','admin'); $id=(int)$wpdb->get_var(\"SELECT id FROM {$p}ews_employees WHERE wp_user_id={$u->ID}\"); if(!$id){$wpdb->insert($p.'ews_employees',['name'=>'Year Admin','domain_name'=>'year.admin','wp_user_id'=>$u->ID,'active'=>1]);} echo $id?'there':'made';").splitlines()[-1]
+aid = int(php("$u=get_user_by('login','admin'); $wpdb->insert($p.'ews_employees',['name'=>'Year Admin','domain_name'=>'year.admin','wp_user_id'=>$u->ID,'active'=>1,'attendance_enabled'=>1]); echo $wpdb->insert_id;").splitlines()[-1])
 st, page, _ = adm.req(PAGE)
 m = re.search(r'href="([^"]*wfo_year_preview=1[^"]*)"', page)
 link = m.group(1).replace('&#038;', '&').replace('&amp;', '&') if m else ''
 b = button(adm, link[link.index('/app'):] if '/app' in link else '/none')
-c = card(adm, b[b.index('/app'):].split('#')[0]) if b else ''
-check('the administrator previews it from the Achievements page: the button, then the card, only theirs and nothing saved', 'wfo_year_preview=1' in b and 'only you see it' in c and 'days present' in c
+P = b[b.index('/app'):].split('#')[0] if b else '/none'
+c = card(adm, P)
+note = adm.req(P)[1]
+check('the administrator previews it from the Achievements page: the button, then the card, only theirs and nothing saved', 'wfo_year_preview=1' in b and 'only you see it. You have no attendance in 2026, so these are sample figures' in note and '221 days present' in c
       and int(q("SELECT COUNT(*) c FROM {$wpdb->usermeta} WHERE meta_key LIKE '%%ews_year_card'")[0]['c']) == 0, (link, b, c))
-if A == 'made':
-    php("$wpdb->query(\"DELETE FROM {$p}ews_employees WHERE domain_name='year.admin'\");")
+php(DAY.replace("'employee_id'=>%d" % eid, "'employee_id'=>%d" % aid) + "$day('2026-03-01'); $day('2026-03-02');")
+c = card(adm, P)
+check('...with their own figures when they have any', '2 days present' in c and 'Longest streak 2 days' in c and 'sample' not in adm.req(P)[1], c)
 php("update_option('ews_achievements_year_card',1,false); update_option('ews_feature_achievements',0,false);")
 at('2027-01-05')
 check('Achievements off: neither the card nor the button', card() == '' and button() == '')

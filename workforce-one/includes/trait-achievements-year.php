@@ -31,17 +31,20 @@ trait EWS_Achievements_Year_Trait {
      */
     private function achievement_year_figures($employee_id,$year){
         global $wpdb;
+        $nothing=['days'=>0,'streak'=>0,'helped'=>0,'since'=>''];
+        if(!$this->employee_attendance_enabled((int)$employee_id))return $nothing;   // as in the reports
         $eid=(int)$employee_id;$from=$year.'-01-01';$to=$year.'-12-31';
         $working=array_map('intval',(array)$this->option('ews_working_days'));
         [$plan,$events]=$this->achievement_days_read([$eid],$from,$to);
-        if($wpdb->last_error!=='')return null;
-        $plan=$plan[$eid]??[];$events=$events[$eid]??[];$holidays=$this->company_leave_dates($from,$to);
+        $failed=$wpdb->last_error!=='';
+        $plan=array_map('trim',$plan[$eid]??[]);$events=$events[$eid]??[];$holidays=$this->company_leave_dates($from,$to);
+        if($failed || $wpdb->last_error!=='' || ($events && !$plan))return null;   // events of a year with no plan at all: the plan was not read
         $days=0;
         foreach($events as $date=>$e){
             $type=isset($e['in'],$plan[$date])?$this->schedule_type_config($plan[$date]):null;
             if($type && YearCard::present($date,$working,isset($holidays[$date]),(string)$type['attendance_rule'],!empty($type['requires_sign_in'])))$days++;
         }
-        if(!$days)return ['days'=>0,'streak'=>0,'helped'=>0,'since'=>''];
+        if(!$days)return $nothing;
         $known=array_merge(array_keys($plan),array_keys($events));
         $state=$this->achievement_day_state($eid,$plan,$events,$holidays,true,function()use($eid){$this->shift_prime_people([$eid]);},true);
         return ['days'=>$days,'streak'=>StreakRules::longest($from,min($to,current_time('Y-m-d')),$working,$state),

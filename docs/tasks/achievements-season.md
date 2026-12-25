@@ -307,3 +307,12 @@ colleagues. Own switch, off. 2026's record must be worked out with the corrected
 holiday ended the streak). Mockup first.
 
 Not taken up: Team Challenges and The Comeback (ideas of the 2026-12-25 review).
+
+### Release 2: the review (2026-12-25, read-only), all fixed
+
+- The closing line and the preview said "this year" about the year that ended: both name the year now.
+- Someone whose attendance is switched off got a card, though the reports leave them out: no card, no button.
+- A failed read of the plan was taken for "no attendance": nothing is shown and nothing is saved.
+- An untrimmed type name in the plan is read as the reports read it. The preview's note is under the card, at full width.
+- The e2e puts back everything it changes, and previews with real figures too.
+- Different from the design: the first Dashboard of the year costs about 8 reads, once for each person, not 4.

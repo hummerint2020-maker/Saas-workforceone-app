@@ -15361,8 +15361,8 @@ msgstr "الإنجازات"
 msgid "Thank you for a full year."
 msgstr "شكرًا على سنة كاملة."
 
-msgid "Thank you for your work this year."
-msgstr "شكرًا على عملك هذا العام."
+msgid "Thank you for your work in %d."
+msgstr "شكرًا على عملك في %d."
 
 msgid "Season %d is on."
 msgstr "بدأ موسم %d."
@@ -15370,5 +15370,5 @@ msgstr "بدأ موسم %d."
 msgid "Preview, only you see it."
 msgstr "معاينة لا يراها غيرك."
 
-msgid "Preview, only you see it. You have no attendance this year, so these are sample figures."
-msgstr "معاينة لا يراها غيرك. ليس لديك حضور هذا العام، لذلك هذه أرقام للتوضيح."
+msgid "Preview, only you see it. You have no attendance in %d, so these are sample figures."
+msgstr "معاينة لا يراها غيرك. ليس لديك حضور في %d، لذلك هذه أرقام للتوضيح."
