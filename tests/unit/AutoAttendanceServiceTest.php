@@ -262,4 +262,34 @@ final class AutoAttendanceServiceTest extends TestCase
         $this->assertCount(2, $this->w->logs->rows);
         $this->assertNotContains('lock 7 5', $this->w->log);
     }
+
+    public function testTheDayOfAnAutomaticSignOutIsHandedOverOnceAfterEverything(): void
+    {
+        $this->w->employee(8, 'Mona', 80);
+        $this->w->days->add(8, self::DAY, 'Office');
+        $this->w->employee(9, 'In only', 90);
+        $this->w->days->add(9, self::DAY, 'Office');
+        $this->w->rules->add(7, 'weekly', null, '09:00', '17:00');
+        $this->w->rules->add(9, 'weekly', null, '09:00', null);
+        $this->w->rules->add(8, 'one_time', self::DAY, '09:00', '17:00');
+        $this->svc()->tick(self::DAY, '2026-10-29', '17:30');
+        $this->assertSame(['dayClosed 7,8 ' . self::DAY], array_values(preg_grep('/dayClosed/', $this->w->log)), 'one call for the day, not for a Sign In alone');
+        $this->assertSame('dayClosed 7,8 ' . self::DAY, end($this->w->log), 'after the last lock was given back');
+        $this->w->log = [];
+        $this->svc()->tick(self::DAY, '2026-10-29', '17:35');
+        $this->assertSame([], preg_grep('/dayClosed/', $this->w->log), 'nothing recorded, nothing to give');
+    }
+
+    public function testTheBulkSignOutHandsOverOnlyThoseItSignedOut(): void
+    {
+        $this->w->logs->add(1, 7, self::DAY, 'sign_in', self::DAY . ' 08:00:00', ['user_id' => '70', 'scheduled_status' => 'Office']);
+        $this->w->employee(8, 'Off');
+        $this->w->attendanceOff[8] = true;
+        $this->w->logs->add(2, 8, self::DAY, 'sign_in', self::DAY . ' 08:00:00', ['user_id' => '0', 'scheduled_status' => 'Office']);
+        $this->svc()->bulkSignOut(self::DAY, self::DAY . ' 17:00:00');
+        $this->assertSame(['dayClosed 7 ' . self::DAY], array_values(preg_grep('/dayClosed/', $this->w->log)));
+        $this->w->log = [];
+        $this->svc()->bulkSignOut(self::DAY, self::DAY . ' 17:05:00');
+        $this->assertSame([], preg_grep('/dayClosed/', $this->w->log));
+    }
 }

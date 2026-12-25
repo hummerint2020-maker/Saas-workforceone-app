@@ -206,7 +206,7 @@ final class AttendanceService
             return AttendanceResult::failure($type === AttendanceCommand::SIGN_IN ? SignInRules::ALREADY_SIGNED_IN : SignInRules::ALREADY_SIGNED_OUT, ['bounds' => null, 'employee_id' => $eid]);
         }
         $classification = $type === AttendanceCommand::SIGN_IN ? $c->classify($now, $eid) : '';
-        if ($type === AttendanceCommand::SIGN_OUT) $c->evaluateAchievements($eid, $c->attendanceDay($eid));
+        if ($type === AttendanceCommand::SIGN_OUT) $c->evaluateAchievements($eid, $day);   // the day just closed, not asked again: after this Sign Out it may be the next one (3.31.216)
         // The audit row's id is the last insert, as before 3.31.46 (after an achievement award that is the award's notification).
         $c->audit('time_' . $type, 'time_log', $c->lastInsertId(), $emp->name . ' / ' . $sch->status . ' / ' . $now . ' / ' . $classification
             . ' / face_verified=' . ($cmd->faceOk ? 'yes' : 'no') . ' / source=' . ($cmd->source !== null ? $cmd->source : ($cmd->qrKiosk ? 'qr_kiosk_' . (int) $cmd->qrKiosk['id'] : 'normal')));

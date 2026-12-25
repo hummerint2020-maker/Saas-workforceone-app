@@ -3,7 +3,7 @@
   "files": {
     "workforce-one/employee-schedule-manager.php": 14,
     "workforce-one/includes/trait-achievements-admin.php": 1,
-    "workforce-one/includes/trait-achievements.php": 6,
+    "workforce-one/includes/trait-achievements.php": 3,
     "workforce-one/includes/trait-admin-dashboard.php": 23,
     "workforce-one/includes/trait-admin-requests.php": 4,
     "workforce-one/includes/trait-api-auth.php": 2,

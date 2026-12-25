@@ -381,7 +381,11 @@ private function ensure_break_schema(){
             ) {$c};");
         }
 
-        private function ews_schema_target(){ return '3.31.169'; }   // 3.31.169: Schedule change requests: ews_schedule_change_requests, ews_schedule_change_days; the Schedule Change workflow row
+        /** @var string[] errors a step kept itself, because its later queries clear $wpdb->last_error */
+        private $ews_step_errors=[];
+
+        private function ews_schema_target(){ return '3.31.216'; }   // 3.31.216: Achievements by year: ews_employee_achievements.period and its key
+        // 3.31.169: Schedule change requests: ews_schedule_change_requests, ews_schedule_change_days; the Schedule Change workflow row
         // 3.31.166: System messages: the new capability ews_manage_messages reaches the roles (no table change)
         // 3.31.162: Company holidays are not leave days: ews_leave_holiday_refunds, ews_leave_requests.holidays_skipped
         // 3.31.161: Leave return: leave change rounds (ews_leave_changes), approval rounds (ews_approval_requests.entity_round), snapshot day key
@@ -427,7 +431,7 @@ private function ensure_break_schema(){
             /* Existing schema routines are retained; they now run only once
                when the plugin schema version changes. Each one's database errors are collected
                (3.31.92): the version is marked done only when every step worked. */
-            $failed=[];
+            $failed=[];$this->ews_step_errors=[];
             $step=function($name,callable $fn)use($wpdb,&$failed){
                 $wpdb->last_error='';
                 $fn();
@@ -450,6 +454,8 @@ private function ensure_break_schema(){
             $this->repair_stale_location_integrity();
             // And what the steps were for is there: the core tables and the columns added to them later.
             foreach(\WorkforceOne\Support\SchemaCheck::missing($this->ews_schema_tables(),$this->ews_schema_columns()) as $m)$failed[]='missing '.$m;
+            foreach($this->ews_step_errors as $m)$failed[]=$m;
+            foreach(\WorkforceOne\Support\SchemaCheck::wrongKeys($this->ews_schema_keys()) as $m)$failed[]=$m;
             if($failed){
                 // Not marked done: tried again in 10 minutes, and the administrator is told what failed.
                 update_option('ews_schema_failed',['at'=>current_time('mysql'),'target'=>$target,'errors'=>array_slice($failed,0,10)],false);
@@ -476,6 +482,19 @@ private function ensure_break_schema(){
                 // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix, columns and definitions from fixed lists in the code
                 $out[$t]=$wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$full))===$full?array_map('strtolower',(array)$wpdb->get_col("SHOW COLUMNS FROM {$full}",0)):[];
                 // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            }
+            return $out;
+        }
+
+        /** The key names of the tables SchemaCheck::KEYS looks at (none on SQLite, whose keys are not swapped). @return array<string,string[]> */
+        private function ews_schema_keys(){
+            global $wpdb;
+            $out=[];
+            if(defined('DB_ENGINE') && DB_ENGINE==='sqlite')return $out;
+            foreach(array_keys(\WorkforceOne\Support\SchemaCheck::KEYS) as $t){
+                $full=$wpdb->prefix.$t;
+                // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- schema upkeep on the plugin's own tables: names from $wpdb->prefix and a fixed list
+                if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$full))===$full)$out[$t]=(array)$wpdb->get_col("SHOW INDEX FROM {$full}",2);
             }
             return $out;
         }

@@ -283,6 +283,7 @@ trait EWS_Swap_Trait {
                 $applied=$this->swap_apply($r);
                 return $applied===true?true:['error'=>$applied];
             },'busy');
+            if($out==='approved')$this->achievement_swap_approved((int)$r->target_employee_id);   // off the lock
             if($out==='awaiting'||$out==='approved')return $out;
             if($out!==true)return is_array($out)?(string)$out['error']:(string)$out;
             $this->achievement_evaluate_swap_acceptance((int)$r->target_employee_id,(int)$r->requester_employee_id,(int)$id);
@@ -311,8 +312,7 @@ trait EWS_Swap_Trait {
     /**
      * Decision taken from the wp-admin Requests page. Returns a Hub outcome; the caller redirects. With levels the administrator
      * decides the current level only, as for leave and overtime (3.31.120): the decision and, on the last level, the exchange are
-     * one transaction, so a schedule changed since the request leaves the level open. Unlike a peer acceptance it does not count
-     * towards collaboration achievements.
+     * one transaction, so a schedule changed since the request leaves the level open.
      */
     private function swap_admin_decide($id,$decision){
             global $wpdb;$table=$this->ensure_swap_schema();
@@ -355,6 +355,7 @@ trait EWS_Swap_Trait {
             $type=$approve?'success':'warning';
             $this->swap_notify($this->swap_employee_user_id($r->requester_employee_id),$title,$approve?__('Your schedule swap was completed by an administrator.','workforce-one'):__('Your schedule swap request was rejected by an administrator.','workforce-one'),$type,$id,true,$this->swap_requester_url());   // pushed like every other decision (3.31.156, SW-m)
             $this->swap_notify($this->swap_employee_user_id($r->target_employee_id),$title,$approve?__('Your schedule has been updated after an administrator approved a swap.','workforce-one'):__('A schedule swap offered to you was rejected by an administrator.','workforce-one'),$type,$id,true);
+            if($approve)$this->achievement_swap_approved((int)$r->target_employee_id);
         }
 
     /** Pending swaps for the wp-admin Requests page. */
@@ -476,7 +477,7 @@ trait EWS_Swap_Trait {
             if(!$ar||!$this->approval_can_act((int)$ar->id))return 'access';
             if($decision==='approve'){$past=SwapRules::checkNotPast((string)$r->work_date,current_time('Y-m-d'));if($past)return $past;}
             $out=$this->swap_manager_decision($r,$ar,$decision,(string)$note,$posted);
-            if($out==='approved'){$this->swap_approved_after($r);return 'approved';}
+            if($out==='approved'){$this->swap_approved_after($r);$this->achievement_swap_approved((int)$r->target_employee_id);return 'approved';}
             if($out==='rejected'){$this->swap_rejected_after($r);return 'rejected';}
             if($out!=='advanced')return $out;
             $this->swap_notify_approver($this->approval_find_request('shift_swap','schedule_swap',$id),$r);
