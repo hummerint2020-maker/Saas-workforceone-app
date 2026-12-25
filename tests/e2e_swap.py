@@ -19,6 +19,7 @@ def seed():
     wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
     out = php("""
         $wpdb->query("DELETE FROM {$p}ews_schedule_swaps");
+        update_option('ews_feature_achievements',1,false);   // the colleague's badge at the final approval
         $wpdb->query("UPDATE {$p}ews_approval_workflows SET active=0 WHERE workflow_key='shift_swap'");   // the colleague alone decides until a test sets levels
         $wpdb->query("DELETE FROM {$p}ews_departments");
         $wpdb->insert($p.'ews_departments',['name'=>'Ops','code'=>'ops','active'=>1]); $d1=$wpdb->insert_id;
