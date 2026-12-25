@@ -265,3 +265,37 @@ day, so a streak ended since lost its badge (it now goes through `achievement_da
 badge and a notice (none now); a failure while giving a badge can no longer hide a saved decision or stop the others of a batch (an audit row
 instead); what many people already have is one read; nothing is read while the feature is off. Known: the first automatic Sign Outs after the
 update may give people who never sign out themselves up to four badges each.
+
+---
+
+## Release 2 (3.31.217): the Year in review card and the one-time button
+
+Owner, 2026-12-25: "ضيف Beat Your Best للخطة وابدأ الكارت الاحتفالي". Beat Your Best comes with the progress to the next badge (below).
+
+### Design (base 3.31.216; replaces §5's "My 2026")
+
+- **Rules (pure), `src/Achievements/YearCard.php`:** `endedYear($today)` (the year before, in January only), `next($today)` for the admin page,
+  `button($today,$state)` = show | ask | no and `stamp()`, `present()`, `since()`. `StreakRules::longest()`.
+- **Figures** are read when My Profile opens in January, about 4 indexed reads for one person; nothing is cached, so a December correction shows at once.
+  - Days present = Present + Late of the reports. Helped = swaps the person accepted, completed in the year. Badges = the year's awards.
+  - "Since <date>" when the first planned day or event is after 31 January. No day present: no card and no button.
+- **Seen:** user meta `ews_year_card` = `2026|2027-01-03|open`, `|done` or `|none` (WordPress has read the user's meta already: no query, right on
+  every device). Nothing yet: work out the figures and stamp `open` or `none`. `open` the same day: show. Later: no. `done` is stamped when the
+  person's own My Profile renders the card, so a tap, no JavaScript and starting on My Profile are all right. A prefetch writes nothing.
+- **The button** is a link to `My Profile#wfo-year`, after `$occasion['over']`, above the phone bar, under the falling snow and the moment
+  (z-index 9970); hidden while the offline bar shows, and in print.
+- **The card** is first in `.wfo-profile` (`templates/app/achievements-year.php`), colours `--wfo-hero` / `--wfo-hl`; the badges' names for a screen
+  reader. A figure of 0 is left out.
+- **Switch** `ews_achievements_year_card`, off, on the Achievements page with a `year_card_shown` field and the dates it shows. Turned on in June
+  it waits for January. With Achievements off, no card.
+- **Off:** no query, no write, the same HTML. Golden: nothing differs.
+- **Date in tests:** one filter, `ews_year_card_today`, asked only when the switch is on; set by a test-only mu-plugin.
+- No schema change. An error never stops the Dashboard: caught, audited, no button.
+
+### Beat Your Best (planned, with "how far to the next badge")
+
+The person against their own longest streak of the year before ("your best in 2026: 23 days; one more makes a new record"). Not a comparison with
+colleagues. Own switch, off. 2026's record must be worked out with the corrected rules, or the target is not fair (a late day counted then, a
+holiday ended the streak). Mockup first.
+
+Not taken up: Team Challenges and The Comeback (ideas of the 2026-12-25 review).
