@@ -5,8 +5,8 @@ if (!defined('ABSPATH')) exit;
 
 /**
  * AI on reports, call 2 (docs/tasks/ai-reports.md §7): Gemini's paragraph is kept only when every number in it is one the plugin
- * sent (a value, a part of a date sent, or a small counting number). Otherwise it is withheld and only the plugin's own table is
- * shown. The text is cleaned (Gemini::cleanText) and always printed escaped.
+ * sent (a value, a small counting number, or a part of a date sent where it is written as a date: 3.31.202). Otherwise it is withheld
+ * and only the plugin's own table is shown. The text is cleaned (Gemini::cleanText) and always printed escaped.
  *
  * Pure: no WordPress calls.
  */
@@ -102,12 +102,13 @@ final class ReportAnswer
 
     /**
      * Every number the plugin sent (the values anywhere in $data, the year, month and day of the dates in it, a value's absolute)
-     * plus the counting numbers 0..SMALL unless $small is false. @param mixed $data @return array<string,true>
+     * plus the counting numbers 0..SMALL: for a question the AI asks or suggests, where a date is not a figure. An answer's numbers
+     * are checked against figures(). @param mixed $data @return array<string,true>
      */
-    public static function allowed($data, bool $small = true): array
+    public static function allowed($data): array
     {
         $out = [];
-        if ($small) for ($i = 0; $i <= self::SMALL; $i++) $out[(string) $i] = true;
+        for ($i = 0; $i <= self::SMALL; $i++) $out[(string) $i] = true;
         $walk = function ($v) use (&$walk, &$out) {
             if (is_array($v)) { foreach ($v as $k => $x) { if (is_string($k)) $walk($k); $walk($x); } return; }
             if (is_int($v) || is_float($v)) { $out[self::canon((string) abs($v))] = true; return; }
@@ -120,6 +121,29 @@ final class ReportAnswer
         };
         $walk($data);
         return $out;
+    }
+
+    /**
+     * The figures the plugin sent: every number in $data that is not a part of a date (3.31.202), plus the counting numbers 0..SMALL
+     * unless $small is false. @param mixed $data @return array<string,true>
+     */
+    public static function figures($data, bool $small = true): array
+    {
+        $out = [];
+        if ($small) for ($i = 0; $i <= self::SMALL; $i++) $out[(string) $i] = true;
+        $walk = function ($v) use (&$walk, &$out) {
+            if (is_array($v)) { foreach ($v as $k => $x) { if (is_string($k)) $walk($k); $walk($x); } return; }
+            if (is_int($v) || is_float($v)) { $out[self::canon((string) abs($v))] = true; return; }
+            if (is_string($v)) foreach (self::numbers(WrittenDates::withoutAny($v)) as $n) $out[$n] = true;
+        };
+        $walk($data);
+        return $out;
+    }
+
+    /** True when every number in $text is a figure sent, or a part of a date sent that is written as a date. @param mixed $data */
+    public static function figuresOk(string $text, $data, bool $small = true): bool
+    {
+        return self::numbersOk(WrittenDates::without($text, WrittenDates::sent($data)), self::figures($data, $small));
     }
 
     /** True when every number in $text is allowed. @param array<string,true> $allowed */
@@ -139,12 +163,12 @@ final class ReportAnswer
         if ($json === null || !is_string($json[$field] ?? null)) return ['text' => '', 'status' => 'unreadable'];
         $text = Gemini::cleanText($json[$field], $max);
         if ($text === '') return ['text' => '', 'status' => 'unreadable'];
-        if (!self::numbersOk($text, self::allowed($sent))) return ['text' => '', 'status' => 'withheld'];
+        if (!self::figuresOk($text, $sent)) return ['text' => '', 'status' => 'withheld'];
         return ['text' => $text, 'status' => 'ok'];
     }
 
     /**
-     * Call 2's answer with its points (3.31.201). The answer is checked as read() always did; each point is checked on its own and
+     * Call 2's answer with its points (3.31.201). The answer is checked by read(); each point is checked on its own and
      * only that point is left out when it fails, so one wrong figure no longer costs the whole explanation.
      * @param array<string,mixed>|null $json @param array<string,mixed> $sent
      * @return array{text:string,points:list<string>,status:string}
@@ -155,14 +179,13 @@ final class ReportAnswer
         $r = self::read($json, $sent);
         $out = ['text' => $r['text'], 'points' => [], 'status' => $r['status']];
         if ($r['status'] !== 'ok') return $out;
-        $allowed = self::allowed($sent);
         $seen = [ReportQueries::normaliseName($r['text']) => true];
         foreach ((array) ($json['points'] ?? []) as $p) {
             if (count($out['points']) >= self::MAX_POINTS) break;
             if (!is_string($p)) continue;
             $p = trim((string) preg_replace('/^\s*(?:[-*•–]|\d+[.)])\s+/u', '', (string) preg_replace('/\s+/u', ' ', Gemini::cleanText($p, self::MAX_POINT))));
             $key = ReportQueries::normaliseName($p);
-            if (mb_strlen($p) < 4 || isset($seen[$key]) || !self::numbersOk($p, $allowed) || !self::namedNumbersOk($p, $sent)) continue;
+            if (mb_strlen($p) < 4 || isset($seen[$key]) || !self::figuresOk($p, $sent) || !self::namedNumbersOk($p, $sent)) continue;
             $seen[$key] = true;
             $out['points'][] = $p;
         }
@@ -171,7 +194,8 @@ final class ReportAnswer
 
     /**
      * A point that names people in the rows: every number in it is in one of their rows, in a fact about them alone, or a total. So "Ali
-     * was late 4 times" is left out when his row says 6 and 4 is someone else's. A point that names nobody is not checked here.
+     * was late 4 times" is left out when his row says 6 and 4 is someone else's. The period's dates only as dates (3.31.202). A point
+     * that names nobody is not checked here.
      * @param array<string,mixed> $sent
      */
     public static function namedNumbersOk(string $point, array $sent): bool
@@ -202,8 +226,7 @@ final class ReportAnswer
         foreach (['totals', 'previous', 'headline', 'filter', 'period', 'period_label', 'rows_total'] as $k) if (isset($sent[$k])) $about[] = $sent[$k];
         // The names' own digits ("Ali 2") are not figures.
         $about[] = array_keys($names);
-        $allowed = self::allowed($about, false);
-        return self::numbersOk($point, $allowed);
+        return self::figuresOk($point, $about, false);
     }
 
     private static function canon(string $n): string

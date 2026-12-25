@@ -54,8 +54,27 @@ No key was available: the instructions were not run against Gemini or Groq. `tes
 made-up company; the owner can run it from the Actions tab ("AI evaluation", answers = yes) with the evaluation key in the
 repository's secrets.
 
-### Known gap in the number check (found 2026-12-24)
-The check allows the parts of the dates sent, so a wrong figure that equals the report's day of the month, month or year passes: on a
-report for 17 December, "late 17 times" is shown. In the main sentence this is as old as the check (the owner, 2026-11-29: "سيبها حاليا");
-since 3.31.201 it also holds for a point beside a name (`namedNumbersOk()` allows `period` and `period_label`). The table under it is always the
-plugin's own. Possible fix, not made: allow those numbers only inside a written date. The owner decides.
+## 3.31.202: a date's numbers count only as a date
+Found 2026-12-24 by a test; the owner, the same day: "وجهّز الإصدار". The check allowed the parts of the dates sent, so a wrong figure equal to the
+report's day, month or year passed: on a report for 17 December, "late 17 times" was shown. In the main sentence this was as old as the
+check (the owner, 2026-11-29: "سيبها حاليا"); since 3.31.201 also in a point beside a name. The table was always right.
+
+- `WrittenDates` (pure): the dates sent (ISO, and those written by `Wording` in labels and facts), and a text without them. Read as
+  dates: ISO; day(s) then month, with or without the year, Arabic or English, ranges too; the month first in English only where the
+  number cannot be a count ("on December 17", "December 17th", "December 17, 2026", never "in December 17 people"); 17/12; "يوم ١٧",
+  "the 17th", "in 2026", "شهر ١٢" when no counted word follows ("كل يوم ١٧ موظف" is a count).
+- `ReportAnswer::figures()` and `figuresOk()`: the numbers sent without the dates' parts. Used by `read()` (the main sentence and the
+  weekly summary), each point and `namedNumbersOk()` (dates of the period, the person's row and facts only).
+- `allowed()` stays for call 1's clarifying question and suggestion: a question about a date states no figure.
+- A date taken out leaves a mark, not a space, and the days of a range must go up: "يوم ١٧ ديسمبر ١٧ اتأخروا" and "17 – 17 December" keep
+  their count (review).
+- A date the patterns do not know has its numbers checked as figures: the words are then withheld and the plugin's own are shown. It
+  fails on the safe side.
+- Not changed: 0 to 10 are always allowed in the main sentence and in a point that names nobody ("two of them"), so a wrong small
+  number there is not caught.
+- Known limit: a count written straight after a date word, with no counted word after it ("يوم ١٧ اتأخروا" for 17 people), reads as the
+  date. A sentence cannot be told apart there.
+
+**Review (read-only, 2026-12-24):** 6 findings. Fixed: the count after a removed date (1), month-first English dates (2), other date
+forms (3), a count read as the start of a range (4), more counted words (5). Not changed: a number in a name beside a month word (6),
+which is taken out of the data and of the text alike.

@@ -167,6 +167,46 @@ final class AiAnswersTest extends TestCase
         $this->assertNull(F::before('custom', '2026-12-03', '2026-12-09'));
     }
 
+    /** 3.31.202: the report's day, month and year are allowed only where they are written as a date. */
+    public function testADatesNumbersCountOnlyAsADate(): void
+    {
+        $day = ['period' => ['start' => '2026-12-17', 'end' => '2026-12-17'], 'period_label' => 'Thursday 17 December 2026', 'rows' => [['name' => 'Lina Late', 'late' => 1, 'late_minutes' => 50]], 'facts' => ['1 of 7 employees was late on Thursday 17 December 2026.']];
+        $month = ['period' => ['start' => '2026-12-11', 'end' => '2026-12-24'], 'period_label' => '١١–٢٤ ديسمبر ٢٠٢٦', 'late' => 31];
+        $across = ['period' => ['start' => '2026-11-28', 'end' => '2026-12-13'], 'late' => 40];
+        $ok = [
+            [$day, ['Lina was late on 17 December, 50 min.', 'Thursday 17 December 2026: 50 min.', 'On December 17, 50 min late.', 'December 17, 2026: 50 min.', 'December 17th was the day.', 'the 17th of December', 'on the 17th', 'Dec. 17, 2026',
+                'on 2026-12-17: 50', 'on 17/12/2026', 'on 12/17/2026', 'يوم 17/12', 'ليلى اتأخرت ٥٠ دقيقة يوم ١٧ ديسمبر.', 'ليلى اتأخرت يوم ١٧.', '١٧ من ديسمبر', 'في ديسمبر ٢٠٢٦', 'in 2026', 'خلال سنة ٢٠٢٦', 'في شهر ١٢',
+                'The lowest day was Thursday, December 17 (50).', 'December 17 was the day.', 'It was December 17', 'أقل يوم كان الخميس ١٧ (٥٠).', '17-12-2026', '2026/12/17', '١٧ / ١٢ / ٢٠٢٦', 'يوم ١٧ من الشهر', 'the 17th of the month']],
+            [$month, ['31 late in 11–24 December 2026', '11-24 December', 'from December 11 to December 24', 'between 11 and 24 December', '٣١ تأخير في ١١–٢٤ ديسمبر ٢٠٢٦', 'من ١١ لـ٢٤ ديسمبر', 'من ١١ إلى ٢٤ ديسمبر', 'من يوم ١١ لحد يوم ٢٤ ديسمبر',
+                'between December 11 and 24', 'December 11–24', 'من ١١ وحتى ٢٤ ديسمبر', 'من يوم ١١ لـ٢٤', "11\u{2011}24 December", '١١ـ٢٤ ديسمبر']],
+            [$across, ['40 in 28 November – 13 December 2026', 'from 28 November to 13 December', 'من ٢٨ نوفمبر لـ١٣ ديسمبر ٢٠٢٦']],
+        ];
+        $no = [
+            [$day, ['Lina was late 17 times.', 'ليلى اتأخرت ١٧ مرة', '17 people were late', 'late 12 times', 'late 2026 times', 'ليلى اتأخرت ١٧ مرة يوم ١٧ ديسمبر', 'In December 17 people were late', 'في ديسمبر ١٧ موظف اتأخروا', 'كل يوم ١٧ موظف', 'every day 17 left',
+                'for the 17th time', '17%', '12/17 of them', 'شهر ١٢ مرة', '17 may have been late', 'on 18 December', 'on 17 November', 'on 17 December 2025', 'يوم ١٨ ديسمبر',
+                // The review: a date taken out never joins the word before it to the number after it; a count is not the start of a range.
+                'يوم ١٧ ديسمبر ١٧ اتأخروا', 'يوم ١٧/١٢ ١٧ اتأخروا', 'day 17 December 17 were late', 'Late arrivals: 17 – 17 December 2026', 'On December 17 of them were late', 'يوم ١٧ من الموظفين اتأخروا', 'the 17th consecutive late day', 'a total of 2026 sign-ins', 'In December 17.']],
+            [$month, ['24 to 11 December', 'من يوم ١١ لـ٢٥', '24 late in 11–24 December', '١١ اتأخروا', 'من ١١ لـ٢٥ ديسمبر', '11–24 people']],
+        ];
+        foreach ($ok as [$sent, $texts]) foreach ($texts as $t) $this->assertTrue(A::figuresOk($t, $sent), $t);
+        foreach ($no as [$sent, $texts]) foreach ($texts as $t) $this->assertFalse(A::figuresOk($t, $sent), $t);
+        $this->assertTrue(A::figuresOk('17 were late on 17 December', ['late' => 17] + $day), 'a figure that really is 17');
+        // The main sentence, a point beside a name, and the weekly summary.
+        $this->assertSame('withheld', A::readAnswer(['answer' => 'Lina Late was late 17 times.', 'points' => []], $day)['status']);
+        $this->assertSame(['Lina Late was late on 17 December.'], A::readAnswer(['answer' => 'One was late.', 'points' => ['Lina Late was late 17 times.', 'Lina Late was late on 17 December.']], $day)['points']);
+        $this->assertSame('withheld', A::read(['summary' => '13 employees were absent.'], ['week' => ['start' => '2026-12-13', 'end' => '2026-12-17'], 'absent' => 4], 'summary')['status']);
+        // Beside a name, a day of the period under 11 is not a figure either; another person's date is not theirs.
+        $two = ['period' => ['start' => '2026-12-01', 'end' => '2026-12-05'], 'rows' => [['name' => 'Ali Zaki', 'late' => 2], ['name' => 'Sara Adel', 'late' => 3, 'date' => '2026-12-04']]];
+        $this->assertFalse(A::namedNumbersOk('Ali Zaki was late 5 times', $two));
+        $this->assertTrue(A::namedNumbersOk('Ali Zaki was late 2 times up to 5 December', $two));
+        $this->assertFalse(A::namedNumbersOk('Ali Zaki was late on 4 December', $two));
+        // Everything the plugin writes about a period passes its own check.
+        foreach (['ar', 'en'] as $l) foreach ([['2026-12-17', '2026-12-17'], ['2026-12-11', '2026-12-24'], ['2026-11-28', '2026-12-13'], ['2026-12-28', '2027-01-13']] as [$s, $e]) {
+            $label = \WorkforceOne\Ai\Wording::period($s, $e, $l);
+            $this->assertTrue(A::figuresOk($label . ' ' . \WorkforceOne\Ai\Wording::day($e, $l), ['period' => ['start' => $s, 'end' => $e]]), $label);
+        }
+    }
+
     public function testPointsAreCheckedOneByOne(): void
     {
         $sent = ['facts' => F::build($this->res(), 'en')] + $this->res();

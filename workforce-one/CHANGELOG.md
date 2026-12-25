@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.31.202
+### AI on reports: a date's numbers count only as a date (`docs/tasks/ai-answers.md`)
+Part of the existing AI switches; with them off nothing changes. The plugin's tables and figures are the same.
+- The check on the AI's words allowed every part of the dates sent, so a wrong figure equal to the report's day, month or year passed:
+  "late 17 times" on a report for 17 December. Now a date is taken out of the text first (`src/Ai/WrittenDates.php`: "17 December",
+  "1–10 ديسمبر", "December 17th", "17/12", "يوم ١٧", "2026-12-17"), and every number left must be a figure that was sent.
+- The same for the main sentence, the points under it (beside a name: only the period's dates and that person's own) and the weekly
+  summary. A date that was not sent is still refused.
+- As before: the counting numbers 0 to 10 are always allowed in a sentence that is not a point beside a name.
+- No new data is sent, and no extra request is made.
+
 ## 3.31.201
 ### AI on reports: answers that say what stands out (design `docs/tasks/ai-answers.md`, mockups `docs/mockups/ai-answers/`)
 Part of the existing AI switches; with them off nothing changes. The answers repeated the table: the AI may not calculate, and it was
