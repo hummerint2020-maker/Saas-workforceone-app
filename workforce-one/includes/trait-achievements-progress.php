@@ -44,7 +44,7 @@ trait EWS_Achievements_Progress_Trait {
         $working=array_map('intval',(array)$this->option('ews_working_days'));
         $floor=StreakRules::floor($today,$from);
         [$plan,$events]=$this->achievement_days_read([$eid],min($floor,$year.'-01-01'),$today);
-        if($wpdb->last_error!=='')return null;
+        if($wpdb->last_error!=='' || (!empty($events[$eid]) && empty($plan[$eid])))return null;   // events and no plan at all: the plan was not read
         $state=$this->achievement_day_state($eid,$plan[$eid]??[],$events[$eid]??[],$this->company_leave_dates(min($floor,$year.'-01-01'),$today),true,function()use($eid){$this->shift_prime_people([$eid]);});
         $now=StreakRules::walkBack($today,$floor,$working,$state)['count'];
         $longest=StreakRules::longest($year.'-01-01',$today,$working,$state);
@@ -89,23 +89,25 @@ trait EWS_Achievements_Progress_Trait {
     /**
      * The longest streak of a year for some people: as kept with their account, else worked out (25 people a read) and kept.
      * @param array<int,int> $users employee id => WordPress user; someone without one has no app and no goal
+     * @param bool $fresh work them out though one is kept (before a badge is given for passing it)
      * @return array<int,int> employee id => days; without whoever could not be read
      */
-    private function achievement_bests(array $users,$year,$today){
+    private function achievement_bests(array $users,$year,$today,$fresh=false){
         $users=array_filter(array_map('intval',$users));$out=[];$todo=[];
         if(count($users)>1)update_meta_cache('user',array_values($users));
         foreach($users as $eid=>$uid){
-            $kept=Best::kept((string)get_user_meta($uid,$this->achievement_best_key(),true),(int)$year,(int)$eid,(string)$today);
+            $kept=$fresh?null:Best::kept((string)get_user_meta($uid,$this->achievement_best_key(),true),(int)$year,(int)$eid,(string)$today);
             if($kept===null)$todo[]=(int)$eid;else $out[(int)$eid]=$kept;
         }
         foreach(array_chunk($todo,25) as $ids){
             $days=$this->achievement_year_days($ids,(int)$year);
             foreach((array)$days as $eid=>$d){$out[$eid]=$d['streak'];$this->achievement_best_save($users[$eid],$eid,$year,$d['streak'],$today);}
+            $this->working_hours_forget();   // a year of days for 25 people: not kept in memory for the whole cron run
         }
         return $out;
     }
 
-    /** A day of a past year was corrected: its best is worked out again when it is next needed. */
+    /** A day of a past year was closed, corrected or reset: its best is worked out again when it is next needed. */
     private function achievement_best_forget($eid,$day){
         if(!$eid || !$this->achievement_best_on() || Season::year($day)>=Season::year($this->achievement_today()))return;
         $emp=$this->people_employee($eid);
@@ -138,9 +140,13 @@ trait EWS_Achievements_Progress_Trait {
             $free=array_filter($this->achievements_not_awarded(array_fill_keys(array_keys($won+$recount),[$def]),$date));
             $recount=array_intersect_key($recount,$free);
             if($recount)$won=$this->achievement_streaks(array_keys($recount),$date,$defs,false,true)+$won;
-            foreach(array_intersect_key($won,$free) as $eid=>$n){
-                $best=$bests[$eid];
-                if($n<=$best)continue;
+            $won=array_filter(array_intersect_key($won,$free),function($n,$eid)use($bests){return $n>$bests[$eid];},ARRAY_FILTER_USE_BOTH);
+            if(!$won)return;
+            // The badge comes once a year: against last year as it is now, not as it was kept (a night shift of 31 December closed since, a leave approved).
+            $bests=$this->achievement_bests(array_intersect_key($users,$won),$year,$this->achievement_today(),true);
+            foreach($won as $eid=>$n){
+                $best=$bests[$eid]??null;
+                if($best===null || $best<Best::MIN || $n<=$best)continue;
                 $this->achievement_after_saved(function()use($eid,$def,$n,$date,$best,$year){
                     $this->award_achievement($eid,$def,$n,false,true,$date,function()use($n,$best,$year){
                         /* translators: %s: number of days */

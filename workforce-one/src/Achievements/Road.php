@@ -49,8 +49,8 @@ final class Road
         foreach ($kept as $i => $x) $marks[] = ['step' => $i, 'at' => $x, 'on' => $steps[$i]['held'] || $steps[$i]['days'] <= $now];
 
         $lines = [];
-        if ($now < Best::MIN && $longest > $now) $lines[] = 'again';
-        elseif ($now === 0) $lines[] = 'zero';
+        if ($now === 0) $lines[] = 'zero';
+        elseif ($now < Best::MIN && $longest > $now) $lines[] = 'again';
         if ($next !== null) $lines[] = 'next';
         elseif ($steps) $lines[] = 'all';
         if ($best > 0) $lines[] = $now > $best ? 'above' : ($beaten ? 'beaten' : ($now === $best ? 'level' : 'below'));

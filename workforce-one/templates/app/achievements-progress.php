@@ -21,7 +21,7 @@ $badge = static function (string $icon, string $art, string $class = ''): string
         $last = $road['badges'] ? $road['badges'][count($road['badges']) - 1] : ['icon' => '', 'art' => '', 'name' => ''];
         $record = $badge('🎉', $road['best_art'], $kind === 'below' || $kind === 'level' ? ' is-off' : '');
         switch ($kind) {
-            case 'zero': return [$badge('🌱', ''), __('Your streak starts with your next day on time', 'workforce-one'), __('Every day on time counts', 'workforce-one')];
+            case 'zero': return [$badge('🌱', ''), __('Your streak starts with your next day on time', 'workforce-one'), $road['longest'] ? sprintf(/* translators: %s: a number of days, as "12 days" */ __('Your longest this year: %s', 'workforce-one'), $days($road['longest'])) : __('Every day on time counts', 'workforce-one')];
             case 'again': return [$badge('🌱', ''), __('A new streak has started', 'workforce-one'), sprintf(/* translators: %s: a number of days, as "12 days" */ __('Your longest this year: %s', 'workforce-one'), $days($road['longest']))];
             case 'next': return [$badge($next['icon'], $next['art']), sprintf(/* translators: %s: a number of days, as "2 days" */ __('%s to go', 'workforce-one'), $days($r['left'])), sprintf(/* translators: %s: a badge's name */ __('for “%s”', 'workforce-one'), $next['name'])];
             case 'all': return [$badge($last['icon'], $last['art']), __('You have every attendance badge', 'workforce-one'), __('Keep going to raise your best', 'workforce-one')];

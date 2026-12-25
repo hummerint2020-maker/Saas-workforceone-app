@@ -244,6 +244,7 @@ trait EWS_Achievements_Trait {
                     if($r['ended'] || $out[$eid]>=$target || empty($plan[$eid]))unset($left[$k]);   // nothing planned in a whole window: before they joined
                 }
             }
+            if($exact)$this->working_hours_forget();
         }
         return $out;
     }
@@ -315,6 +316,7 @@ trait EWS_Achievements_Trait {
             if(isset($this->ews_achievement_evaluated[$key]))continue;
             $this->ews_achievement_evaluated[$key]=true;
             $left[]=$eid;
+            $this->achievement_best_forget($eid,(string)$date);   // the night of 31 December, closed on 1 January
         }
         if(!$left)return;
         $achievements=(array)$this->achievement_definitions('attendance');
@@ -332,9 +334,9 @@ trait EWS_Achievements_Trait {
      * streak it is now part of, up to that streak's last day, which may be days ago. Call it once the change is saved, outside any transaction.
      */
     private function achievement_day_corrected($employee_id,$day){
-        if(!$this->achievements_enabled())return;
         $eid=absint($employee_id);$day=(string)$day;$today=current_time('Y-m-d');
-        $this->achievement_best_forget($eid,$day);
+        $this->achievement_best_forget($eid,$day);   // before the switch: Achievements may be turned on again later
+        if(!$this->achievements_enabled())return;
         $working=array_map('intval',(array)$this->option('ews_working_days'));
         if(!$eid || !$working || !preg_match('/^\d{4}-\d\d-\d\d$/',$day) || $day>$today || !$this->achievement_definitions('attendance') || !$this->people_employee($eid,true) || !$this->employee_attendance_enabled($eid))return;
         $to=min(Season::lastDayWith($day,$today,$this->achievement_season_from()),gmdate('Y-m-d',strtotime($day.' 12:00:00 UTC')+369*DAY_IN_SECONDS));

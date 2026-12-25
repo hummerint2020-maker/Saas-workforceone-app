@@ -129,6 +129,19 @@ t = text(html())
 check('attendance switched off for them: no road, the swaps stay', 'streak' not in t and '1 of 5' in t, t)
 php("$wpdb->update($p.'ews_employees',['attendance_enabled'=>1],['id'=>%d]);" % eid)
 
+# The night of 31 December closed on 1 January, a tie, and an administrator's reset of a day of last year.
+at('2027-01-06')
+r = run("""$wpdb->query("DELETE FROM {$p}ews_employee_achievements"); $wpdb->query("DELETE FROM {$p}ews_time_logs"); $wpdb->query("DELETE FROM {$p}ews_schedule"); delete_metadata('user',0,$best(),'',true);
+    $run('2026-12-26',6); $wpdb->query("DELETE FROM {$p}ews_time_logs WHERE work_date='2026-12-31' AND event_type='sign_out'"); update_user_meta(%d,$best(),'2026|'.$e.'|5|2027-01-01'); $o=[]; $day('2026-12-31'); $ev('2026-12-31'); $o[]=get_user_meta(%d,$best(),true);
+    update_user_meta(%d,$best(),'2026|'.$e.'|5|2027-01-01'); $wpdb->query("DELETE FROM {$p}ews_time_logs"); $wpdb->query("DELETE FROM {$p}ews_schedule"); $run('2026-11-10',6); $run('2027-01-01',6); $wpdb->query("DELETE FROM {$p}ews_employee_achievements"); $c('achievement_best_check',[$e=>6],'2027-01-06',$c('achievement_definitions','attendance')); $o[]=$have(); $o[]=get_user_meta(%d,$best(),true); echo wp_json_encode($o);""" % (uid, uid, uid, uid))
+check('a day of last year closed on 1 January clears the kept best', r[0] == '', r)
+check('...and a tie gives no badge though the kept number was a day short', r[1] == [] and r[2].startswith('2026|%d|6|' % eid), r)
+st, page, _ = adm.req('/wp-admin/admin.php?page=ews31-time-report&start=2026-11-12&end=2026-11-12')
+m = re.search(r'<form(?:(?!</form>).)*?value="ews31_time_reset"(?:(?!</form>).)*?</form>', page, re.S)
+n = re.search(r'name="_wpnonce" value="([^"]+)"', m.group(0)).group(1) if m else php("echo 'none';")
+adm.post('ews31_time_reset', _wpnonce=n, employee_id=eid, work_date='2026-11-12')
+check('a day of last year reset by an administrator clears it too', not q("SELECT 1 x FROM {$wpdb->usermeta} WHERE user_id=%d AND meta_key LIKE '%%ews_best_streak'" % uid), bool(m))
+
 # Many people signed out at once (Auto Attendance).
 r = run("""$ids=[];$users=[]; for($i=0;$i<30;$i++){ $u=username_exists('prog'.$i)?:wp_insert_user(['user_login'=>'prog'.$i,'user_pass'=>wp_generate_password(),'role'=>'subscriber']); $wpdb->insert($p.'ews_employees',['name'=>'Prog '.$i,'domain_name'=>'prog.'.$i,'wp_user_id'=>$u,'active'=>1,'attendance_enabled'=>1]); $id=(int)$wpdb->insert_id; $ids[]=$id;$users[]=$u;
       $run('2026-02-01',5,$id); $day('2026-02-06','13:00:00','17:00:00',$id); $run('2027-02-01',7,$id); }

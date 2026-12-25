@@ -23,7 +23,8 @@ final class AchievementsProgressTest extends TestCase
     {
         $this->assertSame(['zero', 'next', 'below'], $this->road(0, 0, 23)['lines']);
         $this->assertSame(['again', 'next', 'below'], $this->road(2, 12, 23, [5, 10])['lines'], 'a streak that ended');
-        $this->assertSame(['again', 'next'], $this->road(0, 3, 0)['lines']);
+        $this->assertSame(['zero', 'next'], $this->road(0, 3, 0)['lines'], 'nothing has started again yet');
+        $this->assertSame(['again', 'next'], $this->road(1, 3, 0)['lines']);
         $this->assertSame(['next'], $this->road(7, 7, 0, [5])['lines'], 'someone new: no goal');
         $this->assertSame(['next', 'level'], $this->road(23, 23, 23, [5, 10, 20])['lines']);
         $r = $this->road(24, 24, 23, [5, 10, 20]);
