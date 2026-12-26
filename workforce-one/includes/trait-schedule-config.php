@@ -162,7 +162,7 @@ trait EWS_Schedule_Config_Trait {
         if(!$date||$title==='')$this->schedule_config_redirect(['schedule_error'=>'holiday_invalid']);
         global $wpdb;
         if($wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE event_date=%s AND active=1 LIMIT 1",$this->company_calendar,$date)))$this->schedule_config_redirect(['schedule_error'=>'holiday_duplicate']);
-        $ok=$wpdb->insert($this->company_calendar,['event_date'=>$date,'title'=>$title,'event_type'=>'general_leave','active'=>1,'created_by'=>get_current_user_id()],['%s','%s','%s','%d','%d']);
+        $ok=$wpdb->insert($this->company_calendar,['event_date'=>$date,'title'=>$title,'event_type'=>'general_leave','active'=>1,'created_by'=>get_current_user_id(),'created_at'=>current_time('mysql')],['%s','%s','%s','%d','%d','%s']);   // site time, as everywhere (3.31.219)
         if($ok===false)wp_die('Could not save General Leave: '.esc_html($wpdb->last_error));
         $this->invalidate_company_leave_runtime_cache();
         $this->audit('general_leave_add','company_calendar',(int)$wpdb->insert_id,$date.' => '.$title);

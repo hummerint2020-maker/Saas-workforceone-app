@@ -72,7 +72,8 @@ trait EWS_Employee_Profile_Trait {
         if($this->achievements_enabled()){
             $achievements=[];
             foreach((array)$this->employee_achievements($employee_id) as $a){
-                $achievements[]=['icon'=>$a->icon,'name'=>$a->name,'description'=>$a->description,'style'=>$a->badge_style?:'circle',
+                $month=$this->achievement_month_label($a);   // a full month (3.31.219): which one
+                $achievements[]=['icon'=>$a->icon,'name'=>$a->name.($month!==''?': '.$month:''),'description'=>$a->description,'style'=>$a->badge_style?:'circle',
                     'earned'=>date_i18n(get_option('date_format'),strtotime($a->earned_at)),
                     'delete_url'=>wp_nonce_url(admin_url('admin-post.php?action=ews_achievement_award_delete&award_id='.(int)$a->id.'&employee_id='.$employee_id),'ews_achievement_award_delete_'.(int)$a->id)];
             }

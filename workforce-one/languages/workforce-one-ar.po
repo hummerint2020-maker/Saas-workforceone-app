@@ -15447,3 +15447,33 @@ msgstr[2] "بقي %s تبديل مع زملائك"
 msgstr[3] "بقي %s تبديلات مع زملائك"
 msgstr[4] "بقي %s تبديلًا مع زملائك"
 msgstr[5] "بقي %s تبديل مع زملائك"
+
+msgid "Full month"
+msgstr "شهر كامل"
+
+msgid "A month with no late day and no absence."
+msgstr "شهر بلا تأخير ولا غياب."
+
+msgid "Never late, never absent"
+msgstr "بلا تأخير ولا غياب"
+
+msgid "Your first full month will appear here"
+msgstr "أول شهر كامل لك سيظهر هنا"
+
+msgid "Full months of %d"
+msgstr "الشهور الكاملة في %d"
+
+msgid "🎉 A full %s!"
+msgstr "🎉 %s كامل!"
+
+msgid "%1$s day in %2$s, never late and never absent."
+msgid_plural "%1$s days in %2$s, never late and never absent."
+msgstr[0] "حضرت %1$s يوم في %2$s بلا تأخير ولا غياب."
+msgstr[1] "حضرت %1$s يوم في %2$s بلا تأخير ولا غياب."
+msgstr[2] "حضرت %1$s يوم في %2$s بلا تأخير ولا غياب."
+msgstr[3] "حضرت %1$s أيام في %2$s بلا تأخير ولا غياب."
+msgstr[4] "حضرت %1$s يومًا في %2$s بلا تأخير ولا غياب."
+msgstr[5] "حضرت %1$s يوم في %2$s بلا تأخير ولا غياب."
+
+msgid "Your full months of %d will appear here"
+msgstr "شهورك الكاملة في %d ستظهر هنا"

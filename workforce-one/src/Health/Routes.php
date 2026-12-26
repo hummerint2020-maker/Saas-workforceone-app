@@ -16,6 +16,9 @@ final class Routes
         'ews_break_duration_reminder', 'ews_break_manager_escalation', 'ews_health_rollup', 'ews_ai_summary_tick', 'ews_whatsapp_tick', 'ews_whatsapp_send',
     ];
 
+    /** Jobs of features that are off by default: known, and listed only while they are on (3.31.219). */
+    public const OPTIONAL_HOOKS = ['ews_achievements_month_tick'];
+
     /** Heavy operations always sampled for query detail (they run rarely). */
     public const ALWAYS_SAMPLE = [
         'post:ews_payroll_close', 'post:ews_payroll_reopen', 'post:ews_payroll_export', 'post:ews_payroll_pdf', 'post:ews_payroll_payslip',
@@ -44,7 +47,7 @@ final class Routes
     public static function classify(array $f): string
     {
         if (!empty($f['doing_cron']) && isset($f['cron_hook'])) {
-            return 'cron:' . (in_array($f['cron_hook'], self::CRON_HOOKS, true) ? $f['cron_hook'] : 'other');
+            return 'cron:' . (in_array($f['cron_hook'], array_merge(self::CRON_HOOKS, self::OPTIONAL_HOOKS), true) ? $f['cron_hook'] : 'other');
         }
         if (isset($f['rest_route']) && $f['rest_route'] !== '') {
             $p = self::restPattern($f['rest_route'], (string) ($f['namespace'] ?? 'workforce-one/v1'));

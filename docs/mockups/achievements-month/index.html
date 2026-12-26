@@ -1,0 +1,110 @@
+<title>شهر كامل</title>
+<meta name="claude:search" content="Phone mockup of a monthly attendance badge in an employee app: a month with no lateness and no absence. Two designs side by side, one card with the twelve months of the year and one badge a month. Buttons choose the time of year, the language and the dark look, and both phones follow. Yellow band, purple app screens. Also a step view of the first ten days of the month, the notice, a colleague's view and the admin switch.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1430);--ink:light-dark(#13235B,#eef0ff);--mut:light-dark(#4d567a,#b3b9dc);--band:light-dark(#FFC83D,#24307a);--line:light-dark(#dfe2f0,#333d78);--soft:light-dark(#f1f2fa,#1a2149)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 Alexandria,system-ui,Tahoma,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1100px;margin:auto}
+.top{background:var(--band);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2rem)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.2;margin:0 0 8px;font-weight:800}h2{font-size:clamp(23px,3vw,30px);line-height:1.3;margin:0 0 6px}h1+p,h2+p{max-width:62ch;margin:0 0 22px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:28px;background:var(--bg);border-radius:18px;padding:16px 18px}
+.ctl label{flex:1 1 320px;font-weight:600}.ctl output{font-size:22px;font-weight:800}
+.ctl input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:light-dark(#5B3FD9,#b3a2ff)}
+.ctl button,.jump button{font:600 15px/1.2 inherit;font-family:inherit;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:none;color:var(--ink);border-radius:12px;cursor:pointer}
+.jump{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}.jump button{border-width:1px;font-weight:500}
+.ctl [aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible,input:focus-visible{outline:3px solid #5B3FD9;outline-offset:3px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px;align-items:start}
+figure{margin:0}figcaption{margin:0 auto 14px;max-width:374px}figcaption b{display:block;font-size:19px}figcaption span{font-size:15px}
+.ph{--s:#fff;--b:#F3F4FA;--i:#141A33;--m:#6A7090;--l:#E8E9F2;--p:#5B3FD9;--ps:#EBE8FA;--w:#8A4F00;--ws:#FFF2DE;--g:#0F7A4B;--gs:#E6F7EF;--y:#E39B12;
+ max-width:374px;margin:auto;background:#0b0e1f;border-radius:38px;padding:10px;box-shadow:0 24px 48px rgba(19,35,91,.28);color-scheme:light}
+.dk .ph{--s:#1B2145;--b:#11162F;--i:#F1F2FF;--m:#A9B0D6;--l:#2F3767;--p:#B3A2FF;--ps:#2C2763;--w:#FFD48A;--ws:#46371B;--g:#7FE0B2;--gs:#173B33;--y:#FFC83D;box-shadow:0 0 0 2px #3a4480,0 24px 48px rgba(0,0,0,.4)}
+.scr{background:var(--b);color:var(--i);border-radius:29px;overflow:hidden;font-size:14px;line-height:1.5;padding:14px 12px}
+.card{background:var(--s);border-radius:20px;padding:16px;box-shadow:0 8px 24px rgba(19,35,91,.08)}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}.hd>div{flex:1}.hd b{font-size:16px;display:block}.hd small,.sub{color:var(--m);font-size:13px}
+.ic{width:38px;height:38px;border-radius:12px;background:var(--ws);color:var(--w);display:grid;place-items:center;flex:none}
+.pill{background:var(--ws);color:var(--w);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:600;flex:none}
+.bdg{display:inline-block;overflow:visible;vertical-align:middle}.off{filter:grayscale(1);opacity:.45}
+
+.bg{display:flex;gap:12px;align-items:center;border:1px solid var(--l);border-radius:14px;padding:11px 12px;margin-top:9px}.bg>div{flex:1}.bg b{display:block;font-size:15px}.bg .bdg{flex:none}
+.mcard{border:1px solid var(--l);border-radius:16px;padding:14px 12px}.mtop{display:flex;gap:12px;align-items:center;margin-bottom:12px}.mtop>div{flex:1}.mtop b{display:block;font-size:16px}.mtop strong{font-size:34px;line-height:1;font-weight:800;color:#B4460F}.dk .mtop strong{color:#FFB088}
+.ms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}.ms li{height:38px;border-radius:10px;background:var(--b);color:var(--m);display:grid;place-items:center;font-size:13px;font-weight:600;line-height:1.1}
+.ms .y{background:#C2501A;color:#fff}.ms .n{background:none;box-shadow:inset 0 0 0 2px var(--p);color:var(--p)}
+.now{display:flex;gap:10px;align-items:center;border-radius:14px;background:var(--b);padding:10px 12px;margin-bottom:12px}.now b{display:block}
+.alt{background:var(--soft)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}.steps li{background:var(--bg);border-radius:18px;padding:18px}.steps strong{display:block;font-size:26px;font-weight:800;line-height:1.25;color:light-dark(#B4460F,#FFB088)}.steps b{display:block;margin:4px 0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 40px}.rules h3{margin:0 0 6px;font-size:19px}.rules ul{margin:0;padding-inline-start:20px}.rules li{margin-block:5px}
+.nt{display:flex;gap:12px;align-items:flex-start}.nt b{display:block;font-size:15px}
+.adm{background:#fff;color:#1d2327;border:1px solid #c3c4c7;border-radius:8px;padding:clamp(16px,3vw,26px);direction:ltr;text-align:left;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light;max-width:680px}
+.adm label{display:flex;gap:12px;padding:13px 0;cursor:pointer}.adm label+label{border-top:1px solid #e2e4e7}.adm input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#2271b1}.adm label b{display:block}.adm label span span{color:#50575e}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="band top"><div class="in">
+<h1>شهر كامل</h1>
+<p>شارة للي يحضر الشهر كله في ميعاده، من غير تأخير ولا غياب. أول شهر بيتحسب هو يناير 2027. الأرقام هنا للتوضيح بس.</p>
+<div class="ctl"><div class="jump" id="jump"></div><button id="line" aria-pressed="false">سطر الشهر الحالي</button><button id="lang" aria-pressed="false">الشاشات بالإنجليزي</button><button id="dark" aria-pressed="false">الوضع الداكن</button></div>
+<div class="row"><figure><figcaption><b>الشكل الأول: كارت واحد بشهور السنة (ترشيحي)</b><span>كل شهر كامل مربعه بيتلوّن. القايمة بتفضل قصيرة طول السنة.</span></figcaption><div class="ph"><div class="scr" id="A"></div></div></figure>
+<figure><figcaption><b>الشكل التاني: شارة لوحدها لكل شهر</b><span>زي باقي الشارات. ممكن توصل لـ 12 شارة شبه بعض في السنة.</span></figcaption><div class="ph"><div class="scr" id="B"></div></div></figure></div>
+</div></div>
+<div class="band"><div class="in"><h2>بتوصل إمتى؟</h2>
+<p>البرنامج بيراجع الشهر اللي خلص كل يوم، من يوم 1 لحد يوم 10. اللي شهره سليم بياخدها على طول، والفترة دي مهلة للي عنده حاجة محتاجة تصحيح.</p>
+<ol class="steps alt" style="border-radius:22px;padding:16px"><li><strong>يوم 1</strong><b>شهره سليم؟</b>ياخد الشارة وإشعار من الساعة 9 الصبح.</li><li><strong>من 2 لـ 10</strong><b>نسي يسجل خروج؟</b>لو اتصلّح في المهلة دي ياخدها على طول. الموظف بيقدر يطلب تصحيح لآخر 7 أيام بس، والأقدم من كده بيصلّحه الـ HR.</li><li><strong>بعد يوم 10</strong><b>الشهر اتقفل</b>أي تصحيح بعد كده مابيرجّعش الشارة.</li></ol></div></div>
+<div class="band alt"><div class="in"><h2>إيه اللي بيضيّع الشهر</h2><div class="rules"><div><h3>بيضيّعه</h3><ul><li>تأخير في أي يوم، بعد فترة السماح</li><li>يوم غياب</li><li>نسيان تسجيل دخول أو خروج من غير تصحيح</li><li>أقل من 10 أيام شغل في الشهر</li></ul></div><div><h3>مابيأثرش عليه</h3><ul><li>الإجازة الرسمية</li><li>الإجازة اللي اتوافق عليها</li><li>الاستئذان والخروج بدري</li><li>المأمورية والتدريب</li><li>يوم مالوش شيفت</li></ul></div></div></div></div>
+<div class="band"><div class="in"><h2>الإشعار، وعند زمايله</h2><p>الزميل بيشوف الشهور الكاملة بس، من غير أي إشارة للشهور التانية.</p><div class="row"><figure><figcaption><b>الإشعار</b><span>مرة واحدة لكل شهر.</span></figcaption><div class="ph"><div class="scr" id="N"></div></div></figure><figure><figcaption><b>صفحة زميل</b><span>نفس البيانات اللي فوق.</span></figcaption><div class="ph"><div class="scr" id="C"></div></div></figure></div></div></div>
+<div class="band alt"><div class="in"><h2>عند الأدمن: زرار واحد، ومقفول</h2><p>لو اتشغل من يوم 1 لـ 10، بيحسب الشهر اللي لسه خالص. بعد كده بيبدأ من الشهر الحالي، ومابيرجعش لشهور أقدم.</p>
+<div class="adm"><label><input type="checkbox" id="s1"><span><b>Full month badge</b><span>For a month with no lateness and no absence. Given in the first ten days of the month after.</span></span></label></div></div></div>
+<script>{
+/* the badges: one light from the top left, a rim, a face, its shaded half, a symbol and a ribbon with the number */
+const Y='#FFC83D',YD='#E39B12',W='#fff',NAVY='#13235B';
+const ring=(n,a,b,x=50,y=46)=>Array.from({length:n*2},(_,i)=>{const q=Math.PI*i/n-Math.PI/2,k=i%2?b:a;return (x+k*Math.cos(q)).toFixed(1)+' '+(y+k*Math.sin(q)).toFixed(1)}).join('L');
+const SHAPE={
+ disc:c=>`<circle cx="50" cy="46" r="43" fill="${c[0]}"/><circle cx="50" cy="46" r="36" fill="${c[1]}"/><path d="M50 10a36 36 0 0 1 0 72z" fill="${c[2]}"/>`,
+ shield:c=>`<path d="M50 1 91 13v32c0 24-17 38-41 48C26 83 9 69 9 45V13z" fill="${c[0]}"/><path d="M50 9 83 19v26c0 19-13 31-33 40-20-9-33-21-33-40V19z" fill="${c[1]}"/><path d="M50 9 83 19v26c0 19-13 31-33 40z" fill="${c[2]}"/>`,
+ burst:c=>`<path d="M${ring(12,47,39)}z" fill="${c[0]}" stroke="${c[0]}" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="46" r="34" fill="${c[1]}"/><path d="M50 12a34 34 0 0 1 0 68z" fill="${c[2]}"/>`,
+ royal:c=>`<path d="M${ring(8,49,36)}z" fill="${YD}" stroke="${YD}" stroke-width="4" stroke-linejoin="round"/><path d="M${ring(8,43,33)}z" fill="${Y}"/><circle cx="50" cy="46" r="31" fill="${c[1]}"/><path d="M50 15a31 31 0 0 1 0 62z" fill="${c[2]}"/>`};
+const head1=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><path d="M${x-r*1.75} ${y+r*3.1}a${r*1.75} ${r*1.9} 0 0 1 ${r*3.5} 0z" fill="${c}"/>`;
+const star=(x,y,a,c)=>`<path d="M${ring(5,a,a*.42,x,y)}z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`;
+const SYM={
+ sun:`<g stroke="${Y}" stroke-width="4" stroke-linecap="round"><path d="M50 21v7M31 29l5 5M69 29l-5 5M23 45h6M71 45h6"/></g><path d="M34 54a16 16 0 0 1 32 0z" fill="${Y}"/><path d="M50 38a16 16 0 0 1 16 16H50z" fill="${YD}"/><path d="M25 59h50M33 66h34" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`,
+ fire:`<path d="M52 16c2 12 18 17 18 35a20 20 0 0 1-40 0c0-9 5-14 9-19 1 6 3 9 6 10 2-9 0-17 7-26z" fill="${Y}"/><path d="M52 16c2 12 18 17 18 35a20 20 0 0 1-20 20z" fill="${YD}"/><path d="M51 45c1 6 8 8 8 15a9 9 0 0 1-18 0c0-6 7-8 10-15z" fill="${W}"/>`,
+ gem:`<path d="M35 26h30l12 15-27 32-27-32z" fill="#7FE3FF"/><path d="M50 26h15l12 15H61z" fill="#38BDF0"/><path d="M61 41h16L50 73z" fill="#1693C9"/><path d="M39 41h22L50 73z" fill="#38BDF0"/><path d="M35 26h15L39 41H23z" fill="#D6F6FF"/><path d="m39 41 11-15 11 15z" fill="#fff"/>`,
+ crown:`<path d="m28 60-5-27 14 11 13-19 13 19 14-11-5 27z" fill="${Y}"/><path d="m50 25 13 19 14-11-5 27H50z" fill="${YD}"/><path d="M28 60h44v7H28z" fill="${W}"/><g fill="${W}"><circle cx="23" cy="32" r="4"/><circle cx="50" cy="24" r="4.5"/><circle cx="77" cy="32" r="4"/></g>`,
+ pair:head1(38,35,9,W)+head1(63,38,8.5,Y),
+ swap:`<g fill="none" stroke="${W}" stroke-width="5.5" stroke-linecap="round"><path d="M29 41a22 22 0 0 1 38-9M71 51a22 22 0 0 1-38 9"/></g><path d="m73 24 0 15-15-2zM27 68l0-15 15 2z" fill="${W}"/>${star(50,46,11,Y)}`,
+ team:head1(31,42,7,'#B9F2DB')+head1(69,42,7,'#8FDCC0')+head1(50,33,10,Y),
+ cup:`<path d="M36 25h28v14a14 14 0 0 1-28 0z" fill="${Y}"/><path d="M50 25h14v14a14 14 0 0 1-14 14z" fill="${YD}"/><path d="M36 29H26c0 10 4 15 12 16M64 29h10c0 10-4 15-12 16" fill="none" stroke="${Y}" stroke-width="4"/><path d="M47 52h6v9h-6z" fill="${YD}"/><path d="M37 61h26v7H37z" fill="${W}"/>${star(50,37,7,W)}`,
+ month:`<rect x="28" y="24" width="44" height="44" rx="7" fill="${W}"/><path d="M28 31a7 7 0 0 1 7-7h30a7 7 0 0 1 7 7v6H28z" fill="${Y}"/><path d="M39 19v10M61 19v10" stroke="${NAVY}" stroke-width="4" stroke-linecap="round"/><path d="m39 52 8 8 15-15" fill="none" stroke="#0F8A55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
+ peak:`<path d="M20 68 45 35l12 15 7-8 17 26z" fill="${W}"/><path d="m45 35 12 15-5 18H45z" fill="#D9D3FF"/><path d="M45 36V15" stroke="${NAVY}" stroke-width="3.5" stroke-linecap="round"/><path d="m46 15 20 6-20 8z" fill="${Y}"/>`};
+const V=['#4329B0','#6B50E6','#5B3FD9'],G=['#0A6B4A','#17A673','#0F8F62'],O=['#B4460F','#F0793A','#E0632A'];
+const B={a5:['disc',V,'sun','5'],a10:['shield',V,'fire','10'],a20:['burst',V,'gem','20'],a50:['royal',V,'crown','50'],s1:['disc',G,'pair','1'],s5:['shield',G,'swap','5'],s10:['burst',G,'team','10'],s25:['royal',G,'cup','25'],mo:['disc',O,'month',''],nb:['shield',O,'peak','']};
+const OLD={a5:'🏅',a10:'🔥',a20:'💎',a50:'👑',s1:'🤝',s5:'🌟',s10:'🏆',s25:'💎',mo:'📅',nb:'🎉'};
+
+const bdg=(k,w,off)=>{const [sh,c,sy,n]=B[k];return `<svg class="bdg${off?' off':''}" width="${w}" height="${w*1.08}" viewBox="0 0 100 108" aria-hidden="true">${SHAPE[sh](c)}${SYM[sy]}${n?`<path d="M14 82h16v20H14l6-10zM86 82H70v20h16l-6-10z" fill="#0b1640"/><rect x="23" y="78" width="54" height="22" rx="5" fill="${NAVY}"/><text x="50" y="95.5" text-anchor="middle" font-family="Alexandria,system-ui,sans-serif" font-weight="800" font-size="19" fill="#fff" direction="ltr">${n}</text>`:''}</svg>`};
+const T={ar:{dir:'rtl',h:'الإنجازات',s:'موسم 2027',m:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],fm:'شهر كامل',ds:'بلا تأخير ولا غياب',e:n=>n+' إنجازات',none:'أول شهر كامل لك سيظهر هنا',now:m=>[`${m} كامل حتى الآن`,'أكمله لتحصل على شارته'],a:['ثبات','10 أيام عمل متتالية بالحضور في الموعد.'],s1:['روح الفريق','ساعد زميلًا بإتمام تبديل شيفت ناجح.'],nt:m=>[`${m} كامل!`,`حضرت 22 يومًا في ${m} بلا تأخير ولا غياب.`],t:'الآن',col:'إنجازات أحمد',ea:(d,m)=>`تحقق في 1 ${m} 2027`},
+en:{dir:'ltr',h:'Achievements',s:'Season 2027',m:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],f:['January','February','March','April','May','June','July','August','September','October','November','December'],fm:'Full month',ds:'Never late, never absent',e:n=>n+' earned',none:'Your first full month will appear here',now:m=>[`${m} is full so far`,'Finish it to earn its badge'],a:['Consistency','10 consecutive working days with on-time attendance.'],s1:['Team Player','Helped a teammate by completing a successful schedule swap.'],nt:m=>[`A full ${m}!`,`22 days in ${m}, never late and never absent.`],t:'now',col:'Ahmed’s achievements',ea:(d,m)=>`Earned ${m} 1, 2027`}};
+/* [label, months earned, the running month] */
+const S=[['يناير، لسه مفيش',[],0],['أول فبراير',[0],1],['يوليو',[0,2,3,5],6],['آخر السنة',[0,1,2,3,4,5,6,8,9,10],11]];
+const $=i=>document.getElementById(i);let L='ar',K=2,Q=0;
+const cup='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 21h7M10 17h4v4h-4z"/></svg>';
+const head=(t,n,h)=>`<div class="hd"><span class="ic">${cup}</span><div><b>${h||t.h}</b><small>${t.s}</small></div><span class="pill">${t.e(n)}</span></div>`;
+const bg=(k,x)=>`<div class="bg">${bdg(k,50)}<div><b>${x[0]}</b><span class="sub">${x[1]}</span></div></div>`;
+const now=(t,f,c)=>{const x=t.now(f[c]);return `<div class="now">${bdg('mo',38,1)}<div><b>${x[0]}</b><span class="sub">${x[1]}</span></div></div>`};
+const months=(t,got,cur,mine)=>`<div class="mcard"><div class="mtop">${bdg('mo',56,!got.length)}<div><b>${t.fm}</b><span class="sub">${got.length?t.ds:t.none}</span></div>${got.length?`<strong>${got.length}</strong>`:''}</div><ul class="ms">${(mine?t.m.map((_,i)=>i):got).map(i=>`<li class="${got.includes(i)?'y':mine&&i==cur?'n':''}">${t.m[i]}</li>`).join('')}</ul></div>`;
+function draw(){const t=T[L],f=t.f||t.m,[,got,cur]=S[K];for(const i of 'ABNC'){$(i).dir=t.dir;$(i).lang=L}
+ const rest=bg('a10',t.a)+bg('s1',t.s1);
+ $('A').innerHTML=`<section class="card">${head(t,got.length+2)}${Q?now(t,f,cur):''}${months(t,got,cur,1)}${rest}</section>`;
+ $('B').innerHTML=`<section class="card">${head(t,got.length+2)}${Q?now(t,f,cur):''}${[...got].reverse().map(i=>bg('mo',[`${t.fm}: ${f[i]}`,`${t.ds}<br>${t.ea(1,f[(i+1)%12])}`])).join('')}${rest}</section>`;
+ const x=t.nt(f[got.length?got[got.length-1]:0]);
+ $('N').innerHTML=`<section class="card nt">${bdg('mo',54)}<div><b>${x[0]}</b><span class="sub">${x[1]}<br>${t.t}</span></div></section>`;
+ $('C').innerHTML=`<section class="card">${head(t,got.length+2,t.col)}${got.length?months(t,got,cur,0):''}${rest}</section>`;
+ for(const b of $('jump').children)b.setAttribute('aria-pressed',+b.dataset.n==K)}
+$('jump').innerHTML=S.map((x,i)=>`<button type="button" data-n="${i}">${x[0]}</button>`).join('');
+$('jump').onclick=e=>{const b=e.target.closest('button');if(b){K=+b.dataset.n;draw()}};
+$('line').onclick=e=>{Q=1-Q;e.currentTarget.setAttribute('aria-pressed',!!Q);draw()};
+$('lang').onclick=e=>{L=L=='ar'?'en':'ar';e.currentTarget.setAttribute('aria-pressed',L=='en');draw()};
+$('dark').onclick=e=>{e.currentTarget.setAttribute('aria-pressed',document.body.classList.toggle('dk'))};
+document.documentElement.lang='ar';document.documentElement.dir='rtl';draw()}
+</script>
