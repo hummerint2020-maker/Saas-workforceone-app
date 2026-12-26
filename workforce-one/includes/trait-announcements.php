@@ -166,7 +166,7 @@ trait EWS_Announcements_Trait {
     }
 
     private function announce_features_save($on){
-        if($on===null || $on===$this->announce_on())return;
+        if($on===null || $on===$this->announce_on() || $this->license_feature_locked('announcements'))return;   // locked by the plan: the stored choice stays
         if($on){
             $first=(int)$this->option('ews_announcements_made')<self::$announce_made;
             update_option('ews_announcements_made',self::$announce_made,true);

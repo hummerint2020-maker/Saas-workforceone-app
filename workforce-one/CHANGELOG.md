@@ -3,7 +3,8 @@
 ## 3.32.1
 ### The main version's 3.31.219 and 3.31.220 (owner, 2026-12-26; docs/tasks/sync-3.32.0.md)
 Two features of WFplugin, both off by default: the full month badge and the office days report. Their entries are below.
-- Office days: a plan can turn it off, as Announcements. Its Excel file downloads in limited mode and while suspended, like every report.
+- Office days: opens in limited mode and its Excel file downloads. The site obeys a plan that turns it off, as with Announcements; HQ's plan
+  screen does not list either yet.
 - The full month badge is given in limited mode too, as the other badges are: attendance goes on. Not while suspended.
 
 ## 3.32.0

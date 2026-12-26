@@ -81,7 +81,7 @@ trait EWS_Office_Days_Trait {
 
     /** @param bool|null $on null = not in the post */
     private function office_days_features_save($on){
-        if($on===null || $on===$this->office_days_on())return;
+        if($on===null || $on===$this->office_days_on() || $this->license_feature_locked('office_days'))return;   // locked by the plan: the stored choice stays
         update_option('ews_feature_office_days',$on?1:0,true);
         $this->office_days_levels=[];
         if($on && !$this->option('ews_office_days_made')){   // the roles' default ticks, once: a tick someone removed later stays removed
