@@ -36,17 +36,20 @@ final class SettingsPagesTest extends TestCase
         $this->assertSame(['read' => true, 'z' => true], $new['ews_a']['capabilities'], 'off is removed, never stored as false; the rest stays');
         $this->assertSame($roles['administrator'], $new['administrator']);
         $this->assertArrayNotHasKey('ews_gone', $new, 'a role is not created');
-        $this->assertSame(['ews_a' => ['x', 'z'], 'ews_gone' => ['x']], R::differences($m, $roles));
-        $this->assertSame(['ews_gone' => ['x']], R::differences($m, $new));
+        $this->assertSame(['ews_a' => ['x', 'z']], R::differences($m, $roles), 'a deleted role is left out');
+        $this->assertSame([], R::differences($m, $new));
     }
 
     public function testRememberedAfterARefusedSave(): void
     {
         $roles = ['ews_a' => ['name' => 'EWS A', 'capabilities' => ['x' => true]]];
         $m = ['ews_a' => ['x' => false, 'z' => true, 'k' => false], 'ews_gone' => ['x' => true, 'z' => true, 'y' => false]];
-        $got = R::remembered($m, R::differences($m, $roles), $roles, ['ews_gone' => ['x' => false]]);
+        $refused = R::refused($m, ['ews_a' => ['x' => true, 'z' => true, 'k' => false], 'ews_gone' => ['x' => false, 'z' => true, 'y' => false]], $roles);
+        $this->assertSame(['ews_a' => ['x', 'z'], 'ews_gone' => ['x']], $refused, 'a deleted role: only what the person changed');
+        $this->assertSame(['ews_a' => ['z']], R::shown($refused, ['z' => 'Z', 'k' => 'K']));
+        $got = R::remembered($m, $refused);
         $this->assertSame(['x' => true, 'z' => false, 'k' => false], $got['ews_a'], 'what the role holds');
-        $this->assertSame(['x' => false, 'y' => false], $got['ews_gone'], 'the earlier choice, or nothing, so the default still counts');
+        $this->assertSame(['x' => false, 'z' => true, 'y' => false], $got['ews_gone'], 'the earlier choice');
     }
 
     public function testRefusedInTheAddress(): void

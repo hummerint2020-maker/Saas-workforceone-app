@@ -14,6 +14,8 @@ if (!defined('ABSPATH')) exit;
 final class RolePermissions
 {
     public const MANAGE_ROLES = 'ews_manage_roles';
+    /** How many refused permissions the address after a save names. */
+    public const PACK = 20;
 
     /**
      * @param mixed $posted roles[slug][cap] checkboxes
@@ -80,7 +82,7 @@ final class RolePermissions
     }
 
     /**
-     * What the roles do not hold as the matrix says. A role that does not exist holds nothing.
+     * What the roles do not hold as the matrix says. A role that does not exist is left out: an administrator may have deleted it.
      * @param array<string, array<string, bool>> $matrix
      * @param array<string, mixed> $roles
      * @return array<string, list<string>> role => permissions
@@ -89,6 +91,7 @@ final class RolePermissions
     {
         $out = [];
         foreach ($matrix as $slug => $caps) {
+            if (!isset($roles[$slug])) continue;
             $held = (array) ($roles[$slug]['capabilities'] ?? []);
             foreach ($caps as $cap => $on) if (!empty($held[$cap]) !== (bool) $on) $out[$slug][] = (string) $cap;
         }
@@ -96,31 +99,52 @@ final class RolePermissions
     }
 
     /**
-     * What to remember after a save the site did not fully take (3.32.2): for a permission that was not applied, what the role
-     * really holds; for a role that does not exist, what was remembered before, or nothing (its default still counts later).
+     * What a save did not change: as differences(), and for a role that does not exist the boxes the person changed.
      * @param array<string, array<string, bool>> $matrix
-     * @param array<string, list<string>> $refused from differences()
-     * @param array<string, mixed> $roles
-     * @param mixed $before the matrix remembered before
+     * @param array<string, array<string, bool>> $before the matrix as the page showed it
+     * @param array<string, mixed> $roles after the save
+     * @return array<string, list<string>>
+     */
+    public static function refused(array $matrix, array $before, array $roles): array
+    {
+        $out = self::differences($matrix, $roles);
+        foreach ($matrix as $slug => $caps) {
+            if (isset($roles[$slug])) continue;
+            foreach ($caps as $cap => $on) if (!empty($before[$slug][$cap]) !== (bool) $on) $out[$slug][] = (string) $cap;
+        }
+        return $out;
+    }
+
+    /**
+     * What to remember: a permission that was refused stays as it was (what the role holds; for a missing role, what the page showed).
+     * @param array<string, array<string, bool>> $matrix
+     * @param array<string, list<string>> $refused from refused()
      * @return array<string, array<string, bool>>
      */
-    public static function remembered(array $matrix, array $refused, array $roles, $before): array
+    public static function remembered(array $matrix, array $refused): array
     {
-        foreach ($refused as $slug => $caps) {
-            foreach ($caps as $cap) {
-                if (isset($roles[$slug])) $matrix[$slug][$cap] = !$matrix[$slug][$cap];
-                elseif (is_array($before) && isset($before[$slug][$cap])) $matrix[$slug][$cap] = (bool) $before[$slug][$cap];
-                else unset($matrix[$slug][$cap]);
-            }
-        }
+        foreach ($refused as $slug => $caps) foreach ($caps as $cap) $matrix[$slug][$cap] = !$matrix[$slug][$cap];
         return $matrix;
+    }
+
+    /**
+     * Only the permissions on the page.
+     * @param array<string, list<string>> $list
+     * @param array<string, string> $permissions
+     * @return array<string, list<string>>
+     */
+    public static function shown(array $list, array $permissions): array
+    {
+        return array_filter(array_map(function ($caps) use ($permissions) {
+            return array_values(array_filter($caps, function ($cap) use ($permissions) { return isset($permissions[$cap]); }));
+        }, $list));
     }
 
     /**
      * "role.permission,..." for the address after a save, and back: only roles and permissions that exist.
      * @param array<string, list<string>> $list
      */
-    public static function pack(array $list, int $max = 20): string
+    public static function pack(array $list, int $max = self::PACK): string
     {
         $out = [];
         foreach ($list as $slug => $caps) foreach ($caps as $cap) $out[] = $slug . '.' . $cap;

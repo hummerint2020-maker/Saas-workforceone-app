@@ -22687,7 +22687,11 @@ msgstr ""
 #. translators: %s: roles and their permissions
 #: templates/admin/roles.php:22
 #, php-format
-msgid "This site did not accept these changes, so they were not saved: %s. The table shows what each role has now. Ask the person who runs your site to make them."
+msgid "This site did not accept these changes, so they were not saved: %s. Anything else you changed was saved. The table shows what each role has now. Ask the person who runs your site to make them."
+msgstr ""
+
+#: includes/trait-settings-pages.php:130
+msgid "Someone else was saving the permissions at the same moment, so yours were not saved. Please try again."
 msgstr ""
 
 #. translators: %s: roles and their permissions

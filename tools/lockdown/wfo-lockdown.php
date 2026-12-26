@@ -280,9 +280,10 @@ add_action('admin_init', function () {
     $blocked = ['plugins.php', 'plugin-install.php', 'plugin-editor.php', 'themes.php', 'theme-install.php',
         'theme-editor.php', 'customize.php', 'update-core.php', 'update.php', 'tools.php', 'import.php',
         'site-health.php'];
-    // options.php only receives the settings forms and the "confirm the new admin email" link; opened alone it lists every option.
+    // options.php only receives the settings forms and the "confirm the new admin email" links; opened any other way it lists
+    // every option of the site.
     // phpcs:ignore WordPress.Security.NonceVerification -- only decides whether the page opens
-    $all_settings = $pagenow === 'options.php' && empty($_POST) && empty($_GET['adminhash']) && empty($_GET['dismiss']);
+    $all_settings = $pagenow === 'options.php' && ($_POST['action'] ?? '') !== 'update' && empty($_GET['adminhash']) && ($_GET['dismiss'] ?? '') !== 'new_admin_email';
     if ($all_settings || in_array($pagenow, $blocked, true)) {
         wp_die(esc_html__('This page is managed by Workforce One.', 'default'), '', ['response' => 403]);
     }

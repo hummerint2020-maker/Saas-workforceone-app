@@ -244,7 +244,7 @@ class EWS_Manager_V31_1 {
             add_action('admin_post_ews31_time_save',[$this,'admin_time_save']);
             add_action('admin_post_ews31_time_csv',[$this,'admin_time_csv']);
             add_action('admin_post_ews31_roles_save',[$this,'admin_roles_save']);
-            add_action('ews_ensure_roles',[$this,'roles_ensure_now']);   // hosted sites (3.32.2): tools/update_company.sh
+            add_filter('ews_ensure_roles',[$this,'roles_ensure_now']);   // hosted sites (3.32.2): tools/update_company.sh
             add_action('admin_post_ews_notification_read',[$this,'notification_read']);
             add_action('admin_post_ews_notification_open',[$this,'notification_open']);
             // Opened from a notification on the phone: marked read (3.31.94).

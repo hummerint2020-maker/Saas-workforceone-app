@@ -97,25 +97,33 @@ if nonce and now is not None:
 vals=wp('echo get_option("default_role"),"|",get_option("users_can_register"),"|",get_option("siteurl");')
 check('default_role, registration and site address unchanged', vals.split('|')[0]=='subscriber' and vals.split('|')[1] in ('','0') and vals.split('|')[2]==B, vals)
 
-# Roles & Permissions: one permission nobody waits for (the site foreman's "View Dashboard") is switched over and back.
-def roles_switch(want):
-    st,page,_=req('/wp-admin/admin.php?page=ews31-roles')
-    f=[x for x in re.findall(r'<form.*?</form>',page,re.S) if 'value="ews31_roles_save"' in x]
-    if not f: return None,(st,page[:120])
-    data={k:'1' for k in re.findall(r'name="(roles\[[a-z0-9_]+\]\[[a-z0-9_]+\])" value="1"\s+checked',f[0])}
-    data.pop('roles[ews_foreman][ews_view_dashboard]',None)
-    if want: data['roles[ews_foreman][ews_view_dashboard]']='1'
-    st,body,h=req('/wp-admin/admin-post.php',dict(data,action='ews31_roles_save',_wpnonce=re.search(r'name="_wpnonce" value="([^"]+)"',f[0]).group(1)))
-    return roles_has(),(st,h.get('Location') or h.get('location') or body[:200])
-def roles_has(): return wp('$r=get_role("ews_foreman"); echo $r && $r->has_cap("ews_view_dashboard") ? "on" : "off";')=='on'
+# Roles & Permissions: one permission (the site foreman's "View Dashboard") is switched over through the page and back. This is the
+# customer's real site: nothing is sent unless the page shows exactly what the roles hold, and the roles are put back as they were.
+def roles_now():  # role -> its Workforce One permissions; None when it could not be read
+    r=wp_json('$o=[];foreach(wp_roles()->roles as $s=>$r)if(strpos($s,"ews_")===0)$o[$s]=array_keys(array_filter((array)$r["capabilities"]));echo wp_json_encode((object)$o);')
+    return r and {s:set(c) for s,c in r.items()}
+CELL=('ews_foreman','ews_view_dashboard')
 if waiting: print('SKIP Roles & Permissions: the page waits for the subscription')
 else:
-    had=roles_has(); now,info=roles_switch(not had)
-    if now is had and 'paused' in str(info): print('SKIP Roles & Permissions: changes are paused by the subscription')
-    else:
-        check('a permission the company switches in Roles & Permissions takes effect', now is (not had), info)
-        back,info=roles_switch(had)
-        check('...and is put back', back is had, info)
+    st,page,_=req('/wp-admin/admin.php?page=ews31-roles')
+    f=[x for x in re.findall(r'<form.*?</form>',page,re.S) if 'value="ews31_roles_save"' in x]
+    boxes=re.findall(r'name="roles\[([a-z0-9_]+)\]\[([a-z0-9_]+)\]" value="1"([^>]*)>',f[0]) if f else []
+    ticked={(s,c) for s,c,t in boxes if 'checked' in t}
+    held=roles_now(); n=re.search(r'name="_wpnonce" value="([^"]+)"',f[0]) if f else None
+    same=bool(held) and all(((s,c) in ticked)==(c in held.get(s,())) for s,c,_ in boxes)
+    check('Roles & Permissions shows what the roles really hold', st==200 and len(boxes)>50 and n and same, (st,len(boxes),same))
+    if n and same and CELL in {(s,c) for s,c,_ in boxes}:
+        saved=wp('global $wpdb; echo base64_encode(serialize([get_option($wpdb->prefix."user_roles"),get_option("ews_role_permissions",[])]));')
+        try:
+            want=ticked^{CELL}
+            st,body,h=req('/wp-admin/admin-post.php',dict({'roles[%s][%s]'%x:'1' for x in want},action='ews31_roles_save',_wpnonce=n.group(1)))
+            if 'wfo_sub=' in (h.get('Location') or h.get('location') or ''): print('SKIP Roles & Permissions, saving: changes are paused by the subscription')
+            else:
+                now=roles_now()
+                check('a permission the company switches there takes effect, and nothing else moves', now is not None and {(s,c) for s in now for c in now[s]}=={(s,c) for s in held for c in held[s]}^{CELL}, h.get('Location') or h.get('location') or st)
+        finally:
+            if re.fullmatch(r'[A-Za-z0-9+/=]+',saved): wp('global $wpdb; [$r,$m]=unserialize(base64_decode("%s")); if(is_array($r)&&isset($r["administrator"])){update_option($wpdb->prefix."user_roles",$r);update_option("ews_role_permissions",$m,false);}'%saved)
+        check('...and the roles are as they were', roles_now()==held)
 
 # users: no Administrator for anyone, operator hidden and untouchable
 st,page,_=req('/wp-admin/user-new.php')

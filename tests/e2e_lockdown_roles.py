@@ -6,9 +6,10 @@ Usage: WP_CLI="wp --path=/path/to/wp" python3 tests/e2e_lockdown_roles.py <state
 Needs tests/e2e_setup.php users (admin/admin, emp1/emp1pass) at http://127.0.0.1:8080.
 The site's roles and the lockdown file are put back afterwards. Never run against a real site.
 """
-import atexit, base64, json, os, re, shutil, sys, threading, urllib.parse
+import atexit, base64, json, os, re, shutil, subprocess, sys, threading, time, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import e2e_support  # noqa: E402
 from e2e_support import Session, check, php, q, results, wp, HERE  # noqa: E402
 
 ROLES = '/wp-admin/admin.php?page=ews31-roles'
@@ -63,7 +64,7 @@ atexit.register(restore)
 os.makedirs(MU, exist_ok=True)
 # A site as tools/new_company.sh leaves it: the lockdown, then the Company Admin role and login.
 shutil.copy(LOCKDOWN, MUFILE)
-php("remove_role('wfo_company_admin'); delete_option('ews_role_permissions'); do_action('ews_ensure_roles');")
+php("remove_role('wfo_company_admin'); delete_option('ews_role_permissions'); apply_filters('ews_ensure_roles',[]);")
 php("wfo_lockdown_sync_role();")
 php("foreach(json_decode('%s',true) as $l=>$r){$id=username_exists($l)?:wp_create_user($l,'pw-'.$l.'-1',$l.'@example.com');(new WP_User($id))->set_role($r);}" % json.dumps(USERS))
 php("$wpdb->query(\"DELETE FROM {$p}ews_audit_log\");")
@@ -125,6 +126,10 @@ check('extra roles and permissions posted to the page change nothing', others(st
 # ---------------------------------------------------------------- forged requests to WordPress's own settings form
 st, page, _ = boss.req('/wp-admin/options.php')
 check('the "All Settings" page is closed to the company', st == 403 and 'managed by Workforce One' in page, st)
+opened = [boss.req('/wp-admin/options.php' + x, y)[0] for x, y in (('?dismiss=x', None), ('?adminhash=', None), ('', {'x': '1'}), ('?dismiss[]=new_admin_email', None))]
+check('...however it is opened', opened == [403] * 4, opened)
+st, body, h = boss.req('/wp-admin/options.php', {'action': 'update', 'option_page': 'writing', '_wpnonce': re.search(r'name="_wpnonce" value="([^"]+)"', boss.req('/wp-admin/options-writing.php')[1]).group(1), 'default_category': '1', 'default_post_format': '0'})
+check('...an ordinary settings page still saves', st == 302 and 'settings-updated=true' in h.get('Location', ''), (st, h.get('Location')))
 st, page, _ = admin.req('/wp-admin/options.php')
 check('...not to the operator', st == 200 and 'name="_wpnonce"' in page, st)
 # The company's own nonces for that form, as an attacker with its session would have them.
@@ -223,19 +228,40 @@ given = sorted(k for r in stored().values() for k in r['capabilities'] if 'offic
 check('the Company Admin switches a feature on: the roles get its default permissions', bool(given), given)
 check('...and nothing else moved', others(stored()) == others(BASE))
 
-# ---------------------------------------------------------------- two people save at once
-b2 = Session('ld_boss', 'pw-ld_boss-1')
-n1, d1, _ = roles_form(boss)
-n2, d2, _ = roles_form(b2)
-d1['roles[ews_foreman][ews_view_people]'] = '1'
-d2['roles[ews_foreman][ews_view_reports]'] = '1'
-out = {}
-ts = [threading.Thread(target=lambda k=k, s=s, n=n, d=d: out.__setitem__(k, s.post('ews31_roles_save', _wpnonce=n, **d)[1])) for k, s, n, d in ((1, boss, n1, d1), (2, b2, n2, d2))]
-[t.start() for t in ts]
-[t.join() for t in ts]
-f = {k for k in caps('ews_foreman') if k in ('ews_view_people', 'ews_view_reports')}
-check('two saves at the same moment: one of them is in the role whole, the rest untouched', len(f) == 1 and others(stored()) == others(BASE), (f, out))
-save(boss, off=[('ews_foreman', 'ews_view_people'), ('ews_foreman', 'ews_view_reports')])
+# ---------------------------------------------------------------- two people save at once, on a server that really runs them side by side
+env = {**os.environ, 'PHP_CLI_SERVER_WORKERS': '6'}
+server = subprocess.Popen(['php', '-S', '127.0.0.1:8082', '-t', php('echo ABSPATH;'), os.path.join(HERE, 'router.php')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+atexit.register(lambda: server.poll() is None and os.killpg(server.pid, 15))
+for _ in range(50):
+    try:
+        urllib.request.urlopen('http://127.0.0.1:8082/wp-login.php').read()
+        break
+    except OSError:
+        time.sleep(0.2)
+home, e2e_support.B = e2e_support.B, 'http://127.0.0.1:8082'
+people = [Session('ld_boss', 'pw-ld_boss-1') for _ in range(4)]
+FOUR = ('ews_view_people', 'ews_view_reports', 'ews_manage_tasks', 'ews_view_audit_log')
+wrong = []
+for rnd in range(6):
+    forms = [roles_form(p)[:2] for p in people]
+    out = {}
+
+    def one(i):
+        nonce, data = forms[i]
+        data = {k: v for k, v in data.items() if not k.startswith('roles[ews_foreman]')}
+        data['roles[ews_foreman][%s]' % FOUR[i]] = '1'
+        out[i] = people[i].post('ews31_roles_save', _wpnonce=nonce, **data)[1]
+    ts = [threading.Thread(target=one, args=(i,)) for i in range(4)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    held = {k for k in caps('ews_foreman') if k.startswith('ews_')}
+    kept = {k for k, v in json.loads(php("echo wp_json_encode(get_option('ews_role_permissions')['ews_foreman']);")).items() if v}
+    if [o.get('roles_notice') for o in out.values()] != ['saved'] * 4 or len(held & set(FOUR)) != 1 or not held <= set(FOUR) or kept != held or others(stored()) != others(BASE):
+        wrong.append((out, held, kept))
+e2e_support.B = home
+os.killpg(server.pid, 15)
+check('four saves at the same moment, six times: each is told "saved", the last one is in the role whole, and it is what is remembered', not wrong, wrong[:1])
+save(boss, on=[('ews_foreman', 'ews_dw_foreman')], off=[('ews_foreman', c) for c in FOUR])
 
 # ---------------------------------------------------------------- a site that refuses the change (the old lockdown): the page says so
 before = caps('ews_supervisor')
@@ -251,6 +277,15 @@ helper()
 st, page, _ = boss.req(ROLES + '&roles_refused=' + urllib.parse.quote('ews_manager.<b>x</b>,administrator.read,x'))
 check('a made-up address shows no message', 'did not accept' not in page)
 
+# A role an administrator deleted: no false message, and only what someone changes in it is refused.
+R0 = php("$r=get_option($p.'user_roles');echo base64_encode(serialize($r));remove_role('ews_foreman');")
+st, page, _ = boss.req(ROLES)
+qs, _ = save(boss)
+check('a deleted role: no warning, and a save is "saved"', 'not in effect yet' not in page and qs.get('roles_notice') == 'saved', qs)
+qs, _ = save(boss, on=[('ews_foreman', 'ews_view_people')])
+check('...a box changed in it is named', qs.get('roles_refused') == 'ews_foreman.ews_view_people' and 'ews_foreman' not in stored(), qs)
+php("update_option($p.'user_roles',unserialize(base64_decode('%s')));" % R0)
+
 # ---------------------------------------------------------------- a site from before this release, and tools/update_company.sh's step
 php("$m=get_option('ews_role_permissions');$m['ews_supervisor']['ews_manage_tasks']=true;update_option('ews_role_permissions',$m,false);")   # "saved" then, never applied
 st, page, _ = boss.req(ROLES)
@@ -261,7 +296,7 @@ boss.req('/')
 check('an ordinary visit does not write the roles', 'ews_foreman' not in stored())
 sh = open(os.path.join(os.path.dirname(HERE), 'tools', 'update_company.sh')).read()
 steps = re.findall(r"wpc eval '([^']+)'", sh)
-check('the update script refreshes the roles, then the Company Admin', steps[-2:] == ['do_action("ews_ensure_roles");', 'wfo_lockdown_sync_role();'], steps)
+check('the update script refreshes the roles, then the Company Admin', steps[-2:] == ['exit(apply_filters("ews_ensure_roles",[])===[]?0:1);', 'wfo_lockdown_sync_role();'], steps)
 for s in steps[-2:]:
     php(s)
 now = stored()

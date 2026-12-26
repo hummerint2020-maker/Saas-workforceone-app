@@ -109,7 +109,7 @@ for SLUG in "${SLUGS[@]}"; do
     echo "[$SLUG] updated to $NEW_VERSION (database $BEFORE -> $AFTER)"
     # The roles get what they should have, as the operator: a visitor's request may have run the upgrade, and only the
     # operator may add a role or change Administrator (3.32.2). Then the Company Admin role follows Administrator.
-    wpc eval 'do_action("ews_ensure_roles");' && wpc eval 'wfo_lockdown_sync_role();' \
+    wpc eval 'exit(apply_filters("ews_ensure_roles",[])===[]?0:1);' && wpc eval 'wfo_lockdown_sync_role();' \
       || echo "[$SLUG] warning: could not refresh the roles' permissions; run the update again"
     # Long-break alerts go to the company admin, never to the operator account (3.31.199; owner, Dec 23 2026). Locked by the lockdown.
     wpc option update ews_feature_break_escalation_company_admin 1 >/dev/null || echo "[$SLUG] warning: could not turn on break alerts for the company admin"
