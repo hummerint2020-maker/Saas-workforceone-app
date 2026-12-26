@@ -102,7 +102,7 @@ command that restores the saved database:
 zcat /root/wfo-backups/acme/db/acme-<date>.sql.gz | sudo -u wfo-acme -H -- wp --path=/home/wfo-acme/htdocs/<domain> db import -
 ```
 
-Check a site after setup (33 checks: every Workforce One page opens for the company, blocked screens,
+Check a site after setup (34 checks: every Workforce One page opens for the company, blocked screens,
 locked settings, a permission switched on and back in Roles & Permissions, no Administrator escalation, operator hidden, code not writable from PHP, private
 files outside the website folder):
 

@@ -10,7 +10,7 @@ import atexit, base64, json, os, re, shutil, subprocess, sys, threading, time, u
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import e2e_support  # noqa: E402
-from e2e_support import Session, check, php, q, results, wp, HERE  # noqa: E402
+from e2e_support import WP, Session, check, php, q, results, wp, HERE  # noqa: E402
 
 ROLES = '/wp-admin/admin.php?page=ews31-roles'
 LOCKDOWN = os.path.join(os.path.dirname(HERE), 'tools', 'lockdown', 'wfo-lockdown.php')
@@ -276,6 +276,18 @@ check('...and the Audit Log says it', 'not applied' in json.dumps(row) and 'ews_
 helper()
 st, page, _ = boss.req(ROLES + '&roles_refused=' + urllib.parse.quote('ews_manager.<b>x</b>,administrator.read,x'))
 check('a made-up address shows no message', 'did not accept' not in page)
+
+# The lock is held by something else: a save says so and changes nothing; an update still goes through.
+holder = subprocess.Popen(WP + ['eval', "global $wpdb;$m=new EWS_Manager_V31_1();$f=new ReflectionMethod($m,'ews_with_lock');$f->setAccessible(true);$f->invoke($m,'roles',function(){echo 'held';@ob_flush();flush();fgets(STDIN);});"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+holder.stdout.read(4)
+was = stored()
+php("$m=get_option('ews_role_permissions');$m['ews_supervisor']['ews_manage_tasks']=true;update_option('ews_role_permissions',$m,false);")
+qs, loc = save(boss, on=[('ews_foreman', 'ews_view_people')])
+check('someone else holds the lock: the page says to try again, nothing is changed', qs.get('roles_error') == 'busy' and stored() == was and 'Please try again' in boss.req(loc[loc.index('/wp-admin'):])[1], qs)
+left = php("echo wp_json_encode(apply_filters('ews_ensure_roles',null));")
+check('...an update applies the roles anyway', left == '[]' and caps('ews_supervisor').get('ews_manage_tasks') is True, left)
+holder.communicate('\n', timeout=20)
+save(boss, off=[('ews_supervisor', 'ews_manage_tasks')])
 
 # A role an administrator deleted: no false message, and only what someone changes in it is refused.
 R0 = php("$r=get_option($p.'user_roles');echo base64_encode(serialize($r));remove_role('ews_foreman');")

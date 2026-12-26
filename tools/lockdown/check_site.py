@@ -114,15 +114,19 @@ else:
     check('Roles & Permissions shows what the roles really hold', st==200 and len(boxes)>50 and n and same, (st,len(boxes),same))
     if n and same and CELL in {(s,c) for s,c,_ in boxes}:
         saved=wp('global $wpdb; echo base64_encode(serialize([get_option($wpdb->prefix."user_roles"),get_option("ews_role_permissions",[])]));')
+        whole=re.fullmatch(r'[A-Za-z0-9+/=]{100,}',saved) is not None
+        check('the roles could be copied before the trial (nothing is sent without a copy)', whole, saved[:80])
         try:
+            if not whole: raise LookupError
             want=ticked^{CELL}
             st,body,h=req('/wp-admin/admin-post.php',dict({'roles[%s][%s]'%x:'1' for x in want},action='ews31_roles_save',_wpnonce=n.group(1)))
             if 'wfo_sub=' in (h.get('Location') or h.get('location') or ''): print('SKIP Roles & Permissions, saving: changes are paused by the subscription')
             else:
                 now=roles_now()
                 check('a permission the company switches there takes effect, and nothing else moves', now is not None and {(s,c) for s in now for c in now[s]}=={(s,c) for s in held for c in held[s]}^{CELL}, h.get('Location') or h.get('location') or st)
+        except LookupError: pass
         finally:
-            if re.fullmatch(r'[A-Za-z0-9+/=]+',saved): wp('global $wpdb; [$r,$m]=unserialize(base64_decode("%s")); if(is_array($r)&&isset($r["administrator"])){update_option($wpdb->prefix."user_roles",$r);update_option("ews_role_permissions",$m,false);}'%saved)
+            if whole: wp('global $wpdb; [$r,$m]=unserialize(base64_decode("%s")); if(is_array($r)&&isset($r["administrator"])){update_option($wpdb->prefix."user_roles",$r);update_option("ews_role_permissions",$m,false);}'%saved)
         check('...and the roles are as they were', roles_now()==held)
 
 # users: no Administrator for anyone, operator hidden and untouchable

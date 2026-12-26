@@ -87,3 +87,10 @@ No table change, no new screen. A site without the lockdown behaves as before, e
 - The main version (WFplugin): a normal WordPress site has no lockdown, so its Roles & Permissions page works. That repository still has an old copy of
   `tools/lockdown/`; hosted sites are made from this one.
 - `setup_network` stays as WordPress has it on a single site (`manage_options`); the page needs `WP_ALLOW_MULTISITE` in `wp-config.php`, which is root's.
+
+## Review
+
+Two read-only passes on the diff. No way to more rights was found. Fixed: the read-back and what is remembered are now under the same lock as the write (two people
+saving at once could see each other's change as "refused"); "All Settings" could still be opened with an extra address part; a role an administrator deleted gave
+a false message; an update that waited for the lock could skip the roles without a word; `check_site.py` sends nothing unless the page shows what the roles hold
+and it has a copy to put back.

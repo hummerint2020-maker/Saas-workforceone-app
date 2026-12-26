@@ -37,7 +37,7 @@ trait EWS_Settings_Pages_Trait {
     }
 
     /**
-     * Applies the matrix: on = granted, off = removed (never stored as false), and remembers it. All under one lock (3.32.2): the roles
+     * A person's Save. Applies the matrix: on = granted, off = removed (never stored as false), and remembers it. All under one lock (3.32.2): the roles
      * are read again, written once and read back, because a site can refuse the write (a hosted site's lockdown;
      * docs/tasks/hosted-role-permissions.md).
      * @param callable():array<string, array<string, bool>> $build the matrix, built while the lock is held
@@ -45,20 +45,23 @@ trait EWS_Settings_Pages_Trait {
      * @return array<string, list<string>>|null role => permissions that were not applied; null = someone else is saving, nothing done
      */
     private function roles_apply(callable $build,$asked=false){
-        return $this->ews_with_lock('roles',function()use($build,$asked){
+        return $this->ews_with_lock('roles',function()use($build,$asked){return $this->roles_apply_now($build,$asked);});
+    }
+
+    /** roles_apply()'s work, for a caller that holds the lock. @return array<string, list<string>> */
+    private function roles_apply_now(callable $build,$asked){
+        $r=$this->roles_reload();
+        $before=$this->roles_matrix();$matrix=$build();
+        $new=RolePermissions::applied($r->roles,$matrix);
+        if(!$r->use_db){   // roles set by code ($wp_user_roles): WordPress keeps them for this request only
+            foreach($matrix as $slug=>$caps)if($r->is_role($slug))foreach($caps as $cap=>$on){if($on)$r->add_cap($slug,$cap);else $r->remove_cap($slug,$cap);}
+        }elseif($new!==$r->roles){
+            update_option($r->role_key,$new);
             $r=$this->roles_reload();
-            $before=$this->roles_matrix();$matrix=$build();
-            $new=RolePermissions::applied($r->roles,$matrix);
-            if(!$r->use_db){   // roles set by code ($wp_user_roles): WordPress keeps them for this request only
-                foreach($matrix as $slug=>$caps)if($r->is_role($slug))foreach($caps as $cap=>$on){if($on)$r->add_cap($slug,$cap);else $r->remove_cap($slug,$cap);}
-            }elseif($new!==$r->roles){
-                update_option($r->role_key,$new);
-                $r=$this->roles_reload();
-            }
-            $refused=$asked?RolePermissions::refused($matrix,$before,$r->roles):[];
-            update_option('ews_role_permissions',RolePermissions::remembered($matrix,$refused),false);
-            return $asked?$refused:RolePermissions::differences($matrix,$r->roles);
-        });
+        }
+        $refused=$asked?RolePermissions::refused($matrix,$before,$r->roles):[];
+        update_option('ews_role_permissions',RolePermissions::remembered($matrix,$refused),false);
+        return $asked?$refused:RolePermissions::differences($matrix,$r->roles);
     }
 
     /**
@@ -71,7 +74,7 @@ trait EWS_Settings_Pages_Trait {
             foreach($this->role_defs() as $slug=>$def){
                 if(!get_role($slug))add_role($slug,$def['name'],['read'=>true]);
             }
-            $left=(array)$this->roles_apply(function(){return $this->roles_matrix();});
+            $left=$this->roles_apply_now(function(){return $this->roles_matrix();},false);
             // WordPress admin menus evaluate the capability directly; make sure
             // the native Administrator role can see all EWS admin pages.
             $admin=get_role('administrator');
