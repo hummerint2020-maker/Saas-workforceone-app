@@ -20,7 +20,8 @@ const USERS = [['admin', 'admin'], ['emp1', 'emp1pass']];
     page.on('pageerror', e => /Transition was aborted because of invalid state/.test(e.message) || errors.push(e.message));
     await page.goto(B + '/wp-login.php');
     await page.fill('#user_login', user); await page.fill('#user_pass', pass);
-    await Promise.all([page.waitForNavigation(), page.click('#wp-submit')]);
+    // The login only: the page it lands on is WordPress's own dashboard, whose "load" also waits for things outside the site (avatars, w.org).
+    await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.click('#wp-submit')]);
     // Errors raised by WordPress core pages during login (e.g. profile.php) are not ours.
     await page.goto('about:blank');
     for (const v of VIEWS) {
