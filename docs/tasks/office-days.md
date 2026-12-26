@@ -25,3 +25,38 @@ Mockup: `docs/mockups/office-days/index.html` (https://claude.ai/artifact/LzBx5M
 
 ## To look at in the design
 - `Schedule planner` already keeps each person's number of office days a week.
+
+## Design (the architect's, 2026-12-26, base 3.31.219, shortened)
+
+**The rule: `src/Reports/OfficeDays.php`, pure.**
+- Weeks start on the first configured working day (`WeekLock::weekStart()`). The start snaps back to its week; a week counts once its last working
+  day has passed and is inside the period.
+- A day, the first that fits: an office type (attendance rule and a location asked for) with a Sign In = came, also on a holiday, but never late
+  there; a holiday or a leave = away; a trip or training = away (Q1); an office day without a Sign In, Absent, home, other types = not came; a day off
+  = ignored. A missing Sign Out still counts.
+- Asked for: `floor(need × (days − away) / days + 0.5)`, the planner's own formula, taken out as `WeekPlanner::share()`.
+- Late and its minutes come from `DayMetrics`: shift history, Ramadan, the grace and corrections apply.
+- In each week: late days become debts (but the first of a calendar month), then missing days, dated the week's last working day, then the extra days
+  pay the oldest debt. What is left over is dropped.
+- Deadline: the last working day of the Nth week after. A later week with nothing asked adds a week. Overdue once that week was counted unpaid.
+- Active people with attendance on. Joined: earlier days are away. A week with no plan: Q2.
+
+**Reading.** `report_days_each()` in batches of 5,000 employee-days; holidays first. At most 53 weeks a run and about 150,000 employee-days (to be
+measured). A failed read is an error, never a partial result.
+
+**Saved results.** Two tables made when the feature is turned on: the result (name, period, rule, who, when, scope) and one row a person. Worked out
+again on the server when saved. Whole company sees all; own team sees team-level copies, only the people under them now.
+
+**Access.** `ews_office_days_team`, `ews_office_days_all`, administrators by default, hidden while off; the one-person box is taken out of the
+announcements (`src/Settings/PersonGrants.php`) and used by both. The Reports page opens for either permission; someone with only this one sees this
+tab alone, and no other report or export. Own team = everyone under them in the organization chart.
+
+**Screens.** A tab on Reports with its own form; Run is a GET, nothing is worked out without it; works without JavaScript; 50 people a page. Excel:
+a sheet of people and a sheet of days.
+
+**Off:** no tab, permission, box, table or query; only the switch on the Features page is new.
+
+**Risks.** A Sign In from elsewhere is refused only where the location's enforcement is on, which is not the default: the screen says so when an
+active location has it off. Working days have no history. The grants code moves: its own commit.
+
+**Split:** 3.31.220 the rule, the screen, Excel and the permissions; 3.31.221 saving.
