@@ -62,7 +62,7 @@ final class LicensingPolicyTest extends TestCase
         foreach (['limited', 'blocked'] as $m) $this->assertTrue(Policy::allowsAction($m, 'ews_office_days_export'), $m);
         $this->assertTrue(CronPolicy::runs('ews_achievements_month_tick', 'limited'), 'like the badges a Sign Out gives');
         $this->assertFalse(CronPolicy::runs('ews_achievements_month_tick', 'blocked'));
-        $this->assertContains('office_days', FeatureLocks::knownFrom(['ews_feature_office_days']));
+        $this->assertContains('office_days', \WorkforceOne\Licensing\FeatureLocks::knownFrom(['ews_feature_office_days']));
     }
 
     /** Every admin-post action of the plugin is allowed or refused in limited mode on purpose: a new one that nobody decided on fails here. */
