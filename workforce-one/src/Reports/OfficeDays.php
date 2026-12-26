@@ -27,7 +27,7 @@ final class OfficeDays
     public const WEEKS = [1, 12, 4];
 
     /**
-     * The whole weeks of a period: from the week of its first day, those whose last working day is inside it and has passed.
+     * The whole weeks of a period: from the week of its first working day, those whose last working day is inside it and has passed.
      * @param int[] $workingDays weekdays (0 = Sunday), sorted
      * @return list<array{start:string,end:string,days:list<string>}> end = the last working day; at most MAX_WEEKS + 1 (one more says "too long")
      */
@@ -36,6 +36,7 @@ final class OfficeDays
         $out = [];
         $start = $workingDays ? WeekLock::weekStart($from, $workingDays) : '';
         if ($start === '') return $out;
+        if (self::plus($start, self::last($workingDays, $start)) < $from) $start = self::plus($start, 7);   // it begins on days off after that week's work
         while (count($out) <= self::MAX_WEEKS) {
             $days = [];
             for ($i = 0; $i < 7; $i++) {
@@ -64,13 +65,14 @@ final class OfficeDays
     }
 
     /**
-     * One person over the weeks of the period.
+     * One person over the weeks of the period. A day can be both came and off (a company holiday): it counts as a day in the office, and the holiday
+     * still lowers the days asked for.
      *
      * In each week: a late day is owed, but the first of its calendar month; then the days missing; then the days beyond those asked for pay the
      * oldest day owed, one of the same week too. What is left over is not kept. A week nobody planned asks for nothing.
      *
      * @param list<array{start:string,end:string,days:list<string>}> $weeks
-     * @param array<string,array{kind:string,late:int|null}> $days by date; late = minutes, null = on time
+     * @param array<string,array{kind:string,late:int|null,off?:bool}> $days by date; late = minutes, null = on time; off = a holiday they came on
      * @param array{need:int,weeks:int,free:bool} $rule
      * @param array<string,true> $lateBefore months ('Y-m') with a late office day before the first week
      * @param string $joined the days before it are not theirs ('' = all are)
@@ -95,11 +97,12 @@ final class OfficeDays
                 elseif ($k === self::NONE) $none++;
                 elseif ($k === self::CAME) {
                     $in++;
+                    if (!empty($days[$d]['off'])) $away++;
                     if (($days[$d]['late'] ?? null) !== null) $late[] = $d;
                 }
             }
-            $empty = $none > 0 && $none + $away === $n;   // nobody planned it
-            $need = $rule['need'] < 1 || $empty ? 0 : WeekPlanner::share($rule['need'], $n, $away);
+            $empty = $none > 0 && $in === 0 && $none + $away === $n;   // nobody planned it
+            $need = $rule['need'] < 1 || $empty ? 0 : min(WeekPlanner::share($rule['need'], $n, $away), $n - $away);
             $before = $w['end'] < $joined;
             if ($need === 0 && !$before) {   // a week with nothing asked gives one more week to what was still in time when it began
                 foreach ($debts as $i => $x) if ($x['paid'] === null && $x['due'] >= $w['start']) $debts[$i]['due'] = self::plus($x['due'], 7);
@@ -131,7 +134,7 @@ final class OfficeDays
             if ($empty) $noPlan++;
         }
         $last = $weeks ? $weeks[count($weeks) - 1]['end'] : '';
-        $asOf = $last !== '' && $today <= self::plus($last, 7) ? max($last, $today) : $last;
+        $asOf = self::asOf($last, $today);
         $r = ['weeks' => $out, 'debts' => [], 'free' => $free, 'came' => $came, 'asked' => $asked, 'owes' => 0, 'over' => 0, 'made' => $made, 'no_plan' => $noPlan, 'since' => '', 'left' => null, 'due' => '', 'reason' => ''];
         usort($debts, [self::class, 'byDate']);
         foreach ($debts as $x) {
@@ -146,6 +149,12 @@ final class OfficeDays
             $r['reason'] = $r['reason'] === '' || $r['reason'] === $x['reason'] ? $x['reason'] : 'both';
         }
         return $r;
+    }
+
+    /** The day the time left is counted from: today while the week after the last one is not over, else that last day (a period in the past). */
+    public static function asOf(string $last, string $today): string
+    {
+        return $last !== '' && $today <= self::plus($last, 7) ? max($last, $today) : $last;
     }
 
     /** Those past their time first, then the least time left, then the most days, then the name. @param array<string,mixed> $a @param array<string,mixed> $b both with 'name' */
@@ -182,6 +191,13 @@ final class OfficeDays
     private static function plus(string $d, int $days): string
     {
         return gmdate('Y-m-d', self::noon($d) + $days * 86400);
+    }
+
+    /** Days from the start of a week to its last working day. @param int[] $workingDays */
+    private static function last(array $workingDays, string $start): int
+    {
+        for ($i = 6; $i > 0; $i--) if (in_array((int) gmdate('w', self::noon($start) + $i * 86400), $workingDays, true)) return $i;
+        return 0;
     }
 
     private static function between(string $a, string $b): int

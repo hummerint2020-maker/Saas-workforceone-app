@@ -2,7 +2,7 @@
 use PHPUnit\Framework\TestCase;
 use WorkforceOne\Support\PersonGrants;
 
-/** A permission given to one person by name (3.31.220): any feature's own levels. The announcements' own: AnnouncementGrantsTest. */
+/** A permission given to one person by name (3.31.220): any feature's own levels. The announcements' own: AnnouncementsTest. */
 final class PersonGrantsTest extends TestCase
 {
     private const LEVELS = ['all', 'team'];

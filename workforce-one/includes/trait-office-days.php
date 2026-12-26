@@ -130,7 +130,7 @@ trait EWS_Office_Days_Trait {
      * @return array<string,mixed> error ('' | nobody | week | long | many | type | read), and without one: weeks, people (all of them, in order), totals, types
      */
     private function office_days_run(array $q,array $scope,array $teams){
-        global $wpdb;
+        if($this->office_days_read_failed())return ['error'=>'read'];   // the people, their teams, the chart, the shifts' times
         $people=$q['team']===''?$scope:array_values(array_filter($scope,function($e)use($q,$teams){return in_array($q['team'],$teams[(int)$e->id]??[],true);}));
         if(!$people)return ['error'=>'nobody'];
         $today=current_time('Y-m-d');
@@ -144,16 +144,9 @@ trait EWS_Office_Days_Trait {
         if(count($people)*(count($weeks)+4)*count($weeks[0]['days'])>(int)apply_filters('ews_office_days_max',150000))return ['error'=>'many'];
         $rows=[];
         try{
-            $wpdb->last_error='';
-            $holidays=$this->company_leave_dates($from,$to);
-            if($wpdb->last_error!=='')return ['error'=>'read'];
+            $this->company_leave_dates($from,$to);
             $own=$this->sp_own_office_days();   // each person's own number of office days (Schedule planner)
-            if($wpdb->last_error!=='')return ['error'=>'read'];
-            foreach(array_chunk($people,500) as $part)foreach(['people_shift_ids','shift_prime_people'] as $read){
-                $wpdb->last_error='';
-                $this->$read(array_map(function($e){return (int)$e->id;},$part));
-                if($wpdb->last_error!=='')return ['error'=>'read'];
-            }
+            foreach(array_chunk($people,500) as $part)$this->shift_prime_people(array_map(function($e){return (int)$e->id;},$part));
             $by=[];foreach($people as $e)$by[(int)$e->id]=$e;
             foreach($this->report_days_each($people,$from,$to,false,5000) as $batch){
                 $days=[];$before=[];$planned=[];
@@ -161,7 +154,7 @@ trait EWS_Office_Days_Trait {
                     $id=(int)$r['employee_id'];$d=(string)$r['date'];
                     $kind=OfficeDays::kind($r,$types);$late=$kind===OfficeDays::CAME && $r['result']==='Late'?(int)$r['late_minutes']:null;
                     if($d<$first){if($late!==null)$before[$id][substr($d,0,7)]=true;}
-                    else $days[$id][$d]=['kind'=>$kind,'late'=>$late];
+                    else $days[$id][$d]=['kind'=>$kind,'late'=>$late,'off'=>$r['holiday']!==''];
                     if(!isset($planned[$id]) && ($r['sign_in']!=='' || !in_array($r['planned'],['','Not Set'],true)))$planned[$id]=$d;
                 }
                 foreach($days as $id=>$list){
@@ -173,10 +166,21 @@ trait EWS_Office_Days_Trait {
                 }
             }
         }catch(\RuntimeException $x){return ['error'=>'read'];}
+        if($this->office_days_read_failed())return ['error'=>'read'];
         usort($rows,[OfficeDays::class,'order']);
         $totals=['people'=>count($rows),'owe'=>0,'over'=>0,'made'=>0,'no_plan'=>0];
         foreach($rows as $r){$totals['owe']+=$r['owes']?1:0;$totals['over']+=$r['over']?1:0;$totals['made']+=$r['made'];$totals['no_plan']+=$r['no_plan']?1:0;}
-        return ['error'=>'','weeks'=>$weeks,'people'=>$rows,'totals'=>$totals,'types'=>$types];
+        $end=$weeks[count($weeks)-1]['end'];$as_of=OfficeDays::asOf($end,$today);
+        return ['error'=>'','weeks'=>$weeks,'people'=>$rows,'totals'=>$totals,'types'=>$types,'as_of'=>$as_of<$today?$as_of:''];
+    }
+
+    /**
+     * Whether a read of the plugin's own tables failed since this request began. Not last_error: the next query clears it, and what was read
+     * before the run (the shifts' times, the people) is kept for the whole request, also when it came back empty from a failed read.
+     */
+    private function office_days_read_failed(){
+        foreach((array)($GLOBALS['EZSQL_ERROR']??[]) as $x)if(preg_match('/^[\s(]*(?:SELECT|SHOW)\b.*ews\\\\?_/is',(string)($x['query']??'')))return true;
+        return false;
     }
 
     /** @return array{0:object[],1:array<int,string[]>,2:string[]} the people, their teams, and the teams to choose from */
@@ -197,6 +201,7 @@ trait EWS_Office_Days_Trait {
         $q=$this->office_days_request();
         [$scope,$teams,$options]=$this->office_days_people();
         if($q['team']!=='' && !in_array($q['team'],$options,true))$q['team']='';   // a team of nobody they may see
+        $open=$q['run']?$this->locations_not_enforced():[];
         $r=$q['run']?$this->office_days_run($q,$scope,$teams):null;
         $tabs=[];
         if($this->can('ews_view_reports'))foreach($this->report_catalog() as $key=>$c)$tabs[$key]=['title'=>$c[0],'hint'=>$c[1],'url'=>add_query_arg(['ews_view'=>'reports','report_type'=>$key],$this->app_home_url())];
@@ -213,7 +218,7 @@ trait EWS_Office_Days_Trait {
             'xlsx'=>wp_nonce_url(add_query_arg(array_map('rawurlencode',['action'=>'ews_office_days_export','od_form'=>'1','od_from'=>$q['from'],'od_to'=>$q['to'],'od_team'=>$q['team'],'od_need'=>(string)$q['need'],'od_weeks'=>(string)$q['weeks'],'od_free'=>$q['free']?'1':'0']),admin_url('admin-post.php')),'ews_office_days_export')];
         wp_enqueue_script('workforce-one-office-days');
         return $this->render_template('app/report-office-days',['tabs'=>$tabs,'q'=>$q,'teams'=>$options,'ranges'=>$ranges,'r'=>$r,'list'=>$list,'pages'=>$pages,'urls'=>$urls,
-            'open'=>$r && $r['error']===''?$this->locations_not_enforced():[],'level'=>$this->office_days_level()]);
+            'open'=>$open,'level'=>$this->office_days_level()]);
     }
 
     /** The tab on the Reports page. @return array{title:string,hint:string,url:string} */
@@ -238,7 +243,7 @@ trait EWS_Office_Days_Trait {
         }
         $from=$r['weeks'][0]['start'];$to=$r['weeks'][count($r['weeks'])-1]['end'];
         $xlsx=$this->report_xlsx_from_table(['title'=>'Office Days','definitions'=>false,'widths'=>array_merge([24,16,18],array_fill(0,10,13)),
-            'subtitle'=>sprintf('%d office days a week · %d weeks to make a day up%s%s',$q['need'],$q['weeks'],$q['free']?' · the first late day of a month is not counted':'',$q['team']!==''?' · team: '.$q['team']:''),
+            'subtitle'=>sprintf('%d office days a week · %d weeks to make a day up%s%s%s',$q['need'],$q['weeks'],$q['free']?' · the first late day of a month is not counted':'',$q['team']!==''?' · team: '.$q['team']:'',$r['as_of']!==''?' · overdue as of '.$r['as_of']:''),
             'headers'=>['Employee','Employee ID','Team','Owes','Overdue','Since','Next Deadline','Reason','Came','Asked For','Made Up','Weeks Without a Plan','Own Number of Days'],'rows'=>$rows,
             'kpis'=>['Employees'=>$t['people'],'Owe Days'=>$t['owe'],'Overdue'=>$t['over'],'Days Made Up'=>$t['made']],
             'sheets'=>[['name'=>'Days','headers'=>['Employee','Employee ID','Reason','Date','Late (min)','Deadline','Status','Made Up in the Week of'],'rows'=>$days]]],'office_days',$from,$to);

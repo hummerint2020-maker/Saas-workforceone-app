@@ -153,4 +153,35 @@ final class OfficeDaysTest extends TestCase
         $this->assertSame(['a', 'b', 'e', 'c', 'd', 'f'], array_column($l, 'name'));
         $this->assertSame([3, 2, 2, 2, 12, 4], [O::number('3', O::NEED), O::number('9', O::NEED), O::number('x', O::NEED), O::number(null, O::NEED), O::number(12, O::WEEKS), O::number('', O::WEEKS)]);
     }
+
+    public function testAPeriodThatBeginsOnTheWeekend(): void
+    {
+        $starts = function ($from, $days = self::SUN_THU) { return array_column(O::weeks($from, '2026-11-26', self::TODAY, $days), 'start'); };
+        $this->assertSame(['2026-11-08', '2026-11-15', '2026-11-22'], $starts('2026-11-06'), 'Friday: nothing of the week before is in the period');
+        $this->assertSame(['2026-11-08', '2026-11-15', '2026-11-22'], $starts('2026-11-07'), 'Saturday');
+        $this->assertSame('2026-11-01', $starts('2026-11-05')[0], 'its last working day is');
+        $this->assertSame('2026-11-09', $starts('2026-11-07', [1, 2, 3, 4, 5])[0], 'Monday to Friday, from a Saturday');
+        $this->assertSame([], O::weeks('2026-11-06', '2026-11-07', self::TODAY, self::SUN_THU));
+    }
+
+    public function testComingOnAHoliday(): void
+    {
+        $weeks = O::weeks('2026-11-01', '2026-11-12', self::TODAY, self::SUN_THU);
+        $days = ['2026-11-01' => ['kind' => O::CAME, 'late' => null], '2026-11-08' => ['kind' => O::CAME, 'late' => null, 'off' => true], '2026-11-09' => ['kind' => O::AWAY, 'late' => null], '2026-11-10' => ['kind' => O::CAME, 'late' => null]];
+        foreach (['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-11', '2026-11-12'] as $d) $days[$d] = ['kind' => O::OUT, 'late' => null];
+        $r = O::person($weeks, $days, self::RULE, [], '', self::TODAY);
+        $this->assertSame([3, 3, 0, 1], [$r['came'], $r['asked'], $r['owes'], $r['made']], 'two holidays leave one day asked; the holiday they came on is the extra one');
+    }
+
+    public function testNoMoreDaysThanTheWeekHas(): void
+    {
+        $weeks = O::weeks('2026-11-01', '2026-11-04', self::TODAY, [0, 1, 2, 3]);
+        $days = array_fill_keys($weeks[0]['days'], ['kind' => O::CAME, 'late' => null]);
+        $this->assertSame([4, 0], [($r = O::person($weeks, $days, ['need' => 5] + self::RULE, [], '', self::TODAY))['asked'], $r['owes']]);
+    }
+
+    public function testThePastPeriod(): void
+    {
+        $this->assertSame(['2026-11-05', '2026-11-12', '2026-11-05'], [O::asOf('2026-11-05', '2026-11-04'), O::asOf('2026-11-05', '2026-11-12'), O::asOf('2026-11-05', '2026-11-13')]);
+    }
 }

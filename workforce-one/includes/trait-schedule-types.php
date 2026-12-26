@@ -68,7 +68,7 @@ trait EWS_Schedule_Types_Trait {
     private function schedule_office_types(){
             $out=[];$office=[];
             foreach($this->schedule_types_config(false) as $t){
-                if($t['attendance_rule']==='attendance' && !empty($t['requires_location']))$out[]=(string)$t['name'];
+                if($t['attendance_rule']==='attendance' && !empty($t['requires_location']) && !empty($t['requires_sign_in']))$out[]=(string)$t['name'];
                 if($t['name']==='Office')$office=['Office'];
             }
             return $out?:$office;

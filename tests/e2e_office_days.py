@@ -44,7 +44,8 @@ def main():
     day = lambda w, i=0: (sunday - datetime.timedelta(weeks=9 - w) + datetime.timedelta(days=i)).isoformat()   # week 1..8, the last 8 that are over
     # One letter a week: 2 = both days, 1 = one, 0 = none, 3 = an extra day, L = both and the second late, V = on leave, - = no plan.
     plans = {'short': ('Od Short', '12222222'), 'late': ('Od Late', '22222L22'), 'paid': ('Od Paid', '22222132'), 'away': ('Od Away', '222V2222'),
-             'free': ('Od Unplanned', '222-2222'), 'under': ('Od Under', '22222220'), 'out': ('Od Outsider', '22222211'), 'own': ('Od Own', '11111111')}
+             'free': ('Od Unplanned', '222-2222'), 'under': ('Od Under', '22222220'), 'out': ('Od Outsider', '22222211'), 'own': ('Od Own', '11111111'),
+             'early': ('Od Early', 'LLLLLLLL'), 'gone': ('Od Gone', '00000000'), 'noatt': ('Od Noattendance', '00000000')}
     ids = json.loads(php("""
         foreach(['ews_audit_log','ews_company_calendar','ews_schedule','ews_time_logs'] as $t)$wpdb->query("DELETE FROM {$p}$t");
         foreach(['ews_schedule_types_config','ews_shifts','ews_ramadan'] as $o)delete_option($o);
@@ -60,6 +61,7 @@ def main():
                     $wpdb->insert($p.'ews_schedule',['employee_id'=>$id,'work_date'=>$d,'status'=>$c==='V'?'Vacation':($office?'Office':'Work from Home')]);
                     if($office && ($c==='L' || $i<(int)$c))$wpdb->insert($p.'ews_time_logs',['employee_id'=>$id,'user_id'=>1,'work_date'=>$d,'event_type'=>'sign_in','event_at'=>$d.' '.($c==='L'&&$i===1?'09:47:00':'08:55:00'),'scheduled_status'=>'Office']);}}
             $wpdb->insert($p.'ews_team_members',['team_id'=>$tm[in_array($k,['out','own'],true)?1:0],'employee_id'=>$id]);}
+        $wpdb->update($p.'ews_employees',['active'=>0],['id'=>$o['gone']]);$wpdb->update($p.'ews_employees',['attendance_enabled'=>0],['id'=>$o['noatt']]);
         $wpdb->query("DELETE FROM {$p}ews_employee_relationships");
         foreach(['short'=>'mgr','late'=>'mgr','paid'=>'mgr','away'=>'mgr','free'=>'mgr','under'=>'short'] as $e=>$m)$wpdb->insert($p.'ews_employee_relationships',['employee_id'=>$o[$e],'related_employee_id'=>$o[$m],'relationship_type'=>'supervisor','active'=>1,'created_at'=>current_time('mysql'),'updated_at'=>current_time('mysql')]);
         echo $wpdb->last_error,wp_json_encode($o);""" .replace('%s 12', sunday.isoformat() + ' 12').replace("json_decode('%s'", "json_decode('" + json.dumps(plans) + "'")).splitlines()[-1])
@@ -139,6 +141,12 @@ def main():
     link = re.search(r'href="([^"]*ews_office_days_export[^"]*)"', p).group(1)   # the administrator's Excel link, for the failed reads
     check('the days owed', {k: owes.get(k) for k in ('Od Short', 'Od Paid', 'Od Away', 'Od Unplanned', 'Od Under', 'Od Outsider')} == {'Od Short': 1, 'Od Paid': 0, 'Od Away': 0, 'Od Unplanned': 0, 'Od Under': 2, 'Od Outsider': 2}, owes)
     check('the first late day of its month is let go, and shown', owes['Od Late'] == 0 and 'The first of the month, not counted' in r['Od Late'][3] and '47 minutes late' in r['Od Late'][3], r['Od Late'][3][-900:])
+    check('neither who left nor who has no attendance is in it', 'Od Early' in r and 'Od Gone' not in r and 'Od Noattendance' not in r, list(r))
+    lates = [day(i, 1) for i in range(1, 9)]
+    w = next(i for i in range(2, 9) if lates[i - 2][:7] == day(i)[:7] == lates[i - 1][:7])
+    want = sum(1 for i in range(w - 1, 8) if any(x[:7] == lates[i][:7] for x in lates[:i]))
+    r2 = rows(page(adm, **{**RUN, 'od_from': day(w)}))
+    check('a late day of the same month before the period is its first one', r2['Od Early'][0] == want, [w, want, r2['Od Early'][:3]])
     check('one past its time is first', list(r)[0] in ('Od Own', 'Od Short') and r['Od Short'][1] == 'Past the time', list(r))
     left = (datetime.date.fromisoformat(day(8, 4)) + datetime.timedelta(weeks=4) - T).days
     check('the time left', r['Od Under'][1] == '%d days left' % left, r['Od Under'][1])
@@ -156,6 +164,9 @@ def main():
     check('Owe days, Past their time, Everyone', set(show('owe')) == {k for k, v in show('all').items() if v[0]} and all(v[1] == 'Past the time' for v in show('over').values()) and 'Od Short' in show('over') and 'Od Under' not in show('over'))
     t = show('all', od_team='Od Two')
     check('one team', set(t) == {'Od Outsider', 'Od Own'}, set(t))
+    fri = datetime.date.fromisoformat(day(2)) - datetime.timedelta(days=2)
+    check('a period from a Friday does not begin with the week before', '7 whole weeks' in page(adm, **{**RUN, 'od_from': fri.isoformat()}))
+    check('a past period says what the time left is counted from', 'A past period' in page(adm, **{**RUN, 'od_to': day(6, 4)}) and 'A past period' not in p)
     check('part of a week: it counts from its start, and the week that is not over is left out', '8 whole weeks' in page(adm, **{**RUN, 'od_from': day(1, 2), 'od_to': (T + datetime.timedelta(days=30)).isoformat()}))
 
     # ---------------------------------------------------------------- a person's own number
@@ -200,6 +211,10 @@ def main():
     flat = [x for g in b.values() for x in g]
     main_rows = {x[0]: x for x in flat if len(x) == 13 and x[0].startswith('Od ')}
     check('Excel: the same people and days as on the screen', 'spreadsheetml' in kind and {k: int(float(x[3])) for k, x in main_rows.items()} == {k: v[0] for k, v in rows(p).items()}, [kind, data[:80], {k: x[:6] for k, x in main_rows.items()}])
+    head = next(x for x in flat if 'Asked For' in x)
+    col = lambda x, h: x[head.index(h)]
+    same = {k: ('%s of %s' % (int(float(col(main_rows[k], 'Came'))), int(float(col(main_rows[k], 'Asked For')))), int(float(col(main_rows[k], 'Overdue'))) > 0) for k in main_rows}
+    check('...the same days come and asked for, and who is past their time', same == {k: (v[2], v[1] == 'Past the time') for k, v in rows(p).items()}, same)
     dsheet = [x for x in b.get('Days', []) if x and x[0].startswith('Od ')]
     check('Excel: the sheet of days', sorted((x[0], x[2], x[6]) for x in dsheet) == [('Od Late', 'Late', 'First of the month, not counted'), ('Od Paid', 'Day missing', 'Made up'), ('Od Short', 'Day missing', 'Overdue'), ('Od Under', 'Day missing', 'Owed'), ('Od Under', 'Day missing', 'Owed')], dsheet)
     check('...in the audit log', q("SELECT id FROM {p}ews_audit_log WHERE action='report_export' AND details LIKE 'Office days Excel%'"))
@@ -216,9 +231,19 @@ def main():
     check('...no other report by its address', all('data-report="office-days"' in lead.req('/app/?ews_view=reports&report_type=' + k)[1] for k in ('summary', 'attendance', 'leave', 'workforce', '')))
     w = lead.req('/wp-admin/admin.php?page=ews31')
     check('...nor wp-admin', w[0] in (302, 403, 404) or 'not allowed' in w[1].lower(), w[0])
-    n = php("wp_set_current_user(%d);echo wp_create_nonce('ews31_report_xlsx');" % int(q("SELECT wp_user_id w FROM {p}ews_employees WHERE id=%d" % ids['lead'])[0]['w']))
-    st, body, _ = lead.req('/wp-admin/admin-post.php?action=ews31_report_xlsx&report_type=summary&_wpnonce=' + n)
-    check('...nor another export', not (st == 200 and body[:2] == 'PK'), st)
+    def nonce(who, action):
+        """A real nonce of this session: the refusal must come from the permission, not from the link."""
+        php("update_option('ews_e2e_od',['nonce'=>'%s'],false);" % action)
+        n = who.req('/app/')[1]
+        php("delete_option('ews_e2e_od');")
+        return n[n.index('nonce:') + 6:]
+    n, v = nonce(lead, 'ews31_report'), nonce(lead, 'ews_report_view')
+    check('the nonces are real ones', len(n) == 10 and len(v) == 10 and 'Access denied' not in adm.req('/wp-admin/admin-post.php?action=ews31_report_xlsx&report_type=summary&_wpnonce=' + n)[1])
+    no = {a: lead.req('/wp-admin/admin-post.php?action=%s&report_type=summary&name=x&view=x&_wpnonce=%s' % (a, m)) for a, m in (('ews31_report_download', n), ('ews31_report_xlsx', n), ('ews31_report_email', n), ('ews_report_view_save', v), ('ews_report_view_delete', v))}
+    check('...nor another export, email or saved view', all('Access denied' in x[1] for x in no.values()), {k: (x[0], x[1][:200]) for k, x in no.items()})
+    mine = re.search(r'href="([^"]*ews_office_days_export[^"]*)"', p).group(1)
+    got = lead.op.open('http://127.0.0.1:8080' + html.unescape(mine)[html.unescape(mine).index('/wp-admin'):]).read()
+    check('...but this one\'s Excel', got[:2] == b'PK', got[:80])
     check('...nor Attendance Insights', 'wfo-insights' not in lead.req('/app/?ews_view=attendance-insights')[1])
     php("update_option('ews_office_days_grants',[%d=>'team',%d=>'team'],true);" % (ids['lead'], ids['none']))
     p = page(alone, **RUN)
@@ -244,7 +269,20 @@ def main():
         check('a failed read (%s): it says so and shows no number' % what, 'could not be read' in p and not rows(p) and 'wfo-od-kpis' not in p, note())
         st = export(adm, link)[0]
         check('...and sends no file', st not in (0, 200), st)
+    for what in ('ews_shift_versions', 'ews_team_members', 'ews_employee_relationships'):
+        php("update_option('ews_e2e_od',['fail'=>'%s'],false);" % what)
+        p = page(mgr, **{**RUN, 'od_team': 'Od One'})
+        check('a read made before the run fails (%s): the same' % what, 'could not be read' in p and not rows(p), re.findall(r'<p class="wfo-od-(?:note|empty)".*?</p>', p))
     php("delete_option('ews_e2e_od');")
+
+    # ---------------------------------------------------------------- holidays, many people
+    php("foreach(['%s','%s'] as $d)$wpdb->insert($p.'ews_company_calendar',['event_date'=>$d,'title'=>'Holiday','active'=>1]);echo $wpdb->last_error;" % (day(8, 1), day(8, 2)))
+    r = rows(page(adm, **RUN))
+    check('two holidays in the last week: one day asked; coming on a holiday pays a day owed; staying home owes one', r['Od Short'][0] == 0 and r['Od Under'][0] == 1 and r['Od Short'][2] == '15 of 15', [r[k][:3] for k in ('Od Short', 'Od Under')])
+    php("$wpdb->query(\"DELETE FROM {$p}ews_company_calendar\");$v=[];for($i=0;$i<55;$i++)$v[]=\"('Od Many $i','odmany$i','odmany$i@od.example.com',1,1,'2020-01-01')\";$wpdb->query(\"INSERT INTO {$p}ews_employees (name,domain_name,email,active,attendance_enabled,hire_date) VALUES \".implode(',',$v));")
+    p, p2 = page(adm, **RUN), page(adm, **{**RUN, 'od_page': 2})
+    check('50 people a page, the rest on the next', len(rows(p)) == 50 and 'od_page=2' in p and len(rows(p2)) >= 14 and not set(rows(p)) & set(rows(p2)), [len(rows(p)), len(rows(p2))])
+    php("$wpdb->query(\"DELETE FROM {$p}ews_employees WHERE domain_name LIKE 'odmany%'\");")
 
     # ---------------------------------------------------------------- off again
     feature(False)

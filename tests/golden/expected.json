@@ -1,7 +1,34 @@
 {
-  "_about": "What this release changes on purpose (tests/golden/run.py; owner decision 2026-10-27): the pages (by their pages.json url and options) that may differ from the base, the action traces (by key, with the reason) whose SQL, return or rows may differ, and the hook / admin-post / shortcode / REST names it adds. Everything else must stay the same. Empty for a move-only release; emptied again by the next release.",
-  "release": "3.31.220",
-  "pages": [],
-  "actions": {},
-  "hooks_added": []
+ "_about": "What this release changes on purpose (tests/golden/run.py; owner decision 2026-10-27): the pages (by their pages.json url and options) that may differ from the base, the action traces (by key, with the reason) whose SQL, return or rows may differ, and the hook / admin-post / shortcode / REST names it adds. Everything else must stay the same. Empty for a move-only release; emptied again by the next release.",
+ "release": "3.31.220",
+ "pages": [
+  {
+   "url": "/wp-admin/admin.php?page=ews31-features",
+   "user": "admin",
+   "reason": "Office days report (3.31.220, docs/tasks/office-days.md): off by default; the Features page shows its card in the Reports & AI tab"
+  },
+  {
+   "url": "/wp-admin/admin.php?page=ews31-features",
+   "user": "admin",
+   "options": {
+    "ews_feature_week_lock": 1
+   },
+   "reason": "Office days report (3.31.220, docs/tasks/office-days.md): off by default; the Features page shows its card in the Reports & AI tab"
+  },
+  {
+   "url": "/wp-admin/admin.php?page=ews31-features",
+   "user": "admin",
+   "options": {
+    "ews_feature_features_tabs": 1
+   },
+   "reason": "Office days report (3.31.220, docs/tasks/office-days.md): off by default; the Features page shows its card in the Reports & AI tab"
+  }
+ ],
+ "actions": {
+  "features:_rows:options": "Office days report (3.31.220): the section registry lists its setting (ews_feature_office_days), so the snapshot of every section's settings has it (unset: null)"
+ },
+ "hooks_added": [
+  "admin_post_ews_office_days_export",
+  "ews_achievements_month_tick"
+ ]
 }

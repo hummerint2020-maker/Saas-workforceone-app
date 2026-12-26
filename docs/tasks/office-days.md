@@ -1,6 +1,6 @@
-# Office days report (idea, not approved for building)
+# Office days report
 
-Mockup: `docs/mockups/office-days/index.html` (https://claude.ai/artifact/LzBx5M4PtBqVAs43v3MTN5). No design yet; nothing is built.
+Mockup: `docs/mockups/office-days/index.html` (https://claude.ai/artifact/LzBx5M4PtBqVAs43v3MTN5). Built: 3.31.220 (the report); 3.31.221 (saving) is not.
 
 ## The owner's words so far (2026-12-25)
 - People come to the office two days a week. A missed day, or a day late past the grace, is owed as an extra office day. Today it is simply forgotten.
@@ -71,3 +71,28 @@ active location has it off. Working days have no history. The grants code moves:
 7. Two releases: 3.31.220 the report, Excel and the permissions; 3.31.221 saving.
 
 Saved results are kept until someone deletes them, at most 50 a person (the architect's proposal, to confirm with 3.31.221).
+
+## As built in 3.31.220: what differs from the design
+- `PersonGrants` is in `src/Support/` (two modules use it), its box in `templates/admin/role-grants.php`. The move is in the feature's commit, not in
+  one of its own: the Roles page's changes are in the same lines.
+- The switch is an option loaded with the others, so off costs no query.
+- After Run the page opens at the result (a phone showed the form only). The last tab is brought into view.
+- "Overdue" is shown as "Past the time": in Arabic it was the word for "late".
+- The Arabic plural forms for one and two may leave the number out ("يومان"): `tests/check_translations.py` accepts that and nothing else.
+- Measured (500 people, attendance every day, the test container): 8 weeks 1.9 s and 38 MB, 26 weeks 4.4 s and 48 MB, 52 weeks 8 s and 58 MB.
+
+### The review (2026-12-26, read-only)
+Fixed:
+- A period from a Friday or Saturday began with the whole week before it.
+- Reads that failed before the run (the shifts' old times, teams, the organization chart, people) went unnoticed: any failed read of the plugin's own
+  tables in the request now ends the run with "could not be read".
+- Coming in on a holiday raised the days asked for, so that day paid nothing: the holiday lowers them and the day counts (answers 1 and 3 together).
+- More days could be asked for than the week has (5 in a 4-day week).
+- A schedule type that asks for a place but no Sign In was a day in the office.
+- A period in the past says from which day its time left is counted, on the page and in Excel.
+- "Their own team" is told that some locations do not refuse a Sign In from outside, not which; the native app's menu does not get Reports for
+  someone with only this permission.
+- Golden's list of intended changes; the tests of the other exports used a wrong nonce; more tests (holidays, paging, people left, attendance off).
+
+Not changed: an account that is not an active employee, and not a WordPress administrator, sees nothing even with the role's tick, as in the
+announcements. Ramadan, corrections and shift history come from the report engine and its own tests; here they are not repeated end to end.

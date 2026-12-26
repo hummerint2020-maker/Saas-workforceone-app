@@ -15693,3 +15693,9 @@ msgstr "من له عدد أيام خاص به يُحاسَب عليه."
 
 msgid "Past the time"
 msgstr "فاتت المهلة"
+
+msgid "A past period: the time left is counted from %s."
+msgstr "فترة سابقة: المهلة محسوبة من %s."
+
+msgid "A Sign In from outside is not refused at some locations. Someone may have signed in from elsewhere on an office day."
+msgstr "تسجيل الدخول من خارج المكان غير ممنوع في بعض المواقع. ربما سجّل أحدهم دخوله من مكان آخر في يوم مكتب."
