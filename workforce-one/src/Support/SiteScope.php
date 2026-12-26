@@ -27,6 +27,6 @@ final class SiteScope
     /** The Nginx rule shown to the administrator; on a network the upload folders of the other sites are under uploads/sites/{id}/. */
     public static function nginxRule(bool $multisite): string
     {
-        return 'location ~* ^/wp-content/uploads/' . ($multisite ? '(sites/\d+/)?' : '') . 'workforce-one-(corrections|tasks|daily-workers|face-photos|letters|leave-files)/ { deny all; }';
+        return 'location ~* ^/wp-content/uploads/' . ($multisite ? '(sites/\d+/)?' : '') . 'workforce-one-(corrections|tasks|daily-workers|face-photos|letters|leave-files|announcements)/ { deny all; }';
     }
 }

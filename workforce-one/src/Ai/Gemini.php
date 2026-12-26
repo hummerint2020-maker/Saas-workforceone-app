@@ -137,15 +137,16 @@ final class Gemini
     /**
      * A request body: the fixed instruction, the data as JSON, a JSON answer of $schema, light thinking. Temperature 0 up to Gemini 2.5;
      * Gemini 3 and later keep Google's own (it asks not to change it for them). $maxTokens covers the thinking too, so the limit
-     * leaves room for it: with 1024 a model that thought first could be cut before it wrote a word (3.31.201).
+     * leaves room for it: with 1024 a model that thought first could be cut before it wrote a word (3.31.201). $steady: temperature 0
+     * for every model, for choosing a report (call 1), where it was measured (docs/tasks/ai-understanding.md: 101 of 101).
      * @param array<string,mixed> $data @param array<string,mixed> $schema @return array<string,mixed>
      */
-    public static function body(string $instruction, array $data, array $schema, string $model, int $maxTokens = 4096, bool $light = true): array
+    public static function body(string $instruction, array $data, array $schema, string $model, int $maxTokens = 4096, bool $light = true, bool $steady = false): array
     {
         $body = [
             'systemInstruction' => ['parts' => [['text' => $instruction]]],
             'contents' => [['role' => 'user', 'parts' => [['text' => (string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]]]],
-            'generationConfig' => (self::major($model) >= 3 ? [] : ['temperature' => 0]) + ['responseMimeType' => 'application/json', 'maxOutputTokens' => $maxTokens, 'responseSchema' => $schema],
+            'generationConfig' => ($steady || self::major($model) < 3 ? ['temperature' => 0] : []) + ['responseMimeType' => 'application/json', 'maxOutputTokens' => $maxTokens, 'responseSchema' => $schema],
         ];
         $thinking = self::thinking($model);
         if ($light && $thinking) $body['generationConfig']['thinkingConfig'] = $thinking;

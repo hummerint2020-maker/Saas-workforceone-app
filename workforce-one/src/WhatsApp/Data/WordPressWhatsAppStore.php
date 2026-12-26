@@ -478,6 +478,13 @@ KEY outbox_id (outbox_id)
         return array_values((array) $this->db->get_results($this->db->prepare("SELECT id,user_id,provider_id,gw_status FROM {$this->outbox} WHERE status='sent' AND sent_at>=%s AND provider_id IS NOT NULL ORDER BY id DESC LIMIT 500", $since)));
     }
 
+    public function requeueFor(array $nids, string $status, string $reason, string $nextTry, string $expires): void
+    {
+        if (!$this->exists()) return;
+        foreach (array_chunk(array_values(array_filter(array_map('intval', $nids))), 500) as $c) $this->db->query($this->db->prepare(
+            "UPDATE {$this->outbox} SET status=%s,reason=%s,next_try_at=%s,expires_at=%s,body=IF(%s='expired',NULL,body) WHERE status='queued' AND nid IN (" . implode(',', $c) . ')', $status, $reason, $nextTry, $expires, $status));
+    }
+
     public function expire(string $now, string $whyEmpty = 'ttl', bool $override = false): int
     {
         if (!$this->exists()) return 0;

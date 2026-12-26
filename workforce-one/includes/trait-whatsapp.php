@@ -178,10 +178,28 @@ trait EWS_WhatsApp_Trait {
         return WhatsAppSettings::policy($this->option('ews_whatsapp_policy'),array_keys($this->notification_policy_categories()));
     }
 
+    /** How many of these people a kind reaches on WhatsApp now (Announcements, "Check, then send"). @param list<int> $uids @return array{people:int,daily:int}|null null while off; daily: the most the site sends in a day */
+    public function whatsapp_reach(array $uids,$category){
+        if(!$this->whatsapp_on())return null;
+        $policy=$this->whatsapp_policy();$s=$this->whatsapp_settings();$n=0;
+        foreach(array_chunk($uids,500) as $c){
+            $contacts=$this->whatsapp_store()->contactsOf($c);
+            foreach($c as $u)if(Eligibility::why($contacts[$u]??null,$policy,$s,(string)$category,time())==='')$n++;
+        }
+        return ['people'=>$n,'daily'=>(int)$s['site_daily']];
+    }
+
     private function whatsapp_queue_row($uid,$kind,$category,$text,$expires,$nid=0){
         $id=$this->whatsapp_store()->queue(['user_id'=>(int)$uid,'kind'=>$kind,'category'=>substr((string)$category,0,30),'body'=>$text,
             'body_hash'=>hash('sha256',$text),'expires_at'=>$expires,'next_try_at'=>$this->whatsapp_utc(),'nid'=>(int)$nid]);
         return $id>0;
+    }
+
+    /** The lines still waiting for these notifications: held (hold), given their time again (release), or dropped (drop). @param list<int> $nids */
+    private function whatsapp_requeue(array $nids,$what,$reason=''){
+        if(!$nids)return;
+        $now=time();$until=$now+($what==='hold'?YEAR_IN_SECONDS:($what==='release'?(int)$this->whatsapp_settings()['notify_ttl_hours']*3600:0));
+        $this->whatsapp_store()->requeueFor($nids,$what==='drop'?'expired':'queued',(string)$reason,$this->whatsapp_utc($what==='hold'?$until:$now),$this->whatsapp_utc($until));
     }
 
     /** Sends now from a cron job; otherwise a single event right away. */
@@ -196,7 +214,7 @@ trait EWS_WhatsApp_Trait {
         $l=['schedule'=>__('Schedule','workforce-one'),'leave'=>__('Leave','workforce-one'),'vacation'=>__('Vacation','workforce-one'),
             'early_leave'=>__('Early leave','workforce-one'),'overtime'=>__('Overtime','workforce-one'),'swap'=>__('Shift swap','workforce-one'),
             'correction'=>__('Attendance correction','workforce-one'),'system'=>__('Approval needed','workforce-one'),'task'=>__('Tasks','workforce-one'),
-            'payroll'=>__('Payroll','workforce-one'),'signout_reminder'=>__('Sign-out reminder','workforce-one'),'smart_nudge'=>__('Sign-in reminder','workforce-one'),'attendance'=>__('Attendance','workforce-one'),'leave_approval'=>__('Leave approval','workforce-one')];
+            'payroll'=>__('Payroll','workforce-one'),'signout_reminder'=>__('Sign-out reminder','workforce-one'),'smart_nudge'=>__('Sign-in reminder','workforce-one'),'announcement'=>__('Announcement','workforce-one'),'attendance'=>__('Attendance','workforce-one'),'leave_approval'=>__('Leave approval','workforce-one')];
         return $l[$category]??__('Workforce One','workforce-one');
     }
 
@@ -207,6 +225,7 @@ trait EWS_WhatsApp_Trait {
             'leave'=>[__('there is an update on a leave request.','workforce-one'),__('a leave request has news for you.','workforce-one')],
             'swap'=>[__('there is an update on a shift swap.','workforce-one'),__('a shift swap has news for you.','workforce-one')],
             'correction'=>[__('there is an update on an attendance correction.','workforce-one'),__('an attendance correction has news for you.','workforce-one')],
+            'announcement'=>[__('there is an important announcement for you.','workforce-one'),__('please read an important announcement.','workforce-one')],
             'system'=>[__('a request is waiting for you.','workforce-one'),__('something needs your decision.','workforce-one')],
         ];
         $lines['vacation']=$lines['leave'];
@@ -1019,7 +1038,7 @@ trait EWS_WhatsApp_Trait {
         $kinds=array_keys($this->notification_policy_categories());
         $new=WhatsAppSettings::policyFromPost($post['wa_policy']??[],$kinds);
         if($new===$this->whatsapp_policy())return;
-        update_option('ews_whatsapp_policy',$new,false);
+        update_option('ews_whatsapp_policy',$this->announce_keep($new,'ews_whatsapp_policy','announcement'),false);
         $this->audit('whatsapp_policy_update','settings',0,'WhatsApp: '.implode(', ',array_keys(array_filter($new))));
     }
 }

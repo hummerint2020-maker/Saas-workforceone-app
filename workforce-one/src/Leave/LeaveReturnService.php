@@ -62,6 +62,12 @@ final class LeaveReturnService
         return $c ? $c[0] : null;
     }
 
+    /** The newest change round of each leave, for a list. @param int[] $leaveIds @return array<int,object> */
+    public function currentChanges(array $leaveIds): array
+    {
+        return $this->store->currentChanges($leaveIds);
+    }
+
     /** Snapshot days of a leave on or after a day. */
     public function daysFrom(int $leaveId, string $from): int
     {

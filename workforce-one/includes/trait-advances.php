@@ -104,7 +104,7 @@ trait EWS_Advances_Trait {
             foreach($ins as $i){if((int)$i->taken_run_id>0){$taken++;}else{$left+=(float)$i->amount;$due[]=$i;}}
             $state=['Pending'=>'waiting','Approved'=>'approved','Rejected'=>'rejected','Cancelled'=>'withdrawn'][$a->status]??($a->status==='Paid'?($due?'paying':'done'):'withdrawn');
             $out[]=['id'=>(int)$a->id,'amount'=>(float)$a->amount,'instalments'=>(int)$a->instalments,'reason'=>(string)$a->reason,'status'=>(string)$a->status,'requested_at'=>(string)$a->requested_at,
-                'paid_on'=>(string)$a->paid_on,'state'=>$state,'left'=>round($left,2),'taken'=>$taken,'count'=>count($ins),'schedule'=>$ins,'due'=>$due];
+                'paid_on'=>(string)$a->paid_on,'decided_at'=>(string)($a->decided_at??''),'state'=>$state,'left'=>round($left,2),'taken'=>$taken,'count'=>count($ins),'schedule'=>$ins,'due'=>$due];
         }
         return $out;
     }
@@ -263,19 +263,21 @@ trait EWS_Advances_Trait {
         if(trim((string)$a->reason)!=='')$facts[]=[__('Reason','workforce-one'),(string)$a->reason];
         return ['employee_id'=>(int)$a->employee_id,'tone'=>'advance','kind'=>__('Salary advance','workforce-one'),
             'what'=>sprintf(/* translators: 1: amount, 2: months, 3: each instalment */_n('%1$s over %2$d month (%3$s a month)','%1$s over %2$d months (%3$s a month)',(int)$a->instalments,'workforce-one'),$this->advance_money($a->amount),(int)$a->instalments,$this->advance_money($each)),
-            'facts'=>$facts,'since'=>(string)$a->requested_at,'action'=>'ews_advance_respond','nonce'=>'ews_advance_respond','fields'=>['advance_id'=>(int)$a->id]];
+            'facts'=>$facts,'since'=>(string)$a->requested_at,'action'=>'ews_advance_respond','nonce'=>'ews_advance_respond','fields'=>['advance_id'=>(int)$a->id]]
+            +($this->approvals_face?['face'=>['big'=>$this->advance_money($a->amount),'line'=>sprintf(/* translators: 1: months, 2: each instalment */_n('over %1$d month · %2$s a month','over %1$d months · %2$s a month',(int)$a->instalments,'workforce-one'),(int)$a->instalments,$this->advance_money($each)),'quote'=>trim((string)$a->reason)]]:[]);   // 3.31.203
     }
 
     /** For My requests. @return list<array<string,mixed>> */
-    private function advance_my_requests($employee_id){
+    private function advance_my_requests($employee_id,$limit=20){
         $out=[];
-        foreach($this->advance_rows((int)$employee_id) as $r){
+        foreach($this->advance_rows((int)$employee_id,(int)$limit) as $r){
             $state=['waiting'=>'waiting','approved'=>'approved','paying'=>'approved','done'=>'approved','rejected'=>'rejected','withdrawn'=>'withdrawn'][$r['state']];
             $sub=$r['state']==='approved'?__('Approved · waits to be paid','workforce-one'):($r['state']==='paying'?sprintf(/* translators: 1: date, 2: amount left, 3: instalments taken, 4: instalments */__('Paid on %1$s · %2$s left · %3$d of %4$d instalments','workforce-one'),date_i18n('j M',strtotime($r['paid_on'])),$this->advance_money($r['left']),$r['taken'],$r['count'])
                 :($r['state']==='done'?__('Paid back','workforce-one'):sprintf(/* translators: %d: months */_n('Over %d month','Over %d months',$r['instalments'],'workforce-one'),$r['instalments'])));
             $out[]=['key'=>'advance-'.$r['id'],'tone'=>'advance','title'=>__('Salary advance','workforce-one').' · '.$this->advance_money($r['amount']),'sub'=>$sub,'state'=>$state,'when'=>$r['requested_at'],
                 'approval'=>['salary_advance','salary_advance',$r['id']],'withdraw'=>$r['state']==='waiting'?'advance':'','id'=>$r['id'],
-                'schedule'=>in_array($r['state'],['paying','done'],true)?array_map(function($i){return ['month'=>(string)$i->month,'taken'=>(int)$i->taken_run_id>0];},$r['schedule']):[]];
+                'schedule'=>in_array($r['state'],['paying','done'],true)?array_map(function($i){return ['month'=>(string)$i->month,'taken'=>(int)$i->taken_run_id>0];},$r['schedule']):[]]
+                +($this->requests_waiting?['name'=>__('Salary advance','workforce-one'),'line'=>$this->advance_money($r['amount']).' · '.$sub,'since'=>$r['requested_at'],'done_at'=>(string)max($r['decided_at'],$r['paid_on'])]:[]);
         }
         return $out;
     }

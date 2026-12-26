@@ -14,6 +14,7 @@
  * @var int[] $detector_sizes
  * @var array{attempts:int,attempt_days:int,alert:int,photo:int,photo_days:int,photo_viewers:string} $evidence  Settings\SignInEvidence (3.31.92)
  * @var array<string,mixed> $whatsapp  WhatsApp notifications (3.31.178): whatsapp_features_view()
+ * @var array{on:bool,exposed:bool,roles_url:string} $announcements  announcements (3.31.205)
  * @var array<string,mixed> $leave_files  leave attachments (3.31.174): on, months, choices, can, exposed, leaves_url, roles_url
  * @var array<string,mixed> $planner      schedule planner (3.31.170): on, gemini, settings, key (none|set|unreadable), can, sodium, types_ok
  * @var array<string,mixed> $ai           AI on reports (3.31.172): reports, summary, settings, key, can, roles_url
@@ -104,6 +105,10 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
 <input type="hidden" name="skeleton_present" value="1">
 <input type="hidden" name="dark_mode_present" value="1">
 <input type="hidden" name="insights_pulse_present" value="1">
+<input type="hidden" name="attendance_compact_present" value="1">
+<input type="hidden" name="attendance_hide_days_present" value="1">
+<input type="hidden" name="requests_waiting_first_present" value="1">
+<input type="hidden" name="approvals_overdue_first_present" value="1">
 
 <?php $mark('tasks'); ?><div class="wfo-feature-section"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">Tasks</div><div class="wfo-feature-desc">Native Workforce One task management with personal tasks, manager assignment, priorities and due dates.</div></div>
@@ -137,6 +142,16 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
     <p class="description"><?php esc_html_e('All shown by default, as today. A hidden card is only taken off the page; the numbers stay in the reports.', 'workforce-one'); ?></p>
 </div>
 
+<?php $mark('attendance_compact'); ?><div class="wfo-feature-section" id="ews-attendance-compact"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Attendance page: compact layout', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('The same Attendance page in less space, so the employees start higher: the cards in one row, "Set…" and "Branch…" side by side, the office minimum warning and Plan the week on one line each. Days that have not come yet show their plan only. Nothing is removed. Off: the page looks as it does today.', 'workforce-one'); ?></div></div>
+    <?php $switch('attendance_compact_enabled', $on['attendance_compact']); ?>
+</div></div>
+
+<?php $mark('attendance_hide_days'); ?><div class="wfo-feature-section" id="ews-attendance-hide-days"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Attendance page: hide the row of days', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Takes "Set…" and "Branch…" above each day off the Attendance page, so a day is not set for everyone from there. The search and the filters stay, and each person\'s day is still changed from the list. On a phone the office minimum counters stay in their place. Off: the row shows, as it does today.', 'workforce-one'); ?></div></div>
+    <?php $switch('attendance_hide_days_enabled', $on['attendance_hide_days']); ?>
+</div></div>
+
 <?php $mark('my_approvals'); ?><div class="wfo-feature-section" id="ews-my-approvals"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title">My approvals and My requests</div><div class="wfo-feature-desc">One inbox in the app for every request waiting for a person's decision (leave, overtime, corrections, swaps, face reset), with its level, how long it has waited and the path, and approving several at once. Each employee also gets My requests, to follow their requests level by level and withdraw one still waiting. The approval lists inside each page stay. Who decides, the reason to reject and when a request is overdue: <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-approvals')); ?>">Approval Workflows</a>.</div></div>
     <?php $switch('my_approvals_enabled', $on['my_approvals']); ?>
@@ -161,6 +176,20 @@ $switch = static function (string $name, bool $checked, string $label = 'Enabled
     <div><div class="wfo-feature-title"><?php esc_html_e('Corrections balance in My requests', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('"Your balance" at the top of My requests also shows how many attendance corrections are left this month, and what happens to the next one once none are left. Only while Attendance corrections and My approvals are on, and a monthly limit is set.', 'workforce-one'); ?></div></div>
     <input type="hidden" name="my_requests_cx_balance_present" value="1"><?php $switch('my_requests_cx_balance_enabled', $on['my_requests_cx_balance']); ?>
 </div></div>
+
+<?php $mark('requests_waiting_first'); ?><div class="wfo-feature-section" id="ews-requests-waiting-first"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('My requests: waiting first', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('A new look for My requests: the requests waiting for a decision on top, each with whom it is, since when and which step; then an HR letter ready to download or collect (14 days); then the history of the last two months, with "Show older". A request opens to its steps, Withdraw or Change the leave. Nothing is removed. Off: the page looks as it does today.', 'workforce-one'); ?></div></div>
+    <?php $switch('requests_waiting_first_enabled', $on['requests_waiting_first']); ?>
+</div>
+    <?php if ($on['requests_waiting_first'] && !$on['my_approvals']): ?><div class="notice notice-warning inline"><p><?php esc_html_e('My approvals and My requests is off, so this has no effect until it is on.', 'workforce-one'); ?></p></div><?php endif; ?>
+</div>
+
+<?php $mark('approvals_overdue_first'); ?><div class="wfo-feature-section" id="ews-approvals-overdue-first"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('My approvals: overdue first', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('A new look for My approvals: the overdue requests on top, then what a colleague asked of the person, then the rest. What a decision needs is on the card: the balance after, who else is away, the office minimum. Reject asks for the reason in the card. Under them, the person\'s last 5 decisions, with "Show older" for two months. Nothing is removed. Off: the page looks as it does today.', 'workforce-one'); ?></div></div>
+    <?php $switch('approvals_overdue_first_enabled', $on['approvals_overdue_first']); ?>
+</div>
+    <?php if ($on['approvals_overdue_first'] && !$on['my_approvals']): ?><div class="notice notice-warning inline"><p><?php esc_html_e('My approvals and My requests is off, so this has no effect until it is on.', 'workforce-one'); ?></p></div><?php endif; ?>
+</div>
 
 <?php $mark('hub_reports'); ?><div class="wfo-feature-section" id="ews-hub-reports"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Requests Hub reports', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('A Reports tab on the Requests Hub: every request in every status, who decided it and when, with a CSV and Excel export. View only: requests are still decided on the first tab and in My approvals. Off, the Requests Hub is exactly as today.', 'workforce-one'); ?> <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-requests')); ?>"><?php esc_html_e('Requests Hub', 'workforce-one'); ?></a></div></div>
@@ -414,7 +443,7 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
 <div class="notice notice-warning inline"><p><strong><?php esc_html_e('Report questions are sent to the selected provider. Weekly summaries use Google Gemini.', 'workforce-one'); ?></strong></p><ul style="list-style:disc;padding-inline-start:20px">
     <li><?php esc_html_e('The question, and the last 5 questions and answers of the conversation.', 'workforce-one'); ?></li>
     <li><?php esc_html_e('The names of the departments and teams the person can see.', 'workforce-one'); ?></li>
-    <li><?php esc_html_e('The names of the employees in the answer, with their numbers (attendance, late, absent, leave).', 'workforce-one'); ?></li>
+    <li><?php esc_html_e('The names of the employees in the answer, with their numbers (attendance, late, absent, leave, and the time worked when asked).', 'workforce-one'); ?></li>
     <li><?php esc_html_e('What the numbers are set against: the attendance rates of the period before, of the lowest and highest department and of the lowest day (groups of 3 people or more, no names of people).', 'workforce-one'); ?></li>
     <li><?php esc_html_e('Requests (when on): their kind, counts and status; for overdue ones, since when, the working hours and the approver\'s name.', 'workforce-one'); ?></li>
     <li><?php esc_html_e('Schedule (when on): each day\'s plan (office, home, leave…), the plan against attendance as counts, and the changes to a final week with who made them.', 'workforce-one'); ?></li>
@@ -436,6 +465,13 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <tr><th scope="row"><?php esc_html_e('Leave types', 'workforce-one'); ?></th><td><p><?php esc_html_e('No type takes files until you choose one on the Leaves page: no files, optional, or required.', 'workforce-one'); ?> <a href="<?php echo esc_url($lfv['leaves_url']); ?>"><?php esc_html_e('Leaves', 'workforce-one'); ?></a></p></td></tr>
     <tr><th scope="row"><?php esc_html_e('Who sees the files', 'workforce-one'); ?></th><td><p><?php esc_html_e('The employee who sent it, the approvers on its path (and their substitutes), site administrators, and whoever has "See leave attachments" (the EWS Administrator role by default). A leave decided without approval levels: administrators and "See leave attachments" only.', 'workforce-one'); ?> <a href="<?php echo esc_url($lfv['roles_url']); ?>"><?php esc_html_e('Roles & Permissions', 'workforce-one'); ?></a></p></td></tr>
 </table></fieldset></div>
+
+<?php $mark('announcements'); ?><div class="wfo-feature-section" id="ews-announcements"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Announcements', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('News from the company in the employee app: HR to anyone, a manager to the people under them. With a photo or a PDF, now or at a time you choose. An important one asks everyone to confirm they read it, waits on their Dashboard until they do, and also goes by WhatsApp when that is on. The writer sees who has read it. Off by default.', 'workforce-one'); ?> <?php esc_html_e('Who may write one:', 'workforce-one'); ?> <a href="<?php echo esc_url($announcements['roles_url']); ?>"><?php esc_html_e('Roles & Permissions', 'workforce-one'); ?></a></div></div>
+    <input type="hidden" name="announcements_present" value="1"><?php $switch('announcements_enabled', $announcements['on']); ?>
+</div>
+<?php if ($announcements['on'] && $announcements['exposed']): ?><div class="notice notice-warning inline"><p><?php esc_html_e('Private files can be opened by a direct link on this server, the photos and PDFs of announcements too. Fix it as the warning at the top of the page says.', 'workforce-one'); ?></p></div><?php endif; ?>
+</div>
 
 <?php $mark('whatsapp'); ?><?php $wa = $whatsapp; include __DIR__ . '/features-whatsapp.php'; /* WhatsApp notifications (3.31.178) */ ?>
 

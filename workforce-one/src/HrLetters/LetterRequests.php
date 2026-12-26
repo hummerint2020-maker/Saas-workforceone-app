@@ -128,10 +128,10 @@ final class LetterRequests
     }
 
     /** @return object[] the employee's letters for My requests, newest first */
-    public function mine(int $employeeId): array
+    public function mine(int $employeeId, int $limit = 20): array
     {
         if (!$this->ports->site->enabled()) return [];
-        return $this->store->forEmployee($employeeId, 20);
+        return $this->store->forEmployee($employeeId, $limit);
     }
 
     /** @param array<string,mixed> $c LetterRules::check() @return array<string,mixed> */

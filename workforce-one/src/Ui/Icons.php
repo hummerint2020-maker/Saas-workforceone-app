@@ -19,6 +19,7 @@ final class Icons
         'camera' => '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/>',
         'shield' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
         'tasks' => '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+        'megaphone' => '<path d="M3 11v3a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M18.5 9.5a4 4 0 0 1 0 6"/><path d="M7 15l1.5 5h2.5l-1-4"/>',
         'polls' => '<path d="M5 20V10M12 20V4M19 20v-7"/>',
         'attendance' => '<path d="M9 4h6v3H9z"/><path d="M9 5.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-3"/><path d="M9 14l2 2 4-4"/>',
         'people' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
@@ -72,7 +73,7 @@ final class Icons
     /** Menu key (Settings\Navigation) → icon. */
     private const VIEWS = [
         'dashboard' => 'home', 'schedule' => 'calendar', 'time' => 'clock', 'vacation' => 'leave', 'overtime' => 'overtime',
-        'tasks' => 'tasks', 'polls' => 'polls', 'attendance' => 'attendance', 'people' => 'people', 'reports' => 'reports',
+        'tasks' => 'tasks', 'polls' => 'polls', 'announcements' => 'megaphone', 'attendance' => 'attendance', 'people' => 'people', 'reports' => 'reports',
         'pay' => 'pay', 'attendance-insights' => 'insights', 'profile' => 'user', 'notifications' => 'bell', 'corrections' => 'history', 'sites' => 'site', 'payout' => 'cash', 'team' => 'org', 'approvals' => 'inbox', 'requests' => 'requests',
     ];
 

@@ -520,9 +520,10 @@ trait EWS_Approvals_Trait {
      * levels, and the names of everyone on them. Same result as approval_path() for each; a request with no approval is null.
      * @param array<int,array{0:string,1:string,2:int}> $keys
      * @param string|null $now the time the waiting hours are counted to (default: now)
+     * @param bool $times each step also has 'at' (3.31.202, My requests waiting first): when it was decided, or since when it waits
      * @return array<string,array{id:int,workflow:string,status:string,level:int,levels:int,hours:float,overdue:bool,moved_from:string,note:string,steps:list<array{order:int,state:string,label:string,who:string,sub:string,why:string,why_code:string}>}|null> by approval_request_key()
      */
-    private function approval_paths(array $keys,$now=null){
+    private function approval_paths(array $keys,$now=null,$times=false){
         $found=$this->approval_find_requests($keys);
         $out=[];
         foreach($keys as $k)$out[$this->approval_request_key($k[0],$k[1],$k[2])]=null;
@@ -582,7 +583,8 @@ trait EWS_Approvals_Trait {
                 // Why a level is with the administrators (QA 8): one more line under it, for the approver and the requester alike.
                 $code=in_array($r->status,['PENDING','WAITING'],true)?\WorkforceOne\Approvals\AdminReason::of($r):'';
                 $steps[]=['order'=>(int)$r->step_order,'state'=>$state,'label'=>$this->approval_resolver_label((string)$r->resolver_type),'who'=>$who,'sub'=>$sub,
-                    'why'=>$this->approval_admin_reason_text($code,$code==='moved_up'?$name((int)$r->escalated_from_wp_user_id):''),'why_code'=>$code];
+                    'why'=>$this->approval_admin_reason_text($code,$code==='moved_up'?$name((int)$r->escalated_from_wp_user_id):''),'why_code'=>$code]
+                    +($times?['at'=>(string)($r->status==='PENDING'?$r->pending_since:$r->acted_at)]:[]);
             }
             $wkey=(string)($ar->workflow_key??$workflow_key);
             $out[$key]=['id'=>(int)$ar->id,'workflow'=>$wkey,'status'=>(string)$ar->status,'level'=>$level,'levels'=>$levels,'hours'=>$hours,

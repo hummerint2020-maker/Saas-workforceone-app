@@ -127,4 +127,28 @@ final class HealthFindingsTest extends TestCase
         $this->assertSame(['outside', 40, 2960, 5], [$f3['args']['cause'], $f3['args']['db_ms'], $f3['args']['out_ms'], $f3['args']['split_n']]);
         $this->assertSame([$f['key'], $f['severity'], $f['impact']], [$f3['key'], $f3['severity'], $f3['impact']], 'key, severity and ranking unchanged');
     }
+
+    /** 3.31.215: one caller's reads and writes arrive apart; its slowest is the figure, in either order. */
+    public function testTheSlowestQueryOfACaller(): void
+    {
+        $q = [['route' => 'a', 'caller' => 'f', 'ms_max' => 9000], ['route' => 'a', 'caller' => 'f', 'ms_max' => 1100]];
+        foreach ([$q, array_reverse($q)] as $x) {
+            $f = \WorkforceOne\Health\Findings::evaluate(['queries' => $x], \WorkforceOne\Health\Settings::settings([]));
+            $this->assertSame([1, 9000], [count($f), $f[0]['args']['ms']]);
+        }
+    }
+
+    /** 3.31.215: failures are counted over every load, times only over those that can be compared. */
+    public function testFailuresAndTimesHaveTheirOwnLoads(): void
+    {
+        $run = function (array $o): array { return $this->rules(['routes' => ['post:ews_announce_file' => $this->route(0, $o)]]); };
+        $this->assertSame(['fail_rate:post:ews_announce_file' => 'fail_rate'], $run(['n' => 100, 'timed_n' => 60, 'failed' => 5]), '5 in 100, the failures all in loads without a comparable time');
+        $this->assertSame([], $run(['n' => 1000, 'timed_n' => 60, 'failed' => 5]), 'over all of them it is under the limit');
+        $slow = $this->route(14);
+        $this->assertSame([], $this->rules(['routes' => ['post:ews_announce_file' => ['n' => 100, 'timed_n' => 5] + $slow]]), 'too few times to judge');
+        $this->assertSame(['slow:post:ews_announce_file' => 'slow'], $this->rules(['routes' => ['post:ews_announce_file' => ['timed_n' => 100] + $slow]]));
+        $f = F::evaluate(['routes' => ['post:ews_announce_file' => ['n' => 1000, 'timed_n' => 30] + $slow]], $this->s());
+        $this->assertSame(30, $f[0]['args']['n'], 'it is a finding about the 30 loads with a time');
+        $this->assertSame(30.0 * ($f[0]['args']['p95'] - $f[0]['args']['limit']), $f[0]['impact'], 'and it is ranked by them');
+    }
 }

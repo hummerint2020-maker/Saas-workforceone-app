@@ -69,47 +69,11 @@ $shown = $filter !== '' && isset($labels[$filter]) ? array_values(array_filter($
             <?php if ($p && $p['steps']): ?>
             <details class="wfo-apv-more"<?php echo $it['state'] === 'waiting' ? ' open' : ''; ?>>
                 <summary><?php esc_html_e('Who decides it', 'workforce-one'); ?></summary>
-                <ol class="wfo-apv-path">
-                    <?php foreach ($p['steps'] as $st): ?><li class="is-<?php echo esc_attr($st['state']); ?>"><span class="wfo-apv-dot" aria-hidden="true"><?php echo isset($st['mark']) && $st['state'] !== 'done' ? esc_html($st['mark']) : ($st['state'] === 'done' ? '✓' : ($st['state'] === 'rejected' ? '✕' : esc_html($num($st['order'])))); ?></span><div><b><?php echo esc_html($st['label'] . ($st['who'] !== '' ? ' · ' . $st['who'] : '')); ?></b><small><?php echo esc_html($st['sub']); ?></small><?php if (($st['why'] ?? '') !== ''): ?><small class="wfo-apv-pwhy"><?php echo esc_html($st['why']); ?></small><?php endif; ?></div></li><?php endforeach; ?>
-                </ol>
+<?php include __DIR__ . '/request-path.php'; ?>
             </details>
             <?php endif; ?>
             <?php if (($it['download'] ?? '') !== ''): /* HR letters (HL3): the letter's PDF */ ?><a class="wfo-apv-btn is-ok is-sm wfo-hl-dl" href="<?php echo esc_url($it['download']); ?>" target="_blank" rel="noopener"><?php echo \WorkforceOne\Ui\Icons::svg('download', 16, 2); // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?><?php esc_html_e('Download the letter (PDF)', 'workforce-one'); ?></a><?php endif; ?>
-            <?php if ($it['withdraw'] !== ''): ?>
-            <details class="wfo-apv-withdraw">
-                <summary class="wfo-apv-btn is-bad is-sm"><?php esc_html_e('Withdraw', 'workforce-one'); ?></summary>
-                <form method="post" action="<?php echo esc_url($post_url); ?>">
-                    <?php wp_nonce_field('ews_request_withdraw_' . $it['withdraw'] . '_' . (int) $it['id']); ?>
-                    <input type="hidden" name="action" value="ews_request_withdraw"><input type="hidden" name="kind" value="<?php echo esc_attr($it['withdraw']); ?>"><input type="hidden" name="id" value="<?php echo (int) $it['id']; ?>">
-                    <p><?php echo $it['withdraw'] === 'leave_cancel' ? (!empty($it['again']) ? esc_html__('Withdraw the change? The leave stays as it is; you can ask again later.', 'workforce-one') : esc_html__('Withdraw the cancellation? The leave stays as it is, and a leave can be cancelled only once.', 'workforce-one')) : ($it['withdraw'] === 'leave' ? esc_html__('Withdraw it? The days go back to your balance.', 'workforce-one') : ($it['withdraw'] === 'swap' ? esc_html__('Withdraw it? Your colleague will no longer be asked, and is told.', 'workforce-one') : esc_html__('Withdraw it? Nobody will need to decide it.', 'workforce-one'))); ?></p>
-                    <button type="submit" class="wfo-apv-btn is-bad"><?php esc_html_e('Yes, withdraw it', 'workforce-one'); ?></button>
-                </form>
-            </details>
-            <?php elseif (!empty($it['change'])): $ch = $it['change']; /* "Change the leave" (3.31.158, owner): all of it before it starts, or the day back at work */ ?>
-            <details class="wfo-apv-withdraw wfo-lr-cancel">
-                <summary class="wfo-apv-btn is-sm wfo-lr-back"><?php esc_html_e('Change the leave', 'workforce-one'); ?></summary>
-                <form class="wfo-lr-change" method="post" action="<?php echo esc_url($post_url); ?>" data-lr-change data-start="<?php echo esc_attr($ch['start']); ?>" data-end="<?php echo esc_attr($ch['max']); ?>" data-days="<?php echo esc_attr((string) $ch['days']); ?>"
-                    data-wd="<?php echo esc_attr(wp_json_encode(array_values((array) ($new['working_days'] ?? [])))); ?>"
-                    data-t-all="<?php /* translators: %s: number of days */ esc_attr_e('The whole leave is cancelled; %s days go back to your balance.', 'workforce-one'); ?>"
-                    data-t-back="<?php /* translators: 1: first day, 2: last day, 3: days left, 4: days back */ esc_attr_e('The leave becomes %1$s – %2$s (%3$s days). %4$s days go back to your balance.', 'workforce-one'); ?>"
-                    data-t-pick="<?php esc_attr_e('Pick the day you are back at work.', 'workforce-one'); ?>">
-                    <?php wp_nonce_field('ews_leave_cancel'); ?>
-                    <input type="hidden" name="action" value="ews_leave_cancel"><input type="hidden" name="request_id" value="<?php echo (int) $it['id']; ?>"><input type="hidden" name="ews_return" value="requests">
-                    <?php if ($ch['whole']): ?>
-                    <label class="wfo-lr-opt"><input type="radio" name="lr_mode" value="all"<?php echo $ch['min'] === '' ? ' checked' : ''; ?>><span><b><?php esc_html_e('Cancel all of it', 'workforce-one'); ?></b><small><?php echo esc_html(sprintf(/* translators: %s: number of days */ _n('The %s day goes back to your balance.', 'The %s days go back to your balance.', (int) ceil($ch['days']), 'workforce-one'), $num($ch['days']))); ?></small></span></label>
-                    <?php endif; ?>
-                    <?php if ($ch['min'] !== ''): ?>
-                    <label class="wfo-lr-opt"><input type="radio" name="lr_mode" value="back" checked><span><b><?php echo $ch['whole'] ? esc_html__("I'll be back at work on", 'workforce-one') : esc_html__("I'm back at work on", 'workforce-one'); ?></b><small><?php echo $ch['whole'] ? esc_html__('After its first day, up to its last.', 'workforce-one') : esc_html__('Today or later, up to the last day of the leave.', 'workforce-one'); ?></small>
-                        <span class="wfo-lr-date"><input type="date" name="back_on" value="<?php echo esc_attr($ch['min']); ?>" min="<?php echo esc_attr($ch['min']); ?>" max="<?php echo esc_attr($ch['max']); ?>" required aria-label="<?php esc_attr_e('The day you are back at work', 'workforce-one'); ?>"></span></span></label>
-                    <?php endif; ?>
-                    <p class="wfo-lr-sum" data-lr-sum aria-live="polite"></p>
-                    <p class="wfo-lr-note"><?php echo !empty($ch['again']) ? esc_html__('Your manager decides; until then the leave stands as it is. You can change it again later while leave days remain.', 'workforce-one') : esc_html__('Your manager decides; until then the leave stands as it is. This is the one change this leave can have.', 'workforce-one'); ?></p>
-                    <button type="submit" class="wfo-apv-btn is-ok"><?php esc_html_e('Send the change', 'workforce-one'); ?></button>
-                </form>
-            </details>
-            <?php elseif (!empty($it['link']) && $it['state'] === 'waiting'): ?>
-            <p class="wfo-apv-link"><a href="<?php echo esc_url($it['link']); ?>"><?php esc_html_e('Open it on the Schedule page', 'workforce-one'); ?></a></p>
-            <?php endif; ?>
+<?php include __DIR__ . '/request-action.php'; ?>
         </article>
     <?php endforeach; ?>
     </div>

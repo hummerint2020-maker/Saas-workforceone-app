@@ -4,6 +4,14 @@
  * wp-admin "Achievements". Styles: assets/css/admin-achievements.css; script: assets/js/admin-achievements.js.
  *
  * @var bool $enabled
+ * @var bool $season                  the yearly season is on
+ * @var int $season_from             its first year (what it would be, while it is off)
+ * @var bool $year_card               the Year in review card is on
+ * @var array{now:bool,year:int,from:string,to:string} $year_next  the days it shows, now or next
+ * @var string $year_preview           the app with the card for the administrator only ('' = no employee record, or Achievements off)
+ * @var bool $progress_on             progress to the next badge (3.31.218)
+ * @var bool $best_on                 Beat your best
+ * @var bool $art_on                  the drawn badges
  * @var string $search
  * @var string $progress_type          all | attendance | swap
  * @var array{tracked:int,near:int,earned:int} $stats
@@ -41,6 +49,18 @@ $cell = static function ($p, string $remaining_label, string $complete_label) {
 <div class="wfo-ach-card"><div class="wfo-ach-head"><div><h2 style="margin:0 0 5px">Achievements Feature</h2><div class="wfo-ach-muted">Controls automatic achievements, profile display, and recognition notifications. Existing earned records are preserved if the feature is disabled.</div></div><strong style="color:<?php echo $enabled ? '#067647' : '#b42318'; ?>;font-size:14px"><?php echo $enabled ? 'Enabled' : 'Disabled'; ?></strong></div>
     <form method="post" action="<?php echo esc_url($post_url); ?>" style="margin-top:18px"><?php wp_nonce_field('ews_achievements_settings_save'); ?><input type="hidden" name="action" value="ews_achievements_settings_save">
         <label><input type="checkbox" name="achievements_enabled" value="1" <?php checked($enabled); ?>> Enable Achievements</label>
+        <input type="hidden" name="season_shown" value="1">
+        <p style="margin:14px 0 0"><label><input type="checkbox" name="achievements_season" value="1" <?php checked($season); ?>> <strong>Yearly season</strong></label><br><span class="wfo-ach-muted">Every badge can be earned again each year, counted from 1 January. Earlier badges stay on the profile, under their year. First season: <?php echo (int) $season_from; ?>.</span></p>
+        <input type="hidden" name="year_card_shown" value="1">
+        <p style="margin:14px 0 0"><label><input type="checkbox" name="achievements_year_card" value="1" <?php checked($year_card); ?>> <strong>Year in review</strong></label><br><span class="wfo-ach-muted">A card at the top of My Profile from 1 to 31 January, for the year that ended: days present, longest streak, colleagues helped and badges. Only the employee sees it. The first time they open the Dashboard in the new year, a button points to it; it shows on that day only. <?php
+            echo esc_html(sprintf($year_next['now'] ? 'Now: %1$s, until %2$s.' : 'Next: %1$s, from %3$s to %2$s.', 'the year ' . $year_next['year'], date_i18n('j F Y', strtotime($year_next['to'])), date_i18n('j F Y', strtotime($year_next['from'])))); ?></span><br>
+            <?php if ($year_preview !== ''): ?><a href="<?php echo esc_url($year_preview); ?>" target="_blank" rel="noopener">Preview with my own figures</a> <span class="wfo-ach-muted">Only you see it, and nothing is saved.</span><?php else: ?><span class="wfo-ach-muted">To preview it, turn Achievements on and use an administrator linked to an employee.</span><?php endif; ?></p>
+        <input type="hidden" name="progress_shown" value="1">
+        <p style="margin:14px 0 0"><label><input type="checkbox" name="achievements_progress" value="1" <?php checked($progress_on); ?>> <strong>Show progress to the next badge</strong></label><br><span class="wfo-ach-muted">Only the employee sees it, in My Profile.</span></p>
+        <input type="hidden" name="beat_best_shown" value="1">
+        <p style="margin:14px 0 0"><label><input type="checkbox" name="achievements_beat_best" value="1" <?php checked($best_on); ?>> <strong>Beat your best</strong></label><br><span class="wfo-ach-muted">The employee's own longest streak of the year before, as a number to beat: one badge and one notice a year. Shown when it was 5 days or more. Works while the Yearly season is on.<?php if ($best_on && !$season): ?> <strong>Waiting: the Yearly season is off.</strong><?php elseif ($best_on && $season_from > (int) current_time('Y')): ?> <strong>Starts with season <?php echo (int) $season_from; ?>.</strong><?php endif; ?></span></p>
+        <input type="hidden" name="art_shown" value="1">
+        <p style="margin:14px 0 0"><label><input type="checkbox" name="achievements_art" value="1" <?php checked($art_on); ?>> <strong>Drawn badges</strong></label><br><span class="wfo-ach-muted">Pictures in place of the emoji for the built-in badges, in the employee app. Badges you give by hand keep their emoji.</span></p>
         <p><button class="button button-primary">Save Achievement Settings</button></p>
     </form>
 </div>

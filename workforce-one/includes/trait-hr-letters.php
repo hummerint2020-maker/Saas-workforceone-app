@@ -241,12 +241,12 @@ trait EWS_Hr_Letters_Trait {
     }
 
     /** For My requests. @return list<array<string,mixed>> */
-    public function hr_letter_my_requests($employee_id){
+    public function hr_letter_my_requests($employee_id,$limit=20){
         if(!$this->hr_letters_enabled())return [];
         $out=[];
         $words=['waiting'=>'','ready'=>__('Ready','workforce-one'),'collect'=>__('Ready to collect','workforce-one'),'being_made'=>__('Approved · being made','workforce-one'),
             'preparing'=>__('Approved · HR is preparing it','workforce-one'),'preparing_collect'=>__('Approved · HR is preparing it','workforce-one'),'rejected'=>'','withdrawn'=>'','cancelled'=>__('Cancelled','workforce-one')];
-        foreach($this->services()->letterRequests()->mine((int)$employee_id) as $l){
+        foreach($this->services()->letterRequests()->mine((int)$employee_id,(int)$limit) as $l){
             if((string)$l->source==='hr' && !in_array((string)$l->status,['issued','ready'],true))continue;   // HR's own letters show once they are there
             $st=\WorkforceOne\HrLetters\LetterRules::stateFor($l);
             $ref=\WorkforceOne\HrLetters\LetterRules::reference((int)$l->id,(string)$l->requested_at);
@@ -258,7 +258,9 @@ trait EWS_Hr_Letters_Trait {
             $out[]=['key'=>'letter-'.(int)$l->id,'tone'=>'letter','title'=>$this->hr_letter_title($l).' · '.((string)$l->language==='ar'?__('Arabic','workforce-one'):__('English','workforce-one')),
                 'sub'=>implode(' · ',$sub),'state'=>$st['state'],'state_label'=>$words[$st['label']]??'','when'=>(string)$l->requested_at,'note'=>$note,
                 'approval'=>['hr_letter','hr_letter',(int)$l->id],'withdraw'=>(string)$l->status==='pending'?'letter':'','id'=>(int)$l->id,
-                'download'=>(string)$l->status==='issued'?$this->hr_letter_file_url((int)$l->id):''];
+                'download'=>(string)$l->status==='issued'?$this->hr_letter_file_url((int)$l->id):'']
+                +($this->requests_waiting?['name'=>$this->hr_letter_title($l),'line'=>((string)$l->language==='ar'?__('Arabic','workforce-one'):__('English','workforce-one')).' · '.$sub[0],'detail'=>implode(' · ',array_slice($sub,1)),
+                    'since'=>(string)$l->requested_at,'done_at'=>(string)max((string)($l->issued_at??''),(string)($l->decided_at??'')),'ready_at'=>in_array((string)$l->status,['issued','ready'],true)?(string)($l->issued_at??''):'']:[]);
         }
         return $out;
     }
@@ -281,7 +283,9 @@ trait EWS_Hr_Letters_Trait {
             'what'=>$this->hr_letter_title($f).' · '.((string)$f->language==='ar'?__('Arabic','workforce-one'):__('English','workforce-one')).' · '.sprintf(/* translators: %s: addressee */__('to %s','workforce-one'),(string)$f->addressee),
             'facts'=>$facts,'since'=>(string)$f->requested_at,'action'=>'ews_hr_letter_respond','nonce'=>'ews_hr_letter_respond','fields'=>['letter_id'=>(int)$f->id],
             'pills'=>(int)$f->with_salary?[[__('Shows the salary','workforce-one'),'is-warn']]:[],
-            'decisions'=>['yes'=>['approve',(string)$f->delivery==='pdf'?__('Approve and issue the letter','workforce-one'):__('Approve','workforce-one')],'no'=>['reject',__('Reject','workforce-one')]]];
+            'decisions'=>['yes'=>['approve',(string)$f->delivery==='pdf'?__('Approve and issue the letter','workforce-one'):__('Approve','workforce-one')],'no'=>['reject',__('Reject','workforce-one')]]]
+            +($this->approvals_face?['face'=>['big'=>$this->hr_letter_title($f),'line'=>((string)$f->language==='ar'?__('Arabic','workforce-one'):__('English','workforce-one')).' · '.sprintf(/* translators: %s: addressee */__('to %s','workforce-one'),(string)$f->addressee),
+                'signals'=>(int)$f->with_salary?[['cash',__('Shows the salary','workforce-one'),'warn']]:[],'quote'=>trim((string)$f->note)]]:[]);   // 3.31.203
     }
 
     /* ------------------------------------------------------------------ wp-admin → HR letters (Manage HR letters) */

@@ -39,14 +39,14 @@ final class SiteScopeTest extends TestCase
 
     public function testNginxRuleOfASingleSiteIsTheOldText(): void
     {
-        $this->assertSame('location ~* ^/wp-content/uploads/workforce-one-(corrections|tasks|daily-workers|face-photos|letters|leave-files)/ { deny all; }', SiteScope::nginxRule(false));
+        $this->assertSame('location ~* ^/wp-content/uploads/workforce-one-(corrections|tasks|daily-workers|face-photos|letters|leave-files|announcements)/ { deny all; }', SiteScope::nginxRule(false));
     }
 
     public function testNginxRuleOfANetworkAlsoCoversTheSitesFolders(): void
     {
         $rule = SiteScope::nginxRule(true);
-        $this->assertSame('location ~* ^/wp-content/uploads/(sites/\d+/)?workforce-one-(corrections|tasks|daily-workers|face-photos|letters|leave-files)/ { deny all; }', $rule);
-        $this->assertSame(1, preg_match('~^/wp-content/uploads/(sites/\d+/)?workforce-one-(corrections|tasks|daily-workers|face-photos|letters|leave-files)/~', '/wp-content/uploads/sites/7/workforce-one-face-photos/a.jpg'));
-        $this->assertSame(1, preg_match('~^/wp-content/uploads/(sites/\d+/)?workforce-one-(corrections|tasks|daily-workers|face-photos|letters|leave-files)/~', '/wp-content/uploads/workforce-one-tasks/a.jpg'));
+        $this->assertSame('location ~* ^/wp-content/uploads/(sites/\d+/)?workforce-one-(corrections|tasks|daily-workers|face-photos|letters|leave-files|announcements)/ { deny all; }', $rule);
+        $this->assertSame(1, preg_match('~^/wp-content/uploads/(sites/\d+/)?workforce-one-(corrections|tasks|daily-workers|face-photos|letters|leave-files|announcements)/~', '/wp-content/uploads/sites/7/workforce-one-face-photos/a.jpg'));
+        $this->assertSame(1, preg_match('~^/wp-content/uploads/(sites/\d+/)?workforce-one-(corrections|tasks|daily-workers|face-photos|letters|leave-files|announcements)/~', '/wp-content/uploads/workforce-one-tasks/a.jpg'));
     }
 }

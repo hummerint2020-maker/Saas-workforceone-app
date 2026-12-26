@@ -53,6 +53,7 @@
 .wfo-app .wfo-att .ews-att-filter{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:600;color:var(--wfo-muted)}
 .wfo-app .wfo-att .ews-att-filter select{min-height:42px;margin:0;padding:0 12px;border:1px solid var(--wfo-line);border-radius:var(--wfo-r-ctl);background:var(--wfo-surface);color:var(--wfo-ink);font:inherit;font-size:14px}
 .wfo-app .wfo-att .ews-day-quick-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;max-width:none;margin:0}
+@media (min-width:701px){.wfo-app .wfo-att .ews-day-quick-actions.is-counts{display:none}}   /* "hide the row of days" (3.31.199): the counters are in the table's header; a phone has none, so they stay here */
 .wfo-app .wfo-att .ews-day-quick{display:flex;flex-direction:column;gap:6px;margin:0;padding:10px;border:0;border-radius:var(--wfo-r-ctl);background:var(--wfo-bg)}
 .wfo-app .wfo-att .ews-day-quick.is-today{box-shadow:inset 0 0 0 2px var(--wfo-pri)}
 .wfo-app .wfo-att .ews-day-quick label{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0;font-size:13px;font-weight:700;color:var(--wfo-ink)}
@@ -68,6 +69,11 @@
 
 /* the table */
 .wfo-app .wfo-att .ews-att-table-wrap{overflow:auto;padding:0;max-height:none}
+/* The app's frame hides what overflows, so nothing could stick to the screen; 'clip' still clips and lets it (3.31.197). .is-fit
+   (attendance-grid.js): the whole table fits, no sideways scroll, so its header may stick to the screen too. */
+.ews-app.wfo-app:has(.wfo-att){overflow:clip}
+@media (min-width:701px){.wfo-app .wfo-att .ews-att-table-wrap.is-fit{overflow:clip}}
+.wfo-app .wfo-att .wfo-attg-chip{scroll-margin-block:120px 96px}   /* a day reached with Tab is not under the header or the save bar */
 .wfo-app .wfo-att .ews-att-table-wrap:focus-visible{outline:2px solid var(--wfo-pri);outline-offset:2px}
 .wfo-app .wfo-att .ews-att-table{width:100%;min-width:980px;margin:0;border:0;border-collapse:separate;border-spacing:0;background:none;font-size:13px}
 .wfo-app .wfo-att .ews-att-table th{position:sticky;top:0;z-index:2;padding:12px 8px;border:0;border-bottom:1px solid var(--wfo-line);background:var(--wfo-bg);color:var(--wfo-muted);font-size:12px;font-weight:600;text-align:center;vertical-align:top}
@@ -142,8 +148,10 @@
 .wfo-attg-picker-list .ews-plan-absent i{background:#E06A84}
 .wfo-app .wfo-attg-scrim{position:fixed;inset:0;z-index:10000;background:rgba(10,16,40,.45)}
 
-/* save bar: stays at the bottom of the screen while you edit */
-.wfo-app .wfo-att .ews-att-savebar{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;padding:10px 10px 10px 18px;border-radius:var(--wfo-r-card);background:var(--wfo-hero-start);box-shadow:0 12px 30px rgba(19,35,91,.25)}
+/* save bar: at the end of the list; once there is a change to save it stays at the bottom of the screen */
+.wfo-app .wfo-att #ews-grid-form{display:contents}   /* so the bar can stick over the whole page, not only over the list: "Set…" is above it */
+.wfo-app .wfo-att .has-changes .ews-att-savebar{position:sticky}
+.wfo-app .wfo-att .ews-att-savebar{position:static;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:10px 10px 10px 18px;border-radius:var(--wfo-r-card);background:var(--wfo-hero-start);box-shadow:0 12px 30px rgba(19,35,91,.25)}
 .wfo-app .wfo-att .ews-att-savebar span{font-size:13px;color:rgba(255,255,255,.8)}
 .wfo-app .wfo-att .ews-att-savebar .ews-save-all{display:inline-flex;align-items:center;gap:8px;min-height:46px;margin:0;padding:0 20px!important;border:0;border-radius:var(--wfo-r-ctl);background:var(--wfo-hl)!important;color:var(--wfo-hl-ink)!important;font:inherit;font-size:15px!important;font-weight:700;cursor:pointer;box-shadow:none}
 .wfo-app .wfo-att .ews-save-all:focus-visible{outline:2px solid var(--wfo-surface,#fff);outline-offset:2px}
@@ -184,6 +192,10 @@
     .wfo-app .wfo-att .wfo-att-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:700px){
+    html:has(.wfo-att),body:has(.wfo-att){overflow-x:clip!important;overflow-y:visible!important}   /* the app hides sideways overflow; clip too, and the save bar can stick */
+    html:has(.wfo-att):has(dialog[open]),html:has(.wfo-att):has(dialog[open]) body{overflow:hidden!important}   /* the page stays still behind a sheet */
+    .wfo-app .wfo-att .wfo-attg-chip{scroll-margin-block:16px 210px}
+    body:has(#ews-grid-form.has-changes) #ews-pwa-install{display:none!important}   /* the install banner sits where the save bar is */
     .wfo-app .wfo-att{gap:12px}
     .wfo-att-top{flex-direction:column;align-items:stretch}
     .wfo-att-intro{flex:none}
@@ -203,6 +215,9 @@
     .wfo-app .wfo-att .ews-att-savebar{bottom:calc(84px + env(safe-area-inset-bottom));flex-wrap:wrap;padding:10px;text-align:center}
     .wfo-app .wfo-att .ews-att-savebar .wfo-attg-count{flex:1 1 100%}
     .wfo-app .wfo-att .ews-save-all{justify-content:center;flex:1 1 auto}
+    .wfo-app .wfo-att .has-changes .ews-att-savebar{gap:6px 8px;padding:8px 10px 10px}   /* over the list now: two short lines */
+    .wfo-app .wfo-att .has-changes .ews-att-savebar .wfo-attg-undo{flex:0 0 auto;width:auto;margin:0;padding:0 12px}
+    .wfo-app .wfo-att .has-changes .ews-att-savebar .ews-save-all{flex:1 1 0;width:auto;min-width:0;margin:0;padding:0 8px!important;font-size:13.5px!important}
     /* the grid as cards: one per employee, the days in one row under the name */
     .wfo-app .wfo-att .ews-att-table-wrap{display:block;overflow:visible;padding:0;background:none;box-shadow:none;border-radius:0}
     .wfo-app .wfo-att .ews-att-table,.wfo-app .wfo-att .ews-att-table tbody{display:block;width:auto;min-width:0}
@@ -504,3 +519,20 @@ button.wfo-mom-day.is-btn:focus-visible{outline:2px solid #4F46E5;outline-offset
 .wfo-sc-hint{display:block;margin-top:4px;color:var(--wfo-muted-2,#6B7194);font-size:12px}
 .wfo-sc-sheet textarea{width:100%;box-sizing:border-box}
 .wfo-sc-sheet .wfo-sc-err{color:var(--wfo-bad,#8A1F1F);font-size:12.5px;margin:6px 0 0}
+
+/* "hide the row of days" on a phone */
+@media (max-width:700px){   /* the counters only (3.31.200): the whole week in one short row; it slides only when big numbers or seven days do not fit */
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts{grid-auto-columns:minmax(max-content,1fr);gap:4px}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:7px 3px;container-type:normal}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick label{flex-direction:column;align-items:center;gap:0;font-size:12px;line-height:1.25}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick label small{font-size:10px;white-space:nowrap}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-om-day,.wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-mom-day{width:auto;min-height:24px;margin:0;padding:0 2px;gap:1px;justify-content:center;font-size:10.5px;white-space:nowrap}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-mom-day{min-height:30px}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-om-day b,.wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-mom-day b{font-size:11.5px}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-icon{width:11px;height:11px}
+    .wfo-app .wfo-att .ews-day-quick-actions.is-counts .ews-day-quick .wfo-mom-day .wfo-icon:last-child{display:none}
+}
+
+/* the page's own arrow on its lists (3.31.201): an iPhone draws none on a list with a border of its own */
+.wfo-app .wfo-att.wfo-att .ews-att-filter select,.wfo-app .wfo-att.wfo-att .ews-day-quick>select,.wfo-app .wfo-att.wfo-att .wfo-omd-pick select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23737998' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:15px!important;padding-right:26px!important}
+.wfo-app .wfo-att.wfo-att .ews-day-quick>select{background-position:right 6px center!important;padding-right:20px!important}

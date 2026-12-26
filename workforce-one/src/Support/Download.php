@@ -14,6 +14,31 @@ if (!defined('ABSPATH')) exit;
  */
 final class Download
 {
+    /**
+     * Every admin-post action that answers with a file to save (Excel, CSV, PDF, ...). On an iPhone or iPad such a file replaces the
+     * installed app and there is no way back, so assets/js/files.js opens the addresses of these actions in the share sheet instead
+     * (3.31.210). A new export needs only its action here: tests/check_file_exports.py fails when one is missing.
+     */
+    public const FILES = [
+        'ews31_att_sample', 'ews31_employee_details_export', 'ews31_report_download', 'ews31_report_xlsx', 'ews31_requests_export', 'ews31_time_csv',
+        'ews_announce_export', 'ews_corrections_export', 'ews_dw_export', 'ews_dw_payout_pdf', 'ews_org_export', 'ews_payroll_export', 'ews_payroll_pdf',
+        'ews_payslip_pdf', 'ews_poll_export', 'ews_schedule_pdf', 'ews_settings_export', 'ews_task_file', 'ews_whatsapp_log_export',
+    ];
+
+    /** When the last file started to leave (3.31.215); 0: none. System health stops its clock there. @var float */
+    private static $started = 0.0;
+
+    /** For an export that writes its own file: call it right before the first byte goes out. */
+    public static function starting(): void
+    {
+        self::$started = microtime(true);
+    }
+
+    public static function startedAt(): float
+    {
+        return self::$started;
+    }
+
     public static function send(string $body, string $type, string $filename): void
     {
         while (ob_get_level() > 0 && @ob_end_clean()) {
@@ -26,6 +51,7 @@ final class Download
             header('X-Content-Type-Options: nosniff');
             if (!ini_get('zlib.output_compression') && ob_get_level() === 0) header('Content-Length: ' . strlen($body));
         }
+        self::starting();
         echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary file
         flush();
     }
@@ -50,6 +76,7 @@ final class Download
             header('X-Content-Type-Options: nosniff');
             if (!ini_get('zlib.output_compression') && ob_get_level() === 0) header('Content-Length: ' . strlen($body));
         }
+        self::starting();
         echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary file
         flush();
     }
@@ -79,6 +106,7 @@ final class Download
             header('Referrer-Policy: no-referrer');
             if (!ini_get('zlib.output_compression') && ob_get_level() === 0) header('Content-Length: ' . strlen($body));
         }
+        self::starting();
         echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary file
         flush();
     }

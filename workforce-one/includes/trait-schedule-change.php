@@ -295,7 +295,9 @@ trait EWS_Schedule_Change_Trait {
         if($tooOld)$pills[]=[sprintf(_n('%d day too far back','%d days too far back',$tooOld,'workforce-one'),$tooOld),'is-warn'];
         return ['employee_id'=>(int)$r->requester_employee_id,'tone'=>'schedule','kind'=>__('Schedule change','workforce-one'),'what'=>$what,'facts'=>$facts,'pills'=>$pills,
             'sc_days'=>$this->sc_day_rows($days),'since'=>(string)$r->requested_at,'action'=>'ews_schedule_change_decide','nonce'=>'ews_schedule_change_decide',
-            'fields'=>['request_id'=>(int)$r->id],'bulk'=>false,'decisions'=>['yes'=>['approve',__('Approve','workforce-one')],'no'=>['reject',__('Reject','workforce-one')]]];
+            'fields'=>['request_id'=>(int)$r->id],'bulk'=>false,'decisions'=>['yes'=>['approve',__('Approve','workforce-one')],'no'=>['reject',__('Reject','workforce-one')]]]
+            +($this->approvals_face?['face'=>['big'=>sprintf(/* translators: %s: number of days */_n('%s day','%s days',$n,'workforce-one'),number_format_i18n($n)),'line'=>$range.' · '.sprintf(/* translators: %d: people */_n('%d person','%d people',count($people),'workforce-one'),count($people)),
+                'signals'=>array_map(function($p){return ['alert',$p[0],'warn'];},$pills),'quote'=>trim((string)$r->reason)]]:[]);   // 3.31.203
     }
 
     /** The waiting requests on the Requests page (none while off: no query). @return list<array{request:object,days:object[]}> */
@@ -321,12 +323,12 @@ trait EWS_Schedule_Change_Trait {
     }
 
     /** For My requests. @return list<array<string,mixed>> */
-    public function sc_my_requests($employee_id){
+    public function sc_my_requests($employee_id,$limit=40){
         if(!$this->sc_enabled())return [];
         $cfg=$this->sc_settings();
         $state=['pending'=>'waiting','approved'=>'approved','partial'=>'approved','rejected'=>'rejected','withdrawn'=>'withdrawn','expired'=>'expired','closed'=>'expired'];
         $out=[];
-        foreach($this->services()->scheduleChanges()->mine((int)$employee_id,40) as $row){
+        foreach($this->services()->scheduleChanges()->mine((int)$employee_id,(int)$limit) as $row){
             $r=$row['request'];$st=(string)$r->status;
             $n=(int)$r->days;
             $range=(string)$r->first_date===(string)$r->last_date?$this->sc_day($r->first_date):$this->sc_day($r->first_date).' – '.$this->sc_day($r->last_date);
@@ -351,7 +353,8 @@ trait EWS_Schedule_Change_Trait {
             $out[]=['key'=>'schedule-'.(int)$r->id,'tone'=>'schedule','title'=>sprintf(/* translators: %d: days */_n('Schedule change · %d day','Schedule change · %d days',$n,'workforce-one'),$n),
                 'sub'=>implode(' · ',$sub),'state'=>$state[$st]??'waiting','state_label'=>$label,'when'=>(string)$r->requested_at,'note'=>$note,
                 'sc_days'=>$skipped?$this->sc_day_rows($skipped):[],'approval'=>['schedule_change','schedule_change',(int)$r->id],
-                'withdraw'=>$st==='pending'?'schedule':'','id'=>(int)$r->id];
+                'withdraw'=>$st==='pending'?'schedule':'','id'=>(int)$r->id]
+                +($this->requests_waiting?['name'=>__('Schedule change','workforce-one'),'line'=>sprintf(/* translators: %s: number of days */_n('%s day','%s days',$n,'workforce-one'),number_format_i18n($n)).' · '.implode(' · ',$sub),'since'=>(string)$r->requested_at,'done_at'=>(string)($r->decided_at??'')]:[]);
         }
         return $out;
     }

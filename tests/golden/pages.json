@@ -25,6 +25,20 @@
     },
     {
       "user": "admin",
+      "url": "/app/?ews_view=attendance&week={week}",
+      "options": {
+        "ews_feature_attendance_compact": 1
+      }
+    },
+    {
+      "user": "admin",
+      "url": "/app/?ews_view=attendance&week={week}",
+      "options": {
+        "ews_feature_attendance_hide_days": 1
+      }
+    },
+    {
+      "user": "admin",
       "url": "/app/?ews_view=attendance&week={week}&q=big+person+0"
     },
     {
@@ -177,6 +191,31 @@
       "url": "/app/?ews_view=requests",
       "options": {
         "ews_feature_my_approvals": 1
+      }
+    },
+    {
+      "user": "gdreq",
+      "url": "/app/?ews_view=requests",
+      "options": {
+        "ews_feature_my_approvals": 1,
+        "ews_feature_my_requests_leave": 1
+      }
+    },
+    {
+      "user": "gdreq",
+      "url": "/app/?ews_view=requests",
+      "options": {
+        "ews_feature_my_approvals": 1,
+        "ews_feature_my_requests_leave": 1,
+        "ews_feature_requests_waiting_first": 1
+      }
+    },
+    {
+      "user": "gdmgr",
+      "url": "/app/?ews_view=approvals",
+      "options": {
+        "ews_feature_my_approvals": 1,
+        "ews_feature_approvals_overdue_first": 1
       }
     },
     {

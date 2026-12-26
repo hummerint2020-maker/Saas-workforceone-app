@@ -283,6 +283,7 @@ trait EWS_Swap_Trait {
                 $applied=$this->swap_apply($r);
                 return $applied===true?true:['error'=>$applied];
             },'busy');
+            if($out==='approved')$this->achievement_swap_approved((int)$r->target_employee_id);   // off the lock
             if($out==='awaiting'||$out==='approved')return $out;
             if($out!==true)return is_array($out)?(string)$out['error']:(string)$out;
             $this->achievement_evaluate_swap_acceptance((int)$r->target_employee_id,(int)$r->requester_employee_id,(int)$id);
@@ -311,8 +312,7 @@ trait EWS_Swap_Trait {
     /**
      * Decision taken from the wp-admin Requests page. Returns a Hub outcome; the caller redirects. With levels the administrator
      * decides the current level only, as for leave and overtime (3.31.120): the decision and, on the last level, the exchange are
-     * one transaction, so a schedule changed since the request leaves the level open. Unlike a peer acceptance it does not count
-     * towards collaboration achievements.
+     * one transaction, so a schedule changed since the request leaves the level open.
      */
     private function swap_admin_decide($id,$decision){
             global $wpdb;$table=$this->ensure_swap_schema();
@@ -355,6 +355,7 @@ trait EWS_Swap_Trait {
             $type=$approve?'success':'warning';
             $this->swap_notify($this->swap_employee_user_id($r->requester_employee_id),$title,$approve?__('Your schedule swap was completed by an administrator.','workforce-one'):__('Your schedule swap request was rejected by an administrator.','workforce-one'),$type,$id,true,$this->swap_requester_url());   // pushed like every other decision (3.31.156, SW-m)
             $this->swap_notify($this->swap_employee_user_id($r->target_employee_id),$title,$approve?__('Your schedule has been updated after an administrator approved a swap.','workforce-one'):__('A schedule swap offered to you was rejected by an administrator.','workforce-one'),$type,$id,true);
+            if($approve)$this->achievement_swap_approved((int)$r->target_employee_id);
         }
 
     /** Pending swaps for the wp-admin Requests page. */
@@ -476,7 +477,7 @@ trait EWS_Swap_Trait {
             if(!$ar||!$this->approval_can_act((int)$ar->id))return 'access';
             if($decision==='approve'){$past=SwapRules::checkNotPast((string)$r->work_date,current_time('Y-m-d'));if($past)return $past;}
             $out=$this->swap_manager_decision($r,$ar,$decision,(string)$note,$posted);
-            if($out==='approved'){$this->swap_approved_after($r);return 'approved';}
+            if($out==='approved'){$this->swap_approved_after($r);$this->achievement_swap_approved((int)$r->target_employee_id);return 'approved';}
             if($out==='rejected'){$this->swap_rejected_after($r);return 'rejected';}
             if($out!=='advanced')return $out;
             $this->swap_notify_approver($this->approval_find_request('shift_swap','schedule_swap',$id),$r);
@@ -534,7 +535,9 @@ trait EWS_Swap_Trait {
                 'facts'=>[[__('Day','workforce-one'),$day],[(string)$r->requester_name,$r->requester_status.' → '.$r->target_status],[(string)$r->target_name,$r->target_status.' → '.$r->requester_status]],'since'=>(string)$r->created_at,
                 'action'=>'ews_swap_decide','nonce'=>'ews_swap_decide_'.(int)$id,'fields'=>['swap_id'=>(int)$id],'anchor'=>'apv-swap-'.(int)$id,
                 // The colleague's answer before the levels, as in the path the requester sees (3.31.124).
-                'path_before'=>[['order'=>0,'mark'=>'↔','label'=>(string)$r->target_name,'who'=>'','state'=>'done','sub'=>__('Accepted','workforce-one')]]];
+                'path_before'=>[['order'=>0,'mark'=>'↔','label'=>(string)$r->target_name,'who'=>'','state'=>'done','sub'=>__('Accepted','workforce-one')]]]
+                +($this->approvals_face?['face'=>['big'=>$day,'line'=>$r->requester_name.': '.$this->swap_status_word((string)$r->target_status).' · '.$r->target_name.': '.$this->swap_status_word((string)$r->requester_status),
+                    'signals'=>[['check',sprintf(/* translators: %s: colleague's name */__('%s accepted','workforce-one'),$r->target_name),'']]]]:[]);   // 3.31.203: what each will work
         }
 
     /** The swaps an employee asked for, for My requests (withdrawn on the Schedule page, as today). @return list<array<string,mixed>> */
@@ -562,17 +565,22 @@ trait EWS_Swap_Trait {
                 else $sub=sprintf(/* translators: %s: colleague's name */__('With %s','workforce-one'),$name);
                 $colleague=['order'=>0,'mark'=>'↔','label'=>$name!==''?$name:__('Colleague','workforce-one'),'who'=>'',
                     'state'=>$peer?'now':($r->status==='Pending'?'cancelled':'done'),'sub'=>$peer?__('Waiting for their answer','workforce-one'):($r->status==='Pending'?__('Did not answer','workforce-one'):__('Answered','workforce-one'))];
+                $wf=$this->requests_waiting;
                 $path=null;
                 if($peer){
                     $steps=[$colleague];
                     if($levels)$steps[]=['order'=>1,'state'=>'next','label'=>__('Approver','workforce-one'),'who'=>'','sub'=>__('After they accept','workforce-one')];
+                    // Waiting first (3.31.202) counts the steps: every level after the colleague, not only the next one.
+                    if($wf)for($i=2,$n=\WorkforceOne\Approvals\Workflows::levelCount($this->swap_manager_mode(),[]);$i<=$n;$i++)$steps[]=['order'=>$i]+$steps[1];
                     $path=['id'=>0,'level'=>0,'levels'=>0,'hours'=>0.0,'overdue'=>false,'moved_from'=>'','note'=>'','steps'=>$steps];
                 }
                 $out[]=['key'=>'swap-'.(int)$r->id,'tone'=>'swap','title'=>__('Shift swap','workforce-one').' · '.date_i18n('j M',strtotime((string)$r->work_date)),'sub'=>$sub,
                     'state'=>$state,'when'=>(string)$r->created_at,'approval'=>['shift_swap','schedule_swap',(int)$r->id],'id'=>(int)$r->id,
                     'withdraw'=>$inbox && SwapInbox::canWithdraw((string)$r->status,(string)$r->work_date,$today)?'swap':'',
                     'path'=>$path,'path_before'=>in_array($r->status,['Awaiting','Accepted','Approved','Rejected'],true) && (int)$r->responded_by?[$colleague]:[],
-                    'link'=>$inbox?'':add_query_arg('ews_view','schedule',$this->app_home_url())];
+                    'link'=>$inbox?'':add_query_arg('ews_view','schedule',$this->app_home_url())]
+                    +($wf?['name'=>$name!==''?sprintf(/* translators: %s: colleague's name */__('Swap with %s','workforce-one'),$name):__('Shift swap','workforce-one'),'line'=>date_i18n('D j M',strtotime((string)$r->work_date)),'detail'=>$sub,
+                        'since'=>(string)$r->created_at,'done_at'=>(string)($r->responded_at??'')]:[]);
             }
             return $out;
         }
@@ -631,7 +639,9 @@ trait EWS_Swap_Trait {
                 'peer'=>true,'bulk'=>false,'item_key'=>'swap-'.(int)$r->id,'anchor'=>'apv-swap-'.(int)$r->id,'stale'=>$stale,'hint'=>$hint,
                 'decisions'=>['yes'=>$stale?null:['accept',__('Accept','workforce-one')],'no'=>['reject',__('Decline','workforce-one')]],
                 /* translators: %s: colleague's first name */
-                'trade'=>[[__('You will work','workforce-one'),$this->swap_status_word((string)$r->requester_status)],[sprintf(__('%s will work','workforce-one'),$first),$this->swap_status_word((string)$r->target_status)]]];
+                'trade'=>[[__('You will work','workforce-one'),$this->swap_status_word((string)$r->requester_status)],[sprintf(__('%s will work','workforce-one'),$first),$this->swap_status_word((string)$r->target_status)]]]
+                +($this->approvals_face?['face'=>['kind'=>__('Shift swap','workforce-one'),'big'=>$day,'line'=>__('You will work','workforce-one').': '.$this->swap_status_word((string)$r->requester_status).' · '.sprintf(__('%s will work','workforce-one'),$first).': '.$this->swap_status_word((string)$r->target_status),
+                    'signals'=>$hint!==''?[[$stale?'alert':'info',$hint,$stale?'warn':'']]:[]]]:[]);   // 3.31.203
         }
 
     /** Swaps this employee asked for that still wait (for the colleague or the approvers): the Schedule page's count. */

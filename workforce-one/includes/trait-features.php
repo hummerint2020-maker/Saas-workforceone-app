@@ -61,6 +61,8 @@ trait EWS_Features_Trait {
                 'tasks'=>$this->tasks_enabled(),
                 'corrections'=>$this->corrections_enabled(),
                 'my_approvals'=>$this->my_approvals_enabled(),
+                'requests_waiting_first'=>(bool)(int)$this->option('ews_feature_requests_waiting_first'),
+                'approvals_overdue_first'=>(bool)(int)$this->option('ews_feature_approvals_overdue_first'),
                 'hub_reports'=>$this->hub_reports_enabled(),'my_requests_leave'=>(bool)$this->option('ews_feature_my_requests_leave'),'leave_return'=>(bool)$this->option('ews_feature_leave_return'),'leave_holidays'=>(bool)$this->option('ews_feature_leave_holidays'),'break_escalation_admin'=>(bool)$this->option('ews_feature_break_escalation_company_admin'),'employee_accounts'=>(bool)$this->option('ews_feature_employee_accounts'),'my_requests_cx_balance'=>(bool)$this->option('ews_feature_my_requests_cx_balance'),'leave_page'=>(bool)$this->option('ews_feature_leave_page'),
                 'app_api'=>$this->app_api_enabled(),
                 'api_refresh_safe'=>$this->api_refresh_safe_enabled(),
@@ -73,6 +75,8 @@ trait EWS_Features_Trait {
                 'skeleton'=>(bool)(int)$this->option('ews_feature_skeleton'),
                 'dark_mode'=>$this->dark_mode_enabled(),
                 'insights_pulse'=>$this->insights_pulse_enabled(),
+                'attendance_compact'=>$this->attendance_compact_enabled(),
+                'attendance_hide_days'=>$this->attendance_hide_days_enabled(),
                 'daily_workers'=>$this->dw_enabled(),
                 'office_minimum'=>$this->om_enabled(),
                 'week_lock'=>$this->week_lock_enabled(),
@@ -115,6 +119,7 @@ trait EWS_Features_Trait {
             'planner'=>$this->sp_features_view(),   // schedule planner (3.31.170)
             'ai'=>$this->ai_features_view(),   // AI on reports (3.31.172)
             'leave_files'=>$this->leave_files_features_view(),   // Leave attachments (3.31.174)
+            'announcements'=>$this->announce_features_view(),   // Announcements (3.31.205)
             'whatsapp'=>$this->whatsapp_features_view(),   // WhatsApp notifications (3.31.178)
             'office_minimum'=>$om_tab['settings'],'om_teams'=>$this->om_admin_teams($om_tab['dept']),'om_managers'=>$this->om_admin_managers($om_tab['dept']),'om_statuses'=>$this->schedule_type_names(true),
             'om_departments'=>$om_tab['departments'],'om_dept'=>$om_tab['dept'],'om_dept_own'=>$om_tab['own'],
@@ -206,7 +211,7 @@ trait EWS_Features_Trait {
         $wa_status=(string)($wa['health']['status']??'');
         return [
             'tasks'=>$st($on['tasks']),'corrections'=>$st($on['corrections']),'attendance_cards'=>$st($on['attendance_cards']),'leave_type'=>$st($on['leave_type']),
-            'att_page_cards'=>$st(null),'my_approvals'=>$st($on['my_approvals']),'hub_reports'=>$st($on['hub_reports']),'advances'=>$st($on['advances']),
+            'att_page_cards'=>$st(null),'attendance_compact'=>$st($on['attendance_compact']),'attendance_hide_days'=>$st($on['attendance_hide_days']),'requests_waiting_first'=>$st($on['requests_waiting_first'],[$on['requests_waiting_first']&&!$on['my_approvals']?__('My requests, waiting first: My approvals is off','workforce-one'):'']),'approvals_overdue_first'=>$st($on['approvals_overdue_first'],[$on['approvals_overdue_first']&&!$on['my_approvals']?__('My approvals, overdue first: My approvals is off','workforce-one'):'']),'my_approvals'=>$st($on['my_approvals']),'hub_reports'=>$st($on['hub_reports']),'advances'=>$st($on['advances']),
             'hr_letters'=>$st($on['hr_letters'],[$on['hr_letters']&&!$d['hr_letters']['hr_set']?__('HR letters: HR is not set in Approval Workflows','workforce-one'):'',
                 $on['hr_letters']&&!$on['my_approvals']?__('HR letters: My approvals is off','workforce-one'):'']),
             'occasions'=>$st($on['occasions'],[!empty($d['occasions']['ended'])?__('Occasions: the occasion has ended','workforce-one'):'']),
@@ -215,6 +220,7 @@ trait EWS_Features_Trait {
             'office_minimum'=>$st($on['office_minimum'],[!empty($d['office_minimum']['mgr'])&&(int)$d['office_minimum']['mgr_min']>count($d['om_managers'])?__('Office minimum: more managers asked for than there are','workforce-one'):'']),
             'ai_reports'=>$st(!empty($ai['reports'])||!empty($ai['summary']),[$ai['key']!=='set'&&((!empty($ai['reports'])&&$ai['provider']==='gemini')||!empty($ai['summary']))?__('AI on reports: it needs a Gemini key that works','workforce-one'):'']),
             'leave_files'=>$st(!empty($lf['on']),[!empty($lf['on'])&&!empty($lf['exposed'])?__('Leave attachments: private files can be opened by a direct link','workforce-one'):'']),
+            'announcements'=>$st(!empty($d['announcements']['on']),[!empty($d['announcements']['on'])&&!empty($d['announcements']['exposed'])?__('Announcements: private files can be opened by a direct link','workforce-one'):'']),
             'whatsapp'=>$st(!empty($wa['on']),[!empty($wa['on'])&&$wa_status!==''&&$wa_status!=='ACTIVE'?__('WhatsApp: the number is not connected','workforce-one'):'']),
             'schedule_planner'=>$st(!empty($pl['on']),[!empty($pl['on'])&&empty($pl['types_ok'])?__('Schedule planner: it needs an active Office and WFH schedule type','workforce-one'):'']),
             'week_lock'=>$st($on['week_lock']),
@@ -288,6 +294,7 @@ trait EWS_Features_Trait {
         $rm=$in('ramadan')?$this->ramadan_features_validate($post):null;
         // Leave attachments (3.31.174), checked last: turning it on asks the site about private files and makes its table.
         $lf=$this->leave_files_features_validate($post);
+        $an=$this->announce_features_validate($post);   // Announcements (3.31.205): turning it on makes its tables
         // WhatsApp (3.31.178), checked after everything else: turning it on asks Unlimited Messaging whether the number works.
         $wa=$this->whatsapp_features_validate($post);
         // Offline mode (3.31.183): turning it on needs the Offline screen and Attendance Corrections, and makes its tables.
@@ -335,6 +342,16 @@ trait EWS_Features_Trait {
         if(isset($post['corrections_present']))update_option('ews_feature_corrections',$flag('corrections_enabled')?1:0,false);
         // My approvals and My requests (3.31.103).
         if(isset($post['my_approvals_present']))update_option('ews_feature_my_approvals',$flag('my_approvals_enabled')?1:0,false);
+        // My requests, waiting first (3.31.202): the option itself, not whether it is in effect (My approvals may be off).
+        if(isset($post['requests_waiting_first_present'])&&(bool)(int)$this->option('ews_feature_requests_waiting_first')!==$flag('requests_waiting_first_enabled')){
+            update_option('ews_feature_requests_waiting_first',$flag('requests_waiting_first_enabled')?1:0,false);
+            $this->audit('requests_waiting_first_feature_update','settings',0,$flag('requests_waiting_first_enabled')?'enabled':'disabled');
+        }
+        // My approvals, overdue first (3.31.203): the option itself, as above.
+        if(isset($post['approvals_overdue_first_present'])&&(bool)(int)$this->option('ews_feature_approvals_overdue_first')!==$flag('approvals_overdue_first_enabled')){
+            update_option('ews_feature_approvals_overdue_first',$flag('approvals_overdue_first_enabled')?1:0,false);
+            $this->audit('approvals_overdue_first_feature_update','settings',0,$flag('approvals_overdue_first_enabled')?'enabled':'disabled');
+        }
         // Leave in My requests (3.31.158): the Leave page can be hidden only while leave is in My requests, so asking to cancel never disappears.
         if(isset($post['my_requests_leave_present'])){
             $mrl=$flag('my_requests_leave_enabled');$page=$mrl?$flag('leave_page_enabled'):true;
@@ -405,6 +422,7 @@ trait EWS_Features_Trait {
         $this->sp_features_save($sp);
         $this->ai_features_save($ai);
         $this->leave_files_features_save($lf);
+        $this->announce_features_save($an);   // Announcements (3.31.205): written only when switched
         $this->whatsapp_features_save($wa);
         $this->offline_mode_features_save($om_off);
         // System health (3.31.110): the switch, how many requests give query detail, how long the daily history is kept.
@@ -426,6 +444,16 @@ trait EWS_Features_Trait {
         if(isset($post['skeleton_present']) && (bool)(int)$this->option('ews_feature_skeleton')!==$flag('skeleton_enabled')){
             update_option('ews_feature_skeleton',$flag('skeleton_enabled')?1:0,false);
             $this->audit('skeleton_feature_update','settings',0,$flag('skeleton_enabled')?'enabled':'disabled');
+        }
+        // The Attendance page's compact layout (3.31.198): written only when switched.
+        if(isset($post['attendance_compact_present']) && $this->attendance_compact_enabled()!==$flag('attendance_compact_enabled')){
+            update_option('ews_feature_attendance_compact',$flag('attendance_compact_enabled')?1:0,false);
+            $this->audit('attendance_compact_feature_update','settings',0,$flag('attendance_compact_enabled')?'enabled':'disabled');
+        }
+        // The Attendance page's row of days, hidden (3.31.199): written only when switched.
+        if(isset($post['attendance_hide_days_present']) && $this->attendance_hide_days_enabled()!==$flag('attendance_hide_days_enabled')){
+            update_option('ews_feature_attendance_hide_days',$flag('attendance_hide_days_enabled')?1:0,false);
+            $this->audit('attendance_hide_days_feature_update','settings',0,$flag('attendance_hide_days_enabled')?'enabled':'disabled');
         }
         // Attendance Insights, the Pulse look (3.31.195): written only when switched.
         if(isset($post['insights_pulse_present']) && $this->insights_pulse_enabled()!==$flag('insights_pulse_enabled')){

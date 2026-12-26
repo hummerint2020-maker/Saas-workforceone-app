@@ -132,9 +132,9 @@ check('limited: applied', mode() == ['limited', 'licence', True, 'limited'], mod
 n_emp = q("SELECT COUNT(*) AS n FROM {p}ews_employees")[0]['n']
 check('...an admin save is refused, back with wfo_sub=limited', gate(adm, 'ews31_employee_save', name='X', domain_name='lx', email='lx@example.com', department_id=ctx['d']) == 'refused'
       and q("SELECT COUNT(*) AS n FROM {p}ews_employees")[0]['n'] == n_emp)
-for a in ['ews_leave_request', 'ews_overtime_request', 'ews_correction_request', 'ews_features_save', 'ews31_att_single', 'ews_brand_new_action']:
+for a in ['ews_leave_request', 'ews_overtime_request', 'ews_correction_request', 'ews_features_save', 'ews31_att_single', 'ews_announce_send', 'ews_announce_pause', 'ews_brand_new_action']:
     check('...refused in limited: %s' % a, gate(emp if 'request' in a else adm, a) == 'refused')
-for a in ['ews31_time_event', 'ews_break_start', 'ews_break_resume', 'ews31_report_download', 'ews31_time_csv', 'ews_notification_read', 'ews_profile_password_change', 'ews_license_refresh']:
+for a in ['ews31_time_event', 'ews_break_start', 'ews_break_resume', 'ews31_report_download', 'ews31_time_csv', 'ews_notification_read', 'ews_profile_password_change', 'ews_license_refresh', 'ews_announce_confirm', 'ews_announce_export']:
     check('...passes in limited: %s' % a, gate(emp if a in ('ews31_time_event', 'ews_break_start', 'ews_break_resume', 'ews_notification_read', 'ews_profile_password_change') else adm, a) == 'passed')
 for a in (' ews31_employee_save', '<b></b>ews31_employee_save', '%41ews31_employee_save', '\tews31_employee_save'):
     check('...a disguised action name is judged as core reads it: %r' % a, gate(adm, a) == 'refused')
@@ -151,10 +151,10 @@ check('...wp-admin: the bar and the refusal line', 'Limited mode: the subscripti
 ids0 = json.load(open(os.path.join(sys.argv[1], 'ids.json')))
 st, page, _ = emp.req('/app/')
 check('...the app: a neutral line for the employee, and the app works', st == 200 and 'Some features are paused for now' in page and 'Limited mode: the subscription' not in page, st)
-ran = js("$GLOBALS['ews_e2e_ran']=[]; foreach(['ews_tasks_tick','ews_auto_attendance_tick','ews_license_tick'] as $h){ add_action($h,function()use($h){$GLOBALS['ews_e2e_ran'][]=$h;},5); }"
+ran = js("$GLOBALS['ews_e2e_ran']=[]; foreach(['ews_tasks_tick','ews_announce_tick','ews_auto_attendance_tick','ews_license_tick'] as $h){ add_action($h,function()use($h){$GLOBALS['ews_e2e_ran'][]=$h;},5); }"
          " update_option('ews_e2e_hq_queue',[['sign'=>['mode'=>'limited','status'=>'past_due']]],false);"
-         " foreach(['ews_tasks_tick','ews_auto_attendance_tick','ews_license_tick'] as $h) do_action($h); echo wp_json_encode($GLOBALS['ews_e2e_ran']);")
-check('...cron: the tasks job is skipped, attendance and the licence check run', ran == ['ews_auto_attendance_tick', 'ews_license_tick'], ran)
+         " foreach(['ews_tasks_tick','ews_announce_tick','ews_auto_attendance_tick','ews_license_tick'] as $h) do_action($h); echo wp_json_encode($GLOBALS['ews_e2e_ran']);")
+check('...cron: the tasks and announcement jobs are skipped, attendance and the licence check run', ran == ['ews_auto_attendance_tick', 'ews_license_tick'], ran)
 check('...an import is refused', gate(adm, 'ews_org_import_apply') == 'refused')
 audit = q("SELECT details FROM {p}ews_audit_log WHERE action='license_mode' ORDER BY id DESC LIMIT 1")
 check('...the Audit Log names the change of mode', bool(audit) and 'limited' in audit[0]['details'], audit)
@@ -271,6 +271,23 @@ got = js("global $wpdb; echo wp_json_encode($wpdb->get_var(\"SELECT option_value
 check('...saving does not change the stored choice', got == '1', got)
 hq_says(mode='full', status='active', features={'tasks': True})
 check('...allowed again: the choice comes back', js("wp_cache_delete('ews_feature_tasks','options'); echo wp_json_encode(get_option('ews_feature_tasks'));") in ('1', 1))
+
+# Announcements read the loaded options themselves: the plan's lock counts there too (3.32.0).
+an_before = js("echo wp_json_encode([get_option('ews_feature_announcements',null),get_option('ews_announcements_made',null)]);")
+for name, was in zip(('ews_feature_announcements', 'ews_announcements_made'), an_before):
+    atexit.register(lambda n=name, w=was: php("delete_option('%s');" % n if w is None else "update_option('%s',%s,true);" % (n, json.dumps(w))))
+php("update_option('ews_feature_announcements',1,true); update_option('ews_announcements_made',2,true);")
+AN_ON = ("foreach($GLOBALS['wp_filter']['ews_privacy_cleanup']->callbacks as $cbs) foreach($cbs as $cb) if(is_array($cb['function']) && is_a($cb['function'][0],'EWS_Manager_V31_1')) $o=$cb['function'][0];"
+         " echo wp_json_encode($o->announce_on());")
+check('announcements: on while the plan has them', js(AN_ON) is True)
+hq_says(mode='full', status='active', features={'tasks': True, 'announcements': False})
+check('...off when the plan does not', js(AN_ON) is False)
+hq_says(mode='full', status='active', features={'tasks': True, 'announcements': True})
+check('...and back with the plan', js(AN_ON) is True)
+hq_says(mode='limited', status='past_due')
+php("delete_option('ews_announce_drafts_paused'); do_action('ews_privacy_cleanup');")
+check('...limited: no draft is deleted, and the week starts again after it', js("echo (int)get_option('ews_announce_drafts_paused');") > 0 or not js("echo wp_json_encode((bool)$wpdb->get_var(\"SHOW TABLES LIKE '{$wpdb->prefix}ews_announcements'\"));"))
+php("delete_option('ews_announce_drafts_paused');")
 
 # ------------------------------------------------------------------ off again
 php("delete_option('ews_e2e_hq_enforce');")

@@ -49,6 +49,7 @@ trait EWS_Settings_Overview_Trait {
             nocache_headers();
             header('Content-Type: application/json; charset=utf-8');
             header('Content-Disposition: attachment; filename="workforce-one-settings-'.sanitize_file_name((string)wp_parse_url(home_url('/'),PHP_URL_HOST)).'-'.current_time('Y-m-d').'.json"');
+            \WorkforceOne\Support\Download::starting();
             echo wp_json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE);
             exit;
         }

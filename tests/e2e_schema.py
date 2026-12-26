@@ -97,5 +97,30 @@ check('a failed upgrade (marked failed) gives the lock back', r['f'] and php(LOC
 r = json.loads(php(RUN).splitlines()[-1])
 check('...and the next upgrade finishes it', r['v'] == first['version'] and r['f'] is False, r)
 
+# ---------------------------------------------------------------- 3.31.216: an award belongs to a year; the old key goes once the new one is there
+AW = "$t=$p.'ews_employee_achievements'; $keys=function() use($wpdb,$t){return array_values(array_unique($wpdb->get_col(\"SHOW INDEX FROM $t\",2)));}; "
+OLDKEY = AW + ("$wpdb->query(\"DELETE FROM $t WHERE employee_id>=990000\"); $wpdb->query(\"ALTER TABLE $t DROP INDEX employee_achievement_period, ADD UNIQUE KEY employee_achievement(employee_id,achievement_id)\"); $wpdb->query(\"ALTER TABLE $t DROP COLUMN period\"); "
+    "$id=function($s) use($wpdb,$p){return (int)$wpdb->get_var($wpdb->prepare(\"SELECT id FROM {$p}ews_achievements WHERE slug=%s\",$s));}; "
+    "foreach([[990001,'attendance-5','2026-05-01 10:00:00',5],[990002,'attendance-20','2027-01-05 10:00:00',20],[990003,'attendance-5','2027-01-09 10:00:00',5],[990004,'swap-25','2027-01-02 10:00:00',25]] as $x)$wpdb->insert($t,['employee_id'=>$x[0],'achievement_id'=>$id($x[1]),'earned_at'=>$x[2],'metric_value'=>$x[3]]); ")
+KEYS = AW + "echo wp_json_encode([$keys(),$wpdb->get_results(\"SELECT employee_id e,period FROM $t WHERE employee_id>=990000 ORDER BY id\",ARRAY_N)]);"
+php("$wpdb->query(\"DELETE FROM {$p}ews_employee_achievements\"); " + OLDKEY)
+r = json.loads(php(RUN).splitlines()[-1])
+k, rows = json.loads(php(KEYS).splitlines()[-1])
+check('3.31.216: the old key of the awards is replaced', r['f'] is False and 'employee_achievement_period' in k and 'employee_achievement' not in k, (r, k))
+check('...every award has the year it was earned in; a streak longer than the new year is old belongs to the year before',
+      rows == [['990001', '2026'], ['990002', '2026'], ['990003', '2027'], ['990004', '2027']], rows)
+# Stopped after the new key, before the old one went (or gone back to the old version for a while and updated again).
+php(AW + "$wpdb->query(\"ALTER TABLE $t ADD UNIQUE KEY employee_achievement(employee_id,achievement_id)\"); $wpdb->query(\"UPDATE $t SET period='' WHERE employee_id=990003\");")
+r = json.loads(php(RUN).splitlines()[-1])
+k, rows = json.loads(php(KEYS).splitlines()[-1])
+check('...an update stopped half way is finished by the next one', r['f'] is False and 'employee_achievement' not in k and rows[2] == ['990003', '2027'], (r, k, rows))
+# The new key cannot be made (two rows the same): the administrator is told.
+php(AW + "$wpdb->query(\"ALTER TABLE $t DROP INDEX employee_achievement_period\"); $wpdb->query(\"INSERT INTO $t (employee_id,achievement_id,earned_at,metric_value,period) SELECT employee_id,achievement_id,earned_at,metric_value,period FROM $t WHERE employee_id=990001\");")
+r = json.loads(php("$wpdb->suppress_errors(true); " + RUN).splitlines()[-1])
+check('...a key that could not be made is reported, not marked done', r['v'] in (False, None, '') and r['f'] and any('employee_achievement_period' in e for e in r['f']['errors']), r)
+php(AW + "$wpdb->query(\"DELETE FROM $t WHERE employee_id>=990000\");")
+r = json.loads(php(RUN).splitlines()[-1])
+check('...and finished once it can', r['v'] == first['version'] and r['f'] is False, r)
+
 print('%d / %d' % (sum(results), len(results)))
 sys.exit(0 if all(results) else 1)

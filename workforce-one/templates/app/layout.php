@@ -8,6 +8,7 @@
  *
  * @var string $title
  * @var array{class:string,head:string,page:string,over:string,card:string,hide:string} $occasion  Occasions (3.31.145): all '' while off
+ * @var string $year_button          Year in review (3.31.217): the Dashboard's button to the card, '' while off
  * @var array{0:string,1:string}|null $greeting  a view's greeting and date line (Dashboard); replaces the brand line
  * @var string $body                 the view's HTML
  * @var string $active               menu key of the view shown
@@ -92,7 +93,7 @@ $tab = function ($x) use ($active, $count, $sk) {
         </main>
     </div>
 
-    <?php echo $occasion['over']; // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped ?><nav class="wfo-tabbar" aria-label="<?php esc_attr_e('Workforce One navigation', 'workforce-one'); ?>">
+    <?php echo $year_button . $occasion['over']; // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped ?><nav class="wfo-tabbar" aria-label="<?php esc_attr_e('Workforce One navigation', 'workforce-one'); ?>">
         <?php foreach ($bar['start'] as $x) echo $tab($x); ?>
         <?php if ($bar['center']): $x = $bar['center']; $on = $active === $x['key']; ?>
             <a class="wfo-tab wfo-tab-clock<?php echo $on ? ' active' : ''; ?>" href="<?php echo esc_url($x['url']); ?>"<?php echo $sk($x); // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped ?><?php echo $on ? ' aria-current="page"' : ''; ?>>

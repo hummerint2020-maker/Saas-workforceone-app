@@ -281,6 +281,8 @@
         "planner_people"
       ],
       "api": [
+        "attendance_compact_enabled",
+        "attendance_hide_days_enabled",
         "company_leave_dates",
         "om_cfg",
         "week_lock_changes_on",
@@ -673,6 +675,7 @@
         "leave_return_on",
         "leave_held_audit",
         "leave_round_token",
+        "leave_changes_prime",
         "leave_files_on",
         "leave_files_assets",
         "leave_files_notice",
@@ -690,7 +693,8 @@
         "leave_decide",
         "leave_cancel_decide",
         "leave_prompt_facts",
-        "leave_brief"
+        "leave_brief",
+        "leave_approved_until"
       ],
       "layered": [
         {
@@ -822,6 +826,8 @@
       ],
       "api": [
         "approval_overdue_hours",
+        "requests_waiting_on",
+        "approvals_overdue_on",
         "approval_self_gate",
         "approval_waiting_on_supervisors",
         "approval_reassign_supervisor",
@@ -969,6 +975,35 @@
           ],
           "moved": [],
           "traits_clean": []
+        },
+        {
+          "slice": "last_decisions",
+          "tables": [],
+          "store": [],
+          "services": [
+            "workforce-one/src/Approvals/LastDecisions.php"
+          ],
+          "reads": [
+            {
+              "file": "workforce-one/src/Approvals/Data/WordPressDecisionQuery.php",
+              "tables": [
+                "approval_requests",
+                "approval_steps",
+                "approval_substitutes",
+                "attendance_corrections",
+                "early_leave_requests",
+                "employees",
+                "leave_changes",
+                "leave_requests",
+                "overtime_requests",
+                "salary_advances",
+                "schedule_change_requests",
+                "schedule_swaps"
+              ]
+            }
+          ],
+          "moved": [],
+          "traits_clean": []
         }
       ],
       "exports": [
@@ -989,7 +1024,11 @@
         "notify",
         "notification_policy_categories",
         "notification_inbox",
-        "push_devices_by_user"
+        "push_devices_by_user",
+        "push_flush",
+        "notification_in_app_allowed",
+        "notification_read_about",
+        "notification_ids_about"
       ]
     },
     "tasks": {
@@ -1115,11 +1154,80 @@
         "dw_active_count"
       ]
     },
+    "announcements": {
+      "label": "Announcements: HR to anyone, a manager to their team, who read it (3.31.205, docs/tasks/announcements.md)",
+      "traits": [
+        "announcements",
+        "announcements-send"
+      ],
+      "tables": [
+        "announcements",
+        "announcement_versions",
+        "announcement_people",
+        "announcement_reads",
+        "announcement_files"
+      ],
+      "api": [
+        "announce_on",
+        "announce_view_allowed",
+        "announcements_content",
+        "announcements_home_card",
+        "announce_permission_defs",
+        "announce_role_defaults",
+        "announce_hidden_caps",
+        "announce_keep",
+        "announce_grants_view",
+        "announce_grants_save",
+        "announce_features_view",
+        "announce_features_validate",
+        "announce_features_save",
+        "announce_schedule",
+        "announce_purge_drafts"
+      ],
+      "layered": [
+        {
+          "slice": "announcements",
+          "namespace": [
+            "Announcements"
+          ],
+          "tables": [
+            "announcements",
+            "announcement_versions",
+            "announcement_people",
+            "announcement_reads",
+            "announcement_files"
+          ],
+          "store": [
+            "workforce-one/src/Announcements/Data/WordPressAnnouncementStore.php"
+          ],
+          "services": [],
+          "reads": [
+            {
+              "file": "workforce-one/src/Announcements/Data/WordPressAnnouncementQuery.php",
+              "tables": [
+                "announcements",
+                "announcement_people",
+                "announcement_reads",
+                "employees",
+                "departments"
+              ]
+            }
+          ],
+          "moved": [],
+          "traits_clean": [
+            "announcements",
+            "announcements-send"
+          ]
+        }
+      ]
+    },
     "engagement": {
       "label": "Engagement: achievements, recognition, polls, nudges settings",
       "traits": [
         "achievements",
         "achievements-admin",
+        "achievements-year",
+        "achievements-progress",
         "recognition",
         "engagement-admin",
         "polls"
@@ -1132,7 +1240,19 @@
         "poll_options",
         "poll_votes"
       ],
-      "api": []
+      "api": [
+        "achievement_evaluate_attendance",
+        "achievement_evaluate_people",
+        "achievement_day_corrected",
+        "achievement_swap_approved",
+        "achievement_year_card",
+        "achievement_year_button",
+        "achievement_progress",
+        "achievement_best_on",
+        "achievement_best_forget",
+        "achievement_evaluate_swap_acceptance",
+        "achievement_evaluate_swap_milestones"
+      ]
     },
     "reports": {
       "label": "Reports",
@@ -1244,7 +1364,9 @@
         "whatsapp_log_can",
         "admin_whatsapp_log",
         "whatsapp_log_export",
-        "whatsapp_cleanup_while_off"
+        "whatsapp_cleanup_while_off",
+        "whatsapp_reach",
+        "whatsapp_requeue"
       ],
       "layered": []
     },

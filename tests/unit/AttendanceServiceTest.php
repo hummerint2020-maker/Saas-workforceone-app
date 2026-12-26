@@ -73,7 +73,7 @@ final class AttendanceServiceTest extends TestCase
                 return $ids ? min($ids) : 0;
             },
             'deleteTimeLog' => function ($id) use (&$w) { $w['logs'] = array_values(array_filter($w['logs'], function ($l) use ($id) { return $l['id'] !== $id; })); },
-            'evaluateAchievements' => function () use (&$w) { $w['achievements']++; },
+            'evaluateAchievements' => function ($eid, $day) use (&$w) { $w['achievements']++; $w['achievementsDay'] = $day; },
             'audit' => function ($a, $e, $id, $d) use (&$w) { $w['audit'][] = [$a, $e, $id, $d]; },
             'currentUserId' => function () { return 3; },
             'clientIp' => function () { return '10.0.0.1'; },
@@ -142,6 +142,7 @@ final class AttendanceServiceTest extends TestCase
         $this->assertSame(S::ALREADY_SIGNED_IN, $this->service()->signIn($this->cmd('sign_in'))->code);
         $this->assertTrue($this->service()->signOut($this->cmd('sign_out'))->ok);
         $this->assertSame(1, $this->w['achievements'], 'Sign Out evaluates achievements');
+        $this->assertSame(end($this->w['logs'])['work_date'], $this->w['achievementsDay'], 'the day it closed (3.31.216)');
         $this->assertSame(S::ALREADY_SIGNED_OUT, $this->service()->signOut($this->cmd('sign_out'))->code);
         $this->assertSame(['lock', 'unlock', 'lock', 'unlock', 'lock', 'unlock', 'lock', 'unlock', 'lock', 'unlock'], $this->w['locks'], 'every attempt holds the lock and releases it');
     }

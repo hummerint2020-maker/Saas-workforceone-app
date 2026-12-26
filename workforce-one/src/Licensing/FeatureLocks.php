@@ -11,7 +11,9 @@ if (!defined('ABSPATH')) exit;
 final class FeatureLocks
 {
     /** Site-only switches: not plan features. */
-    public const LOCAL_ONLY = ['dark_mode', 'features_tabs', 'insights_pulse', 'ramadan', 'break_escalation_company_admin'];
+    public const LOCAL_ONLY = ['dark_mode', 'features_tabs', 'insights_pulse', 'ramadan', 'break_escalation_company_admin',
+        // Another layout of a page (3.32.0): how a page looks is not sold by plan.
+        'attendance_compact', 'attendance_hide_days', 'requests_waiting_first', 'approvals_overdue_first'];
 
     /**
      * @param list<string> $known the feature names this plugin has (ews_feature_<name> in Settings\Options)

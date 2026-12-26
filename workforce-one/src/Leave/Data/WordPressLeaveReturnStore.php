@@ -40,6 +40,17 @@ final class WordPressLeaveReturnStore implements LeaveReturnStore
         return (array) $this->db->get_results($this->db->prepare("SELECT * FROM {$p}ews_leave_changes WHERE leave_request_id=%d ORDER BY id DESC LIMIT %d", $leaveId, $limit));
     }
 
+    public function currentChanges(array $leaveIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $leaveIds))));
+        if (!$ids) return [];
+        $p = $this->db->prefix;
+        $in = implode(',', $ids);
+        $out = [];
+        foreach ((array) $this->db->get_results("SELECT c.* FROM {$p}ews_leave_changes c JOIN (SELECT MAX(id) id FROM {$p}ews_leave_changes WHERE leave_request_id IN ({$in}) GROUP BY leave_request_id) n ON n.id=c.id") as $c) $out[(int) $c->leave_request_id] = $c;
+        return $out;
+    }
+
     public function changeCount(int $leaveId): int
     {
         $p = $this->db->prefix;

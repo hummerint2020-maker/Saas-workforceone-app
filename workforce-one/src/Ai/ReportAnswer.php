@@ -223,6 +223,12 @@ final class ReportAnswer
             if ($any) foreach (array_keys($others) as $n) $any = $any && !$has($t, (string) $n);
             if ($any) $about[] = (string) $f;
         }
+        // A ranking's headline is about whoever is first, and "next" lists others with their own figures (3.31.211).
+        if (isset($sent['headline']['names'])) {
+            $first = array_map('strval', (array) $sent['headline']['names']);
+            if (array_diff(array_map('strval', array_keys($names)), $first)) unset($sent['headline']);
+            else unset($sent['headline']['next']);
+        }
         foreach (['totals', 'previous', 'headline', 'filter', 'period', 'period_label', 'rows_total'] as $k) if (isset($sent[$k])) $about[] = $sent[$k];
         // The names' own digits ("Ali 2") are not figures.
         $about[] = array_keys($names);

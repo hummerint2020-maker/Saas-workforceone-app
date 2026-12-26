@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) exit;
  * Returns codes and numbers; the plugin words them (so they translate). Pure.
  *
  * Input:
- *  - routes: route => [n, failed, fatal, hist (20), ms_max, pq_sum, pq_n, mem_pct (highest share of the request's own memory limit), max_repeat, repeat_caller,
+ *  - routes: route => [n, timed_n (of those, the loads the times below are of; without it: all of them), failed, fatal, hist (20), ms_max, pq_sum, pq_n, mem_pct (highest share of the request's own memory limit), max_repeat, repeat_caller,
  *            recent_p50, recent_n, before_p50, before_n, version (the release the slowdown started with, or ''),
  *            slow_n, slow_ms_sum, slow_db_us_sum, slow_ext_us_sum (loads over the limit with query detail, 3.31.150)]
  *  - queries: list of [route, caller, ms_max]            (single slow queries)
@@ -41,14 +41,18 @@ final class Findings
             if ($own && $n >= $s['min_runs']) {
                 $failed = (int) ($r['failed'] ?? 0);
                 if ($failed > 0 && $failed / $n * 100 >= $s['fail_pct']) $add('fail_rate:' . $route, 'critical', 'fail_rate', $route, ['failed' => $failed, 'n' => $n], 500000 + $failed);
+            }
+            // The times need enough loads of their own: some loads may have none that can be compared (3.31.215).
+            $timed = (int) ($r['timed_n'] ?? $n);
+            if ($own && $timed >= $s['min_runs']) {
                 $limit = Routes::heavy($route) ? (int) $s['heavy_ms'] : (int) $s['slow_ms'];
                 $p95 = Stats::percentile((array) ($r['hist'] ?? []), 0.95, (int) ($r['ms_max'] ?? 0));
                 if ($p95 > $limit) {
                     // Where the slow loads' time went (3.31.150): only with enough measured slow loads; '' otherwise.
                     $split = Stats::split((int) ($r['slow_n'] ?? 0), (int) ($r['slow_ms_sum'] ?? 0), (int) ($r['slow_db_us_sum'] ?? 0), (int) ($r['slow_ext_us_sum'] ?? 0), Settings::SPLIT_MIN_SLOW, Settings::SPLIT_MOSTLY);
-                    $add('slow:' . $route, 'warning', 'slow', $route, ['p95' => $p95, 'limit' => $limit, 'max' => (int) ($r['ms_max'] ?? 0), 'n' => $n,
+                    $add('slow:' . $route, 'warning', 'slow', $route, ['p95' => $p95, 'limit' => $limit, 'max' => (int) ($r['ms_max'] ?? 0), 'n' => $timed,
                         'cause' => $split ? $split['cause'] : '', 'db_ms' => $split ? $split['db_ms'] : 0, 'ext_ms' => $split ? $split['ext_ms'] : 0, 'out_ms' => $split ? $split['out_ms'] : 0, 'split_n' => $split ? $split['n'] : 0],
-                        (float) $n * ($p95 - $limit));
+                        (float) $timed * ($p95 - $limit));
                 }
             }
             if ($own && (int) ($r['recent_n'] ?? 0) >= $s['min_runs'] && (int) ($r['before_n'] ?? 0) >= $s['min_runs']
@@ -71,8 +75,10 @@ final class Findings
             }
         }
         foreach ((array) ($in['queries'] ?? []) as $q) {
-            if ((int) ($q['ms_max'] ?? 0) >= $s['slow_query_ms']) {
-                $add('slow_query:' . $q['route'] . ':' . $q['caller'], 'warning', 'slow_query', (string) $q['route'], ['ms' => (int) $q['ms_max'], 'caller' => (string) $q['caller']], (float) $q['ms_max']);
+            // One caller may come more than once (its reads and its writes): its slowest counts (3.31.215).
+            $k = 'slow_query:' . $q['route'] . ':' . $q['caller'];
+            if ((int) ($q['ms_max'] ?? 0) >= $s['slow_query_ms'] && (int) $q['ms_max'] > (int) ($out[$k]['args']['ms'] ?? 0)) {
+                $add($k, 'warning', 'slow_query', (string) $q['route'], ['ms' => (int) $q['ms_max'], 'caller' => (string) $q['caller']], (float) $q['ms_max']);
             }
         }
         foreach ((array) ($in['errors'] ?? []) as $e) {

@@ -25,8 +25,7 @@ final class AiReports2Test extends TestCase
         $this->assertSame(Q::instruction(['admin' => true]), Q::instruction($off));
         $this->assertStringNotContainsString('requests_overdue', Q::instruction($off));
         $this->assertSame(Q::schema(), Q::schema($off));
-        $this->assertSame(Q::catalogue(), Q::catalogue($off));
-        $this->assertSame(['attendance_totals', 'attendance_people', 'attendance_trend', 'leave_totals', 'leave_people', 'none'], array_keys(Q::catalogue($off)));
+        $this->assertSame(['attendance_totals', 'attendance_people', 'attendance_trend', 'leave_totals', 'leave_people', 'none'], Q::schema($off)['properties']['query']['enum']);
         // A stale pick of a new query, or a new field, is refused while off.
         $this->assertSame('out_of_scope', Q::validate(['query' => 'requests_overdue'], $off)['reason']);
         $this->assertSame('out_of_scope', Q::validate(['query' => 'schedule_day'], $off)['reason']);
@@ -41,11 +40,11 @@ final class AiReports2Test extends TestCase
     public function testEachSubSwitchOpensOnlyItsQueries(): void
     {
         $r = $this->ctx(['requests' => true, 'schedule' => false, 'lock' => true]);
-        $this->assertArrayHasKey('requests_overdue', Q::catalogue($r));
-        $this->assertArrayNotHasKey('schedule_day', Q::catalogue($r));
+        $this->assertContains('requests_overdue', Q::schema($r)['properties']['query']['enum']);
+        $this->assertNotContains('schedule_day', Q::schema($r)['properties']['query']['enum']);
         $this->assertSame('out_of_scope', Q::validate(['query' => 'schedule_people'], $r)['reason']);
         $sc = $this->ctx(['requests' => false, 'schedule' => true, 'lock' => false]);
-        $this->assertArrayNotHasKey('schedule_changes', Q::catalogue($sc));
+        $this->assertNotContains('schedule_changes', Q::schema($sc)['properties']['query']['enum']);
         $this->assertSame('no_lock', Q::validate(['query' => 'schedule_changes'], $sc)['reason']);
         $this->assertContains('next_week', Q::schema($sc)['properties']['period']['enum']);
         $this->assertNotContains('next_week', Q::schema($r)['properties']['period']['enum']);

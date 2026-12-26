@@ -24,7 +24,10 @@
  * @var array<int,array{date:string,in:string,out:string,total:string,status:string}> $recent
  * @var int $year
  * @var array<int,array{name:string,entitlement:float,available:float,used:float,pending:float}> $leave_balances
+ * @var string $year_card              Year in review (3.31.217): the rendered card, '' while off and outside January
  * @var object[]|null $achievements    null = Achievements switched off
+ * @var string $achievements_progress  the road to the next badge (3.31.218): rendered, '' while off
+ * @var array{year:int,count:int,html:string}|null $achievements_season  by season (3.31.216); null = the plain list
  * @var string $display_image
  * @var string $initials
  * @var array<string,array{label:string,category:string,style:string}> $catalog
@@ -69,6 +72,7 @@ $filters = ['all' => __('All', 'workforce-one'), 'Men' => __('Men', 'workforce-o
 ?>
 <div class="ews-my-profile wfo-profile">
     <?php if ($notice !== ''): ?><div class="ews-profile-notice wfo-profile-notice<?php echo $notice_ok ? '' : ' error'; ?>" role="status"><?php echo Icons::svg($notice_ok ? 'check' : 'alert', 18, 2.2); ?><span><?php echo esc_html($notice); ?></span></div><?php endif; ?>
+<?php if (!empty($year_card)) echo $year_card; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- templates/app/achievements-year.php escapes it ?>
 
     <section class="wfo-profile-hero" aria-label="<?php esc_attr_e('My Profile', 'workforce-one'); ?>">
         <div class="wfo-profile-photo">
@@ -131,12 +135,14 @@ $filters = ['all' => __('All', 'workforce-one'), 'Men' => __('Men', 'workforce-o
 
             <?php if ($achievements !== null): ?>
             <section class="wfo-profile-card" aria-labelledby="wfo-ach-title">
-                <div class="wfo-profile-card-head"><span class="wfo-profile-card-icon is-amber"><?php echo Icons::svg('trophy', 20); ?></span><div><h3 id="wfo-ach-title"><?php esc_html_e('Achievements', 'workforce-one'); ?></h3><p><?php esc_html_e('Your earned milestones', 'workforce-one'); ?></p></div><span class="wfo-profile-count"><?php echo esc_html(sprintf(/* translators: %d: number of achievements */ _n('%d earned', '%d earned', count($achievements), 'workforce-one'), count($achievements))); ?></span></div>
-                <?php if (!$achievements): ?>
+                <div class="wfo-profile-card-head"><span class="wfo-profile-card-icon is-amber"><?php echo Icons::svg('trophy', 20); ?></span><div><h3 id="wfo-ach-title"><?php esc_html_e('Achievements', 'workforce-one'); ?></h3><p><?php echo $achievements_season ? esc_html(sprintf(/* translators: %d: a year */ __('Season %d', 'workforce-one'), $achievements_season['year'])) : esc_html__('Your earned milestones', 'workforce-one'); ?></p></div><span class="wfo-profile-count"><?php echo esc_html(sprintf(/* translators: %d: number of achievements */ _n('%d earned', '%d earned', $achievements_season ? $achievements_season['count'] : count($achievements), 'workforce-one'), $achievements_season ? $achievements_season['count'] : count($achievements))); ?></span></div>
+<?php if (!empty($achievements_progress)) echo $achievements_progress; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- templates/app/achievements-progress.php escapes it ?>
+                <?php if ($achievements_season): echo $achievements_season['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- templates/app/achievements-season.php escapes it
+                elseif (!$achievements): ?>
                     <p class="wfo-profile-empty"><?php esc_html_e('Your achievements will appear here as you reach milestones.', 'workforce-one'); ?></p>
                 <?php else: ?>
                 <ul class="wfo-profile-achievements">
-                    <?php foreach ($achievements as $a): ?><li class="ews-achievement-card"><span class="ews-achievement-icon <?php echo esc_attr($a->badge_style ?: 'circle'); ?>"><?php echo esc_html($a->icon); ?></span><div><div class="ews-achievement-name"><?php echo esc_html($a->name); ?></div><div class="ews-achievement-desc"><?php echo esc_html($a->description); ?></div><div class="ews-achievement-date"><?php echo esc_html(sprintf(/* translators: %s: date */ __('Earned %s', 'workforce-one'), date_i18n(get_option('date_format'), strtotime($a->earned_at)))); ?></div></div></li><?php endforeach; ?>
+                    <?php foreach ($achievements as $a): ?><li class="ews-achievement-card"><?php if (!empty($a->art)): ?><span class="ews-achievement-icon is-art"><?php echo $a->art; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- BadgeArt, fixed markup ?></span><?php else: ?><span class="ews-achievement-icon <?php echo esc_attr($a->badge_style ?: 'circle'); ?>"><?php echo esc_html($a->icon); ?></span><?php endif; ?><div><div class="ews-achievement-name"><?php echo esc_html($a->name); ?></div><div class="ews-achievement-desc"><?php echo esc_html($a->description); ?></div><div class="ews-achievement-date"><?php echo esc_html(sprintf(/* translators: %s: date */ __('Earned %s', 'workforce-one'), date_i18n(get_option('date_format'), strtotime($a->earned_at)))); ?></div></div></li><?php endforeach; ?>
                 </ul>
                 <?php endif; ?>
             </section>

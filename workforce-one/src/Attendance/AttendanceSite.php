@@ -39,4 +39,7 @@ interface AttendanceSite
 
     /** Makes sure the break table exists (the old code did, before it touched the table). */
     public function ensureBreakTable(): void;
+
+    /** These people were signed out of an attendance day automatically: the badges it earned, as after a Sign Out of their own. @param int[] $employeeIds */
+    public function dayClosed(array $employeeIds, string $day): void;
 }

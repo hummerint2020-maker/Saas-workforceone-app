@@ -5,7 +5,7 @@
    page loaded, so a stale page cannot overwrite another manager's newer work (the server reports it
    as a conflict). "By the schedule" branches (3.31.72): a day that takes a branch shows it under its
    status; the picker offers that employee's branches; "Branch…" above a day sets it for everyone
-   who has that branch. Change requests to HR (3.31.169): on a final week (form[data-ews-sc]) the same changes are listed in
+   shown who has that branch. Change requests to HR (3.31.169): on a final week (form[data-ews-sc]) the same changes are listed in
    a sheet (#wfo-sc-sheet) with a reason, and sent to HR instead of saved; a day already waiting for HR cannot be picked. */
 (function () {
     'use strict';
@@ -163,28 +163,32 @@
             if (!picker || picker.hidden || picker.classList.contains('is-sheet')) return;
             if (!e.target.closest('#wfo-attg-picker') && !e.target.closest('.wfo-attg-chip')) closePicker(false);
         });
-        window.addEventListener('resize', function () { closePicker(false); });
+        // On a phone it is a sheet, and the browser's own bar coming back is a resize too.
+        window.addEventListener('resize', function () { if (picker && !(picker.classList.contains('is-sheet') && phone.matches)) closePicker(false); });
         window.addEventListener('scroll', function () { if (picker && !picker.classList.contains('is-sheet')) closePicker(false); }, { passive: true });
 
-        // "Set…" above a day column fills that day for every employee.
+        // "Set…" and "Branch…" change the people on the screen only: a row the search or the team filter hides is left alone (3.31.197).
+        function shown(td) { return td.parentNode.style.display !== 'none'; }
+
+        // "Set…" above a day column fills that day for every employee shown.
         document.querySelectorAll('[data-ews-fill-day]').forEach(function (select) {
             select.addEventListener('change', function () {
                 var day = select.getAttribute('data-ews-fill-day');
                 if (select.value !== '') {
-                    cells.forEach(function (td) { if (td.getAttribute('data-day') === day) setValue(td, select.value); });
+                    cells.forEach(function (td) { if (td.getAttribute('data-day') === day && shown(td)) setValue(td, select.value); });
                     updateCount();
                 }
                 select.value = '';
             });
         });
 
-        // "Branch…" above a day: that branch for everyone who has it and works there that day.
+        // "Branch…" above a day: that branch for everyone shown who has it and works there that day.
         document.querySelectorAll('[data-ews-fill-branch]').forEach(function (select) {
             select.addEventListener('change', function () {
                 var day = select.getAttribute('data-ews-fill-branch'), id = select.value;
                 if (id !== '') {
                     cells.forEach(function (td) {
-                        if (td.getAttribute('data-day') !== day || !takesBranch(td.dataset.value)) return;
+                        if (td.getAttribute('data-day') !== day || !shown(td) || !takesBranch(td.dataset.value)) return;
                         if (id === 'main') setBranch(td, '');
                         else if (cellBranches(td).indexOf(id) !== -1) setBranch(td, id);
                     });
@@ -193,6 +197,16 @@
                 select.value = '';
             });
         });
+
+        // The days' names stay at the top of the screen while you scroll (3.31.197): only when the whole table fits, because a table
+        // that scrolls sideways inside its card keeps its header in the card.
+        var wrap = form.querySelector('.ews-att-table-wrap'), table = wrap && wrap.querySelector('table');
+        if (table && window.ResizeObserver) {
+            var fit = function () { wrap.classList.toggle('is-fit', table.offsetWidth <= wrap.clientWidth); };
+            var seen = new ResizeObserver(fit);
+            seen.observe(wrap); seen.observe(table);   // a long status or branch name can make the table wider
+            fit();
+        }
 
         // Undo: every day back to what it was when the page opened.
         if (undo) undo.addEventListener('click', function () {

@@ -23,6 +23,7 @@ final class Groq
             if (isset($property['items']['type'])) $property['items']['type'] = strtolower($property['items']['type']);   // a list of texts (3.31.201)
         }
         unset($property);
+        unset($schema['propertyOrdering']);   // Gemini's own word (3.31.211)
         $schema['additionalProperties'] = false;
         return [
             'model' => self::MODEL,

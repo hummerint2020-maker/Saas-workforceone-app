@@ -13,6 +13,12 @@ use WorkforceOne\Settings\AttendancePageCards;
  */
 trait EWS_Attendance_Grid_Trait {
 
+    /** The Attendance page's compact layout (3.31.198, docs/tasks/attendance-compact.md). */
+    private function attendance_compact_enabled(){ return (bool)(int)$this->option('ews_feature_attendance_compact'); }
+
+    /** The row of days above the Attendance grid ("Set…", "Branch…") is hidden (3.31.199, docs/tasks/attendance-compact.md): off by default. */
+    private function attendance_hide_days_enabled(){ return (bool)(int)$this->option('ews_feature_attendance_hide_days'); }
+
     /** Leave type on the Attendance page (3.31.152, docs/tasks/leave-type-attendance.md): off by default. */
     private function leave_type_enabled(){ return (bool)$this->option('ews_feature_leave_type'); }
 
@@ -132,6 +138,8 @@ trait EWS_Attendance_Grid_Trait {
         $preview_rows=$preview_token!==''?get_transient('ews31_preview_'.$preview_token.'_'.get_current_user_id()):false;
         wp_enqueue_script('workforce-one-attendance-grid');
         wp_enqueue_style('workforce-one-attendance-page');
+        $compact=$this->attendance_compact_enabled();
+        if($compact)wp_enqueue_style('workforce-one-attendance-compact');
         $people=[];
         foreach($emps as $e)$people[(int)$e->id]=['picture'=>$this->employee_picture_url($e),'initials'=>\WorkforceOne\Employees\ProfileSummary::initials((string)$e->name)?:'·'];
         // Branches "By the schedule" (3.31.72): each Office day carries a branch, one of the employee's.
@@ -164,7 +172,7 @@ trait EWS_Attendance_Grid_Trait {
             'sc'=>$sc_view,
             'week_lock'=>$this->week_lock_view($dates[0]),'week_lock_when'=>function($at){return $this->week_lock_when($at);},
             'planner_html'=>$planner?$this->sp_panel_html($planner):'',
-            'office_min'=>$office_min,'office_min_html'=>$office_min?$this->render_template('app/office-minimum',['om'=>$office_min]):'',
+            'office_min'=>$office_min,'office_min_html'=>$office_min?$this->render_template('app/office-minimum',['om'=>$office_min,'compact'=>$compact]):'','compact'=>$compact,'hide_days'=>$this->attendance_hide_days_enabled(),
             'people'=>$people,
             'held'=>$emps?$this->leave_held_days(array_map(function($e){return (int)$e->id;},$emps),$dates[0],$dates[count($dates)-1]):[],   // Leave return (3.31.161)
             'emps'=>$emps,'list'=>$list,'branch'=>$branch,'branch_filter'=>$branch_filter,'branch_filter_names'=>$branch_filter_names,'list_keep'=>$this->list_keep_args('attendance')+(!empty($office_min['scope']['dept'])&&!empty($office_min['scope']['choices'])?['om_dept'=>(int)$office_min['scope']['dept']]:[]),'dates'=>$dates,'today'=>$today,'current_emp_id'=>$current_emp_id,'days'=>$days,

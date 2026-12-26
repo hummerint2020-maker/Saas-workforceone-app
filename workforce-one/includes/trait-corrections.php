@@ -520,7 +520,7 @@ trait EWS_Corrections_Trait {
         return true;
     }
 
-    /** After an approval was saved (3.31.132): the payroll carry, the Audit Log and the employee's note. */
+    /** After an approval was saved (3.31.132): the payroll carry, the Audit Log, the employee's note and the badges the day completes. */
     private function cx_finalize_after(array $p,$direct){
         $c=$p['c'];$id=(int)$c->id;
         $carried=$this->cx_payroll_carry($this->cx_get($id),$p['before']);
@@ -528,6 +528,7 @@ trait EWS_Corrections_Trait {
         if((int)$c->employee_user_id)$this->notify((int)$c->employee_user_id,'correction',__('Correction approved','workforce-one'),
             /* translators: 1: day, 2: the change */
             sprintf(__('Your correction for %1$s was approved: %2$s.','workforce-one'),$this->cx_day_label((string)$c->work_date),$this->cx_change_text($c)),['entity_id'=>$id,'url'=>add_query_arg('ews_view','corrections',$this->app_home_url())]);
+        $this->achievement_day_corrected((int)$c->employee_id,(string)$c->work_date);
     }
 
     /* ------------------------------------------------------------------ payroll */
@@ -1096,7 +1097,8 @@ trait EWS_Corrections_Trait {
         if(trim((string)$c->reason)!=='')$facts[]=[__('Reason','workforce-one'),(string)$c->reason];
         return ['employee_id'=>(int)$c->employee_id,'tone'=>'correction','kind'=>__('Attendance correction','workforce-one'),
             'what'=>$this->cx_day_label((string)$c->work_date).' · '.$this->cx_change_text($c),'facts'=>$facts,'since'=>(string)$c->requested_at,
-            'action'=>'ews_correction_decide','nonce'=>'ews_correction_decide_'.(int)$id,'fields'=>['correction_id'=>(int)$id,'request_stage'=>'pending'],'link'=>add_query_arg('ews_view','corrections',$this->app_home_url())];
+            'action'=>'ews_correction_decide','nonce'=>'ews_correction_decide_'.(int)$id,'fields'=>['correction_id'=>(int)$id,'request_stage'=>'pending'],'link'=>add_query_arg('ews_view','corrections',$this->app_home_url())]
+            +($this->approvals_face?['face'=>['big'=>$this->cx_change_text($c),'line'=>$this->cx_day_label((string)$c->work_date),'quote'=>trim((string)$c->reason)]]:[]);   // 3.31.203
     }
 
     /**
@@ -1126,7 +1128,9 @@ trait EWS_Corrections_Trait {
             $out[]=['key'=>'correction-'.(int)$c->id,'tone'=>'correction','title'=>__('Attendance correction','workforce-one').' · '.$this->cx_day_label((string)$c->work_date),
                 'sub'=>$this->cx_change_text($c).($c->status==='pending_hr'?' · '.__('Waiting for HR','workforce-one'):''),'state'=>$state,'when'=>(string)$c->requested_at,
                 'approval'=>['attendance_correction','attendance_correction',(int)$c->id],'withdraw'=>in_array($c->status,['pending','pending_hr'],true)?'correction':'','id'=>(int)$c->id,
-                'note'=>$c->status==='rejected'?(string)$c->decision_note:''];
+                'note'=>$c->status==='rejected'?(string)$c->decision_note:'']
+                +($this->requests_waiting?['name'=>__('Attendance correction','workforce-one'),'line'=>$this->cx_day_label((string)$c->work_date).' · '.$this->cx_change_text($c),'since'=>(string)$c->requested_at,'done_at'=>(string)($c->decided_at??''),
+                    'hr_step'=>$c->status==='pending_hr'?__('HR','workforce-one'):'']:[]);
         }
         return $out;
     }

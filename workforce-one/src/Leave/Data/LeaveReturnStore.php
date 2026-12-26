@@ -19,6 +19,9 @@ interface LeaveReturnStore
     /** The leave's change rounds, newest first. @return object[] */
     public function changes(int $leaveId, int $limit): array;
 
+    /** Each leave's newest change round, in one read (3.31.215). @param int[] $leaveIds @return array<int,object> leave id => its row; a leave with none is not there */
+    public function currentChanges(array $leaveIds): array;
+
     public function changeCount(int $leaveId): int;
 
     /** @param array<string,mixed> $row @return int the new id, 0 on a database error */

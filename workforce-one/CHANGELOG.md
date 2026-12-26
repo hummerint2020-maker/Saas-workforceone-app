@@ -1,6 +1,22 @@
 # Changelog
 
-## 3.31.202
+## 3.32.0
+### The main version's updates (3.31.197 to 3.31.218) in the SaaS version (owner, 2026-12-25; docs/tasks/sync-3.32.0.md)
+Every release of WFplugin since 19 December, with the subscription work kept. The two repositories used 3.31.197 to 3.31.202 for different
+releases: below, those of this repository are marked "(SaaS)", the others are WFplugin's. From here on this repository numbers its releases
+3.32.x, so a number means one thing.
+- Kept from both: licences, limited and suspended modes, the Subscription page, employee accounts and invitations, the break alert, the
+  provisioning tools; and every main-version feature below, off until switched on where it was off.
+- Announcements follow the subscription. In limited mode people open a file and confirm reading, a list downloads, and what is already going out
+  finishes; writing, editing, planned ones and reminders wait. Suspended: nothing.
+- AI on reports, one version out of two: the question is understood the main version's way (measures, the second try, the chat sheet, the
+  buttons, how it was read); the answer is written this version's way (the plugin's own sentences are sent with the numbers, the answer first,
+  then up to three points, each checked). When the AI's words cannot be used, the plugin's sentences are shown. They now also cover the
+  commitment, the hours worked and who is first in a ranking.
+- A test lists every action the plugin registers and whether limited mode allows it, so a new one is decided on, not forgotten.
+- The switches of the new attendance layout, "waiting first" and "overdue first" are the company's own choice, never a plan's.
+- The database: no table change of this version's own, so a site on 3.31.202 (SaaS) takes the main version's steps to 3.31.216 as they are.
+## 3.31.202 (SaaS)
 ### AI on reports: a date's numbers count only as a date (`docs/tasks/ai-answers.md`)
 Part of the existing AI switches; with them off nothing changes. The plugin's tables and figures are the same.
 - The check on the AI's words allowed every part of the dates sent, so a wrong figure equal to the report's day, month or year passed:
@@ -11,7 +27,7 @@ Part of the existing AI switches; with them off nothing changes. The plugin's ta
 - As before: the counting numbers 0 to 10 are always allowed in a sentence that is not a point beside a name.
 - No new data is sent, and no extra request is made.
 
-## 3.31.201
+## 3.31.201 (SaaS)
 ### AI on reports: answers that say what stands out (design `docs/tasks/ai-answers.md`, mockups `docs/mockups/ai-answers/`)
 Part of the existing AI switches; with them off nothing changes. The answers repeated the table: the AI may not calculate, and it was
 sent nothing to compare the number with.
@@ -33,7 +49,7 @@ sent nothing to compare the number with.
   day-by-day answer is shown whole ("the 3 worst days" showed the first three).
 - Tests: `tests/unit/AiAnswersTest.php`, `tests/ai_eval/answers.php` (13 questions over a made-up company; `--dry` in CI), `tests/e2e_ai_prompts.py`.
 
-## 3.31.200
+## 3.31.200 (SaaS)
 ### Employee accounts by invitation (HQ PLAN.md 9.4; design `docs/tasks/employee-accounts.md` §2a, mockups `docs/mockups/employee-accounts/`)
 A new switch in Feature Configuration → Organization Chart, off by default. Off: adding employees is exactly as before (link an
 existing user), and the new admin-post action answers "Access denied".
@@ -51,7 +67,7 @@ existing user), and the new admin-post action answers "Access denied".
 - Audit Log: `employee_invite_sent`, `employee_invite_failed`, `employee_invite_accepted`, `employee_account_created`, and the switch.
 - Tests: `tests/unit/AccountRulesTest.php`, `tests/unit/EmployeeServiceTest.php` (accounts), `tests/e2e_employee_accounts.py`.
 
-## 3.31.199
+## 3.31.199 (SaaS)
 ### Long-break alerts reach the company admin (HQ PLAN.md 9.4; design `docs/tasks/employee-accounts.md` §2b, mockup `docs/mockups/employee-accounts/`)
 A new switch in Feature Configuration → Break Management, off by default. Off: the alert goes to the managers' roles and every
 Administrator, exactly as before.
@@ -63,7 +79,7 @@ Administrator, exactly as before.
   new companies and `update_company.sh` for the existing ones. It is never a plan feature (`FeatureLocks::LOCAL_ONLY`).
 - Tests: `tests/unit/BreakRecipientsTest.php`, `tests/e2e_break_escalation.py`.
 
-## 3.31.198
+## 3.31.198 (SaaS)
 ### Licensing, phase 5: the site applies the subscription's mode, limits and features (HQ PLAN.md phase 5; design `docs/tasks/licensing-enforce.md`, mockups `docs/mockups/subscription-enforce/`)
 Off unless `WFO_HQ_URL` **and** `WFO_HQ_ENFORCE` are set in wp-config.php. With `WFO_HQ_URL` alone the site only observes, as in 3.31.197
 (HQ is told "mode applied: none"). Without `WFO_HQ_URL` nothing is registered: the site is exactly as before.
@@ -84,7 +100,7 @@ Off unless `WFO_HQ_URL` **and** `WFO_HQ_ENFORCE` are set in wp-config.php. With 
 - Tests: `tests/unit/LicensingEffectiveModeTest.php`, `tests/unit/LicensingPolicyTest.php`, `tests/unit/EmployeeServiceTest.php` (seats),
   `tests/e2e_licensing_enforce.py`.
 
-## 3.31.197
+## 3.31.197 (SaaS)
 ### Licensing, phase 4: check in with Workforce One HQ, observe only (HQ PLAN.md phase 4; design `docs/tasks/licensing-observe.md`, mockup `docs/mockups/subscription/`)
 Off unless `WFO_HQ_URL` is set in wp-config.php. Without it nothing is registered, scheduled, stored or sent: the site is exactly as before.
 **Nothing is enforced in this version**, whatever HQ answers.
@@ -105,6 +121,251 @@ Off unless `WFO_HQ_URL` is set in wp-config.php. Without it nothing is registere
   site shows the answer as not verified.
 - Tests: `tests/unit/LicensingTokenTest.php` (including a licence made by HQ's own code, `tests/fixtures/licence-v1-vector.json`),
   `tests/unit/LicensingClientTest.php`, `tests/unit/LicensingViewTest.php`, `tests/e2e_licensing.py` (the page and the button too) with a fake HQ (`tests/e2e_licensing_mu.php`).
+## 3.31.218
+### Achievements: how far, beat your best, drawn badges (owner, 2026-12-24 and 25; docs/tasks/achievements-season.md)
+Three new switches on the Achievements page, each off by default and working alone:
+- **Show progress to the next badge:** in the person's own My Profile, the running streak on a road with the attendance badges, the days left to
+  the next one, and the swaps left to the next swap badge.
+- **Beat your best:** a flag on that road at the person's own longest streak of the year before, from 5 days up. The day the running one passes it:
+  the badge "New best", once a year, and a notice. Never a comparison with colleagues; they see the badge without the number. Works while the
+  Yearly season is on. The number is the one on the Year in review card.
+- **Drawn badges:** pictures for the built-in badges in the employee app, the same on every phone. A badge given by hand, and one whose emoji was
+  changed, keep the emoji.
+
+### Internal
+- `src/Achievements/{Road,Best,BadgeArt}.php`, `includes/trait-achievements-progress.php`; user meta `ews_best_streak`; the badge's definition
+  (`new-best`) is made when the first one is given. No schema change.
+
+## 3.31.217
+### Year in review (owner, 2026-12-24 and 25; docs/tasks/achievements-season.md)
+- New switch, off by default: **Year in review** (Achievements). From 1 to 31 January a card at the top of My Profile, for the person only: days
+  present in the year that ended, the longest streak, how often they helped a colleague, and the badges.
+- **A button on the Dashboard, once:** on the first day the person opens it in the new year. It leads to the card, and is gone once the card was
+  seen or that day is over, on every device.
+- Days present are those of the reports (no day off, no holiday). The longest streak is by the rules of 2027, also for 2026. A figure of 0 is left
+  out; someone with no attendance in the year gets neither the card nor the button; someone who started later reads "Since <date>".
+- The administrator can preview it before January with their own figures, from the same page; nothing is saved.
+
+### Internal
+- `src/Achievements/YearCard.php`, `includes/trait-achievements-year.php`, `StreakRules::longest()`; user meta `ews_year_card`. No schema change.
+
+## 3.31.216
+### Achievements for the new year (owner, 2026-12-24; docs/tasks/achievements-season.md)
+- New switch, off by default: **Yearly season** (Achievements). Every badge can be earned again each year, counted from 1 January; the badges of
+  earlier years stay on the profile, folded under their year. Turned on now, the first season is 2027.
+- **From 1 January 2027, for every site,** a streak of on-time days passes over a company holiday, any leave, a business trip and training (they used
+  to end it), and is ended by a late Sign In (it was not, although the badges say on time) and by a day marked Absent. Days before keep the old
+  rule, and no badge is taken back. A streak is also followed across a long leave.
+- The admin page no longer shows a streak as 0 before today's Sign In, and "Earned achievements" counts each badge once, not twice.
+- The built-in badges and their notification are read in the person's language.
+- A Sign Out late in the night always closes the streak of its own shift's day.
+- **Badges no longer wait** for the person's next Sign Out or visit to the profile: an automatic Sign Out (a rule or the bulk one), an approved
+  attendance correction and a record saved by an administrator give the attendance badge at once, and the final approval of a swap (an approver
+  or an administrator) gives the swap badge. A corrected past day, or an offline Sign Out that arrived late, gives the badge of the streak it completes, even one that ended since. The
+  first automatic Sign Out after the update may give someone who never signs out themselves several badges together.
+
+### Internal
+- `ews_employee_achievements.period` (the award's year) and the key `employee_achievement_period`, which replaces `employee_achievement`; the update
+  checks both. Rules: `src/Achievements/{Season,StreakRules,Builtin}.php`. One read of the days for a Sign Out and for the admin page.
+
+## 3.31.215
+### What System health found (owner's screenshot, 2026-12-24; docs/tasks/health-findings-2026-12.md)
+Less work, shorter waits:
+- My requests with Leave return on: the newest change of every leave in the list is one read (`LeaveReturnStore::currentChanges()`), not one a
+  leave; the same for the cancellations in Leave and in the Requests list. A decision still reads its own.
+- Sending an announcement: who has read it in the meantime is one read for the batch of 50, not one a person.
+- A question in AI on reports that Google does not answer: one call is waited for 25 s, not 45, then another model is asked, which also writes the
+  words. The whole question has one budget of 60 s from the start of the request (`src/Ai/ModelLadder.php`): every call, pause and the list of
+  models is inside it, and nothing starts with less than 5 s left. The time a question really took is in the Audit Log. When only the words are
+  late, the table is still shown. A usual answer takes as long as before. The schedule planner's question and the weekly summary are not in this
+  budget.
+
+Counted another way (nothing is faster for that):
+- A file sent through `Support\Download`: the time is until it is ready and starts to leave (preparation); sending it to the reader is a row
+  of its own, "(sending the file)". Times from before this release are not compared with these. The loads and failures of those days still
+  count in the failure rate. The WhatsApp log and the Attendance sample still count both together.
+- Actions that wait for an AI are held to the limit of heavy operations (20 s), not to a page's (2 s).
+- "The same query N times" counts reads only. Slow queries and many queries in one load still count every query, writes too.
+- Five actions have names on the screen.
+
+Open: Sign In / Out over 2 s on the owner's site. Nothing was changed there; the cause is not known.
+
+## 3.31.214
+### Windows on an iPhone: the page behind no longer moves (owner, 2026-12-24, trying 3.31.213; docs/tasks/ai-ask-sheet.md)
+- With the keyboard up, a scroll in an open window moved the page behind it, and the window's head with its close button went off the screen.
+  Fixed in one place for every window of the app (`assets/js/workforce-one.js`, `app-shell.css`): the page is held while a window is open and
+  put back where it was; a finger moves only what scrolls; the window stays in the part of the screen that is seen.
+- The page no longer shows between a sheet and the keyboard.
+- The AI box: its outlines take the company's colour; the small print is hidden while the keyboard is up, to leave room for the conversation.
+- Touch screens only; on a computer only the AI box's outlines change.
+
+## 3.31.213
+### AI on reports as a chat sheet (owner's choice B, 2026-12-24; docs/tasks/ai-ask-sheet.md, docs/mockups/ai-ask)
+- In the Reports page: one bar and one row of ready questions. They open a sheet: from the bottom on a phone, at the side on a computer. It
+  opens at the last answer, the field stays at the bottom, and a phone's Back button closes it.
+- An answer shows the figure or the name first (`src/Ai/AnswerCard.php`, from the stored result), then the sentence, a few bars or lines, and
+  how the question was read. The full table is closed under "All the figures", with the measure asked for first.
+- Buttons after the last answer (`src/Ai/AskButtons.php`): the period before, compared, who, by department... The plugin computes them: no AI
+  and no daily question (owner). The page sends only the button's key, checked against what that answer offers.
+- A ready question or a suggestion is asked at once. All of them are in Egyptian Arabic; the overtime one shows only while overtime is on.
+- Arabic-Indic digits in the card, the table and the dates on an Arabic page. "What is sent?" opens the full sentence.
+- Fixed: requests grouped by kind showed the kind's code.
+- Without JavaScript the sheet shows in the page and everything is a form.
+
+## 3.31.212
+### AI on reports: more questions about attendance (owner, 2026-12-23: "who is the most committed, or the most not committed")
+- Commitment: days on time out of the days they had to come. Late and absent days both lower it; leave does not count. The punctuality
+  rate leaves absence out, so someone absent half the month could come first. With the same rate, more days decide.
+- "Not committed" is the lowest first, whatever the AI picked. "Committed to the times" (بالمواعيد) stays the punctuality rate.
+- Time worked: who worked the most hours, and totals by department.
+- "Who came" (مين حضر) counts everyone who came; it used to leave out who came late. "Never absent" leaves out someone on leave the whole time.
+- The explanation of a long list no longer goes missing: the model's thinking used up the room for its words.
+- A ranking names who comes next with their figures, shows everyone equal in the last place, and "which department" shows them all.
+- Four more ready questions in the box. The two measures show only when asked about; the other tables keep their columns.
+
+## 3.31.211
+### AI on reports understands the question (owner, 2026-12-23: "its answers are bad"; docs/tasks/ai-understanding.md)
+- The cause: the lighter models left fields out of what they picked, and a missing measure was read as the attendance rate, so another
+  question was answered. The fields that decide the answer are now required, a missing measure is never guessed, and the instruction is
+  shorter and in steps, with the measures beside each query.
+- New `src/Ai/PickRepair.php`: small slips are put right by fixed rules before the strict check (a measure of the neighbouring report, a
+  department by its Arabic or English name, one day by date or weekday for every report, "this week" picked as last week, a period past
+  today). What cannot be put right is asked once more, in the same question. A weekday that is also today is asked about, once.
+- "Who was late the most" and "which department" name who is first, with everyone who is equal, instead of a count of rows. Leave by
+  department or team is computed (it used to be one total).
+- **Comparisons give other numbers than before:** a week is compared with the same days of the week before, a whole month with the whole
+  month before, and this month so far with the same days of last month.
+- Under each answer: how the question was read (measure, condition, order, period, compared with), and a note when the period was cut to today.
+- A period over 3 months says so. The Audit Log keeps the fixed values of a pick that was refused.
+- Evaluation: a busy provider is asked again and counted apart; 36 more questions, with requests and the schedule.
+
+## 3.31.210
+### Files on an iPhone (owner, 2026-12-23: "I export, open it in Excel, and cannot get back to the app")
+- Every file the plugin makes (Excel, CSV, PDF, a task's attachment) opens in the phone's share sheet over the page: open it in Excel, save it, send
+  it, and the page is still there. Only the reports did that before, link by link, so each new export came without it. Now it goes by the
+  file's action, wherever its button is, in the app and in the admin pages. When the file takes a while, a box shows it and gives a button.
+- Reports: a slow Excel file no longer replaces the app either.
+- `tests/check_file_exports.py` fails when a new export is not on the list.
+
+## 3.31.209
+### Announcements, from the owner's first use (2026-12-23)
+- A department (or branch) and people in it chosen together went to the whole department, which was easy to miss. The form says so now, beside
+  a button "Only these 2 people", and "Check, then send" says it again. A department with people from other departments works as before.
+- The writer's profile picture is shown beside their name, not only their initials.
+
+## 3.31.208
+### Announcements: managing anyone's (owner, 2026-12-23)
+- A new permission on Roles & Permissions, "Announcements: change times, pause or cancel anyone's", for a role or one person. Administrators have
+  it from the start. Whoever has it changes when a planned one is sent, "Confirm by" and "Show until", pauses one that was sent and shows it
+  again, or cancels it, whoever wrote it. It does not let them write, change a text, remind or export.
+- A paused one leaves everyone's list and keeps who read and confirmed it. Shown again, it returns as it was and nobody is notified twice;
+  whoever its notification had not reached yet gets it then. Its writer can correct the text while it is paused.
+- The writer is told when someone else withdraws, pauses, shows again or changes the times of theirs.
+- The second tab is "Sent" for whoever sees everyone's announcements, not "Sent by you".
+
+## 3.31.207
+### A press is felt (owner, 2026-12-23: "any button I press does not make me feel I pressed it")
+- The whole employee app: a button, a menu item or a link gets a little smaller and darker while the finger is on it, on iPhone too. A link
+  that opens another page stays marked until that page is there, so a slow connection does not look like a missed tap. With "reduce motion" on,
+  only the dimming.
+- Buttons that send a form in Announcements, Leave, Schedule and Attendance showed nothing after a press: they show the spinner now, as the others.
+
+## 3.31.206
+### Announcements: tried by hand on a test site (owner, 2026-12-22)
+- A tall photo (a poster) is shown whole, not cut. Opening an announcement from the list also clears its notification in the bell.
+- Who has not read it: people without an app account are counted apart. Numbers like 4 / 10 read the right way in Arabic.
+- "Remind them" works from an hour after sending. A draft can be deleted.
+- On a phone a date is under its words, not in a narrow column beside them. Two files too large together are refused before sending, so
+  nothing typed is lost.
+
+## 3.31.205
+### Announcements (owner, 2026-12-22; `docs/tasks/announcements.md`, mockup `docs/mockups/announcements`)
+- Features → "Announcements" (`ews_feature_announcements`), **off by default**; off, nothing is read, no table exists and every page is as
+  before. Turning it on makes five tables (`ews_announcements*`) and the folder `workforce-one-announcements`.
+- Who writes: two permissions on Roles & Permissions, "Announcements: to anyone" and "to their own team" (everyone under them in the
+  organization chart), by role or for one named person whatever their role is. They never open wp-admin. By default EWS Administrator has both
+  and EWS Manager the second; an untick is kept, also while the feature is off.
+- Writing: everyone, or departments, branches and people together (each person once); a photo and a PDF; important or not, Confirm by, a time to
+  send, Show until, new employees too; a draft is kept, a preview, then "Check, then send" with who has no app account and how many get WhatsApp.
+- Reading: a page in the menu, the unread ones marked; an important one waits on the Dashboard until "I have read and understood it".
+- After sending: who has read it by department and by name, "Remind them" (once in 20 hours), an export; changing the text, with "Ask everyone
+  to confirm again" (the earlier confirmations stay in the record); withdrawing. One reminder the day before Confirm by; nobody is reminded
+  while on leave.
+- Sending: the announcement and everyone it is for are saved at once; the notifications go in batches of 50, each saved with its claim, so a
+  stop midway sends nobody twice and forgets nobody. WhatsApp for important ones only, with a neutral line.
+- The checks of an uploaded file moved from leave attachments to `src/Support/UploadRules.php` and `trait-private-files.php` (no change there).
+- Tests: `tests/unit/AnnouncementsTest.php`, `tests/e2e_announcements.py`, `tests/announcements_browser.js`; performance with 3,000
+  employees: `tests/load/announcements.py`.
+
+## 3.31.204
+### My approvals, overdue first: photos (owner, 2026-12-22, a screenshot)
+- A tall photo came out of its square and covered the request under it. A photo of any shape now fills the square and no more, on the cards
+  and in the last decisions. A new version, so a phone that kept the 3.31.203 styles loads these.
+
+## 3.31.203
+### My approvals: overdue first (owner, 2026-12-22; `docs/tasks/approvals-overdue-first.md`, mockup `docs/mockups/approvals-overdue-first`)
+- Features → "My approvals: overdue first" (`ews_feature_approvals_overdue_first`), **off by default**; off, nothing changes. It has effect
+  only while My approvals and My requests is on.
+- On: Overdue, "Asked of you" (a colleague's swap), Waiting; each card shows what its decision needs (the days or the amount, the balance
+  after, others away, the office minimum, the reason, files); the levels, the full office note and the days of a schedule change are in
+  Details. The kinds show how many wait of each; on a computer they are a column beside the requests.
+- Reject asks inside the card, with "Keep it"; the reason is required for the types set so, and for corrections (their handler always did).
+- "Your last decisions": the last 5 requests the person decided, approved or rejected, with who has the request now; "Show older" for this
+  month and the one before, 20 a page. A substitute's decisions for the person are there with the substitute's name. Automatic decisions,
+  leaves HR recorded and corrections the system closed are not. The employee's reason, balance, files and salary are never shown there.
+- A person who decides without levels (HR) keeps the page while they decided something in the last two months.
+- Rules: `src/Approvals/LastDecisions.php`, `src/Approvals/Data/DecisionQuery.php`. Tests: `tests/unit/LastDecisionsTest.php`,
+  `tests/e2e_approvals_overdue.py`, `tests/approvals_overdue_browser.js`.
+
+## 3.31.202
+### My requests: waiting first (owner, 2026-12-22; `docs/tasks/requests-waiting-first.md`, mockup `docs/mockups/requests-waiting-first`)
+- Features → "My requests: waiting first" (`ews_feature_requests_waiting_first`), **off by default**; off, the page's HTML is the same as
+  before. It has effect only while My approvals and My requests is on.
+- On: "Waiting for a decision" on top, each request with whom it is, since when, which step, and "Late" by the same rule as My approvals;
+  "Ready for you" with an HR letter to download or collect, for 14 days; then the history of this month and the one before, by month, and
+  "Show older" for all of it, 40 a page. A request opens in place to its levels, notes, files and what can be done with it. "New request"
+  floats at the bottom and shows only its "+" while the page goes down. The balances are one row on a phone, a column on a computer.
+- A request that still waits is on top however old it is (the page as it was shows the newest 40 only).
+- Withdraw, Change the leave and their rules are the same forms: they moved to `templates/app/request-action.php`, used by both layouts.
+- Rules: `src/Requests/WaitingFirst.php`. Tests: `tests/unit/WaitingFirstTest.php`, `tests/e2e_requests_waiting.py`, `tests/requests_waiting_browser.js`.
+
+## 3.31.201
+### Attendance: an arrow on the page's lists (owner, 2026-12-22: "ايوه ضيف السهم")
+- An iPhone shows no arrow on a list that has a border of its own, so "All teams" looked like a text field. The Team and Branch filters,
+  "Set…", "Branch…" and the department choice now draw their own arrow, the same on every device, light and dark, with either layout.
+
+## 3.31.200
+### Attendance on a phone, the row of days hidden: narrower counters (owner, 2026-12-22, a screenshot: "عريض جدا")
+- The days that keep only their counters were as wide as days with "Set…" and "Branch…", so two showed and the rest needed a slide. Now the
+  whole week is in one row, the managers' counter under the office's. It slides only when seven days or large numbers do not fit.
+
+## 3.31.199
+### Attendance (manager grid): the row of days can be hidden (owner, 2026-12-22: "ضيف أوبشن إخفاء صف الأيام بس")
+- Features → "Attendance page: hide the row of days" (`ews_feature_attendance_hide_days`), **off by default**; off, the page's HTML is the same.
+- On: "Set…" and "Branch…" above the days go. The search, the team and branch filters and the department choice stay; a person's day is
+  changed from the list as before. On a phone, which has no table header, the office minimum counters stay above the list.
+- It hides the controls only: it is not a permission. Works with the compact layout on or off. Test: in `tests/attendance_compact_browser.js`.
+
+## 3.31.198
+### Attendance (manager grid): the compact layout (owner, 2026-12-22; `docs/tasks/attendance-compact.md`, mockup `docs/mockups/attendance-compact`)
+- Features → "Attendance page: compact layout" (`ews_feature_attendance_compact`), **off by default**; off, the page's HTML is the same as before.
+- On: the cards in one row (three to a row on a phone, a tablet, and a small laptop when they do not fit), "Set…" and "Branch…" side by side, the
+  office minimum warning on one line with the short days ("Details" opens the same list), "Plan the week" on one line, the counters side by
+  side in the days' names. Days that have not come yet show their plan only (leave, holidays and "Not scheduled" keep their word). On a
+  phone words wrap instead of being cut. With all of the page's features on, the first employee starts about 550px higher on a laptop and
+  900px higher on a phone.
+- Nothing is removed and no rule changes: saving, the week lock, change requests, the planner and the counters are the same code.
+- New stylesheet `assets/css/app-attendance-compact.css` (loaded only while the switch is on). Test: `tests/attendance_compact_browser.js`.
+
+## 3.31.197
+### Attendance (manager grid): two fixes from the page's UI review (owner, 2026-12-22: "صلّح الخطأين الأول")
+- **"Set…" and "Branch…" above a day changed people the team filter or the search had hidden**, and Save saved them. They now change
+  only the people on the screen. With no filter they change everyone, as before. (A long list is filtered on the server and was not affected.)
+- **The save bar and the days' names did not stay on the screen**: the app's frame and the table's card hid what overflows, so nothing
+  could stick. Now the save bar stays at the bottom of the screen once there is a change (with no change it is at the end of the list),
+  above the tab bar on a phone (the "Add to Home Screen" banner steps aside while there are changes, it sat in the same place); on a computer the days' names stay at the top. A table wider than its card scrolls sideways as before,
+  and its header stays in the card.
+- Test: `tests/attendance_grid_browser.js`.
 
 ## 3.31.196
 ### Occasions: Christmas (owner, 2026-12-19; mockup `docs/mockups/occasions/christmas-moment`, `dash-christmas`)

@@ -50,7 +50,8 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
     function ewsIsTimeForm(f){var a=f.querySelector('input[name="action"]');return !!(a&&(a.value==="ews31_time_event"||a.value==="ews_presence_qr_signin"));}
     // The Sign In / Sign Out buttons have no type (a button in a form sends it): the guard looked only at type=submit, so a press
     // showed nothing and every later press was ignored without a word (3.31.192). Their forms count those buttons too.
-    function ewsSubmitters(form){return form.querySelectorAll(ewsIsTimeForm(form)?"button:not([type]),button[type=submit],input[type=submit]":"button[type=submit],input[type=submit]");}
+    // Every form since 3.31.207: a button without a type (Leave, Schedule, Attendance) said nothing when pressed (owner).
+    function ewsSubmitters(form){return form.querySelectorAll("button:not([type]),button[type=submit],input[type=submit]");}
     function ewsUnlock(form){
         form.dataset.ewsSubmitting="";
         ewsSubmitters(form).forEach(function(btn){
@@ -457,123 +458,7 @@ document.addEventListener("DOMContentLoaded",function(){if(document.querySelecto
 })();
 
 
-/* Workforce One: iOS-safe CSV export for Reports.
- * Keep the original anchor navigation on desktop/Android. On iOS/iPadOS,
- * intercept the link and use the native Share Sheet so the CSV document
- * viewer does not replace the PWA/app page.
- */
-(function(){
-    function isIosDevice(){
-        var ua=navigator.userAgent||'';
-        return /iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-    }
-    function initEwsReportCsvExport(){
-        if(!isIosDevice()) return;
-        document.querySelectorAll('[data-ews-csv-export="1"]').forEach(function(link){
-            if(link.dataset.ewsCsvReady==='1') return;
-            link.dataset.ewsCsvReady='1';
-            link.addEventListener('click', async function(e){
-                if(!(navigator.share && navigator.canShare)) return;
-                e.preventDefault();
-                if(link.dataset.ewsCsvBusy==='1') return;
-                link.dataset.ewsCsvBusy='1';
-                var original=link.innerHTML;
-                link.setAttribute('aria-busy','true');
-                link.classList.add('is-loading');
-                link.innerHTML='↻ &nbsp;'+__('Preparing CSV…','workforce-one');
-                try{
-                    var response=await fetch(link.href,{method:'GET',credentials:'same-origin',cache:'no-store'});
-                    if(!response.ok) throw new Error(__('Could not generate the CSV report.','workforce-one'));
-                    var blob=await response.blob();
-                    var disposition=response.headers.get('Content-Disposition')||'';
-                    var match=disposition.match(/filename\*?=(?:UTF-8''|\")?([^\";]+)/i);
-                    var filename=match?decodeURIComponent(match[1].replace(/^\"|\"$/g,'')):'workforce-one-report.csv';
-                    var file;
-                    try{ file=new File([blob],filename,{type:'text/csv'}); }catch(_){ file=null; }
-                    if(file && navigator.canShare({files:[file]})){
-                        try{
-                            await navigator.share({files:[file]});
-                            return;
-                        }catch(err){
-                            if(err && err.name==='AbortError') return;
-                            /* If iOS cannot share the file, restore the original
-                             * link behavior rather than trapping the user. */
-                            window.location.href=link.href;
-                            return;
-                        }
-                    }
-                    /* Older iOS versions without file sharing: preserve the
-                     * original browser behavior. */
-                    window.location.href=link.href;
-                }catch(err){
-                    alert(err&&err.message?err.message:'Could not export the CSV report.');
-                }finally{
-                    link.dataset.ewsCsvBusy='';
-                    link.removeAttribute('aria-busy');
-                    link.classList.remove('is-loading');
-                    link.innerHTML=original;
-                }
-            });
-        });
-    }
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initEwsReportCsvExport);
-    else initEwsReportCsvExport();
-})();
-
-/* Workforce One: iOS-safe Excel export. */
-(function(){
-    function isIosDevice(){
-        var ua=navigator.userAgent||'';
-        return /iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-    }
-    function initEwsReportXlsxExport(){
-        if(!isIosDevice()) return;
-        document.querySelectorAll('[data-ews-xlsx-export="1"]').forEach(function(link){
-            if(link.dataset.ewsXlsxReady==='1') return;
-            link.dataset.ewsXlsxReady='1';
-            link.addEventListener('click', async function(e){
-                if(!(navigator.share && navigator.canShare)) return;
-                e.preventDefault();
-                if(link.dataset.ewsXlsxBusy==='1') return;
-                link.dataset.ewsXlsxBusy='1';
-                var original=link.innerHTML;
-                link.setAttribute('aria-busy','true');
-                link.classList.add('is-loading');
-                link.innerHTML='↻ &nbsp;'+__('Preparing Excel…','workforce-one');
-                try{
-                    var response=await fetch(link.href,{method:'GET',credentials:'same-origin',cache:'no-store'});
-                    if(!response.ok) throw new Error(__('Could not generate the Excel report.','workforce-one'));
-                    var blob=await response.blob();
-                    var disposition=response.headers.get('Content-Disposition')||'';
-                    var match=disposition.match(/filename\*?=(?:UTF-8''|\")?([^\";]+)/i);
-                    var filename=match?decodeURIComponent(match[1].replace(/^\"|\"$/g,'')):'workforce-one-report.xlsx';
-                    var file;
-                    try{ file=new File([blob],filename,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); }catch(_){ file=null; }
-                    if(file && navigator.canShare({files:[file]})){
-                        try{
-                            await navigator.share({files:[file]});
-                            return;
-                        }catch(err){
-                            if(err && err.name==='AbortError') return;
-                            window.location.href=link.href;
-                            return;
-                        }
-                    }
-                    window.location.href=link.href;
-                }catch(err){
-                    alert(err&&err.message?err.message:'Could not export the Excel report.');
-                }finally{
-                    link.dataset.ewsXlsxBusy='';
-                    link.removeAttribute('aria-busy');
-                    link.classList.remove('is-loading');
-                    link.innerHTML=original;
-                }
-            });
-        });
-    }
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initEwsReportXlsxExport);
-    else initEwsReportXlsxExport();
-})();
+/* Files on an iPhone (the reports' CSV and Excel too): assets/js/files.js since 3.31.210. */
 })();
 
 /* App frame (templates/app/layout.php): the profile menu, the phone's "More" sheet, and inline notices that fade out after 3 s. */
@@ -683,4 +568,116 @@ document.addEventListener("DOMContentLoaded",function(){if(document.querySelecto
     }
     document.addEventListener("touchend",end);
     document.addEventListener("touchcancel",end);
+})();
+/* A press is felt (3.31.207, owner): everything that can be pressed answers at once (app-shell.css, :active), and a link that opens
+   another page stays marked until that page is there, so a slow connection does not look like a missed tap. */
+(function(){
+    // iPhone Safari shows :active only on a page that listens to touches.
+    document.addEventListener("touchstart",function(){},{passive:true});
+    function clear(){document.querySelectorAll(".wfo-going").forEach(function(a){a.classList.remove("wfo-going");a.removeAttribute("aria-busy");});}
+    window.addEventListener("click",function(e){
+        if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!e.target.closest)return;
+        var a=e.target.closest("a[href]");
+        if(!a||!a.closest(".wfo-app")||a.hasAttribute("download")||(a.target&&a.target!=="_self"))return;
+        var u;try{u=new URL(a.href,location.href);}catch(x){return;}
+        // A file (an export, a PDF) opens no page, and a place on this page needs no wait.
+        if(u.origin!==location.origin||/\/admin-post\.php$/.test(u.pathname)||(u.hash&&u.pathname+u.search===location.pathname+location.search))return;
+        clear();a.classList.add("wfo-going");a.setAttribute("aria-busy","true");
+        setTimeout(clear,10000);
+    });
+    window.addEventListener("pageshow",clear);
+})();
+
+/* The page behind an open window stays where it is, and the window stays above the keyboard (owner, 2026-12-24, from their iPhone).
+   One place for every window of the app: the sheets and the More menu (<dialog>), and the older ones made of a <div>.
+   - An iPhone moves the page under an open window once the keyboard is up, whatever its overflow says. So while a window is open the page
+     is fixed in place, and put back where it was after; a finger on something that does not scroll moves nothing.
+   - The keyboard covers the page without making it smaller, and the iPhone slides what is seen down it. The part that is seen is given to
+     app-shell.css (html.wfo-kb, --wfo-kb-*), which keeps the window inside it.
+   Touch screens only; the rules for a computer are in app-shell.css. */
+(function(){
+    var OVER="dialog[open],.ews-ux-modal,.ews-modal-backdrop,.ews-profile-modal-backdrop,.ews-face-modal,.ews-fi-drawer,.ews-location-gate,.ews-file-box,.wfo-om-dialog,.wfo-photo-view,.wfo-attg-scrim";
+    var root=document.documentElement,held=null,tick=0,v=window.visualViewport,ruler=null,last=0;
+    function touch(){return !!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches);}
+    function isOver(){return Array.prototype.some.call(document.querySelectorAll(OVER),function(e){return e.getClientRects().length>0;});}
+    /* The first thing from e up to the page that can still scroll the way a finger goes (dx, dy; both 0: up or down at all). */
+    function scroller(e,dx,dy){
+        for(;e&&e!==document.body&&e!==root;e=e.parentElement){
+            var s=getComputedStyle(e);
+            if(Math.abs(dx)>Math.abs(dy)){
+                if(/auto|scroll/.test(s.overflowX)&&e.scrollWidth>e.clientWidth+1)return e;
+            }else if(/auto|scroll/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+1
+                &&(dy<=0||e.scrollTop>0)&&(dy>=0||e.scrollTop+e.clientHeight<e.scrollHeight-1))return e;
+        }
+        return null;
+    }
+    /* Anything around e that scrolls, either way. */
+    function scrolls(e){return !!(scroller(e,0,-1)||scroller(e,0,1)||scroller(e,1,0));}
+    var from=null;
+    function down(e){from=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;}
+    function still(e){
+        if(!from||e.touches.length>1||!e.cancelable||(v&&v.scale>1.01))return;   // two fingers, or a zoomed page: theirs to move
+        var t=e.target.nodeType===1?e.target:e.target.parentElement,p=e.touches[0],dx=p.clientX-from.x,dy=p.clientY-from.y;
+        if(!t||t.matches("input[type=range]"))return;
+        // The dimmed part around a <dialog> counts as the dialog itself.
+        var r=t.nodeName==="DIALOG"?t.getBoundingClientRect():null;
+        if(!r||(from.x>=r.left&&from.x<=r.right&&from.y>=r.top&&from.y<=r.bottom)){
+            // Stopping a finger's first move stops the whole swipe, so a move too small to have a direction is let through.
+            if(Math.abs(dx)<5&&Math.abs(dy)<5?scrolls(t):scroller(t,dx,dy))return;
+        }
+        e.preventDefault();
+    }
+    /* The keyboard, judged by the height alone: once the iPhone slides the page, nothing is left "under" what is seen. */
+    function fit(){
+        // The ruler is as tall as what a window is placed against: with Safari's bar hidden that is more than the page says.
+        var page=ruler?ruler.offsetHeight:0,up=held!==null&&!!v&&v.scale<=1.01&&Math.max(page,window.innerHeight)-v.height>120;
+        root.classList.toggle("wfo-kb",up);
+        if(!up){last=0;return;}
+        var top=Math.max(0,Math.round(v.offsetTop)),h=Math.round(v.height);
+        root.style.setProperty("--wfo-kb-t",top+"px");
+        root.style.setProperty("--wfo-kb-h",h+"px");
+        root.style.setProperty("--wfo-kb-b",Math.max(0,Math.round(page-top-h))+"px");
+        if(h!==last){last=h;reveal();}
+    }
+    /* The field being written in is not left under the keyboard or the window's edge. */
+    function reveal(){
+        var f=document.activeElement,s=f&&f.closest&&f.closest(OVER)?scroller(f.parentElement,0,0):null;
+        if(!s)return;
+        var a=f.getBoundingClientRect(),b=s.getBoundingClientRect();
+        if(a.bottom>b.bottom-12)s.scrollTop+=a.bottom-b.bottom+24;else if(a.top<b.top+12)s.scrollTop+=a.top-b.top-24;
+    }
+    function hold(){
+        var b=document.body;
+        held=window.pageYOffset;
+        var top=b.getBoundingClientRect().top-(parseFloat(getComputedStyle(b).marginTop)||0);
+        b.style.position="fixed";b.style.top=top+"px";b.style.left="0";b.style.right="0";
+        ruler=document.createElement("div");ruler.setAttribute("aria-hidden","true");ruler.style.cssText="position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none";root.appendChild(ruler);
+        document.addEventListener("touchstart",down,{passive:true});document.addEventListener("touchmove",still,{passive:false});
+        if(v){v.addEventListener("resize",seen);v.addEventListener("scroll",seen);}
+    }
+    function release(){
+        var b=document.body.style,y=held,smooth=root.style.scrollBehavior;
+        held=null;
+        fit();
+        if(ruler){ruler.remove();ruler=null;}
+        b.position=b.top=b.left=b.right="";
+        root.style.scrollBehavior="auto";window.scrollTo(0,y);root.style.scrollBehavior=smooth;
+        document.removeEventListener("touchstart",down,{passive:true});document.removeEventListener("touchmove",still,{passive:false});
+        if(v){v.removeEventListener("resize",seen);v.removeEventListener("scroll",seen);}
+    }
+    function look(){
+        tick=0;
+        var over=isOver();
+        if(over&&held===null)hold();else if(!over&&held!==null)release();
+        if(held!==null)fit();
+    }
+    function seen(){if(!tick)tick=window.requestAnimationFrame(look);}
+    /* For a page that is about to be replaced (skeleton.js): it shows from its top, also under an open menu. */
+    window.wfoPage={held:function(){return held!==null;},toTop:function(){if(held!==null){held=0;document.body.style.top="0";}}};
+    function start(){
+        if(!touch()||!window.MutationObserver||!window.requestAnimationFrame||!document.querySelector(".wfo-app"))return;
+        new MutationObserver(seen).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["open","hidden","class"]});
+        look();
+    }
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
