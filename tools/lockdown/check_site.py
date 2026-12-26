@@ -6,7 +6,8 @@
 Logs in as the company (Company Admin) and as the operator over HTTPS and checks: every Workforce
 One admin page opens for the company; plugin / theme / update / tools screens are blocked; the
 locked settings (default role, registration, site address) cannot be changed through the Settings
-form; nobody but the operator can create or become an Administrator; the operator is hidden from the
+form; a permission the company switches on and off in Roles & Permissions takes effect;
+nobody but the operator can create or become an Administrator; the operator is hidden from the
 company and cannot be edited by it; PHP running as the site user cannot write any code file; private
 files are kept in WFO_PRIVATE_DIR, outside the website folder, readable by the site user only.
 It creates one test user ("sneaky", removed at the end) and a temporary probe file in uploads.
@@ -70,7 +71,7 @@ st,body,_=req('/app/')
 # Being prepared (no paid period yet) or suspended: the plugin answers the app with its own full page and a 403.
 closed=st==403 and 'wfo-closed-body' in body and 'Fatal error' not in body
 check('the employee app page opens'+(' (it shows the subscription page: being prepared or suspended)' if closed else ''), (st==200 and 'Fatal error' not in body) or closed, st)
-for pg in ['plugins.php','plugin-install.php','plugin-editor.php','themes.php','theme-editor.php','customize.php','update-core.php','tools.php','import.php','site-health.php']:
+for pg in ['plugins.php','plugin-install.php','plugin-editor.php','themes.php','theme-editor.php','customize.php','update-core.php','tools.php','import.php','site-health.php','options.php']:
     st,body,_=req('/wp-admin/'+pg)
     check('blocked: '+pg, st in (403,500) or any(d in body for d in DENIED), (st, body[:120]))
 check('Plugins / Appearance / Tools not in the menu', 'plugins.php' not in dash and 'themes.php' not in dash and 'href="tools.php"' not in dash)
@@ -95,6 +96,26 @@ if nonce and now is not None:
     req('/wp-admin/options.php',form)
 vals=wp('echo get_option("default_role"),"|",get_option("users_can_register"),"|",get_option("siteurl");')
 check('default_role, registration and site address unchanged', vals.split('|')[0]=='subscriber' and vals.split('|')[1] in ('','0') and vals.split('|')[2]==B, vals)
+
+# Roles & Permissions: one permission nobody waits for (the site foreman's "View Dashboard") is switched over and back.
+def roles_switch(want):
+    st,page,_=req('/wp-admin/admin.php?page=ews31-roles')
+    f=[x for x in re.findall(r'<form.*?</form>',page,re.S) if 'value="ews31_roles_save"' in x]
+    if not f: return None,(st,page[:120])
+    data={k:'1' for k in re.findall(r'name="(roles\[[a-z0-9_]+\]\[[a-z0-9_]+\])" value="1"\s+checked',f[0])}
+    data.pop('roles[ews_foreman][ews_view_dashboard]',None)
+    if want: data['roles[ews_foreman][ews_view_dashboard]']='1'
+    st,body,h=req('/wp-admin/admin-post.php',dict(data,action='ews31_roles_save',_wpnonce=re.search(r'name="_wpnonce" value="([^"]+)"',f[0]).group(1)))
+    return roles_has(),(st,h.get('Location') or h.get('location') or body[:200])
+def roles_has(): return wp('$r=get_role("ews_foreman"); echo $r && $r->has_cap("ews_view_dashboard") ? "on" : "off";')=='on'
+if waiting: print('SKIP Roles & Permissions: the page waits for the subscription')
+else:
+    had=roles_has(); now,info=roles_switch(not had)
+    if now is had and 'paused' in str(info): print('SKIP Roles & Permissions: changes are paused by the subscription')
+    else:
+        check('a permission the company switches in Roles & Permissions takes effect', now is (not had), info)
+        back,info=roles_switch(had)
+        check('...and is put back', back is had, info)
 
 # users: no Administrator for anyone, operator hidden and untouchable
 st,page,_=req('/wp-admin/user-new.php')

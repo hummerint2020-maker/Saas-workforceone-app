@@ -10,6 +10,8 @@
  * @var array<string,mixed>|null $office_days  the same for the office days report (3.31.220); null while off
  * @var bool $saved
  * @var string|null $error
+ * @var string $refused  what the last Save could not change ("EWS Manager: Manage Tasks"), '' = nothing (3.32.2)
+ * @var string $pending  boxes below the roles do not follow yet, '' = none
  * @var string $post_url
  */
 if (!defined('ABSPATH')) exit;
@@ -17,6 +19,8 @@ if (!defined('ABSPATH')) exit;
 <div class="wrap"><h1>Roles &amp; Permissions</h1>
 <?php if ($saved): ?><div class="notice notice-success is-dismissible"><p>Roles and permissions saved successfully.</p></div><?php endif; ?>
 <?php if ($error): ?><div class="notice notice-error is-dismissible"><p><?php echo esc_html($error); ?></p></div><?php endif; ?>
+<?php if ($refused !== ''): ?><div class="notice notice-error"><p><?php echo esc_html(sprintf(/* translators: %s: roles and their permissions */ __('This site did not accept these changes, so they were not saved: %s. The table shows what each role has now. Ask the person who runs your site to make them.', 'workforce-one'), $refused)); ?></p></div><?php endif; ?>
+<?php if ($pending !== ''): ?><div class="notice notice-warning"><p><?php echo esc_html(sprintf(/* translators: %s: roles and their permissions */ __('The table shows these as you saved them, but they are not in effect yet: %s. Press Save Permissions to apply them.', 'workforce-one'), $pending)); ?></p></div><?php endif; ?>
 <p>Control what each Employee Schedule role can access. WordPress Administrators always retain full access.</p>
 <div style="background:#f6f7f7;border-left:4px solid #2271b1;padding:12px 14px;margin:14px 0;max-width:1100px"><strong>Permission model:</strong> <em>View Dashboard</em> only controls whether the user gets the management dashboard or the personal user dashboard. All other permissions are independent. If a user does not have a module permission, that module is hidden from the Workforce One frontend and protected server-side as well. A user with several roles gets every permission any of their roles has.</div>
 <form method="post" action="<?php echo esc_url($post_url); ?>">

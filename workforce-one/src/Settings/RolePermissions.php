@@ -58,4 +58,104 @@ final class RolePermissions
         foreach ($held as $role) if (!empty($matrix[$role][self::MANAGE_ROLES])) return false;
         return true;
     }
+
+    /**
+     * The site's roles with the matrix applied: on = true, off = removed (never stored as false). Only roles that exist.
+     * @param array<string, mixed> $roles the site's roles, as WordPress stores them
+     * @param array<string, array<string, bool>> $matrix
+     * @return array<string, mixed>
+     */
+    public static function applied(array $roles, array $matrix): array
+    {
+        foreach ($matrix as $slug => $caps) {
+            if (!isset($roles[$slug])) continue;
+            $held = (array) ($roles[$slug]['capabilities'] ?? []);
+            foreach ($caps as $cap => $on) {
+                if ($on) $held[$cap] = true;
+                else unset($held[$cap]);
+            }
+            $roles[$slug]['capabilities'] = $held;
+        }
+        return $roles;
+    }
+
+    /**
+     * What the roles do not hold as the matrix says. A role that does not exist holds nothing.
+     * @param array<string, array<string, bool>> $matrix
+     * @param array<string, mixed> $roles
+     * @return array<string, list<string>> role => permissions
+     */
+    public static function differences(array $matrix, array $roles): array
+    {
+        $out = [];
+        foreach ($matrix as $slug => $caps) {
+            $held = (array) ($roles[$slug]['capabilities'] ?? []);
+            foreach ($caps as $cap => $on) if (!empty($held[$cap]) !== (bool) $on) $out[$slug][] = (string) $cap;
+        }
+        return $out;
+    }
+
+    /**
+     * What to remember after a save the site did not fully take (3.32.2): for a permission that was not applied, what the role
+     * really holds; for a role that does not exist, what was remembered before, or nothing (its default still counts later).
+     * @param array<string, array<string, bool>> $matrix
+     * @param array<string, list<string>> $refused from differences()
+     * @param array<string, mixed> $roles
+     * @param mixed $before the matrix remembered before
+     * @return array<string, array<string, bool>>
+     */
+    public static function remembered(array $matrix, array $refused, array $roles, $before): array
+    {
+        foreach ($refused as $slug => $caps) {
+            foreach ($caps as $cap) {
+                if (isset($roles[$slug])) $matrix[$slug][$cap] = !$matrix[$slug][$cap];
+                elseif (is_array($before) && isset($before[$slug][$cap])) $matrix[$slug][$cap] = (bool) $before[$slug][$cap];
+                else unset($matrix[$slug][$cap]);
+            }
+        }
+        return $matrix;
+    }
+
+    /**
+     * "role.permission,..." for the address after a save, and back: only roles and permissions that exist.
+     * @param array<string, list<string>> $list
+     */
+    public static function pack(array $list, int $max = 20): string
+    {
+        $out = [];
+        foreach ($list as $slug => $caps) foreach ($caps as $cap) $out[] = $slug . '.' . $cap;
+        return implode(',', array_slice($out, 0, $max));
+    }
+
+    /**
+     * @param array<string, array{name:string}> $roles
+     * @param array<string, string> $permissions
+     * @return array<string, list<string>>
+     */
+    public static function unpack(string $packed, array $roles, array $permissions): array
+    {
+        $out = [];
+        foreach (explode(',', $packed) as $part) {
+            $p = explode('.', $part);
+            if (count($p) === 2 && isset($roles[$p[0]], $permissions[$p[1]])) $out[$p[0]][] = $p[1];
+        }
+        return $out;
+    }
+
+    /**
+     * "EWS Manager: Manage Tasks, View Reports; ..."
+     * @param array<string, list<string>> $list
+     * @param array<string, array{name:string}> $roles
+     * @param array<string, string> $permissions
+     */
+    public static function describe(array $list, array $roles, array $permissions): string
+    {
+        $out = [];
+        foreach ($list as $slug => $caps) {
+            $labels = [];
+            foreach ($caps as $cap) $labels[] = $permissions[$cap] ?? $cap;
+            $out[] = ($roles[$slug]['name'] ?? $slug) . ': ' . implode(', ', $labels);
+        }
+        return implode('; ', $out);
+    }
 }

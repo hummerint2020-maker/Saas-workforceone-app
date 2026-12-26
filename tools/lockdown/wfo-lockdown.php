@@ -5,7 +5,7 @@
  *              The company's own login gets the "Company Admin" role: every Workforce One page, users
  *              and settings, but no way to change code (plugins, themes, files) or to make itself or
  *              anyone a WordPress Administrator. Administrators (the operator) are unaffected.
- * Version: 1.0.0
+ * Version: 1.1.0
  *
  * Must-use plugins load before normal plugins and cannot be switched off from wp-admin. The file is
  * owned by root on the server, so a site cannot change it either.
@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const WFO_LOCKDOWN_VERSION = '1.0.0';
+const WFO_LOCKDOWN_VERSION = '1.1.0';
 const WFO_COMPANY_ROLE = 'wfo_company_admin';
 
 /**
@@ -46,11 +46,84 @@ function wfo_lockdown_locked_options(): array
     ];
 }
 
+/**
+ * The locked option a name stands for: '' = not locked, '?' = a name nobody but the operator may write at all.
+ * The database compares names without case, accents and invisible characters, and cuts them at 191: "WP_user_roles" is
+ * the same row as "wp_user_roles". So the comparison ignores case, and anything but plain ASCII of that length is refused.
+ */
+function wfo_lockdown_locked_name(string $option): string
+{
+    if (!preg_match('/\A[\x20-\x7E]{1,191}\z/', $option)) {
+        return '?';
+    }
+    foreach (wfo_lockdown_locked_options() as $locked) {
+        if (strcasecmp(trim($option), $locked) === 0) {
+            return $locked;
+        }
+    }
+    return '';
+}
+
+/** A Workforce One permission the company may switch on and off in its own roles. */
+function wfo_lockdown_is_company_cap($cap): bool
+{
+    return is_string($cap) && preg_match('/\Aews_[a-z0-9_]{1,60}\z/', $cap) && !in_array($cap, wfo_lockdown_denied_caps(), true);
+}
+
+/**
+ * What anyone but the operator may store as the site's roles. It starts from the stored roles and takes only the ews_*
+ * permissions of the ews_* roles that already exist from the new value (Workforce One -> Roles & Permissions). All the rest
+ * stays as stored, whoever writes and from whichever page: Administrator, Company Admin, WordPress's own roles, any other
+ * permission, role names, adding and removing roles. Pure: tests/e2e_lockdown_roles.py.
+ *
+ * @param mixed $new
+ * @param array<string, mixed> $stored
+ * @return array<string, mixed>
+ */
+function wfo_lockdown_allowed_roles($new, array $stored): array
+{
+    if (!is_array($new)) {
+        return $stored;
+    }
+    foreach ($stored as $slug => $role) {
+        $wanted = $new[$slug] ?? null;
+        if (strpos((string) $slug, 'ews_') !== 0 || !is_array($role) || !is_array($wanted) || !is_array($wanted['capabilities'] ?? null)) {
+            continue;   // missing or malformed never means "all off"
+        }
+        $caps = (array) ($role['capabilities'] ?? []);
+        foreach (array_keys($caps) as $cap) {
+            if (wfo_lockdown_is_company_cap($cap) && empty($wanted['capabilities'][$cap])) {
+                unset($caps[$cap]);
+            }
+        }
+        foreach ($wanted['capabilities'] as $cap => $on) {
+            if (wfo_lockdown_is_company_cap($cap) && is_scalar($on) && $on) {
+                $caps[$cap] = true;
+            }
+        }
+        $stored[$slug]['capabilities'] = $caps;
+    }
+    return $stored;
+}
+
+/** The roles as the database holds them now, not as this request loaded them. @return array<string, mixed>|null */
+function wfo_lockdown_stored_roles(): ?array
+{
+    global $wpdb;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the cached copy may be older than another request's change
+    $raw = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $wpdb->prefix . 'user_roles'));
+    $roles = maybe_unserialize($raw);
+    return is_array($roles) ? $roles : null;
+}
+
 /** The operator: a real WordPress Administrator, or WP-CLI on the server. */
 function wfo_lockdown_is_operator(): bool
 {
     if (defined('WP_CLI') && WP_CLI) {
         return true;
+    }
+    if (!function_exists('wp_get_current_user')) {
+        return false;   // too early in the request to know who it is
     }
     $user = wp_get_current_user();
     return $user && $user->exists() && in_array('administrator', (array) $user->roles, true);
@@ -59,32 +132,49 @@ function wfo_lockdown_is_operator(): bool
 /**
  * Keeps the Company Admin role in step with Administrator minus the denied capabilities, so the
  * Workforce One capabilities the plugin grants to Administrator (ews_*) are always included.
- * Runs when the lockdown version or Administrator's capability list changes.
+ * Written by the operator only (WP-CLI: new_company.sh, update_company.sh, the server's cron every minute), and compared
+ * with the stored role itself, so a write that did not happen is never taken as done.
  */
 function wfo_lockdown_sync_role(): void
 {
-    $admin = get_role('administrator');
-    if (!$admin) {
+    if (!wfo_lockdown_is_operator()) {
         return;
     }
-    $caps = array_filter((array) $admin->capabilities);
-    foreach (wfo_lockdown_denied_caps() as $cap) {
-        unset($caps[$cap]);
-    }
-    $signature = WFO_LOCKDOWN_VERSION . '|' . md5(wp_json_encode(array_keys($caps)));
-    if (get_option('wfo_lockdown_role_signature') === $signature && get_role(WFO_COMPANY_ROLE)) {
+    global $wpdb;
+    $wanted = function (array $roles): ?array {
+        $caps = array_filter((array) ($roles['administrator']['capabilities'] ?? []));
+        foreach (wfo_lockdown_denied_caps() as $cap) {
+            unset($caps[$cap]);
+        }
+        return $caps ? array_fill_keys(array_keys($caps), true) : null;
+    };
+    $same = function (array $roles, array $caps): bool {
+        return isset($roles[WFO_COMPANY_ROLE]) && (array) ($roles[WFO_COMPANY_ROLE]['capabilities'] ?? []) == $caps;
+    };
+    $key = $wpdb->prefix . 'user_roles';
+    $roles = (array) get_option($key);
+    $caps = $wanted($roles);
+    if ($caps === null || $same($roles, $caps)) {
         return;
     }
-    remove_role(WFO_COMPANY_ROLE);
-    add_role(WFO_COMPANY_ROLE, 'Company Admin', $caps);
-    update_option('wfo_lockdown_role_signature', $signature, false);
+    // Different: read them again as they are now, and change this one role in one write.
+    wp_cache_delete('alloptions', 'options');
+    wp_cache_delete($key, 'options');
+    $roles = (array) get_option($key);
+    $caps = $wanted($roles);
+    if ($caps === null) {
+        return;
+    }
+    $roles[WFO_COMPANY_ROLE] = ['name' => 'Company Admin', 'capabilities' => $caps];
+    update_option($key, $roles);
+    wp_roles()->for_site();
 }
 add_action('init', 'wfo_lockdown_sync_role', 99);
 
-// Belt and braces: even if a denied capability reaches the role, it is never granted.
+// Belt and braces: a denied capability is never granted to anyone but an Administrator, whichever role holds it.
+// (WordPress's own Editor role has unfiltered_html, and the Company Admin can make an Editor.)
 add_filter('user_has_cap', function ($allcaps, $caps, $args, $user) {
-    if ($user instanceof WP_User && in_array(WFO_COMPANY_ROLE, (array) $user->roles, true)
-        && !in_array('administrator', (array) $user->roles, true)) {
+    if ($user instanceof WP_User && !in_array('administrator', (array) $user->roles, true)) {
         foreach (wfo_lockdown_denied_caps() as $cap) {
             $allcaps[$cap] = false;
         }
@@ -139,13 +229,29 @@ add_action('pre_get_users', function ($query) {
     }
 });
 
-// Locked options keep their value unless the operator changes them.
-foreach (wfo_lockdown_locked_options() as $wfo_option) {
-    add_filter('pre_update_option_' . $wfo_option, function ($value, $old_value) {
-        return wfo_lockdown_is_operator() ? $value : $old_value;
-    }, 99, 2);
-}
-unset($wfo_option);
+// Locked options keep their value unless the operator changes them. In the roles, the company's own Workforce One
+// permissions are let through (wfo_lockdown_allowed_roles()).
+add_filter('pre_update_option', function ($value, $option, $old_value) {
+    $locked = wfo_lockdown_locked_name((string) $option);
+    if ($locked === '' || wfo_lockdown_is_operator()) {
+        return $value;
+    }
+    global $wpdb;
+    if ($locked !== $wpdb->prefix . 'user_roles' || $option !== $locked) {
+        return $old_value;
+    }
+    $stored = wfo_lockdown_stored_roles();
+    return $stored === null ? $old_value : wfo_lockdown_allowed_roles($value, $stored);
+}, PHP_INT_MAX, 3);
+
+// WordPress's hidden "All Settings" page writes any option by its name: closed to the company. The settings pages in
+// the menu have their own lists and are not affected.
+add_filter('allowed_options', function ($allowed) {
+    if (!wfo_lockdown_is_operator()) {
+        unset($allowed['options']);
+    }
+    return $allowed;
+}, PHP_INT_MAX);
 
 // Registration stays off and new users never default to Administrator, whatever the database says.
 add_filter('option_users_can_register', function ($value) {
@@ -174,7 +280,10 @@ add_action('admin_init', function () {
     $blocked = ['plugins.php', 'plugin-install.php', 'plugin-editor.php', 'themes.php', 'theme-install.php',
         'theme-editor.php', 'customize.php', 'update-core.php', 'update.php', 'tools.php', 'import.php',
         'site-health.php'];
-    if (in_array($pagenow, $blocked, true)) {
+    // options.php only receives the settings forms and the "confirm the new admin email" link; opened alone it lists every option.
+    // phpcs:ignore WordPress.Security.NonceVerification -- only decides whether the page opens
+    $all_settings = $pagenow === 'options.php' && empty($_POST) && empty($_GET['adminhash']) && empty($_GET['dismiss']);
+    if ($all_settings || in_array($pagenow, $blocked, true)) {
         wp_die(esc_html__('This page is managed by Workforce One.', 'default'), '', ['response' => 403]);
     }
 });

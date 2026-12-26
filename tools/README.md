@@ -79,8 +79,10 @@ Every site made by `new_company.sh` gets two logins (both in `/root/wfo-companie
 wp-admin) and also: hides the Administrator role from everyone but the operator, reverts any attempt to
 give it, hides the operator from the company and blocks editing it, keeps `default_role`,
 `users_can_register`, `siteurl`, `home`, upload paths and theme options unchanged unless the operator
-changes them, and blocks the plugin / theme / update / tools screens. `DISALLOW_FILE_MODS` stops
-installs and updates from wp-admin for everyone. All code is owned by root (only `wp-content/uploads`
+changes them, whatever page or forged request tries, and blocks the plugin / theme / update / tools screens. `DISALLOW_FILE_MODS` stops
+installs and updates from wp-admin for everyone. Roles: the company switches the Workforce One permissions
+(`ews_*`) of the Workforce One roles on and off in Roles & Permissions; every other role and permission is
+the operator's (3.32.2; `docs/tasks/hosted-role-permissions.md`). All code is owned by root (only `wp-content/uploads`
 is writable by the site user, `wp-config.php` is root:site 640), so even PHP code running as the site
 cannot change it.
 
@@ -92,16 +94,16 @@ sudo bash tools/update_company.sh --plugin /root/workforce-one.zip --slug acme  
 
 It first saves the site's database to `/root/wfo-backups/<slug>/db/<slug>-<date>.sql.gz` (root only,
 the last 10 kept); if that copy fails the site is left as it is and not updated. Then it swaps the
-plugin folder (old folder in `/root/wfo-backups/<slug>/`, put back if the site fails to load),
-refreshes the lockdown plugin and runs the database upgrade. After a failed update it prints the
+lockdown plugin and the plugin folder (the old ones stay in `/root/wfo-backups/<slug>/` and are put back if
+the site fails to load), runs the database upgrade and refreshes the roles' permissions. After a failed update it prints the
 command that restores the saved database:
 
 ```bash
 zcat /root/wfo-backups/acme/db/acme-<date>.sql.gz | sudo -u wfo-acme -H -- wp --path=/home/wfo-acme/htdocs/<domain> db import -
 ```
 
-Check a site after setup (29 checks: every Workforce One page opens for the company, blocked screens,
-locked settings, no Administrator escalation, operator hidden, code not writable from PHP, private
+Check a site after setup (32 checks: every Workforce One page opens for the company, blocked screens,
+locked settings, a permission switched on and back in Roles & Permissions, no Administrator escalation, operator hidden, code not writable from PHP, private
 files outside the website folder):
 
 ```bash

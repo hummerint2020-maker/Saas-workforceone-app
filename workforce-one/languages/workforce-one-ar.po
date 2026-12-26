@@ -14356,6 +14356,12 @@ msgstr "من يمكنه الكتابة:"
 msgid "Private files can be opened by a direct link on this server, the photos and PDFs of announcements too. Fix it as the warning at the top of the page says."
 msgstr "يمكن فتح الملفات الخاصة برابط مباشر على هذا الخادم، ومنها صور الإعلانات وملفاتها. أصلح ذلك كما يوضح التحذير أعلى الصفحة."
 
+msgid "This site did not accept these changes, so they were not saved: %s. The table shows what each role has now. Ask the person who runs your site to make them."
+msgstr "لم يقبل الموقع هذه التغييرات، فلم تُحفظ: %s. يعرض الجدول ما يملكه كل دور الآن. اطلب من المسؤول عن موقعك أن يجريها."
+
+msgid "The table shows these as you saved them, but they are not in effect yet: %s. Press Save Permissions to apply them."
+msgstr "يعرض الجدول هذه الصلاحيات كما حفظتها، لكنها لم تُطبَّق بعد: %s. اضغط Save Permissions لتطبيقها."
+
 msgid "To anyone"
 msgstr "لأي شخص"
 
