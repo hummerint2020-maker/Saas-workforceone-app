@@ -28,6 +28,42 @@ final class SettingsPagesTest extends TestCase
         $this->assertFalse(R::locksOut($m, ['ews_administrator', 'ews_manager'], false), 'another held role keeps it');
     }
 
+    public function testAppliedAndDifferences(): void
+    {
+        $roles = ['administrator' => ['name' => 'A', 'capabilities' => ['x' => true]], 'ews_a' => ['name' => 'EWS A', 'capabilities' => ['read' => true, 'x' => true, 'y' => false]]];
+        $m = ['ews_a' => ['x' => false, 'y' => false, 'z' => true], 'ews_gone' => ['x' => true, 'y' => false]];
+        $new = R::applied($roles, $m);
+        $this->assertSame(['read' => true, 'z' => true], $new['ews_a']['capabilities'], 'off is removed, never stored as false; the rest stays');
+        $this->assertSame($roles['administrator'], $new['administrator']);
+        $this->assertArrayNotHasKey('ews_gone', $new, 'a role is not created');
+        $this->assertSame(['ews_a' => ['x', 'z']], R::differences($m, $roles), 'a deleted role is left out');
+        $this->assertSame([], R::differences($m, $new));
+    }
+
+    public function testRememberedAfterARefusedSave(): void
+    {
+        $roles = ['ews_a' => ['name' => 'EWS A', 'capabilities' => ['x' => true]]];
+        $m = ['ews_a' => ['x' => false, 'z' => true, 'k' => false], 'ews_gone' => ['x' => true, 'z' => true, 'y' => false]];
+        $refused = R::refused($m, ['ews_a' => ['x' => true, 'z' => true, 'k' => false], 'ews_gone' => ['x' => false, 'z' => true, 'y' => false]], $roles);
+        $this->assertSame(['ews_a' => ['x', 'z'], 'ews_gone' => ['x']], $refused, 'a deleted role: only what the person changed');
+        $this->assertSame(['ews_a' => ['z']], R::shown($refused, ['z' => 'Z', 'k' => 'K']));
+        $got = R::remembered($m, $refused);
+        $this->assertSame(['x' => true, 'z' => false, 'k' => false], $got['ews_a'], 'what the role holds');
+        $this->assertSame(['x' => false, 'z' => true, 'y' => false], $got['ews_gone'], 'the earlier choice');
+    }
+
+    public function testRefusedInTheAddress(): void
+    {
+        $roles = ['ews_a' => ['name' => 'EWS A'], 'ews_b' => ['name' => 'EWS B']];
+        $caps = ['x' => 'View X', 'y' => 'Manage Y'];
+        $packed = R::pack(['ews_a' => ['x', 'y'], 'ews_b' => ['y']]);
+        $this->assertSame('ews_a.x,ews_a.y,ews_b.y', $packed);
+        $list = R::unpack($packed . ',nobody.x,ews_a.<b>,x', $roles, $caps);
+        $this->assertSame('EWS A: View X, Manage Y; EWS B: Manage Y', R::describe($list, $roles, $caps));
+        $this->assertSame('', R::describe(R::unpack('', $roles, $caps), $roles, $caps));
+        $this->assertSame('ews_a.x', R::pack(['ews_a' => ['x', 'y']], 1));
+    }
+
     public function testNotificationValues(): void
     {
         $this->assertSame(30, N::retention('30'));

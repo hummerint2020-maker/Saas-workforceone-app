@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary (commercial, see LICENSE.txt).
 msgid ""
 msgstr ""
-"Project-Id-Version: Workforce One 3.32.1\n"
+"Project-Id-Version: Workforce One 3.32.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/workforce-one\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22682,4 +22682,20 @@ msgstr ""
 #: templates/admin/subscription.php
 msgctxt "subscription"
 msgid "No plan"
+msgstr ""
+
+#. translators: %s: roles and their permissions
+#: templates/admin/roles.php:22
+#, php-format
+msgid "This site did not accept these changes, so they were not saved: %s. Anything else you changed was saved. The table shows what each role has now. Ask the person who runs your site to make them."
+msgstr ""
+
+#: includes/trait-settings-pages.php:130
+msgid "Someone else was saving the permissions at the same moment, so yours were not saved. Please try again."
+msgstr ""
+
+#. translators: %s: roles and their permissions
+#: templates/admin/roles.php:23
+#, php-format
+msgid "The table shows these as you saved them, but they are not in effect yet: %s. Press Save Permissions to apply them."
 msgstr ""
