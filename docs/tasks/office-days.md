@@ -18,7 +18,8 @@ Mockup: `docs/mockups/office-days/index.html` (https://claude.ai/artifact/LzBx5M
 - Leave lowers the number asked for, and a week on leave adds a week to the time left.
 - Whole weeks only: a period from the middle of a week counts from its start, a week still running is left out. Each run starts from zero, so what
   was owed before the period is not in it.
-- Two levels of the permission: own team, whole company. Off by default.
+- Two permissions on the Roles page, shown only while the feature is on: their own team, the whole company; and a box to give either to one person,
+  as for the announcements. At first the administrators only. Off by default.
 - A saved result is seen by those who have the permission, within its level: a team's manager sees the ones about their team only. Who may delete
   one that someone else saved is open.
 
