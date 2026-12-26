@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.31.220
+### Office days report (owner, 2026-12-25 and 26; docs/tasks/office-days.md)
+New switch, off by default (Features → Reports & AI): **Office days report**, a tab of the app's Reports.
+- So many days in the office a week. A day missing, or late past the grace, is owed as an extra office day, to be made up within some weeks; the
+  first late day of a month is not counted. The numbers (2 days, 4 weeks) are chosen before each run, and so are the period and the team.
+- **Run:** who owes days, since when, how long they have left and why, those past their time first; each person's weeks and days on a tap; Excel
+  with a sheet of people and a sheet of days. Nothing runs by itself, nothing is saved and nobody is told.
+- Leave, holidays, trips and training lower the days asked for, a week nobody planned is left out, and a person with their own number of office days
+  (Schedule planner) is measured by it.
+- **Who sees it:** two permissions on Roles & Permissions, their own team or the whole company, by role or for one person by name. At first the
+  administrators only. Someone with only this permission sees this report and no other.
+- It says so when a location does not refuse a Sign In from outside.
+
+### Internal
+- `src/Reports/OfficeDays.php`, `includes/trait-office-days.php`, `templates/app/report-office-days.php`. "Give ... to one person" on the Roles page
+  is shared with the announcements (`src/Support/PersonGrants.php`, `templates/admin/role-grants.php`). No schema change.
+
 ## 3.31.219
 ### Achievements: the full month badge (owner, 2026-12-24 and 25; docs/tasks/achievements-season.md)
 New switch, off by default: **Full month badge** (Achievements).

@@ -99,6 +99,13 @@ trait EWS_Locations_Trait {
             return $this->ews_default_location();
         }
 
+    /** The active locations where a Sign In from elsewhere is not refused ("Location Enforcement" off), by name (3.31.220). @return string[] */
+    private function locations_not_enforced(){
+            global $wpdb;
+            $this->ews_v321_ensure_locations_table();
+            return array_map('strval',(array)$wpdb->get_col($wpdb->prepare("SELECT name FROM %i WHERE active=1 AND enforcement=0 ORDER BY name ASC",$this->locations)));
+        }
+
     /**
      * Many employees' Work Locations at once (3.31.126), for a page that lists many: what ews_v321_employee_location()
      * returns for each (the assigned active location, else the default one), in two queries instead of two per person.

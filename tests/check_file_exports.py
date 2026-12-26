@@ -17,6 +17,7 @@ SENDERS = {
     'org_export': ['ews_org_export'], 'admin_time_csv': ['ews31_time_csv'], 'admin_requests_export': ['ews31_requests_export'], 'task_file': ['ews_task_file'],
     'payroll_send_pdf': ['ews_payroll_pdf', 'ews_payslip_pdf'], 'payroll_export': ['ews_payroll_export'], 'poll_export': ['ews_poll_export'],
     'announce_export_action': ['ews_announce_export'], 'report_xlsx': ['ews31_report_xlsx'], 'report_download': ['ews31_report_download'],
+    'office_days_export': ['ews_office_days_export'],
     'dw_payout_pdf': ['ews_dw_payout_pdf'], 'dw_export': ['ews_dw_export'],
 }
 # A photo, shown by the page's own viewer (data-wfo-photo); saved only when it is a kind the browser cannot show.

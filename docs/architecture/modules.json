@@ -283,6 +283,8 @@
         "attendance_compact_enabled",
         "attendance_hide_days_enabled",
         "company_leave_dates",
+        "schedule_office_types",
+        "sp_own_office_days",
         "om_cfg",
         "week_lock_changes_on",
         "om_settings",
@@ -461,6 +463,7 @@
         "branch_days",
         "branch_settings",
         "branch_locations",
+        "locations_not_enforced",
         "branch_choices",
         "branch_main_id",
         "branch_other_ids_bulk",
@@ -1258,6 +1261,7 @@
       "label": "Reports",
       "traits": [
         "reports",
+        "office-days",
         "ai-reports",
         "ai-reports-requests",
         "ai-reports-schedule",
@@ -1266,6 +1270,15 @@
       "tables": [],
       "api": [
         "report_xlsx_from_table",
+        "office_days_on",
+        "office_days_allowed",
+        "office_days_tab",
+        "office_days_permission_defs",
+        "office_days_role_defaults",
+        "office_days_hidden_caps",
+        "office_days_grants_view",
+        "office_days_grants_save",
+        "office_days_features_save",
         "ais_card"
       ]
     },

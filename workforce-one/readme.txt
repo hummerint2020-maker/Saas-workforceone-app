@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.219
+Stable tag: 3.31.220
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.220 =
+* New, off by default: the office days report. In the app's Reports, for any period and only when you press Run: who owes office days, since when, and why. With two permissions, for their own team or the whole company.
 
 = 3.31.219 =
 * New, off by default (Achievements): the full month badge, for a month with no late day, no absence and at least 10 worked days. The full months of a year share one card in My Profile.

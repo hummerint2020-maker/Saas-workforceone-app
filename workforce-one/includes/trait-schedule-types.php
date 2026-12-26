@@ -64,6 +64,16 @@ trait EWS_Schedule_Types_Trait {
             return array_values(array_filter(self::$ews_schedule_types_cache,function($type){return !empty($type['active']);}));
         }
 
+    /** The schedule types that are a day in the office: with a Sign In at a place, also those switched off since; else the one named Office (3.31.220). @return string[] */
+    private function schedule_office_types(){
+            $out=[];$office=[];
+            foreach($this->schedule_types_config(false) as $t){
+                if($t['attendance_rule']==='attendance' && !empty($t['requires_location']))$out[]=(string)$t['name'];
+                if($t['name']==='Office')$office=['Office'];
+            }
+            return $out?:$office;
+        }
+
     private function schedule_type_config($name){
             $name=(string)$name;
             if(array_key_exists($name,self::$ews_schedule_type_by_name_cache))return self::$ews_schedule_type_by_name_cache[$name];
