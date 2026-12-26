@@ -349,8 +349,10 @@ check(result_of(jk).get('result_code') == 'checks_failed' and result_of(jk).get(
 open(T + '/behaviour/survive', 'w').write('SLEEP_AT=database\n')
 js = add_job('survive')
 p = agent(wait=False)
-for _ in range(100):
-    if progress_has(js, 'step=database'):
+# The script can write its progress before the agent has saved the script's pid, so wait for both ("nopid" below covers
+# a kill between the two).
+for _ in range(300):
+    if progress_has(js, 'step=database') and ((state_of(js) or {}).get('child') or {}).get('pid'):
         break
     time.sleep(0.1)
 p.send_signal(signal.SIGKILL)
@@ -411,8 +413,9 @@ check(result_of(ja).get('result_code') == 'ok' and runs('nopid') == 1 and state_
 open(T + '/check_sleep', 'w').write('1')
 jq = add_job('checkkill')
 p = agent(wait=False)
+# The checks can write their first line before the agent has saved their pid, so wait for both.
 for _ in range(200):
-    if state_of(jq) and state_of(jq).get('step') == 'checking' and os.path.exists(T + '/check_log'):
+    if ((state_of(jq) or {}).get('check_child') or {}).get('pid') and os.path.exists(T + '/check_log'):
         break
     time.sleep(0.1)
 p.send_signal(signal.SIGKILL)

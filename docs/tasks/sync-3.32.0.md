@@ -104,6 +104,11 @@ the roles keep what they had, until the operator's own command line applies them
 release: let the Company Admin write that option only when nothing but `ews_*` permissions on the plugin's own roles changes, with a test on a
 hosted site.
 
+**Agent test:** two checks of `tests/e2e_agent.py` failed on slow runners (once after #19, once here): the test killed the agent before it had
+saved the pid of what it started. They now wait for the pid. For the site script the agent handles a kill in that instant ("nopid"). For
+`check_site.py` it does not: the next cycle could start a second check beside the first and report the site's checks as failed. The site itself is
+not affected. Older than this merge, a few milliseconds wide, not fixed here.
+
 ## Open for the owner (3.32.1)
 
 1. Office days joins question 1 above: every plan, or only the larger ones.
