@@ -250,6 +250,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_reports.py "$S"
       - name: Reports phase 2 (overtime, leave, trend, saved views)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_reports_more.py "$S"
+      - name: Office days report (off by default; two permissions, by role or by name, that open nothing else; the numbers of a known month; a failed read shows none; Excel as the screen)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_office_days.py "$S"
       - name: Exports in batches (the same files as one read; a failed read sends no file; memory)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_export_batches.py "$S"
       - name: Location seats and the Location Capacity report

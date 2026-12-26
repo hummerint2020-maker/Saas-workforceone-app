@@ -7,6 +7,8 @@
 .wfo-app .wfo-od .wfo-od-go .wfo-report-btn{flex:0 1 200px;background:var(--wfo-pri)}
 .wfo-app .wfo-od .wfo-od-note{padding:12px 14px;border-radius:var(--wfo-r-ctl);background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#8A4F00);font-size:14px;line-height:1.55}
 .wfo-app .wfo-od .wfo-od-empty{padding:28px 16px;border-radius:var(--wfo-r-card);background:var(--wfo-surface);color:var(--wfo-muted);font-size:14px;text-align:center}
+.wfo-od-anchor{display:block;height:0;scroll-margin-top:12px}
+.wfo-od-since i{display:none;font-style:normal}
 .wfo-od-result{display:flex;flex-direction:column;gap:12px}
 .wfo-od-result.is-old{opacity:.45}
 .wfo-od-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -61,6 +63,7 @@
     .wfo-od-tag{justify-self:end}
     .wfo-od-person>summary>.wfo-od-tag{grid-column:3;grid-row:1}
     .wfo-od-since{grid-column:2/4;grid-row:2;font-size:13px;color:var(--wfo-muted)}
+    .wfo-od-since i{display:inline}
     .wfo-od-why,.wfo-od-came{display:none}
     .wfo-app .wfo-od .wfo-od-go .wfo-report-btn{flex:1 1 100%}
     .wfo-app .wfo-od .wfo-report-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

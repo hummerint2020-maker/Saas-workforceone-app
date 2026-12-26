@@ -208,8 +208,8 @@ trait EWS_Office_Days_Trait {
             $r['found']=count($list);$list=array_slice($list,50*($q['page']-1),50);
         }
         $ranges=[];foreach($this->office_days_ranges() as $n=>[$a,$b])$ranges[$n]=['from'=>$a,'to'=>$b,'url'=>$this->office_days_url(['from'=>$a,'to'=>$b]+$q)];
-        $urls=['page'=>function($n)use($q){return $this->office_days_url($q,['od_run'=>1,'od_show'=>$q['show'],'od_page'=>$n]);},
-            'show'=>function($s)use($q){return $this->office_days_url($q,['od_run'=>1,'od_show'=>$s]);},
+        $urls=['page'=>function($n)use($q){return $this->office_days_url($q,['od_run'=>1,'od_show'=>$q['show'],'od_page'=>$n]).'#wfo-od-result';},
+            'show'=>function($s)use($q){return $this->office_days_url($q,['od_run'=>1,'od_show'=>$s]).'#wfo-od-result';},
             'xlsx'=>wp_nonce_url(add_query_arg(array_map('rawurlencode',['action'=>'ews_office_days_export','od_form'=>'1','od_from'=>$q['from'],'od_to'=>$q['to'],'od_team'=>$q['team'],'od_need'=>(string)$q['need'],'od_weeks'=>(string)$q['weeks'],'od_free'=>$q['free']?'1':'0']),admin_url('admin-post.php')),'ews_office_days_export')];
         wp_enqueue_script('workforce-one-office-days');
         return $this->render_template('app/report-office-days',['tabs'=>$tabs,'q'=>$q,'teams'=>$options,'ranges'=>$ranges,'r'=>$r,'list'=>$list,'pages'=>$pages,'urls'=>$urls,

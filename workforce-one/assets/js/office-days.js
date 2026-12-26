@@ -10,6 +10,8 @@
     var read = function () {
         return Array.prototype.map.call(form.querySelectorAll('input:not([type=hidden]),select'), function (f) { return f.type === 'checkbox' ? f.checked : f.value; }).join('|');
     };
+    var tab = page.querySelector('.ews-report-tab.active');
+    if (tab && tab.scrollIntoView) tab.scrollIntoView({block: 'nearest', inline: 'nearest'});   // the last of the row: out of sight on a narrow screen
     var first = read();
     var check = function () {
         var old = !!result && read() !== first;

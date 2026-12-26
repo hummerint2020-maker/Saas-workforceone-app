@@ -15575,7 +15575,7 @@ msgid "Owe days"
 msgstr "عليهم أيام"
 
 msgid "Past their time"
-msgstr "متأخرون عن المهلة"
+msgstr "فاتتهم المهلة"
 
 msgid "Days made up"
 msgstr "أيام تم تعويضها"
@@ -15690,3 +15690,6 @@ msgstr "الحساب بأسابيع كاملة: من بداية أول أسبو�
 
 msgid "Someone with their own number of office days is measured by it."
 msgstr "من له عدد أيام خاص به يُحاسَب عليه."
+
+msgid "Past the time"
+msgstr "فاتت المهلة"
