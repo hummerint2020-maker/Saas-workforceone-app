@@ -17,12 +17,13 @@ final class Builtin
         'swap-10' => ['Team Supporter', 'Completed 10 successful schedule swaps with teammates.'],
         'swap-25' => ['Collaboration Champion', 'Completed 25 successful schedule swaps with teammates.'],
         'new-best' => ['New best', 'A longer on-time streak than in the year before.'],   // made when the first one is given (3.31.218)
+        'month-full' => ['Full month', 'A month with no late day and no absence.'],   // the same (3.31.219)
     ];
 
     /** The emoji they are stored with. @var array<string,string> */
     public const ICONS = [
         'attendance-5' => '🏅', 'attendance-10' => '🔥', 'attendance-20' => '💎', 'attendance-50' => '👑',
-        'swap-1' => '🤝', 'swap-5' => '🌟', 'swap-10' => '🏆', 'swap-25' => '💎', 'new-best' => '🎉',
+        'swap-1' => '🤝', 'swap-5' => '🌟', 'swap-10' => '🏆', 'swap-25' => '💎', 'new-best' => '🎉', 'month-full' => '📅',
     ];
 
     /**

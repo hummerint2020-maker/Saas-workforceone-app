@@ -183,6 +183,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_year_card.py "$S"
       - name: Achievements progress, Beat your best and drawn badges behaviour tests
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_achievements_progress.py "$S"
+      - name: Full month badge behaviour tests
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_achievements_month.py "$S"
       - name: Engagement settings pages behaviour tests
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_engagement.py "$S"
       - name: Smart Nudges job reads (the reminders read for everyone at once are the same as one by one)
@@ -271,6 +273,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_reports.py "$S"
       - name: Reports phase 2 (overtime, leave, trend, saved views)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_reports_more.py "$S"
+      - name: Office days report (off by default; two permissions, by role or by name, that open nothing else; the numbers of a known month; a failed read shows none; Excel as the screen)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_office_days.py "$S"
       - name: Exports in batches (the same files as one read; a failed read sends no file; memory)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_export_batches.py "$S"
       - name: Location seats and the Location Capacity report

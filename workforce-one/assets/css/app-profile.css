@@ -278,4 +278,15 @@
 .wfo-road-swaps .wfo-road-track{height:9px}
 .wfo-app .wfo-profile .wfo-road-swaps p{margin-top:6px;font-size:13px;color:var(--wfo-muted)}
 .wfo-road-box{padding-bottom:14px;border-bottom:1px solid var(--wfo-line)}
-@media print{.wfo-road-track,.wfo-road-track i,.wfo-road-flag,.wfo-bdg{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* The full months of a year (3.31.219) */
+.wfo-mon{padding:12px;border:1px solid var(--wfo-line);border-radius:var(--wfo-r-ctl)}
+.wfo-ach-year .wfo-mon{margin-bottom:10px}
+.wfo-mon-head{display:flex;align-items:center;gap:10px}
+.wfo-mon-head>div{flex:1 1 auto;min-width:0}
+.wfo-mon-head strong{flex:0 0 auto;font-size:30px;font-weight:700;line-height:1;color:var(--wfo-warn,#B4460F)}
+.wfo-mon.is-empty .ews-achievement-icon{filter:grayscale(1);opacity:.45}
+.wfo-mon-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.wfo-mon-list li{display:grid;place-items:center;min-height:36px;margin:0;padding:4px 2px;border-radius:var(--wfo-r-sm);background:var(--wfo-surface-2,#F3F4FA);color:var(--wfo-muted);font-size:13px;font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.wfo-mon-list .is-full{background:#B4460F;color:#fff}
+.wfo-mon-list .is-now{background:none;box-shadow:inset 0 0 0 2px var(--wfo-pri);color:var(--wfo-pri-ink,var(--wfo-pri))}
+@media print{.wfo-road-track,.wfo-road-track i,.wfo-road-flag,.wfo-bdg,.wfo-mon-list .is-full{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

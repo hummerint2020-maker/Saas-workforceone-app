@@ -78,6 +78,7 @@ final class FeatureSections
         'substitutes' => 'البدلاء بديل substitutes replacement', 'signin_attempts' => 'محاولات الحضور المرفوضة دليل refused sign in attempts evidence offline',
         'office_minimum' => 'الحد الأدنى للمكتب المكتب أقسام office minimum departments managers', 'ai_reports' => 'الذكاء الاصطناعي التقارير جيميني جروك ai reports gemini groq',
         'announcements' => 'إعلانات الشركة إعلان تعميم announcements news company notice',
+        'office_days' => 'أيام المكتب تعويض تأخير تقرير ريبورت office days report owed make up',
         'leave_files' => 'مرفقات الإجازات ملفات طبية leave attachments files medical', 'whatsapp' => 'واتساب واتس رسائل whatsapp messages notifications',
         'schedule_planner' => 'مخطط الجدول تخطيط الجدول جيميني schedule planner gemini', 'week_lock' => 'قفل الأسبوع قفل week lock cutoff',
         'schedule_change' => 'طلبات تغيير الجدول تغيير الجدول schedule change requests hr', 'daily_workers' => 'العمالة اليومية يومية daily workers',
@@ -197,6 +198,10 @@ final class FeatureSections
         'announcements' => ['card' => 'ews-announcements', 'tab' => 'people', 'label' => 'Announcements',
             'fields' => ['announcements_present', 'announcements_enabled'], 'required' => ['announcements_present'],
             'options' => ['ews_feature_announcements'], 'audited' => ['ews_feature_announcements']],
+        // The office days report (3.31.220, docs/tasks/office-days.md). Who sees it is on Roles & Permissions.
+        'office_days' => ['card' => 'ews-office-days', 'tab' => 'reports', 'label' => 'Office days report',
+            'fields' => ['office_days_present', 'office_days_enabled'], 'required' => ['office_days_present'],
+            'options' => ['ews_feature_office_days'], 'audited' => ['ews_feature_office_days']],
         'whatsapp' => ['card' => 'wfo-wa', 'tab' => 'people', 'label' => 'WhatsApp notifications', 'cap' => 'admin',
             'fields' => ['whatsapp_present', 'whatsapp_enabled'], 'required' => ['whatsapp_present'],
             'options' => ['ews_whatsapp_key', 'ews_whatsapp_gateway', 'ews_whatsapp_settings', 'ews_whatsapp_approvals', 'ews_whatsapp_lid', 'ews_feature_whatsapp'],

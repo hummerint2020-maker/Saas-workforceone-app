@@ -48,6 +48,13 @@ trait EWS_Schedule_Planner_Trait {
 
     private function sp_people_store(){ return $this->services()->plannerPeople(); }
 
+    /** Each person's own number of office days a week, of those who have one; nobody while the planner is off (3.31.220). @return array<int,int> employee id => days */
+    private function sp_own_office_days(){
+        $out=[];
+        foreach($this->sp_enabled()?$this->sp_people_store()->all():[] as $id=>$r)if($r['office_days']!==null)$out[(int)$id]=(int)$r['office_days'];
+        return $out;
+    }
+
     /** The two types the planner fills with, and which saved statuses count as the office / home. @return array{office:string,home:string,office_statuses:list<string>,home_statuses:list<string>} */
     private function sp_types(){
         static $cache=null;

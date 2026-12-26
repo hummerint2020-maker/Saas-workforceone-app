@@ -63,6 +63,12 @@ final class ScheduleDayService
         return $out;
     }
 
+    /** Who has a day from $from to $to that was saved at $since ('Y-m-d H:i:s') or later (3.31.219). @return int[] employee ids */
+    public function changedSince(string $from, string $to, string $since): array
+    {
+        return $this->store->changedSince($from, $to, $since);
+    }
+
     /** @return object[] the active company holidays between the two days */
     public function companyHolidays(string $start, string $end): array
     {

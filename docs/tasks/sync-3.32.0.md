@@ -69,3 +69,47 @@ folder (`WFO_PRIVATE_DIR` when set).
 
 1. Is Announcements part of every plan, or only of the larger ones? HQ's plan screen does not list it yet, so today every company may turn it on.
 2. Two repositories with the same plugin drift again with each release. New features in one of them only, or this same merge after each release.
+
+# 3.32.1: the main version's 3.31.219 and 3.31.220
+
+Owner, 2026-12-26: carry on with the updates. WFplugin `main` at 9a9e902f, the two releases that were open when 3.32.0 was made. Nothing newer
+was open there. Merged the same way, with their history; the subscription work kept.
+
+| | Limited | Suspended | A plan can turn it off |
+|---|---|---|---|
+| Full month badge: the job that gives it | runs, as a Sign Out gives the other badges | no | with Achievements |
+| Office days report: open it, download its Excel file | yes | no: the app is closed (the file's action itself is an allowed export) | the site obeys it (`office_days`); HQ's plan screen does not list it yet |
+| Office days report: turn it on, give the permission | no | no | |
+
+- `office_days_on()` reads the loaded options, so it asks for the plan's lock itself, as Announcements does.
+- "No plan" had two Arabic meanings, one from each side: no package on the Subscription page, no schedule in the report. The Subscription page's
+  text now has a context, so each keeps its own.
+- No table change. Conflicts: version, readme, CHANGELOG, trait list, job list, golden `expected.json` (this release's own list), translations.
+
+The full month badge and a subscription that is not paid:
+
+- Limited on days 1 to 10 of a month: a clean month still gets its badge. Corrections are paused in limited mode, so a day that needed one is not
+  corrected in time, and the month closes on the 11th without it.
+- Suspended on days 1 to 10 and back later in that month: the badge comes late. Suspended for the whole month after: that badge is not given.
+- A working day while suspended has no Sign In, so nobody planned that day has a full month. Streaks are the same.
+
+## Found in the review of 3.32.1
+
+Fixed: the Features page wrote "enabled" to the Audit Log when the plan's lock arrived between opening the page and saving it (office days and
+Announcements). The three lines above and the two about HQ were made clearer.
+
+**Not fixed here, older than this merge:** on a hosted company site the Company Admin's changes on Roles & Permissions are not applied. The page says
+"saved" and shows the ticks (`ews_role_permissions`), but `tools/lockdown/wfo-lockdown.php` keeps `{prefix}user_roles` for the operator only, so
+the roles keep what they had, until the operator's own command line applies them. A permission given to one person by name works. It needs its own
+release: let the Company Admin write that option only when nothing but `ews_*` permissions on the plugin's own roles changes, with a test on a
+hosted site.
+
+**Agent test:** two checks of `tests/e2e_agent.py` failed on slow runners (once after #19, once here): the test killed the agent before it had
+saved the pid of what it started. They now wait for the pid. For the site script the agent handles a kill in that instant ("nopid"). For
+`check_site.py` it does not: the next cycle could start a second check beside the first and report the site's checks as failed. The site itself is
+not affected. Older than this merge, a few milliseconds wide, not fixed here.
+
+## Open for the owner (3.32.1)
+
+1. Office days joins question 1 above: every plan, or only the larger ones.
+2. The full month badge: should a company that was limited on days 1 to 10 get some days to correct the month after it pays?

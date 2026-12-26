@@ -15,6 +15,7 @@
  * @var array{attempts:int,attempt_days:int,alert:int,photo:int,photo_days:int,photo_viewers:string} $evidence  Settings\SignInEvidence (3.31.92)
  * @var array<string,mixed> $whatsapp  WhatsApp notifications (3.31.178): whatsapp_features_view()
  * @var array{on:bool,exposed:bool,roles_url:string} $announcements  announcements (3.31.205)
+ * @var bool $office_days  the office days report (3.31.220)
  * @var array<string,mixed> $leave_files  leave attachments (3.31.174): on, months, choices, can, exposed, leaves_url, roles_url
  * @var array<string,mixed> $planner      schedule planner (3.31.170): on, gemini, settings, key (none|set|unreadable), can, sodium, types_ok
  * @var array<string,mixed> $ai           AI on reports (3.31.172): reports, summary, settings, key, can, roles_url
@@ -405,6 +406,11 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
     <p class="description"><?php esc_html_e('From Google AI Studio (Get API key). Stored encrypted and never shown again. The free tier has a daily limit for each model, shared by the features below.', 'workforce-one'); ?></p>
     <?php if ($planner['key'] === 'set'): ?><p class="description"><?php /* translators: %s: a Gemini model name */ echo esc_html(sprintf(__('Model: %s. When Google no longer offers it to this key, the best one it offers is picked.', 'workforce-one'), $planner['model'])); ?></p><?php endif; ?></td></tr></table>
 </fieldset></div>
+
+<?php $mark('office_days'); ?><div class="wfo-feature-section" id="ews-office-days"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Office days report', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('In the employee app, under Reports: who owes office days, since when, and why. A day missing from the week, or late past the grace, is made up by an extra day in the office. It runs only when someone presses Run, for any period; nothing is saved and nobody is told. Off by default.', 'workforce-one'); ?> <?php esc_html_e('Who may see it:', 'workforce-one'); ?> <a href="<?php echo esc_url($announcements['roles_url']); ?>"><?php esc_html_e('Roles & Permissions', 'workforce-one'); ?></a></div></div>
+    <input type="hidden" name="office_days_present" value="1"><?php $switch('office_days_enabled', $office_days); ?>
+</div></div>
 
 <?php $mark('ai_reports'); ?><div class="wfo-feature-section" id="ews-ai-reports"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('AI on reports', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('Choose which provider interprets report questions and explains the figures calculated by the plugin.', 'workforce-one'); ?></div></div>

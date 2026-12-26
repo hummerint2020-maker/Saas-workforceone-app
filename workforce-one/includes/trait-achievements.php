@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-use WorkforceOne\Achievements\{BadgeArt,Builtin,Season,StreakRules};
+use WorkforceOne\Achievements\{BadgeArt,Builtin,MonthRules,Season,StreakRules};
 use WorkforceOne\Attendance\Lateness;
 
 trait EWS_Achievements_Trait {
@@ -108,19 +108,21 @@ trait EWS_Achievements_Trait {
     /**
      * What a profile in the app shows: the awards (null while the feature is off) and, once the first season has started, the same by year
      * (null before it and while the season is off: the plain list).
-     * @return array{rows:object[]|null,season:array{year:int,count:int,html:string}|null}
+     * The full months (3.31.219) have cards of their own: 'months' their HTML for the plain list, 'list' the badges beside them.
+     * @return array{rows:object[]|null,season:array{year:int,count:int,html:string}|null,list:object[],months:string}
      */
     private function profile_achievements($employee_id,$mine){
-        if(!$this->achievements_enabled())return ['rows'=>null,'season'=>null];
+        if(!$this->achievements_enabled())return ['rows'=>null,'season'=>null,'list'=>[],'months'=>''];
         $rows=$this->employee_achievements($employee_id);$today=current_time('Y-m-d');
         $art=(bool)$this->option('ews_achievements_art');
         foreach($rows as $a){
             [$a->name,$a->description]=$this->achievement_text($a);   // in the app; wp-admin stays English
             if($art)$a->art=BadgeArt::of((string)$a->slug,(string)$a->icon);   // the drawn badges (3.31.218): '' = its emoji
         }
-        if(!Season::active($today,$this->achievement_season_from()))return ['rows'=>$rows,'season'=>null];
+        $cards=$this->achievement_month_cards($rows,$employee_id,$mine,$today);
+        if(!Season::active($today,$this->achievement_season_from()))return ['rows'=>$rows,'season'=>null,'list'=>$cards?MonthRules::others($rows):$rows,'months'=>implode('',$cards)];
         $year=(int)Season::year($today);$by_year=Season::group($rows);
-        return ['rows'=>$rows,'season'=>['year'=>$year,'count'=>count($by_year[$year]??[]),'html'=>$this->render_template('app/achievements-season',['season_year'=>$year,'by_year'=>$by_year,'mine'=>(bool)$mine])]];
+        return ['rows'=>$rows,'list'=>[],'months'=>'','season'=>['year'=>$year,'count'=>count($by_year[$year]??[]),'html'=>$this->render_template('app/achievements-season',['season_year'=>$year,'by_year'=>$by_year,'mine'=>(bool)$mine,'month_cards'=>$cards])]];
     }
 
     /** What a person reads for a badge: a built-in one in their language, anything else as it was typed. @return array{0:string,1:string} name, description */
@@ -135,6 +137,7 @@ trait EWS_Achievements_Trait {
             'swap-10'=>[__('Team Supporter','workforce-one'),__('Completed 10 successful schedule swaps with teammates.','workforce-one')],
             'swap-25'=>[__('Collaboration Champion','workforce-one'),__('Completed 25 successful schedule swaps with teammates.','workforce-one')],
             'new-best'=>[__('New best','workforce-one'),__('A longer on-time streak than in the year before.','workforce-one')],
+            'month-full'=>[__('Full month','workforce-one'),__('A month with no late day and no absence.','workforce-one')],
         ]);
     }
 
@@ -162,8 +165,9 @@ trait EWS_Achievements_Trait {
     /**
      * @param string $day the day it was earned ('' = today): the award belongs to its year
      * @param (callable():array{0:string,1:string})|null $words the notice's title and text, in the receiver's language (null = the usual ones)
+     * @param string $month the month it belongs to, 'Y-m' ('' = a year's badge)
      */
-    private function award_achievement($employee_id,$achievement,$metric_value=0,$force=false,$skip_awarded_check=false,$day='',?callable $words=null){
+    private function award_achievement($employee_id,$achievement,$metric_value=0,$force=false,$skip_awarded_check=false,$day='',?callable $words=null,$month=''){
         if(!$this->achievements_enabled() && !$force)return false;
         global $wpdb;
         if(!$employee_id || !$achievement || (!$skip_awarded_check && $this->achievement_awarded($employee_id,(int)$achievement->id)))return false;
@@ -172,7 +176,7 @@ trait EWS_Achievements_Trait {
         $table=$wpdb->prefix.'ews_employee_achievements';
         $ok=$wpdb->insert($table,[
             'employee_id'=>(int)$employee_id,'achievement_id'=>(int)$achievement->id,
-            'earned_at'=>current_time('mysql'),'metric_value'=>(int)$metric_value,'period'=>Season::year($day!==''?$day:current_time('Y-m-d'))
+            'earned_at'=>current_time('mysql'),'metric_value'=>(int)$metric_value,'period'=>$month!==''?$month:Season::year($day!==''?$day:current_time('Y-m-d'))
         ],['%d','%d','%s','%d','%s']);
         if($ok===false){
             if(stripos((string)$wpdb->last_error,'Duplicate')!==false)return false;
@@ -192,16 +196,17 @@ trait EWS_Achievements_Trait {
             $this->notify($uid,'achievement',$title,$text,['entity_id'=>(int)$achievement->id,'url'=>add_query_arg('ews_view','profile',$this->app_home_url())]);
             if($switched)restore_previous_locale();
         }
-        $this->audit('achievement_earned','employee_achievement',$award_id,sprintf('%s earned %s (%s)',$emp->name,$achievement->name,$achievement->slug));
+        $this->audit('achievement_earned','employee_achievement',$award_id,sprintf('%s earned %s (%s)',$emp->name,$achievement->name,$achievement->slug).($month!==''?' '.$month:''));
         return true;
     }
 
-    /** The plan and the live Sign In / Out events of some people over some days, one read each. @return array{0:array<int,array<string,string>>,1:array<int,array<string,array<string,mixed>>>} */
+    /** The plan and the live Sign In / Out events of some people over some days, one read each. @return array{0:array<int,array<string,string>>,1:array<int,array<string,array<string,mixed>>>,2:bool} the last: one of the reads failed */
     private function achievement_days_read(array $ids,$start,$end){
         global $wpdb;
         $in=implode(',',array_map('absint',$ids));$plan=[];$events=[];
         // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the IN list holds integers only; tl_live() is a fixed condition
         foreach((array)$wpdb->get_results($wpdb->prepare("SELECT employee_id,work_date,status FROM {$this->schedule} WHERE employee_id IN ({$in}) AND work_date BETWEEN %s AND %s",$start,$end)) as $r)$plan[(int)$r->employee_id][(string)$r->work_date]=(string)$r->status;
+        $failed=$wpdb->last_error!=='';
         $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT employee_id,work_date,event_type,event_at FROM {$this->time_logs} WHERE employee_id IN ({$in}) AND work_date BETWEEN %s AND %s AND event_type IN ('sign_in','late_sign_in','sign_out')".$this->tl_live()." ORDER BY event_at ASC",$start,$end));
         // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
         foreach($rows as $r){
@@ -210,7 +215,7 @@ trait EWS_Achievements_Trait {
             elseif(empty($d['in'])){$d['in']=(string)$r->event_at;$d['late_event']=$r->event_type==='late_sign_in';}
             unset($d);
         }
-        return [$plan,$events];
+        return [$plan,$events,$failed || $wpdb->last_error!==''];
     }
 
     /**
@@ -337,6 +342,7 @@ trait EWS_Achievements_Trait {
         $eid=absint($employee_id);$day=(string)$day;$today=current_time('Y-m-d');
         $this->achievement_best_forget($eid,$day);   // before the switch: Achievements may be turned on again later
         if(!$this->achievements_enabled())return;
+        $this->achievement_after_saved(function()use($eid,$day){$this->achievement_month_corrected($eid,$day);},$eid);
         $working=array_map('intval',(array)$this->option('ews_working_days'));
         if(!$eid || !$working || !preg_match('/^\d{4}-\d\d-\d\d$/',$day) || $day>$today || !$this->achievement_definitions('attendance') || !$this->people_employee($eid,true) || !$this->employee_attendance_enabled($eid))return;
         $to=min(Season::lastDayWith($day,$today,$this->achievement_season_from()),gmdate('Y-m-d',strtotime($day.' 12:00:00 UTC')+369*DAY_IN_SECONDS));
@@ -418,18 +424,19 @@ trait EWS_Achievements_Trait {
         $result=[];
         if(!$employees)return $result;
 
-        $attendance_defs=[];$swap_defs=[];
+        $attendance_defs=[];$swap_defs=[];$month_id=0;
         foreach($defs as $d){
             $d->threshold=(int)$d->threshold;
             if($d->category==='attendance')$attendance_defs[]=$d;
             if($d->category==='collaboration')$swap_defs[]=$d;
+            if($d->slug===MonthRules::SLUG)$month_id=(int)$d->id;
         }
         usort($attendance_defs,function($a,$b){return (int)$a->threshold <=>(int)$b->threshold;});
         usort($swap_defs,function($a,$b){return (int)$a->threshold <=>(int)$b->threshold;});
 
         $ids=array_map(function($e){return (int)$e->id;},$employees);
         $id_map=array_fill_keys($ids,true);
-        $earned=[];
+        $earned=[];$months=[];   // a full month can be earned twelve times a year: each counts
         if($ids){
             // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- table names are the plugin's own, built from $wpdb->prefix; the IN list holds integers only
             $awards=$wpdb->get_results("SELECT employee_id,achievement_id,metric_value,earned_at FROM {$wpdb->prefix}ews_employee_achievements WHERE employee_id IN (".implode(',',array_map('absint',$ids)).")".$this->achievement_blocking_sql(current_time('Y-m-d'))." ORDER BY earned_at DESC,id DESC");
@@ -438,6 +445,7 @@ trait EWS_Achievements_Trait {
                 $eid=(int)$a->employee_id;$aid=(int)$a->achievement_id;
                 if(!isset($id_map[$eid]))continue;
                 if(!isset($earned[$eid]))$earned[$eid]=[];
+                if($aid===$month_id && isset($earned[$eid][$aid]))$months[$eid]=($months[$eid]??0)+1;
                 $earned[$eid][$aid]=['metric_value'=>(int)$a->metric_value,'earned_at'=>$a->earned_at];
             }
         }
@@ -464,7 +472,7 @@ trait EWS_Achievements_Trait {
             if(!$next_swap){foreach($swap_defs as $d){if(!isset($earned_for[(int)$d->id])){$next_swap=$d;break;}}}
 
             $result[$eid]=[
-                'employee'=>$employee,
+                'employee'=>$employee,'awards'=>count($earned_for)+($months[$eid]??0),
                 'attendance'=>[
                     'current'=>$attendance,
                     'target'=>$next_att?(int)$next_att->threshold:0,

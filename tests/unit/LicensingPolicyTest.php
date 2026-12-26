@@ -56,6 +56,15 @@ final class LicensingPolicyTest extends TestCase
         $this->assertFalse(CronPolicy::runs('ews_announce_send', 'blocked'));
     }
 
+    /** The main version's 3.31.219 and 3.31.220 (3.32.1, docs/tasks/sync-3.32.0.md). */
+    public function testTheMonthBadgeAndTheOfficeDaysReport(): void
+    {
+        foreach (['limited', 'blocked'] as $m) $this->assertTrue(Policy::allowsAction($m, 'ews_office_days_export'), $m);
+        $this->assertTrue(CronPolicy::runs('ews_achievements_month_tick', 'limited'), 'like the badges a Sign Out gives');
+        $this->assertFalse(CronPolicy::runs('ews_achievements_month_tick', 'blocked'));
+        $this->assertContains('office_days', \WorkforceOne\Licensing\FeatureLocks::knownFrom(['ews_feature_office_days']));
+    }
+
     /** Every admin-post action of the plugin is allowed or refused in limited mode on purpose: a new one that nobody decided on fails here. */
     public function testEveryActionWasDecided(): void
     {
