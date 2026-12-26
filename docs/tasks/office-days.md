@@ -60,3 +60,14 @@ a sheet of people and a sheet of days.
 active location has it off. Working days have no history. The grants code moves: its own commit.
 
 **Split:** 3.31.220 the rule, the screen, Excel and the permissions; 3.31.221 saving.
+
+### The owner's answers (2026-12-26)
+1. Trips, training and holidays lower the days asked for, as leave does.
+2. A week nobody planned is left out and shown as "no plan".
+3. An extra day in the same week pays the late day of that week.
+4. A person with their own number of office days is measured by it, shown beside the name; 0 = nothing asked.
+5. The first late day of a month is the first of the calendar month, also when it is before the chosen period.
+6. A saved result is deleted by whoever saved it or by someone with the whole-company permission; audited.
+7. Two releases: 3.31.220 the report, Excel and the permissions; 3.31.221 saving.
+
+Saved results are kept until someone deletes them, at most 50 a person (the architect's proposal, to confirm with 3.31.221).
