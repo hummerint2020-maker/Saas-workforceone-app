@@ -40,7 +40,8 @@ trait EWS_App_Layout_Trait {
             case 'dashboard': case 'schedule': case 'time': case 'vacation': case 'overtime': case 'tasks': case 'notifications': case 'profile': case 'presence': return true;
             case 'attendance': return $this->can('ews_manage_attendance');
             case 'employees': return $this->can('ews_manage_employees');
-            case 'reports': case 'attendance-insights': return $this->can('ews_view_reports');
+            case 'reports': return $this->can('ews_view_reports') || $this->office_days_allowed();   // someone with only the office days report (3.31.220) sees that tab alone
+            case 'attendance-insights': return $this->can('ews_view_reports');
             case 'people': case 'employee': return $this->can('ews_view_people') && !empty($profiles['enabled']);
             case 'polls': return $this->polls_available();
             case 'announcements': return $this->announce_view_allowed();
@@ -144,7 +145,8 @@ trait EWS_App_Layout_Trait {
     private function app_screens(){
         [$desktop,$mobile]=$this->app_navigation(false);
         $out=[];
-        foreach($mobile as $item)$out[]=['key'=>(string)$item['key'],'label'=>(string)$item['mobile_label'],'order'=>(int)$item['mobile_order']];
+        // Someone with only the office days report (3.31.220) opens Reports as a page: a screen of the native app's reports would have nothing for them.
+        foreach($mobile as $item)if($item['key']!=='reports' || $this->can('ews_view_reports'))$out[]=['key'=>(string)$item['key'],'label'=>(string)$item['mobile_label'],'order'=>(int)$item['mobile_order']];
         return $out;
     }
 

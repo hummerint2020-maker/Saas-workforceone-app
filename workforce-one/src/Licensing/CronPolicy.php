@@ -22,6 +22,7 @@ final class CronPolicy
         'ews_break_manager_escalation' => ['limited'],
         'ews_corrections_tick'         => ['limited'],                       // offline sign-outs, the sign-out reminder
         'ews_smart_nudges_tick'        => ['limited'],
+        'ews_achievements_month_tick'  => ['limited'],                       // like the badges a Sign Out gives: attendance goes on
         'ews_whatsapp_send'            => ['limited'],
         'ews_announce_send'            => ['limited'],                       // the rest of an announcement already being sent
         'ews_announce_tick'            => [],                                // planned ones, new employees, reminders

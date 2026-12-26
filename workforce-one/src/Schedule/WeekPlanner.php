@@ -195,9 +195,15 @@ final class WeekPlanner
                 if ($st !== null && self::kind($in, $st) === 'away') $away++;
             }
             $t = max(0, (int) $p['target']);
-            $out[$eid] = $n > 0 ? (int) floor($t * ($n - $away) / $n + 0.5) : 0;
+            $out[$eid] = self::share($t, $n, $away);
         }
         return $out;
+    }
+
+    /** A number of office days a week, in a week of $n working days of which someone is away on some: 3 days, away 2 of 5 → 2. */
+    public static function share(int $need, int $n, int $away): int
+    {
+        return $n > 0 ? (int) floor($need * ($n - $away) / $n + 0.5) : 0;
     }
 
     /** 'office' | 'home' | 'away' for a status. @param array<string,mixed> $in */

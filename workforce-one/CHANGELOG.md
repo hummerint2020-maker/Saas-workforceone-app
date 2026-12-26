@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.32.1
+### The main version's 3.31.219 and 3.31.220 (owner, 2026-12-26; docs/tasks/sync-3.32.0.md)
+Two features of WFplugin, both off by default: the full month badge and the office days report. Their entries are below.
+- Office days: a plan can turn it off, as Announcements. Its Excel file downloads in limited mode and while suspended, like every report.
+- The full month badge is given in limited mode too, as the other badges are: attendance goes on. Not while suspended.
+
 ## 3.32.0
 ### The main version's updates (3.31.197 to 3.31.218) in the SaaS version (owner, 2026-12-25; docs/tasks/sync-3.32.0.md)
 Every release of WFplugin since 19 December, with the subscription work kept. The two repositories used 3.31.197 to 3.31.202 for different
@@ -121,6 +127,40 @@ Off unless `WFO_HQ_URL` is set in wp-config.php. Without it nothing is registere
   site shows the answer as not verified.
 - Tests: `tests/unit/LicensingTokenTest.php` (including a licence made by HQ's own code, `tests/fixtures/licence-v1-vector.json`),
   `tests/unit/LicensingClientTest.php`, `tests/unit/LicensingViewTest.php`, `tests/e2e_licensing.py` (the page and the button too) with a fake HQ (`tests/e2e_licensing_mu.php`).
+## 3.31.220
+### Office days report (owner, 2026-12-25 and 26; docs/tasks/office-days.md)
+New switch, off by default (Features → Reports & AI): **Office days report**, a tab of the app's Reports.
+- So many days in the office a week. A day missing, or late past the grace, is owed as an extra office day, to be made up within some weeks; the
+  first late day of a month is not counted. The numbers (2 days, 4 weeks) are chosen before each run, and so are the period and the team.
+- **Run:** who owes days, since when, how long they have left and why, those past their time first; each person's weeks and days on a tap; Excel
+  with a sheet of people and a sheet of days. Nothing runs by itself, nothing is saved and nobody is told.
+- Leave, holidays, trips and training lower the days asked for, a week nobody planned is left out, and a person with their own number of office days
+  (Schedule planner) is measured by it.
+- **Who sees it:** two permissions on Roles & Permissions, their own team or the whole company, by role or for one person by name. At first the
+  administrators only. Someone with only this permission sees this report and no other.
+- It says so when a location does not refuse a Sign In from outside.
+
+### Internal
+- `src/Reports/OfficeDays.php`, `includes/trait-office-days.php`, `templates/app/report-office-days.php`. "Give ... to one person" on the Roles page
+  is shared with the announcements (`src/Support/PersonGrants.php`, `templates/admin/role-grants.php`). No schema change.
+
+## 3.31.219
+### Achievements: the full month badge (owner, 2026-12-24 and 25; docs/tasks/achievements-season.md)
+New switch, off by default: **Full month badge** (Achievements).
+- For a calendar month with no late day, no absence, no missing Sign In or Sign Out, and at least 10 worked days. Holidays, approved leave, business
+  trips and days with nothing planned do not lose it. The first month is January 2027.
+- **When:** from 9:00 on the 1st of the next month, with a notice. Until the end of the 10th a corrected day still
+  counts; after that the month is closed.
+  Turned on by the 10th, the month that has just ended still counts.
+- **In My Profile:** one card a year with its twelve months, the full ones filled. A colleague sees only the full ones. Each month counts as a
+  badge. In wp-admin, the employee's profile names the month of each one.
+- A badge that was given stays when a record is changed later; an administrator can delete it. Deleted by the 10th while the month is still
+  clean, it is given again the next day, as the delete dialog says.
+
+### Internal
+- `src/Achievements/MonthRules.php`, `includes/trait-achievements-month.php`, `templates/app/achievements-month.php`; hourly job
+  `ews_achievements_month_tick`, only while the switch is on. The award's `period` is the month (`2027-01`). No schema change.
+
 ## 3.31.218
 ### Achievements: how far, beat your best, drawn badges (owner, 2026-12-24 and 25; docs/tasks/achievements-season.md)
 Three new switches on the Achievements page, each off by default and working alone:

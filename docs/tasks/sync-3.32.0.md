@@ -69,3 +69,19 @@ folder (`WFO_PRIVATE_DIR` when set).
 
 1. Is Announcements part of every plan, or only of the larger ones? HQ's plan screen does not list it yet, so today every company may turn it on.
 2. Two repositories with the same plugin drift again with each release. New features in one of them only, or this same merge after each release.
+
+# 3.32.1: the main version's 3.31.219 and 3.31.220
+
+Owner, 2026-12-26: carry on with the updates. WFplugin `main` at 9a9e902f, the two releases that were open when 3.32.0 was made. Nothing newer
+was open there. Merged the same way, with their history; the subscription work kept.
+
+| | Limited | Suspended | A plan can turn it off |
+|---|---|---|---|
+| Full month badge: the job that gives it | runs, as a Sign Out gives the other badges | no | with Achievements |
+| Office days report: open it, download its Excel file | yes | the page no, the file yes (an export) | yes (`office_days`) |
+| Office days report: turn it on, give the permission | no | no | |
+
+- `office_days_on()` reads the loaded options, so it asks for the plan's lock itself, as Announcements does.
+- "No plan" had two Arabic meanings, one from each side: no package on the Subscription page, no schedule in the report. The Subscription page's
+  text now has a context, so each keeps its own.
+- No table change. Conflicts: version, readme, CHANGELOG, trait list, job list, golden `expected.json` (this release's own list), translations.

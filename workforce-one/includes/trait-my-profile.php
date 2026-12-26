@@ -105,7 +105,7 @@ trait EWS_My_Profile_Trait {
             'week'=>$week,'recent'=>$this->my_profile_recent($eid,$today),'year'=>$year,'leave_balances'=>$leave_balances,
             'year_card'=>$this->achievement_year_card($emp,$achievements['rows']),   // Year in review (3.31.217): '' while off
             'achievements_progress'=>$this->achievement_progress($emp,$achievements['rows']),   // the road to the next badge (3.31.218): '' while off
-            'achievements'=>$achievements['rows'],'achievements_season'=>$achievements['season'],
+            'achievements'=>$achievements['rows'],'achievements_season'=>$achievements['season'],'achievements_list'=>$achievements['list'],'achievements_months'=>$achievements['months'],
             'display_image'=>$image_type==='photo'&&$image_url?$image_url:($image_type==='avatar'?$avatar_url:''),
             'initials'=>$initials!==''?$initials:'ME',
             'catalog'=>$catalog,'avatar_urls'=>$avatar_urls,'avatar_key'=>$avatar_key,

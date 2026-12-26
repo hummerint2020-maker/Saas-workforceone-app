@@ -41,9 +41,9 @@ trait EWS_Permissions_Trait {
             ];
         }
 
-    /** What the Roles page lists and saves: with announcements made once on this site (3.31.205), its two permissions first. They are not in permission_defs(): having one must not open wp-admin. */
+    /** What the Roles page lists and saves: with announcements made once on this site (3.31.205), its two permissions first, and the office days report's (3.31.220). They are not in permission_defs(): having one must not open wp-admin. */
     private function role_permission_defs(){
-            return array_merge($this->option('ews_announcements_made')?$this->announce_permission_defs():[],$this->permission_defs());
+            return array_merge($this->option('ews_announcements_made')?$this->announce_permission_defs():[],$this->option('ews_office_days_made')?$this->office_days_permission_defs():[],$this->permission_defs());
         }
 
     private function role_defs(){

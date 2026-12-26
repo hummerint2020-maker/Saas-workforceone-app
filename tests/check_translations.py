@@ -22,9 +22,11 @@ for po_path in glob.glob(ROOT + '/*.po'):
     if '#, fuzzy' in po:
         problems.append(f'{po_path}: contains fuzzy entries')
     for msgid, msgstrs, _ in entries(po):
-        for t in msgstrs:
+        for form, t in enumerate(msgstrs):
             if not t:
                 problems.append(f'{po_path}: untranslated: {msgid[:80]}')
+            elif len(msgstrs) == 6 and form in (1, 2) and not PH.findall(t) and len(PH.findall(msgid)) == 1:
+                pass  # Arabic's "one" and "two" say the number themselves: a day, two days
             elif sorted(PH.findall(t)) != sorted(PH.findall(msgid)):
                 problems.append(f'{po_path}: placeholder mismatch: {msgid[:80]}')
 

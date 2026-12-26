@@ -29,6 +29,7 @@ npx rtlcss@4 assets/css/app-people.css assets/css/app-people-rtl.css
 npx rtlcss@4 assets/css/app-requests-waiting.css assets/css/app-requests-waiting-rtl.css
 npx rtlcss@4 assets/css/app-approvals-overdue.css assets/css/app-approvals-overdue-rtl.css
 npx rtlcss@4 assets/css/app-announcements.css assets/css/app-announcements-rtl.css
+npx rtlcss@4 assets/css/app-office-days.css assets/css/app-office-days-rtl.css
 npx rtlcss@4 assets/css/app-attendance.css assets/css/app-attendance-rtl.css
 npx rtlcss@4 assets/css/app-attendance-compact.css assets/css/app-attendance-compact-rtl.css
 npx rtlcss@4 assets/css/app-reports.css assets/css/app-reports-rtl.css

@@ -134,7 +134,7 @@ check('...an admin save is refused, back with wfo_sub=limited', gate(adm, 'ews31
       and q("SELECT COUNT(*) AS n FROM {p}ews_employees")[0]['n'] == n_emp)
 for a in ['ews_leave_request', 'ews_overtime_request', 'ews_correction_request', 'ews_features_save', 'ews31_att_single', 'ews_announce_send', 'ews_announce_pause', 'ews_brand_new_action']:
     check('...refused in limited: %s' % a, gate(emp if 'request' in a else adm, a) == 'refused')
-for a in ['ews31_time_event', 'ews_break_start', 'ews_break_resume', 'ews31_report_download', 'ews31_time_csv', 'ews_notification_read', 'ews_profile_password_change', 'ews_license_refresh', 'ews_announce_confirm', 'ews_announce_export']:
+for a in ['ews31_time_event', 'ews_break_start', 'ews_break_resume', 'ews31_report_download', 'ews31_time_csv', 'ews_notification_read', 'ews_profile_password_change', 'ews_license_refresh', 'ews_announce_confirm', 'ews_announce_export', 'ews_office_days_export']:
     check('...passes in limited: %s' % a, gate(emp if a in ('ews31_time_event', 'ews_break_start', 'ews_break_resume', 'ews_notification_read', 'ews_profile_password_change') else adm, a) == 'passed')
 for a in (' ews31_employee_save', '<b></b>ews31_employee_save', '%41ews31_employee_save', '\tews31_employee_save'):
     check('...a disguised action name is judged as core reads it: %r' % a, gate(adm, a) == 'refused')
@@ -284,6 +284,14 @@ hq_says(mode='full', status='active', features={'tasks': True, 'announcements': 
 check('...off when the plan does not', js(AN_ON) is False)
 hq_says(mode='full', status='active', features={'tasks': True, 'announcements': True})
 check('...and back with the plan', js(AN_ON) is True)
+# The office days report reads them the same way (3.32.1).
+od_before = js("echo wp_json_encode(get_option('ews_feature_office_days',null));")
+atexit.register(lambda: php("delete_option('ews_feature_office_days');" if od_before is None else "update_option('ews_feature_office_days',%s,true);" % json.dumps(od_before)))
+php("update_option('ews_feature_office_days',1,true);")
+OD_ON = AN_ON.replace('announce_on', 'office_days_on')
+check('office days report: on while the plan has it', js(OD_ON) is True)
+hq_says(mode='full', status='active', features={'tasks': True, 'office_days': False})
+check('...off when the plan does not', js(OD_ON) is False)
 hq_says(mode='limited', status='past_due')
 php("delete_option('ews_announce_drafts_paused'); do_action('ews_privacy_cleanup');")
 check('...limited: no draft is deleted, and the week starts again after it', js("echo (int)get_option('ews_announce_drafts_paused');") > 0 or not js("echo wp_json_encode((bool)$wpdb->get_var(\"SHOW TABLES LIKE '{$wpdb->prefix}ews_announcements'\"));"))

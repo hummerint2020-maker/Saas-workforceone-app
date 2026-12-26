@@ -216,7 +216,7 @@ if ($done === 'wait' && (int) $v['retry_until'] > 0) {
                 <dt><?php esc_html_e('Subscription status', 'workforce-one'); ?></dt><dd><?php echo esc_html($word($statuses, (string) $licence['status'])); ?></dd>
                 <dt><?php esc_html_e('Plan', 'workforce-one'); ?></dt><dd><?php
                     if ($licence['plan'] === null || (string) $licence['plan'] === '') {
-                        esc_html_e('No plan', 'workforce-one');
+                        echo esc_html_x('No plan', 'subscription', 'workforce-one');
                     } else {
                         /* translators: 1: plan name, 2: plan version number */
                         echo esc_html(sprintf(__('%1$s · version %2$d', 'workforce-one'), (string) $licence['plan'], (int) $licence['plan_version']));

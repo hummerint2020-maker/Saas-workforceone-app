@@ -139,37 +139,14 @@ trait EWS_Announcements_Trait {
     /** @return array<string,mixed>|null null while off */
     private function announce_grants_view(){
         if(!$this->announce_on())return null;
-        $grants=Grants::clean($this->option('ews_announce_grants'));
-        $people=$this->people_by_ids(array_keys($grants));
-        $names=$this->people_department_names();$tree=$grants?$this->org_tree():null;
-        $rows=[];
-        foreach($grants as $id=>$l){
-            $p=$people[$id]??null;
-            if(!$p)continue;
-            $under=$tree->underCount($id);
-            $rows[]=['id'=>$id,'name'=>(string)$p->name,'left'=>!(int)($p->active??1),'dept'=>$names[(int)($p->department_id??0)]??'','under'=>$under,'level'=>$l];
-        }
-        usort($rows,function($a,$b){return strcasecmp($a['name'],$b['name']);});
-        $list=[];
-        foreach((array)$this->people_active_list() as $e)if(!isset($grants[(int)$e->id]))$list[]=Picker::label((string)$e->name,(int)$e->id);
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the message after saving
-        return ['rows'=>$rows,'list'=>$list,'bad'=>isset($_GET['announce_bad'])];
+        return $this->person_grants_view(Grants::clean($this->option('ews_announce_grants')),'announce_bad');
     }
 
     /** Saved with the Roles form, only while on. @param array<string,mixed> $post unslashed @return array<string,string> extra query args */
     private function announce_grants_save(array $post){
         if(!$this->announce_on() || !isset($post['announce_grants_present']))return [];
-        $now=Grants::clean($this->option('ews_announce_grants'));
-        $add=Picker::parse((string)($post['announce_add']??''));
-        $bad=$add<0 || ($add>0 && !$this->people_active_id($add));
-        $new=Grants::fromPost($now,$post['announce_grants']??[],$bad?0:$add,sanitize_key((string)($post['announce_add_level']??'')));
-        if($new!==$now){
-            update_option('ews_announce_grants',$new,true);
-            $names=$this->people_names_by_ids(array_keys($new+$now));$t=[];
-            foreach($new+$now as $id=>$x)if(($new[$id]??'')!==($now[$id]??''))$t[]=($names[$id]??'#'.$id).': '.($now[$id]??'none').' → '.($new[$id]??'none');
-            $this->audit('announce_grant_update','role',0,'Announcements: '.implode('; ',$t));
-        }
-        return $bad?['announce_bad'=>'1']:[];
+        return $this->person_grants_save($post,'announce',Grants::clean($this->option('ews_announce_grants')),function($now,$posted,$add,$level){return Grants::fromPost($now,$posted,$add,$level);},
+            function($new){update_option('ews_announce_grants',$new,true);},'announce_grant_update','Announcements');
     }
 
     /* ------------------------------------------------------------------ Feature Configuration */

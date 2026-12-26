@@ -38,6 +38,7 @@ trait EWS_Reports_Trait {
 
     /** Employee app → Reports: the Report Center shell (shared filters) around the chosen report. */
     private function reports_content(){
+        if($this->office_days_tab())return $this->office_days_content();   // Office days (3.31.220): only while on, chosen or the only one this person may open
         if(!$this->can('ews_view_reports'))return $this->ews_empty_state('Reports unavailable','You do not have permission to view reports.');
         [$s,$e]=$this->period();
         $catalog=$this->report_catalog();
@@ -52,6 +53,7 @@ trait EWS_Reports_Trait {
         };
         $quick=$this->report_quick_ranges();
         $tabs=[];foreach($catalog as $key=>$c)$tabs[$key]=['title'=>$c[0],'hint'=>$c[1],'url'=>$url(['report_type'=>$key,'report_page'=>1])];
+        if($this->office_days_allowed())$tabs['office-days']=$this->office_days_tab_link();
         $quick_urls=[];$range='';
         foreach($quick as $key=>[$label,$qs,$qe]){$active=$s===$qs&&$e===$qe;if($active&&$range==='')$range=$key;if($key==='next_two_weeks'&&$type!=='capacity')continue;$quick_urls[$label]=['url'=>$url(['start'=>$qs,'end'=>$qe,'report_page'=>1]),'active'=>$active];}
         // Saved views (per user): open with their filters; a quick range opens on today's period.
@@ -224,7 +226,8 @@ trait EWS_Reports_Trait {
         wp_safe_redirect($this->app_return_url('reports'));exit;
     }
 
-    private function report_team_context(){
+    /** Every active team and who is in it, whoever asks. @return array{0:array<string,string>,1:array<int,string[]>,2:object[],3:array<string,string>} names, names by employee, the teams, their tables */
+    private function report_teams_all(){
         global $wpdb;
         $this->ensure_teams_schema();
         $t=$this->team_tables();
@@ -235,6 +238,12 @@ trait EWS_Reports_Trait {
         $team_map=[];foreach((array)$teams as $tm)$team_map[(int)$tm->id]=(string)$tm->name;
         foreach((array)$members as $m){$eid=(int)$m->employee_id;$tid=(int)$m->team_id;if(isset($team_map[$tid]))$team_names_by_emp[$eid][]=$team_map[$tid];}
         foreach($team_names_by_emp as $eid=>$names)$team_names_by_emp[$eid]=array_values(array_unique($names));
+        return [$team_options,$team_names_by_emp,(array)$teams,$t];
+    }
+
+    private function report_team_context(){
+        global $wpdb;
+        [$team_options,$team_names_by_emp,$teams,$t]=$this->report_teams_all();
         if(!current_user_can('manage_options')){
             $dept=(int)$this->current_department_id();
             if(!$dept){$team_options=[];$team_names_by_emp=[];}

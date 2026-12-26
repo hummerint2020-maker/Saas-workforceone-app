@@ -284,6 +284,8 @@
         "attendance_compact_enabled",
         "attendance_hide_days_enabled",
         "company_leave_dates",
+        "schedule_office_types",
+        "sp_own_office_days",
         "om_cfg",
         "week_lock_changes_on",
         "om_settings",
@@ -334,6 +336,7 @@
         "leave_type_enabled",
         "attendance_page_cards",
         "shift_prime_people",
+        "shift_periods_of",
         "schedule_table_name",
         "swap_notice_text",
         "sc_enabled",
@@ -461,6 +464,7 @@
         "branch_days",
         "branch_settings",
         "branch_locations",
+        "locations_not_enforced",
         "branch_choices",
         "branch_main_id",
         "branch_other_ids_bulk",
@@ -1228,6 +1232,7 @@
         "achievements-admin",
         "achievements-year",
         "achievements-progress",
+        "achievements-month",
         "recognition",
         "engagement-admin",
         "polls"
@@ -1250,6 +1255,8 @@
         "achievement_progress",
         "achievement_best_on",
         "achievement_best_forget",
+        "achievement_month_label",
+        "achievement_month_on",
         "achievement_evaluate_swap_acceptance",
         "achievement_evaluate_swap_milestones"
       ]
@@ -1258,6 +1265,7 @@
       "label": "Reports",
       "traits": [
         "reports",
+        "office-days",
         "ai-reports",
         "ai-reports-requests",
         "ai-reports-schedule",
@@ -1266,6 +1274,15 @@
       "tables": [],
       "api": [
         "report_xlsx_from_table",
+        "office_days_on",
+        "office_days_allowed",
+        "office_days_tab",
+        "office_days_permission_defs",
+        "office_days_role_defaults",
+        "office_days_hidden_caps",
+        "office_days_grants_view",
+        "office_days_grants_save",
+        "office_days_features_save",
         "ais_card"
       ]
     },

@@ -108,6 +108,13 @@ final class MemoryScheduleDayStore implements ScheduleDayStore
         return array_values(array_filter($this->rows, function ($r) use ($from, $to) { return $r->work_date >= $from && $r->work_date <= $to; }));
     }
 
+    public function changedSince(string $from, string $to, string $since): array
+    {
+        $out = [];
+        foreach ($this->rowsBetween($from, $to) as $r) if ((string) ($r->updated_at ?? '') >= $since) $out[(int) $r->employee_id] = (int) $r->employee_id;
+        return array_values($out);
+    }
+
     public function rowsOnDates(array $dates): array
     {
         $out = array_values(array_filter($this->rows, function ($r) use ($dates) { return in_array($r->work_date, $dates, true); }));

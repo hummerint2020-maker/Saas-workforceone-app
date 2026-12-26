@@ -7,8 +7,10 @@
  * @var int $season_year
  * @var array<int,object[]> $by_year newest year first
  * @var bool $mine
+ * @var array<int,string> $month_cards year => the card of its full months, HTML of templates/app/achievements-month.php
  */
 if (!defined('ABSPATH')) exit;
+use WorkforceOne\Achievements\MonthRules;
 $list = static function (array $rows): void {
     echo '<ul class="wfo-profile-achievements">';
     foreach ($rows as $a) {
@@ -17,12 +19,15 @@ $list = static function (array $rows): void {
     }
     echo '</ul>';
 };
-if (!empty($by_year[$season_year])) $list($by_year[$season_year]);
-else echo '<p class="wfo-profile-empty">' . esc_html($mine ? __('A new season has started. Your first badge of the year will appear here.', 'workforce-one') : __('No achievements earned yet.', 'workforce-one')) . '</p>';
+$own = MonthRules::others($by_year[$season_year] ?? []);
+echo $month_cards[$season_year] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in its template
+if ($own) $list($own);
+elseif (empty($month_cards[$season_year])) echo '<p class="wfo-profile-empty">' . esc_html($mine ? __('A new season has started. Your first badge of the year will appear here.', 'workforce-one') : __('No achievements earned yet.', 'workforce-one')) . '</p>';
 foreach ($by_year as $y => $rows):
     if ($y === $season_year) continue; ?>
 <details class="wfo-ach-year">
-    <summary><span><?php echo esc_html(sprintf(/* translators: 1: a year, 2: number of badges */ _n('%1$s badges (%2$d)', '%1$s badges (%2$d)', count($rows), 'workforce-one'), (string) $y, count($rows))); ?></span><span class="wfo-ach-year-icons" aria-hidden="true"><?php foreach (array_slice($rows, 0, 5) as $a) echo '<span>' . (!empty($a->art) ? $a->art : esc_html($a->icon)) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- BadgeArt, fixed markup ?></span></summary>
-    <?php $list($rows); ?>
+    <summary><span><?php echo esc_html(sprintf(/* translators: 1: a year, 2: number of badges */ _n('%1$s badges (%2$d)', '%1$s badges (%2$d)', count($rows), 'workforce-one'), (string) $y, count($rows))); ?></span><span class="wfo-ach-year-icons" aria-hidden="true"><?php foreach (array_slice(MonthRules::once($rows), 0, 5) as $a) echo '<span>' . (!empty($a->art) ? $a->art : esc_html($a->icon)) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- BadgeArt, fixed markup ?></span></summary>
+<?php if (!empty($month_cards[$y])) echo $month_cards[$y]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in its template ?>
+    <?php if (MonthRules::others($rows)) $list(MonthRules::others($rows)); ?>
 </details>
 <?php endforeach; ?>

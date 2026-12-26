@@ -3,6 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 use WorkforceOne\Settings\NotificationSettings;
 use WorkforceOne\Settings\RolePermissions;
+use WorkforceOne\Support\Picker;
 
 /**
  * wp-admin "Roles & Permissions" and "Notification Settings".
@@ -21,7 +22,7 @@ trait EWS_Settings_Pages_Trait {
             $role=get_role($slug);
             $current=$role?(array)$role->capabilities:[];
             foreach(array_keys($this->role_permission_defs()) as $cap){
-                $matrix[$slug][$cap]=RolePermissions::desired(is_array($saved[$slug]??null)?$saved[$slug]:null,$current,$cap,in_array($cap,$def['caps'],true) || in_array($cap,$this->announce_role_defaults()[$slug]??[],true));
+                $matrix[$slug][$cap]=RolePermissions::desired(is_array($saved[$slug]??null)?$saved[$slug]:null,$current,$cap,in_array($cap,$def['caps'],true) || in_array($cap,$this->announce_role_defaults()[$slug]??[],true) || in_array($cap,$this->office_days_role_defaults()[$slug]??[],true));
             }
         }
         return $matrix;
@@ -59,10 +60,11 @@ trait EWS_Settings_Pages_Trait {
         if(!$this->can('ews_manage_roles'))wp_die('Access denied');
         // The AI permissions show only while an AI feature is on (3.31.172): with both off the page is as before.
         $this->print_template('admin/roles',[
-            'roles'=>$this->role_defs(),'permissions'=>array_diff_key($this->role_permission_defs(),array_flip(array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps(),$this->announce_hidden_caps()))),'matrix'=>$this->roles_matrix(),
+            'roles'=>$this->role_defs(),'permissions'=>array_diff_key($this->role_permission_defs(),array_flip(array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps(),$this->announce_hidden_caps(),$this->office_days_hidden_caps()))),'matrix'=>$this->roles_matrix(),
             'saved'=>'saved'===sanitize_key(wp_unslash($_GET['roles_notice']??'')),
             'error'=>'lockout'===sanitize_key(wp_unslash($_GET['roles_error']??''))?'You cannot remove "Manage Roles & Permissions" from every role you hold: you would lose access to this page. Ask a WordPress administrator to make that change.':null,
             'post_url'=>admin_url('admin-post.php'),'announce'=>$this->announce_grants_view(),   // announcements (3.31.205): null while off
+            'office_days'=>$this->office_days_grants_view(),   // the office days report (3.31.220): null while off
         ]);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
@@ -72,7 +74,7 @@ trait EWS_Settings_Pages_Trait {
         check_admin_referer('ews31_roles_save');
         $matrix=RolePermissions::fromPost(map_deep(wp_unslash($_POST['roles']??[]),'sanitize_text_field'),array_keys($this->role_defs()),array_keys($this->role_permission_defs()));
         // Permissions not on the page (the AI ones while both AI features are off) keep what they are.
-        $hidden=array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps(),$this->announce_hidden_caps());   // and See leave attachments, announcements while those are off
+        $hidden=array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps(),$this->announce_hidden_caps(),$this->office_days_hidden_caps());   // and See leave attachments, announcements while those are off
         if($hidden){$now=$this->roles_matrix();foreach($matrix as $slug=>$caps)foreach($hidden as $cap)$matrix[$slug][$cap]=!empty($now[$slug][$cap]);}
         $page=admin_url('admin.php?page=ews31-roles');
         if(RolePermissions::locksOut($matrix,(array)wp_get_current_user()->roles,current_user_can('manage_options'))){
@@ -81,7 +83,49 @@ trait EWS_Settings_Pages_Trait {
         $this->roles_apply($matrix);
         $this->audit('roles_permissions_update','role',0,'Updated EWS role permissions');
         $page=add_query_arg($this->announce_grants_save(wp_unslash($_POST)),$page);   // one person's announcements permission (3.31.205): only while on
+        $page=add_query_arg($this->office_days_grants_save(wp_unslash($_POST)),$page);
         wp_safe_redirect(add_query_arg('roles_notice','saved',$page));exit;
+    }
+
+    /**
+     * "Give ... to one person" on the Roles page (3.31.205 announcements; 3.31.220 also the office days report): the people who have it and
+     * those it can be given to. View: templates/admin/role-grants.php.
+     * @param array<int,string> $grants employee id => level @param string $bad the query key that says the added person was not found
+     * @return array<string,mixed>
+     */
+    private function person_grants_view(array $grants,$bad){
+        $people=$this->people_by_ids(array_keys($grants));
+        $names=$this->people_department_names();$tree=$grants?$this->org_tree():null;
+        $rows=[];
+        foreach($grants as $id=>$l){
+            $p=$people[$id]??null;
+            if(!$p)continue;
+            $under=$tree->underCount($id);
+            $rows[]=['id'=>$id,'name'=>(string)$p->name,'left'=>!(int)($p->active??1),'dept'=>$names[(int)($p->department_id??0)]??'','under'=>$under,'level'=>$l];
+        }
+        usort($rows,function($a,$b){return strcasecmp($a['name'],$b['name']);});
+        $list=[];
+        foreach((array)$this->people_active_list() as $e)if(!isset($grants[(int)$e->id]))$list[]=Picker::label((string)$e->name,(int)$e->id);
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the message after saving
+        return ['rows'=>$rows,'list'=>$list,'bad'=>isset($_GET[$bad])];
+    }
+
+    /**
+     * Saves that box. @param array<string,mixed> $post unslashed @param string $prefix of its fields @param array<int,string> $now
+     * @param callable(array<int,string>,mixed,int,string):array<int,string> $merge @param callable(array<int,string>):void $save
+     * @return array<string,string> extra query args
+     */
+    private function person_grants_save(array $post,$prefix,array $now,callable $merge,callable $save,$action,$label){
+        $add=Picker::parse((string)($post[$prefix.'_add']??''));
+        $bad=$add<0 || ($add>0 && !$this->people_active_id($add));
+        $new=$merge($now,$post[$prefix.'_grants']??[],$bad?0:$add,sanitize_key((string)($post[$prefix.'_add_level']??'')));
+        if($new!==$now){
+            $save($new);
+            $names=$this->people_names_by_ids(array_keys($new+$now));$t=[];
+            foreach($new+$now as $id=>$x)if(($new[$id]??'')!==($now[$id]??''))$t[]=($names[$id]??'#'.$id).': '.($now[$id]??'none').' → '.($new[$id]??'none');
+            $this->audit($action,'role',0,$label.': '.implode('; ',$t));
+        }
+        return $bad?[$prefix.'_bad'=>'1']:[];
     }
 
     /* ------------------------------------------------------------------ notifications */

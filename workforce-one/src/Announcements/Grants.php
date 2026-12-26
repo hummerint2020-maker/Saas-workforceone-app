@@ -3,6 +3,8 @@ namespace WorkforceOne\Announcements;
 
 if (!defined('ABSPATH')) exit;
 
+use WorkforceOne\Support\PersonGrants;
+
 /**
  * "Give announcements to one person" (Roles & Permissions): employee id => what they may do, whatever their role is.
  * all | team: whom they may write to; manage: change the times of, pause or cancel anyone's; or both (team_manage, all_manage).
@@ -16,10 +18,7 @@ final class Grants
     /** @param mixed $saved @return array<int,string> */
     public static function clean($saved): array
     {
-        $out = [];
-        foreach (is_array($saved) ? $saved : [] as $id => $l) if ((int) $id > 0 && in_array($l, self::LEVELS, true)) $out[(int) $id] = $l;
-        ksort($out);
-        return $out;
+        return PersonGrants::clean($saved, self::LEVELS);
     }
 
     /**
@@ -29,15 +28,7 @@ final class Grants
      */
     public static function fromPost(array $now, $posted, int $add, string $addLevel): array
     {
-        $out = self::clean($now);
-        foreach (is_array($posted) ? $posted : [] as $id => $l) {
-            if (!isset($out[(int) $id])) continue;
-            if ($l === 'remove') unset($out[(int) $id]);
-            elseif (in_array($l, self::LEVELS, true)) $out[(int) $id] = $l;
-        }
-        if ($add > 0) $out[$add] = in_array($addLevel, self::LEVELS, true) ? $addLevel : 'team';
-        ksort($out);
-        return $out;
+        return PersonGrants::fromPost($now, $posted, $add, $addLevel, self::LEVELS, 'team');
     }
 
     /** The higher of a role's ticks and a person's own grant. */

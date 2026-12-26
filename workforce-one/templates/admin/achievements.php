@@ -12,6 +12,8 @@
  * @var bool $progress_on             progress to the next badge (3.31.218)
  * @var bool $best_on                 Beat your best
  * @var bool $art_on                  the drawn badges
+ * @var bool $month_on                the full month badge (3.31.219)
+ * @var string $month_from            its first month (what it would be, while it is off)
  * @var string $search
  * @var string $progress_type          all | attendance | swap
  * @var array{tracked:int,near:int,earned:int} $stats
@@ -61,6 +63,8 @@ $cell = static function ($p, string $remaining_label, string $complete_label) {
         <p style="margin:14px 0 0"><label><input type="checkbox" name="achievements_beat_best" value="1" <?php checked($best_on); ?>> <strong>Beat your best</strong></label><br><span class="wfo-ach-muted">The employee's own longest streak of the year before, as a number to beat: one badge and one notice a year. Shown when it was 5 days or more. Works while the Yearly season is on.<?php if ($best_on && !$season): ?> <strong>Waiting: the Yearly season is off.</strong><?php elseif ($best_on && $season_from > (int) current_time('Y')): ?> <strong>Starts with season <?php echo (int) $season_from; ?>.</strong><?php endif; ?></span></p>
         <input type="hidden" name="art_shown" value="1">
         <p style="margin:14px 0 0"><label><input type="checkbox" name="achievements_art" value="1" <?php checked($art_on); ?>> <strong>Drawn badges</strong></label><br><span class="wfo-ach-muted">Pictures in place of the emoji for the built-in badges, in the employee app. Badges you give by hand keep their emoji.</span></p>
+        <input type="hidden" name="full_month_shown" value="1">
+        <p style="margin:14px 0 0"><label><input type="checkbox" name="achievements_full_month" value="1" <?php checked($month_on); ?>> <strong>Full month badge</strong></label><br><span class="wfo-ach-muted">For a month with no late day, no absence and at least 10 worked days. Holidays, approved leave and business trips do not lose it. Given from 9:00 on the 1st of the next month; a day corrected by the 10th still counts. First month: <?php echo esc_html($month_from); ?>.</span></p>
         <p><button class="button button-primary">Save Achievement Settings</button></p>
     </form>
 </div>
