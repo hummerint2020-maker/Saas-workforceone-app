@@ -115,6 +115,10 @@ jobs:
           wp config set --path="$WP" WORKFORCE_ONE_API_ALLOW_HTTP "empty(\$_SERVER['HTTP_X_E2E_REQUIRE_HTTPS'])" --raw
           wp core install --path="$WP" --url=http://127.0.0.1:8080 --title=CI --admin_user=admin --admin_password=admin --admin_email=ci@example.com --skip-email
           wp rewrite structure '/%postname%/' --path="$WP"
+          # WordPress's login page empties the password box 200 ms after it loads (its autofocus script), so a browser test that had already
+          # typed it could not sign in: the box is required, and nothing was sent.
+          mkdir -p "$WP/wp-content/mu-plugins"
+          echo "<?php add_filter('enable_login_autofocus', '__return_false');" > "$WP/wp-content/mu-plugins/ci-login-autofocus.php"
           ln -s "$GITHUB_WORKSPACE/workforce-one" "$WP/wp-content/plugins/workforce-one"
       - name: Activate plugin (schema install on MySQL)
         run: |
