@@ -1,0 +1,74 @@
+/* Employee app → Reports → Office days (3.31.220, templates/app/report-office-days.php), over app-reports.css. Theme variables only, so the dark
+   theme needs nothing of its own. assets/css/app-office-days-rtl.css is generated with rtlcss (assets/css/README.md). */
+.wfo-app .wfo-od .wfo-report-filters .wfo-od-sub{text-align:start}
+.wfo-od-go{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.wfo-app .wfo-od .wfo-od-check{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:14px;font-weight:500;color:var(--wfo-ink);cursor:pointer}
+.wfo-app .wfo-od .wfo-od-check input{width:20px;height:20px;flex:0 0 auto;margin:0;accent-color:var(--wfo-pri)}
+.wfo-app .wfo-od .wfo-od-go .wfo-report-btn{flex:0 1 200px;background:var(--wfo-pri)}
+.wfo-app .wfo-od .wfo-od-note{padding:12px 14px;border-radius:var(--wfo-r-ctl);background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#8A4F00);font-size:14px;line-height:1.55}
+.wfo-app .wfo-od .wfo-od-empty{padding:28px 16px;border-radius:var(--wfo-r-card);background:var(--wfo-surface);color:var(--wfo-muted);font-size:14px;text-align:center}
+.wfo-od-anchor{display:block;height:0;scroll-margin-top:12px}
+.wfo-od-since i{display:none;font-style:normal}
+.wfo-od-result{display:flex;flex-direction:column;gap:12px}
+.wfo-od-result.is-old{opacity:.45}
+.wfo-od-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.wfo-app .wfo-od .wfo-od-head h3{font-size:17px;font-weight:600;color:var(--wfo-ink)}
+.wfo-app .wfo-od .wfo-od-head p{margin-top:2px;font-size:13px;color:var(--wfo-muted)}
+.wfo-app .wfo-od .wfo-od-head .wfo-report-btn{flex:0 0 auto;text-decoration:none}
+.wfo-app .wfo-od .wfo-od-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.wfo-od-kpis>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2px;padding:12px 14px;border-radius:var(--wfo-r-ctl);background:var(--wfo-surface);box-shadow:var(--wfo-shadow)}
+.wfo-app .wfo-od .wfo-od-kpis dt{margin:0;font-size:13px;font-weight:500;color:var(--wfo-muted)}
+.wfo-app .wfo-od .wfo-od-kpis dd{margin:0;font-size:28px;font-weight:700;line-height:1.15;color:var(--wfo-ink)}
+.wfo-app .wfo-od .wfo-od-kpis .is-over dd{color:var(--wfo-bad,#B3261E)}
+.wfo-od-chips{display:flex;flex-wrap:wrap;gap:8px}
+.wfo-app .wfo-od .wfo-od-chips a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--wfo-line);border-radius:999px;background:var(--wfo-surface);color:var(--wfo-ink);font-size:14px;font-weight:600;text-decoration:none}
+.wfo-app .wfo-od .wfo-od-chips a[aria-current]{background:var(--wfo-pri);border-color:var(--wfo-pri);color:#fff}
+.wfo-app .wfo-od a:focus-visible,.wfo-app .wfo-od summary:focus-visible{outline:2px solid var(--wfo-pri);outline-offset:2px}
+.wfo-od-cols,.wfo-od-person>summary{display:grid;grid-template-columns:44px minmax(0,2fr) minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.1fr);gap:4px 14px;align-items:center}
+.wfo-od-cols{padding:0 14px;font-size:12px;font-weight:600;color:var(--wfo-muted)}
+.wfo-od-person{border:1px solid var(--wfo-line);border-radius:var(--wfo-r-ctl);background:var(--wfo-surface)}
+.wfo-od-person[open]{border-color:var(--wfo-pri)}
+.wfo-od-person>summary{min-height:64px;padding:10px 14px;font-size:14px;color:var(--wfo-ink);cursor:pointer;list-style:none}
+.wfo-od-person>summary::-webkit-details-marker{display:none}
+.wfo-od-owes{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--wfo-r-sm);background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));font-size:20px;font-weight:700;line-height:1}
+.wfo-od-name b{display:block;font-weight:600;overflow-wrap:anywhere}
+.wfo-od-name small{display:block;font-size:13px;color:var(--wfo-muted)}
+.wfo-od-tag{justify-self:start;padding:4px 11px;border-radius:999px;background:var(--wfo-pri-soft);color:var(--wfo-pri-ink,var(--wfo-pri));font-size:13px;font-weight:600;white-space:nowrap}
+.is-ok>summary .wfo-od-owes,.is-ok>summary .wfo-od-tag,.wfo-od-debts .is-ok .wfo-od-tag{background:var(--wfo-ok-soft,#E6F7EF);color:var(--wfo-ok,#0F6B43)}
+.is-soon>summary .wfo-od-owes,.is-soon>summary .wfo-od-tag,.wfo-od-debts .is-soon .wfo-od-tag{background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#8A4F00)}
+.is-over>summary .wfo-od-owes,.is-over>summary .wfo-od-tag,.wfo-od-debts .is-over .wfo-od-tag{background:var(--wfo-bad-soft,#FDECEA);color:var(--wfo-bad,#B3261E)}
+.wfo-od-body{padding:2px 14px 14px;border-top:1px solid var(--wfo-line)}
+.wfo-app .wfo-od .wfo-od-body h4{margin:12px 0 8px;font-size:14px;font-weight:600;color:var(--wfo-ink)}
+.wfo-app .wfo-od .wfo-od-weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.wfo-app .wfo-od .wfo-od-weeks li{display:flex;flex-direction:column;align-items:center;margin:0;padding:8px 4px;border-radius:var(--wfo-r-sm);background:var(--wfo-bg);color:var(--wfo-muted);font-size:12px;text-align:center}
+.wfo-od-weeks b{font-size:19px;font-weight:700;line-height:1.2;color:var(--wfo-ink)}
+.wfo-od-weeks small{font-size:12px;line-height:1.3}
+.wfo-app .wfo-od .wfo-od-weeks .is-short{background:var(--wfo-bad-soft,#FDECEA)}.wfo-od-weeks .is-short b{color:var(--wfo-bad,#B3261E)}
+.wfo-app .wfo-od .wfo-od-weeks .is-late{background:var(--wfo-warn-soft,#FFF2DE)}.wfo-od-weeks .is-late b{color:var(--wfo-warn,#8A4F00)}
+.wfo-app .wfo-od .wfo-od-weeks .is-paid{background:var(--wfo-ok-soft,#E6F7EF)}.wfo-od-weeks .is-paid b{color:var(--wfo-ok,#0F6B43)}
+.wfo-app .wfo-od .wfo-od-debts{margin:0;padding:0;list-style:none}
+.wfo-app .wfo-od .wfo-od-debts li{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:10px 0;border-top:1px solid var(--wfo-line)}
+.wfo-app .wfo-od .wfo-od-debts li:first-child{border-top:0}
+.wfo-od-debts b{display:block;font-size:14px;font-weight:600;color:var(--wfo-ink)}
+.wfo-od-debts small{display:block;font-size:13px;color:var(--wfo-muted)}
+.wfo-od-pages{display:flex;align-items:center;justify-content:center;gap:14px;font-size:14px;color:var(--wfo-muted)}
+.wfo-app .wfo-od .wfo-od-pages a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--wfo-line);border-radius:var(--wfo-r-ctl);background:var(--wfo-surface);color:var(--wfo-ink);font-weight:600;text-decoration:none}
+.wfo-od-how>summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:var(--wfo-pri-ink,var(--wfo-pri));cursor:pointer}
+.wfo-app .wfo-od .wfo-od-how ul{margin:0;padding-inline-start:20px;font-size:14px;line-height:1.6;color:var(--wfo-muted)}
+@media (max-width:760px){
+    .wfo-od-cols{display:none}
+    .wfo-od-person>summary{grid-template-columns:44px minmax(0,1fr) auto}
+    .wfo-od-owes{grid-row:1/3}
+    .wfo-od-name{grid-column:2;grid-row:1}
+    .wfo-od-tag{justify-self:end}
+    .wfo-od-person>summary>.wfo-od-tag{grid-column:3;grid-row:1}
+    .wfo-od-since{grid-column:2/4;grid-row:2;font-size:13px;color:var(--wfo-muted)}
+    .wfo-od-since i{display:inline}
+    .wfo-od-why,.wfo-od-came{display:none}
+    .wfo-app .wfo-od .wfo-od-go .wfo-report-btn{flex:1 1 100%}
+    .wfo-app .wfo-od .wfo-report-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .wfo-app .wfo-od .wfo-od-kpis>div{padding:10px}
+    .wfo-od-chips{gap:6px}
+    .wfo-app .wfo-od .wfo-od-chips a{padding:0 12px;font-size:13px}
+}
+@media (max-width:350px){.wfo-app .wfo-od .wfo-report-filter-grid{grid-template-columns:minmax(0,1fr)}.wfo-od-person>summary{grid-template-columns:44px minmax(0,1fr)}.wfo-od-owes{grid-row:1/4}.wfo-od-since{grid-column:2}.wfo-od-person>summary>.wfo-od-tag{grid-column:2;grid-row:3;justify-self:start}}

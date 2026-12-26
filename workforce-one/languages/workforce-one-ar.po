@@ -15477,3 +15477,225 @@ msgstr[5] "حضرت %1$s يوم في %2$s بلا تأخير ولا غياب."
 
 msgid "Your full months of %d will appear here"
 msgstr "شهورك الكاملة في %d ستظهر هنا"
+
+msgid "Give the office days report to one person"
+msgstr "إعطاء تقرير أيام المكتب لشخص بعينه"
+
+msgid "Whatever their role is. They get this report only; nothing else changes for them. \"Their own team\" is everyone under them in the organization chart."
+msgstr "أيًا كان دوره. يحصل على هذا التقرير فقط، ولا يتغير له شيء آخر. «فريقه» هو كل من يتبعه في الهيكل التنظيمي."
+
+msgid "Their own team"
+msgstr "فريقه"
+
+msgid "Office days report"
+msgstr "تقرير أيام المكتب"
+
+msgid "In the employee app, under Reports: who owes office days, since when, and why. A day missing from the week, or late past the grace, is made up by an extra day in the office. It runs only when someone presses Run, for any period; nothing is saved and nobody is told. Off by default."
+msgstr "في تطبيق الموظفين، ضمن التقارير: من عليه أيام مكتب، ومنذ متى، ولماذا. اليوم الناقص من الأسبوع، أو المتأخر بعد فترة السماح، يُعوَّض بيوم إضافي في المكتب. يعمل فقط عند الضغط على Run، ولأي فترة، ولا يُحفظ شيء ولا يُبلَّغ أحد. متوقف افتراضيًا."
+
+msgid "Who may see it:"
+msgstr "من يراه:"
+
+msgid "Office days"
+msgstr "أيام المكتب"
+
+msgid "Who owes office days, since when, and why. Choose a period and press Run."
+msgstr "من عليه أيام مكتب، ومنذ متى، ولماذا. اختر فترة واضغط Run."
+
+msgid "Who owes office days, since when, and why."
+msgstr "من عليه أيام مكتب، ومنذ متى، ولماذا."
+
+msgid "Who in your team owes office days, since when, and why."
+msgstr "من في فريقك عليه أيام مكتب، ومنذ متى، ولماذا."
+
+msgid "Last %s week"
+msgid_plural "Last %s weeks"
+msgstr[0] "آخر %s أسبوع"
+msgstr[1] "آخر أسبوع"
+msgstr[2] "آخر أسبوعين"
+msgstr[3] "آخر %s أسابيع"
+msgstr[4] "آخر %s أسبوعًا"
+msgstr[5] "آخر %s أسبوع"
+
+msgid "Everyone under me"
+msgstr "كل من يتبعني"
+
+msgid "Weeks to make a day up"
+msgstr "مهلة التعويض (أسابيع)"
+
+msgid "The first late day of a month is not counted"
+msgstr "أول تأخير في الشهر لا يُحسب"
+
+msgid "Run"
+msgstr "Run"
+
+msgid "The choices changed. Press Run to update the result."
+msgstr "تغيّرت الاختيارات. اضغط Run لتحديث النتيجة."
+
+msgid "Choose a period and press Run. Nothing is saved, and nobody is told."
+msgstr "اختر فترة واضغط Run. لا يُحفظ شيء، ولا يُبلَّغ أحد."
+
+msgid "There is nobody under you in the organization chart."
+msgstr "لا أحد يتبعك في الهيكل التنظيمي."
+
+msgid "There is nobody to show."
+msgstr "لا يوجد أحد لعرضه."
+
+msgid "Choose a period with at least one whole week that is over."
+msgstr "اختر فترة فيها أسبوع كامل انتهى على الأقل."
+
+msgid "Choose a year at most."
+msgstr "اختر سنة على الأكثر."
+
+msgid "That is too much for one run. Choose a team or a shorter period."
+msgstr "هذا كثير على تشغيل واحد. اختر فريقًا أو فترة أقصر."
+
+msgid "No schedule type is a day in the office. Ask an administrator to check the schedule types."
+msgstr "لا يوجد نوع في الجدول يعني يومًا في المكتب. اطلب من المسؤول مراجعة أنواع الجدول."
+
+msgid "The attendance could not be read. Nothing is shown, so no wrong number is. Try again."
+msgstr "تعذّرت قراءة الحضور. لم نعرض شيئًا حتى لا يظهر رقم خاطئ. حاول مرة أخرى."
+
+msgid "%s whole week"
+msgid_plural "%s whole weeks"
+msgstr[0] "%s أسبوع كامل"
+msgstr[1] "أسبوع كامل"
+msgstr[2] "أسبوعان كاملان"
+msgstr[3] "%s أسابيع كاملة"
+msgstr[4] "%s أسبوعًا كاملًا"
+msgstr[5] "%s أسبوع كامل"
+
+msgid "In the office: %s"
+msgstr "في المكتب: %s"
+
+msgid "A Sign In from outside is not refused at: %s. Someone may have signed in from elsewhere on an office day."
+msgstr "تسجيل الدخول من خارج المكان غير ممنوع في: %s. ربما سجّل أحدهم دخوله من مكان آخر في يوم مكتب."
+
+msgid "Owe days"
+msgstr "عليهم أيام"
+
+msgid "Past their time"
+msgstr "فاتتهم المهلة"
+
+msgid "Days made up"
+msgstr "أيام تم تعويضها"
+
+msgid "Nobody is past their time."
+msgstr "لا أحد متأخر عن المهلة."
+
+msgid "Nobody owes an office day."
+msgstr "لا أحد عليه يوم مكتب."
+
+msgid "Owes"
+msgstr "عليه"
+
+msgid "Came"
+msgstr "حضر"
+
+msgid "Time left"
+msgstr "المهلة"
+
+msgid "%s day a week"
+msgid_plural "%s days a week"
+msgstr[0] "%s يوم في الأسبوع"
+msgstr[1] "يوم واحد في الأسبوع"
+msgstr[2] "يومان في الأسبوع"
+msgstr[3] "%s أيام في الأسبوع"
+msgstr[4] "%s يومًا في الأسبوع"
+msgstr[5] "%s يوم في الأسبوع"
+
+msgid "No office days asked"
+msgstr "لا أيام مكتب مطلوبة منه"
+
+msgid "%s week without a plan"
+msgid_plural "%s weeks without a plan"
+msgstr[0] "%s أسبوع بلا جدول"
+msgstr[1] "أسبوع بلا جدول"
+msgstr[2] "أسبوعان بلا جدول"
+msgstr[3] "%s أسابيع بلا جدول"
+msgstr[4] "%s أسبوعًا بلا جدول"
+msgstr[5] "%s أسبوع بلا جدول"
+
+msgid "Owes nothing"
+msgstr "لا شيء عليه"
+
+msgid "Last day today"
+msgstr "اليوم آخر يوم"
+
+msgid "%s day left"
+msgid_plural "%s days left"
+msgstr[0] "باقي %s يوم"
+msgstr[1] "باقي يوم واحد"
+msgstr[2] "باقي يومان"
+msgstr[3] "باقي %s أيام"
+msgstr[4] "باقي %s يومًا"
+msgstr[5] "باقي %s يوم"
+
+msgid "%s minute late"
+msgid_plural "%s minutes late"
+msgstr[0] "تأخر %s دقيقة"
+msgstr[1] "تأخر دقيقة واحدة"
+msgstr[2] "تأخر دقيقتين"
+msgstr[3] "تأخر %s دقائق"
+msgstr[4] "تأخر %s دقيقة"
+msgstr[5] "تأخر %s دقيقة"
+
+msgid "Day missing"
+msgstr "يوم ناقص"
+
+msgid "Day missing and late"
+msgstr "نقص وتأخير"
+
+msgid "Days in the office, by week"
+msgstr "أيام المكتب في كل أسبوع"
+
+msgid "No plan"
+msgstr "بلا جدول"
+
+msgid "Nothing asked"
+msgstr "غير مطلوب"
+
+msgid "%s asked"
+msgstr "المطلوب %s"
+
+msgid "Day missing · week of %s"
+msgstr "يوم ناقص · أسبوع %s"
+
+msgid "Made up in the week of %s"
+msgstr "تم تعويضه في أسبوع %s"
+
+msgid "To make up by %s"
+msgstr "التعويض حتى %s"
+
+msgid "Made up"
+msgstr "تم تعويضه"
+
+msgid "The first of the month, not counted"
+msgstr "أول تأخير في الشهر، لا يُحسب"
+
+msgid "How it is counted"
+msgstr "كيف يُحسب"
+
+msgid "A day in the office is a day planned there with a Sign In. A forgotten Sign Out does not lose it."
+msgstr "يوم المكتب هو يوم مخطط في المكتب وفيه تسجيل دخول. نسيان تسجيل الخروج لا يُضيّعه."
+
+msgid "Leave, holidays, business trips and training lower the days asked for. A week nobody planned is left out."
+msgstr "الإجازات والعطلات والمأموريات والتدريب تقلل الأيام المطلوبة. الأسبوع الذي لا جدول له لا يُحسب."
+
+msgid "A missing day, or a late one, is owed. Any day beyond those asked for pays the oldest, in the same week too. Days ahead are not kept."
+msgstr "اليوم الناقص أو المتأخر يصبح عليه. أي يوم زائد على المطلوب يعوّض الأقدم، حتى في الأسبوع نفسه. ولا تُحفظ أيام مقدّمة."
+
+msgid "Weeks are whole: from the start of the first one, and the week still running is left out. What was owed before the period is not in it."
+msgstr "الحساب بأسابيع كاملة: من بداية أول أسبوع، والأسبوع الذي لم ينتهِ لا يدخل. وما كان عليه قبل الفترة لا يظهر فيها."
+
+msgid "Someone with their own number of office days is measured by it."
+msgstr "من له عدد أيام خاص به يُحاسَب عليه."
+
+msgid "Past the time"
+msgstr "فاتت المهلة"
+
+msgid "A past period: the time left is counted from %s."
+msgstr "فترة سابقة: المهلة محسوبة من %s."
+
+msgid "A Sign In from outside is not refused at some locations. Someone may have signed in from elsewhere on an office day."
+msgstr "تسجيل الدخول من خارج المكان غير ممنوع في بعض المواقع. ربما سجّل أحدهم دخوله من مكان آخر في يوم مكتب."

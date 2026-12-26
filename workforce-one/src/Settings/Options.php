@@ -153,6 +153,9 @@ final class Options
         'ews_leave_files' => ['group' => 'features', 'label' => 'Leave attachments: which leave types take files, and the months they are kept after the leave', 'kind' => 'grouped', 'default' => [], 'builtin' => 'no type; 12 months', 'page' => 'ews31-features'],
         // Announcements (3.31.205, docs/tasks/announcements.md): off by default; all three autoloaded, so nothing is read while off.
         'ews_feature_announcements' => ['group' => 'features', 'label' => 'Announcements (HR to anyone, a manager to their own team, with who has read it)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
+        'ews_feature_office_days' => ['group' => 'features', 'label' => 'Office days report', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
+        'ews_office_days_made' => ['group' => 'features', 'label' => 'Office days report: the roles have its permissions', 'kind' => 'int', 'default' => 0, 'internal' => true],
+        'ews_office_days_grants' => ['group' => 'access', 'label' => 'Office days report: people given the permission by name', 'kind' => 'grouped', 'default' => [], 'builtin' => 'nobody', 'page' => 'ews31-roles'],
         'ews_announcements_made' => ['group' => 'features', 'label' => 'Announcements: the tables were made (1), and the roles have its later permission (2)', 'kind' => 'int', 'default' => 0, 'internal' => true],
         'ews_announce_grants' => ['group' => 'access', 'label' => 'Announcements: people given the permission by name', 'kind' => 'grouped', 'default' => [], 'builtin' => 'nobody', 'page' => 'ews31-roles'],
         // WhatsApp notifications (3.31.178, docs/tasks/whatsapp.md): off by default; nothing is read or written while off.

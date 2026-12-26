@@ -387,6 +387,9 @@ trait EWS_Frontend_Trait {
             wp_style_add_data('workforce-one-attendance-compact', 'rtl', 'replace');
             wp_register_style('workforce-one-reports-page', $root.'assets/css/app-reports.css', ['workforce-one'], $ver);
             wp_style_add_data('workforce-one-reports-page', 'rtl', 'replace');
+            wp_register_style('workforce-one-office-days', $root.'assets/css/app-office-days.css', ['workforce-one-reports-page'], $ver);   // 3.31.220: enqueued only by its page
+            wp_style_add_data('workforce-one-office-days', 'rtl', 'replace');
+            wp_register_script('workforce-one-office-days', $root.'assets/js/office-days.js', [], $ver, true);
             wp_register_style('workforce-one-insights-page', $root.'assets/css/app-insights.css', ['workforce-one'], $ver);
             wp_style_add_data('workforce-one-insights-page', 'rtl', 'replace');
             // Attendance Insights, the Pulse look (3.31.195): enqueued only by its page while it is on.
@@ -436,6 +439,7 @@ trait EWS_Frontend_Trait {
             if($view==='approvals' && $this->approvals_overdue_on())wp_enqueue_style('workforce-one-approvals-overdue');
             if($view==='requests' && $this->requests_waiting_on())wp_enqueue_style('workforce-one-requests-waiting');
             if($view==='reports')wp_enqueue_style('workforce-one-reports-page');
+            if($view==='reports' && $this->office_days_tab())wp_enqueue_style('workforce-one-office-days');
             if($view==='attendance-insights')wp_enqueue_style($this->insights_pulse_enabled()?'workforce-one-insights-pulse':'workforce-one-insights-page');
             wp_enqueue_script('workforce-one', $root.'assets/js/workforce-one.js', ['wp-i18n'], $ver, true);
             wp_set_script_translations('workforce-one', 'workforce-one', dirname(__DIR__).'/languages');
