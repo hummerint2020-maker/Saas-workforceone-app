@@ -16492,3 +16492,69 @@ msgstr "إن اختير شخص خطأ من الموظفين. لا يتغير ش�
 
 msgid "Take it back"
 msgstr "تراجع عن الاختيار"
+
+msgid "Cancel Shift Swap"
+msgstr "إلغاء تبديل الوردية"
+
+msgid "Are you sure you want to cancel this shift swap request?"
+msgstr "هل تريد إلغاء طلب تبديل الوردية هذا؟"
+
+msgid "Cancel Swap"
+msgstr "إلغاء التبديل"
+
+msgid "Cancel Leave Request"
+msgstr "إلغاء طلب الإجازة"
+
+msgid "Are you sure you want to cancel this leave request?"
+msgstr "هل تريد إلغاء طلب الإجازة هذا؟"
+
+msgid "Cancel Leave"
+msgstr "إلغاء الإجازة"
+
+msgid "Reject Shift Swap"
+msgstr "رفض تبديل الوردية"
+
+msgid "Are you sure you want to reject this shift swap request?"
+msgstr "هل تريد رفض طلب تبديل الوردية هذا؟"
+
+msgid "Reject Cancellation"
+msgstr "رفض الإلغاء"
+
+msgid "Are you sure you want to reject this leave cancellation request?"
+msgstr "هل تريد رفض طلب إلغاء الإجازة هذا؟"
+
+msgid "Reject Overtime Request"
+msgstr "رفض طلب العمل الإضافي"
+
+msgid "Are you sure you want to reject this overtime request?"
+msgstr "هل تريد رفض طلب العمل الإضافي هذا؟"
+
+msgid "Reject Early Leave Request"
+msgstr "رفض طلب الانصراف المبكر"
+
+msgid "Are you sure you want to reject this early leave request?"
+msgstr "هل تريد رفض طلب الانصراف المبكر هذا؟"
+
+msgid "Reject Leave Request"
+msgstr "رفض طلب الإجازة"
+
+msgid "Are you sure you want to reject this leave request?"
+msgstr "هل تريد رفض طلب الإجازة هذا؟"
+
+msgid "The employee is told right away."
+msgstr "يصل إشعار للموظف فورًا."
+
+msgid "Their details were changed."
+msgstr "تغيّرت بياناته."
+
+msgid "Their details were changed, and the steps of their new department were added."
+msgstr "تغيّرت بياناته، وأُضيفت خطوات قسمه الجديد."
+
+msgid "Details changed"
+msgstr "تغيّرت البيانات"
+
+msgid "Edit their details"
+msgstr "عدّل بياناته"
+
+msgid "A new manager is told of their steps. A new department adds its own steps; those there already stay, and you can mark what is not needed."
+msgstr "المدير الجديد يصله تنبيه بخطواته. والقسم الجديد يضيف خطواته، وتبقى الخطوات الموجودة، ويمكنك تسجيل غير المطلوب منها."

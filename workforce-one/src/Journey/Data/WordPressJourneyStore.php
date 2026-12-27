@@ -177,6 +177,12 @@ KEY journey (journey_id,state)
             SET r.anchor=%s,r.floor_on=%s,r.rev=r.rev+1,s.told_at=NULL,s.asked_by=%d WHERE r.id=%d AND r.rev=%d AND r.status='open'", $anchor, $today, $by, $id, $rev));
     }
 
+    public function setDetails(int $id, int $rev, array $row): bool
+    {
+        return $this->wrote($this->db->prepare("UPDATE {$this->r} SET name=%s,job_title=%s,department_id=%d,manager_employee_id=%d,rev=rev+1 WHERE id=%d AND rev=%d AND employee_id IS NULL AND status='open'",
+            $row['name'], $row['job_title'], $row['department_id'], $row['manager_employee_id'], $id, $rev));
+    }
+
     public function link(int $id, int $employeeId, string $key, int $by, string $name, string $now): bool
     {
         $prev = $this->db->suppress_errors(true);   // this employee is on the road already: the unique key refuses it

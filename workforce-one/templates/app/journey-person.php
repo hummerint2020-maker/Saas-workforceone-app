@@ -7,9 +7,10 @@
  * @var array<string,mixed> $me
  * @var array<string,mixed> $road                journey_for_me()
  * @var list<array{what:string,details:string,by:string,at:string}> $log
- * @var array<string,bool> $may                  day, add, skip, decline, link, unlink, reopen
+ * @var array<string,bool> $may                  day, details, add, skip, decline, link, unlink, reopen
  * @var callable|null $add_link                  Add employee, filled from here; null: they may not
- * @var list<string> $people                     to say who they are in Employees
+ * @var list<string> $people                     to choose the manager, or who they are in Employees
+ * @var array<int,string> $departments
  * @var string $min
  * @var string $max
  * @var int $keep                                months someone who declined is kept
@@ -48,9 +49,19 @@ foreach ($road['steps'] as $s) if ($s['state'] === 'open') $open[] = $s; else $c
         <details class="jr-more"><summary><?php esc_html_e('Change the first day', 'workforce-one'); ?></summary><form method="post" action="<?php echo esc_url($post_url); ?>" class="jr-line"><?php $hidden('day'); ?><input type="hidden" name="rev" value="<?php echo (int) $road['row']->rev; ?>">
             <label><?php esc_html_e('First day', 'workforce-one'); ?><input type="date" name="first_day" required value="<?php echo esc_attr($road['anchor']); ?>" min="<?php echo esc_attr($min); ?>" max="<?php echo esc_attr($max); ?>"></label><button class="jr-gh" type="submit"><?php esc_html_e('Move everything', 'workforce-one'); ?></button><p class="jr-hint"><?php echo esc_html($road['employee'] ? __('Every open step moves with it, and their hiring date is changed too.', 'workforce-one') : __('Every open step moves with it.', 'workforce-one')); ?></p></form></details>
         <?php endif; ?>
+        <?php if ($may['details']): ?>
+        <details class="jr-more"><summary><?php esc_html_e('Edit their details', 'workforce-one'); ?></summary><form method="post" action="<?php echo esc_url($post_url); ?>" class="jr-form"><?php $hidden('details'); ?><input type="hidden" name="rev" value="<?php echo (int) $road['row']->rev; ?>">
+            <label><?php esc_html_e('Name', 'workforce-one'); ?><input name="name" maxlength="120" required autocomplete="off" value="<?php echo esc_attr($road['name']); ?>"></label>
+            <label><?php esc_html_e('Job title', 'workforce-one'); ?><input name="job_title" maxlength="120" autocomplete="off" value="<?php echo esc_attr($road['job']); ?>"></label>
+            <label><?php esc_html_e('Department', 'workforce-one'); ?><select name="department_id"><option value="0"><?php esc_html_e('No department', 'workforce-one'); ?></option><?php if ($road['dept_id'] && !isset($departments[$road['dept_id']])): ?><option value="<?php echo (int) $road['dept_id']; ?>" selected><?php esc_html_e('a department that is gone', 'workforce-one'); ?></option><?php endif; ?><?php foreach ($departments as $d => $n): ?><option value="<?php echo (int) $d; ?>" <?php selected($road['dept_id'], (int) $d); ?>><?php echo esc_html($n); ?></option><?php endforeach; ?></select></label>
+            <label><?php esc_html_e('Their manager', 'workforce-one'); ?><input name="manager_ref" list="jr-people" autocomplete="off" value="<?php echo esc_attr($road['manager'] ? \WorkforceOne\Support\Picker::label($road['manager_name'], (int) $road['manager']) : ''); ?>" placeholder="<?php esc_attr_e('Type a name, then choose it', 'workforce-one'); ?>"></label>
+            <p class="is-wide jr-hint"><?php esc_html_e('A new manager is told of their steps. A new department adds its own steps; those there already stay, and you can mark what is not needed.', 'workforce-one'); ?></p>
+            <button class="jr-gh" type="submit"><?php esc_html_e('Save', 'workforce-one'); ?></button></form></details>
+        <datalist id="jr-people"><?php foreach ($people as $p): ?><option value="<?php echo esc_attr($p); ?>"></option><?php endforeach; ?></datalist>
+        <?php endif; ?>
         <?php if ($may['link']): ?>
         <details class="jr-more"><summary><?php esc_html_e('They were added to Employees already', 'workforce-one'); ?></summary><form method="post" action="<?php echo esc_url($post_url); ?>" class="jr-line"><?php $hidden('link'); ?>
-            <label><?php esc_html_e('Employee', 'workforce-one'); ?><input name="employee_ref" list="jr-people" required autocomplete="off" placeholder="<?php esc_attr_e('Type a name, then choose it', 'workforce-one'); ?>"></label><button class="jr-gh" type="submit"><?php esc_html_e('This is them', 'workforce-one'); ?></button></form><datalist id="jr-people"><?php foreach ($people as $p): ?><option value="<?php echo esc_attr($p); ?>"></option><?php endforeach; ?></datalist></details>
+            <label><?php esc_html_e('Employee', 'workforce-one'); ?><input name="employee_ref" list="jr-people" required autocomplete="off" placeholder="<?php esc_attr_e('Type a name, then choose it', 'workforce-one'); ?>"></label><button class="jr-gh" type="submit"><?php esc_html_e('This is them', 'workforce-one'); ?></button></form></details>
         <?php endif; ?>
         <?php if ($may['unlink']): ?>
         <details class="jr-more"><summary><?php esc_html_e('This is not them', 'workforce-one'); ?></summary><form method="post" action="<?php echo esc_url($post_url); ?>" class="jr-line"><?php $hidden('unlink'); ?><p class="jr-hint"><?php esc_html_e('If the wrong person was chosen from Employees. Nothing changes in Employees; "Add them to Employees" is open again.', 'workforce-one'); ?></p><button class="jr-gh" type="submit"><?php esc_html_e('Take it back', 'workforce-one'); ?></button></form></details>
@@ -63,7 +74,7 @@ foreach ($road['steps'] as $s) if ($s['state'] === 'open') $open[] = $s; else $c
 
     <section class="jr-card" aria-labelledby="jr-steps"><h2 id="jr-steps"><?php echo $road['full'] ? esc_html__('Steps', 'workforce-one') : esc_html__('Your steps', 'workforce-one'); ?></h2>
         <?php if ($open): ?><ul class="jr-steps"><?php foreach ($open as $s) include __DIR__ . '/journey-step.php'; ?></ul><?php endif; ?>
-        <?php if ($may['add']): $line = null; $departments = null; ?>
+        <?php if ($may['add']): $line = null; $departments = null; /* no "For" here */ ?>
         <details class="jr-more"><summary><?php esc_html_e('A step more, for them only', 'workforce-one'); ?></summary><form method="post" action="<?php echo esc_url($post_url); ?>" class="jr-form"><?php $hidden('add'); include __DIR__ . '/journey-line.php'; ?><button class="jr-gh" type="submit"><?php esc_html_e('Add the step', 'workforce-one'); ?></button></form></details>
         <?php endif; ?>
         <?php $can = $may['skip'] ? array_filter($open, function ($s) { return $s['system'] === ''; }) : []; if ($can): ?>

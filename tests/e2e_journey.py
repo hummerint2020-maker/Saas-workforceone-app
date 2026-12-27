@@ -104,7 +104,7 @@ def main():
     # ---------------------------------------------------------------- off
     home = adm.req('/app/')[1]
     check('off: no tables, no job, no menu, the address shows the Dashboard', tables() == 0 and cron() == '0' and 'ews_view=journey' not in home and 'wfo-jr' not in page('adm'), (tables(), cron()))
-    check('off: every action refuses', all(who['adm'].req('/wp-admin/admin-post.php', {'action': 'ews_journey_' + a})[0] == 403 for a in ('open', 'tick', 'undo', 'skip', 'add', 'day', 'decline', 'reopen', 'link', 'unlink', 'remind', 'list', 'starter', 'groups')))
+    check('off: every action refuses', all(who['adm'].req('/wp-admin/admin-post.php', {'action': 'ews_journey_' + a})[0] == 403 for a in ('open', 'tick', 'undo', 'skip', 'add', 'day', 'details', 'decline', 'reopen', 'link', 'unlink', 'remind', 'list', 'starter', 'groups')))
     nav = adm.req('/wp-admin/admin.php?page=ews31-navigation')[1]
     check('off: not on View Navigation or Notification Settings', 'Journey' not in clean(nav) and 'journey' not in adm.req('/wp-admin/admin.php?page=ews31-notifications')[1])
 
@@ -145,6 +145,12 @@ def main():
     f = form(page('hr'), 'open')
     got = [said(post('hr', {**f, **new, **x})) for x in ({'name': ' '}, {'first_day': day(400)}, {'first_day': '2027-02-30'}, {'department_id': 99999}, {'manager_ref': 'Someone'}, {'token': 'x'})]
     check('no name, a day out of reach, no such day, department or manager: refused', got == ['name', 'date', 'date', 'department', 'manager', 'save'] and count('journeys') == 0, got)
+    # What was typed stays, also with a manager's name that is on no list; it is shown once, and is not in the address.
+    r = post('hr', {**f, **new, 'manager_ref': 'Basma Bos'})
+    kept, again = page('hr', j_error='manager'), page('hr')
+    vals = lambda p: re.findall(r'(?:name="(?:name|first_day|job_title|manager_ref)"[^>]*? value="([^"]*)")', p.split('id="wfo-jr-new"')[1].split('</form>')[0])
+    check('the manager typed but not found: nothing typed is lost, the form is open again, and only once', said(r) == 'manager' and 'Malak' not in str(r) and vals(kept) == ['Malak Samir', day(4), 'Designer', 'Basma Bos']
+          and 'id="wfo-jr-new" open' in kept and re.search(r'value="%d"\s+selected' % D['Sales'], kept) and 'Malak' not in again and 'id="wfo-jr-new" open' not in again, (r, vals(kept)))
     for what, how, title in (('ews_journey_steps (journey_id', 'fail', 'the steps cannot be written'), ('ews_journey_steps (journey_id', 'lost', 'the connection is lost between the person and the steps')):
         broken(what, how)
         r = post('hr', {**f, **new})
@@ -393,6 +399,26 @@ def main():
     P = page('hr', road=N)
     check('the wrong person: taken back, Employees as it was', said(r) == 'unlinked' and 'Nour Declines' in P and 'Done by' not in step(P, 'Add them') and count('employees', 'id=%d AND active=1' % E['ghost']) == 1, r)
     act('hr', P, 'link', employee_ref=ref('ghost')), tick()
+    # Changing who they are while they are on the road only. The manager's whole name, typed, is enough when nobody else has it.
+    r = post('hr', {**form(page('hr'), 'open'), 'name': 'Rnia Declins', 'first_day': day(4), 'manager_ref': 'basma boss', 'department_id': 0})
+    X = int(r.get('road', 0))
+    P = page('hr', road=X)
+    check('a manager typed by their whole name is found', said(r) == 'opened' and 'Manager: Basma Boss' in clean(P) and 'Sales kit' not in P, r)
+    tick()
+    det = {'name': 'Rania Right', 'job_title': 'Lead', 'department_id': D['Sales'], 'manager_ref': ref('pay')}
+    r = act('hr', P, 'details', **det)
+    r2 = post('hr2', {**form(P, 'details'), **det, 'name': 'Other'}) if form(P, 'details') else {}
+    P = page('hr', road=X)
+    tick()
+    check('their name, job, department and manager can be changed; the department adds its steps; a change from an old page is refused', said(r) == 'details_steps' and 'Rania Right' in P and 'Lead · Jr Sales · Manager: Paula Pay' in clean(P) and 'Sales kit' in P and steps(P).count('Tour') == 1, (r, clean(P)[:300]))
+    check('the new manager is told of their steps, the old one is not asked any more', 'pay' in told() and 'boss' not in told() and 'Rania' not in page('boss'), told())
+    check('the log says what was changed, the audit log no name', 'Details changed' in P and 'Name, Job title, Department, Their manager' in clean(P) and not count('audit_log', "entity='journey' AND details LIKE '%Rania%'"))
+    r = [said(act('hr', page('hr', road=X), 'details', **{**det, **x})) for x in ({'name': ' '}, {'manager_ref': 'Nobody Real'}, {'department_id': 99999}, {})]
+    check('no name, no such manager or department: refused; the same again: nothing to do', r == ['name', 'manager', 'department', 'already'], r)
+    check('only HR, and only before they are in Employees', form(page('pay', road=X), 'details') is None and form(page('hr', road=N), 'details') is None)
+    act('hr', page('hr', road=X), 'decline')
+    php("$wpdb->query(\"DELETE FROM {$p}ews_journeys WHERE id=%d\");$wpdb->query(\"DELETE FROM {$p}ews_journey_steps WHERE journey_id=%d\");" % (X, X))
+    tick()
     r = post('hr', {**form(page('hr'), 'open'), **new, 'name': 'Rania Declines'})
     N = int(r.get('road', 0))
     r = act('hr', page('hr', road=N), 'decline', reason='A better offer')

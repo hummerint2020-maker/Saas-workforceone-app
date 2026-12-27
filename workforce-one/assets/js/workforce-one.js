@@ -148,18 +148,24 @@ var __=function(s,d){return ewsI18n.__(s,d);}, ewsSprintf=ewsI18n.sprintf;
         var cfg=window.ewsConfirmationConfig||{};
         if(cfg.global===false)return null;
         function enabled(key){return cfg.actions&&Object.prototype.hasOwnProperty.call(cfg.actions,key)?!!cfg.actions[key]:true;}
-        if(action==="ews_swap_cancel" && enabled("swap_cancel")) return ["Cancel Shift Swap","Are you sure you want to cancel this shift swap request?","Cancel Swap"];
-        if(action==="ews_swap_respond" && decision==="reject" && enabled("swap_reject")) return ["Reject Shift Swap","Are you sure you want to reject this shift swap request?","Reject"];
-        if(action==="ews_leave_cancel" && !form.hasAttribute("data-lr-change") && enabled("leave_cancel")) return ["Cancel Leave Request","Are you sure you want to cancel this leave request?","Cancel Leave"];
-        if(action==="ews_leave_cancel_respond" && decision==="reject" && enabled("leave_cancel_reject")) return ["Reject Cancellation","Are you sure you want to reject this leave cancellation request?","Reject"];
-        if(action==="ews_overtime_request_respond" && decision==="reject" && enabled("overtime_reject")) return ["Reject Overtime Request","Are you sure you want to reject this overtime request?","Reject"];
-        if(action==="ews_early_leave_respond" && decision==="reject" && enabled("early_leave_reject")) return ["Reject Early Leave Request","Are you sure you want to reject this early leave request?","Reject"];
+        var no=__("Reject","workforce-one");
+        if(action==="ews_swap_cancel" && enabled("swap_cancel")) return [__("Cancel Shift Swap","workforce-one"),__("Are you sure you want to cancel this shift swap request?","workforce-one"),__("Cancel Swap","workforce-one")];
+        if(action==="ews_leave_cancel" && !form.hasAttribute("data-lr-change") && enabled("leave_cancel")) return [__("Cancel Leave Request","workforce-one"),__("Are you sure you want to cancel this leave request?","workforce-one"),__("Cancel Leave","workforce-one")];
+        if(decision!=="reject")return null;
+        if(action==="ews_swap_respond") return enabled("swap_reject")?[__("Reject Shift Swap","workforce-one"),__("Are you sure you want to reject this shift swap request?","workforce-one"),no]:null;
+        if(action==="ews_leave_cancel_respond") return enabled("leave_cancel_reject")?[__("Reject Cancellation","workforce-one"),__("Are you sure you want to reject this leave cancellation request?","workforce-one"),no]:null;
+        if(action==="ews_overtime_request_respond") return enabled("overtime_reject")?[__("Reject Overtime Request","workforce-one"),__("Are you sure you want to reject this overtime request?","workforce-one"),no]:null;
+        if(action==="ews_early_leave_respond") return enabled("early_leave_reject")?[__("Reject Early Leave Request","workforce-one"),__("Are you sure you want to reject this early leave request?","workforce-one"),no]:null;
+        // A leave, and every other request on My approvals (a correction, a letter, an advance…): they were rejected at the first press (3.31.223).
+        if(action==="ews_vacation_request_respond" && enabled("leave_reject")) return [__("Reject Leave Request","workforce-one"),__("Are you sure you want to reject this leave request?","workforce-one"),no];
+        if(action!=="ews_vacation_request_respond" && form.hasAttribute("data-apv-form") && enabled("request_reject")) return [__("Reject this request?","workforce-one"),__("The employee is told right away.","workforce-one"),no];
         return null;
     }
     function ewsShowConfirm(form,submitter,meta){
         var old=document.getElementById("ews-action-confirm-modal");if(old)old.remove();
         var m=document.createElement("div");m.id="ews-action-confirm-modal";m.className="ews-ux-modal";m.setAttribute("data-type","warning");m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
-        m.innerHTML=`<div class="ews-ux-modal-card"><button type="button" class="ews-ux-close" aria-label="Close">×</button><div class="ews-ux-icon">!</div><h3></h3><p></p><div class="ews-ux-actions"><button type="button" class="ews-ux-cancel">Cancel</button><button type="button" class="ews-ux-confirm"></button></div></div>`;
+        m.innerHTML=`<div class="ews-ux-modal-card"><button type="button" class="ews-ux-close" aria-label="">×</button><div class="ews-ux-icon">!</div><h3></h3><p></p><div class="ews-ux-actions"><button type="button" class="ews-ux-cancel"></button><button type="button" class="ews-ux-confirm"></button></div></div>`;
+        m.querySelector(".ews-ux-close").setAttribute("aria-label",__("Close","workforce-one"));m.querySelector(".ews-ux-cancel").textContent=__("Cancel","workforce-one");
         m.querySelector("h3").textContent=meta[0];m.querySelector("p").textContent=meta[1];m.querySelector(".ews-ux-confirm").textContent=meta[2];
         document.body.appendChild(m);
         var close=function(){

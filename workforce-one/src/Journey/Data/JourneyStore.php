@@ -63,6 +63,9 @@ interface JourneyStore
     /** A new first day: every open step moves with it, and is told again, not to whoever did it. @param int $by their user, 0 = nobody here */
     public function setDay(int $id, int $rev, string $anchor, string $today, int $by): bool;
 
+    /** @param array{name:string,job_title:string,department_id:int,manager_employee_id:int} $row only of someone open who is not in Employees yet; rev: nobody changed them since */
+    public function setDetails(int $id, int $rev, array $row): bool;
+
     /** The person is in Employees now: that step closes, and their own steps are theirs to be told. */
     public function link(int $id, int $employeeId, string $key, int $by, string $name, string $now): bool;
 

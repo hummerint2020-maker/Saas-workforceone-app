@@ -1,11 +1,11 @@
 {
  "_about": "What this release changes on purpose (tests/golden/run.py; owner decision 2026-10-27): the pages (by their pages.json url and options) that may differ from the base, the action traces (by key, with the reason) whose SQL, return or rows may differ, and the hook / admin-post / shortcode / REST names it adds. Everything else must stay the same. Empty for a move-only release; emptied again by the next release.",
- "release": "3.31.222",
+ "release": "3.31.223",
  "pages": [
   {
    "url": "/wp-admin/admin.php?page=ews31-features",
    "user": "admin",
-   "reason": "Employee journey (3.31.222, docs/tasks/employee-journey.md): its card, off, on the Features page"
+   "reason": "Employee journey (3.31.222, docs/tasks/employee-journey.md): its card, off, on the Features page; two more confirmation boxes (3.31.223)"
   },
   {
    "url": "/wp-admin/admin.php?page=ews31-features",
@@ -13,7 +13,7 @@
    "options": {
     "ews_feature_week_lock": 1
    },
-   "reason": "Employee journey (3.31.222, docs/tasks/employee-journey.md): its card, off, on the Features page"
+   "reason": "Employee journey (3.31.222, docs/tasks/employee-journey.md): its card, off, on the Features page; two more confirmation boxes (3.31.223)"
   },
   {
    "url": "/wp-admin/admin.php?page=ews31-features",
@@ -21,7 +21,7 @@
    "options": {
     "ews_feature_features_tabs": 1
    },
-   "reason": "Employee journey (3.31.222, docs/tasks/employee-journey.md): its card, off, on the Features page"
+   "reason": "Employee journey (3.31.222, docs/tasks/employee-journey.md): its card, off, on the Features page; two more confirmation boxes (3.31.223)"
   }
  ],
  "actions": {
@@ -31,6 +31,7 @@
   "admin_post_ews_journey_add",
   "admin_post_ews_journey_day",
   "admin_post_ews_journey_decline",
+  "admin_post_ews_journey_details",
   "admin_post_ews_journey_groups",
   "admin_post_ews_journey_link",
   "admin_post_ews_journey_list",

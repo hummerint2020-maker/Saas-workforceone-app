@@ -17,9 +17,10 @@ const SCRIPT = fs.readFileSync(path.join(__dirname, '..', 'workforce-one', 'asse
   page.on('pageerror', e => /Transition was aborted because of invalid state/.test(e.message) || errors.push(e.message));
   const hidden = (decision) => `<form method="post" action="/x" data-case="ot-${decision}"><input type="hidden" name="action" value="ews_overtime_request_respond"><input type="hidden" name="request_id" value="7"><input type="hidden" name="decision" value="${decision}"><button type="submit">${decision}</button></form>`;
   const named = `<form method="post" action="/x" data-case="el"><input type="hidden" name="action" value="ews_early_leave_respond"><button type="submit" name="decision" value="approve">approve</button><button type="submit" name="decision" value="reject">reject</button></form>`;
+  const apv = (c, action) => `<form method="post" action="/x" data-case="${c}" data-apv-form><input type="hidden" name="action" value="${action}"><button type="submit" name="decision" value="approve">approve</button><button type="submit" name="decision" value="reject">reject</button></form>`;
   // The test records a send from a listener on the document, which runs after the forms' own listeners.
   const load = async (cfg) => {
-    await page.setContent(`<!doctype html><html><body>${hidden('reject')}${hidden('approve')}${named}</body></html>`);
+    await page.setContent(`<!doctype html><html><body>${hidden('reject')}${hidden('approve')}${named}${apv('leave','ews_vacation_request_respond')}${apv('corr','ews_correction_decide')}</body></html>`);
     await page.evaluate(c => { window.ewsConfirmationConfig = c; document.addEventListener('submit', e => { if (!e.defaultPrevented) { e.preventDefault(); window.sent = (window.sent || []).concat(e.target.dataset.case); } }); }, cfg);
     await page.addScriptTag({ content: SCRIPT });
   };
@@ -33,6 +34,21 @@ const SCRIPT = fs.readFileSync(path.join(__dirname, '..', 'workforce-one', 'asse
   check('...Approve does not ask', !r.modal && r.sent.includes('ot-approve'), r);
   r = await press('form[data-case="el"] button[value="reject"]');
   check('Early leave: Reject on a named button asks, as before', r.modal && r.title === 'Reject Early Leave Request', r);
+  if (r.modal) await page.click('#ews-action-confirm-modal .ews-ux-cancel');
+  r = await press('form[data-case="leave"] button[value="reject"]');
+  check('My approvals: rejecting a leave asks first, and nothing is sent yet', r.modal && r.title === 'Reject Leave Request' && !r.sent.includes('leave'), r);
+  await page.click('#ews-action-confirm-modal .ews-ux-cancel');
+  r = await press('form[data-case="corr"] button[value="reject"]');
+  check('...so does any other request there, and Reject in the dialog sends it once', r.modal && r.title === 'Reject this request?' && !r.sent.includes('corr'), r);
+  await page.click('#ews-action-confirm-modal .ews-ux-confirm'); await page.waitForTimeout(100);
+  r = await page.evaluate(() => (window.sent || []).filter(x => x === 'corr').length);
+  check('...once', r === 1, r);
+  await load({ global: true, actions: { leave_reject: false, request_reject: false } });
+  r = await press('form[data-case="leave"] button[value="approve"]');
+  check('approving a leave does not ask', !r.modal && r.sent.includes('leave'), r);
+  await load({ global: true, actions: { leave_reject: false, request_reject: false } });
+  r = await press('form[data-case="leave"] button[value="reject"]');
+  check('its box unticked: a leave is rejected at once, as before', !r.modal && r.sent.includes('leave'), r);
   await load({ global: true, actions: { overtime_reject: false } });
   r = await press('form[data-case="ot-reject"] button');
   check('the overtime confirmation switched off: Reject is sent at once', !r.modal && r.sent.includes('ot-reject'), r);

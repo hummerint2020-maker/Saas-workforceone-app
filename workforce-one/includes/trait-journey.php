@@ -262,7 +262,7 @@ trait EWS_Journey_Trait {
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         $done=['opened'=>__('On the road. Everyone who has a step will be told in a few minutes.','workforce-one'),'already'=>__('This was saved already.','workforce-one'),'ticked'=>__('Done.','workforce-one'),
             'all'=>__('Done. That was the last step.','workforce-one'),'undone'=>__('Open again.','workforce-one'),'skipped'=>__('Marked as not needed.','workforce-one'),'added'=>__('The step was added.','workforce-one'),
-            'day'=>__('The first day was changed, and every open step moved with it.','workforce-one'),'declined'=>__('Taken off the road. Nobody is asked for anything about them any more.','workforce-one'),
+            'day'=>__('The first day was changed, and every open step moved with it.','workforce-one'),'details'=>__('Their details were changed.','workforce-one'),'details_steps'=>__('Their details were changed, and the steps of their new department were added.','workforce-one'),'declined'=>__('Taken off the road. Nobody is asked for anything about them any more.','workforce-one'),
             'unlinked'=>__('Taken back: they are not in Employees yet.','workforce-one'),'reopened'=>__('Back on the road.','workforce-one'),'linked'=>__('They are in Employees now.','workforce-one'),'reminded'=>__('Reminded.','workforce-one'),'saved'=>__('Saved.','workforce-one'),'deleted'=>__('Deleted.','workforce-one')];
         $errors=['gone'=>__('This was not found, or it is not yours to see.','workforce-one'),'read'=>__('It could not be read right now. Please try again.','workforce-one'),'save'=>__('It could not be saved. Nothing was changed. Please try again.','workforce-one'),
             'changed'=>__('Someone changed this in the meantime. Look at it again, then try once more.','workforce-one'),'name'=>__('Write their name.','workforce-one'),'title'=>__('Write the step.','workforce-one'),
@@ -322,7 +322,7 @@ trait EWS_Journey_Trait {
         $groups=$me['hr'] || $me['setup']?$this->journey_group_people():[];
         $lists=$me['hr']?$this->journey_store()->lists('join'):[];
         $form=null;
-        if($me['hr'])$form=['token'=>wp_generate_uuid4(),'departments'=>$this->people_department_names(),'people'=>$this->journey_people_list(),'min'=>Road::addDays($base['today'],-31),'max'=>Road::addDays($base['today'],366),'first'=>Road::shift($base['today'],5,$this->working_days(),[])];
+        if($me['hr'])$form=['typed'=>$this->journey_typed(),'token'=>wp_generate_uuid4(),'departments'=>$this->people_department_names(),'people'=>$this->journey_people_list(),'min'=>Road::addDays($base['today'],-31),'max'=>Road::addDays($base['today'],366),'first'=>Road::shift($base['today'],5,$this->working_days(),[])];
         return $this->render_template('app/journey',$base+['add_link'=>$me['employees'] && $me['hr']?function($s){return $this->journey_add_url((int)$s['road']);}:null,'stations'=>$stations,'at_work'=>$me['hr']?(int)$this->people_active_count():null,'mine'=>$mine,'others'=>$others,'where'=>$where,'form'=>$form,
             'missing'=>['hr'=>($me['hr'] || $me['setup']) && empty($groups['hr']),'list'=>$me['hr'] && $lists===[]]]);
     }
@@ -333,25 +333,25 @@ trait EWS_Journey_Trait {
     private function journey_person_page(array $base,array $road){
         $log=[];
         if($road['full']){
-            $labels=$this->journey_log_labels();$names=[];
+            $labels=$this->journey_log_labels();$names=[];$fields=['name'=>__('Name','workforce-one'),'job_title'=>__('Job title','workforce-one'),'department_id'=>__('Department','workforce-one'),'manager_employee_id'=>__('Their manager','workforce-one')];
             foreach($this->services()->auditReads()->byEntity('journey',$road['id'],100) as $l){
                 $u=(int)$l->user_id;
                 if(!isset($names[$u])){$w=$u?get_userdata($u):null;$names[$u]=$w?(string)$w->display_name:__('The plugin','workforce-one');}
-                $log[]=['what'=>$labels[(string)$l->action]??(string)$l->action,'details'=>(string)$l->details,'by'=>$names[$u],'at'=>date_i18n('j M, g:i a',strtotime((string)$l->created_at))];
+                $log[]=['what'=>$labels[(string)$l->action]??(string)$l->action,'details'=>(string)$l->action==='journey_details_changed'?strtr((string)$l->details,$fields):(string)$l->details,'by'=>$names[$u],'at'=>date_i18n('j M, g:i a',strtotime((string)$l->created_at))];
             }
         }
         $hr=$base['me']['hr'];$open=$road['status']==='open';$linked=(bool)$road['employee'];
         return $this->render_template('app/journey-person',$base+['road'=>$road,'log'=>$log,'may'=>[
-            'day'=>$hr && $open && (!$linked || $base['me']['employees']),'add'=>$hr && $open,'skip'=>$hr && $open,'decline'=>$hr && $open && !$linked,'link'=>$hr && $open && !$linked && $base['me']['employees'],'reopen'=>$hr && $road['outcome']==='declined',
+            'day'=>$hr && $open && (!$linked || $base['me']['employees']),'details'=>$hr && $open && !$linked,'add'=>$hr && $open,'skip'=>$hr && $open,'decline'=>$hr && $open && !$linked,'link'=>$hr && $open && !$linked && $base['me']['employees'],'reopen'=>$hr && $road['outcome']==='declined',
             'unlink'=>$hr && $open && $linked && $base['me']['employees'] && (bool)array_filter($road['steps'],function($s){return $s['system']==='add_employee';})],
-            'add_link'=>$hr && $open && !$linked && $base['me']['employees']?function()use($road){return $this->journey_add_url($road['id']);}:null,'people'=>$hr && $open && !$linked && $base['me']['employees']?$this->journey_people_list():[],
+            'add_link'=>$hr && $open && !$linked && $base['me']['employees']?function()use($road){return $this->journey_add_url($road['id']);}:null,'people'=>$hr && $open && !$linked?$this->journey_people_list():[],'departments'=>$hr && $open && !$linked?$this->people_department_names():[],
             'min'=>Road::addDays($base['today'],-31),'max'=>Road::addDays($base['today'],366),'keep'=>Road::KEEP_MONTHS]);
     }
 
     /** @return array<string,string> */
     private function journey_log_labels(){
         return ['journey_opened'=>__('Put on the road','workforce-one'),'journey_step_done'=>__('Done','workforce-one'),'journey_step_undone'=>__('Opened again','workforce-one'),'journey_step_skipped'=>__('Not needed','workforce-one'),
-            'journey_step_added'=>__('Step added','workforce-one'),'journey_day_changed'=>__('First day changed','workforce-one'),'journey_declined'=>__('They declined','workforce-one'),'journey_reopened'=>__('Back on the road','workforce-one'),
+            'journey_step_added'=>__('Step added','workforce-one'),'journey_day_changed'=>__('First day changed','workforce-one'),'journey_details_changed'=>__('Details changed','workforce-one'),'journey_declined'=>__('They declined','workforce-one'),'journey_reopened'=>__('Back on the road','workforce-one'),
             'journey_linked'=>__('Added to Employees','workforce-one'),'journey_unlinked'=>__('Not them after all','workforce-one'),'journey_done'=>__('Everything is done','workforce-one'),'journey_reminded'=>__('Reminded','workforce-one'),'journey_left'=>__('Left before the end','workforce-one')];
     }
 
@@ -421,10 +421,20 @@ trait EWS_Journey_Trait {
         return Road::line(is_string($v)?sanitize_text_field($v):'',$max);
     }
 
-    /** An employee chosen from a pick list: their id, 0 = left empty, -1 = not found. */
+    /** An employee chosen from a pick list, or whose whole name was typed while nobody else has it: their id, 0 = left empty, -1 = not found. */
     private function journey_picked($key){
-        $id=Picker::parse($this->journey_text($key,200));
+        $typed=$this->journey_text($key,200);$id=Picker::parse($typed);
+        if($id<0)$id=Road::named($typed,(array)$this->people_active_list());
         return $id>0 && !$this->people_active_id($id)?-1:$id;
+    }
+
+    /** What was typed for someone new, kept a few minutes when it could not be saved, so that nothing is written twice. Never in the address: it is a person's name. */
+    private function journey_typed(?array $set=null){
+        $key='ews_jr_typed_'.get_current_user_id();
+        if($set!==null){set_transient($key,$set,10*MINUTE_IN_SECONDS);return $set;}
+        $t=get_transient($key);
+        if(is_array($t))delete_transient($key);
+        return is_array($t)?$t:[];
     }
 
     /** The step and its person as the current person may see them; anyone else is sent back. @return array{0:array<string,mixed>,1:array<string,mixed>} the road, the step */
@@ -448,7 +458,12 @@ trait EWS_Journey_Trait {
         $me=$this->journey_guard('open');
         if(!$me['hr'])wp_die('Access denied','',['response'=>403]);
         $token=$this->journey_text('token',36);$store=$this->journey_store();$today=current_time('Y-m-d');
-        $fail=function($e){$this->journey_go(['j_error'=>$e]);};
+        $fail=function($e){
+            $t=['form'=>isset($_POST['employee_ref'])?'known':'new'];
+            foreach(['name'=>Road::NAME,'first_day'=>10,'job_title'=>Road::NAME,'manager_ref'=>200,'employee_ref'=>200] as $k=>$n)$t[$k]=$this->journey_text($k,$n);
+            $this->journey_typed($t+['department_id'=>absint($_POST['department_id']??0)]);
+            $this->journey_go(['j_error'=>$e],'#wfo-jr-new');
+        };
         if(!preg_match('/^[a-f0-9-]{36}$/',$token))$fail('save');
         $again=function()use($store,$token,$me){$o=$store->byToken($token);if($o && (int)$o->created_by===$me['user'])$this->journey_go(['road'=>(int)$o->id,'j_done'=>'already']);};
         $again();
@@ -572,6 +587,39 @@ trait EWS_Journey_Trait {
         if(!$this->journey_store()->setDay($id,(int)$road['row']->rev,$day,$today,$me['user']) && !$road['employee'])$this->journey_go(['road'=>$id,'j_error'=>'changed']);
         $this->audit('journey_day_changed','journey',$id,$road['anchor'].' → '.$day);
         $this->journey_go(['road'=>$id,'j_done'=>'day']);
+    }
+
+    /** The name, the job title, the department or the manager of someone who is not in Employees yet. After that, it is their profile. */
+    public function journey_details_action(){
+        [$me,$road]=$this->journey_hr_road('details');$id=$road['id'];$r=$road['row'];
+        $go=function(array $say)use($id){$this->journey_go(['road'=>$id]+$say);};
+        if($road['employee'])$go(['j_error'=>'changed']);
+        $new=['name'=>$this->journey_text('name',Road::NAME),'job_title'=>$this->journey_text('job_title',Road::NAME),'department_id'=>absint($_POST['department_id']??0),'manager_employee_id'=>$this->journey_picked('manager_ref')];
+        if($new['name']==='')$go(['j_error'=>'name']);
+        // One left as it was stays, also when they have left since: only a new choice has to be on the list.
+        if($new['department_id'] && $new['department_id']!==(int)$r->department_id && !isset($this->people_department_names()[$new['department_id']]))$go(['j_error'=>'department']);
+        if($new['manager_employee_id']<0){
+            if((int)$r->manager_employee_id && $this->journey_text('manager_ref',200)===Picker::label($road['manager_name'],(int)$r->manager_employee_id))$new['manager_employee_id']=(int)$r->manager_employee_id;
+            else $go(['j_error'=>'manager']);
+        }
+        $changed=[];
+        foreach($new as $k=>$v)if((string)$v!==(string)$r->$k)$changed[]=$k;
+        if(!$changed)$go(['j_done'=>'already']);
+        // Another department: its own steps are added. Those there already stay: someone may have begun them.
+        $more=[];
+        if(in_array('department_id',$changed,true) && $new['department_id']){
+            $rows=$this->journey_store()->lists('join');
+            if($rows===null)$go(['j_error'=>'read']);
+            foreach($rows as $x){
+                $there=(int)$x->department_id!==$new['department_id'];
+                foreach($road['steps'] as $s)$there=$there || ($s['title']===(string)$x->title && $s['owner']===(string)$x->owner);
+                if(!$there)$more[]=['title'=>(string)$x->title,'owner'=>(string)$x->owner,'day_offset'=>(int)$x->day_offset,'floor_on'=>current_time('Y-m-d'),'asked_by'=>$me['user']];
+            }
+        }
+        if(!$this->journey_store()->setDetails($id,absint($_POST['rev']??0),$new))$go(['j_error'=>'changed']);
+        foreach($more as $s)$this->journey_store()->addStep($id,$s);
+        $this->audit('journey_details_changed','journey',$id,implode(', ',$changed));   // which, never what: the audit log stays after them
+        $go(['j_done'=>$more?'details_steps':'details']);
     }
 
     /** They will not come after all. */

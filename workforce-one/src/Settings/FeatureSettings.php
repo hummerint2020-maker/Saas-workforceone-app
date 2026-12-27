@@ -45,6 +45,7 @@ final class FeatureSettings
     public const CONFIRM_ACTIONS = [
         'swap_cancel' => 'Cancel Shift Swap', 'swap_reject' => 'Reject Shift Swap',
         'leave_cancel' => 'Cancel Leave Request', 'leave_cancel_reject' => 'Reject Leave Cancellation',
+        'leave_reject' => 'Reject Leave Request', 'request_reject' => 'Reject any other request in My approvals',
         'overtime_reject' => 'Reject Overtime Request', 'early_leave_reject' => 'Reject Early Leave Request',
         'attendance_reset' => 'Reset Attendance Day', 'general_leave_delete' => 'Delete General Leave',
         'employee_delete' => 'Delete Employee', 'feature_disable' => 'Disable Feature',

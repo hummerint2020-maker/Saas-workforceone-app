@@ -128,6 +128,8 @@ final class JourneyTest extends TestCase
         foreach ([['61', 'before'], ['-2', 'after'], ['x', 'after'], ['2', 'sideways'], ['', 'before']] as [$n, $s]) $this->assertNull(J::offset($n, $s));
         $this->assertSame('a b', J::line(" a\n\t b ", 10));
         $this->assertSame('مرحب', J::line('مرحبا', 4));
+        $people = [(object) ['id' => 3, 'name' => 'Mona  Adel'], (object) ['id' => 4, 'name' => 'Sara Omar'], (object) ['id' => 5, 'name' => 'Sara Omar'], (object) ['id' => 6, 'name' => 'منى عادل']];
+        $this->assertSame([3, 6, -1, -1, -1], array_map(function ($t) use ($people) { return J::named($t, $people); }, [' mona adel ', 'منى عادل', 'Sara Omar', 'Mona', '']));
         $this->assertSame(['department' => 0, 'people' => []], J::groups('x')['it']);
         $this->assertSame(['department' => 4, 'people' => [3, 5]], J::groups(['it' => ['department' => '4', 'people' => ['3', 3, -1, 'x', 5]]])['it']);
     }

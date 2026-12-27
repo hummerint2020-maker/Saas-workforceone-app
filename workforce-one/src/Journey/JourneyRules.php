@@ -190,6 +190,19 @@ final class JourneyRules
         return mb_substr(trim((string) preg_replace('/[\p{Cc}\s]+/u', ' ', $s)), 0, $max);
     }
 
+    /**
+     * Someone typed by their whole name instead of chosen from the list: their id when exactly one person has it, else -1.
+     * @param iterable<object> $people id, name
+     */
+    public static function named(string $typed, iterable $people): int
+    {
+        $key = function (string $s): string { return mb_strtolower(self::line($s, 250)); };
+        $want = $key($typed);
+        $found = [];
+        foreach ($people as $p) if ($want !== '' && $key((string) $p->name) === $want) $found[] = (int) $p->id;
+        return count($found) === 1 ? $found[0] : -1;
+    }
+
     /** The offset from "how many" and "before | on | after"; null when it is not one. */
     public static function offset(string $days, string $side): ?int
     {

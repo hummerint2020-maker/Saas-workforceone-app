@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.31.223
+### Found by the owner while trying 3.31.222 (2026-12-27)
+- **My approvals: Reject asks first** for a leave, and for a correction, a letter, an advance or a schedule change: they were rejected at the first press
+  (overtime, early leave, a swap and a leave's cancellation asked already). Two new boxes under Features → Confirmation Dialogs, both ticked. The dialog
+  is in the reader's language.
+- **Employee journey, someone new:** when something has to be corrected, the form opens again with everything that was typed. A manager typed by their
+  whole name is found without being chosen from the list, when nobody else has that name.
+- **Employee journey, "Edit their details":** the name, job title, department and manager of someone who is not in Employees yet. A new manager is told
+  of their steps; a new department adds its own, and those there already stay.
+
 ## 3.31.222
 ### Employee journey: the first days (owner, 2026-12-26; docs/tasks/employee-journey.md)
 New switch, off by default (Features → People): **Employee journey**. Off, nothing changes: no menu, no tables, no job.

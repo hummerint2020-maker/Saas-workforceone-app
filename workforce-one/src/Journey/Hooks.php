@@ -14,6 +14,7 @@ final class Hooks
         add_action('admin_post_ews_journey_undo', [$plugin, 'journey_undo_action']);
         add_action('admin_post_ews_journey_skip', [$plugin, 'journey_skip_action']);
         add_action('admin_post_ews_journey_add', [$plugin, 'journey_add_action']);
+        add_action('admin_post_ews_journey_details', [$plugin, 'journey_details_action']);
         add_action('admin_post_ews_journey_day', [$plugin, 'journey_day_action']);
         add_action('admin_post_ews_journey_decline', [$plugin, 'journey_decline_action']);
         add_action('admin_post_ews_journey_reopen', [$plugin, 'journey_reopen_action']);

@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.222
+Stable tag: 3.31.223
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,10 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.223 =
+* My approvals: rejecting a leave, a correction, a letter or an advance asks first, as overtime and early leave did.
+* Employee journey: what HR typed for someone new stays when something has to be corrected, a manager typed by their whole name is found, and a newcomer's name, job title, department and manager can be changed before they are in Employees.
 
 = 3.31.222 =
 * New, off by default (Features → People): the employee journey. The first days of someone new: one list, written once, that says what, who and when; HR, IT, payroll, their manager and the new colleague each see their own steps and are reminded on the day.
