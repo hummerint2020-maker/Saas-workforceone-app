@@ -95,6 +95,19 @@ final class JourneyRules
         return $now > ($remindedDue === $due ? $remindedStage : 0) ? $now : 0;
     }
 
+    /**
+     * Who has not heard of a step yet: everyone it is asked of now who was not told, by person and not by the name of their group, so someone who
+     * joins IT later hears of what IT still has.
+     * @param list<int> $to owes()['to'] @param string|null $toldAt null = nobody was told (also after a first day that moved) @param string $told ids, "3,8"
+     * @return array{new:list<int>,fresh:bool,ids:list<int>} fresh: none of them was told, so the reminders begin again; ids: everyone who will have been told
+     */
+    public static function untold(array $to, ?string $toldAt, string $told): array
+    {
+        $was = $toldAt === null ? [] : array_values(array_filter(array_map('intval', explode(',', $told))));
+        $new = array_values(array_diff($to, $was));
+        return ['new' => $new, 'fresh' => $new && count($new) === count($to), 'ids' => array_values(array_unique(array_merge($was, $new)))];
+    }
+
     /** Where the person stands: before | week. Someone whose steps are all done is simply at work. */
     public static function station(string $anchor, string $today): string
     {
@@ -200,7 +213,7 @@ final class JourneyRules
 
     /**
      * What one person's daily message counts.
-     * @param list<array{stage:int,to:list<int>,employee:int}> $steps the steps to remind about today @param list<int> $hr
+     * @param list<array{stage:int,to:list<int>,employee:int,just?:list<int>}> $steps the steps to remind about today; just: told of it a moment ago @param list<int> $hr
      * @return array<int,array{own:int,due:int,late:int,others:int}> employee id => own: of their own first days; due, late: of a new colleague's, theirs to do;
      *         others: late with someone else (HR, at the second reminder)
      */
@@ -213,7 +226,7 @@ final class JourneyRules
         };
         foreach ($steps as $s) {
             foreach ($s['to'] as $e) $add($e, $e === $s['employee'] ? 'own' : ($s['stage'] > 1 ? 'late' : 'due'));
-            if ($s['stage'] > 1) foreach (array_diff($hr, $s['to']) as $e) $add($e, 'others');
+            if ($s['stage'] > 1) foreach (array_diff($hr, $s['to'], $s['just'] ?? []) as $e) $add($e, 'others');
         }
         return $out;
     }

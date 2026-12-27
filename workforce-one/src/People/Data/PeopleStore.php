@@ -108,6 +108,9 @@ interface PeopleStore
      */
     public function setDetails(int $id, array $fields, string $now);
 
+    /** Those added before their first day (the hiring date is after the day the row was made): id => hire_date. @return array<int,string> */
+    public function startingLater(): array;
+
     /** Every employee with their details for letters, by name (the file and the import). @return object[] id, name, domain_name, active, name_ar, gender, hire_date, created_at */
     public function detailsRows(): array;
 

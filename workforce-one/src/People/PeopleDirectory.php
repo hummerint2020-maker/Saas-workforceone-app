@@ -77,6 +77,9 @@ final class PeopleDirectory implements People
         return $out;
     }
 
+    /** Those added before their first day: id => that day. @return array<int,string> */
+    public function startingLater(): array { return $this->store->startingLater(); }
+
     /** id, name and WordPress user by id. @param array<int,int> $ids @return array<int,object> */
     public function briefsByIds(array $ids): array
     {

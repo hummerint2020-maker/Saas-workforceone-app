@@ -400,4 +400,6 @@ final class MemoryPeopleStore implements PeopleStore
     {
         return $this->error;
     }
+
+    public function startingLater(): array { return []; }
 }

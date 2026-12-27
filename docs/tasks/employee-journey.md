@@ -88,8 +88,10 @@ Files: `src/Journey/` (rules, suggested list, hooks, store), `includes/trait-jou
 **What differs from the design, and why**
 - "One message a day a person" is the reminder: gathered, from 9:00 on working days, once. A new or moved step is told at once, in its own message; what is
   due already counts as reminded with it, so nobody hears of one step twice on a day.
-- A step knows whose it was when it was told. When it becomes someone else's (IT is chosen later, a manager is appointed, the new colleague gets an
-  account), they are told and the reminders begin again.
+- A step knows who was told of it, by person. Whoever it is with now and has not heard of it is told (someone joins IT, IT is chosen later, a manager is
+  appointed, the new colleague gets an account); when none of them had heard of it, its reminders begin again.
+- The days before the first day of someone added ahead of it are not theirs: planned or not, no absence in the reports, the Attendance page or payroll,
+  and "Plan the week" leaves them empty. Only for someone whose hiring date is after the day they were added, on a site that had the journey on.
 - A step has its own floor (`floor_on`): one added by hand for a day that has passed is due today, not late.
 - The road shows Before, The first days, At work. The last day joins it with 3.31.223, not as an empty station now.
 - "First days" lasts until every step is done, not seven days: someone with open steps does not disappear.
@@ -112,5 +114,9 @@ connection lost while telling told twice or never (now the marks and the notific
 that could not be read counted as none; "whoever did it is not told" looked at who opened the road; IT and payroll saw the whole road's numbers; the
 reason of a step not needed was read by whose it was; no way back from a wrong "This is them"; an unchanged hiring date ahead of today blocked the
 profile's form; no message after the last step; HR not told about steps announced late; "With others" stopped at 60 without a word.
-Not changed: "Add them to Employees" stays three working days before (the manager needs them there to plan the first week). An absence needs a planned day,
-and nothing is planned before the first day unless someone does it.
+Not changed: "Add them to Employees" stays three working days before (the manager needs them there to plan the first week).
+
+**A second review of the pull request (relayed by the owner, 2026-12-27):** two findings, both confirmed and fixed.
+1. Who was told was kept by the group's name, so someone who joined IT later heard nothing: now by person.
+2. A test was asked for: added three days before the first day. Written first, it failed: "Plan the week" planned the days before the first one, and they
+   then counted as absences, in payroll too when the salary is written from an earlier date. Fixed; `tests/e2e_journey_start.py`.

@@ -250,6 +250,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_reports.py "$S"
       - name: Reports phase 2 (overtime, leave, trend, saved views)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_reports_more.py "$S"
+      - name: Employee journey, added before the first day (the days before it are no absence in reports, Attendance and payroll, owe no office day, and are not planned)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_journey_start.py "$S"
       - name: Employee journey, the first days (off by default; the list and who is who; on the road and nowhere else; who sees and does what; a day that moves; Add to Employees; reminders without a name; declined)
         run: |
           PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8081 -t "$WP" tests/router.php > "$S/server8081.log" 2>&1 &

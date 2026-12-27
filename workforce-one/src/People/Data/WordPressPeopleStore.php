@@ -304,4 +304,11 @@ final class WordPressPeopleStore implements PeopleStore
     {
         return (string) $this->db->last_error;
     }
+
+    public function startingLater(): array
+    {
+        $out = [];
+        foreach ((array) $this->db->get_results("SELECT id,hire_date FROM {$this->t} WHERE hire_date>DATE(created_at)") as $r) $out[(int) $r->id] = (string) $r->hire_date;
+        return $out;
+    }
 }

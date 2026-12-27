@@ -249,6 +249,22 @@ def main():
     php("$wpdb->query(\"UPDATE {$p}ews_journeys SET anchor='%s',floor_on='%s' WHERE id=%d\");delete_option('ews_journey_reminded_on');" % (day(4), day(0), J))
     tick()
     check('then silence', told('it') == [], told('it'))
+    # Both reminders are spent. Someone joins IT's department: they hear of what IT still has, nobody else does.
+    N2 = json.loads(php("""$l='jrtech2';$u=username_exists($l)?:wp_create_user($l,$l.'pass',$l.'@jr.example.com');$wpdb->insert($p.'ews_employees',['name'=>'Nada Newtech','domain_name'=>$l,'email'=>$l.'@jr.example.com','active'=>1,'attendance_enabled'=>1,'department_id'=>%d,'wp_user_id'=>$u]);echo wp_json_encode([(int)$wpdb->insert_id,$u]);""" % D['Tech']).splitlines()[-1])
+    U['tech2'] = N2[1]
+    tick()
+    m = told('tech2')
+    check('someone new in the group is told of what it still has, late or not, and only they are', told() == ['tech2'] and len(m) == 1 and '1 is late.' in m[0], (told(), m))
+    tick()
+    check('once', told() == [], told())
+    php("$wpdb->update($p.'ews_employees',['department_id'=>0],['id'=>%d]);$g=get_option('ews_journey_groups');update_option('ews_e2e_jr_groups',$g,false);$g['it']=['department'=>0,'people'=>[%d]];update_option('ews_journey_groups',$g,true);" % (N2[0], E['pay']))
+    stage = lambda: q("SELECT reminded_stage n FROM {p}ews_journey_steps WHERE journey_id=%d AND title='Parking'" % J)[0]['n']
+    was = stage()
+    tick()
+    check('the group is somebody else altogether: they are told, and the reminders begin again', told() == ['pay'] and (was, stage()) == ('2', '1'), (told(), was, stage()))
+    php("update_option('ews_journey_groups',get_option('ews_e2e_jr_groups'),true);delete_option('ews_e2e_jr_groups');")
+    tick()
+    check('back to those who know it: nobody is told again', told() == [], told())
     # Someone else than who opened the road moves the day: the opener hears of it, they do not.
     who['hr2'].req('/wp-admin/admin-post.php', {**form(page('hr2', road=J), 'day'), 'first_day': day(9)})
     tick()

@@ -12,6 +12,9 @@ use WorkforceOne\Journey\JourneyRules as Road;
  */
 trait EWS_Journey_Tick_Trait {
 
+    /** @var array<int,array<int,bool>> employee id => step => told in this run: not reminded of the same step a moment later */
+    private $journey_just=[];
+
     /** The job, only while on (no query while off). */
     public function journey_schedule(){
         if($this->journey_on() && wp_next_scheduled('ews_journey_tick')===false)wp_schedule_event(time()+120,'ews_auto_five_minutes','ews_journey_tick');
@@ -50,22 +53,33 @@ trait EWS_Journey_Tick_Trait {
         return $any;
     }
 
-    /** New steps, those of a first day that moved, and those that are someone else's now: one message a person, whatever the number of people on the road. */
+    /**
+     * New steps, those of a first day that moved, and those that are with someone who has not heard of them (another manager, a new
+     * colleague in IT): one message a person, whatever the number of people on the road.
+     */
     private function journey_tell_new(array $roads){
         $by=[];
-        foreach($roads as $r)foreach($r['steps'] as $s)if($s['state']==='open' && !$s['told'])$by[$s['id']]=['r'=>$r,'s'=>$s];
+        foreach($roads as $r)foreach($r['steps'] as $s)if($s['state']==='open' && $s['untold'])$by[$s['id']]=['r'=>$r,'s'=>$s];
         if(!$by)return false;
         $by=array_slice($by,0,500,true);$today=current_time('Y-m-d');$at=current_time('mysql');
         return $this->journey_send(function($store,&$undo)use($by,$today,$at){
             $ids=$this->journey_same_ones($store,$by);
             if($ids===null)return null;
-            $undo=function()use($store,$ids,$by){foreach($ids as $id){$x=$by[$id]['s'];$store->told([$id],$x['told_was'][0],$x['told_was'][1]);$store->reminded([$id],$x['reminded_was'][0],$x['reminded_was'][1]);}};
+            $this->journey_just=[];
+            $undo=function()use($store,$ids,$by){$this->journey_just=[];foreach($ids as $id){$x=$by[$id]['s'];$store->told([$id],$x['told_was'][0],$x['told_was'][1]);$store->reminded([$id],$x['reminded_was'][0],$x['reminded_was'][1]);}};
             $n=[];$to=[];$due=[];$later=[];
             foreach($ids as $id){
-                $r=$by[$id]['r'];$s=$by[$id]['s'];$to[$s['to']][]=$id;
-                // One that is due already is in this message: its first reminder is this one. The second still comes, with HR told.
-                if($s['due']<=$today)$due[$s['due']][]=$id;else $later[]=$id;
-                foreach($s['owes']['to'] as $e){
+                $r=$by[$id]['r'];$s=$by[$id]['s'];
+                if($s['told']){
+                    // The others know, and their reminders go on: only who was told is written, not when.
+                    if(!$store->told([$id],implode(',',$s['un']['ids']),$s['told_was'][1]))return null;
+                }else{
+                    $to[implode(',',$s['un']['ids'])][]=$id;
+                    // One that is due already is in this message: its first reminder is this one. The second still comes, with HR told.
+                    if($s['due']<=$today)$due[$s['due']][]=$id;else $later[]=$id;
+                }
+                foreach($s['un']['new'] as $e){
+                    $this->journey_just[$e][$id]=true;
                     $n[$e]=$n[$e]??['own'=>0,'new'=>0,'today'=>0,'late'=>0,'by'=>[]];
                     if($e===$r['employee'])$n[$e]['own']++;
                     else{$n[$e]['new']++;if($s['due']<=$today)$n[$e][$s['due']<$today?'late':'today']++;}
@@ -116,7 +130,10 @@ trait EWS_Journey_Tick_Trait {
             if($ids===null)return null;
             $undo=function()use($store,$ids,$by){foreach($ids as $id){$w=$by[$id]['s']['reminded_was'];$store->reminded([$id],$w[0],$w[1]);}};
             $sets=[];$steps=[];
-            foreach($ids as $id){$s=$by[$id]['s'];$sets[$s['due'].'|'.$s['stage']][]=$id;$steps[]=['stage'=>$s['stage'],'to'=>$s['owes']['to'],'employee'=>$by[$id]['r']['employee']];}
+            foreach($ids as $id){$s=$by[$id]['s'];$sets[$s['due'].'|'.$s['stage']][]=$id;
+                $just=array_values(array_filter($s['owes']['to'],function($e)use($id){return isset($this->journey_just[$e][$id]);}));
+                $steps[]=['stage'=>$s['stage'],'to'=>array_values(array_diff($s['owes']['to'],$just)),'just'=>$just,'employee'=>$by[$id]['r']['employee']];
+            }
             foreach($sets as $k=>$x){[$d,$stage]=explode('|',$k);if(!$store->reminded($x,$d,(int)$stage))return null;}
             return Road::digest($steps,$hr);
         },function($uid,$c){

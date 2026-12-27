@@ -23,6 +23,8 @@ trait EWS_Journey_Trait {
     private $journey_allowed_memo=[];
     /** @var array<string,list<int>>|null */
     private $journey_group_memo=null;
+    /** @var array<int,string>|null employee id => first day, of those added before it */
+    private $journey_starts=null;
     /** At most so many people on the road at once. */
     private static $journey_most=500;
 
@@ -167,13 +169,13 @@ trait EWS_Journey_Trait {
                 'initials'=>ProfileSummary::initials($emp?(string)$emp->name:(string)$r->name)?:'·','url'=>$this->journey_url(['road'=>(int)$r->id]),'open'=>0,'done'=>0,'late'=>0,'steps'=>[]];
             foreach($steps[(int)$r->id]??[] as $s){
                 $owes=Road::owes((string)$s->owner,$facts);
-                // Whose it is now. Someone else than when it was told: they have not heard of it, and their reminders begin again.
-                $to=$owes['as'].($owes['as']==='manager'?':'.$m:($owes['as']==='employee'?':'.$e:''));$told=$s->told_at!==null && (string)$s->told_to===$to;
+                // Who has not heard of it: by person. When it is in other hands altogether, its reminders begin again.
+                $un=Road::untold($owes['to'],$s->told_at===null?null:(string)$s->told_at,(string)$s->told_to);$told=$s->told_at!==null && !$un['fresh'];
                 $due=Road::due($anchor,(int)$s->day_offset,max($floor,(string)$s->floor_on),$days,$holidays);
                 $x=['id'=>(int)$s->id,'road'=>(int)$r->id,'title'=>(string)$s->sys_key==='add_employee'?__('Add them to Employees','workforce-one'):(string)$s->title,'owner'=>(string)$s->owner,'system'=>(string)$s->sys_key,
                     'state'=>(string)$s->state,'due'=>$due,'when'=>Road::when($due,$today),'owes'=>$owes,'done_by'=>(int)$s->done_by,'done_name'=>(string)$s->done_name,
                     'done_at'=>(string)$s->done_at,'note'=>(string)$s->note,'nudged'=>(string)$s->nudged_on===$today,'told'=>$told,'told_today'=>$told && substr((string)$s->told_at,0,10)===$today,'told_was'=>[(string)$s->told_to,$s->told_at===null?null:(string)$s->told_at],
-                    'to'=>$to,'asked_by'=>$s->told_at===null?(int)$s->asked_by:0,'reminded_was'=>[$s->reminded_due===null?null:(string)$s->reminded_due,(int)$s->reminded_stage],
+                    'untold'=>$s->told_at===null || $un['new'],'un'=>$un,'asked_by'=>$s->told_at===null?(int)$s->asked_by:0,'reminded_was'=>[$s->reminded_due===null?null:(string)$s->reminded_due,(int)$s->reminded_stage],
                     'stage'=>Road::stage($due,$today,$told && $s->reminded_due!==null?(string)$s->reminded_due:null,(int)$s->reminded_stage,$days,$holidays)];
                 if($x['state']==='open'){$road['open']++;if($x['when']==='late')$road['late']++;}elseif($x['state']==='done')$road['done']++;
                 $road['steps'][]=$x;
@@ -703,6 +705,16 @@ trait EWS_Journey_Trait {
     }
 
     /* ------------------------------------------------------------------ Employees */
+
+    /**
+     * Whether a day is before the first day of someone added to Employees ahead of it, so that their manager can plan their first week: a day
+     * planned then is no absence, whoever planned it. Only on a site that had the journey on at some time (no query on any other), and it stays so
+     * after it is turned off: numbers of the past do not change with a switch.
+     */
+    private function journey_not_started($employee_id,$date){
+        if($this->journey_starts===null){$all=wp_load_alloptions();$this->journey_starts=empty($all['ews_journey_made'])?[]:$this->services()->people()->startingLater();}
+        return isset($this->journey_starts[(int)$employee_id]) && (string)$date<$this->journey_starts[(int)$employee_id];
+    }
 
     /** The latest first day that can be written: a hiring date ahead of today, only for someone on the road before it. */
     private function journey_latest_day(){ return Road::addDays(current_time('Y-m-d'),366); }

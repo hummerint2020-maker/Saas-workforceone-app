@@ -7,7 +7,8 @@ New switch, off by default (Features → People): **Employee journey**. Off, not
   working days before or after the first day. A suggested list to start from.
 - **HR puts someone on the road** with their first day. Every step gets its day by itself, without days off and holidays; a first day that moves takes
   every open step with it. Someone who has not started counts nowhere in attendance, leave or payroll until HR adds them to Employees, which opens the
-  usual form filled in; only for them may the hiring date be ahead of today.
+  usual form filled in; only for them may the hiring date be ahead of today. The days before it are not theirs: no absence, and "Plan the week"
+  leaves them empty.
 - **Everyone sees what is asked of them**, on the new Journey page and on the Dashboard. HR sees everyone, a manager their own people, IT and payroll
   their own steps, the new colleague theirs.
 - **HR, IT and payroll** are each a department, people chosen by name, or both; any one of them finishes a step. With nobody there, HR has it.

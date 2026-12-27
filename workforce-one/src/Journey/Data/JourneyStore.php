@@ -99,7 +99,7 @@ interface JourneyStore
     /** Of these steps, the ones still open, locked until the end of the transaction. @param list<int> $ids @return array<int,int>|null step => its road's rev */
     public function lockOpen(array $ids): ?array;
 
-    /** @param list<int> $ids @param string $to whose they were then @param string|null $at null = not told */
+    /** @param list<int> $ids @param string $to everyone who was told, employee ids: "3,8" @param string|null $at null = not told */
     public function told(array $ids, string $to, ?string $at): bool;
 
     /** @param list<int> $ids */
