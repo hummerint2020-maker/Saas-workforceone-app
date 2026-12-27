@@ -130,6 +130,8 @@ final class JourneyTest extends TestCase
         $this->assertSame('مرحب', J::line('مرحبا', 4));
         $people = [(object) ['id' => 3, 'name' => 'Mona  Adel'], (object) ['id' => 4, 'name' => 'Sara Omar'], (object) ['id' => 5, 'name' => 'Sara Omar'], (object) ['id' => 6, 'name' => 'منى عادل']];
         $this->assertSame([3, 6, -1, -1, -1], array_map(function ($t) use ($people) { return J::named($t, $people); }, [' mona adel ', 'منى عادل', 'Sara Omar', 'Mona', '']));
+        $this->assertSame([5, 4, 3, -1, -1], [J::chosen('Sara Omar · #5', 5, $people), J::chosen('Sara Omar · #4', 4, $people), J::chosen('Mona Adel · #4', 4, $people),   // a name typed over another's number
+            J::chosen('Sara Omar · #3', 3, $people), J::chosen('Nobody · #3', 3, $people)]);
         $this->assertSame(['department' => 0, 'people' => []], J::groups('x')['it']);
         $this->assertSame(['department' => 4, 'people' => [3, 5]], J::groups(['it' => ['department' => '4', 'people' => ['3', 3, -1, 'x', 5]]])['it']);
     }

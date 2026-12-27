@@ -405,12 +405,26 @@ def main():
     P = page('hr', road=X)
     check('a manager typed by their whole name is found', said(r) == 'opened' and 'Manager: Basma Boss' in clean(P) and 'Sales kit' not in P, r)
     tick()
+    # A write that fails half way changes nothing, and what was typed is still there.
+    for what, how in (('ews_journey_steps (journey_id', 'fail'), ('ews_journey_steps (journey_id', 'cut')):
+        broken(what, how)
+        r = act('hr', P, 'details', name='Rania Half', job_title='Lead', department_id=D['Sales'], manager_ref=ref('pay'))
+        broken()
+        p1, p2 = page('hr', road=X, j_error='save'), page('hr', road=X)
+        check('the department\'s steps cannot be written (%s): nothing is changed, and nothing typed is lost' % how, said(r) == 'save' and 'value="Rania Half"' in p1 and 'Rnia Declins' in p2 and 'Rania Half' not in p2 and 'Sales kit' not in p2, r)
+    r = act('hr', page('hr', road=X), 'details', name='Rania Typed', job_title='Lead', department_id=D['Sales'], manager_ref='Basma Bos')
+    p1 = page('hr', road=X, j_error='manager')
+    check('a manager not found here either: all of it is still in the form, for this person only', said(r) == 'manager' and all(v in p1 for v in ('value="Rania Typed"', 'value="Lead"', 'value="Basma Bos"')) and 'Rania Typed' not in page('hr', road=X), r)
+    r = act('hr', page('hr', road=X), 'details', name='Rnia Declins', job_title='', department_id=0, manager_ref='Paula Pay · #%d' % E['boss'])
+    check('a name typed over the one that was there: theirs, not the number left behind it', said(r) == 'details' and 'Manager: Paula Pay' in clean(page('hr', road=X)), r)
+    act('hr', page('hr', road=X), 'details', name='Rnia Declins', job_title='', department_id=0, manager_ref=ref('boss')), tick()
+    P = page('hr', road=X)
     det = {'name': 'Rania Right', 'job_title': 'Lead', 'department_id': D['Sales'], 'manager_ref': ref('pay')}
     r = act('hr', P, 'details', **det)
-    r2 = post('hr2', {**form(P, 'details'), **det, 'name': 'Other'}) if form(P, 'details') else {}
+    r2 = act('hr', P, 'details', **{**det, 'name': 'Other'})   # the page as it was before
     P = page('hr', road=X)
     tick()
-    check('their name, job, department and manager can be changed; the department adds its steps; a change from an old page is refused', said(r) == 'details_steps' and 'Rania Right' in P and 'Lead · Jr Sales · Manager: Paula Pay' in clean(P) and 'Sales kit' in P and steps(P).count('Tour') == 1, (r, clean(P)[:300]))
+    check('their name, job, department and manager can be changed; the department adds its steps; a change from an old page is refused', said(r) == 'details_steps' and said(r2) == 'changed' and 'Rania Right' in P and 'Lead · Jr Sales · Manager: Paula Pay' in clean(P) and 'Sales kit' in P and steps(P).count('Tour') == 1, (r, clean(P)[:300]))
     check('the new manager is told of their steps, the old one is not asked any more', 'pay' in told() and 'boss' not in told() and 'Rania' not in page('boss'), told())
     check('the log says what was changed, the audit log no name', 'Details changed' in P and 'Name, Job title, Department, Their manager' in clean(P) and not count('audit_log', "entity='journey' AND details LIKE '%Rania%'"))
     r = [said(act('hr', page('hr', road=X), 'details', **{**det, **x})) for x in ({'name': ' '}, {'manager_ref': 'Nobody Real'}, {'department_id': 99999}, {})]

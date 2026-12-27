@@ -124,3 +124,16 @@ Not changed: "Add them to Employees" stays three working days before (the manage
 Those two fixes were reviewed as well (read-only): the first version went by the hiring date alone, and would have taken away real absences of people never
 on the road; now it goes by the road. Also: a step that comes back to earlier hands is told again; someone who joins before nine hears of a due step once;
 no "you are not signed in" and no "No Show" before the first day.
+
+## 3.31.223 (2026-12-27): what the owner found while trying 3.31.222
+- **What was typed is kept** when something has to be corrected, for someone new and in "Edit their details": ten minutes, for that user only, read once, never
+  in the address. Not kept when somebody else changed the person in the meantime: their change is shown.
+- **A manager typed by name** is found when exactly one active employee has that whole name. "Name · #12" is number 12 only while the name is theirs.
+- **"Edit their details"** (HR; open; not in Employees yet): name, job title, department, manager. The new department's steps are saved with the change or
+  neither is. Steps there already stay. The audit log says which fields, never what.
+- **My approvals and the Leave page: Reject asks first** for a leave and for every other request that did not ask. Two boxes under Confirmation Dialogs, on.
+- Not changed: the Corrections page's own Reject. It cannot go by accident: it needs a written note first.
+
+An independent review found six things; all six are fixed and tested: "Edit their details" lost what was typed on an error; the department's steps could fail
+while the change was reported as saved; a step of the same title on another day was taken for the same step; a name typed over another's number kept the
+number; odd spaces in the name of a manager who left; three checks that proved less than they said.

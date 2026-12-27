@@ -177,10 +177,23 @@ KEY journey (journey_id,state)
             SET r.anchor=%s,r.floor_on=%s,r.rev=r.rev+1,s.told_at=NULL,s.asked_by=%d WHERE r.id=%d AND r.rev=%d AND r.status='open'", $anchor, $today, $by, $id, $rev));
     }
 
-    public function setDetails(int $id, int $rev, array $row): bool
+    public function setDetails(int $id, int $rev, array $row, array $steps, string $today, int $by): ?bool
     {
-        return $this->wrote($this->db->prepare("UPDATE {$this->r} SET name=%s,job_title=%s,department_id=%d,manager_employee_id=%d,rev=rev+1 WHERE id=%d AND rev=%d AND employee_id IS NULL AND status='open'",
+        if (!$this->begin()) return null;
+        $n = $this->db->query($this->db->prepare("UPDATE {$this->r} SET name=%s,job_title=%s,department_id=%d,manager_employee_id=%d,rev=rev+1 WHERE id=%d AND rev=%d AND employee_id IS NULL AND status='open'",
             $row['name'], $row['job_title'], $row['department_id'], $row['manager_employee_id'], $id, $rev));
+        if ($n === 0) {
+            $this->rollback();
+            return false;
+        }
+        $ok = $n !== false;
+        foreach ($ok ? $steps : [] as $s) $ok = $ok && $this->db->query($this->db->prepare("INSERT INTO {$this->s} (journey_id,title,owner,day_offset,floor_on,asked_by) VALUES (%d,%s,%s,%d,%s,%d)", $id, $s['title'], $s['owner'], $s['day_offset'], $today, $by)) === 1;
+        if ($ok && $this->commit()) return true;
+        $this->rollback();
+        // The connection was lost on the way: what followed it was kept without what was before. The steps only came with the change, so they go with it.
+        $now = $this->get($id);
+        if ($now && (int) $now->rev === $rev) $this->db->query($this->db->prepare("DELETE FROM {$this->s} WHERE journey_id=%d AND state='open' AND told_at IS NULL AND asked_by=%d AND floor_on=%s AND title IN (" . (implode(',', array_fill(0, count($steps), '%s')) ?: "''") . ')', array_merge([$id, $by, $today], array_column($steps, 'title'))));
+        return null;
     }
 
     public function link(int $id, int $employeeId, string $key, int $by, string $name, string $now): bool

@@ -203,6 +203,19 @@ final class JourneyRules
         return count($found) === 1 ? $found[0] : -1;
     }
 
+    /**
+     * What a pick list gave: "Name · #12" is 12 only while the name is theirs (a name typed over the one that was there keeps its number); else the
+     * whole name, when exactly one person has it.
+     * @param int $id the number in it, below 1 = none @param array<int,object> $people the active ones: id, name
+     */
+    public static function chosen(string $typed, int $id, array $people): int
+    {
+        if ($id < 1) return self::named($typed, $people);
+        $name = (string) preg_replace('/\s*·?\s*#?\d+\s*$/u', '', $typed);
+        $found = self::named($name, array_filter($people, function ($p) use ($id) { return (int) $p->id === $id; }));
+        return $found > 0 ? $found : self::named($name, $people);
+    }
+
     /** The offset from "how many" and "before | on | after"; null when it is not one. */
     public static function offset(string $days, string $side): ?int
     {

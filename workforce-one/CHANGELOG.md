@@ -2,7 +2,7 @@
 
 ## 3.31.223
 ### Found by the owner while trying 3.31.222 (2026-12-27)
-- **My approvals: Reject asks first** for a leave, and for a correction, a letter, an advance or a schedule change: they were rejected at the first press
+- **My approvals: Reject asks first** for a leave (on the Leave page too), and for a correction, a letter, an advance or a schedule change: they were rejected at the first press
   (overtime, early leave, a swap and a leave's cancellation asked already). Two new boxes under Features → Confirmation Dialogs, both ticked. The dialog
   is in the reader's language.
 - **Employee journey, someone new:** when something has to be corrected, the form opens again with everything that was typed. A manager typed by their
