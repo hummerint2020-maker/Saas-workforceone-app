@@ -34,7 +34,8 @@ def restore():
         $ids=$wpdb->get_col("SELECT id FROM {$p}ews_employees WHERE email LIKE '%@jr.example.com'");
         if($ids)$wpdb->query("DELETE FROM {$p}ews_employee_relationships WHERE employee_id IN (".implode(',',$ids).")");
         $wpdb->query("DELETE FROM {$p}ews_employees WHERE email LIKE '%@jr.example.com'");$wpdb->query("DELETE FROM {$p}ews_departments WHERE name LIKE 'Jr %'");
-        remove_role('ews_e2e_jr');wp_cache_flush();""" + DROP)
+        remove_role('ews_e2e_jr');foreach(['ews_feature_journey','ews_journey_made'] as $o)delete_option($o);   // an earlier suite may have turned it on: with the tables gone it is off
+        wp_cache_flush();""" + DROP)
 
 
 def main():

@@ -23,7 +23,8 @@ def restore():
         $ids=$wpdb->get_col("SELECT id FROM {$p}ews_employees WHERE email LIKE '%@js.example.com'");
         if($ids)foreach(['ews_schedule','ews_time_logs','ews_pay_rates'] as $t)$wpdb->query("DELETE FROM {$p}$t WHERE employee_id IN (".implode(',',$ids).")");
         $wpdb->query("DELETE FROM {$p}ews_employees WHERE email LIKE '%@js.example.com'");
-        foreach(['ews_journey_list','ews_journeys','ews_journey_steps'] as $t)$wpdb->query("DROP TABLE IF EXISTS {$p}$t");wp_clear_scheduled_hook('ews_journey_tick');wp_cache_flush();""")
+        foreach(['ews_journey_list','ews_journeys','ews_journey_steps'] as $t)$wpdb->query("DROP TABLE IF EXISTS {$p}$t");delete_option('ews_journey_made');delete_option('ews_feature_journey');   // an earlier suite may have turned it on: with the tables gone it is off, or every report that reads them refuses
+        wp_clear_scheduled_hook('ews_journey_tick');wp_cache_flush();""")
 
 
 CALL = """$m=new EWS_Manager_V31_1();$c=function($n,...$a)use($m){$r=new ReflectionMethod($m,$n);$r->setAccessible(true);return $r->invoke($m,...$a);};
