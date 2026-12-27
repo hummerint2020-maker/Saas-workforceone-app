@@ -75,4 +75,10 @@ final class WordPressInboxStore implements InboxStore
     {
         $this->db->query($this->db->prepare("DELETE FROM {$this->table} WHERE created_at < %s", $cutoff));
     }
+
+    public function deleteIds(array $ids): void
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        if ($ids) $this->db->query("DELETE FROM {$this->table} WHERE id IN (" . implode(',', $ids) . ')');
+    }
 }

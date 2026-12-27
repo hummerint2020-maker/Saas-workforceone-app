@@ -167,7 +167,7 @@ trait EWS_Settings_Pages_Trait {
         if(!$this->can('ews_manage_settings'))wp_die('Access denied');
         check_admin_referer('ews_notification_policy_save');
         $kinds=array_keys($this->notification_policy_categories());
-        update_option('ews_notification_policy',$this->announce_keep(NotificationSettings::policy(wp_unslash($_POST['policy']??[]),$kinds),'ews_notification_policy','announcement'),false); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- NotificationSettings::policy() keeps known values only
+        update_option('ews_notification_policy',$this->journey_keep($this->announce_keep(NotificationSettings::policy(wp_unslash($_POST['policy']??[]),$kinds),'ews_notification_policy','announcement'),'ews_notification_policy'),false); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- NotificationSettings::policy() keeps known values only
         // Where each kind opens (3.31.95). A form without the field (an older page) keeps the saved choices.
         $refused=[];
         if(isset($_POST['opens_present'])){
@@ -187,7 +187,7 @@ trait EWS_Settings_Pages_Trait {
     private function notification_recommended_labels(){
         $views=\WorkforceOne\Notifications\Links::CHOICES+['sites'=>'My sites','attendance'=>'Attendance planner'];
         // Short: the note under the table says that approvers' requests open their wp-admin page.
-        $special=['attendance'=>'Sign In / Out report','smart_nudge'=>'Set by each reminder','task'=>'The task','announcement'=>'The announcement','presence'=>'The presence check','signout_reminder'=>'Sign Out form'];
+        $special=['attendance'=>'Sign In / Out report','smart_nudge'=>'Set by each reminder','task'=>'The task','announcement'=>'The announcement','journey'=>'Employee journey','presence'=>'The presence check','signout_reminder'=>'Sign Out form'];
         $out=[];
         foreach(array_keys($this->notification_policy_categories()) as $k){
             $v=\WorkforceOne\Notifications\Links::view($k);

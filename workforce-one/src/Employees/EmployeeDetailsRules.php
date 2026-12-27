@@ -17,9 +17,10 @@ final class EmployeeDetailsRules
      * Cleans the given fields. A field that is not given is left out of the result; an empty value means "not set" (null).
      * @param array<string,mixed> $raw name_ar, gender, hire_date (any of them)
      * @param string $today Y-m-d, the site's date
+     * @param string $latest the latest hiring date that may be written when that is after today (someone on the road before their first day, 3.31.222)
      * @return array{values:array<string,?string>,error:?string} error: too_long | bad_gender | bad_date | future_date
      */
-    public static function clean(array $raw, string $today, bool $fromFile = false): array
+    public static function clean(array $raw, string $today, bool $fromFile = false, string $latest = ''): array
     {
         $values = [];
         if (array_key_exists('name_ar', $raw)) {
@@ -35,7 +36,7 @@ final class EmployeeDetailsRules
         if (array_key_exists('hire_date', $raw)) {
             $d = self::date((string) $raw['hire_date'], $fromFile);
             if ($d === false) return ['values' => [], 'error' => 'bad_date'];
-            if ($d !== null && $d > $today) return ['values' => [], 'error' => 'future_date'];
+            if ($d !== null && $d > max($today, $latest)) return ['values' => [], 'error' => 'future_date'];
             $values['hire_date'] = $d;
         }
         return ['values' => $values, 'error' => null];

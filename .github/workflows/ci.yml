@@ -250,6 +250,16 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_reports.py "$S"
       - name: Reports phase 2 (overtime, leave, trend, saved views)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_reports_more.py "$S"
+      - name: Employee journey, added before the first day (the days before it are no absence in reports, Attendance and payroll, owe no office day, and are not planned)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_journey_start.py "$S"
+      - name: Employee journey, the first days (off by default; the list and who is who; on the road and nowhere else; who sees and does what; a day that moves; Add to Employees; reminders without a name; declined)
+        run: |
+          PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8081 -t "$WP" tests/router.php > "$S/server8081.log" 2>&1 &
+          RACE_PID=$!
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8081/wp-json/workforce-one/v1/meta && break; sleep 1; done
+          rc=0; WFO_RACE_URL=http://127.0.0.1:8081 WP_CLI="wp --path=$WP" python3 tests/e2e_journey.py "$S" || rc=$?
+          kill $RACE_PID 2>/dev/null || true
+          exit $rc
       - name: Office days report (off by default; two permissions, by role or by name, that open nothing else; the numbers of a known month; a failed read shows none; Excel as the screen)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_office_days.py "$S"
       - name: Office days report, saved results (their tables, also on a site that had the report on; a copy stays as it was; a change between Run and Save; twice; a failed write leaves nothing; who sees, opens and deletes what)

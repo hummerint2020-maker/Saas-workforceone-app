@@ -22,4 +22,6 @@ interface InboxStore
     public function idsAbout(string $entity, int $entityId): array;
     public function markAllRead(int $userId, string $at): void;
     public function deleteBefore(string $cutoff): void;
+    /** Notifications that were not to be sent after all (a save that failed midway, 3.31.222). @param list<int> $ids */
+    public function deleteIds(array $ids): void;
 }

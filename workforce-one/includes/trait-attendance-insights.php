@@ -39,6 +39,7 @@ trait EWS_Attendance_Insights_Trait {
         $rule=$type?$type['attendance_rule']:null;
         $requires=$type?(bool)$type['requires_sign_in']:false;
         $in=$ev['sign_in']??null;
+        if(!$in && $this->journey_not_started($employee_id,$date))$requires=false;   // 3.31.222: planned before their first day
         $past_cutoff=false;
         if($date===$today && !$in){
             $hours=$this->working_hours($employee_id);

@@ -15792,3 +15792,769 @@ msgstr "لا أحد ممن في هذه النتيجة يتبعك الآن."
 
 msgid "The saved results could not be read. Try again."
 msgstr "تعذّرت قراءة النتائج المحفوظة. حاول مرة أخرى."
+
+msgid "Employee journey"
+msgstr "رحلة الموظف"
+
+msgid "Journey"
+msgstr "رحلة الموظف"
+
+msgid "Something to prepare"
+msgstr "خطوات تنتظر تجهيزك"
+
+msgid "Your first days"
+msgstr "أيامك الأولى"
+
+msgid "New colleagues: what is waiting"
+msgstr "زملاء جدد: خطوات تنتظر"
+
+#, php-format
+msgid "%s is asking about a step that is with you."
+msgstr "يسأل %s عن خطوة مطلوبة منك."
+
+msgid "Add them to Employees"
+msgstr "إضافته إلى الموظفين"
+
+msgid "Their manager"
+msgstr "مديره"
+
+msgid "IT"
+msgstr "الدعم الفني"
+
+msgid "The new colleague"
+msgstr "الزميل الجديد"
+
+#, php-format
+msgid "Nobody is chosen for %s yet, so HR has it."
+msgstr "لم يُحدَّد أحد بعد لـ: %s، فالخطوة عند الموارد البشرية."
+
+msgid "They have no manager yet, so HR has it."
+msgstr "ليس له مدير بعد، فالخطوة عند الموارد البشرية."
+
+msgid "Their manager left or has no app account, so HR has it."
+msgstr "مديره غادر أو ليس له حساب في التطبيق، فالخطوة عند الموارد البشرية."
+
+msgid "They have no app account yet, so HR has it."
+msgstr "ليس له حساب في التطبيق بعد، فالخطوة عند الموارد البشرية."
+
+msgid "They are not in Employees yet, so HR has it."
+msgstr "لم يُضَف إلى الموظفين بعد، فالخطوة عند الموارد البشرية."
+
+msgid "On the first day"
+msgstr "في أول يوم"
+
+msgid "On the road. Everyone who has a step will be told in a few minutes."
+msgstr "أصبح على الطريق. سيصل تنبيه خلال دقائق لكل من عليه خطوة."
+
+msgid "This was saved already."
+msgstr "هذا محفوظ من قبل."
+
+msgid "Done."
+msgstr "تم."
+
+msgid "Done. That was the last step."
+msgstr "تم، وكانت هذه آخر خطوة."
+
+msgid "Open again."
+msgstr "عادت الخطوة مفتوحة."
+
+msgid "Marked as not needed."
+msgstr "سُجّلت كغير مطلوبة."
+
+msgid "The step was added."
+msgstr "أُضيفت الخطوة."
+
+msgid "The first day was changed, and every open step moved with it."
+msgstr "تغيّر أول يوم، وتحركت معه كل الخطوات المفتوحة."
+
+msgid "Taken off the road. Nobody is asked for anything about them any more."
+msgstr "خرج من الطريق، ولم يعد مطلوبًا من أحد شيء بخصوصه."
+
+msgid "Back on the road."
+msgstr "عاد إلى الطريق."
+
+msgid "They are in Employees now."
+msgstr "أصبح ضمن الموظفين."
+
+msgid "Reminded."
+msgstr "أُرسل التذكير."
+
+msgid "Deleted."
+msgstr "حُذف."
+
+msgid "This was not found, or it is not yours to see."
+msgstr "هذه الصفحة غير موجودة، أو ليست لك."
+
+msgid "It could not be read right now. Please try again."
+msgstr "تعذّرت القراءة الآن. حاول مرة أخرى."
+
+msgid "It could not be saved. Nothing was changed. Please try again."
+msgstr "تعذّر الحفظ، ولم يتغير شيء. حاول مرة أخرى."
+
+msgid "Someone changed this in the meantime. Look at it again, then try once more."
+msgstr "غيّر شخص آخر هذا أثناء ذلك. راجعه ثم حاول مرة أخرى."
+
+msgid "Write their name."
+msgstr "اكتب الاسم."
+
+msgid "Write the step."
+msgstr "اكتب الخطوة."
+
+msgid "Choose a first day between a month ago and a year from now."
+msgstr "اختر أول يوم بين شهر مضى وسنة من الآن."
+
+msgid "Choose a department from the list."
+msgstr "اختر قسمًا من القائمة."
+
+msgid "Choose the manager from the list."
+msgstr "اختر المدير من القائمة."
+
+msgid "Choose the employee from the list."
+msgstr "اختر الموظف من القائمة."
+
+msgid "This employee is on the road already."
+msgstr "هذا الموظف على الطريق بالفعل."
+
+msgid "Write how many working days, from 0 to 60."
+msgstr "اكتب عدد أيام العمل، من 0 إلى 60."
+
+msgid "Choose who does it."
+msgstr "اختر من ينفّذها."
+
+msgid "Write why it is not needed."
+msgstr "اكتب لماذا هي غير مطلوبة."
+
+msgid "The same step is there already."
+msgstr "الخطوة نفسها موجودة بالفعل."
+
+msgid "There is no room for more. Delete or finish something first."
+msgstr "لا يوجد مكان للمزيد. احذف أو أنهِ شيئًا أولًا."
+
+msgid "First say who HR is, under Lists and people: steps without anyone go to them."
+msgstr "حدّد أولًا من هم الموارد البشرية من «القوائم والأشخاص»: الخطوات التي ليس لها أحد تذهب إليهم."
+
+msgid "First write the list of steps, under Lists and people."
+msgstr "اكتب أولًا قائمة الخطوات من «القوائم والأشخاص»."
+
+msgid "They were reminded today already."
+msgstr "أُرسل لهم تذكير اليوم بالفعل."
+
+msgid "Nobody can be told about it: whoever has it has no app account."
+msgstr "لا يمكن تنبيه أحد: من عنده الخطوة ليس له حساب في التطبيق."
+
+msgid "Only whoever manages employees can do this."
+msgstr "هذا متاح فقط لمن يدير الموظفين."
+
+msgid "Someone you typed was not found: choose them from the list. The rest was saved."
+msgstr "اسم كتبته غير موجود: اختره من القائمة. حُفظ الباقي."
+
+msgid "The plugin"
+msgstr "النظام"
+
+msgid "Put on the road"
+msgstr "وُضع على الطريق"
+
+msgid "Opened again"
+msgstr "فُتحت من جديد"
+
+msgid "Not needed"
+msgstr "غير مطلوبة"
+
+msgid "Step added"
+msgstr "أُضيفت خطوة"
+
+msgid "First day changed"
+msgstr "تغيّر أول يوم"
+
+msgid "They declined"
+msgstr "اعتذر عن العمل"
+
+msgid "Back on the road"
+msgstr "عاد إلى الطريق"
+
+msgid "Added to Employees"
+msgstr "أُضيف إلى الموظفين"
+
+msgid "Everything is done"
+msgstr "اكتمل كل شيء"
+
+msgid "Reminded"
+msgstr "أُرسل تذكير"
+
+msgid "Left before the end"
+msgstr "غادر قبل النهاية"
+
+msgid "New colleagues"
+msgstr "زملاء جدد"
+
+msgid "something about a new colleague is with you."
+msgstr "لديك شيء يخص زميلًا جديدًا."
+
+msgid "there is a step to do for a new colleague."
+msgstr "هناك خطوة مطلوبة لزميل جديد."
+
+msgid "The contract is signed"
+msgstr "توقيع العقد"
+
+msgid "ID, certificates and a photo received"
+msgstr "استلام البطاقة والشهادات وصورة"
+
+msgid "Laptop and email account ready"
+msgstr "تجهيز اللابتوب والبريد الإلكتروني"
+
+msgid "The first week's schedule"
+msgstr "جدول الأسبوع الأول"
+
+msgid "Choose a colleague to welcome them"
+msgstr "اختيار زميل يستقبله"
+
+msgid "Show them the app and the first Sign In"
+msgstr "شرح التطبيق وأول تسجيل حضور"
+
+msgid "Receive the laptop and the access card"
+msgstr "استلام اللابتوب وبطاقة الدخول"
+
+msgid "Meet the team"
+msgstr "التعارف مع الفريق"
+
+msgid "Bank details for the salary"
+msgstr "بيانات البنك للمرتب"
+
+msgid "Read the company rules"
+msgstr "قراءة لائحة الشركة"
+
+msgid "The first talk with the manager"
+msgstr "أول جلسة مع المدير"
+
+msgid "The first days of someone new: one list, written once, that says what, who and when. HR puts them on the road with their first day; HR, IT, payroll, their manager and the new colleague each see their own steps, and are reminded on the day. Nobody who works here now is put on it. Off by default."
+msgstr "الأيام الأولى لموظف جديد: قائمة تُكتب مرة واحدة تقول ماذا، ومن، ومتى. تضعه الموارد البشرية على الطريق بأول يوم له، ويرى كل من الموارد البشرية والدعم الفني والمرتبات ومديره والزميل الجديد خطواته فقط، ويصله تذكير في يومها. لا يدخل الطريق أحد من الموظفين الحاليين. مغلقة افتراضيًا."
+
+msgid "The list, and who HR, IT and payroll are"
+msgstr "القائمة، ومن هم الموارد البشرية والدعم الفني والمرتبات"
+
+msgid "Once on: open Journey in the app, write the list, and say who HR, IT and payroll are."
+msgstr "بعد التشغيل: افتح «رحلة الموظف» في التطبيق، واكتب القائمة، وحدّد من هم الموارد البشرية والدعم الفني والمرتبات."
+
+#, php-format
+msgid "Add %s to Employees"
+msgstr "إضافة %s إلى الموظفين"
+
+msgid "From now on they count like everyone else: in attendance, leave and payroll."
+msgstr "من الآن يُحسب مثل الجميع: في الحضور والإجازات والمرتبات."
+
+msgid "Back to their road"
+msgstr "العودة إلى طريقه"
+
+#, php-format
+msgid "Department: %s"
+msgstr "القسم: %s"
+
+#, php-format
+msgid "Manager: %s"
+msgstr "المدير: %s"
+
+msgid "The step"
+msgstr "الخطوة"
+
+msgid "Who does it"
+msgstr "من ينفّذها"
+
+msgid "Working days"
+msgstr "أيام العمل"
+
+msgid "Before or after the first day"
+msgstr "قبل أول يوم أو بعده"
+
+msgid "working days before the first day"
+msgstr "أيام عمل قبل أول يوم"
+
+msgid "on the first day itself"
+msgstr "في أول يوم نفسه"
+
+msgid "working days after the first day"
+msgstr "أيام عمل بعد أول يوم"
+
+msgid "For"
+msgstr "لمن"
+
+msgid "The first days, step by step"
+msgstr "الأيام الأولى خطوة بخطوة"
+
+msgid "Written once. The days are worked out from each person's first day, without days off and holidays. A change here is for whoever is put on the road after it."
+msgstr "تُكتب مرة واحدة. تُحسب المواعيد من أول يوم لكل شخص، من غير أيام الراحة والعطلات. التغيير هنا يسري على من يوضع على الطريق بعده."
+
+msgid "There is no list yet."
+msgstr "لا توجد قائمة بعد."
+
+msgid "Start from the suggested list"
+msgstr "ابدأ من القائمة المقترحة"
+
+msgid "a department that is gone"
+msgstr "قسم لم يعد موجودًا"
+
+#, php-format
+msgid "One more is there by itself for whoever is not in Employees yet: \"Add them to Employees\", %s."
+msgstr "وتُضاف خطوة وحدها لمن ليس ضمن الموظفين بعد: «إضافته إلى الموظفين»، %s."
+
+msgid "Add the step"
+msgstr "أضف الخطوة"
+
+msgid "Who is who"
+msgstr "من المسؤول"
+
+msgid "Choose a department, people by name, or both. Any one of them can finish a step. Their manager is known from Employees."
+msgstr "اختر قسمًا، أو أشخاصًا بالاسم، أو الاثنين. أي واحد منهم يمكنه إنهاء الخطوة. المدير معروف من صفحة الموظفين."
+
+msgid "Nobody with an app account yet. Nobody can be put on the road before that."
+msgstr "لا يوجد أحد له حساب في التطبيق بعد، ولا يمكن وضع أحد على الطريق قبل ذلك."
+
+msgid "Nobody with an app account yet: HR has these steps."
+msgstr "لا يوجد أحد له حساب في التطبيق بعد: خطواتهم عند الموارد البشرية."
+
+msgid "left, or has no app account"
+msgstr "غادر، أو ليس له حساب في التطبيق"
+
+msgid "Add someone by name"
+msgstr "أضف شخصًا بالاسم"
+
+msgid "Type a name, then choose it"
+msgstr "اكتب الاسم ثم اختره"
+
+msgid "Whoever manages roles and permissions can change this."
+msgstr "يغيّر هذا من يدير الأدوار والصلاحيات."
+
+#, php-format
+msgid "Welcome, %s"
+msgstr "أهلًا يا %s"
+
+#, php-format
+msgid "Your first day is %s."
+msgstr "أول يوم لك هو %s."
+
+msgid "Your first days with us."
+msgstr "أيامك الأولى معنا."
+
+#, php-format
+msgid "Your manager is %s."
+msgstr "مديرك هو %s."
+
+msgid "Your steps"
+msgstr "خطواتك"
+
+msgid "Nothing is waiting for you. The rest is with your colleagues."
+msgstr "لا شيء مطلوب منك الآن، والباقي عند زملائك."
+
+msgid "Finished"
+msgstr "انتهوا"
+
+msgid "Nobody yet."
+msgstr "لا أحد بعد."
+
+msgid "The road"
+msgstr "الطريق"
+
+#, php-format
+msgid "Substitute: %s"
+msgstr "البديل: %s"
+
+#, php-format
+msgid "%1$d of %2$d done"
+msgstr "تم %1$d من %2$d"
+
+msgid "They left before the end."
+msgstr "غادر قبل النهاية."
+
+msgid "Everything is done."
+msgstr "اكتمل كل شيء."
+
+msgid "Everything is ready for their first day."
+msgstr "كل شيء جاهز لأول يوم."
+
+msgid "They are coming after all"
+msgstr "سينضم إلينا بعد كل شيء"
+
+msgid "Change the first day"
+msgstr "غيّر أول يوم"
+
+msgid "Move everything"
+msgstr "حرّك كل المواعيد"
+
+msgid "Every open step moves with it, and their hiring date is changed too."
+msgstr "تتحرك معه كل الخطوات المفتوحة، ويتغير تاريخ التعيين أيضًا."
+
+msgid "Every open step moves with it."
+msgstr "تتحرك معه كل الخطوات المفتوحة."
+
+msgid "They were added to Employees already"
+msgstr "أُضيف إلى الموظفين من قبل"
+
+msgid "This is them"
+msgstr "هذا هو"
+
+msgid "Why? (only HR sees it)"
+msgstr "لماذا؟ (تراه الموارد البشرية فقط)"
+
+msgid "Take them off the road"
+msgstr "أخرجه من الطريق"
+
+msgid "If they do not come after all, archive them in Employees: the road ends with that."
+msgstr "إن لم ينضم في النهاية، فأرشفه من صفحة الموظفين، وينتهي الطريق بذلك."
+
+msgid "Steps"
+msgstr "الخطوات"
+
+msgid "A step more, for them only"
+msgstr "خطوة إضافية له وحده"
+
+#, php-format
+msgid "Done by %1$s, %2$s"
+msgstr "أنهاها %1$s، %2$s"
+
+#, php-format
+msgid "Not needed, says %1$s: %2$s"
+msgstr "غير مطلوبة، حسب %1$s: %2$s"
+
+#, php-format
+msgid "Late, was due %s"
+msgstr "متأخرة، كان موعدها %s"
+
+#, php-format
+msgid "By %s"
+msgstr "موعدها %s"
+
+#, php-format
+msgid "Done: %s"
+msgstr "تم: %s"
+
+msgid "Add them"
+msgstr "أضفه"
+
+msgid "Reminded today"
+msgstr "ذُكّروا اليوم"
+
+msgid "Remind"
+msgstr "ذكّر"
+
+#, php-format
+msgid "Remind %1$s: %2$s"
+msgstr "تذكير %1$s: %2$s"
+
+msgid "Needed after all"
+msgstr "أصبحت مطلوبة"
+
+#, php-format
+msgid "Undo: %s"
+msgstr "تراجع: %s"
+
+msgid "Mark as not needed"
+msgstr "سجّلها كغير مطلوبة"
+
+msgid "Lists and people"
+msgstr "القوائم والأشخاص"
+
+msgid "Before the first day"
+msgstr "قبل أول يوم"
+
+msgid "The first days"
+msgstr "الأيام الأولى"
+
+msgid "The next two weeks"
+msgstr "خلال أسبوعين"
+
+msgid "Before the first one"
+msgstr "قبل أول موظف"
+
+msgid "Say who HR is: steps without anyone go to them. Then write the list of steps, once for everyone."
+msgstr "حدّد من هم الموارد البشرية: الخطوات التي ليس لها أحد تذهب إليهم. ثم اكتب قائمة الخطوات مرة واحدة للجميع."
+
+msgid "Write the list of steps, once for everyone. You can start from a suggested one."
+msgstr "اكتب قائمة الخطوات مرة واحدة للجميع. يمكنك البدء من قائمة مقترحة."
+
+msgid "Nobody now"
+msgstr "لا أحد الآن"
+
+msgid "At work"
+msgstr "في العمل"
+
+msgid "Someone new"
+msgstr "موظف جديد"
+
+msgid "They count nowhere in attendance or payroll until you add them to Employees, which is one of the steps."
+msgstr "لا يُحسب في الحضور أو المرتبات حتى تضيفه إلى الموظفين، وهذه إحدى الخطوات."
+
+msgid "Put them on the road"
+msgstr "ضعه على الطريق"
+
+msgid "They are in Employees already"
+msgstr "موجود ضمن الموظفين بالفعل"
+
+msgid "Leave the day empty to use their hiring date."
+msgstr "اترك اليوم فارغًا لاستخدام تاريخ التعيين."
+
+msgid "Nothing is waiting for you now."
+msgstr "لا شيء مطلوب منك الآن."
+
+msgid "With others"
+msgstr "عند غيرك"
+
+msgid "Nothing due with others in the next two weeks."
+msgstr "لا شيء عند غيرك خلال أسبوعين."
+
+#, php-format
+msgid "%d step is yours in your first days."
+msgid_plural "%d steps are yours in your first days."
+msgstr[0] "%d خطوة مطلوبة منك في أيامك الأولى."
+msgstr[1] "خطوة واحدة مطلوبة منك في أيامك الأولى."
+msgstr[2] "خطوتان مطلوبتان منك في أيامك الأولى."
+msgstr[3] "%d خطوات مطلوبة منك في أيامك الأولى."
+msgstr[4] "%d خطوة مطلوبة منك في أيامك الأولى."
+msgstr[5] "%d خطوة مطلوبة منك في أيامك الأولى."
+
+#, php-format
+msgid "%d step for a new colleague is new or has a new day."
+msgid_plural "%d steps for new colleagues are new or have a new day."
+msgstr[0] "%d خطوة لزملاء جدد، جديدة أو تغيّر موعدها."
+msgstr[1] "خطوة واحدة لزميل جديد، جديدة أو تغيّر موعدها."
+msgstr[2] "خطوتان لزملاء جدد، جديدتان أو تغيّر موعدهما."
+msgstr[3] "%d خطوات لزملاء جدد، جديدة أو تغيّر موعدها."
+msgstr[4] "%d خطوة لزملاء جدد، جديدة أو تغيّر موعدها."
+msgstr[5] "%d خطوة لزملاء جدد، جديدة أو تغيّر موعدها."
+
+#, php-format
+msgid "%d is for today."
+msgid_plural "%d are for today."
+msgstr[0] "منها %d لليوم."
+msgstr[1] "منها واحدة لليوم."
+msgstr[2] "منها اثنتان لليوم."
+msgstr[3] "منها %d لليوم."
+msgstr[4] "منها %d لليوم."
+msgstr[5] "منها %d لليوم."
+
+#, php-format
+msgid "%d step of your first days is waiting."
+msgid_plural "%d steps of your first days are waiting."
+msgstr[0] "%d خطوة من أيامك الأولى تنتظرك."
+msgstr[1] "خطوة واحدة من أيامك الأولى تنتظرك."
+msgstr[2] "خطوتان من أيامك الأولى تنتظرانك."
+msgstr[3] "%d خطوات من أيامك الأولى تنتظرك."
+msgstr[4] "%d خطوة من أيامك الأولى تنتظرك."
+msgstr[5] "%d خطوة من أيامك الأولى تنتظرك."
+
+#, php-format
+msgid "%d step for a new colleague is due."
+msgid_plural "%d steps for new colleagues are due."
+msgstr[0] "%d خطوة لزملاء جدد حان موعدها."
+msgstr[1] "خطوة واحدة لزميل جديد حان موعدها."
+msgstr[2] "خطوتان لزملاء جدد حان موعدهما."
+msgstr[3] "%d خطوات لزملاء جدد حان موعدها."
+msgstr[4] "%d خطوة لزملاء جدد حان موعدها."
+msgstr[5] "%d خطوة لزملاء جدد حان موعدها."
+
+#, php-format
+msgid "%d is late."
+msgid_plural "%d are late."
+msgstr[0] "%d متأخرة."
+msgstr[1] "واحدة متأخرة."
+msgstr[2] "اثنتان متأخرتان."
+msgstr[3] "%d متأخرة."
+msgstr[4] "%d متأخرة."
+msgstr[5] "%d متأخرة."
+
+#, php-format
+msgid "%d step is late with someone else."
+msgid_plural "%d steps are late with someone else."
+msgstr[0] "%d خطوة متأخرة عند غيرك."
+msgstr[1] "خطوة واحدة متأخرة عند غيرك."
+msgstr[2] "خطوتان متأخرتان عند غيرك."
+msgstr[3] "%d خطوات متأخرة عند غيرك."
+msgstr[4] "%d خطوة متأخرة عند غيرك."
+msgstr[5] "%d خطوة متأخرة عند غيرك."
+
+#, php-format
+msgid "%d working day before"
+msgid_plural "%d working days before"
+msgstr[0] "قبله بـ %d يوم عمل"
+msgstr[1] "قبله بيوم عمل"
+msgstr[2] "قبله بيومي عمل"
+msgstr[3] "قبله بـ %d أيام عمل"
+msgstr[4] "قبله بـ %d يوم عمل"
+msgstr[5] "قبله بـ %d يوم عمل"
+
+#, php-format
+msgid "%d working day after"
+msgid_plural "%d working days after"
+msgstr[0] "بعده بـ %d يوم عمل"
+msgstr[1] "بعده بيوم عمل"
+msgstr[2] "بعده بيومي عمل"
+msgstr[3] "بعده بـ %d أيام عمل"
+msgstr[4] "بعده بـ %d يوم عمل"
+msgstr[5] "بعده بـ %d يوم عمل"
+
+#, php-format
+msgid "%d step for a new colleague is with you."
+msgid_plural "%d steps for new colleagues are with you."
+msgstr[0] "%d خطوة لزملاء جدد مطلوبة منك."
+msgstr[1] "خطوة واحدة لزميل جديد مطلوبة منك."
+msgstr[2] "خطوتان لزملاء جدد مطلوبتان منك."
+msgstr[3] "%d خطوات لزملاء جدد مطلوبة منك."
+msgstr[4] "%d خطوة لزملاء جدد مطلوبة منك."
+msgstr[5] "%d خطوة لزملاء جدد مطلوبة منك."
+
+#, php-format
+msgid "%d person will be told"
+msgid_plural "%d people will be told"
+msgstr[0] "سيصل التنبيه إلى %d شخص"
+msgstr[1] "سيصل التنبيه إلى شخص واحد"
+msgstr[2] "سيصل التنبيه إلى شخصين"
+msgstr[3] "سيصل التنبيه إلى %d أشخاص"
+msgstr[4] "سيصل التنبيه إلى %d شخصًا"
+msgstr[5] "سيصل التنبيه إلى %d شخص"
+
+#, php-format
+msgid "Someone who declined is deleted after %d month."
+msgid_plural "Someone who declined is deleted after %d months."
+msgstr[0] "من اعتذر يُحذف بعد %d شهر."
+msgstr[1] "من اعتذر يُحذف بعد شهر."
+msgstr[2] "من اعتذر يُحذف بعد شهرين."
+msgstr[3] "من اعتذر يُحذف بعد %d أشهر."
+msgstr[4] "من اعتذر يُحذف بعد %d شهرًا."
+msgstr[5] "من اعتذر يُحذف بعد %d شهر."
+
+#, php-format
+msgid "They declined. This is deleted %d month after that."
+msgid_plural "They declined. This is deleted %d months after that."
+msgstr[0] "اعتذر عن العمل. يُحذف هذا بعد %d شهر من ذلك."
+msgstr[1] "اعتذر عن العمل. يُحذف هذا بعد شهر من ذلك."
+msgstr[2] "اعتذر عن العمل. يُحذف هذا بعد شهرين من ذلك."
+msgstr[3] "اعتذر عن العمل. يُحذف هذا بعد %d أشهر من ذلك."
+msgstr[4] "اعتذر عن العمل. يُحذف هذا بعد %d شهرًا من ذلك."
+msgstr[5] "اعتذر عن العمل. يُحذف هذا بعد %d شهر من ذلك."
+
+#, php-format
+msgid "Nobody is asked for anything any more. Kept %d month, then deleted."
+msgid_plural "Nobody is asked for anything any more. Kept %d months, then deleted."
+msgstr[0] "لن يُطلب من أحد شيء بعد ذلك. يُحفظ %d شهر ثم يُحذف."
+msgstr[1] "لن يُطلب من أحد شيء بعد ذلك. يُحفظ شهرًا ثم يُحذف."
+msgstr[2] "لن يُطلب من أحد شيء بعد ذلك. يُحفظ شهرين ثم يُحذف."
+msgstr[3] "لن يُطلب من أحد شيء بعد ذلك. يُحفظ %d أشهر ثم يُحذف."
+msgstr[4] "لن يُطلب من أحد شيء بعد ذلك. يُحفظ %d شهرًا ثم يُحذف."
+msgstr[5] "لن يُطلب من أحد شيء بعد ذلك. يُحفظ %d شهر ثم يُحذف."
+
+#, php-format
+msgid "%d late"
+msgid_plural "%d late"
+msgstr[0] "%d متأخرة"
+msgstr[1] "واحدة متأخرة"
+msgstr[2] "اثنتان متأخرتان"
+msgstr[3] "%d متأخرة"
+msgstr[4] "%d متأخرة"
+msgstr[5] "%d متأخرة"
+
+#, php-format
+msgid "%d more after that"
+msgid_plural "%d more after that"
+msgstr[0] "و%d بعد ذلك"
+msgstr[1] "وواحدة بعد ذلك"
+msgstr[2] "واثنتان بعد ذلك"
+msgstr[3] "و%d بعد ذلك"
+msgstr[4] "و%d بعد ذلك"
+msgstr[5] "و%d بعد ذلك"
+
+msgid "What you have to do"
+msgstr "المطلوب منك"
+
+msgid "A step they do not need"
+msgstr "خطوة لا يحتاجها"
+
+msgid "Whoever manages employees adds them."
+msgstr "يضيفه من يدير الموظفين."
+
+msgid "Taken back: they are not in Employees yet."
+msgstr "تم التراجع: ليس ضمن الموظفين بعد."
+
+msgid "This employee has a hiring date already. Leave the day empty, or change the date on their profile first."
+msgstr "لهذا الموظف تاريخ تعيين بالفعل. اترك اليوم فارغًا، أو غيّر التاريخ من ملفه أولًا."
+
+msgid "This employee's hiring date is more than a month ago, or over a year away. Check it on their profile, or that this is them."
+msgstr "تاريخ تعيين هذا الموظف قبل أكثر من شهر أو بعد أكثر من سنة. راجعه في ملفه، أو تأكد أنه الشخص المقصود."
+
+msgid "Not them after all"
+msgstr "لم يكن هو"
+
+msgid "Why? (HR and their manager see it)"
+msgstr "لماذا؟ (تراه الموارد البشرية ومديره)"
+
+msgid "This is not them"
+msgstr "ليس هو"
+
+msgid "If the wrong person was chosen from Employees. Nothing changes in Employees; \"Add them to Employees\" is open again."
+msgstr "إن اختير شخص خطأ من الموظفين. لا يتغير شيء في الموظفين، وتعود خطوة «إضافته إلى الموظفين» مفتوحة."
+
+msgid "Take it back"
+msgstr "تراجع عن الاختيار"
+
+msgid "Cancel Shift Swap"
+msgstr "إلغاء تبديل الوردية"
+
+msgid "Are you sure you want to cancel this shift swap request?"
+msgstr "هل تريد إلغاء طلب تبديل الوردية هذا؟"
+
+msgid "Cancel Swap"
+msgstr "إلغاء التبديل"
+
+msgid "Cancel Leave Request"
+msgstr "إلغاء طلب الإجازة"
+
+msgid "Are you sure you want to cancel this leave request?"
+msgstr "هل تريد إلغاء طلب الإجازة هذا؟"
+
+msgid "Cancel Leave"
+msgstr "إلغاء الإجازة"
+
+msgid "Reject Shift Swap"
+msgstr "رفض تبديل الوردية"
+
+msgid "Are you sure you want to reject this shift swap request?"
+msgstr "هل تريد رفض طلب تبديل الوردية هذا؟"
+
+msgid "Reject Cancellation"
+msgstr "رفض الإلغاء"
+
+msgid "Are you sure you want to reject this leave cancellation request?"
+msgstr "هل تريد رفض طلب إلغاء الإجازة هذا؟"
+
+msgid "Reject Overtime Request"
+msgstr "رفض طلب العمل الإضافي"
+
+msgid "Are you sure you want to reject this overtime request?"
+msgstr "هل تريد رفض طلب العمل الإضافي هذا؟"
+
+msgid "Reject Early Leave Request"
+msgstr "رفض طلب الانصراف المبكر"
+
+msgid "Are you sure you want to reject this early leave request?"
+msgstr "هل تريد رفض طلب الانصراف المبكر هذا؟"
+
+msgid "Reject Leave Request"
+msgstr "رفض طلب الإجازة"
+
+msgid "Are you sure you want to reject this leave request?"
+msgstr "هل تريد رفض طلب الإجازة هذا؟"
+
+msgid "The employee is told right away."
+msgstr "يصل إشعار للموظف فورًا."
+
+msgid "Their details were changed."
+msgstr "تغيّرت بياناته."
+
+msgid "Their details were changed, and the steps of their new department were added."
+msgstr "تغيّرت بياناته، وأُضيفت خطوات قسمه الجديد."
+
+msgid "Details changed"
+msgstr "تغيّرت البيانات"
+
+msgid "Edit their details"
+msgstr "عدّل بياناته"
+
+msgid "A new manager is told of their steps. A new department adds its own steps; those there already stay, and you can mark what is not needed."
+msgstr "المدير الجديد يصله تنبيه بخطواته. والقسم الجديد يضيف خطواته، وتبقى الخطوات الموجودة، ويمكنك تسجيل غير المطلوب منها."

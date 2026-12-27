@@ -119,6 +119,7 @@ trait EWS_Features_Trait {
             'ai'=>$this->ai_features_view(),   // AI on reports (3.31.172)
             'leave_files'=>$this->leave_files_features_view(),   // Leave attachments (3.31.174)
             'announcements'=>$this->announce_features_view(),   // Announcements (3.31.205)
+            'journey'=>$this->journey_features_view(),   // Employee journey (3.31.222)
             'office_days'=>$this->office_days_on(),   // the office days report (3.31.220)
             'whatsapp'=>$this->whatsapp_features_view(),   // WhatsApp notifications (3.31.178)
             'office_minimum'=>$om_tab['settings'],'om_teams'=>$this->om_admin_teams($om_tab['dept']),'om_managers'=>$this->om_admin_managers($om_tab['dept']),'om_statuses'=>$this->schedule_type_names(true),
@@ -221,7 +222,7 @@ trait EWS_Features_Trait {
             'ai_reports'=>$st(!empty($ai['reports'])||!empty($ai['summary']),[$ai['key']!=='set'&&((!empty($ai['reports'])&&$ai['provider']==='gemini')||!empty($ai['summary']))?__('AI on reports: it needs a Gemini key that works','workforce-one'):'']),
             'leave_files'=>$st(!empty($lf['on']),[!empty($lf['on'])&&!empty($lf['exposed'])?__('Leave attachments: private files can be opened by a direct link','workforce-one'):'']),
             'announcements'=>$st(!empty($d['announcements']['on']),[!empty($d['announcements']['on'])&&!empty($d['announcements']['exposed'])?__('Announcements: private files can be opened by a direct link','workforce-one'):'']),
-            'office_days'=>$st(!empty($d['office_days'])),
+            'journey'=>$st(!empty($d['journey']['on'])),'office_days'=>$st(!empty($d['office_days'])),
             'whatsapp'=>$st(!empty($wa['on']),[!empty($wa['on'])&&$wa_status!==''&&$wa_status!=='ACTIVE'?__('WhatsApp: the number is not connected','workforce-one'):'']),
             'schedule_planner'=>$st(!empty($pl['on']),[!empty($pl['on'])&&empty($pl['types_ok'])?__('Schedule planner: it needs an active Office and WFH schedule type','workforce-one'):'']),
             'week_lock'=>$st($on['week_lock']),
@@ -296,6 +297,7 @@ trait EWS_Features_Trait {
         // Leave attachments (3.31.174), checked last: turning it on asks the site about private files and makes its table.
         $lf=$this->leave_files_features_validate($post);
         $an=$this->announce_features_validate($post);   // Announcements (3.31.205): turning it on makes its tables
+        $jr=$this->journey_features_validate($post);   // Employee journey (3.31.222): the same
         $od=$this->office_days_features_validate($post);   // the office days report: turning it on makes the tables of its saved results (3.31.221)
         // WhatsApp (3.31.178), checked after everything else: turning it on asks Unlimited Messaging whether the number works.
         $wa=$this->whatsapp_features_validate($post);
@@ -414,6 +416,7 @@ trait EWS_Features_Trait {
         $this->ai_features_save($ai);
         $this->leave_files_features_save($lf);
         $this->announce_features_save($an);   // Announcements (3.31.205): written only when switched
+        $this->journey_features_save($jr);
         $this->office_days_features_save($od);
         $this->whatsapp_features_save($wa);
         $this->offline_mode_features_save($om_off);

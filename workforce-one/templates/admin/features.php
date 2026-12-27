@@ -15,6 +15,7 @@
  * @var array{attempts:int,attempt_days:int,alert:int,photo:int,photo_days:int,photo_viewers:string} $evidence  Settings\SignInEvidence (3.31.92)
  * @var array<string,mixed> $whatsapp  WhatsApp notifications (3.31.178): whatsapp_features_view()
  * @var array{on:bool,exposed:bool,roles_url:string} $announcements  announcements (3.31.205)
+ * @var array{on:bool,url:string} $journey  employee journey (3.31.222)
  * @var bool $office_days  the office days report (3.31.220)
  * @var array<string,mixed> $leave_files  leave attachments (3.31.174): on, months, choices, can, exposed, leaves_url, roles_url
  * @var array<string,mixed> $planner      schedule planner (3.31.170): on, gemini, settings, key (none|set|unreadable), can, sodium, types_ok
@@ -472,6 +473,11 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
 </div>
 <?php if ($announcements['on'] && $announcements['exposed']): ?><div class="notice notice-warning inline"><p><?php esc_html_e('Private files can be opened by a direct link on this server, the photos and PDFs of announcements too. Fix it as the warning at the top of the page says.', 'workforce-one'); ?></p></div><?php endif; ?>
 </div>
+
+<?php $mark('journey'); ?><div class="wfo-feature-section" id="ews-journey"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Employee journey', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('The first days of someone new: one list, written once, that says what, who and when. HR puts them on the road with their first day; HR, IT, payroll, their manager and the new colleague each see their own steps, and are reminded on the day. Nobody who works here now is put on it. Off by default.', 'workforce-one'); ?><?php if ($journey['on']): ?> <a href="<?php echo esc_url($journey['url']); ?>"><?php esc_html_e('The list, and who HR, IT and payroll are', 'workforce-one'); ?></a><?php else: ?> <?php esc_html_e('Once on: open Journey in the app, write the list, and say who HR, IT and payroll are.', 'workforce-one'); ?><?php endif; ?></div></div>
+    <input type="hidden" name="journey_present" value="1"><?php $switch('journey_enabled', $journey['on']); ?>
+</div></div>
 
 <?php $mark('whatsapp'); ?><?php $wa = $whatsapp; include __DIR__ . '/features-whatsapp.php'; /* WhatsApp notifications (3.31.178) */ ?>
 

@@ -130,7 +130,7 @@ trait EWS_Engagement_Admin_Trait {
         if(!$this->can('ews_manage_settings'))wp_die('Access denied');
         $notices=['saved'=>'Frontend navigation settings saved.','reset'=>'Frontend navigation restored to defaults.'];
         $this->print_template('admin/navigation',[
-            'cfg'=>array_diff_key(Navigation::config($this->option('ews_frontend_navigation')),$this->announce_on()?[]:['announcements'=>1]),'defaults'=>Navigation::DEFAULTS,
+            'cfg'=>array_diff_key(Navigation::config($this->option('ews_frontend_navigation')),($this->announce_on()?[]:['announcements'=>1])+($this->journey_on()?[]:['journey'=>1])),'defaults'=>Navigation::DEFAULTS,
             'notice'=>$notices[sanitize_key($_GET['navigation_notice']??'')]??null,'post_url'=>admin_url('admin-post.php'),
         ]);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
@@ -141,7 +141,7 @@ trait EWS_Engagement_Admin_Trait {
         $this->engagement_guard('ews31_navigation_save');
         $posted=wp_unslash($_POST['nav']??[]); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- labels sanitized below, the rest by Navigation::fromPost()
         if(is_array($posted))foreach($posted as $k=>$row)if(is_array($row))foreach(['label','mobile_label'] as $f)if(isset($row[$f]))$posted[$k][$f]=sanitize_text_field($row[$f]);
-        update_option('ews_frontend_navigation',$this->announce_keep(Navigation::fromPost($posted),'ews_frontend_navigation','announcements'),false);
+        update_option('ews_frontend_navigation',$this->journey_keep($this->announce_keep(Navigation::fromPost($posted),'ews_frontend_navigation','announcements'),'ews_frontend_navigation'),false);
         $this->audit('navigation_update','settings',0,'Frontend navigation updated');
         $this->engagement_redirect('ews31-navigation',['navigation_notice'=>'saved']);
         // phpcs:enable WordPress.Security.NonceVerification.Missing
@@ -149,7 +149,7 @@ trait EWS_Engagement_Admin_Trait {
 
     public function navigation_reset(){
         $this->engagement_guard('ews31_navigation_reset');
-        update_option('ews_frontend_navigation',$this->announce_keep(Navigation::config([]),'ews_frontend_navigation','announcements'),false);
+        update_option('ews_frontend_navigation',$this->journey_keep($this->announce_keep(Navigation::config([]),'ews_frontend_navigation','announcements'),'ews_frontend_navigation'),false);
         $this->audit('navigation_update','settings',0,'Frontend navigation restored to defaults');
         $this->engagement_redirect('ews31-navigation',['navigation_notice'=>'reset']);
     }

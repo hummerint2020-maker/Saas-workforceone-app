@@ -658,6 +658,7 @@
         "leave_files"
       ],
       "api": [
+        "leave_company_holidays",
         "leave_approval_card",
         "leave_types_by_day",
         "leave_my_requests",
@@ -1030,7 +1031,8 @@
         "push_flush",
         "notification_in_app_allowed",
         "notification_read_about",
-        "notification_ids_about"
+        "notification_ids_about",
+        "notification_forget"
       ]
     },
     "tasks": {
@@ -1217,6 +1219,59 @@
           "traits_clean": [
             "announcements",
             "announcements-send"
+          ]
+        }
+      ]
+    },
+    "journey": {
+      "label": "Employee journey: someone's first days, step by step (3.31.222, docs/tasks/employee-journey.md)",
+      "traits": [
+        "journey",
+        "journey-tick"
+      ],
+      "tables": [
+        "journey_list",
+        "journeys",
+        "journey_steps"
+      ],
+      "api": [
+        "journey_on",
+        "journey_view_allowed",
+        "journey_content",
+        "journey_home_card",
+        "journey_keep",
+        "journey_features_view",
+        "journey_features_validate",
+        "journey_features_save",
+        "journey_schedule",
+        "journey_purge",
+        "journey_to_add",
+        "journey_not_started",
+        "journey_latest_day",
+        "journey_added",
+        "journey_hire_latest",
+        "journey_add_form"
+      ],
+      "layered": [
+        {
+          "slice": "journey",
+          "namespace": [
+            "Journey"
+          ],
+          "tables": [
+            "journey_list",
+            "journeys",
+            "journey_steps"
+          ],
+          "store": [
+            "workforce-one/src/Journey/Data/WordPressJourneyStore.php"
+          ],
+          "services": [],
+          "reads": [],
+          "moved": [],
+          "traits_clean": [
+            "journey",
+            "journey-tick"
           ]
         }
       ]

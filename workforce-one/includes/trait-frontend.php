@@ -361,6 +361,8 @@ trait EWS_Frontend_Trait {
             wp_style_add_data('workforce-one-polls-page', 'rtl', 'replace');
             wp_register_style('workforce-one-announcements', $root.'assets/css/app-announcements.css', ['workforce-one'], $ver);   // 3.31.205: enqueued only while on
             wp_style_add_data('workforce-one-announcements', 'rtl', 'replace');
+            wp_register_style('workforce-one-journey', $root.'assets/css/app-journey.css', ['workforce-one'], $ver);   // 3.31.222: enqueued only while on
+            wp_style_add_data('workforce-one-journey', 'rtl', 'replace');
             wp_register_script('workforce-one-announcements', $root.'assets/js/announcements.js', [], $ver, true);
             wp_register_style('workforce-one-profile-page', $root.'assets/css/app-profile.css', ['workforce-one'], $ver);
             wp_style_add_data('workforce-one-profile-page', 'rtl', 'replace');
@@ -431,6 +433,7 @@ trait EWS_Frontend_Trait {
             if($view==='notifications')wp_enqueue_style('workforce-one-notifications-page');
             if($view==='polls'||$view==='dashboard')wp_enqueue_style('workforce-one-polls-page');
             if(($view==='announcements'||$view==='dashboard') && $this->announce_on())wp_enqueue_style('workforce-one-announcements');
+            if(($view==='journey'||$view==='employees') && $this->journey_on())wp_enqueue_style('workforce-one-journey');
             if($view==='profile'||$view==='employee')wp_enqueue_style('workforce-one-profile-page');
             if($view==='people'||$view==='employee')wp_enqueue_style('workforce-one-people-page');
             if($view==='attendance')wp_enqueue_style($this->attendance_compact_enabled()?'workforce-one-attendance-compact':'workforce-one-attendance-page');
@@ -495,7 +498,7 @@ trait EWS_Frontend_Trait {
             $att_day=is_array($prefetch)&&isset($prefetch['today_rows'])?(string)$this->attendance_day((int)$emp->id):'';
             $pre=$att_day!==''&&$att_day===($prefetch['today']??'');
             $sch=$pre?($prefetch['today_rows'][(int)$emp->id]??null):$this->today_schedule_for_employee((int)$emp->id);
-            if($sch && $this->schedule_type_requires_sign_in($sch->status) && empty($this->company_leave_dates($today,$today))){
+            if($sch && $this->schedule_type_requires_sign_in($sch->status) && empty($this->company_leave_dates($today,$today)) && !$this->journey_not_started((int)$emp->id,$today)){
                 if($pre)$signed=!empty($prefetch['signed'][(int)$emp->id]);
                 else{$events=$this->today_events((int)$emp->id);$signed=!empty($events['sign_in'])||!empty($events['late_sign_in']);}
                 if(!$signed){

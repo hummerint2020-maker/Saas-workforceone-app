@@ -12,4 +12,7 @@ interface AuditReads
      * @param list<string> $except @param list<int> $employeeIds @return list<object>
      */
     public function byActionPrefix(string $prefix, string $since, array $except, array $employeeIds, int $limit, int $beforeId = 0): array;
+
+    /** Everything written about one thing (the employee journey, 3.31.222), the newest $limit, newest first: id, user_id, action, details, created_at. @return list<object> */
+    public function byEntity(string $entity, int $entityId, int $limit): array;
 }

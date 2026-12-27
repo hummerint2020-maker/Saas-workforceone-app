@@ -45,6 +45,7 @@ final class FeatureSettings
     public const CONFIRM_ACTIONS = [
         'swap_cancel' => 'Cancel Shift Swap', 'swap_reject' => 'Reject Shift Swap',
         'leave_cancel' => 'Cancel Leave Request', 'leave_cancel_reject' => 'Reject Leave Cancellation',
+        'leave_reject' => 'Reject Leave Request', 'request_reject' => 'Reject any other request in My approvals',
         'overtime_reject' => 'Reject Overtime Request', 'early_leave_reject' => 'Reject Early Leave Request',
         'attendance_reset' => 'Reset Attendance Day', 'general_leave_delete' => 'Delete General Leave',
         'employee_delete' => 'Delete Employee', 'feature_disable' => 'Disable Feature',
@@ -189,6 +190,7 @@ final class FeatureSettings
             'offline_mode_table' => 'Offline mode could not be turned on: its tables could not be made. Nothing was saved.',
             'offline_mode_numbers' => 'Offline mode: the delay must be 1 to 72 hours and the monthly number 0 to 31. Nothing was saved.',
             'od_table' => 'The office days report could not be turned on: its tables could not be made. Nothing was saved.',
+            'jr_table' => 'The employee journey could not be turned on: its tables could not be made. Nothing was saved.',
             'an_table' => 'Announcements could not be turned on: their tables could not be made. Nothing was saved.',
             'lf_table' => 'Leave attachments could not be turned on: its table could not be made. Nothing was saved.',
             'wa_key' => 'WhatsApp: that is not an API key (20 to 512 characters, no spaces). Nothing was saved.',

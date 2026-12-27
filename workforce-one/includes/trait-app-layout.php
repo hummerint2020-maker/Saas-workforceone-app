@@ -41,6 +41,7 @@ trait EWS_App_Layout_Trait {
             case 'people': case 'employee': return $this->can('ews_view_people') && !empty($profiles['enabled']);
             case 'polls': return $this->polls_available();
             case 'announcements': return $this->announce_view_allowed();
+            case 'journey': return $this->journey_view_allowed();
             case 'team': return $this->org_app_allowed();
             case 'approvals': return $this->my_approvals_allowed();
             case 'requests': return $this->my_requests_allowed();
@@ -80,6 +81,7 @@ trait EWS_App_Layout_Trait {
             case 'presence': $content=$this->presence_content(); break;
             case 'polls': $content=$this->polls_content(); break;
             case 'announcements': $content=$this->announcements_content(); break;
+            case 'journey': $content=$this->journey_content(); break;
             case 'pay': $content=$this->pay_content(); break;
             case 'team': $content=$this->team_content(); break;
             case 'approvals': $content=$this->approvals_content(); break;
@@ -90,7 +92,7 @@ trait EWS_App_Layout_Trait {
         // The Schedule page has its own two lines instead (3.31.124).
         // Someone without an employee record has no lines there and keeps the link (3.31.124 review).
         if((in_array($view,['vacation','overtime','corrections'],true) || ($view==='schedule' && !$this->current_employee())) && $this->my_approvals_allowed())$content=$this->my_approvals_link().$content;
-        $titles=['announcements'=>__('Announcements','workforce-one'),'pay'=>__('My Pay','workforce-one'),'dashboard'=>__('Dashboard','workforce-one'),'schedule'=>__('Schedule','workforce-one'),'time'=>__('Time','workforce-one'),'attendance'=>__('Attendance','workforce-one'),'employees'=>__('Employees','workforce-one'),'reports'=>__('Reports','workforce-one'),'attendance-insights'=>__('Attendance Insights','workforce-one'),'vacation'=>__('Leave','workforce-one'),'overtime'=>__('Overtime','workforce-one'),'corrections'=>__('Corrections','workforce-one'),'sites'=>__('My sites','workforce-one'),'payout'=>__('Payout','workforce-one'),'tasks'=>__('Tasks','workforce-one'),'notifications'=>__('Notifications','workforce-one'),'profile'=>__('My Profile','workforce-one'),'people'=>__('People','workforce-one'),'employee'=>__('Employee Profile','workforce-one'),'presence'=>__('Presence Verification','workforce-one'),'polls'=>__('Polls','workforce-one'),'team'=>__('My team','workforce-one'),'approvals'=>__('My approvals','workforce-one'),'requests'=>__('My requests','workforce-one')];
+        $titles=['announcements'=>__('Announcements','workforce-one'),'journey'=>__('Employee journey','workforce-one'),'pay'=>__('My Pay','workforce-one'),'dashboard'=>__('Dashboard','workforce-one'),'schedule'=>__('Schedule','workforce-one'),'time'=>__('Time','workforce-one'),'attendance'=>__('Attendance','workforce-one'),'employees'=>__('Employees','workforce-one'),'reports'=>__('Reports','workforce-one'),'attendance-insights'=>__('Attendance Insights','workforce-one'),'vacation'=>__('Leave','workforce-one'),'overtime'=>__('Overtime','workforce-one'),'corrections'=>__('Corrections','workforce-one'),'sites'=>__('My sites','workforce-one'),'payout'=>__('Payout','workforce-one'),'tasks'=>__('Tasks','workforce-one'),'notifications'=>__('Notifications','workforce-one'),'profile'=>__('My Profile','workforce-one'),'people'=>__('People','workforce-one'),'employee'=>__('Employee Profile','workforce-one'),'presence'=>__('Presence Verification','workforce-one'),'polls'=>__('Polls','workforce-one'),'team'=>__('My team','workforce-one'),'approvals'=>__('My approvals','workforce-one'),'requests'=>__('My requests','workforce-one')];
         // A colleague's profile belongs to People in the menu.
         return $this->layout($titles[$view]??ucwords(str_replace('-',' ',$view)),$content,$view==='employee'?'people':$view);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
@@ -108,7 +110,7 @@ trait EWS_App_Layout_Trait {
             update_option('ews_nav_mobile_requests_106',1,false);
         }
         // Labels still equal to the built-in English defaults are translated; custom labels are shown as entered.
-        $i18n=['Announcements'=>__('Announcements','workforce-one'),'Dashboard'=>__('Dashboard','workforce-one'),'Schedule'=>__('Schedule','workforce-one'),'Sign In / Out'=>__('Sign In / Out','workforce-one'),'Leave'=>__('Leave','workforce-one'),'Overtime'=>__('Overtime','workforce-one'),'Corrections'=>__('Corrections','workforce-one'),'My sites'=>__('My sites','workforce-one'),'Payout'=>__('Payout','workforce-one'),'Tasks'=>__('Tasks','workforce-one'),'Attendance'=>__('Attendance','workforce-one'),'Reports'=>__('Reports','workforce-one'),'Attendance Insights'=>__('Attendance Insights','workforce-one'),'People'=>__('People','workforce-one'),'Polls'=>__('Polls','workforce-one'),'My Pay'=>__('My Pay','workforce-one'),'My team'=>__('My team','workforce-one'),'My approvals'=>__('My approvals','workforce-one'),'Approvals'=>__('Approvals','workforce-one'),'My requests'=>__('My requests','workforce-one'),'Requests'=>__('Requests','workforce-one')];
+        $i18n=['Announcements'=>__('Announcements','workforce-one'),'Journey'=>__('Journey','workforce-one'),'Dashboard'=>__('Dashboard','workforce-one'),'Schedule'=>__('Schedule','workforce-one'),'Sign In / Out'=>__('Sign In / Out','workforce-one'),'Leave'=>__('Leave','workforce-one'),'Overtime'=>__('Overtime','workforce-one'),'Corrections'=>__('Corrections','workforce-one'),'My sites'=>__('My sites','workforce-one'),'Payout'=>__('Payout','workforce-one'),'Tasks'=>__('Tasks','workforce-one'),'Attendance'=>__('Attendance','workforce-one'),'Reports'=>__('Reports','workforce-one'),'Attendance Insights'=>__('Attendance Insights','workforce-one'),'People'=>__('People','workforce-one'),'Polls'=>__('Polls','workforce-one'),'My Pay'=>__('My Pay','workforce-one'),'My team'=>__('My team','workforce-one'),'My approvals'=>__('My approvals','workforce-one'),'Approvals'=>__('Approvals','workforce-one'),'My requests'=>__('My requests','workforce-one'),'Requests'=>__('Requests','workforce-one')];
         $items=[];
         foreach(\WorkforceOne\Settings\Navigation::DEFAULTS as $key=>$def){
             if(!$this->app_view_allowed($key))continue;

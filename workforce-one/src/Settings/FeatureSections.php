@@ -44,7 +44,7 @@ final class FeatureSections
         'sp_days' => ['schedule_planner', ['sp_office_days']], 'sp_key' => ['schedule_planner', ['sp_gemini_key']], 'sp_sodium' => ['schedule_planner', ['sp_gemini_key']],
         'ai_provider' => ['ai_reports', ['ai_report_provider']], 'ai_groq_key' => ['ai_reports', ['ai_groq_key']], 'ai_groq_storage' => ['ai_reports', ['ai_groq_key']],
         'ai_groq_required' => ['ai_reports', ['ai_groq_key']], 'ai_limits' => ['ai_reports', ['ai_per_user_day', 'ai_site_day']], 'ai_hour' => ['ai_reports', ['ai_summary_hour']],
-        'lf_months' => ['leave_files', ['lf_months']], 'lf_exposed' => ['leave_files', ['leave_files_enabled']], 'lf_table' => ['leave_files', []], 'an_table' => ['announcements', []], 'od_table' => ['office_days', []],
+        'lf_months' => ['leave_files', ['lf_months']], 'lf_exposed' => ['leave_files', ['leave_files_enabled']], 'lf_table' => ['leave_files', []], 'an_table' => ['announcements', []], 'jr_table' => ['journey', []], 'od_table' => ['office_days', []],
         'offline_mode_needs' => ['offline_mode', ['offline_mode_enabled']], 'offline_mode_table' => ['offline_mode', []],
         'offline_mode_numbers' => ['offline_mode', ['offline_mode_delay', 'offline_mode_cap']],
         'wa_key' => ['whatsapp', ['wa_key']], 'wa_storage' => ['whatsapp', ['wa_key']], 'wa_required' => ['whatsapp', ['wa_key']], 'wa_account' => ['whatsapp', ['wa_account']],
@@ -78,6 +78,7 @@ final class FeatureSections
         'substitutes' => 'البدلاء بديل substitutes replacement', 'signin_attempts' => 'محاولات الحضور المرفوضة دليل refused sign in attempts evidence offline',
         'office_minimum' => 'الحد الأدنى للمكتب المكتب أقسام office minimum departments managers', 'ai_reports' => 'الذكاء الاصطناعي التقارير جيميني جروك ai reports gemini groq',
         'announcements' => 'إعلانات الشركة إعلان تعميم announcements news company notice',
+        'journey' => 'رحلة الموظف موظف جديد أول يوم قائمة خطوات employee journey onboarding new hire first day checklist',
         'office_days' => 'أيام المكتب تعويض تأخير تقرير ريبورت office days report owed make up',
         'leave_files' => 'مرفقات الإجازات ملفات طبية leave attachments files medical', 'whatsapp' => 'واتساب واتس رسائل whatsapp messages notifications',
         'schedule_planner' => 'مخطط الجدول تخطيط الجدول جيميني schedule planner gemini', 'week_lock' => 'قفل الأسبوع قفل week lock cutoff',
@@ -198,6 +199,10 @@ final class FeatureSections
         'announcements' => ['card' => 'ews-announcements', 'tab' => 'people', 'label' => 'Announcements',
             'fields' => ['announcements_present', 'announcements_enabled'], 'required' => ['announcements_present'],
             'options' => ['ews_feature_announcements'], 'audited' => ['ews_feature_announcements']],
+        // Employee journey (3.31.222, docs/tasks/employee-journey.md). The lists and who is who are in the app.
+        'journey' => ['card' => 'ews-journey', 'tab' => 'people', 'label' => 'Employee journey',
+            'fields' => ['journey_present', 'journey_enabled'], 'required' => ['journey_present'],
+            'options' => ['ews_feature_journey'], 'audited' => ['ews_feature_journey']],
         // The office days report (3.31.220, docs/tasks/office-days.md). Who sees it is on Roles & Permissions.
         'office_days' => ['card' => 'ews-office-days', 'tab' => 'reports', 'label' => 'Office days report',
             'fields' => ['office_days_present', 'office_days_enabled'], 'required' => ['office_days_present'],
