@@ -220,12 +220,21 @@ for role in ('administrator', 'ews_employee'):
     check('REST: a new user as %s' % role, got == ('none' if role == 'administrator' else 'ews_employee'), (st, got, body[:200]))
 
 # ---------------------------------------------------------------- switching a feature on gives its default permissions
-php("delete_option('ews_feature_office_days');delete_option('ews_office_days_made');$m=get_option('ews_role_permissions');foreach($m as $r=>$c)foreach($c as $k=>$x)if(strpos($k,'office_days')!==false)unset($m[$r][$k]);update_option('ews_role_permissions',$m,false);")
+php("delete_option('ews_feature_office_days');delete_option('ews_office_days_made');$m=get_option('ews_role_permissions');foreach($m as $r=>$c)foreach($c as $k=>$x)if(strpos($k,'office_days')!==false)unset($m[$r][$k]);update_option('ews_role_permissions',$m,false);"
+    + "foreach(wp_roles()->role_objects as $s=>$r)if(strpos($s,'ews_')===0)foreach(['ews_office_days_team','ews_office_days_all'] as $k)$r->remove_cap($k);")
+
+
+def office_days_given():
+    """The office days permissions the plugin's own roles hold."""
+    return sorted(k for s, r in stored().items() if s.startswith('ews_') for k in r['capabilities'] if 'office_days' in k)
+
+
+before = office_days_given()   # an earlier suite may have turned the report on
 helper("<?php add_action('wp_ajax_ld_feature',function(){$m=new EWS_Manager_V31_1();$f=new ReflectionMethod($m,'office_days_features_save');$f->setAccessible(true);$f->invoke($m,true);exit;});")
 boss.req('/wp-admin/admin-ajax.php?action=ld_feature')
 helper()
-given = sorted(k for r in stored().values() for k in r['capabilities'] if 'office_days' in k)
-check('the Company Admin switches a feature on: the roles get its default permissions', bool(given), given)
+given = office_days_given()
+check('the Company Admin switches a feature on: the roles get its default permissions', before == [] and bool(given), (before, given))
 check('...and nothing else moved', others(stored()) == others(BASE))
 
 # ---------------------------------------------------------------- two people save at once, on a server that really runs them side by side

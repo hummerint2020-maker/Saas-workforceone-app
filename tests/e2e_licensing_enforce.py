@@ -285,9 +285,11 @@ check('...off when the plan does not', js(AN_ON) is False)
 hq_says(mode='full', status='active', features={'tasks': True, 'announcements': True})
 check('...and back with the plan', js(AN_ON) is True)
 # The office days report reads them the same way (3.32.1).
-od_before = js("echo wp_json_encode(get_option('ews_feature_office_days',null));")
-atexit.register(lambda: php("delete_option('ews_feature_office_days');" if od_before is None else "update_option('ews_feature_office_days',%s,true);" % json.dumps(od_before)))
-php("update_option('ews_feature_office_days',1,true);")
+# Its "made" option is written first: without it the next request makes the tables and gives the roles their permissions (3.31.221).
+od_before = js("echo wp_json_encode([get_option('ews_feature_office_days',null),get_option('ews_office_days_made',null)]);")
+for name, was in zip(('ews_feature_office_days', 'ews_office_days_made'), od_before):
+    atexit.register(lambda n=name, w=was: php("delete_option('%s');" % n if w is None else "update_option('%s',%s,true);" % (n, json.dumps(w))))
+php("update_option('ews_office_days_made',2,true); update_option('ews_feature_office_days',1,true);")
 OD_ON = AN_ON.replace('announce_on', 'office_days_on')
 check('office days report: on while the plan has it', js(OD_ON) is True)
 hq_says(mode='full', status='active', features={'tasks': True, 'office_days': False})

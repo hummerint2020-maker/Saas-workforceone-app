@@ -138,6 +138,21 @@ Merged the same way, on top of 3.32.2 (Roles & Permissions on hosted sites, PR #
   `ews_schema_target()`.
 - Conflicts: version, readme, CHANGELOG, trait list, job list, `employee_save()` (both sides' steps), golden `expected.json`, translations.
 
+## Found in the review of 3.32.3
+
+A read-only review compared the merge with both parents and found nothing lost. Fixed, in tests only: the licensing suite now leaves nothing of the
+office days report behind, and the hosted-site suite checks that the roles had none of its permissions before the switch.
+
+Known, small, not changed here:
+
+- After weeks in limited mode the journey's open steps are late on the first morning back: one message a person, HR told at once, and no second
+  reminder. Nobody could tick them meanwhile.
+- With the plan's lock on (as with the switch off, also in the main version) the first day of someone already added cannot be moved to another day
+  ahead, and the days that are no absence follow the old one.
+- After a pause longer than a month, "This is them" refuses someone whose hiring date is more than 31 days back. "Add to Employees" from their road
+  works, and so does clearing the date first.
+
 ## Open for the owner (3.32.3)
 
 1. The employee journey joins the question of 3.32.0 and 3.32.1: every plan, or only the larger ones.
+2. After a pause, should the journey's days start again from the day the subscription is back, so that nothing is late that morning?
