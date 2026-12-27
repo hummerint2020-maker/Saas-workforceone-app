@@ -90,7 +90,8 @@ check('...a Sign In or a Late Sign In: no Sign In reminder', 'attendance' not in
 check('...a Sign In corrected away still counts as not signed in', r['early'] or 'attendance' in kinds(new[str(ids['corrected'])]))
 check('...no schedule row or a leave day: no Sign In reminder', 'attendance' not in kinds(new[str(ids['no_schedule'])]) and 'attendance' not in kinds(new[str(ids['leave'])]))
 check('...tomorrow\'s schedule still comes from the read ahead', 'schedule' in kinds(new[str(ids['office_signed'])]))
-check('the reminders of 11 people take a handful of queries, not about four a person', r['queries'] <= 15, r['queries'])
+# In the early morning the open night shift is still yesterday's: that one person is read on their own, in three queries more.
+check('the reminders of 11 people take a handful of queries, not about four a person', r['queries'] <= 15 + (3 if r['night_day'] != r['today'] else 0), r['queries'])
 check('the whole job completes and counts the reminders', isinstance(r['result'], dict) and r['result'].get('employees') == 11 and r['result'].get('nudges', 0) >= (1 if r['early'] else 3), r['result'])
 check('nothing sent: no "already sent" list written for anyone', r['written'] == 0, r['written'])
 check('the whole job for 11 people: no query per person for phones, users or the sent list (3.31.180)', r['job_queries'] <= 30, r['job_queries'])
