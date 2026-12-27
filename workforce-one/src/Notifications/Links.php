@@ -23,7 +23,7 @@ final class Links
         'overtime' => 'overtime', 'correction' => 'corrections', 'signout_reminder' => 'time', 'break' => 'time', 'face_reset' => 'time',
         'task' => 'tasks', 'payroll' => 'pay', 'achievement' => 'profile', 'recognition' => 'profile', 'kudos' => 'profile',
         'poll' => 'polls', 'presence' => 'presence', 'daily_workers' => 'sites', 'office_minimum' => 'attendance',
-        'announcement' => 'announcements',
+        'announcement' => 'announcements', 'journey' => 'journey',
     ];
 
     /** wp-admin pages that notifications link to => the permission each needs (as on its menu entry). */
@@ -47,7 +47,7 @@ final class Links
     ];
 
     /** Kinds whose place is set by each notification, not by this setting. */
-    public const NOT_CHOSEN = ['smart_nudge', 'announcement'];
+    public const NOT_CHOSEN = ['smart_nudge', 'announcement', 'journey'];
 
     /** The app page for a notification of this kind. */
     public static function view(string $category, string $entity = ''): string

@@ -31,6 +31,7 @@ trait EWS_Privacy_Trait {
         // Leave attachments (3.31.174): files kept their months after the leave are deleted, also with the feature off.
         $this->leave_files_purge();
         $this->announce_purge_drafts();   // announcements (3.31.205): drafts nobody touched for a week
+        $this->journey_purge();   // employee journey (3.31.222): those who declined, after six months
         $days=$this->privacy_location_retention_days();
         if($days>0){
             $cutoff=gmdate('Y-m-d H:i:s',current_time('timestamp')-$days*DAY_IN_SECONDS);

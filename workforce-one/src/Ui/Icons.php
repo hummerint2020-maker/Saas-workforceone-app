@@ -67,13 +67,14 @@ final class Icons
         'inbox' => '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
         'requests' => '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
         'org' => '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/>',
+        'road' => '<path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/>',
         'install' => '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5M10 18h4"/>',
     ];
 
     /** Menu key (Settings\Navigation) → icon. */
     private const VIEWS = [
         'dashboard' => 'home', 'schedule' => 'calendar', 'time' => 'clock', 'vacation' => 'leave', 'overtime' => 'overtime',
-        'tasks' => 'tasks', 'polls' => 'polls', 'announcements' => 'megaphone', 'attendance' => 'attendance', 'people' => 'people', 'reports' => 'reports',
+        'tasks' => 'tasks', 'polls' => 'polls', 'announcements' => 'megaphone', 'journey' => 'road', 'attendance' => 'attendance', 'people' => 'people', 'reports' => 'reports',
         'pay' => 'pay', 'attendance-insights' => 'insights', 'profile' => 'user', 'notifications' => 'bell', 'corrections' => 'history', 'sites' => 'site', 'payout' => 'cash', 'team' => 'org', 'approvals' => 'inbox', 'requests' => 'requests',
     ];
 

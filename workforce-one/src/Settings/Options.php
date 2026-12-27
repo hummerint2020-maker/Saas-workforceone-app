@@ -154,10 +154,15 @@ final class Options
         'ews_feature_leave_files' => ['group' => 'features', 'label' => 'Leave attachments (a photo or PDF with a leave request, seen by the approvers)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_leave_files_table' => ['group' => 'features', 'label' => 'Leave attachments: the files table was made (the daily cleanup looks for files to delete)', 'kind' => 'bool', 'default' => false, 'internal' => true],
         'ews_leave_files' => ['group' => 'features', 'label' => 'Leave attachments: which leave types take files, and the months they are kept after the leave', 'kind' => 'grouped', 'default' => [], 'builtin' => 'no type; 12 months', 'page' => 'ews31-features'],
+        // Employee journey (3.31.222, docs/tasks/employee-journey.md): off by default; the first three autoloaded, so nothing is read while off.
+        'ews_feature_journey' => ['group' => 'features', 'label' => 'Employee journey (someone new: a list of steps, each with whose it is and its day)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
+        'ews_journey_made' => ['group' => 'features', 'label' => 'Employee journey: the tables were made', 'kind' => 'int', 'default' => 0, 'internal' => true],
+        'ews_journey_groups' => ['group' => 'access', 'label' => 'Employee journey: who HR, IT and payroll are (a department, people by name)', 'kind' => 'grouped', 'default' => [], 'builtin' => 'nobody'],
+        'ews_journey_reminded_on' => ['group' => 'features', 'label' => 'Employee journey: the last day its reminders went out', 'kind' => 'text', 'default' => '', 'internal' => true],
         // Announcements (3.31.205, docs/tasks/announcements.md): off by default; all three autoloaded, so nothing is read while off.
         'ews_feature_announcements' => ['group' => 'features', 'label' => 'Announcements (HR to anyone, a manager to their own team, with who has read it)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_office_days' => ['group' => 'features', 'label' => 'Office days report', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
-        'ews_office_days_made' => ['group' => 'features', 'label' => 'Office days report: the roles have its permissions', 'kind' => 'int', 'default' => 0, 'internal' => true],
+        'ews_office_days_made' => ['group' => 'features', 'label' => 'Office days report: the roles have its permissions (1), its saved results have their tables (2)', 'kind' => 'int', 'default' => 0, 'internal' => true],
         'ews_office_days_grants' => ['group' => 'access', 'label' => 'Office days report: people given the permission by name', 'kind' => 'grouped', 'default' => [], 'builtin' => 'nobody', 'page' => 'ews31-roles'],
         'ews_announcements_made' => ['group' => 'features', 'label' => 'Announcements: the tables were made (1), and the roles have its later permission (2)', 'kind' => 'int', 'default' => 0, 'internal' => true],
         'ews_announce_drafts_paused' => ['group' => 'features', 'label' => 'Announcements: when the subscription last paused writing, so no draft is deleted for a week', 'kind' => 'int', 'default' => 0, 'internal' => true],

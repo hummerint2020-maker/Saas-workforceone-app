@@ -273,11 +273,14 @@ final class EmployeeServiceTest extends TestCase
         };
         $this->s->ports->seats = $seats;
         $seats->refuse = 'seat_limit';
-        $this->assertSame('seat_limit', $this->svc->create($this->form()));
+        $new = 0;
+        $this->assertSame('seat_limit', $this->svc->create($this->form(), $new));
+        $this->assertSame(0, $new, 'refused: nobody for the employee journey to link');
         $this->assertSame([], $this->s->w->only('people insert'), 'refused: no row');
         $this->assertFalse(isset($this->s->people->rows[501]));
         $seats->refuse = null;
-        $this->assertNull($this->svc->create($this->form()));
+        $this->assertNull($this->svc->create($this->form(), $new));
+        $this->assertSame(501, $new, 'the new id comes back through the seat (the employee journey links it)');
         $this->assertTrue(isset($this->s->people->rows[501]));
         $this->assertSame(['max_employees 1', 'max_employees 1'], $seats->calls);
 

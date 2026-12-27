@@ -94,7 +94,7 @@ trait EWS_Employee_Profile_Trait {
                 'edit'=>!empty($_GET['edit_details']),'notice'=>sanitize_key($_GET['details_notice']??'')==='saved'?__('Details saved.','workforce-one'):'', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
                 'error'=>isset($_GET['details_error'])?$this->employee_details_message(sanitize_key($_GET['details_error'])):'', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
                 'edit_url'=>add_query_arg(['page'=>'ews31-employee-profile','employee_id'=>$employee_id,'edit_details'=>1],admin_url('admin.php')).'#ews-details',
-                'cancel_url'=>add_query_arg(['page'=>'ews31-employee-profile','employee_id'=>$employee_id],admin_url('admin.php')),'today'=>current_time('Y-m-d')],
+                'cancel_url'=>add_query_arg(['page'=>'ews31-employee-profile','employee_id'=>$employee_id],admin_url('admin.php')),'today'=>max($this->journey_hire_latest((int)$employee_id),(string)($emp->hire_date??''),current_time('Y-m-d'))],   // 3.31.222: later than today for someone on the road
             'shift'=>$shift?$shift['name']:'Company Default',
             'hours'=>$this->format_time_label($hours['start']).' – '.$this->format_time_label($hours['end']).(!empty($hours['ramadan'])?' · '.__('Ramadan hours','workforce-one'):''),   // 3.31.186
             'today'=>['planned'=>$planned,'note'=>$schedule&&$schedule->note?$schedule->note:'Schedule status','result'=>$today_result,

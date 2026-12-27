@@ -82,10 +82,14 @@ use WorkforceOne\Schedule\ScheduleChangeService;
 use WorkforceOne\Schedule\Data\ScheduleChangeSchema;
 use WorkforceOne\Schedule\Data\ScheduleChangeStore;
 use WorkforceOne\Schedule\Data\WordPressScheduleChangeStore;
+use WorkforceOne\Reports\Data\OfficeDaysStore;
+use WorkforceOne\Reports\Data\WordPressOfficeDaysStore;
 use WorkforceOne\Announcements\Data\AnnouncementQuery;
 use WorkforceOne\Announcements\Data\AnnouncementStore;
 use WorkforceOne\Announcements\Data\WordPressAnnouncementQuery;
 use WorkforceOne\Announcements\Data\WordPressAnnouncementStore;
+use WorkforceOne\Journey\Data\JourneyStore;
+use WorkforceOne\Journey\Data\WordPressJourneyStore;
 use WorkforceOne\HrLetters\Data\LetterQuery;
 use WorkforceOne\Requests\Data\HubReportQuery;
 use WorkforceOne\Requests\Data\WordPressHubReportQuery;
@@ -549,6 +553,13 @@ final class Services
         return $this->made[__FUNCTION__];
     }
 
+    /** The saved results of the office days report (3.31.221). */
+    public function officeDays(): OfficeDaysStore
+    {
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new WordPressOfficeDaysStore($this->db);
+        return $this->made[__FUNCTION__];
+    }
+
     /** The company announcements' tables (3.31.205). */
     public function announcements(): AnnouncementStore
     {
@@ -559,6 +570,13 @@ final class Services
     public function announcementQuery(): AnnouncementQuery
     {
         if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new WordPressAnnouncementQuery($this->db, (string) ($this->tables['employees'] ?? ''));
+        return $this->made[__FUNCTION__];
+    }
+
+    /** The employee journey's tables (3.31.222). */
+    public function journey(): JourneyStore
+    {
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new WordPressJourneyStore($this->db);
         return $this->made[__FUNCTION__];
     }
 

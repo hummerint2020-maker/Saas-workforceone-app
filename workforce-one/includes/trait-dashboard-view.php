@@ -22,7 +22,7 @@ trait EWS_Dashboard_View_Trait {
         wp_enqueue_style('workforce-one-home');
         $today=current_time('Y-m-d');
         $holidays=$this->company_leave_dates($today,$today);
-        $tiles=array_values(array_filter($this->app_navigation()[0],function($x){return $x['key']!=='dashboard' && $x['key']!=='announcements';}));
+        $tiles=array_values(array_filter($this->app_navigation()[0],function($x){return $x['key']!=='dashboard' && $x['key']!=='announcements' && $x['key']!=='journey';}));
         $common=[
             'tiles'=>array_slice($tiles,0,7),'notifications_label'=>__('Notifications','workforce-one'),
             'unread'=>$this->notification_unread_count(),'today_label'=>date_i18n('l, d F Y'),
@@ -30,7 +30,7 @@ trait EWS_Dashboard_View_Trait {
             'holiday'=>$holidays[$today]??'',
             'urls'=>['schedule'=>$this->app_view_url('schedule'),'attendance'=>$this->app_view_url('attendance'),'notifications'=>$this->app_view_url('notifications'),'time'=>$this->app_view_url('time')],
             'empty'=>function($title,$text='',$url='',$label=''){return $this->ews_empty_state($title,$text,$url,$label);},
-            'approvals'=>$this->my_approvals_home(),'announce_html'=>$this->announcements_home_card(),   // 3.31.205: '' while off
+            'approvals'=>$this->my_approvals_home(),'announce_html'=>$this->announcements_home_card().$this->journey_home_card(),   // 3.31.205, 3.31.222: '' while off
             'home_tasks'=>$this->task_home_list(),'tasks_url'=>$this->app_view_url('tasks'),'post_url'=>admin_url('admin-post.php'),
         ];
 

@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.32.2
+Stable tag: 3.32.3
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -39,6 +39,9 @@ In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
 
+= 3.32.3 =
+* The main version's 3.31.221 to 3.31.223: saved results in the office days report, the employee journey (off by default), and Reject asks first on My approvals.
+
 = 3.32.2 =
 * Company sites we host: what the Company Admin changes on Roles & Permissions now takes effect. Before, the page said "saved" and nothing changed. If a site refuses a change, the page says which one.
 
@@ -66,6 +69,16 @@ In CHANGELOG.md, in the plugin folder.
 
 = 3.31.197 (SaaS) =
 * Subscription (SaaS): the site can check in with Workforce One HQ every 12 hours and show its plan on a new Subscription page (Settings). Off unless WFO_HQ_URL is set in wp-config.php; nothing is enforced yet.
+
+= 3.31.223 =
+* My approvals: rejecting a leave, a correction, a letter or an advance asks first, as overtime and early leave did.
+* Employee journey: what HR typed for someone new stays when something has to be corrected, a manager typed by their whole name is found, and a newcomer's name, job title, department and manager can be changed before they are in Employees.
+
+= 3.31.222 =
+* New, off by default (Features → People): the employee journey. The first days of someone new: one list, written once, that says what, who and when; HR, IT, payroll, their manager and the new colleague each see their own steps and are reminded on the day.
+
+= 3.31.221 =
+* The office days report: save a result under a name, open it again as it was that day, export it, delete it.
 
 = 3.31.220 =
 * New, off by default: the office days report. In the app's Reports, for any period and only when you press Run: who owes office days, since when, and why. With two permissions, for their own team or the whole company.

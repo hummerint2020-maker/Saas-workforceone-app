@@ -1,6 +1,6 @@
 # Office days report
 
-Mockup: `docs/mockups/office-days/index.html` (https://claude.ai/artifact/LzBx5M4PtBqVAs43v3MTN5). Built: 3.31.220 (the report); 3.31.221 (saving) is not.
+Mockup: `docs/mockups/office-days/index.html` (https://claude.ai/artifact/LzBx5M4PtBqVAs43v3MTN5). Built: 3.31.220 (the report); 3.31.221 (saving results).
 
 ## The owner's words so far (2026-12-25)
 - People come to the office two days a week. A missed day, or a day late past the grace, is owed as an extra office day. Today it is simply forgotten.
@@ -96,3 +96,57 @@ Fixed:
 
 Not changed: an account that is not an active employee, and not a WordPress administrator, sees nothing even with the role's tick, as in the
 announcements. Ramadan, corrections and shift history come from the report engine and its own tests; here they are not repeated end to end.
+
+## 3.31.221: saving a result (the architect's design, 2026-12-26, base 3.31.220, shortened)
+
+**Tables.** `ews_office_day_results` (id, submit_token unique, name, scope all|team, team, period_start, period_end, need, make_up_weeks, free_late, as_of,
+meta JSON: weeks, types, open locations; saved_by, saved_by_name, saved_at; key saved_by) and `ews_office_day_result_people` (result_id, employee_id:
+primary key; data MEDIUMTEXT JSON: the person's row as `office_days_run()` gives it). Read whole: a run is capped anyway. 500 people: 8 weeks 0.7 MB,
+53 weeks 4 to 6 MB, at worst 20 MB.
+
+**Code.** Store pair in `src/Reports/Data/`, `includes/trait-office-days-saved.php`, `OfficeDays::totals()` pure. The run also returns `counted_from` (always a
+date) and `print` (md5 of what it found).
+
+**Tables when.** `ews_office_days_made`: 1 = role ticks (3.31.220), 2 = tables too. Turning on makes them before anything is written; a site already on gets
+them on the next request, under a lock, tried again after 10 minutes if it fails (the report works meanwhile, without Save). `ews_schema_target()` stays,
+or sites with the feature off would run a whole upgrade.
+
+**Save.** A POST form in the result's head: name (1 to 60), the shown choices, a token, `print`, a nonce. Level, nonce, name; a lock per person; the same token
+= the same copy; at most 50 a person (never removes the oldest itself); run again on the server; `print` is only compared, no number from the browser is
+kept; one transaction; the count is checked after the commit; any failure leaves nothing. Audited.
+
+**Open** (`od_saved=ID`). Whole company: any copy. Own team: team-level copies, only the people under them now. Missing and not allowed say the same. The same
+template with a banner; totals over what the viewer may see; the time left as it was that day. Excel through the existing action.
+
+**Delete.** The saver or the whole company; confirm; the head's row first, so a second press does nothing. Audited.
+
+**Risks.** Saving costs a run (up to 8 s). Copies keep the names and lateness of people who left, until deleted.
+
+### The owner's answers for 3.31.221 (2026-12-26)
+1. The records changed between Run and Save: nothing is saved, the new numbers are shown and it says so, the typed name stays.
+2. Someone whose level went from the whole company to their own team: they still see the names of the whole-company results they saved and can delete
+   them, but not open them.
+3. A team manager sees another manager's copy when someone under them is in it, and their own people in it only; copies saved at the whole-company level
+   are not shown to them.
+4. At most 50 a person (offered with "start 3.31.221", accepted).
+
+### As built in 3.31.221: what differs from the design
+- The head keeps `people_count` too: a copy with someone missing is said to be unreadable instead of showing smaller numbers.
+- `print` is worked out only where a result can be saved; the copy's own Excel is the existing export with `od_saved`.
+- A team-level person cannot open, or learn the name of, a copy with nobody of theirs in it, unless they saved it.
+- A failure to make the tables does not stop a run in the same request.
+- Measured (500 people, attendance every day, the test container): saving 8 weeks 2 s, a year 7.6 s and 55 MB (as the run itself); opening the year
+  0.13 s and 47 MB; 0.6 MB and 3.6 MB in the table.
+
+### The review of 3.31.221 (2026-12-26, read-only)
+No permission leak and no way to save wrong numbers found. Fixed:
+- A connection lost while saving could leave people's rows without their result, and one lost while deleting was reported as deleted.
+- After a delete the message was above the part of the page that opened; a list that could not be read looked like an empty one.
+- A copy says when only the reader's own people are shown (also in Excel), and why when none are; it no longer blames the organization chart.
+- "These are the numbers now" was shown when there were none; the same form again under another name says it was saved already; "still being saved"
+  keeps the same form, so pressing again makes no second copy.
+- Turning the report on makes the tables again if they are missing; a site where it was turned on without the Features page gets the roles' ticks.
+- The tests: a save that fails after the write, a lost connection, four presses at once on a server with several workers, the second page of the list.
+- After a second review of the PR (the owner's, 2026-12-26): a connection lost between deleting a result and deleting its people kept the result without
+  its people, while the message said the delete had failed. Both now go in one statement. The test cuts the connection exactly there (it failed on the
+  code before), holds one person's row so that the delete stops halfway, and after a delete that failed opens and exports the result with everyone in it.

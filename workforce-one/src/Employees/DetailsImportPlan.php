@@ -60,7 +60,10 @@ final class DetailsImportPlan
                 // An empty cell leaves the saved value as it is; so does one holding only spaces (a no-break space too): the file never clears.
                 if ($c !== null && preg_replace('/[\p{Z}\s]+/u', '', $v) !== '') $raw[$f] = $v;
             }
-            $clean = EmployeeDetailsRules::clean($raw, $today, true);
+            // A hiring date ahead of today that is saved already (someone added before their first day, 3.31.222) may stay in the file; no other.
+            $saved = (string) EmployeeDetailsRules::stored($people[$eid], 'hire_date');
+            $same = $saved > $today && isset($raw['hire_date']) && EmployeeDetailsRules::date($raw['hire_date'], true) === $saved;
+            $clean = EmployeeDetailsRules::clean($raw, $today, true, $same ? $saved : '');
             if ($clean['error'] !== null) {
                 $bad = ['too_long' => 'name_ar', 'bad_gender' => 'gender', 'bad_date' => 'hire_date', 'future_date' => 'hire_date'][$clean['error']];
                 $out['problems'][] = ['row' => $line, 'code' => $clean['error'], 'value' => (string) ($raw[$bad] ?? ''), 'employee' => $eid];

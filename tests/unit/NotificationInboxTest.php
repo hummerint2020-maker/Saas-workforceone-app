@@ -79,6 +79,8 @@ final class NotificationInboxTest extends TestCase
 /** Test double for the storage contract; WordPress/MySQL behaviour is covered by e2e_notification_inbox.php. */
 final class InboxMemoryStore implements InboxStore
 {
+    public function deleteIds(array $ids): void {}
+
     public $records = [];
     public $countQueries = 0;
     public $failInsert = false;

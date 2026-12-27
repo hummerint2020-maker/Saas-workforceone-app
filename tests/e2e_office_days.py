@@ -133,7 +133,7 @@ def main():
 
     # ---------------------------------------------------------------- the whole company
     p = page(adm)
-    check('before Run: the form, no number', 'wfo-od-form' in p and 'wfo-od-kpis' not in p and 'Nothing is saved' in p)
+    check('before Run: the form, no number', 'wfo-od-form' in p and 'wfo-od-kpis' not in p and 'Nothing is kept unless you save it' in p)
     check('the last of the tabs, chosen', re.search(r'class="ews-report-tab active" href="[^"]*office-days"', p) is not None)
     p = page(adm, **RUN)
     r = rows(p)

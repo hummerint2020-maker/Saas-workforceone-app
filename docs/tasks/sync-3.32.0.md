@@ -113,3 +113,31 @@ not affected. Older than this merge, a few milliseconds wide, not fixed here.
 
 1. Office days joins question 1 above: every plan, or only the larger ones.
 2. The full month badge: should a company that was limited on days 1 to 10 get some days to correct the month after it pays?
+
+# 3.32.3: the main version's 3.31.221 to 3.31.223
+
+Owner, 2026-12-26: carry on with the updates. WFplugin `main` at ed0bc689 (2026-12-27): saved results in the office days report (3.31.221), the
+employee journey (3.31.222, off by default) and what the owner found while trying it (3.31.223: Reject asks first, a form that keeps what was typed).
+Merged the same way, on top of 3.32.2 (Roles & Permissions on hosted sites, PR #21). **#21 is merged first**; this one holds its commits too.
+
+| | Limited | Suspended | A plan can turn it off |
+|---|---|---|---|
+| Office days: open a saved result, its Excel file | yes | no: the app is closed (the file's action itself is an allowed export) | with the report (`office_days`) |
+| Office days: save or delete a result | no | no | |
+| Employee journey: read the page, the card on the Dashboard | yes | no | the site obeys it (`journey`); HQ's plan screen does not list it yet |
+| Employee journey: put someone on the road, tick, undo, remind, the lists, who is who | no | no | |
+| Employee journey: the job (tells and reminds) | no: nobody could tick what it asks for | no | |
+| A day planned before someone's first day is no absence | yes | | stays, as when the switch is turned off |
+
+- `journey_on()` reads the loaded options, so it asks for the plan's lock itself, as Announcements and the office days report do. With the lock the
+  Features page writes nothing for either.
+- **Add to Employees from the road** goes through the plan's seats. The merge had no conflict there and was wrong: the new employee's number was lost
+  inside the seat's lock, so the person was added and the road stayed open. It comes back now, and a unit test holds it.
+- The app's Add form has no account choice, so someone added from the road gets no invitation; it is sent from the Employees list, as for anyone.
+- Five tables: two when the office days report is on (on the next request where it was on already), three when the journey is turned on. No change to
+  `ews_schema_target()`.
+- Conflicts: version, readme, CHANGELOG, trait list, job list, `employee_save()` (both sides' steps), golden `expected.json`, translations.
+
+## Open for the owner (3.32.3)
+
+1. The employee journey joins the question of 3.32.0 and 3.32.1: every plan, or only the larger ones.

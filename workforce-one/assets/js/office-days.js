@@ -3,20 +3,22 @@
 (function () {
     'use strict';
     var page = document.querySelector('.wfo-od');
+    var tab = page && page.querySelector('.ews-report-tab.active');
+    if (tab && tab.scrollIntoView) tab.scrollIntoView({block: 'nearest', inline: 'nearest'});   // the last of the row: out of sight on a narrow screen
     var form = page && page.querySelector('.wfo-od-form');
     if (!form) return;
     var note = page.querySelector('[data-od-changed]');
     var result = page.querySelector('[data-od-result]');
+    var save = page.querySelector('.wfo-od-save');
     var read = function () {
         return Array.prototype.map.call(form.querySelectorAll('input:not([type=hidden]),select'), function (f) { return f.type === 'checkbox' ? f.checked : f.value; }).join('|');
     };
-    var tab = page.querySelector('.ews-report-tab.active');
-    if (tab && tab.scrollIntoView) tab.scrollIntoView({block: 'nearest', inline: 'nearest'});   // the last of the row: out of sight on a narrow screen
     var first = read();
     var check = function () {
         var old = !!result && read() !== first;
         if (note) note.hidden = !old;
         if (result) result.classList.toggle('is-old', old);
+        if (save) save.hidden = old;   // what would be saved is the result on the page, not the choices above it
     };
     form.addEventListener('input', check);
     form.addEventListener('change', check);

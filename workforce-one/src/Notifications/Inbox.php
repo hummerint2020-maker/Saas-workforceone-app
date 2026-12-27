@@ -67,6 +67,12 @@ final class Inbox
         if ($userId > 0 && $entityId > 0 && $this->store->markReadAbout($userId, $entity, $entityId, $at)) $this->invalidateUnread($userId);
     }
 
+    /** Takes back notifications that were not to be sent after all (3.31.222). @param list<int> $ids */
+    public function deleteIds(array $ids): void
+    {
+        $this->store->deleteIds($ids);
+    }
+
     /** @return list<int> */
     public function idsAbout(string $entity, int $entityId): array
     {
