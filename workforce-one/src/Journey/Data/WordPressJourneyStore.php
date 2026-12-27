@@ -166,6 +166,8 @@ KEY journey (journey_id,state)
 
     public function whose(int $limit): ?array { return $this->rows($this->db->prepare("SELECT employee_id,manager_employee_id FROM {$this->r} WHERE status='open' LIMIT %d", $limit)); }
 
+    public function early(): ?array { return $this->rows("SELECT employee_id,DATE(created_at) since,anchor first_day FROM {$this->r} WHERE kind='join' AND employee_id IS NOT NULL AND anchor>DATE(created_at)"); }
+
     public function closed(int $limit): ?array { return $this->rows($this->db->prepare("SELECT * FROM {$this->r} WHERE status IN ('done','cancelled') ORDER BY closed_at DESC,id DESC LIMIT %d", $limit)); }
 
     public function setDay(int $id, int $rev, string $anchor, string $today, int $by): bool

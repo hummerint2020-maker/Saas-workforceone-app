@@ -99,13 +99,15 @@ final class JourneyRules
      * Who has not heard of a step yet: everyone it is asked of now who was not told, by person and not by the name of their group, so someone who
      * joins IT later hears of what IT still has.
      * @param list<int> $to owes()['to'] @param string|null $toldAt null = nobody was told (also after a first day that moved) @param string $told ids, "3,8"
-     * @return array{new:list<int>,fresh:bool,ids:list<int>} fresh: none of them was told, so the reminders begin again; ids: everyone who will have been told
+     * @return array{new:list<int>,fresh:bool,ids:list<int>} fresh: none of them was told, so the reminders begin again; ids: who will have been told, to be kept
      */
     public static function untold(array $to, ?string $toldAt, string $told): array
     {
         $was = $toldAt === null ? [] : array_values(array_filter(array_map('intval', explode(',', $told))));
         $new = array_values(array_diff($to, $was));
-        return ['new' => $new, 'fresh' => $new && count($new) === count($to), 'ids' => array_values(array_unique(array_merge($was, $new)))];
+        $fresh = $new && count($new) === count($to);
+        // In other hands altogether, who had it before is forgotten: when it comes back to them, they are told again.
+        return ['new' => $new, 'fresh' => $fresh, 'ids' => $fresh ? $new : array_values(array_unique(array_merge($was, $new)))];
     }
 
     /** Where the person stands: before | week. Someone whose steps are all done is simply at work. */

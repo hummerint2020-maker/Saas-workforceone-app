@@ -498,7 +498,7 @@ trait EWS_Frontend_Trait {
             $att_day=is_array($prefetch)&&isset($prefetch['today_rows'])?(string)$this->attendance_day((int)$emp->id):'';
             $pre=$att_day!==''&&$att_day===($prefetch['today']??'');
             $sch=$pre?($prefetch['today_rows'][(int)$emp->id]??null):$this->today_schedule_for_employee((int)$emp->id);
-            if($sch && $this->schedule_type_requires_sign_in($sch->status) && empty($this->company_leave_dates($today,$today))){
+            if($sch && $this->schedule_type_requires_sign_in($sch->status) && empty($this->company_leave_dates($today,$today)) && !$this->journey_not_started((int)$emp->id,$today)){
                 if($pre)$signed=!empty($prefetch['signed'][(int)$emp->id]);
                 else{$events=$this->today_events((int)$emp->id);$signed=!empty($events['sign_in'])||!empty($events['late_sign_in']);}
                 if(!$signed){

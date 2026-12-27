@@ -23,8 +23,8 @@ trait EWS_Journey_Trait {
     private $journey_allowed_memo=[];
     /** @var array<string,list<int>>|null */
     private $journey_group_memo=null;
-    /** @var array<int,string>|null employee id => first day, of those added before it */
-    private $journey_starts=null;
+    /** @var array<int,list<array{0:string,1:string}>>|null employee id => put on the road, first day */
+    private $journey_early=null;
     /** At most so many people on the road at once. */
     private static $journey_most=500;
 
@@ -707,13 +707,18 @@ trait EWS_Journey_Trait {
     /* ------------------------------------------------------------------ Employees */
 
     /**
-     * Whether a day is before the first day of someone added to Employees ahead of it, so that their manager can plan their first week: a day
-     * planned then is no absence, whoever planned it. Only on a site that had the journey on at some time (no query on any other), and it stays so
-     * after it is turned off: numbers of the past do not change with a switch.
+     * Whether a day is between the day someone was put on the road and their first day: they are in Employees ahead of it so that their manager can plan
+     * their first week, and a day planned before it is no absence, whoever planned it. Read from the road, never from the hiring date alone: an old
+     * employee whose hiring date is written later (a trainee made official, someone hired again) keeps every absence. Only on a site that had the
+     * journey on at some time (no query on any other), and it stays so after it is turned off: numbers of the past do not change with a switch.
      */
     private function journey_not_started($employee_id,$date){
-        if($this->journey_starts===null){$all=wp_load_alloptions();$this->journey_starts=empty($all['ews_journey_made'])?[]:$this->services()->people()->startingLater();}
-        return isset($this->journey_starts[(int)$employee_id]) && (string)$date<$this->journey_starts[(int)$employee_id];
+        if($this->journey_early===null){
+            $this->journey_early=[];$all=wp_load_alloptions();
+            foreach(empty($all['ews_journey_made'])?[]:(array)$this->journey_store()->early() as $r)$this->journey_early[(int)$r->employee_id][]=[(string)$r->since,(string)$r->first_day];
+        }
+        foreach($this->journey_early[(int)$employee_id]??[] as [$since,$first])if((string)$date>=$since && (string)$date<$first)return true;
+        return false;
     }
 
     /** The latest first day that can be written: a hiring date ahead of today, only for someone on the road before it. */

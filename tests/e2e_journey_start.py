@@ -49,6 +49,13 @@ def main():
     check('added before the first day, with the hiring date ahead of today', len(row) == 1 and row[0]['hire_date'] == first.isoformat(), row)
     m = int(row[0]['id'])
 
+    php("foreach([%d] as $e)$wpdb->insert($p.'ews_schedule',['employee_id'=>$e,'work_date'=>'%s','status'=>'Office']);" % (m, T))
+    home = adm.req('/wp-admin/admin.php?page=ews31')[1]
+    php("update_option('ews_journey_made',0,true);")
+    was = adm.req('/wp-admin/admin.php?page=ews31')[1]
+    php("update_option('ews_journey_made',1,true);$wpdb->query(\"DELETE FROM {$p}ews_schedule\");")
+    check('planned by hand for today, before the first day: not among those who did not come', 'Malak Early' not in home and 'Malak Early' in was, ('Malak Early' in home, 'Malak Early' in was))
+
     # The planner, while it is still ahead: the week of the first day, empty.
     plan = json.loads(php(CALL + """$wpdb->insert($p.'ews_employees',['name'=>'Omar Before','domain_name'=>'jsomar','email'=>'jsomar@js.example.com','active'=>1,'attendance_enabled'=>1]);$o=(int)$wpdb->insert_id;
         $wk=$c('sp_week','%s');$in=$c('sp_input',$wk);$r=\\WorkforceOne\\Schedule\\WeekPlanner::plan($in);echo wp_json_encode(['o'=>$o,'new'=>array_keys($r['cells'][%d]??[]),'old'=>array_keys($r['cells'][$o]??[])]);""" % (first, m)).splitlines()[-1])
@@ -59,9 +66,9 @@ def main():
     back = 14 + 7 * ((first - T).days // 7 + 1) - 7
     F = first - datetime.timedelta(days=back)
     week = [(F + datetime.timedelta(days=i)).isoformat() for i in range(-3, 2)]
-    php("""$wpdb->update($p.'ews_employees',['created_at'=>'%s 10:00:00','hire_date'=>'%s'],['id'=>%d]);$wpdb->update($p.'ews_employees',['created_at'=>'2020-01-01 10:00:00'],['id'=>%d]);
+    php("""$wpdb->query($wpdb->prepare("UPDATE {$p}ews_journeys r JOIN {$p}ews_employees e ON e.id=r.employee_id SET r.created_at=%%s,e.created_at=%%s,r.anchor=%%s,e.hire_date=%%s WHERE e.id=%%d",'%s 09:00:00','%s 10:00:00','%s','%s',%d));$wpdb->update($p.'ews_employees',['created_at'=>'2020-01-01 10:00:00'],['id'=>%d]);
         foreach([%d,%d] as $e)foreach(%s as $i=>$d){$wpdb->insert($p.'ews_schedule',['employee_id'=>$e,'work_date'=>$d,'status'=>'Office']);
-            if($i===3)foreach(['sign_in'=>'08:55:00','sign_out'=>'17:05:00'] as $k=>$h)$wpdb->insert($p.'ews_time_logs',['employee_id'=>$e,'user_id'=>1,'work_date'=>$d,'event_type'=>$k,'event_at'=>$d.' '.$h,'scheduled_status'=>'Office']);}""" % (week[0], F, m, o, m, o, json.dumps(week)))
+            if($i===3)foreach(['sign_in'=>'08:55:00','sign_out'=>'17:05:00'] as $k=>$h)$wpdb->insert($p.'ews_time_logs',['employee_id'=>$e,'user_id'=>1,'work_date'=>$d,'event_type'=>$k,'event_at'=>$d.' '.$h,'scheduled_status'=>'Office']);}""" % (week[0], week[0], F, F, m, o, m, o, json.dumps(week)))
 
     def days(e):
         return json.loads(php(CALL + """echo wp_json_encode(array_map(function($d){return [$d['date'],$d['result'],(int)$d['expected'],(int)$d['expected_minutes']];},$c('report_days',[$emp(%d)],'%s','%s')));""" % (e, week[0], week[4])).splitlines()[-1])
@@ -91,14 +98,18 @@ def main():
     php("$wpdb->query(\"DELETE FROM {$p}ews_schedule WHERE employee_id=%d AND work_date<'%s'\");" % (m, F))
     check('office days: what is asked of them is of the days from the first one, planned before it or not', n['error'] == '' and len(n['people']) == 1 and n['people'][0]['owes'] == 0 and n['people'][0]['debts'] == 0 and office(m) == planned and w['people'][0]['owes'] == 1, (n, w, office(m)))
 
-    # A hiring date from before the row was made (everyone added the usual way), and a site that never had the journey on: untouched.
-    php("$wpdb->update($p.'ews_employees',['created_at'=>'%s 10:00:00'],['id'=>%d]);foreach(%s as $d)$wpdb->query($wpdb->prepare(\"INSERT IGNORE INTO {$p}ews_schedule (employee_id,work_date,status) VALUES (%%d,%%s,'Office')\",%d,$d));" % (F + datetime.timedelta(days=30), m, json.dumps(week[:3]), m))
-    usual = [x[1] for x in days(m)]
-    php("$wpdb->update($p.'ews_employees',['created_at'=>'%s 10:00:00'],['id'=>%d]);delete_option('ews_journey_made');" % (week[0], m))
+    # A trainee made official: here and planned all along, the hiring date written later, and no road. Every absence stays.
+    php("$wpdb->update($p.'ews_employees',['created_at'=>'%s 10:00:00','hire_date'=>'%s'],['id'=>%d]);foreach(%s as $d)$wpdb->insert($p.'ews_schedule',['employee_id'=>%d,'work_date'=>$d,'status'=>'Office']);" % (week[0], F, o, json.dumps(week[:3]), m))
+    kept = [x[1] for x in days(o)]
+    check('a hiring date written later for someone who was here, and never on the road: their absences stay', kept == ['Absent'] * 3 + ['Present', 'Absent'] and pay(o, '2020-01-01')['absent'] == week[:3] + [week[4]], kept)
+    # Before they were put on the road, nothing is taken away either.
+    php("$wpdb->query(\"UPDATE {$p}ews_journeys SET created_at='%s 09:00:00' WHERE employee_id=%d\");" % (week[2], m))
+    part = [x[1] for x in days(m)]
+    php("$wpdb->query(\"UPDATE {$p}ews_journeys SET created_at='%s 09:00:00',status='done' WHERE employee_id=%d\");delete_option('ews_journey_made');" % (week[0], m))
     never = [x[1] for x in days(m)]
     php("update_option('ews_journey_made',1,true);update_option('ews_feature_journey',0,true);")
     after = [x[1] for x in days(m)]
-    check('someone added after their hiring date, or a site that never turned it on: as before; turned off again: the numbers stay', usual == never == ['Absent'] * 3 + ['Present', 'Absent'] and after == [none] * 3 + ['Present', 'Absent'], (usual, never, after))
+    check('only the days since they were put on the road; a site that never turned it on: as before; road over and turned off: the numbers stay', part == ['Absent'] * 2 + [none, 'Present', 'Absent'] and never == ['Absent'] * 3 + ['Present', 'Absent'] and after == [none] * 3 + ['Present', 'Absent'], (part, never, after))
 
 
 try:

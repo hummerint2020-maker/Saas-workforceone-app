@@ -58,10 +58,12 @@ trait EWS_Journey_Tick_Trait {
      * colleague in IT): one message a person, whatever the number of people on the road.
      */
     private function journey_tell_new(array $roads){
-        $by=[];
-        foreach($roads as $r)foreach($r['steps'] as $s)if($s['state']==='open' && $s['untold'])$by[$s['id']]=['r'=>$r,'s'=>$s];
+        $by=[];$now=current_time('mysql');$today=substr($now,0,10);
+        // Before nine on a working day: someone who joined the others hears of a step that is due with its reminder, in one message.
+        $wait=(int)substr($now,11,2)<Road::FROM_HOUR && Road::works($today,$this->working_days(),$this->leave_company_holidays($today,$today));
+        foreach($roads as $r)foreach($r['steps'] as $s)if($s['state']==='open' && $s['untold'] && !($wait && $s['told'] && $s['stage']))$by[$s['id']]=['r'=>$r,'s'=>$s];
         if(!$by)return false;
-        $by=array_slice($by,0,500,true);$today=current_time('Y-m-d');$at=current_time('mysql');
+        $by=array_slice($by,0,500,true);$at=$now;
         return $this->journey_send(function($store,&$undo)use($by,$today,$at){
             $ids=$this->journey_same_ones($store,$by);
             if($ids===null)return null;

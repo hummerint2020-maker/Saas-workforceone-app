@@ -79,7 +79,7 @@ final class JourneyTest extends TestCase
         $this->assertSame(['new' => [3, 5], 'fresh' => true, 'ids' => [3, 5]], J::untold([3, 5], null, '3'));                       // new, or its day moved
         $this->assertSame(['new' => [], 'fresh' => false, 'ids' => [3, 5]], J::untold([3, 5], '2026-12-27 10:00:00', '3,5'));
         $this->assertSame(['new' => [8], 'fresh' => false, 'ids' => [3, 5, 8]], J::untold([3, 8], '2026-12-27 10:00:00', '3,5'));   // one left IT, one came
-        $this->assertSame(['new' => [8], 'fresh' => true, 'ids' => [3, 5, 8]], J::untold([8], '2026-12-27 10:00:00', '3,5'));       // other hands altogether
+        $this->assertSame(['new' => [8], 'fresh' => true, 'ids' => [8]], J::untold([8], '2026-12-27 10:00:00', '3,5'));       // other hands altogether
         $this->assertSame(['new' => [], 'fresh' => false, 'ids' => [3]], J::untold([], '2026-12-27 10:00:00', '3'));                // nobody there
         $this->assertSame(['new' => [], 'fresh' => false, 'ids' => []], J::untold([], null, ''));
     }
@@ -139,5 +139,7 @@ final class JourneyTest extends TestCase
         $this->assertSame(['own' => 0, 'due' => 0, 'late' => 1, 'others' => 1], $d[1]);
         $this->assertSame(['own' => 1, 'due' => 0, 'late' => 0, 'others' => 0], $d[9]);
         $this->assertCount(4, $d);
+        // Told of it a moment ago: not counted as late with someone else either.
+        $this->assertSame([2], array_keys(J::digest([['stage' => 2, 'to' => [], 'just' => [1], 'employee' => 0]], [1, 2])));
     }
 }

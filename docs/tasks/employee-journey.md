@@ -91,7 +91,8 @@ Files: `src/Journey/` (rules, suggested list, hooks, store), `includes/trait-jou
 - A step knows who was told of it, by person. Whoever it is with now and has not heard of it is told (someone joins IT, IT is chosen later, a manager is
   appointed, the new colleague gets an account); when none of them had heard of it, its reminders begin again.
 - The days before the first day of someone added ahead of it are not theirs: planned or not, no absence in the reports, the Attendance page or payroll,
-  and "Plan the week" leaves them empty. Only for someone whose hiring date is after the day they were added, on a site that had the journey on.
+  and "Plan the week" leaves them empty. The days are from the one they were put on the road to their first day, read from the road and never from the
+  hiring date alone: a trainee made official, or someone hired again, keeps every absence.
 - A step has its own floor (`floor_on`): one added by hand for a day that has passed is due today, not late.
 - The road shows Before, The first days, At work. The last day joins it with 3.31.223, not as an empty station now.
 - "First days" lasts until every step is done, not seven days: someone with open steps does not disappear.
@@ -120,3 +121,6 @@ Not changed: "Add them to Employees" stays three working days before (the manage
 1. Who was told was kept by the group's name, so someone who joined IT later heard nothing: now by person.
 2. A test was asked for: added three days before the first day. Written first, it failed: "Plan the week" planned the days before the first one, and they
    then counted as absences, in payroll too when the salary is written from an earlier date. Fixed; `tests/e2e_journey_start.py`.
+Those two fixes were reviewed as well (read-only): the first version went by the hiring date alone, and would have taken away real absences of people never
+on the road; now it goes by the road. Also: a step that comes back to earlier hands is told again; someone who joins before nine hears of a due step once;
+no "you are not signed in" and no "No Show" before the first day.

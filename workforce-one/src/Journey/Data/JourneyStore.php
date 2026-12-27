@@ -54,6 +54,9 @@ interface JourneyStore
     /** Only whose they are: employee_id and manager_employee_id of everyone on the road now (read on every page). @return object[]|null */
     public function whose(int $limit): ?array;
 
+    /** Those put on the road before their first day and in Employees now, whether the road is over or not: employee_id, since (the day they were put on it), first_day. @return object[]|null */
+    public function early(): ?array;
+
     /** Those who finished or declined, the latest first. @return object[]|null */
     public function closed(int $limit): ?array;
 

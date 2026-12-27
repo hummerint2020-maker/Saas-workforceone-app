@@ -264,7 +264,14 @@ def main():
     check('the group is somebody else altogether: they are told, and the reminders begin again', told() == ['pay'] and (was, stage()) == ('2', '1'), (told(), was, stage()))
     php("update_option('ews_journey_groups',get_option('ews_e2e_jr_groups'),true);delete_option('ews_e2e_jr_groups');")
     tick()
-    check('back to those who know it: nobody is told again', told() == [], told())
+    check('back to those who had it before: they are told again', told() == ['it', 'tech'] and stage() == '1', (told(), stage()))
+    # The last reminder is still to come, and she joins again before nine: one message, at nine, while the others get their reminder.
+    php("$wpdb->query(\"UPDATE {$p}ews_journey_steps SET told_at='2020-01-01 00:00:00'\");delete_option('ews_journey_reminded_on');$wpdb->update($p.'ews_employees',['department_id'=>%d],['id'=>%d]);" % (D['Tech'], N2[0]))
+    clock(3, 8), tick()
+    early = told()
+    clock(3, 10), tick()
+    check('someone who joins before nine hears of a due step once, with the reminder of the others', early == [] and told('it') == ['1 is late.'] and len(told('tech2')) == 1 and 'is new or has a new day' in told('tech2')[0], (early, told('it'), told('tech2')))
+    php("$wpdb->update($p.'ews_employees',['department_id'=>0],['id'=>%d]);" % N2[0])
     # Someone else than who opened the road moves the day: the opener hears of it, they do not.
     who['hr2'].req('/wp-admin/admin-post.php', {**form(page('hr2', road=J), 'day'), 'first_day': day(9)})
     tick()

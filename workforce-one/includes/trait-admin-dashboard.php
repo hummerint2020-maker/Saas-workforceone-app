@@ -49,6 +49,7 @@ trait EWS_Admin_Dashboard_Trait {
             $this->prime_shift_cache(array_map(function($s){return (int)$s->id;},$expected));
             foreach($expected as $s){
                 $ev=$first[(int)$s->id]??null;
+                if(!$ev && $this->journey_not_started((int)$s->id,$today))continue;   // 3.31.222: planned before their first day
                 $status=TodayStatus::status($ev?$ev->event_type:null,$ev?$this->sign_in_classification($ev->event_at,(int)$s->id):null);
                 $rows[]=['name'=>$s->name,'domain'=>$s->domain_name,'schedule'=>$s->status,'status'=>$status,'label'=>TodayStatus::label($status)];
             }
