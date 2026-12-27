@@ -1,5 +1,5 @@
 {
- "_about": "What this release changes on purpose (tests/golden/run.py; owner decision 2026-10-27): the pages (by their pages.json url and options) that may differ from the base, the action traces (by key, with the reason) whose SQL, return or rows may differ, and the hook / admin-post / shortcode / REST names it adds. Everything else must stay the same. Empty for a move-only release; emptied again by the next release.",
+ "_about": "What this release changes on purpose (tests/golden/run.py; owner decision 2026-10-27): the pages (by their pages.json url and options) that may differ from the base, the exact text it adds to every page (everywhere), the action traces (by key, with the reason) whose SQL, return or rows may differ, and the hook / admin-post / shortcode / REST names it adds. Everything else must stay the same. Empty for a move-only release; emptied again by the next release.",
  "release": "3.31.223",
  "pages": [
   {
@@ -24,8 +24,15 @@
    "reason": "Employee journey (3.31.222, docs/tasks/employee-journey.md): its card, off, on the Features page; two more confirmation boxes (3.31.223)"
   }
  ],
+ "everywhere": [
+  {
+   "text": "\"leave_reject\":1,\"request_reject\":1,",
+   "reason": "two more confirmation boxes (3.31.223): every page carries the list its script asks"
+  }
+ ],
  "actions": {
-  "features:_rows:options": "Employee journey (3.31.222): the section registry lists its setting (ews_feature_journey), so the snapshot of every section's settings has it (unset: null)"
+  "features:_rows:options": "Employee journey (3.31.222): the section registry lists its setting (ews_feature_journey), so the snapshot of every section's settings has it (unset: null)",
+  "features:legacy_untouched": "two more confirmation boxes (3.31.223): saving the section writes them with the others"
  },
  "hooks_added": [
   "admin_post_ews_journey_add",
