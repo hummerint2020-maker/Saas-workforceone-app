@@ -67,6 +67,8 @@ final class MemoryLeaveReturnStore implements LeaveReturnStore
         foreach ($this->balances as $b) if ((int) $b->employee_id === $employeeId && (int) $b->leave_type_id === $typeId && (int) $b->leave_year === $year) return clone $b;
         return null;
     }
+    public function balancesOf(int $employeeId, int $year): array { return []; }
+
     public function balanceById(int $id): ?object { return isset($this->balances[$id]) ? clone $this->balances[$id] : null; }
     public function addCarried(int $id, $add, string $at) { if ($this->w('addCarried')) return false; $this->balances[$id]->carried += $add; $this->balances[$id]->entitlement += $add; return 1; }
     private function cas(int $id, array $set, ?string $was = 'Pending')

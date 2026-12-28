@@ -78,7 +78,7 @@ final class FeatureSections
         'substitutes' => 'البدلاء بديل substitutes replacement', 'signin_attempts' => 'محاولات الحضور المرفوضة دليل refused sign in attempts evidence offline',
         'office_minimum' => 'الحد الأدنى للمكتب المكتب أقسام office minimum departments managers', 'ai_reports' => 'الذكاء الاصطناعي التقارير جيميني جروك ai reports gemini groq',
         'announcements' => 'إعلانات الشركة إعلان تعميم announcements news company notice',
-        'journey' => 'رحلة الموظف موظف جديد أول يوم قائمة خطوات employee journey onboarding new hire first day checklist',
+        'journey' => 'رحلة الموظف موظف جديد أول يوم قائمة خطوات مغادرة موظف آخر يوم استقالة employee journey onboarding new hire first day checklist offboarding leaving last day',
         'office_days' => 'أيام المكتب تعويض تأخير تقرير ريبورت office days report owed make up',
         'leave_files' => 'مرفقات الإجازات ملفات طبية leave attachments files medical', 'whatsapp' => 'واتساب واتس رسائل whatsapp messages notifications',
         'schedule_planner' => 'مخطط الجدول تخطيط الجدول جيميني schedule planner gemini', 'week_lock' => 'قفل الأسبوع قفل week lock cutoff',

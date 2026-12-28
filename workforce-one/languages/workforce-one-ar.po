@@ -16557,6 +16557,475 @@ msgstr "عدّل بياناته"
 msgid "A new manager is told of their steps. A new department adds its own steps; those there already stay, and you can mark what is not needed."
 msgstr "المدير الجديد يصله تنبيه بخطواته. والقسم الجديد يضيف خطواته، وتبقى الخطوات الموجودة، ويمكنك تسجيل غير المطلوب منها."
 
+#, php-format
+msgid "Archive %s?"
+msgstr "أرشفة %s؟"
+
+#, php-format
+msgid "They leave the app at once and cannot come back in. Payroll pays them up to %s. Press it after they have signed out."
+msgstr "سيخرج من التطبيق في الحال ولن يستطيع الدخول مرة أخرى، ويُحسب مرتبه حتى %s. اضغط بعد أن يسجّل انصرافه."
+
+msgid "Whoever manages employees archives them."
+msgstr "يؤرشفه من يدير الموظفين."
+
+#, php-format
+msgid "The last day of %s has passed"
+msgstr "مضى آخر يوم لـ %s"
+
+msgid "They are not archived yet, and can still open the app."
+msgstr "لم يؤرشف بعد، وما زال يستطيع دخول التطبيق."
+
+#, php-format
+msgid "Has %s been told?"
+msgstr "هل تم إبلاغ %s؟"
+
+msgid "They do not know yet. Only HR and their manager do."
+msgstr "لا يعرف بعد. تعرف الموارد البشرية ومديره فقط."
+
+#, php-format
+msgid "Today is the last day of %s"
+msgstr "اليوم آخر يوم لـ %s"
+
+msgid "Archive them after they have signed out."
+msgstr "أرشفه بعد أن يسجّل انصرافه."
+
+msgid "They were not told yet, so do not speak to them about it."
+msgstr "لم يُبلَّغ بعد، فلا تحدّثه في الأمر."
+
+#, php-format
+msgid "%s has left, and there are steps to finish"
+msgstr "غادر %s، وبقيت خطوات لم تكتمل"
+
+msgid "Everything is on time"
+msgstr "كل شيء في موعده"
+
+#, php-format
+msgid "Next: %1$s. %2$s"
+msgstr "التالي: %1$s. %2$s"
+
+msgid "Your part is done."
+msgstr "أنهيت ما عليك."
+
+msgid "Salary advance still to be paid back"
+msgstr "السلفة المتبقية"
+
+msgid "Advance approved and not paid yet"
+msgstr "سلفة معتمدة لم تُصرف بعد"
+
+msgid "An advance can no longer be paid once they are archived."
+msgstr "لا يمكن صرف السلفة بعد الأرشفة."
+
+#, php-format
+msgid "%1$s left in %2$s"
+msgstr "المتبقي من %1$s في %2$s"
+
+#, php-format
+msgid "%d step is new or has a new day."
+msgid_plural "%d steps are new or have a new day."
+msgstr[0] "%d خطوة جديدة أو تغيّر موعدها."
+msgstr[1] "خطوة واحدة جديدة أو تغيّر موعدها."
+msgstr[2] "خطوتان جديدتان أو تغيّر موعدهما."
+msgstr[3] "%d خطوات جديدة أو تغيّر موعدها."
+msgstr[4] "%d خطوة جديدة أو تغيّر موعدها."
+msgstr[5] "%d خطوة جديدة أو تغيّر موعدها."
+
+#, php-format
+msgid "%d step is due."
+msgid_plural "%d steps are due."
+msgstr[0] "%d خطوة حان موعدها."
+msgstr[1] "خطوة واحدة حان موعدها."
+msgstr[2] "خطوتان حان موعدهما."
+msgstr[3] "%d خطوات حان موعدها."
+msgstr[4] "%d خطوة حان موعدها."
+msgstr[5] "%d خطوة حان موعدها."
+
+#, php-format
+msgid "%d step that was with you is not needed any more."
+msgid_plural "%d steps that were with you are not needed any more."
+msgstr[0] "%d خطوة كانت عندك لم تعد مطلوبة."
+msgstr[1] "خطوة كانت عندك لم تعد مطلوبة."
+msgstr[2] "خطوتان كانتا عندك لم تعودا مطلوبتين."
+msgstr[3] "%d خطوات كانت عندك لم تعد مطلوبة."
+msgstr[4] "%d خطوة كانت عندك لم تعد مطلوبة."
+msgstr[5] "%d خطوة كانت عندك لم تعد مطلوبة."
+
+msgid "Archive them in Employees"
+msgstr "أرشفته في الموظفين"
+
+msgid "The person leaving"
+msgstr "الموظف المغادر"
+
+#, php-format
+msgid "For %s, once they have been told. Until then HR has it."
+msgstr "تنتقل إلى: %s، بعد إبلاغ الموظف. وحتى ذلك الحين هي عند الموارد البشرية."
+
+msgid "They have left, so HR has it."
+msgstr "غادر الموظف، فالخطوة عند الموارد البشرية."
+
+msgid "On the last day"
+msgstr "في آخر يوم"
+
+msgid "The steps of the leaving are open."
+msgstr "فُتحت خطوات المغادرة."
+
+msgid "Done. Everyone who has a step will hear of it in a few minutes."
+msgstr "تم. سيصل إشعار لكل من عليه خطوة خلال دقائق."
+
+msgid "They are staying. Nobody is asked for anything any more."
+msgstr "سيبقى معنا. لم يعد مطلوبًا شيء من أحد."
+
+msgid "The last day was changed, and every open step moved with it."
+msgstr "تغيّر آخر يوم، وتحركت معه كل خطوة مفتوحة."
+
+msgid "Archived. They can no longer open the app."
+msgstr "تمت الأرشفة. لم يعد يستطيع دخول التطبيق."
+
+msgid "Nobody writes their own last day. Someone else in HR, or an administrator, does it."
+msgstr "لا يسجّل أحد آخر يوم لنفسه. يفعل ذلك زميل آخر في الموارد البشرية أو مدير النظام."
+
+msgid "There is nobody else in HR to take the steps. Add someone under Lists and people first."
+msgstr "لا يوجد شخص آخر في الموارد البشرية يتولى الخطوات. أضف شخصًا من القوائم والأشخاص أولًا."
+
+msgid "A last day is written for this employee already."
+msgstr "آخر يوم لهذا الموظف مسجّل بالفعل."
+
+msgid "Choose a last day between a month ago and a year from now, and not before they were hired."
+msgstr "اختر آخر يوم بين شهر مضى وسنة قادمة، وليس قبل تاريخ تعيينه."
+
+msgid "Their last day has not come yet. Change it first if they are leaving earlier."
+msgstr "لم يحن آخر يوم له بعد. غيّره أولًا إن كان سيغادر قبله."
+
+msgid "Not archived"
+msgstr "لم يؤرشف"
+
+msgid "Not told yet"
+msgstr "لم يُبلَّغ"
+
+msgid "Last day written"
+msgstr "سُجّل آخر يوم"
+
+msgid "They were told"
+msgstr "تم إبلاغه"
+
+msgid "Last day changed"
+msgstr "تغيّر آخر يوم"
+
+msgid "They are staying"
+msgstr "سيبقى معنا"
+
+msgid "Active again in Employees"
+msgstr "عاد نشطًا في الموظفين"
+
+msgid "Stayed"
+msgstr "بقي معنا"
+
+msgid "a step of the employee journey is with you."
+msgstr "لديك خطوة في رحلة الموظف."
+
+msgid "there is something for you in the employee journey."
+msgstr "هناك شيء يخصك في رحلة الموظف."
+
+#, php-format
+msgid "%d step is with you."
+msgid_plural "%d steps are with you."
+msgstr[0] "لديك %d خطوة."
+msgstr[1] "لديك خطوة واحدة."
+msgstr[2] "لديك خطوتان."
+msgstr[3] "لديك %d خطوات."
+msgstr[4] "لديك %d خطوة."
+msgstr[5] "لديك %d خطوة."
+
+msgid "Before or after the last day"
+msgstr "قبل آخر يوم أو بعده"
+
+msgid "working days before the last day"
+msgstr "أيام عمل قبل آخر يوم"
+
+msgid "on the last day itself"
+msgstr "في آخر يوم نفسه"
+
+msgid "working days after the last day"
+msgstr "أيام عمل بعد آخر يوم"
+
+msgid "The leaving, step by step"
+msgstr "المغادرة خطوة بخطوة"
+
+msgid "Which list"
+msgstr "أي قائمة"
+
+msgid "First days"
+msgstr "الأيام الأولى"
+
+msgid "Written once. The days are worked out from each person's last day, without days off and holidays. A change here is for last days written after it."
+msgstr "تُكتب مرة واحدة. تُحسب المواعيد من آخر يوم لكل شخص، دون أيام الراحة والعطلات. أي تغيير هنا يسري على من يُسجَّل آخر يوم له بعده."
+
+msgid "One more is there by itself, on the last day: HR presses \"Archive them in Employees\"."
+msgstr "وتُضاف خطوة وحدها في آخر يوم: تضغط الموارد البشرية «أرشفته في الموظفين»."
+
+#, php-format
+msgid "Thank you, %s"
+msgstr "شكرًا لك، %s"
+
+#, php-format
+msgid "Your last day with us is %s."
+msgstr "آخر يوم لك معنا %s."
+
+#, php-format
+msgid "%d step is left for you"
+msgid_plural "%d steps are left for you"
+msgstr[0] "بقيت %d خطوة عليك"
+msgstr[1] "بقيت خطوة واحدة عليك"
+msgstr[2] "بقيت خطوتان عليك"
+msgstr[3] "بقيت %d خطوات عليك"
+msgstr[4] "بقيت %d خطوة عليك"
+msgstr[5] "بقيت %d خطوة عليك"
+
+#, php-format
+msgid "Last day: %s"
+msgstr "آخر يوم: %s"
+
+#, php-format
+msgid "Left on %s"
+msgstr "غادر %s"
+
+#, php-format
+msgid "First day: %s"
+msgstr "أول يوم: %s"
+
+msgid "They have been told"
+msgstr "تم إبلاغه"
+
+msgid "Archive them now"
+msgstr "أرشفه الآن"
+
+msgid "Yes, archive them"
+msgstr "نعم، أرشفه"
+
+msgid "Not now"
+msgstr "ليس الآن"
+
+#, php-format
+msgid "Someone who declined, or whose leaving was taken back, is deleted after %d month."
+msgid_plural "Someone who declined, or whose leaving was taken back, is deleted after %d months."
+msgstr[0] "من اعتذر، أو أُلغيت مغادرته، يُحذف بعد %d شهرًا."
+msgstr[1] "من اعتذر، أو أُلغيت مغادرته، يُحذف بعد شهر واحد."
+msgstr[2] "من اعتذر، أو أُلغيت مغادرته، يُحذف بعد شهرين."
+msgstr[3] "من اعتذر، أو أُلغيت مغادرته، يُحذف بعد %d أشهر."
+msgstr[4] "من اعتذر، أو أُلغيت مغادرته، يُحذف بعد %d شهرًا."
+msgstr[5] "من اعتذر، أو أُلغيت مغادرته، يُحذف بعد %d شهرًا."
+
+msgid "Every step is done."
+msgstr "اكتملت كل الخطوات."
+
+#, php-format
+msgid "This is deleted %d month after that."
+msgid_plural "This is deleted %d months after that."
+msgstr[0] "يُحذف هذا بعد %d شهرًا من ذلك."
+msgstr[1] "يُحذف هذا بعد شهر واحد من ذلك."
+msgstr[2] "يُحذف هذا بعد شهرين من ذلك."
+msgstr[3] "يُحذف هذا بعد %d أشهر من ذلك."
+msgstr[4] "يُحذف هذا بعد %d شهرًا من ذلك."
+msgstr[5] "يُحذف هذا بعد %d شهرًا من ذلك."
+
+#, php-format
+msgid "Nobody is asked for anything. This is deleted %d month after that; until then only HR sees it."
+msgid_plural "Nobody is asked for anything. This is deleted %d months after that; until then only HR sees it."
+msgstr[0] "لا شيء مطلوب من أحد. يُحذف هذا بعد %d شهرًا، وحتى ذلك الحين تراه الموارد البشرية فقط."
+msgstr[1] "لا شيء مطلوب من أحد. يُحذف هذا بعد شهر واحد، وحتى ذلك الحين تراه الموارد البشرية فقط."
+msgstr[2] "لا شيء مطلوب من أحد. يُحذف هذا بعد شهرين، وحتى ذلك الحين تراه الموارد البشرية فقط."
+msgstr[3] "لا شيء مطلوب من أحد. يُحذف هذا بعد %d أشهر، وحتى ذلك الحين تراه الموارد البشرية فقط."
+msgstr[4] "لا شيء مطلوب من أحد. يُحذف هذا بعد %d شهرًا، وحتى ذلك الحين تراه الموارد البشرية فقط."
+msgstr[5] "لا شيء مطلوب من أحد. يُحذف هذا بعد %d شهرًا، وحتى ذلك الحين تراه الموارد البشرية فقط."
+
+msgid "The leaving ended with it. Write a last day again if they are leaving after all."
+msgstr "انتهت المغادرة بذلك. سجّل آخر يوم من جديد إن كان سيغادر فعلًا."
+
+msgid "Nothing now"
+msgstr "لا شيء الآن"
+
+#, php-format
+msgid "Done (%d)"
+msgstr "تمت (%d)"
+
+#, php-format
+msgid "%d person has them as their manager, and needs another one"
+msgid_plural "%d people have them as their manager, and need another one"
+msgstr[0] "%d شخصًا هو مديرهم، ويحتاجون إلى مدير جديد"
+msgstr[1] "شخص واحد هو مديره، ويحتاج إلى مدير جديد"
+msgstr[2] "شخصان هو مديرهما، ويحتاجان إلى مدير جديد"
+msgstr[3] "%d أشخاص هو مديرهم، ويحتاجون إلى مدير جديد"
+msgstr[4] "%d شخصًا هو مديرهم، ويحتاجون إلى مدير جديد"
+msgstr[5] "%d شخصًا هو مديرهم، ويحتاجون إلى مدير جديد"
+
+msgid "Change the last day"
+msgstr "غيّر آخر يوم"
+
+msgid "Take the leaving back"
+msgstr "ألغِ المغادرة"
+
+msgid "The steps are gone for everyone. Whoever was asked for one gets a message, without a name."
+msgstr "تختفي الخطوات من عند الجميع، وتصل رسالة من غير اسم لمن طُلبت منه خطوة."
+
+msgid "Pressed on the last day. Nobody is archived by itself."
+msgstr "تُضغط في آخر يوم. لا يؤرشف أحد تلقائيًا."
+
+msgid "Write the steps of a leaving, once for everyone. You can start from a suggested list."
+msgstr "اكتب خطوات المغادرة، مرة واحدة للجميع. يمكنك البدء من قائمة مقترحة."
+
+msgid "Who is leaving?"
+msgstr "من سيغادر؟"
+
+msgid "Their last day"
+msgstr "آخر يوم له"
+
+msgid "Do they know?"
+msgstr "هل يعرف؟"
+
+msgid "Only HR and their manager will know"
+msgstr "ستعرف الموارد البشرية ومديره فقط"
+
+msgid "Yes, they know"
+msgstr "نعم، يعرف"
+
+msgid "Everyone gets their steps now"
+msgstr "تصل الخطوات للجميع الآن"
+
+msgid "Open the steps"
+msgstr "افتح خطوات المغادرة"
+
+msgid "Nothing changes in their attendance, pay or account. On the last day HR presses the archiving."
+msgstr "لا يتغيّر شيء في حضوره أو مرتبه أو حسابه. وفي آخر يوم تضغط الموارد البشرية الأرشفة."
+
+msgid "Nobody is on the road now."
+msgstr "لا أحد على الطريق الآن."
+
+msgid "You will hear of it when there is a step for you."
+msgstr "سيصلك إشعار عندما تكون هناك خطوة لك."
+
+msgid "On the road"
+msgstr "على الطريق"
+
+msgid "A last day"
+msgstr "آخر يوم لموظف"
+
+#, php-format
+msgid "All that you have to do (%d)"
+msgstr "كل المطلوب منك (%d)"
+
+#, php-format
+msgid "With others (%d)"
+msgstr "عند غيرك (%d)"
+
+msgid "The person themselves"
+msgstr "الموظف نفسه"
+
+msgid "Hand the work over to a colleague"
+msgstr "تسليم العمل إلى زميل"
+
+msgid "Move the work files to the team folder"
+msgstr "نقل ملفات العمل إلى مجلد الفريق"
+
+msgid "Check the advance and the leave balance"
+msgstr "مراجعة السلفة ورصيد الإجازات"
+
+msgid "Take back the laptop and the access card"
+msgstr "استلام اللابتوب وبطاقة الدخول"
+
+msgid "Experience letter"
+msgstr "خطاب الخبرة"
+
+msgid "The first days of someone new, and the leaving of someone who goes: a list for each, written once, that says what, who and when. HR writes the first or the last day; HR, IT, payroll, the manager and the person each see their own steps, and are reminded on the day. Until HR says that someone who is leaving was told, only HR and their manager know. Nobody is archived by itself. Off by default."
+msgstr "الأيام الأولى لموظف جديد، ومغادرة من يترك العمل: لكل منهما قائمة تُكتب مرة واحدة وتقول ماذا ومن ومتى. تسجّل الموارد البشرية أول يوم أو آخر يوم، ويرى كل من الموارد البشرية والدعم الفني والمرتبات والمدير والموظف خطواته، ويصله تذكير في يومها. وحتى تسجّل الموارد البشرية أن الموظف المغادر أُبلغ، لا يعرف غيرها وغير مديره. لا يؤرشف أحد تلقائيًا. مغلقة افتراضيًا."
+
+msgid "The lists, and who HR, IT and payroll are"
+msgstr "القوائم، ومن هم الموارد البشرية والدعم الفني والمرتبات"
+
+msgid "Once on: open Journey in the app, write the lists, and say who HR, IT and payroll are."
+msgstr "بعد التشغيل: افتح الرحلة في التطبيق، واكتب القوائم، وحدّد من هم الموارد البشرية والدعم الفني والمرتبات."
+
+msgid "No, not yet"
+msgstr "لا، ليس بعد"
+
+msgid "IT, payroll and the person get their steps after this. Until then HR has them."
+msgstr "بعدها تصل الخطوات إلى الدعم الفني والمرتبات والموظف. وحتى ذلك الحين هي عند الموارد البشرية."
+
+#, php-format
+msgid "%s has left. Give the others their steps?"
+msgstr "غادر %s. هل تصل الخطوات إلى الباقين؟"
+
+msgid "IT and payroll were not asked yet: nobody has said that the person was told."
+msgstr "لم يُطلب شيء من الدعم الفني والمرتبات بعد، لأن أحدًا لم يسجّل أن الموظف أُبلغ."
+
+msgid "The steps of your first days"
+msgstr "خطوات أيامك الأولى"
+
+#, php-format
+msgid "%s is active again"
+msgstr "عاد %s نشطًا"
+
+#, php-format
+msgid "%s is staying"
+msgstr "%s سيبقى معنا"
+
+#, php-format
+msgid "%d step was finished before that. See whether it has to be put back."
+msgid_plural "%d steps were finished before that. See whether they have to be put back."
+msgstr[0] "اكتملت %d خطوة قبل ذلك. راجع إن كانت تحتاج إلى التراجع عنها."
+msgstr[1] "اكتملت خطوة واحدة قبل ذلك. راجع إن كانت تحتاج إلى التراجع عنها."
+msgstr[2] "اكتملت خطوتان قبل ذلك. راجع إن كانتا تحتاجان إلى التراجع عنهما."
+msgstr[3] "اكتملت %d خطوات قبل ذلك. راجع إن كانت تحتاج إلى التراجع عنها."
+msgstr[4] "اكتملت %d خطوة قبل ذلك. راجع إن كانت تحتاج إلى التراجع عنها."
+msgstr[5] "اكتملت %d خطوة قبل ذلك. راجع إن كانت تحتاج إلى التراجع عنها."
+
+#, php-format
+msgid "%d step you finished may have to be put back. Look at it in the app."
+msgid_plural "%d steps you finished may have to be put back. Look at them in the app."
+msgstr[0] "%d خطوة أنجزتها قد تحتاج إلى التراجع عنها. راجعها في التطبيق."
+msgstr[1] "خطوة أنجزتها قد تحتاج إلى التراجع عنها. راجعها في التطبيق."
+msgstr[2] "خطوتان أنجزتهما قد تحتاجان إلى التراجع عنهما. راجعهما في التطبيق."
+msgstr[3] "%d خطوات أنجزتها قد تحتاج إلى التراجع عنها. راجعها في التطبيق."
+msgstr[4] "%d خطوة أنجزتها قد تحتاج إلى التراجع عنها. راجعها في التطبيق."
+msgstr[5] "%d خطوة أنجزتها قد تحتاج إلى التراجع عنها. راجعها في التطبيق."
+
+msgid "To look at"
+msgstr "للمراجعة"
+
+msgid "Looked at"
+msgstr "تمت مراجعتها"
+
+msgid "Noted."
+msgstr "تم التسجيل."
+
+msgid "Look at them"
+msgstr "راجعها"
+
+msgid "Looked at after the leaving was taken back"
+msgstr "رُوجعت بعد إلغاء المغادرة"
+
+#, php-format
+msgid "Done by %1$s, looked at by %2$s"
+msgstr "أنجزها %1$s، وراجعها %2$s"
+
+msgid "Put back, or nothing to do"
+msgstr "تم التراجع عنها، أو لا تحتاج"
+
+#, php-format
+msgid "Put back, or nothing to do: %s"
+msgstr "تم التراجع عنها، أو لا تحتاج: %s"
+
+msgid "The steps are gone for everyone. Whoever was asked for one, or finished one, gets a message, without a name."
+msgstr "تختفي الخطوات من عند الجميع، وتصل رسالة من غير اسم لمن طُلبت منه خطوة أو أنجز خطوة."
+
+#, php-format
+msgid "%d finished step may have to be put back, and whoever did it cannot. Look at it in the app."
+msgid_plural "%d finished steps may have to be put back, and whoever did them cannot. Look at them in the app."
+msgstr[0] "%d خطوة مكتملة قد تحتاج إلى التراجع عنها، ولا يستطيع من أنجزها ذلك. راجعها في التطبيق."
+msgstr[1] "خطوة مكتملة قد تحتاج إلى التراجع عنها، ولا يستطيع من أنجزها ذلك. راجعها في التطبيق."
+msgstr[2] "خطوتان مكتملتان قد تحتاجان إلى التراجع عنهما، ولا يستطيع من أنجزهما ذلك. راجعهما في التطبيق."
+msgstr[3] "%d خطوات مكتملة قد تحتاج إلى التراجع عنها، ولا يستطيع من أنجزها ذلك. راجعها في التطبيق."
+msgstr[4] "%d خطوة مكتملة قد تحتاج إلى التراجع عنها، ولا يستطيع من أنجزها ذلك. راجعها في التطبيق."
+msgstr[5] "%d خطوة مكتملة قد تحتاج إلى التراجع عنها، ولا يستطيع من أنجزها ذلك. راجعها في التطبيق."
+
 msgid "This site did not accept these changes, so they were not saved: %s. Anything else you changed was saved. The table shows what each role has now. Ask the person who runs your site to make them."
 msgstr "لم يقبل الموقع هذه التغييرات، فلم تُحفظ: %s. أي شيء آخر غيّرته حُفظ. يعرض الجدول ما يملكه كل دور الآن. اطلب من المسؤول عن موقعك أن يجريها."
 

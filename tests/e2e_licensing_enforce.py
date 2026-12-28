@@ -294,11 +294,11 @@ OD_ON = AN_ON.replace('announce_on', 'office_days_on')
 check('office days report: on while the plan has it', js(OD_ON) is True)
 hq_says(mode='full', status='active', features={'tasks': True, 'office_days': False})
 check('...off when the plan does not', js(OD_ON) is False)
-# The employee journey too (3.32.3). Its options alone, without its tables: they go back at once.
+# The employee journey too (3.32.3). Its options alone, without its tables (2: they count as made, 3.31.224): they go back at once.
 jr_before = js("echo wp_json_encode([get_option('ews_feature_journey',null),get_option('ews_journey_made',null)]);")
 JR_BACK = ''.join("delete_option('%s');" % n if w is None else "update_option('%s',%s,true);" % (n, json.dumps(w)) for n, w in zip(('ews_feature_journey', 'ews_journey_made'), jr_before)) + "wp_clear_scheduled_hook('ews_journey_tick');"
 atexit.register(lambda: php(JR_BACK))
-php("update_option('ews_feature_journey',1,true); update_option('ews_journey_made',1,true);")
+php("update_option('ews_feature_journey',1,true); update_option('ews_journey_made',2,true);")
 JR_ON = AN_ON.replace('announce_on', 'journey_on')
 hq_says(mode='full', status='active', features={'tasks': True, 'journey': True})
 check('employee journey: on while the plan has it', js(JR_ON) is True)

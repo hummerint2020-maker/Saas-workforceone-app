@@ -145,6 +145,12 @@ final class WordPressLeaveReturnStore implements LeaveReturnStore
         return is_object($r) ? $r : null;
     }
 
+    public function balancesOf(int $employeeId, int $year): array
+    {
+        $p = $this->db->prefix;
+        return (array) $this->db->get_results($this->db->prepare("SELECT t.name,b.entitlement,b.used,b.pending FROM {$p}ews_leave_balances b JOIN {$p}ews_leave_types t ON t.id=b.leave_type_id AND t.active=1 WHERE b.employee_id=%d AND b.leave_year=%d ORDER BY t.name", $employeeId, $year));
+    }
+
     public function addCarried(int $id, $add, string $at)
     {
         $bt = $this->db->prefix . 'ews_leave_balances';

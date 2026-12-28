@@ -14,7 +14,9 @@ POST = '/wp-admin/admin-post.php'
 MU = php("echo WPMU_PLUGIN_DIR;")
 MAIL = MU + '/ews-e2e-accounts-mail.txt'
 FAIL = MU + '/ews-e2e-accounts-mail-fail.txt'
-LOGINS = ['acc_mgr', 'exist1', 'ahmed.samir', 'pw.user', 'linked.other', 'karim.f', 'karim.f2', 'sara.h', 'race.one', 'typo.user']
+LOGINS = ['acc_mgr', 'exist1', 'ahmed.samir', 'pw.user', 'linked.other', 'karim.f', 'karim.f2', 'sara.h', 'race.one', 'typo.user', 'road.leave']
+JOURNEY_GONE = ("foreach(['ews_feature_journey','ews_journey_made'] as $o)delete_option($o);wp_clear_scheduled_hook('ews_journey_tick');"
+                "foreach(['ews_journey_list','ews_journeys','ews_journey_steps'] as $t)$wpdb->query(\"DROP TABLE IF EXISTS {$p}$t\");")
 
 
 def setup_mail():
@@ -39,7 +41,7 @@ def restore():
             os.remove(f)
     php("delete_option('ews_feature_employee_accounts'); require_once ABSPATH.'wp-admin/includes/user.php';"
         "foreach(%s as $l){$u=get_user_by('login',$l);if($u)wp_delete_user($u->ID);}"
-        "foreach(['ahmed.s@nile.example','pw@nile.example','karim.f@nile.example','sara.h@nile.example','typo@nile.exmaple','fixed@nile.example'] as $e){$u=get_user_by('email',$e);if($u)wp_delete_user($u->ID);}"
+        "foreach(['ahmed.s@nile.example','pw@nile.example','karim.f@nile.example','sara.h@nile.example','typo@nile.exmaple','fixed@nile.example','road.leave@nile.example'] as $e){$u=get_user_by('email',$e);if($u)wp_delete_user($u->ID);}"
         % json.dumps(LOGINS).replace('[', 'array(').replace(']', ')'))
 
 
@@ -233,6 +235,24 @@ check('(sara\'s new link works before the archive)', key_ok(link))
 n, _ = form_nonce(adm, 'ews31_employee_archive')
 adm.req(POST, urllib.parse.urlencode({'action': 'ews31_employee_archive', 'id': s['id'], '_wpnonce': n, 'last_working_day': php("echo current_time('Y-m-d');")}).encode())
 check('archiving the employee makes the pending link useless', int(emp('sara.h')['active']) == 0 and not key_ok(link))
+
+# The same from the leaving of the employee journey (3.32.4): its archiving is another way in, and the link stops there too.
+r = add(adm, account_mode='invite', account_login='road.leave', domain_name='road.leave', email='road.leave@nile.example', name='Rana Leaves')
+rl, link = emp('road.leave'), link_of(mails()[-1])
+n, _ = form_nonce(adm, 'ews31_employee_archive')
+road = php("$s=new \\WorkforceOne\\Journey\\Data\\WordPressJourneyStore($wpdb);$s->ensureSchema();update_option('ews_journey_made',2,true);update_option('ews_feature_journey',1,true);"
+           "echo 'road='.$s->create(['submit_token'=>wp_generate_uuid4(),'kind'=>'leave','employee_id'=>%d,'open_key'=>'leave:%d','name'=>'Rana Leaves','job_title'=>'','department_id'=>0,'manager_employee_id'=>0,"
+           "'anchor'=>current_time('Y-m-d'),'floor_on'=>current_time('Y-m-d'),'created_by'=>1,'created_at'=>current_time('mysql'),'shared_at'=>current_time('mysql')],[['title'=>'Archive in Employees','owner'=>'hr','day_offset'=>0,'system'=>'archive']]);"
+           % (int(rl['id']), int(rl['id'])))
+road = int(re.search(r'road=(\d+)', road).group(1))
+was = key_ok(link)
+leave = lambda rev: adm.req(POST, urllib.parse.urlencode({'action': 'ews31_employee_archive', 'journey_id': road, 'rev': rev, '_wpnonce': n}).encode())[2].get('Location', '')
+old = leave(99)
+check('an old page of the leaving archives nobody, and the link still works', 'j_error=changed' in old and int(emp('road.leave')['active']) == 1 and was and key_ok(link), (r, old, was))
+rev = int(q("SELECT rev FROM {p}ews_journeys WHERE id=%d" % road)[0]['rev'])
+new = leave(rev)
+check('archiving from the leaving makes the pending link useless too', 'j_done=archived' in new and int(emp('road.leave')['active']) == 0 and not key_ok(link), new)
+php(JOURNEY_GONE)
 
 # An EWS Manager (no right to create users): as before.
 php("if(!username_exists('acc_mgr'))wp_create_user('acc_mgr','acc-mgr-pass-1','acc_mgr@nile.example'); (new WP_User(get_user_by('login','acc_mgr')->ID))->set_role('ews_manager');")

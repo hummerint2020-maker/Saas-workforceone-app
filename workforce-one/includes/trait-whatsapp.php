@@ -214,7 +214,7 @@ trait EWS_WhatsApp_Trait {
         $l=['schedule'=>__('Schedule','workforce-one'),'leave'=>__('Leave','workforce-one'),'vacation'=>__('Vacation','workforce-one'),
             'early_leave'=>__('Early leave','workforce-one'),'overtime'=>__('Overtime','workforce-one'),'swap'=>__('Shift swap','workforce-one'),
             'correction'=>__('Attendance correction','workforce-one'),'system'=>__('Approval needed','workforce-one'),'task'=>__('Tasks','workforce-one'),
-            'payroll'=>__('Payroll','workforce-one'),'signout_reminder'=>__('Sign-out reminder','workforce-one'),'smart_nudge'=>__('Sign-in reminder','workforce-one'),'announcement'=>__('Announcement','workforce-one'),'journey'=>__('New colleagues','workforce-one'),'attendance'=>__('Attendance','workforce-one'),'leave_approval'=>__('Leave approval','workforce-one')];
+            'payroll'=>__('Payroll','workforce-one'),'signout_reminder'=>__('Sign-out reminder','workforce-one'),'smart_nudge'=>__('Sign-in reminder','workforce-one'),'announcement'=>__('Announcement','workforce-one'),'journey'=>__('Employee journey','workforce-one'),'attendance'=>__('Attendance','workforce-one'),'leave_approval'=>__('Leave approval','workforce-one')];
         return $l[$category]??__('Workforce One','workforce-one');
     }
 
@@ -226,7 +226,7 @@ trait EWS_WhatsApp_Trait {
             'swap'=>[__('there is an update on a shift swap.','workforce-one'),__('a shift swap has news for you.','workforce-one')],
             'correction'=>[__('there is an update on an attendance correction.','workforce-one'),__('an attendance correction has news for you.','workforce-one')],
             'announcement'=>[__('there is an important announcement for you.','workforce-one'),__('please read an important announcement.','workforce-one')],
-            'journey'=>[__('something about a new colleague is with you.','workforce-one'),__('there is a step to do for a new colleague.','workforce-one')],
+            'journey'=>[__('a step of the employee journey is with you.','workforce-one'),__('there is something for you in the employee journey.','workforce-one')],
             'system'=>[__('a request is waiting for you.','workforce-one'),__('something needs your decision.','workforce-one')],
         ];
         $lines['vacation']=$lines['leave'];

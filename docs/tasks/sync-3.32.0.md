@@ -156,3 +156,31 @@ Known, small, not changed here:
 
 1. The employee journey joins the question of 3.32.0 and 3.32.1: every plan, or only the larger ones.
 2. After a pause, should the journey's days start again from the day the subscription is back, so that nothing is late that morning?
+
+# 3.32.4: the main version's 3.31.224
+
+Owner, 2026-12-28: update the SaaS version first, before the fixes of the trial. WFplugin `main` at 9c02f341 (its PR #113): the employee journey's
+leaving and its simpler pages (docs/tasks/employee-journey-leaving.md), in the same switch as the first days, off by default. Merged the same way.
+
+| | Limited | Suspended | A plan can turn it off |
+|---|---|---|---|
+| Read the road of a leaving, the advance and the balance on it | yes, by those who see it otherwise | no | with the journey (`journey`) |
+| Write a last day, "They have been told", "They are staying", "It is put back" | no | no | |
+| Archive from the road | no, as archiving in Employees | no | |
+| The job: tells, reminds, follows an archiving done elsewhere | no; it catches up on the first run after the pause | no | |
+| Delete a leaving that was taken back, after six months | yes, with the daily clean-up | yes | also with the lock on |
+| Hide the rows of one's own leaving in the Audit Log | yes | | also with the lock on |
+
+- The archiving of the road is a new way to archive someone, and it did not know this version's employee accounts: a pending invitation link would have
+  gone on working. It stops now, as from Employees, and `tests/e2e_employee_accounts.py` holds it.
+- Made active again in Employees, the seat of the plan is taken first. With a full plan nobody is made active and the leaving stays as it is.
+- No new table or column. A site that has the journey on runs its table check once, in any mode.
+- Conflicts: version, readme, CHANGELOG, trait list, `journey_features_save()` (the plan's lock and the new tables version), golden `expected.json`,
+  translations.
+- The main version also corrected `tests/e2e_leave_return.py` (its commit 88a8d8b5): the test's own days no longer cross from one year into the next. It
+  comes with this merge as it is. The plugin did not change for it.
+
+## Open for the owner (3.32.4)
+
+1. Someone whose last day falls in limited mode stays active until the subscription is paid, and can still open the app: archiving is paused, as it
+   has been since the subscription modes were built. Should archiving alone be allowed in limited mode?

@@ -75,6 +75,14 @@ final class LicensingPolicyTest extends TestCase
         $this->assertSame(['journey'], \WorkforceOne\Licensing\FeatureLocks::knownFrom(['ews_feature_journey']));
     }
 
+    /** The main version's 3.31.224 (3.32.4, docs/tasks/sync-3.32.0.md): the leaving waits like the rest of the journey, and like archiving in Employees. */
+    public function testTheLeavingWaits(): void
+    {
+        foreach (['ews_journey_leave', 'ews_journey_told', 'ews_journey_stay', 'ews_journey_review', 'ews31_employee_archive'] as $a) {
+            foreach (['limited', 'blocked', 'setup'] as $m) $this->assertFalse(Policy::allowsAction($m, $a), $a . ' ' . $m);
+        }
+    }
+
     /** Every admin-post action of the plugin is allowed or refused in limited mode on purpose: a new one that nobody decided on fails here. */
     public function testEveryActionWasDecided(): void
     {

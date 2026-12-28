@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.32.4
+### The main version's 3.31.224 (owner, 2026-12-28: update the SaaS version first; docs/tasks/sync-3.32.0.md)
+The employee journey's leaving, and its simpler pages. Off by default, in the same switch as the first days. Its entry is below.
+- In limited mode the Journey page stays open to read. Writing a last day, "They have been told", "They are staying", archiving and every step wait
+  until the subscription is paid, as every change to an employee does.
+- Archived from the road: a pending invitation link of theirs stops working, as when they are archived in Employees.
+
 ## 3.32.3
 ### The main version's 3.31.221 to 3.31.223 (owner, 2026-12-26: carry on with the updates; docs/tasks/sync-3.32.0.md)
 Three releases of WFplugin: saved results in the office days report, the employee journey (off by default), and Reject asks first on My approvals.
@@ -152,6 +159,33 @@ Off unless `WFO_HQ_URL` is set in wp-config.php. Without it nothing is registere
   site shows the answer as not verified.
 - Tests: `tests/unit/LicensingTokenTest.php` (including a licence made by HQ's own code, `tests/fixtures/licence-v1-vector.json`),
   `tests/unit/LicensingClientTest.php`, `tests/unit/LicensingViewTest.php`, `tests/e2e_licensing.py` (the page and the button too) with a fake HQ (`tests/e2e_licensing_mu.php`).
+
+## 3.31.224
+### Employee journey: the leaving (owner, 2026-12-28; docs/tasks/employee-journey-leaving.md)
+Part of the same switch (Features → People → Employee journey, off by default). With it on already, nothing opens by itself and the first thing to do is to
+write the list of a leaving (Lists and people → Last day; a suggested one is there).
+- **HR writes a last day** and the steps of the leaving open, counted in working days from it. It is a plan of the road only: attendance, pay and the
+  account stay as they are.
+- **Until HR presses "They have been told", only HR and their manager know.** The steps of IT, payroll and the person wait with HR. "Do they know?" can
+  be answered yes from the start, for someone who resigned.
+- **HR presses the archiving**, on the last day or later, and is asked once more. It is the archiving of Employees, with its permission. Nobody is archived
+  by itself: when the day has passed, HR sees it in red.
+- **The advance and the leave balance** are shown to HR, payroll, and the person once told; not to the manager or IT. Nothing is calculated or paid out.
+- **Nobody handles their own leaving**, also in HR or as an administrator. Before they are told they find it nowhere: not by address, not in the audit log.
+- **They are staying after all:** whoever was asked for a step gets one message, without a name. The same when they are made active again in Employees. Whoever had finished one
+  hears that it may have to be put back, and marks it when it is; HR sees all of these.
+- **Two people in HR at the same moment:** archiving, keeping someone and moving their last day go one after the other, each looking again before it writes. Kept six months for HR, then deleted.
+- HR is told when people have the one leaving as their manager. Archived or made active again in Employees directly: the road follows.
+- No message says who is leaving, nor that someone is.
+### Simpler pages, for the first days too
+- **The one thing to do now** is on top, large, with its button. Everyone on the road is one line each; the steps open on a press.
+- "Someone new" and "A last day" have a page of their own.
+### Fixed
+- **"Edit their details" of someone new:** when the connection was lost while saving, a step like one of the new department's, added by hand the same day, could
+  be deleted (3.31.222).
+### Internal
+- `includes/trait-journey-leave.php`, four admin-post actions (`ews_journey_leave`, `_told`, `_stay`, `_review`), no new table or column. A site that had the journey
+  on before runs its table check once.
 
 ## 3.31.223
 ### Found by the owner while trying 3.31.222 (2026-12-27)

@@ -31,6 +31,14 @@ trait EWS_Leave_Trait {
             return $r?Balance::available((float)$r->entitlement,(float)$r->used,(float)$r->pending):0;
         }
 
+    /** What is left of each balance this year, read only: no row is made (3.31.224). @return list<array{name:string,left:float}> */
+    private function leave_balances_left($employee_id){
+        $out=[];
+        foreach($this->services()->leaveReturnStore()->balancesOf((int)$employee_id,$this->leave_year()) as $b)
+            $out[]=['name'=>(string)$b->name,'left'=>Balance::available((float)$b->entitlement,(float)$b->used,(float)$b->pending)];
+        return $out;
+    }
+
     /**
      * The balance row for this year, created on first use: the year's own days (the previous year's,
      * without what had been carried into it, or the type's annual entitlement), plus what the type

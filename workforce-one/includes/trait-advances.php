@@ -345,6 +345,12 @@ trait EWS_Advances_Trait {
         return $wpdb->query($wpdb->prepare("UPDATE %i SET taken_run_id=0 WHERE taken_run_id=%d",$t['instalments'],(int)$run_id));
     }
 
+    /** Approved and not paid yet (3.31.224): it can no longer be paid once they are archived. */
+    private function advance_unpaid_for($employee_id){
+        $sum=0.0;foreach($this->advance_rows((int)$employee_id) as $r)if($r['state']==='approved')$sum+=$r['amount'];
+        return round($sum,2);
+    }
+
     /** What an employee still owes, for the warning when they are made inactive. */
     private function advance_left_for($employee_id){
         $left=0.0;foreach($this->advance_rows((int)$employee_id) as $r)if($r['state']==='paying')$left+=$r['left'];
