@@ -1,0 +1,141 @@
+<title>مغادرة موظف</title>
+<meta name="claude:search" content="Working mockup of an employee's leaving in a workforce app, right to left. Look as HR, the manager, the person leaving, IT or payroll, move between today, the last day and after it, and press the real buttons: write a last day, say they were told, change the day, keep them, archive them, finish the steps. Under it, the messages each one received. Mint road, white cards, purple buttons.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--wfo-pri:light-dark(#5B3FD9,#6B4FE8);--wfo-pri-ink:light-dark(#5B3FD9,#B3A2FF);--wfo-pri-soft:light-dark(#EBE8FA,#2C2763);--wfo-bg:light-dark(#F3F4FA,#11162F);--wfo-surface:light-dark(#fff,#1B2145);--wfo-ink:light-dark(#141A33,#EEF0FF);--wfo-ink-2:light-dark(#3B4466,#C9CEEA);--wfo-muted:light-dark(#5F6585,#A9B0D3);--wfo-line:light-dark(#E8E9F2,#2F386B);--wfo-line-2:light-dark(#C6CBDD,#4A5490);--wfo-ok:light-dark(#0F6B43,#7FE0B2);--wfo-ok-soft:light-dark(#E6F7EF,#173B33);--wfo-warn:light-dark(#8A4F00,#FFD48A);--wfo-bad:light-dark(#A51D3E,#FFB0BE);--wfo-bad-soft:light-dark(#FFE8EC,#4A2130);--wfo-shadow:0 2px 10px light-dark(#1a22501a,#0004);--page:light-dark(#fff,#0c1029)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--page);color:var(--wfo-ink);font:16px/1.65 Alexandria,system-ui,Tahoma,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1120px;margin:auto}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.2;margin:0 0 4px;font-weight:800}
+.band>.in>h2{font-size:24px;line-height:1.35;margin:0 0 14px}
+.sub{margin:0 0 18px;color:var(--wfo-muted);max-width:62ch}
+button,input,select{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--wfo-pri-ink);outline-offset:2px}
+.ctl{display:grid;gap:12px}.ctl>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ctl b{flex:0 0 74px;font-size:14px}
+.ctl button{min-height:44px;padding:4px 14px;border-radius:12px;border:1px solid var(--wfo-line-2);background:var(--wfo-surface);color:var(--wfo-ink-2);font-weight:600;font-size:14.5px}
+.ctl button[aria-pressed=true]{background:#13235B;border-color:#13235B;color:#fff}
+.hint{margin:14px 0 0;padding:12px 16px;border-radius:14px;background:light-dark(#FFF2DE,#46371B);color:light-dark(#5A3300,#FFE3B3);font-weight:500}
+.app{margin-top:18px;border-radius:26px;overflow:hidden;border:1px solid var(--wfo-line-2);background:var(--wfo-bg)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:linear-gradient(120deg,#13235B,#37319A 60%,#5B3FD9);color:#fff}
+.bar b{display:block;font-size:20px;line-height:1.3}.bar small{font-size:13px;opacity:.9}.bar i{font-style:normal;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ffffff2e;font-weight:700;font-size:14px}
+#v{padding:16px;min-height:420px}
+.msgs{list-style:none;margin:0;padding:0;display:grid;gap:0}.msgs li{display:grid;grid-template-columns:130px 1fr;gap:4px 16px;padding:12px 0;border-top:1px solid var(--wfo-line)}.msgs b{font-size:15px}.msgs small{font-size:13px;color:var(--wfo-muted)}
+@media(max-width:560px){.msgs li{grid-template-columns:1fr}.ctl b{flex-basis:100%}#v{padding:12px}}
+/*APP*/
+.wfo-jr{--jr-band:light-dark(#A9E5D6,#14493F);--jr-on:light-dark(#13235B,#EEF0FF);--jr-sel:var(--wfo-pri-ink)}
+.wfo-jr .jr-av{color:light-dark(color-mix(in srgb,var(--tc) 82%,#000),color-mix(in srgb,var(--tc) 40%,#fff));background:light-dark(color-mix(in srgb,var(--tc) 14%,#fff),color-mix(in srgb,var(--tc) 45%,#1B2145))}
+.wfo-jr button.jr-p{border:0;background:none;font:inherit;text-align:start;width:100%;cursor:pointer}
+.wfo-jr .jr-tabs button,.wfo-jr .jr-back{border:0;background:none;font:inherit;cursor:pointer}
+.wfo-jr .jr-tabs button{flex:none;min-height:44px;padding:6px 14px;border-radius:11px;font-weight:600;color:var(--jr-ink2)}
+.wfo-jr .jr-back{color:var(--jr-pr);padding:0}
+.wfo-jr .jr-road.is-3{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.55fr) minmax(0,1.1fr)}
+.wfo-jr .jr-road.is-1{grid-template-columns:minmax(0,1fr)}
+.wfo-jr .lnk{border:0;background:none;padding:0;color:var(--jr-pr);font:inherit;font-weight:600;cursor:pointer}
+.wfo-jr .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.wfo-jr .nums div{padding:10px 14px;border-radius:14px;background:var(--wfo-bg)}
+.wfo-jr .nums b{display:block;font-size:20px;line-height:1.4}.wfo-jr .nums span{font-size:13px;color:var(--jr-ink2)}
+.wfo-jr .told{display:grid;gap:10px;justify-items:start;margin-top:14px;padding:14px;border-radius:16px;background:var(--wfo-pri-soft)}
+.wfo-jr .told p{color:var(--wfo-ink);font-weight:500}
+.wfo-jr .ask{flex:1 0 100%;display:grid;gap:10px;margin-top:6px;padding:14px;border-radius:16px;background:var(--wfo-bad-soft)}
+.wfo-jr .ask p{color:var(--wfo-ink)}.wfo-jr .ask div{display:flex;flex-wrap:wrap;gap:8px}
+.wfo-jr .jr-pri.is-red{background:#A51D3E}
+.wfo-jr .home{display:grid;gap:12px;max-width:560px}
+@media(max-width:640px){.wfo-jr .jr-road.is-3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div dir="rtl" lang="ar">
+<div class="band"><div class="in">
+<h1>مغادرة موظف</h1>
+<p class="sub">جرّبها بنفسك: كل الزراير شغالة. غيّر مين بيبص، وغيّر اليوم، وشوف كل واحد بيشوف إيه. الأسماء والأرقام أمثلة.</p>
+<div class="ctl"><div role="group" aria-label="مين بيبص"><b>مين بيبص</b><span id="who" style="display:contents"></span></div><div role="group" aria-label="النهارده"><b>النهارده</b><span id="day" style="display:contents"></span></div></div>
+<p class="hint" id="hint" role="status"></p>
+<div class="app"><div class="bar"><div><small>Workforce One</small><b id="ttl">رحلة الموظف</b></div><i id="me" aria-hidden="true"></i></div><div id="v"></div></div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="in"><h2>الرسايل اللي وصلت</h2><ul class="msgs" id="msgs"></ul></div></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DAY=864e5,D=(y,m,d)=>Date.UTC(y,m-1,d),WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const fmt=t=>{const d=new Date(t);return `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]}`},iso=t=>new Date(t).toISOString().slice(0,10),work=t=>![5,6].includes(new Date(t).getUTCDay());
+const off=(t,n)=>{const s=Math.sign(n);while(n){t+=s*DAY;if(work(t))n-=s}return t};
+const I={ok:'M5 12.5l4.5 4.5L19 7.5',plus:'M12 5v14M5 12h14',back:'M15 5l-7 7 7 7',ppl:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 4.6a3.5 3.5 0 010 6M18 15c1.900 .900 3 2.700 3 5',al:'M12 7v6M12 17v.1M12 3a9 9 0 100 18 9 9 0 000-18'},ic=(k,n=16)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]}"/></svg>`;
+const O={hr:'الموارد البشرية',mgr:'المدير المباشر',it:'الدعم الفني',pay:'المرتبات',emp:'الموظف'};
+const WHO={hr:['سارة، HR','سع'],mgr:['منى، المدير','مع'],emp:['كريم، اللي ماشي','كف'],it:['الدعم الفني','دف'],pay:['المرتبات','مر']};
+const LIST=[['تسليم العمل إلى زميل','mgr',-3],['نقل ملفات العمل إلى مجلد الفريق','emp',-1],['مراجعة السلفة ورصيد الإجازات','pay',-1],['استلام اللابتوب وبطاقة الدخول','it',0],['خطاب الخبرة','hr',0],['أرشفته في الموظفين','hr',0,1]];
+const T0=D(2026,12,28),DAYS=[[T0,'الاثنين 28 ديسمبر'],[D(2026,12,31),'الخميس 31، آخر يوم'],[D(2027,1,4),'الاثنين 4 يناير']];
+const OTHERS=['حسام نبيل','نور خالد'];
+let S;
+const person=(n,j,last,now,told,x={})=>({n,j,last,from:now,told,arch:false,stay:false,money:['0','0 يوم'],team:0,steps:LIST.map(([t,o,d,sys],i)=>({i,t,o,d,sys,done:''})),log:[],...x});
+const start=()=>{S={who:'hr',now:T0,at:'road',sel:0,ask:false,say:null,msgs:[],add:false,P:[person('كريم فؤاد','مسؤول التصميم · التسويق',D(2026,12,31),T0,false,{money:['4,500 جنيه','6 أيام'],team:3})]};
+ S.msgs=[['المدير','منى','لديك خطوة جديدة في رحلة الموظف.'],['محدش تاني','','الدعم الفني والمرتبات وكريم ما وصلهمش حاجة.']]};
+const HELD=['it','pay','emp'];
+const has=(p,s)=>!p.told&&HELD.includes(s.o)?['hr','لم يُبلَّغ الموظف بعد، فالخطوة عند الموارد البشرية.']:p.arch&&s.o==='emp'?['hr','غادر الموظف، فالخطوة عند الموارد البشرية.']:[s.o,''];
+const due=(p,s)=>Math.max(off(p.last,s.d),p.from,HELD.includes(s.o)?p.told||0:0),when=(p,s)=>{const d=due(p,s);return d<S.now?'late':d===S.now?'today':'soon'};
+const on=p=>!p.stay&&p.steps.some(s=>!s.done),open=p=>p.steps.filter(s=>!s.done),sees=p=>!p.stay&&(S.who==='hr'||S.who==='mgr'||(p.told&&(S.who==='emp'?p===S.P[0]:p.steps.some(s=>s.o===S.who))));
+const mine=(p,s)=>has(p,s)[0]===S.who,full=()=>S.who==='hr'||S.who==='mgr';
+const tell=(to,name,t)=>S.msgs.unshift([to,name,t]);
+const av=(p,i)=>`<span class="jr-av is-${i%5}" aria-hidden="true">${esc(p.n.split(' ').map(x=>x[0]).join(''))}</span>`;
+const step=(p,pi,s,home)=>{const w=has(p,s),k=when(p,s),m=mine(p,s);
+ const sub=s.done?`تمت بواسطة ${esc(s.done)}`:(k==='late'?`<em class="is-bad">متأخرة، كان موعدها ${fmt(due(p,s))}</em>`:k==='today'?'<em>اليوم</em>':`موعدها ${fmt(due(p,s))}`)+(m&&home?'':` · ${O[w[0]]}`);
+ let b='';
+ if(s.done){if(!s.sys&&(s.o===S.who||S.who==='hr')&&!home)b=`<button class="jr-link" data-undo="${pi},${s.i}">تراجع</button>`}
+ else if(s.sys){if(S.who==='hr')b=S.now>=p.last?`<button class="jr-pri is-sm" data-ask="${pi}">أرشفه الآن</button>`:`<span class="jr-said">يُفتح في آخر يوم</span>`}
+ else if(m||(S.who==='hr'&&!home))b=`<button class="${k==='soon'?'jr-gh is-sm is-pri':'jr-pri is-sm'}" data-do="${pi},${s.i}">${ic('ok')}تمت</button>`;
+ else if(S.who==='hr'||S.who==='mgr')b=s.nud===S.now?'<span class="jr-said">ذُكّر اليوم</span>':`<button class="jr-gh is-sm" data-nud="${pi},${s.i}">ذكّر</button>`;
+ const ask=s.sys&&!s.done&&S.ask&&S.who==='hr'?`<div class="ask" role="alertdialog" aria-label="تأكيد الأرشفة"><p><b>أرشفة ${esc(p.n)}؟</b><br>سيخرج من التطبيق في الحال ولن يستطيع الدخول. يُحسب مرتبه حتى ${fmt(p.last)}. اضغط بعد أن يسجّل انصرافه.</p><div><button class="jr-pri is-red is-sm" data-arch="${pi}">نعم، أرشفه</button><button class="jr-gh is-sm" data-no>ليس الآن</button></div></div>`:'';
+ return `<li class="jr-step is-${s.done?'done':'open'}"><div class="jr-tx"><b>${s.done?ic('ok'):''}${esc(s.t)}</b><small>${home&&S.who!=='emp'?(full()?`<button class="lnk" data-open="${pi}">${esc(p.n)}</button> · `:esc(p.n)+' · '):''}${sub}</small>${w[1]&&!s.done?`<small>${w[1]}</small>`:''}</div>${b}${ask}</li>`};
+const money=(p,own)=>`<div class="nums"><div><b>${p.money[0]}</b><span>السلفة المتبقية</span></div><div><b>${p.money[1]}</b><span>رصيد إجازات 2026</span></div></div><p class="jr-hint">${own?'لأي سؤال عن هذه الأرقام، تواصل مع المرتبات.':'يراهما الموارد البشرية والمرتبات، والموظف بعد إبلاغه. مديره لا يراهما.'}</p>`;
+const say=()=>S.say?`<p class="jr-notice is-${S.say[0]}" role="status">${ic(S.say[0]==='error'?'al':'ok',18)}<span>${esc(S.say[1])}</span></p>`:'';
+function road(){const L=S.P.map((p,i)=>[p,i]).filter(([p])=>sees(p)&&on(p)),hr=S.who==='hr',A=[],B=[];
+ for(const [p,i] of L)for(const s of open(p)){if(mine(p,s))A.push([p,i,s]);else if(full())B.push([p,i,s])}
+ const by=(a,b)=>due(a[0],a[2])-due(b[0],b[2]);A.sort(by);B.sort(by);
+ const st=(n,t,x)=>`<div class="jr-st"><h2><span class="jr-dot">${n}</span>${t}</h2>${x}</div>`,old=(n,t,d,c)=>`<ul class="jr-people"><li><div class="jr-p"><span class="jr-av is-${c}" aria-hidden="true">${n}</span><span><b>${t}</b><small>${d}</small></span></div></li></ul>`;
+ const last=L.length?`<ul class="jr-people">${L.map(([p,i])=>{const l=open(p).filter(s=>when(p,s)==='late').length;return `<li><button class="jr-p" data-open="${i}">${av(p,i)}<span><b>${esc(p.n)}</b><small>${fmt(p.last)} · تم ${p.steps.length-open(p).length} من ${p.steps.length}${l?` · <em class="is-bad">${l===1?'واحدة متأخرة':l===2?'اثنتان متأخرتان':l+' متأخرة'}</em>`:''}${hr&&!p.told?'<br>لم يُبلَّغ بعد':''}${p.arch?'<br>غادر، وبقيت خطوات':''}</small></span></button></li>`}).join('')}</ul>`:'<p class="jr-none">لا أحد الآن</p>';
+ const R=hr?`<section class="jr-road is-3" aria-label="الطريق">${st(1,'قبل أول يوم',old('مس','ملك سمير','الأحد 3 يناير · تم 4 من 11',1))}${st(1,'الأيام الأولى',old('لف','لينا فؤاد','الخميس 24 ديسمبر · تم 7 من 11',3))}${st(ic('ppl',22),'في العمل','<p class="jr-none">48 شخصًا</p>')}${st(L.length,'آخر يوم',last)}</section>`:full()&&L.length?`<section class="jr-road is-1" aria-label="الطريق">${st(L.length,'آخر يوم',last)}</section>`:'';
+ const F=hr?`<details class="jr-card jr-new"${S.add?' open':''}><summary>${ic('plus',18)}اكتب آخر يوم لموظف</summary><form class="jr-form" id="new"><label>الموظف<select id="n-emp">${OTHERS.filter(n=>!S.P.some(p=>p.n===n&&on(p))).map(n=>`<option>${n}</option>`).join('')}<option value="me">سارة عمر (أنت)</option></select></label><label>آخر يوم عمل<input id="n-day" type="date" required value="${iso(off(S.now,10))}" min="${iso(S.now-30*DAY)}" max="${iso(S.now+365*DAY)}"></label><label class="jr-off is-wide"><input id="n-told" type="checkbox">يعرف بالفعل (قدّم استقالته)</label><p class="is-wide jr-hint">من غير هذه العلامة، يعرف الموارد البشرية ومديره فقط حتى تضغط «تم إبلاغه». لا يتغيّر شيء في حضوره أو مرتبه.</p><button class="jr-pri">افتح خطوات المغادرة</button></form></details>`:'';
+ const g=(a,h)=>a.length?a.map(([p,i,s])=>step(p,i,s,true)).join(''):'';
+ return `<div class="wfo-jr">${say()}${hr?'<nav class="jr-tabs"><button class="is-on">الطريق</button><button data-lists>القوائم والأشخاص</button></nav>':''}${R}${F}<div class="${full()&&B.length?'jr-two':'home'}"><section class="jr-card"><h2>المطلوب منك <i>${A.length}</i></h2>${A.length?`<ul class="jr-steps">${g(A)}</ul>`:'<p class="jr-none">لا شيء في انتظارك الآن.</p>'}${S.who==='pay'&&A.length?A.filter(a=>a[2].o==='pay').map(a=>money(a[0])).join(''):''}</section>${full()&&B.length?`<section class="jr-card"><h2>عند غيرك <i>${B.length}</i></h2><ul class="jr-steps">${g(B)}</ul></section>`:''}</div></div>`}
+function one(){const i=S.sel,p=S.P[i],hr=S.who==='hr',o=open(p),d=p.steps.filter(s=>s.done),n=d.length,m=p.steps.length,past=S.now>p.last&&!p.arch;
+ const top=p.stay?`<p class="jr-notice is-info">سيبقى معنا. لا خطوات مطلوبة من أحد. يُحذف هذا بعد 6 أشهر، وتراه الموارد البشرية فقط.</p>`:!o.length?`<p class="jr-notice is-ok">${ic('ok',18)}اكتمل كل شيء.</p>`:past?`<p class="jr-notice is-error">${ic('al',18)}<span>مضى آخر يوم له ولم يؤرشف بعد. ما زال يستطيع دخول التطبيق، وتُحسب أيامه غيابًا.</span></p>`:p.arch?`<p class="jr-notice is-info">غادر. المغادرة غير مكتملة حتى تتم كل الخطوات.</p>`:'';
+ return `<div class="wfo-jr"><button class="jr-back" data-road>${ic('back')}الطريق</button>${say()}<div class="jr-two"><section class="jr-card"><div class="jr-head">${av(p,i)}<div><h2>${esc(p.n)}</h2><small>${esc(p.j)} · المدير: منى عادل</small></div></div><p class="jr-day"><b>${fmt(p.last)}</b> آخر يوم</p><div class="jr-bar" role="img" aria-label="تم ${n} من ${m}"><i style="width:${Math.round(n/m*100)}%"></i></div><small>تم ${n} من ${m}</small>${top}
+ ${p.stay?'':p.told?`<p class="jr-hint" style="margin-top:10px">أُبلغ ${fmt(p.told)}.</p>`:hr?`<div class="told"><p>لم يُبلَّغ بعد. يعرف الموارد البشرية ومديره فقط.</p><button class="jr-pri" data-told="${i}">تم إبلاغه</button><p class="jr-hint">بعدها تصل خطوات الدعم الفني والمرتبات لأصحابها، ويرى هو خطواته.</p></div>`:`<p class="jr-notice is-info">لم يُبلَّغ بعد. لا تتحدث معه في الأمر قبل أن تخبرك الموارد البشرية.</p>`}
+ ${hr&&p.team&&!p.stay?`<p class="jr-notice is-info">${p.team} أشخاص مديرهم ${esc(p.n.split(' ')[0])}، ويحتاجون إلى مدير جديد. <button class="lnk" data-team>افتحهم في الموظفين</button></p>`:''}
+ ${hr&&!p.stay?money(p):''}
+ ${hr&&!p.stay&&!p.arch?`<details class="jr-more"><summary>غيّر آخر يوم</summary><form class="jr-line" id="mv"><label>آخر يوم عمل<input id="mv-d" type="date" required value="${iso(p.last)}" min="${iso(S.now)}"></label><button class="jr-gh">حرّك كل المواعيد</button><p class="jr-hint">تتحرك معه كل خطوة مفتوحة.</p></form></details><details class="jr-more is-bad"><summary>سيبقى معنا</summary><form class="jr-line" id="st"><label>لماذا؟ (تراه الموارد البشرية فقط)<input id="st-w" maxlength="300" autocomplete="off"></label><button class="jr-gh is-bad">ألغِ المغادرة</button><p class="jr-hint">تختفي الخطوات من عند الجميع، وتصل لمن طُلب منه شيء رسالة من غير اسم.</p></form></details>`:''}</section>
+ <section class="jr-card"><h2>الخطوات</h2>${p.stay?'<p class="jr-none">أُغلقت كلها.</p>':`<ul class="jr-steps">${o.map(s=>step(p,i,s)).join('')}</ul>${n?`<h3>تمت</h3><ul class="jr-steps">${d.map(s=>step(p,i,s)).join('')}</ul>`:''}`}</section></div></div>`}
+function self(){const p=S.P[0];if(p.arch)return `<div class="wfo-jr"><section class="jr-card home"><h2>تم تسجيل خروجك</h2><p class="jr-none">هذا الحساب لم يعد متاحًا. لأي سؤال، تواصل مع الموارد البشرية.</p></section></div>`;
+ if(!p.told||p.stay)return `<div class="wfo-jr"><section class="jr-card home"><h2>صباح الخير، كريم</h2><p class="jr-none">الدوام اليوم 09:00 – 17:00</p><button class="jr-pri">تسجيل الحضور</button></section></div>`;
+ const m=p.steps.filter(s=>s.o==='emp');
+ return `<div class="wfo-jr is-narrow">${say()}<section class="jr-card jr-hello"><h2>شكرًا لك، كريم</h2><p>آخر يوم لك معنا ${fmt(p.last)}. نقدّر كل ما قدّمته.</p></section><section class="jr-card"><h2>خطواتك <i>${m.filter(s=>!s.done).length}</i></h2><ul class="jr-steps">${m.map(s=>step(p,0,s,true)).join('')}</ul></section><section class="jr-card"><h2>أرقامك</h2>${money(p,true)}</section></div>`}
+function hint(){const p=S.P[0],w=S.who;if(p.stay)return w==='emp'?'كريم شايف صفحته العادية.':'المغادرة اتلغت. الناس اللي كان مطلوب منهم خطوات وصلتهم رسالة من غير اسم.';
+ if(!p.told&&!p.arch)return {hr:'كريم لسه ما اتبلّغش. الخطوات بتاعة الدعم الفني والمرتبات واقفة عندك لحد ما تدوس «تم إبلاغه» في صفحته.',mgr:'المدير عارف وعليه تسليم الشغل، ومش شايف السلفة ولا الرصيد.',emp:'كريم مش شايف أي حاجة عن المغادرة، ولا رسالة ولا صفحة.',it:'الدعم الفني لسه ما يعرفش حاجة.',pay:'المرتبات لسه ما تعرفش حاجة.'}[w];
+ if(p.arch)return w==='emp'?'حساب كريم اتقفل.':'كريم اتأرشف. اللي فاضل من الخطوات بيفضل ظاهر لحد ما يخلص.';
+ if(S.now>p.last)return w==='hr'?'آخر يوم عدّى ومحدش داس على الأرشفة: التطبيق بينبّهك، ومش بيأرشف لوحده.':'آخر يوم عدّى وHR لسه ما أرشفش.';
+ if(S.now===p.last)return w==='hr'?'النهارده آخر يوم: زرار «أرشفه الآن» اتفتح عندك.':'النهارده آخر يوم.';
+ return {hr:'كريم اتبلّغ، وكل خطوة راحت لصاحبها. جرّب تبص بعين كل واحد فيهم.',mgr:'المدير شايف كل الخطوات، من غير السلفة والرصيد.',emp:'دي صفحة كريم بعد ما اتبلّغ: خطواته وأرقامه هو بس.',it:'الدعم الفني شايف خطوته هو بس.',pay:'المرتبات شايفة خطوتها والسلفة والرصيد.'}[w]}
+function draw(){const p=S.P[S.sel];$('who').innerHTML=Object.entries(WHO).map(([k,x])=>`<button data-who="${k}" aria-pressed="${S.who===k}">${x[0]}</button>`).join('');
+ $('day').innerHTML=DAYS.map(([t,l])=>`<button data-day="${t}" aria-pressed="${S.now===t}">${l}</button>`).join('')+'<button data-again>من الأول</button>';
+ $('me').textContent=WHO[S.who][1];$('ttl').textContent=S.who==='emp'&&(!S.P[0].told||S.P[0].arch||S.P[0].stay)?'الرئيسية':'رحلة الموظف';$('hint').textContent=hint();
+ $('v').innerHTML=S.who==='emp'?self():S.at==='one'&&full()&&(S.who==='hr'||!p.stay)?one():road();
+ $('msgs').innerHTML=S.msgs.slice(0,8).map(([a,b,t])=>`<li><span><b>${esc(a)}</b>${b?`<br><small>${esc(b)}</small>`:''}</span><span>${esc(t)}</span></li>`).join('');S.say=null}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,g=k=>d[k].split(',').map(Number);
+ if('who'in d){S.who=d.who;S.at='road';S.ask=false}else if('day'in d){S.now=+d.day;S.ask=false}else if('again'in d)start();
+ else if('open'in d){S.sel=+d.open;S.at='one';S.ask=false}else if('road'in d){S.at='road';S.ask=false}
+ else if('lists'in d)S.say=['info','هنا قائمة «آخر يوم» بجانب قائمة «أول يوم»، بنفس الشكل الموجود الآن.'];else if('team'in d)S.say=['info','تُفتح صفحة الموظفين على من مديرهم هذا الشخص.'];
+ else if('told'in d){const p=S.P[+d.told];S.msgs=S.msgs.filter(m=>m[0]!=='محدش تاني');p.told=S.now;S.say=['ok','تم. وصلت الخطوات لأصحابها.'];tell('الدعم الفني','','لديك خطوة جديدة في رحلة الموظف.');tell('المرتبات','','لديك خطوة جديدة في رحلة الموظف.');tell('الموظف نفسه',p.n,'لديك خطوات جديدة في التطبيق.')}
+ else if('do'in d){const [i,j]=g('do');S.P[i].steps[j].done={hr:'سارة عمر',mgr:'منى عادل',emp:'كريم فؤاد',it:'الدعم الفني',pay:'المرتبات'}[S.who];S.say=['ok',open(S.P[i]).length?'تمت الخطوة.':'اكتملت كل الخطوات.']}
+ else if('undo'in d){const [i,j]=g('undo');S.P[i].steps[j].done=''}
+ else if('nud'in d){const [i,j]=g('nud'),s=S.P[i].steps[j],o=has(S.P[i],s)[0];s.nud=S.now;S.say=['ok','تم إرسال التذكير.'];tell(O[o],'','تذكير: لديك خطوة في انتظارك في رحلة الموظف.')}
+ else if('ask'in d){S.sel=+d.ask;S.at='one';S.ask=true}else if('no'in d)S.ask=false;
+ else if('arch'in d){const p=S.P[+d.arch];p.arch=true;p.steps[5].done='سارة عمر';S.ask=false;S.say=['ok','تمت الأرشفة، وانتهى دخوله إلى التطبيق.']}else return;draw()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id,p=S.P[S.sel],v=i=>{const [y,m,d]=$(i).value.split('-').map(Number);return D(y,m,d)};
+ if(f==='mv'){p.last=v('mv-d');S.say=['ok','تحركت كل الخطوات المفتوحة.'];tell('المدير','منى','تغيّرت مواعيد خطوات في رحلة الموظف.');if(p.told)for(const o of ['it','pay','emp'])tell(O[o],'','تغيّرت مواعيد خطوات في رحلة الموظف.')}
+ else if(f==='st'){p.stay=true;S.say=['ok','أُلغيت المغادرة.'];tell('المدير','منى','خطوات في رحلة الموظف لم تعد مطلوبة منك.');if(p.told)for(const o of ['it','pay','emp'])tell(O[o],'','خطوات في رحلة الموظف لم تعد مطلوبة منك.')}
+ else if(f==='new'){const n=$('n-emp').value;if(n==='me'){S.add=true;S.say=['error','لا يسجّل أحد مغادرته بنفسه. يفعل ذلك زميل آخر في الموارد البشرية أو مدير النظام.']}
+  else{const t=$('n-told').checked;S.P.push(person(n,n==='نور خالد'?'محاسبة · المالية':'مندوب مبيعات · المبيعات',v('n-day'),S.now,t?S.now:false,{money:['لا توجد','11 يومًا']}));S.sel=S.P.length-1;S.at='one';S.add=false;S.say=['ok','فُتحت خطوات المغادرة.'];tell('المدير','منى','لديك خطوة جديدة في رحلة الموظف.');if(t)for(const o of ['it','pay','emp'])tell(O[o],'','لديك خطوة جديدة في رحلة الموظف.')}}
+ draw()});
+start();draw();
+}
+</script>
