@@ -1255,9 +1255,8 @@
         "journey_added",
         "journey_hire_latest",
         "journey_add_form",
-        "journey_after_status",
-        "journey_archive_ask",
-        "journey_archived",
+        "journey_archive",
+        "journey_status_change",
         "journey_audit_hidden"
       ],
       "layered": [

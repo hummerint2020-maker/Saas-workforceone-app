@@ -27,6 +27,7 @@
  "actions": {},
  "hooks_added": [
   "admin_post_ews_journey_leave",
+  "admin_post_ews_journey_review",
   "admin_post_ews_journey_stay",
   "admin_post_ews_journey_told"
  ]

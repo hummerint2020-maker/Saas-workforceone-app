@@ -16960,3 +16960,70 @@ msgstr "لم يُطلب شيء من الدعم الفني والمرتبات ب�
 
 msgid "The steps of your first days"
 msgstr "خطوات أيامك الأولى"
+
+#, php-format
+msgid "%s is active again"
+msgstr "عاد %s نشطًا"
+
+#, php-format
+msgid "%s is staying"
+msgstr "%s سيبقى معنا"
+
+#, php-format
+msgid "%d step was finished before that. See whether it has to be put back."
+msgid_plural "%d steps were finished before that. See whether they have to be put back."
+msgstr[0] "اكتملت %d خطوة قبل ذلك. راجع إن كانت تحتاج إلى التراجع عنها."
+msgstr[1] "اكتملت خطوة واحدة قبل ذلك. راجع إن كانت تحتاج إلى التراجع عنها."
+msgstr[2] "اكتملت خطوتان قبل ذلك. راجع إن كانتا تحتاجان إلى التراجع عنهما."
+msgstr[3] "اكتملت %d خطوات قبل ذلك. راجع إن كانت تحتاج إلى التراجع عنها."
+msgstr[4] "اكتملت %d خطوة قبل ذلك. راجع إن كانت تحتاج إلى التراجع عنها."
+msgstr[5] "اكتملت %d خطوة قبل ذلك. راجع إن كانت تحتاج إلى التراجع عنها."
+
+#, php-format
+msgid "%d step you finished may have to be put back. Look at it in the app."
+msgid_plural "%d steps you finished may have to be put back. Look at them in the app."
+msgstr[0] "%d خطوة أنجزتها قد تحتاج إلى التراجع عنها. راجعها في التطبيق."
+msgstr[1] "خطوة أنجزتها قد تحتاج إلى التراجع عنها. راجعها في التطبيق."
+msgstr[2] "خطوتان أنجزتهما قد تحتاجان إلى التراجع عنهما. راجعهما في التطبيق."
+msgstr[3] "%d خطوات أنجزتها قد تحتاج إلى التراجع عنها. راجعها في التطبيق."
+msgstr[4] "%d خطوة أنجزتها قد تحتاج إلى التراجع عنها. راجعها في التطبيق."
+msgstr[5] "%d خطوة أنجزتها قد تحتاج إلى التراجع عنها. راجعها في التطبيق."
+
+msgid "To look at"
+msgstr "للمراجعة"
+
+msgid "Looked at"
+msgstr "تمت مراجعتها"
+
+msgid "Noted."
+msgstr "تم التسجيل."
+
+msgid "Look at them"
+msgstr "راجعها"
+
+msgid "Looked at after the leaving was taken back"
+msgstr "رُوجعت بعد إلغاء المغادرة"
+
+#, php-format
+msgid "Done by %1$s, looked at by %2$s"
+msgstr "أنجزها %1$s، وراجعها %2$s"
+
+msgid "Put back, or nothing to do"
+msgstr "تم التراجع عنها، أو لا تحتاج"
+
+#, php-format
+msgid "Put back, or nothing to do: %s"
+msgstr "تم التراجع عنها، أو لا تحتاج: %s"
+
+msgid "The steps are gone for everyone. Whoever was asked for one, or finished one, gets a message, without a name."
+msgstr "تختفي الخطوات من عند الجميع، وتصل رسالة من غير اسم لمن طُلبت منه خطوة أو أنجز خطوة."
+
+#, php-format
+msgid "%d finished step may have to be put back, and whoever did it cannot. Look at it in the app."
+msgid_plural "%d finished steps may have to be put back, and whoever did them cannot. Look at them in the app."
+msgstr[0] "%d خطوة مكتملة قد تحتاج إلى التراجع عنها، ولا يستطيع من أنجزها ذلك. راجعها في التطبيق."
+msgstr[1] "خطوة مكتملة قد تحتاج إلى التراجع عنها، ولا يستطيع من أنجزها ذلك. راجعها في التطبيق."
+msgstr[2] "خطوتان مكتملتان قد تحتاجان إلى التراجع عنهما، ولا يستطيع من أنجزهما ذلك. راجعهما في التطبيق."
+msgstr[3] "%d خطوات مكتملة قد تحتاج إلى التراجع عنها، ولا يستطيع من أنجزها ذلك. راجعها في التطبيق."
+msgstr[4] "%d خطوة مكتملة قد تحتاج إلى التراجع عنها، ولا يستطيع من أنجزها ذلك. راجعها في التطبيق."
+msgstr[5] "%d خطوة مكتملة قد تحتاج إلى التراجع عنها، ولا يستطيع من أنجزها ذلك. راجعها في التطبيق."

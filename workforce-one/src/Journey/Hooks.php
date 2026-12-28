@@ -27,6 +27,7 @@ final class Hooks
         add_action('admin_post_ews_journey_leave', [$plugin, 'journey_leave_action']);
         add_action('admin_post_ews_journey_told', [$plugin, 'journey_told_action']);
         add_action('admin_post_ews_journey_stay', [$plugin, 'journey_stay_action']);
+        add_action('admin_post_ews_journey_review', [$plugin, 'journey_review_action']);
         add_action('ews_journey_tick', [$plugin, 'journey_tick']);
     }
 }

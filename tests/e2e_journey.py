@@ -105,7 +105,7 @@ def main():
     # ---------------------------------------------------------------- off
     home = adm.req('/app/')[1]
     check('off: no tables, no job, no menu, the address shows the Dashboard', tables() == 0 and cron() == '0' and 'ews_view=journey' not in home and 'wfo-jr' not in page('adm'), (tables(), cron()))
-    check('off: every action refuses', all(who['adm'].req('/wp-admin/admin-post.php', {'action': 'ews_journey_' + a})[0] == 403 for a in ('open', 'leave', 'told', 'stay', 'tick', 'undo', 'skip', 'add', 'day', 'details', 'decline', 'reopen', 'link', 'unlink', 'remind', 'list', 'starter', 'groups')))
+    check('off: every action refuses', all(who['adm'].req('/wp-admin/admin-post.php', {'action': 'ews_journey_' + a})[0] == 403 for a in ('open', 'leave', 'told', 'stay', 'review', 'tick', 'undo', 'skip', 'add', 'day', 'details', 'decline', 'reopen', 'link', 'unlink', 'remind', 'list', 'starter', 'groups')))
     nav = adm.req('/wp-admin/admin.php?page=ews31-navigation')[1]
     check('off: not on View Navigation or Notification Settings', 'Journey' not in clean(nav) and 'journey' not in adm.req('/wp-admin/admin.php?page=ews31-notifications')[1])
 
@@ -408,12 +408,17 @@ def main():
     check('a manager typed by their whole name is found', said(r) == 'opened' and 'Manager: Basma Boss' in clean(P) and 'Sales kit' not in P, r)
     tick()
     # A write that fails half way changes nothing, and what was typed is still there.
+    # One like the department's, added by hand today by the same person: it is not what a failed change wrote, so it stays.
+    act('hr', page('hr', road=X), 'add', title='Sales kit', owner='it', days=2, side='after')
+    P = page('hr', road=X)
+    mine = q("SELECT id FROM {p}ews_journey_steps WHERE journey_id=%d AND title='Sales kit'" % X)
     for what, how in (('ews_journey_steps (journey_id', 'fail'), ('ews_journey_steps (journey_id', 'cut')):
         broken(what, how)
         r = act('hr', P, 'details', name='Rania Half', job_title='Lead', department_id=D['Sales'], manager_ref=ref('pay'))
         broken()
         p1, p2 = page('hr', road=X, j_error='save'), page('hr', road=X)
-        check('the department\'s steps cannot be written (%s): nothing is changed, and nothing typed is lost' % how, said(r) == 'save' and 'value="Rania Half"' in p1 and 'Rnia Declins' in p2 and 'Rania Half' not in p2 and 'Sales kit' not in p2, r)
+        check('the department\'s steps cannot be written (%s): nothing is changed, and nothing typed is lost' % how, said(r) == 'save' and 'value="Rania Half"' in p1 and 'Rnia Declins' in p2 and 'Rania Half' not in p2 and len(mine) == 1 and q("SELECT id FROM {p}ews_journey_steps WHERE journey_id=%d AND title='Sales kit'" % X) == mine, r)
+    php("$wpdb->query(\"DELETE FROM {$p}ews_journey_steps WHERE journey_id=%d AND title='Sales kit'\");" % X)
     r = act('hr', page('hr', road=X), 'details', name='Rania Typed', job_title='Lead', department_id=D['Sales'], manager_ref='Basma Bos')
     p1 = page('hr', road=X, j_error='manager')
     check('a manager not found here either: all of it is still in the form, for this person only', said(r) == 'manager' and all(v in p1 for v in ('value="Rania Typed"', 'value="Lead"', 'value="Basma Bos"')) and 'Rania Typed' not in page('hr', road=X), r)

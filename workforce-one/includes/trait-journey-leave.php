@@ -32,7 +32,7 @@ trait EWS_Journey_Leave_Trait {
      * What a person on the road asks of whoever looks, now: one thing, or that nothing is waiting.
      * @param array<string,mixed> $road journey_for_me() @param bool $ask the archiving was pressed and is asked again
      * @return array{tone:string,title:string,text:string,do:string,step:array<string,mixed>|null,road:array<string,mixed>,rank:int,due:string}
-     *         do: '' | ask | archive | told | tick | add | remind; rank: the lowest comes first
+     *         do: '' | ask | archive | told | tick | add | remind | open; rank: the lowest comes first
      */
     private function journey_next(array $road,$ask=false){
         $today=current_time('Y-m-d');$name=strtok($road['name'],' ')?:$road['name'];$leave=$road['kind']==='leave';$hr=in_array('hr',$road['roles'],true);
@@ -44,6 +44,14 @@ trait EWS_Journey_Leave_Trait {
             if($s['held'] && $s['when']!=='late' && $s['when']!=='today')continue;   // waits for "They have been told"
             // Whoever is not HR: what is theirs. HR: what is due first, whoever has it.
             if(!$first && ($hr || $s['mine']))$first=$s;
+        }
+        if($road['review']){
+            $n=count(array_filter($road['steps'],function($s){return $s['review'];}));
+            return $say('ask',2,
+                /* translators: %s: a first name */
+                sprintf($road['outcome']==='back'?__('%s is active again','workforce-one'):__('%s is staying','workforce-one'),$name),
+                /* translators: %d: how many steps */
+                sprintf(_n('%d step was finished before that. See whether it has to be put back.','%d steps were finished before that. See whether they have to be put back.',$n,'workforce-one'),$n).($road['told']?'':' '.__('They were not told yet, so do not speak to them about it.','workforce-one')),'open');
         }
         if($road['status']!=='open')return $say('ok',9,'','');
         if($leave && $hr && $archive){
@@ -155,36 +163,104 @@ trait EWS_Journey_Leave_Trait {
         $this->journey_go(['road'=>$id,'j_done'=>'told']);
     }
 
-    /** They are staying after all. Whoever was asked for a step hears that it is not needed, without a name. */
+    /**
+     * One at a time for one person: archiving them, keeping them, and moving their last day are read, decided and written under the same lock. Without it,
+     * one in HR could archive while another keeps them, and both would be told that it was done.
+     * @param callable $fn @param mixed $busy what comes back when somebody else is at it for more than a few seconds @return mixed
+     */
+    private function journey_one_at_a_time(int $employee,callable $fn,$busy){ return $this->ews_with_lock('journey_leave_'.$employee,$fn,$busy,5); }
+
+    /** Whether they are active in Employees this moment. */
+    private function journey_is_active(int $employee){
+        $e=$this->services()->employees()->status($employee);
+        return $e && (int)$e->active===1;
+    }
+
+    /** They are staying after all. Whoever was asked for a step hears that it is not needed, and whoever finished one that it may have to be put back; without a name. */
     public function journey_stay_action(){
-        [$me,$road]=$this->journey_hr_road('stay',true,'leave');$id=$road['id'];
-        if(!$road['here'])$this->journey_go(['road'=>$id,'j_error'=>'changed']);
-        if(!$this->journey_store()->close($id,'cancelled','stayed',$this->journey_text('reason',Road::REASON),$me['user'],current_time('mysql')))$this->journey_go(['road'=>$id,'j_error'=>'changed']);
+        [$me,$road]=$this->journey_hr_road('stay',true,'leave');$id=$road['id'];$e=$road['employee'];
+        $rev=absint($_POST['rev']??0);$why=$this->journey_text('reason',Road::REASON); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in journey_hr_road()
+        $ok=$this->journey_one_at_a_time($e,function()use($id,$e,$rev,$why,$me){
+            return $this->journey_is_active($e) && $this->journey_store()->takeBack($id,$rev,'stayed',$why,$me['user'],current_time('mysql'));
+        },false);
+        if(!$ok)$this->journey_go(['road'=>$id,'j_error'=>'changed']);
         $this->audit('journey_declined','journey',$id);
         $this->journey_tell_off();   // when it cannot be sent now, the job sends it
         $this->journey_go(['road'=>$id,'j_done'=>'stays']);
     }
 
-    /**
-     * Archive was pressed on the road: checked before anything is written; anything wrong goes back there and archives nobody. The last day is the
-     * road's, never the post's. @return array{0:int,1:string} the employee, their last day
-     */
-    private function journey_archive_ask(int $id){
-        if(!$this->journey_on())wp_die('Access denied','',['response'=>403]);
-        $road=$this->journey_road($id);
-        if(!$road)$this->journey_go(['j_error'=>$this->journey_read_failed()?'read':'gone']);
-        if($road['kind']!=='leave' || !in_array('hr',$road['roles'],true))wp_die('Access denied','',['response'=>403]);
-        $now=$this->services()->employees()->status($road['employee']);
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in employee_archive()
-        if($road['status']!=='open' || !$now || !(int)$now->active || absint($_POST['rev']??0)!==(int)$road['row']->rev)$this->journey_go(['road'=>$id,'j_error'=>'changed']);
-        if($road['anchor']>current_time('Y-m-d'))$this->journey_go(['road'=>$id,'j_error'=>'early']);
-        return [$road['employee'],$road['anchor']];
+    /** A finished step of a leaving that was taken back: put back, or there is nothing to do. By whoever finished it, or HR. */
+    public function journey_review_action(){
+        [$road,$s]=$this->journey_step_asked('review');
+        if($s['state']==='reviewed')$this->journey_back($road,['j_done'=>'already']);
+        if(!$s['review'])wp_die('Access denied','',['response'=>403]);
+        if(!$this->journey_store()->reviewed($s['id'],mb_substr($this->journey_me()['name'],0,190)))$this->journey_back($road,['j_error'=>'changed']);
+        $this->audit('journey_updated','journey',$road['id'],$this->journey_logged($s));
+        // The last one of whoever is not HR: the page is not theirs any more.
+        $more=array_filter($road['steps'],function($x)use($s){return $x['review'] && $x['id']!==$s['id'];});
+        if(!$more && !$road['hr'])$this->journey_go(['j_done'=>'reviewed']);
+        $this->journey_back($road,['j_done'=>'reviewed']);
     }
 
-    /** After the archiving pressed on the road. @param string|null $error EmployeeService::archive()'s @return string where to go */
-    private function journey_archived(int $road,int $employee,$error){
-        if(!$error)$this->journey_after_status($employee,get_current_user_id());   // when this fails, the job finds them archived and does it
-        return $this->journey_url(['road'=>$road]+($error?['j_error'=>'save']:['j_done'=>'archived']));
+    /**
+     * Archive was pressed on the road (employee_archive(), which checked the permission and the form). Everything is read again under the lock, right before
+     * it is written: a day that moved, or somebody who keeps them, a moment before means that nobody is archived. The last day is the road's, never the
+     * post's. @return string where to go
+     */
+    private function journey_archive(int $id){
+        if(!$this->journey_on())wp_die('Access denied','',['response'=>403]);
+        $road=$this->journey_road($id);
+        if(!$road)return $this->journey_url(['j_error'=>$this->journey_read_failed()?'read':'gone']);
+        if($road['kind']!=='leave' || !in_array('hr',$road['roles'],true))wp_die('Access denied','',['response'=>403]);
+        $e=$road['employee'];$rev=absint($_POST['rev']??0); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in employee_archive()
+        $error=$this->journey_one_at_a_time($e,function()use($id,$e,$rev){
+            $r=$this->journey_store()->get($id);$row=$this->services()->employees()->status($e);
+            if(!$r || (string)$r->status!=='open' || (int)$r->rev!==$rev || (int)$r->employee_id!==$e || !$row || !(int)$row->active)return 'changed';
+            if((string)$r->anchor>current_time('Y-m-d'))return 'early';
+            // And taken for good in the table: should the lock be lost with the connection, whoever has the page as it was is still refused.
+            if(!$this->journey_store()->claim($id,$rev))return 'changed';
+            $done=$this->services()->employees()->archive($e,$row,(string)$r->anchor);
+            if($done['error'])return 'save';
+            $this->journey_after_status($e,get_current_user_id());   // when this fails, the job finds them archived and does it
+            return '';
+        },'changed');
+        return $this->journey_url(['road'=>$id]+($error!==''?['j_error'=>$error]:['j_done'=>'archived']));
+    }
+
+    /**
+     * Someone is saved or archived in Employees itself: with a leaving open it is the same lock, everything is looked at again under it, and the leaving
+     * follows. As always when they have none, or while off.
+     * @param int $was whether they were active as it was read before @param callable $fn the change
+     * @return array{error:?string,notice:string,advance_left:float} error changed: somebody was faster, nothing is written
+     */
+    private function journey_status_change(int $employee,int $was,callable $fn){
+        if(!$this->journey_on())return $fn();
+        $road=$this->journey_store()->openFor('leave',$employee);
+        if(!$road){
+            $r=$fn();
+            if(!$r['error'] && !$was)$this->journey_came_back([$employee],get_current_user_id());
+            return $r;
+        }
+        $changed=['error'=>'changed','notice'=>'','advance_left'=>0.0];
+        return $this->journey_one_at_a_time($employee,function()use($employee,$was,$fn,$road,$changed){
+            $now=$this->journey_store()->openFor('leave',$employee);
+            if(!$now || (int)$now->id!==(int)$road->id || (int)$this->journey_is_active($employee)!==$was)return $changed;
+            $r=$fn();
+            if(!$r['error'])$this->journey_after_status($employee,get_current_user_id());
+            return $r;
+        },$changed);
+    }
+
+    /**
+     * Someone left, every step was done, and now they are active in Employees again: what was taken from them has to be given back. For a month after the
+     * leaving ended; later it is somebody hired again. @param list<int> $employees [] = everyone (the job) @return bool
+     */
+    private function journey_came_back(array $employees,int $by=0){
+        $rows=$this->journey_store()->left(Road::addDays(current_time('Y-m-d'),-31),$employees);$any=false;
+        if(!$rows)return false;
+        $people=$this->people_by_ids(array_map(function($r){return (int)$r->employee_id;},$rows),true);
+        foreach($rows as $r)if(isset($people[(int)$r->employee_id]) && $this->journey_store()->takeBack((int)$r->id,null,'back','',$by,current_time('mysql'))){$this->audit('journey_left','journey',(int)$r->id);$any=true;}
+        return $any;
     }
 
     /**
@@ -208,7 +284,7 @@ trait EWS_Journey_Leave_Trait {
             return $any;
         }
         foreach($store->steps([$id])[$id]??[] as $s)if((string)$s->sys_key==='archive' && (string)$s->state!=='open'){
-            if($store->close($id,'cancelled','back','',$by,$at)){$this->audit('journey_left','journey',$id);$any=true;}
+            if($store->takeBack($id,null,'back','',$by,$at)){$this->audit('journey_left','journey',$id);$any=true;}
         }
         return $any;
     }

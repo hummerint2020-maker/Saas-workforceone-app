@@ -9,7 +9,7 @@ balance; a site that had the journey on before.
 Usage: WP_CLI="wp --path=/path/to/wp" python3 tests/e2e_journey_leave.py <state-dir>
 Needs tests/e2e_setup.php users (admin/admin) at http://127.0.0.1:8080. Wipes the audit log and notifications.
 """
-import datetime, html, json, os, re, shutil, sys, urllib.parse
+import datetime, html, json, os, re, shlex, shutil, subprocess, sys, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from e2e_support import HERE, Session, check, php, q, results, wp  # noqa: E402
@@ -89,6 +89,10 @@ def main():
     count = lambda t, w='1=1': int(q("SELECT COUNT(*) n FROM {p}ews_%s WHERE %s" % (t, w))[0]['n'])
     row = lambda i: q("SELECT status,outcome,anchor,shared_at,rev,open_key FROM {p}ews_journeys WHERE id=%d" % i)[0]
     broken = lambda what='', how='fail': php("update_option('ews_e2e_jr',['%s'=>'%s'],false);" % (how, what) if what else "delete_option('ews_e2e_jr');")
+    def between(text, sql):
+        """Somebody else writes this, once, at that query of the next request."""
+        php("update_option('ews_e2e_jr',['then'=>['%s',str_replace('{p}',$p,\"%s\")]],false);delete_option('ews_e2e_jr_then');" % (text, sql))
+    hit = lambda: php("delete_option('ews_e2e_jr');echo (int)get_option('ews_e2e_jr_then');")
     tick = lambda: php("$wpdb->query(\"DELETE FROM {$p}ews_notifications\");do_action('ews_journey_tick');")
     told = lambda k=None: ([x['message'] for x in q("SELECT message FROM {p}ews_notifications WHERE user_id=%d" % U[k])] if k else sorted(a for a in U if q("SELECT id FROM {p}ews_notifications WHERE user_id=%d" % U[a])))
     emp = lambda k: q("SELECT active,last_working_day FROM {p}ews_employees WHERE id=%d" % E[k])[0]
@@ -109,7 +113,7 @@ def main():
     adm.req('/app/')
     col = q("SHOW COLUMNS FROM {p}ews_journey_steps LIKE 'told_to'")[0]['Type']
     check('on before this release: its tables follow once, and nothing opens', col == 'text' and php("echo get_option('ews_journey_made');") == '2' and count('journeys') == 0, col)
-    check('off: every action refuses, and archiving from the road too', (feature(False), [who['hr'].req('/wp-admin/admin-post.php', {'action': 'ews_journey_' + a})[0] for a in ('leave', 'told', 'stay')])[1] == [403] * 3)
+    check('off: every action refuses, and archiving from the road too', (feature(False), [who['hr'].req('/wp-admin/admin-post.php', {'action': 'ews_journey_' + a})[0] for a in ('leave', 'told', 'stay', 'review')])[1] == [403] * 4)
     feature(True)
 
     # ---------------------------------------------------------------- the list, and a last day
@@ -189,7 +193,10 @@ def main():
     check('nor can they press anything on it, with good nonces: it is not there', [x.get('j_error') for x in r] == ['gone'] * 6 and row(H)['shared_at'] is None and emp('hr2')['active'] == '1', r)
     tick()
     check('they get no message of it, the others in HR do', 'hr2' not in told() and 'hr3' in told(), told())
+    act('boss', page('boss', road=H), 'tick', 'Hand the work over')
     act('hr', page('hr', road=H), 'stay', reason='Changed her mind')
+    check('taken back before she knew, after her manager did a step: the manager is asked to look at it, and still not to speak of it', 'Huda is staying' in hero(page('boss', road=H)) and 'do not speak to them about it' in hero(page('boss', road=H)), hero(page('boss', road=H)))
+    act('boss', page('boss', road=H), 'review')
     check('taken back before she knew: she finds it in Finished neither, and nothing in the audit log', 'Huda' not in inner(page('hr2', j='past')) and 'Huda People' in clean(page('hr', j='past')) and 'not yours' in page('hr2', road=H) and not [x for x in cells('hr2') if ' journey %d ' % H in x], inner(page('hr2', j='past'))[:300])
     php("update_option('ews_journey_groups',['hr'=>['department'=>0,'people'=>[%d]],'it'=>['department'=>0,'people'=>[%d]],'payroll'=>['department'=>0,'people'=>[]]],true);" % (E['hr2'], E['it']))
     check('the only one in HR cannot leave without somebody to take the steps', said(bye('adm', 'hr2', day(5))) == 'no_hr_left')
@@ -248,6 +255,41 @@ def main():
     good = form(page('hr', road=K, ask=1), 'ews31_employee_archive')
     r = [post('hr', {**good, 'rev': 1}).get('j_error'), post('hr3', good)['_st'], post('boss', good)['_st']]
     check('an old page, HR without the permission, the manager: nobody is archived', r[0] == 'changed' and all(x in (403, 500) for x in r[1:]) and emp('kim')['active'] == '1', r)
+    # Two people in HR at the same moment: whoever is second finds what the first one did.
+    lock = 'journey_leave_%d' % E['kim']
+    good = form(page('hr', road=K, ask=1), 'ews31_employee_archive')
+    out = []
+    for name, sql, back in (('the day is moved', "UPDATE {p}ews_journeys SET anchor='%s',rev=rev+1 WHERE id=%d" % (day(9), K), "UPDATE {p}ews_journeys SET anchor='%s',rev=rev-1 WHERE id=%d" % (day(2), K)),
+                            ('they are kept', "UPDATE {p}ews_journeys SET status='cancelled',outcome='stayed',open_key=NULL WHERE id=%d" % K, "UPDATE {p}ews_journeys SET status='open',outcome='',open_key='leave:%d' WHERE id=%d" % (E['kim'], K))):
+        between(lock, sql)
+        r = post('hr', good)
+        out.append((name, hit(), said(r), emp('kim')['active']))
+        php('$wpdb->query(str_replace("{p}",$p,"%s"));' % back)
+    check('archiving, while another in HR moves the day or keeps them: nobody is archived', out == [('the day is moved', '1', 'changed', '1'), ('they are kept', '1', 'changed', '1')], out)
+    P = page('hr3', road=K)
+    out = []
+    for a, extra in (('stay', {}), ('day', {'first_day': day(9)})):
+        between(lock, "UPDATE {p}ews_employees SET active=0 WHERE id=%d" % E['kim'])
+        r = act('hr3', P, a, **extra)
+        out.append((hit(), said(r), row(K)['status'], row(K)['anchor']))
+        php("$wpdb->update($p.'ews_employees',['active'=>1],['id'=>%d]);" % E['kim'])
+    check('keeping them or moving the day, while another archives: refused, the leaving is as it was', out == [('1', 'changed', 'open', day(2))] * 2, out)
+    check('keeping them from an old page: refused', said(post('hr3', {**form(P, 'stay'), 'rev': 1})) == 'changed' and row(K)['status'] == 'open')
+    def while_held(fn):
+        """Somebody else has the lock for longer than anyone waits."""
+        h = subprocess.Popen(shlex.split(os.environ.get('WP_CLI', 'wp')) + ['eval', "$m=new EWS_Manager_V31_1();$r=new ReflectionMethod($m,'ews_with_lock');$r->setAccessible(true);$r->invoke($m,'%s',function(){echo 'in';flush();sleep(8);});" % lock], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        h.stdout.read(2)
+        x = fn()
+        h.wait()
+        return x
+    direct = lambda: who['hr'].req('/wp-admin/admin-post.php', {'action': 'ews31_employee_archive', 'id': E['kim'], 'last_working_day': day(3), '_wpnonce': re.search(r'name="action" value="ews31_employee_archive".{0,400}?name="_wpnonce" value="([^"]+)"', who['hr'].req('/wp-admin/admin.php?page=ews31-employees&s=Karim')[1], re.S).group(1)})[2].get('Location', '')
+    r = [said(while_held(lambda: post('hr', good))), said(while_held(lambda: act('hr3', P, 'stay'))), re.sub(r'.*employee_error=', '', while_held(direct))]
+    check('while somebody else is at it, the road, "They are staying" and Employees wait, and then write nothing', r == ['changed'] * 3 and emp('kim')['active'] == '1' and row(K)['status'] == 'open', r)
+    between(lock, "UPDATE {p}ews_journeys SET status='cancelled',outcome='stayed',open_key=NULL WHERE id=%d" % K)
+    r = direct()
+    n = hit()
+    php('$wpdb->query("UPDATE {$p}ews_journeys SET status=\'open\',outcome=\'\',open_key=\'leave:%d\' WHERE id=%d");' % (E['kim'], K))
+    check('archiving in Employees itself, while another in HR keeps them: nobody is archived, and it is said', n == '1' and 'employee_error=changed' in r and emp('kim')['active'] == '1', (n, r))
     who['kim'].req('/app/')
     broken('AND (s.state=')   # only archived() has this
     r = post('hr', {**good, 'last_working_day': day(-9), 'id': E['other']})
@@ -271,7 +313,9 @@ def main():
     save = lambda k, active, **a: php("$m=new EWS_Manager_V31_1();$c=function($n,...$a)use($m){$r=new ReflectionMethod($m,$n);$r->setAccessible(true);return $r->invoke($m,...$a);};$wpdb->update($p.'ews_employees',['active'=>%d,'last_working_day'=>%s],['id'=>%d]);" % (active, a.get('last', 'null'), E[k]))
     save('kim', 1)
     tick()
-    check('active again in Employees: the leaving ends with it', (row(K)['status'], row(K)['outcome']) == ('cancelled', 'back') and 'Active again' in clean(page('hr', road=K)) and 'wfo-jr' not in page('kim'), row(K))
+    m = {k: told(k) for k in ('hr', 'hr3')}
+    check('they came back: whoever finished a step hears that it may have to be put back, HR also of what the person did', any('you finished may have to be put back' in x for x in m['hr']) and any('whoever did it cannot' in x or 'whoever did them cannot' in x for x in m['hr3']), m)
+    check('active again in Employees: the leaving ends with it', (row(K)['status'], row(K)['outcome']) == ('cancelled', 'back') and 'is active again' in hero(page('hr', road=K)) and 'wfo-jr' not in page('kim'), row(K))
     clock(0)
     r = bye('hr', 'kim', day(3), '1')
     K2 = int(r.get('road', 0))
@@ -308,6 +352,44 @@ def main():
     tick()
     check('and once', told() == [], told())
     check('gone from everyone but HR, the reason too', 'A new offer' in page('hr', road=K3) and all('Karim' not in clean(page(k, road=K3).split('class="wfo-jr"')[-1]) for k in ('it', 'boss')) and 'A new offer' not in page('boss', road=K3) and 'wfo-jr' not in page('kim'))
+    # Every step done, archived, over; and then they come back.
+    r = bye('hr', 'kim', day(0), '1')
+    K6 = int(r.get('road', 0))
+    act('it', page('it', road=K6), 'tick')
+    for t in ('Hand the work over', 'Check the advance', 'Move the work files', 'Design files', 'Experience letter'):
+        act('hr', page('hr', road=K6), 'tick', '"Done: ' + t)
+    r = post('hr', form(page('hr', road=K6, ask=1), 'ews31_employee_archive') or {'action': 'none'})
+    over = (said(r), row(K6)['status'], 'wfo-jr' in page('it') and 'Karim' in inner(page('it')))
+    save('kim', 1), tick()
+    check('a leaving that was finished, and they come back: IT is told and finds its step, HR has all of them', over == ('archived', 'done', False) and (row(K6)['status'], row(K6)['outcome']) == ('cancelled', 'back') and told('it') == ['1 step you finished may have to be put back. Look at it in the app.'] and steps(page('it', road=K6)) == ['Take back the laptop and the access card'] and 'Karim is active again' in hero(page('hr', road=K6)) and '6 steps' in hero(page('hr', road=K6)), (over, row(K6), told('it'), hero(page('hr', road=K6))))
+    php("$wpdb->query(\"UPDATE {$p}ews_journeys SET status='done',outcome='',closed_at='%s 10:00:00' WHERE id=%d\");" % (day(-40), K6))
+    tick()
+    check('hired again after more than a month: that is no coming back', row(K6)['status'] == 'done' and told() == [], (row(K6), told()))
+    php("$wpdb->query(\"DELETE FROM {$p}ews_journeys WHERE id=%d\");$wpdb->query(\"DELETE FROM {$p}ews_journey_steps WHERE journey_id=%d\");" % (K6, K6))
+
+    # Taken back after some of it was done: whoever did it is asked to look at it.
+    r = bye('hr', 'kim', day(1), '1')
+    K5 = int(r.get('road', 0))
+    tick()
+    act('it', page('it', road=K5), 'tick'), act('boss', page('boss', road=K5), 'tick', 'Hand the work over'), act('kim', page('kim'), 'tick', 'Design files')
+    broken('INSERT INTO `' + php('echo $p;') + 'ews_notifications`')
+    act('hr', page('hr', road=K5), 'stay', reason='Stays with us')
+    broken()
+    tick()
+    m = {k: told(k) for k in ('it', 'boss', 'kim', 'pay')}
+    check('taken back after steps were done: whoever did one hears that it may have to be put back, also when it could not be sent at once; no name', m['it'] == m['boss'] == ['1 step you finished may have to be put back. Look at it in the app.'] and m['kim'] == ['1 step that was with you is not needed any more.'] and m['pay'] == ['1 step that was with you is not needed any more.'], m)
+    tick()
+    check('once', told() == [], told())
+    pi, ph = page('it', road=K5), page('hr', road=K5)
+    check('IT finds its own finished step and nothing else, HR all of them', 'Karim is staying' in hero(page('it')) and steps(pi) == ['Take back the laptop and the access card'] and 'Stays with us' not in pi and '3 steps were finished before that' in hero(ph) and 'Stays with us' in ph and form(page('boss'), 'review') is None and steps(page('boss', road=K5)) == ['Hand the work over to a colleague'], (hero(page('it')), steps(pi), hero(ph)))
+    check('payroll, who did nothing, and the person have no page of it', 'not yours to see' in page('pay', road=K5) and 'wfo-jr' not in page('kim', road=K5) and 'wfo-jr' not in page('kim'))
+    sid = int(q("SELECT id FROM {p}ews_journey_steps WHERE journey_id=%d AND owner='it'" % K5)[0]['id'])
+    r = [post('pay', {'action': 'ews_journey_review', 'step': sid, '_wpnonce': nonce('pay', 'ews_journey_review_%d' % sid)}).get('j_error'), said(act('it', pi, 'review')), said(act('it', pi, 'review'))]
+    check('only whoever did it, or HR, says that it was looked at; once', r[0] == 'gone' and r[1] == 'reviewed' and r[2] == 'gone' and 'not yours to see' in page('it', road=K5) and 'looked at by Islam Tech' in step(page('hr', road=K5), 'Take back the laptop') and 'Karim' not in inner(page('it')), r)
+    for t in ('Hand the work over', 'Design files'):
+        act('hr', page('hr', road=K5), 'review', t)
+    check('all of it looked at: it is off the road, and stays in Finished', 'Karim is staying' not in page('hr') and 'road=%d' % K5 not in page('hr') and 'Karim Leaves' in inner(page('hr', j='past')) and 'wfo-jr' not in page('boss'), inner(page('hr'))[:300])
+    php("$wpdb->query(\"DELETE FROM {$p}ews_journeys WHERE id=%d\");$wpdb->query(\"DELETE FROM {$p}ews_journey_steps WHERE journey_id=%d\");" % (K5, K5))
     php("$wpdb->query(\"UPDATE {$p}ews_journeys SET closed_at='%s 10:00:00' WHERE id=%d\");do_action('ews_privacy_cleanup');" % (day(-179), K3))
     kept = count('journeys', 'id=%d' % K3)
     php("$wpdb->query(\"UPDATE {$p}ews_journeys SET closed_at='%s 10:00:00' WHERE id=%d\");do_action('ews_privacy_cleanup');" % (day(-186), K3))

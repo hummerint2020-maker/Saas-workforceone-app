@@ -104,6 +104,7 @@ trait EWS_Journey_Trait {
         $subs=$all?$this->journey_substitutes():[];
         $ok=in_array($me['employee'],$all,true);
         foreach($all as $m)$ok=$ok || ($subs[$m]??0)===$me['employee'];
+        $ok=$ok || $this->journey_store()->toReview($uid,$me['employee']);   // what they finished for someone who is staying after all
         return $this->journey_allowed_memo[$uid]=$ok;
     }
 
@@ -185,7 +186,7 @@ trait EWS_Journey_Trait {
                     'done_at'=>(string)$s->done_at,'note'=>(string)$s->note,'nudged'=>(string)$s->nudged_on===$today,'told'=>$told,'told_today'=>$told && substr((string)$s->told_at,0,10)===$today,'told_was'=>[(string)$s->told_to,$s->told_at===null?null:(string)$s->told_at],
                     'untold'=>$s->told_at===null || $un['new'],'un'=>$un,'asked_by'=>$s->told_at===null?(int)$s->asked_by:0,'reminded_was'=>[$s->reminded_due===null?null:(string)$s->reminded_due,(int)$s->reminded_stage],
                     'stage'=>Road::stage($due,$today,$told && $s->reminded_due!==null?(string)$s->reminded_due:null,(int)$s->reminded_stage,$days,$holidays)];
-                if($x['state']==='open'){$road['open']++;if($x['when']==='late')$road['late']++;}elseif($x['state']==='done')$road['done']++;
+                if($x['state']==='open'){$road['open']++;if($x['when']==='late')$road['late']++;}elseif($x['state']!=='skipped')$road['done']++;
                 $road['steps'][]=$x;
             }
             usort($road['steps'],function($a,$b){return [$a['due'],$a['id']]<=>[$b['due'],$b['id']];});
@@ -199,10 +200,14 @@ trait EWS_Journey_Trait {
         $me=$this->journey_me();
         $roles=Road::roles($me,['manager'=>$road['manager'],'substitute'=>$road['substitute'],'employee'=>$road['employee'],'kind'=>$road['kind'],'told'=>$road['told'],'user'=>$road['user']]);
         $hr=in_array('hr',$roles,true);$leave=$road['kind']==='leave';   // HR of this person: never of oneself when it is a leaving
-        if(!$roles || ($leave && $road['status']==='cancelled' && !$hr))return null;
-        $open=$road['status']==='open';$steps=[];
+        // Taken back: HR's only, and of the others, whoever finished a step of it sees that one, to put it back. Never the person themselves.
+        $back=$leave && $road['status']==='cancelled' && in_array($road['outcome'],['stayed','back'],true);
+        if($back && !$hr && !Road::self($me,['employee'=>$road['employee'],'user'=>$road['user']]))$roles=['doer'];
+        elseif(!$roles || ($leave && $road['status']==='cancelled' && !$hr))return null;
+        $open=$road['status']==='open';$steps=[];$road['review']=false;
         foreach($road['steps'] as $s){
-            if(!Road::sees($roles,$s['owner'],$s['owes'],$me['employee']))continue;
+            if($roles===['doer']?!in_array($s['state'],['done','reviewed'],true) || $s['system']!=='' || $s['done_by']!==$me['user']:!Road::sees($roles,$s['owner'],$s['owes'],$me['employee']))continue;
+            $s['review']=$back && $s['state']==='done' && $s['system']==='';$road['review']=$road['review'] || $s['review'];
             // Asked of me: by name, or HR's while I am HR (also an administrator without an employee record).
             $s['mine']=$s['state']==='open' && (($me['employee'] && in_array($me['employee'],$s['owes']['to'],true)) || ($hr && $s['owes']['as']==='hr'));
             $s['tick']=$open && $s['state']==='open' && Road::ticks($roles,$s['system'],$s['owes'],$me['employee']);
@@ -214,11 +219,12 @@ trait EWS_Journey_Trait {
         if(!$road['full']){
             $road['open']=$road['done']=$road['late']=0;   // the others: their own steps, in numbers too
             foreach($steps as &$s){
-                $s['note']='';
-                if($s['state']==='open'){$road['open']++;if($s['when']==='late')$road['late']++;}elseif($s['state']==='done')$road['done']++;
+                if($s['state']==='skipped')$s['note']='';
+                if($s['state']==='open'){$road['open']++;if($s['when']==='late')$road['late']++;}elseif($s['state']!=='skipped')$road['done']++;
             }
             unset($s);
         }
+        if($roles===['doer'] && !$road['review'])return null;   // all of theirs looked at
         return ['roles'=>$roles,'hr'=>$hr,'steps'=>$steps]+$road;
     }
 
@@ -283,7 +289,7 @@ trait EWS_Journey_Trait {
             'day'=>__('The first day was changed, and every open step moved with it.','workforce-one'),'details'=>__('Their details were changed.','workforce-one'),'details_steps'=>__('Their details were changed, and the steps of their new department were added.','workforce-one'),'declined'=>__('Taken off the road. Nobody is asked for anything about them any more.','workforce-one'),
             'unlinked'=>__('Taken back: they are not in Employees yet.','workforce-one'),'reopened'=>__('Back on the road.','workforce-one'),'linked'=>__('They are in Employees now.','workforce-one'),'reminded'=>__('Reminded.','workforce-one'),
             'leaving'=>__('The steps of the leaving are open.','workforce-one'),'told'=>__('Done. Everyone who has a step will hear of it in a few minutes.','workforce-one'),'stays'=>__('They are staying. Nobody is asked for anything any more.','workforce-one'),
-            'last_day'=>__('The last day was changed, and every open step moved with it.','workforce-one'),'archived'=>__('Archived. They can no longer open the app.','workforce-one'),'saved'=>__('Saved.','workforce-one'),'deleted'=>__('Deleted.','workforce-one')];
+            'last_day'=>__('The last day was changed, and every open step moved with it.','workforce-one'),'archived'=>__('Archived. They can no longer open the app.','workforce-one'),'reviewed'=>__('Noted.','workforce-one'),'saved'=>__('Saved.','workforce-one'),'deleted'=>__('Deleted.','workforce-one')];
         $errors=['gone'=>__('This was not found, or it is not yours to see.','workforce-one'),'read'=>__('It could not be read right now. Please try again.','workforce-one'),'save'=>__('It could not be saved. Nothing was changed. Please try again.','workforce-one'),
             'changed'=>__('Someone changed this in the meantime. Look at it again, then try once more.','workforce-one'),'name'=>__('Write their name.','workforce-one'),'title'=>__('Write the step.','workforce-one'),
             'date'=>__('Choose a first day between a month ago and a year from now.','workforce-one'),'department'=>__('Choose a department from the list.','workforce-one'),'manager'=>__('Choose the manager from the list.','workforce-one'),
@@ -321,16 +327,20 @@ trait EWS_Journey_Trait {
     /** The one thing to do now, everyone on the road, and what is asked of whoever looks. */
     private function journey_home_page(array $base){
         $me=$base['me'];$rows=$this->journey_store()->open(self::$journey_most);
+        // And the leavings that were taken back while a finished step of them is still to be looked at: HR all of them, the others what they finished.
+        if($rows!==null)$rows=array_merge($rows,(array)$this->journey_store()->toReview($me['hr']?0:$me['user'],$me['employee']));
         $built=$rows===null?null:$this->journey_build($rows);
         if($built===null){$base['notice']=['type'=>'error','text'=>__('It could not be read right now. Please try again.','workforce-one')];$built=[];}
         $people=[];$mine=[];$others=[];$own=[];$where=[];$next=null;
         foreach($built as $b){
             $r=$this->journey_for_me($b);
             if(!$r)continue;
+            if($r['status']!=='open' && !$r['review'])continue;   // taken back, and all of it looked at
             if($r['roles']===['employee'])$own[$r['kind']]=$r;
             $n=$this->journey_next($r);$key=[$n['rank'],$n['due'],$r['id']];
             if(!$next || $key<$next[0])$next=[$key,$n];
             $people[]=['road'=>$r,'chip'=>$this->journey_chip($r)];
+            if($r['status']!=='open')continue;   // nothing of it is asked of anyone any more
             foreach($r['steps'] as $s){
                 if($s['state']!=='open')continue;
                 $s['who']=['name'=>$r['name'],'url'=>$r['url'],'anchor'=>$r['anchor'],'job'=>$r['job'],'own'=>$r['employee'] && $r['employee']===$me['employee']];
@@ -354,6 +364,7 @@ trait EWS_Journey_Trait {
     /** What stands beside a name in the list: ok | ask | late and its words. @return array{0:string,1:string} */
     private function journey_chip(array $r){
         $today=current_time('Y-m-d');
+        if($r['review'])return ['ask',__('To look at','workforce-one')];
         if($r['kind']==='leave' && $r['hr'] && $r['here'] && $today>$r['anchor'])return ['late',__('Not archived','workforce-one')];
         if($r['kind']==='leave' && $r['full'] && !$r['told'])return ['ask',__('Not told yet','workforce-one')];
         /* translators: %d: steps */
@@ -390,6 +401,7 @@ trait EWS_Journey_Trait {
                 $u=(int)$l->user_id;
                 if(!isset($names[$u])){$w=$u?get_userdata($u):null;$names[$u]=$w?(string)$w->display_name:__('The plugin','workforce-one');}
                 $d=(string)$l->details;
+                if($leave && (string)$l->action==='journey_updated' && $d!=='')$l->action='journey_reviewed';   // the log's own word is the same, on purpose
                 $log[]=['what'=>$labels[(string)$l->action]??(string)$l->action,'details'=>(string)$l->action==='journey_details_changed'?strtr($d,$fields):($titles[$d]??$d),'by'=>$names[$u],'at'=>date_i18n('j M, g:i a',strtotime((string)$l->created_at))];
             }
         }
@@ -404,7 +416,7 @@ trait EWS_Journey_Trait {
 
     /** @return array<string,string> */
     private function journey_log_labels($kind='join'){
-        $leave=['journey_opened'=>__('Last day written','workforce-one'),'journey_updated'=>__('They were told','workforce-one'),'journey_day_changed'=>__('Last day changed','workforce-one'),'journey_declined'=>__('They are staying','workforce-one'),'journey_left'=>__('Active again in Employees','workforce-one')];
+        $leave=['journey_opened'=>__('Last day written','workforce-one'),'journey_updated'=>__('They were told','workforce-one'),'journey_day_changed'=>__('Last day changed','workforce-one'),'journey_declined'=>__('They are staying','workforce-one'),'journey_left'=>__('Active again in Employees','workforce-one'),'journey_reviewed'=>__('Looked at after the leaving was taken back','workforce-one')];
         return ($kind==='leave'?$leave:[])+['journey_opened'=>__('Put on the road','workforce-one'),'journey_step_done'=>__('Done','workforce-one'),'journey_step_undone'=>__('Opened again','workforce-one'),'journey_step_skipped'=>__('Not needed','workforce-one'),
             'journey_step_added'=>__('Step added','workforce-one'),'journey_day_changed'=>__('First day changed','workforce-one'),'journey_details_changed'=>__('Details changed','workforce-one'),'journey_declined'=>__('They declined','workforce-one'),'journey_reopened'=>__('Back on the road','workforce-one'),
             'journey_linked'=>__('Added to Employees','workforce-one'),'journey_unlinked'=>__('Not them after all','workforce-one'),'journey_done'=>__('Everything is done','workforce-one'),'journey_reminded'=>__('Reminded','workforce-one'),'journey_left'=>__('Left before the end','workforce-one')];
@@ -660,8 +672,6 @@ trait EWS_Journey_Trait {
     public function journey_day_action(){
         [$me,$road]=$this->journey_hr_road('day',true,'');$id=$road['id'];$day=$this->journey_text('first_day',10);$today=current_time('Y-m-d');$leave=$road['kind']==='leave';
         if($leave){
-            // Only the plan. Once they are archived, their last day is the one in Employees.
-            if(!$road['here'])$this->journey_go(['road'=>$id,'j_error'=>'changed']);
             if(!Road::lastDayOk($day,$today,$this->journey_hired($this->people_by_ids([$road['employee']])[$road['employee']]??null)))$this->journey_go(['road'=>$id,'j_error'=>'last']);
         }elseif($road['employee'] && !$me['employees'])$this->journey_go(['road'=>$id,'j_error'=>'employees_only']);
         if(!$leave && !Road::dayOk($day,$today))$this->journey_go(['road'=>$id,'j_error'=>'date']);
@@ -669,7 +679,10 @@ trait EWS_Journey_Trait {
         if(absint($_POST['rev']??0)!==(int)$road['row']->rev)$this->journey_go(['road'=>$id,'j_error'=>'changed']); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in journey_hr_road()
         // In Employees, the hiring date is the day it counts from: written there first. Without the second write the job brings the road after it.
         if(!$leave && $road['employee'] && $this->services()->employeeDetails()->save($road['employee'],['hire_date'=>$day],$this->journey_latest_day())!==null)$this->journey_go(['road'=>$id,'j_error'=>'save']);
-        if(!$this->journey_store()->setDay($id,(int)$road['row']->rev,$day,$today,$me['user']) && ($leave || !$road['employee']))$this->journey_go(['road'=>$id,'j_error'=>'changed']);
+        $set=function()use($id,$road,$day,$today,$me){return $this->journey_store()->setDay($id,(int)$road['row']->rev,$day,$today,$me['user']);};
+        // A last day is only the plan. Once they are archived it is the one in Employees: looked at under the lock the archiving takes.
+        $saved=$leave?$this->journey_one_at_a_time($road['employee'],function()use($road,$set){return $this->journey_is_active($road['employee']) && $set();},false):$set();
+        if(!$saved && ($leave || !$road['employee']))$this->journey_go(['road'=>$id,'j_error'=>'changed']);
         $this->audit('journey_day_changed','journey',$id,$leave?'':$road['anchor'].' → '.$day);
         $this->journey_go(['road'=>$id,'j_done'=>$leave?'last_day':'day']);
     }

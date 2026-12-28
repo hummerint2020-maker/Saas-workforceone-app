@@ -205,3 +205,18 @@ Files: `includes/trait-journey-leave.php` (new), the journey's traits, rules, st
    about it" went away with their last step. 9. A column that could not be changed counted as changed. 10. Five checks proved less than they said.
 
 **Known and left:** whoever may read the audit log can see that a road was opened without its day, so that somebody, unnamed, is leaving.
+
+**A review from outside (relayed by the owner, 2026-12-28): three findings, all confirmed and fixed**
+1. Archiving, keeping someone and moving their last day could cross when two in HR pressed at the same moment. Now they are one at a time for one person (a
+   lock), read again under it right before the write, and the page's version is taken for good before the archiving. Archiving in Employees itself too, while a
+   leaving is open; whoever is second is told that somebody was faster, and nothing is written.
+2. When a leaving is taken back, whoever had finished a step of it hears that it may have to be put back, without a name, and finds that step in the app with a
+   button for "put back, or nothing to do". HR has all of them until the last is looked at. The same when someone is archived with every step done and is active
+   again within a month.
+3. From 3.31.222: after a lost connection, "Edit their details" took back its new steps by their titles, so one like them added by hand that day went too. By
+   their numbers now.
+
+Those fixes were reviewed as well (read-only): seven findings, all fixed: the case of every step done was missing at first, archiving in Employees took the lock
+and looked at nothing under it, the manager of someone who was never told lost the "do not speak to them about it", steps done by the person or by somebody who
+is gone were announced to nobody, the page stayed open to whoever had looked at everything, a second guard for a lost lock, and tests that proved too little.
+A leaving that ended because the person came back is deleted after six months too, like one that was taken back.

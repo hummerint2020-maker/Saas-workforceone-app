@@ -9,6 +9,9 @@ if (!defined('ABSPATH')) exit;
  */
 interface JourneyStore
 {
+    /** In reminded_stage of a finished step whose leaving was taken back: whoever finished it is still to be told. */
+    public const TO_TELL = 9;
+
     /** Makes the tables. @return bool they are there */
     public function ensureSchema(): bool;
 
@@ -100,11 +103,27 @@ interface JourneyStore
     /** They are archived in Employees: that step closes. Later once more only to say who it was. @param int $by 0 = the job found it so */
     public function archived(int $id, int $by, string $name, string $now): bool;
 
+    /** Takes the leaving for archiving: whoever else still has the page as it was before (the same rev) is refused from here on. */
+    public function claim(int $id, int $rev): bool;
+
+    /** Leavings that were finished since a time, the latest first: someone of them who is active again came back. @param list<int> $employeeIds [] = everyone's @return object[]|null id, employee_id */
+    public function left(string $since, array $employeeIds): ?array;
+
+    /** A leaving ends: they stay, or are active again (then also one that was finished). @param int|null $rev as it was shown, null = whatever it is @param string $outcome stayed | back */
+    public function takeBack(int $id, ?int $rev, string $outcome, string $reason, int $by, string $now): bool;
+
     /**
-     * The open steps of leavings that were taken back whose people have not heard of that yet, locked until the end of the transaction: told_to is kept until
-     * they have, then emptied. @return object[]|null id, told_to, told_at, closed_by (a user)
+     * The steps of leavings that were taken back whose people have not heard of that yet, locked until the end of the transaction: open ones by whoever was
+     * told of them (told_to, emptied once they have), finished ones by whoever finished them (a mark, cleared by reminded()).
+     * @return object[]|null id, state, told_to, told_at, done_by and closed_by (users), employee_id, reminded_due
      */
     public function takenBack(): ?array;
+
+    /** Leavings that were taken back with a finished step nobody has looked at since. @param int $user finished by this user, 0 = by anyone @param int $not nor about this employee: themselves @return object[]|null */
+    public function toReview(int $user, int $not): ?array;
+
+    /** Someone looked at a finished step of a leaving that was taken back: put back, or nothing to do. @param string $name who */
+    public function reviewed(int $id, string $name): bool;
 
     /** The leavings of these employees they were not told of, open or not. @param list<int> $employeeIds @return object[]|null id */
     public function about(array $employeeIds): ?array;

@@ -28,6 +28,7 @@ trait EWS_Journey_Tick_Trait {
         $this->ews_with_lock('journey_tick',function(){
             $roads=$this->journey_open_roads();
             if($roads && $this->journey_follow($roads))$roads=$this->journey_open_roads();
+            $this->journey_came_back([]);
             $this->journey_tell_off();   // also of one that ended a moment ago
             if(!$roads)return;
             if($this->journey_tell_new($roads))$roads=$this->journey_open_roads();   // what it told is not reminded about again below
@@ -203,22 +204,40 @@ trait EWS_Journey_Tick_Trait {
     }
 
     /**
-     * Leavings that were taken back, by HR or because the person is active again in Employees: whoever was told of an open step hears once that it is not
-     * needed, except whoever took it back. Their names stay on the step until this is sent, so the job sends what could not be sent at once.
+     * Leavings that were taken back, by HR or because the person is active again in Employees. Whoever was told of an open step hears once that it is not
+     * needed; whoever finished one, that it may have to be put back (a door card taken, an account closed). Except whoever took it back. The marks stay on
+     * the steps until this is sent, so the job sends what could not be sent at once.
      */
     private function journey_tell_off(){
         return $this->journey_send(function($store,&$undo){
             $rows=$store->takenBack();
             if($rows===null)return null;
             if(!$rows)return [];
-            $undo=function()use($store,$rows){foreach($rows as $r)$store->told([(int)$r->id],(string)$r->told_to,$r->told_at===null?null:(string)$r->told_at);};
-            $n=[];
-            foreach($rows as $r)foreach(array_filter(array_map('intval',explode(',',(string)$r->told_to))) as $e)$n[$e][(int)$r->closed_by]=($n[$e][(int)$r->closed_by]??0)+1;
-            return $store->told(array_map(function($r){return (int)$r->id;},$rows),'',null)?$n:null;
-        },function($uid,$by){
-            unset($by[$uid]);$c=(int)array_sum($by);
+            $open=array_filter($rows,function($r){return (string)$r->state==='open';});$done=array_filter($rows,function($r){return (string)$r->state!=='open';});
+            $ids=function(array $l){return array_values(array_map(function($r){return (int)$r->id;},$l));};
+            $undo=function()use($store,$open,$done){
+                foreach($open as $r)$store->told([(int)$r->id],(string)$r->told_to,$r->told_at===null?null:(string)$r->told_at);
+                foreach($done as $r)$store->reminded([(int)$r->id],$r->reminded_due===null?null:(string)$r->reminded_due,$store::TO_TELL);
+            };
+            $hr=$this->journey_group_people()['hr'];$n=[];$add=function($e,$k,$by)use(&$n){$n[$e][$k][$by]=($n[$e][$k][$by]??0)+1;};
+            foreach($open as $r)foreach(array_filter(array_map('intval',explode(',',(string)$r->told_to))) as $e)$add($e,'off',(int)$r->closed_by);
+            foreach($done as $r){
+                $e=$this->people_employee_by_user((int)$r->done_by);$e=$e?(int)$e->id:0;
+                // Done by the person themselves, or by someone who is gone: HR's to look at.
+                if($e && $e!==(int)$r->employee_id)$add($e,'redo',(int)$r->closed_by);
+                else foreach($hr as $h)if($h!==(int)$r->employee_id)$add($h,'left',(int)$r->closed_by);
+            }
+            return (!$open || $store->told($ids($open),'',null)) && (!$done || $store->reminded($ids($done),null,0))?$n:null;
+        },function($uid,$c){
+            $t=[];
+            foreach(['off','redo','left'] as $k){unset($c[$k][$uid]);$c[$k]=(int)array_sum($c[$k]??[]);}
             /* translators: %d: how many steps */
-            return $c?[__('Employee journey','workforce-one'),sprintf(_n('%d step that was with you is not needed any more.','%d steps that were with you are not needed any more.',$c,'workforce-one'),$c)]:null;
+            if($c['off'])$t[]=sprintf(_n('%d step that was with you is not needed any more.','%d steps that were with you are not needed any more.',$c['off'],'workforce-one'),$c['off']);
+            /* translators: %d: how many steps */
+            if($c['redo'])$t[]=sprintf(_n('%d step you finished may have to be put back. Look at it in the app.','%d steps you finished may have to be put back. Look at them in the app.',$c['redo'],'workforce-one'),$c['redo']);
+            /* translators: %d: how many steps */
+            if($c['left'])$t[]=sprintf(_n('%d finished step may have to be put back, and whoever did it cannot. Look at it in the app.','%d finished steps may have to be put back, and whoever did them cannot. Look at them in the app.',$c['left'],'workforce-one'),$c['left']);
+            return $t?[__('Employee journey','workforce-one'),implode(' ',$t)]:null;
         });
     }
 

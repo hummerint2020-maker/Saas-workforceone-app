@@ -189,12 +189,17 @@ KEY journey (journey_id,state)
             return false;
         }
         $ok = $n !== false;
-        foreach ($ok ? $steps : [] as $s) $ok = $ok && $this->db->query($this->db->prepare("INSERT INTO {$this->s} (journey_id,title,owner,day_offset,floor_on,asked_by) VALUES (%d,%s,%s,%d,%s,%d)", $id, $s['title'], $s['owner'], $s['day_offset'], $today, $by)) === 1;
+        $new = [];
+        foreach ($ok ? $steps : [] as $s) {
+            $ok = $ok && $this->db->query($this->db->prepare("INSERT INTO {$this->s} (journey_id,title,owner,day_offset,floor_on,asked_by) VALUES (%d,%s,%s,%d,%s,%d)", $id, $s['title'], $s['owner'], $s['day_offset'], $today, $by)) === 1;
+            if ($ok) $new[] = (int) $this->db->insert_id;
+        }
         if ($ok && $this->commit()) return true;
         $this->rollback();
-        // The connection was lost on the way: what followed it was kept without what was before. The steps only came with the change, so they go with it.
-        $now = $this->get($id);
-        if ($now && (int) $now->rev === $rev) $this->db->query($this->db->prepare("DELETE FROM {$this->s} WHERE journey_id=%d AND state='open' AND told_at IS NULL AND asked_by=%d AND floor_on=%s AND title IN (" . (implode(',', array_fill(0, count($steps), '%s')) ?: "''") . ')', array_merge([$id, $by, $today], array_column($steps, 'title'))));
+        // The connection was lost on the way: what followed it was kept without what was before. The steps only came with the change, so they go with it:
+        // these very ones, by their numbers. One like them, added by hand a moment ago, stays.
+        $now = $new ? $this->get($id) : null;
+        if ($now && (int) $now->rev === $rev) $this->db->query($this->db->prepare("DELETE FROM {$this->s} WHERE journey_id=%d AND id IN (" . implode(',', array_fill(0, count($new), '%d')) . ')', array_merge([$id], $new)));
         return null;
     }
 
@@ -234,7 +239,7 @@ KEY journey (journey_id,state)
 
     public function purgeDeclined(string $before): int
     {
-        return (int) $this->db->query($this->db->prepare("DELETE r,s FROM {$this->r} r LEFT JOIN {$this->s} s ON s.journey_id=r.id WHERE r.status='cancelled' AND r.outcome IN ('declined','stayed') AND r.closed_at<%s", $before));
+        return (int) $this->db->query($this->db->prepare("DELETE r,s FROM {$this->r} r LEFT JOIN {$this->s} s ON s.journey_id=r.id WHERE r.status='cancelled' AND r.outcome IN ('declined','stayed','back') AND r.closed_at<%s", $before));
     }
 
     /* ---------------------------------------------------------------- the leaving */
@@ -255,10 +260,41 @@ KEY journey (journey_id,state)
             WHERE r.id=%d AND r.kind='leave' AND r.status='open' AND s.sys_key='archive' AND (s.state='open' OR (s.done_by=0 AND %d>0))", $by, $name, $now, $id, $by));
     }
 
+    public function claim(int $id, int $rev): bool
+    {
+        return $this->wrote($this->db->prepare("UPDATE {$this->r} SET rev=rev+1 WHERE id=%d AND rev=%d AND kind='leave' AND status='open'", $id, $rev));
+    }
+
+    public function left(string $since, array $employeeIds): ?array
+    {
+        $ids = $this->ids($employeeIds);
+        return $this->rows($this->db->prepare("SELECT id,employee_id FROM {$this->r} WHERE kind='leave' AND status='done' AND closed_at>=%s" . ($ids ? ' AND employee_id IN (' . implode(',', $ids) . ')' : '') . ' ORDER BY id DESC LIMIT 500', $since));
+    }
+
+    public function takeBack(int $id, ?int $rev, string $outcome, string $reason, int $by, string $now): bool
+    {
+        // One statement: the end of the leaving, and the mark that whoever finished a step of it is still to be told.
+        return $this->wrote($this->db->prepare("UPDATE {$this->r} r LEFT JOIN {$this->s} s ON s.journey_id=r.id AND s.state='done' AND s.sys_key=''
+            SET r.status='cancelled',r.outcome=%s,r.reason=%s,r.open_key=NULL,r.closed_by=%d,r.closed_at=%s,r.rev=r.rev+1,s.reminded_stage=%d
+            WHERE r.id=%d AND r.kind='leave' AND r.status IN (" . ($outcome === 'back' ? "'open','done'" : "'open'") . ')' . ($rev === null ? '' : ' AND r.rev=%d'), ...array_merge([$outcome, $reason, $by, $now, self::TO_TELL, $id], $rev === null ? [] : [$rev])));
+    }
+
     public function takenBack(): ?array
     {
-        return $this->rows("SELECT s.id,s.told_to,s.told_at,r.closed_by FROM {$this->s} s JOIN {$this->r} r ON r.id=s.journey_id
-            WHERE r.kind='leave' AND r.status='cancelled' AND r.outcome IN ('stayed','back') AND s.state='open' AND s.told_to<>'' ORDER BY s.id LIMIT 500 FOR UPDATE");
+        return $this->rows($this->db->prepare("SELECT s.id,s.state,s.told_to,s.told_at,s.done_by,s.reminded_due,r.closed_by,r.employee_id FROM {$this->s} s JOIN {$this->r} r ON r.id=s.journey_id
+            WHERE r.kind='leave' AND r.status='cancelled' AND r.outcome IN ('stayed','back') AND ((s.state='open' AND s.told_to<>'') OR (s.state='done' AND s.reminded_stage=%d)) ORDER BY s.id LIMIT 500 FOR UPDATE", self::TO_TELL));
+    }
+
+    public function toReview(int $user, int $not): ?array
+    {
+        return $this->rows("SELECT r.* FROM {$this->r} r WHERE r.kind='leave' AND r.status='cancelled' AND r.outcome IN ('stayed','back') AND r.employee_id<>" . $not . "
+            AND EXISTS (SELECT 1 FROM {$this->s} s WHERE s.journey_id=r.id AND s.state='done' AND s.sys_key=''" . ($user ? ' AND s.done_by=' . $user : '') . ') ORDER BY r.closed_at,r.id LIMIT 100');
+    }
+
+    public function reviewed(int $id, string $name): bool
+    {
+        return $this->wrote($this->db->prepare("UPDATE {$this->s} s JOIN {$this->r} r ON r.id=s.journey_id SET s.state='reviewed',s.note=%s,s.reminded_stage=0
+            WHERE s.id=%d AND s.state='done' AND s.sys_key='' AND r.kind='leave' AND r.status='cancelled'", $name, $id));
     }
 
     public function about(array $employeeIds): ?array
