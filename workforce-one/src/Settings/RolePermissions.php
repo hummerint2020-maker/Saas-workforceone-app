@@ -14,6 +14,8 @@ if (!defined('ABSPATH')) exit;
 final class RolePermissions
 {
     public const MANAGE_ROLES = 'ews_manage_roles';
+    /** How many refused permissions the address after a save names. */
+    public const PACK = 20;
 
     /**
      * @param mixed $posted roles[slug][cap] checkboxes
@@ -57,5 +59,127 @@ final class RolePermissions
         if (!$held) return false;
         foreach ($held as $role) if (!empty($matrix[$role][self::MANAGE_ROLES])) return false;
         return true;
+    }
+
+    /**
+     * The site's roles with the matrix applied: on = true, off = removed (never stored as false). Only roles that exist.
+     * @param array<string, mixed> $roles the site's roles, as WordPress stores them
+     * @param array<string, array<string, bool>> $matrix
+     * @return array<string, mixed>
+     */
+    public static function applied(array $roles, array $matrix): array
+    {
+        foreach ($matrix as $slug => $caps) {
+            if (!isset($roles[$slug])) continue;
+            $held = (array) ($roles[$slug]['capabilities'] ?? []);
+            foreach ($caps as $cap => $on) {
+                if ($on) $held[$cap] = true;
+                else unset($held[$cap]);
+            }
+            $roles[$slug]['capabilities'] = $held;
+        }
+        return $roles;
+    }
+
+    /**
+     * What the roles do not hold as the matrix says. A role that does not exist is left out: an administrator may have deleted it.
+     * @param array<string, array<string, bool>> $matrix
+     * @param array<string, mixed> $roles
+     * @return array<string, list<string>> role => permissions
+     */
+    public static function differences(array $matrix, array $roles): array
+    {
+        $out = [];
+        foreach ($matrix as $slug => $caps) {
+            if (!isset($roles[$slug])) continue;
+            $held = (array) ($roles[$slug]['capabilities'] ?? []);
+            foreach ($caps as $cap => $on) if (!empty($held[$cap]) !== (bool) $on) $out[$slug][] = (string) $cap;
+        }
+        return $out;
+    }
+
+    /**
+     * What a save did not change: as differences(), and for a role that does not exist the boxes the person changed.
+     * @param array<string, array<string, bool>> $matrix
+     * @param array<string, array<string, bool>> $before the matrix as the page showed it
+     * @param array<string, mixed> $roles after the save
+     * @return array<string, list<string>>
+     */
+    public static function refused(array $matrix, array $before, array $roles): array
+    {
+        $out = self::differences($matrix, $roles);
+        foreach ($matrix as $slug => $caps) {
+            if (isset($roles[$slug])) continue;
+            foreach ($caps as $cap => $on) if (!empty($before[$slug][$cap]) !== (bool) $on) $out[$slug][] = (string) $cap;
+        }
+        return $out;
+    }
+
+    /**
+     * What to remember: a permission that was refused stays as it was (what the role holds; for a missing role, what the page showed).
+     * @param array<string, array<string, bool>> $matrix
+     * @param array<string, list<string>> $refused from refused()
+     * @return array<string, array<string, bool>>
+     */
+    public static function remembered(array $matrix, array $refused): array
+    {
+        foreach ($refused as $slug => $caps) foreach ($caps as $cap) $matrix[$slug][$cap] = !$matrix[$slug][$cap];
+        return $matrix;
+    }
+
+    /**
+     * Only the permissions on the page.
+     * @param array<string, list<string>> $list
+     * @param array<string, string> $permissions
+     * @return array<string, list<string>>
+     */
+    public static function shown(array $list, array $permissions): array
+    {
+        return array_filter(array_map(function ($caps) use ($permissions) {
+            return array_values(array_filter($caps, function ($cap) use ($permissions) { return isset($permissions[$cap]); }));
+        }, $list));
+    }
+
+    /**
+     * "role.permission,..." for the address after a save, and back: only roles and permissions that exist.
+     * @param array<string, list<string>> $list
+     */
+    public static function pack(array $list, int $max = self::PACK): string
+    {
+        $out = [];
+        foreach ($list as $slug => $caps) foreach ($caps as $cap) $out[] = $slug . '.' . $cap;
+        return implode(',', array_slice($out, 0, $max));
+    }
+
+    /**
+     * @param array<string, array{name:string}> $roles
+     * @param array<string, string> $permissions
+     * @return array<string, list<string>>
+     */
+    public static function unpack(string $packed, array $roles, array $permissions): array
+    {
+        $out = [];
+        foreach (explode(',', $packed) as $part) {
+            $p = explode('.', $part);
+            if (count($p) === 2 && isset($roles[$p[0]], $permissions[$p[1]])) $out[$p[0]][] = $p[1];
+        }
+        return $out;
+    }
+
+    /**
+     * "EWS Manager: Manage Tasks, View Reports; ..."
+     * @param array<string, list<string>> $list
+     * @param array<string, array{name:string}> $roles
+     * @param array<string, string> $permissions
+     */
+    public static function describe(array $list, array $roles, array $permissions): string
+    {
+        $out = [];
+        foreach ($list as $slug => $caps) {
+            $labels = [];
+            foreach ($caps as $cap) $labels[] = $permissions[$cap] ?? $cap;
+            $out[] = ($roles[$slug]['name'] ?? $slug) . ': ' . implode(', ', $labels);
+        }
+        return implode('; ', $out);
     }
 }

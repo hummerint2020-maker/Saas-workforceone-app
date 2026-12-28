@@ -26,7 +26,7 @@ jobs:
         run: find workforce-one tests -name '*.php' -not -path '*/assets/vendor/*' -print0 | xargs -0 -n1 php -l
       - name: php -l (the provisioning agent and site scripts, PHP 8.1+)
         if: matrix.php != '7.4'
-        run: find tools/agent tools/site -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: find tools/agent tools/site tools/lockdown -name '*.php' -print0 | xargs -0 -n1 php -l
 
   static:
     name: PHPStan + PHP compatibility
@@ -265,6 +265,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_employee_accounts.py "$S"
       - name: Hosting scripts inside a company site (company name, admin welcome email)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_hosting_scripts.py "$S"
+      - name: Roles & Permissions on a hosted company site (the lockdown installed; the company's change takes effect, nothing else in the roles or the locked settings can be written; a refused change is not "saved"; 3.32.2)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_lockdown_roles.py "$S"
       - name: App frame, navigation and login (employee app)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_layout.py "$S"
       - name: Appearance (theme) and the app frame's phone bar

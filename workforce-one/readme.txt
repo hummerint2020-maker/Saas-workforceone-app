@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.32.1
+Stable tag: 3.32.2
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.32.2 =
+* Company sites we host: what the Company Admin changes on Roles & Permissions now takes effect. Before, the page said "saved" and nothing changed. If a site refuses a change, the page says which one.
 
 = 3.32.1 =
 * The main version's 3.31.219 and 3.31.220: the full month badge and the office days report, both off by default.

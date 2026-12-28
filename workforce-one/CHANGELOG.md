@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.32.2
+### Roles & Permissions on hosted company sites (owner, 2026-12-26; docs/tasks/hosted-role-permissions.md)
+The Company Admin's changes said "saved" and never took effect. WordPress keeps every role in one option, and the lockdown of a hosted site refused
+any change to it without telling the page.
+- The lockdown lets the company change the Workforce One permissions (`ews_*`) of the Workforce One roles, and nothing else in that option: not
+  Administrator, not Company Admin, not WordPress's own roles or permissions, whichever page the request comes from.
+- The lockdown compares option names as the database does. A forged request with the name in other letters got past every locked setting. The hidden
+  "All Settings" page is closed to the company, and a permission the lockdown denies is denied to everyone but an Administrator (an Editor made by the
+  company had `unfiltered_html`).
+- The page reads the roles back after saving. What a site refused is named, not shown as saved, and is in the Audit Log. Boxes the roles do not follow
+  yet are named too. The roles are written once, not once per permission.
+- `tools/update_company.sh` installs the lockdown before the plugin, puts it back with the plugin if the update fails, and gives the roles what they
+  should have after the update (also what a Company Admin "saved" before this release).
+- Sites that are not hosted by us: nothing changes, apart from the message when a save is refused.
+
 ## 3.32.1
 ### The main version's 3.31.219 and 3.31.220 (owner, 2026-12-26; docs/tasks/sync-3.32.0.md)
 Two features of WFplugin, both off by default: the full month badge and the office days report. Their entries are below.

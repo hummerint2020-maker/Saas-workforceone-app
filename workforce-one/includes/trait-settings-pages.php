@@ -28,41 +28,86 @@ trait EWS_Settings_Pages_Trait {
         return $matrix;
     }
 
-    /** Applies the matrix: on = granted, off = removed (never stored as false), and remembers it. */
-    private function roles_apply(array $matrix){
-        foreach($matrix as $slug=>$caps){
-            $role=get_role($slug);
-            if(!$role)continue;
-            foreach($caps as $cap=>$on){
-                if($on)$role->add_cap($cap,true);
-                elseif(array_key_exists($cap,(array)$role->capabilities))$role->remove_cap($cap);
-            }
-        }
-        update_option('ews_role_permissions',$matrix,false);
+    /** The roles as the database holds them now, not as this request loaded them. @return \WP_Roles */
+    private function roles_reload(){
+        $r=wp_roles();
+        foreach(['alloptions',$r->role_key,'ews_role_permissions'] as $k)wp_cache_delete($k,'options');
+        $r->for_site();
+        return $r;
     }
 
-    /** Runs on activation / schema upgrades: creates the roles and migrates stored "false" caps. */
-    private function ensure_roles_permissions(){
-        foreach($this->role_defs() as $slug=>$def){
-            if(!get_role($slug))add_role($slug,$def['name'],['read'=>true]);
-        }
-        $this->roles_apply($this->roles_matrix());
-        // WordPress admin menus evaluate the capability directly; make sure
-        // the native Administrator role can see all EWS admin pages.
-        $admin=get_role('administrator');
-        if($admin){
-            foreach($this->permission_defs() as $cap=>$label)$admin->add_cap($cap,true);
-        }
+    /**
+     * A person's Save. Applies the matrix: on = granted, off = removed (never stored as false), and remembers it. All under one lock (3.32.2): the roles
+     * are read again, written once and read back, because a site can refuse the write (a hosted site's lockdown;
+     * docs/tasks/hosted-role-permissions.md).
+     * @param callable():array<string, array<string, bool>> $build the matrix, built while the lock is held
+     * @param bool $asked someone pressed Save: what was refused is not remembered as if it had been applied
+     * @return array<string, list<string>>|null role => permissions that were not applied; null = someone else is saving, nothing done
+     */
+    private function roles_apply(callable $build,$asked=false){
+        return $this->ews_with_lock('roles',function()use($build,$asked){return $this->roles_apply_now($build,$asked);});
     }
+
+    /** roles_apply()'s work, for a caller that holds the lock. @return array<string, list<string>> */
+    private function roles_apply_now(callable $build,$asked){
+        $r=$this->roles_reload();
+        $before=$this->roles_matrix();$matrix=$build();
+        $new=RolePermissions::applied($r->roles,$matrix);
+        if(!$r->use_db){   // roles set by code ($wp_user_roles): WordPress keeps them for this request only
+            foreach($matrix as $slug=>$caps)if($r->is_role($slug))foreach($caps as $cap=>$on){if($on)$r->add_cap($slug,$cap);else $r->remove_cap($slug,$cap);}
+        }elseif($new!==$r->roles){
+            update_option($r->role_key,$new);
+            $r=$this->roles_reload();
+        }
+        $refused=$asked?RolePermissions::refused($matrix,$before,$r->roles):[];
+        update_option('ews_role_permissions',RolePermissions::remembered($matrix,$refused),false);
+        return $asked?$refused:RolePermissions::differences($matrix,$r->roles);
+    }
+
+    /**
+     * Runs on activation / schema upgrades: creates the roles and migrates stored "false" caps.
+     * @return array<string, list<string>> what the roles still do not hold
+     */
+    private function ensure_roles_permissions(){
+        $run=function(){
+            $this->roles_reload();
+            foreach($this->role_defs() as $slug=>$def){
+                if(!get_role($slug))add_role($slug,$def['name'],['read'=>true]);
+            }
+            $left=$this->roles_apply_now(function(){return $this->roles_matrix();},false);
+            // WordPress admin menus evaluate the capability directly; make sure
+            // the native Administrator role can see all EWS admin pages.
+            $admin=get_role('administrator');
+            if($admin){
+                foreach($this->permission_defs() as $cap=>$label)$admin->add_cap($cap,true);
+            }
+            return $left;
+        };
+        $left=$this->ews_with_lock('roles',$run);
+        return $left===null?$run():$left;   // it runs once per upgrade or switch-on: never skipped because someone is saving
+    }
+
+    /**
+     * Filter ews_ensure_roles: tools/update_company.sh runs it as the operator after an update, whoever ran the database upgrade
+     * (3.32.2). @return array<string, list<string>> what the roles still do not hold
+     */
+    public function roles_ensure_now(){ return $this->ensure_roles_permissions(); }
 
     public function admin_roles(){
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_manage_roles'))wp_die('Access denied');
         // The AI permissions show only while an AI feature is on (3.31.172): with both off the page is as before.
+        $roles=$this->role_defs();$matrix=$this->roles_matrix();
+        $shown=array_diff_key($this->role_permission_defs(),array_flip(array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps(),$this->announce_hidden_caps(),$this->office_days_hidden_caps())));
+        $refused=RolePermissions::unpack(sanitize_text_field(wp_unslash($_GET['roles_refused']??'')),$roles,$shown);
+        // Boxes the roles do not follow, on a hosted site only: choices "saved" there before 3.32.2 never took effect.
+        $pending=defined('WFO_LOCKDOWN_VERSION')?RolePermissions::shown(RolePermissions::differences($matrix,wp_roles()->roles),$shown):[];
         $this->print_template('admin/roles',[
-            'roles'=>$this->role_defs(),'permissions'=>array_diff_key($this->role_permission_defs(),array_flip(array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps(),$this->announce_hidden_caps(),$this->office_days_hidden_caps()))),'matrix'=>$this->roles_matrix(),
+            'roles'=>$roles,'permissions'=>$shown,'matrix'=>$matrix,
+            'refused'=>RolePermissions::describe($refused,$roles,$shown).($refused && !empty($_GET['roles_more'])?'; …':''),   // 3.32.2: what the last Save could not change
+            'pending'=>RolePermissions::describe($pending,$roles,$shown),   // ...and boxes below that the roles do not follow yet
             'saved'=>'saved'===sanitize_key(wp_unslash($_GET['roles_notice']??'')),
-            'error'=>'lockout'===sanitize_key(wp_unslash($_GET['roles_error']??''))?'You cannot remove "Manage Roles & Permissions" from every role you hold: you would lose access to this page. Ask a WordPress administrator to make that change.':null,
+            'error'=>'busy'===sanitize_key(wp_unslash($_GET['roles_error']??''))?__('Someone else was saving the permissions at the same moment, so yours were not saved. Please try again.','workforce-one'):('lockout'===sanitize_key(wp_unslash($_GET['roles_error']??''))?'You cannot remove "Manage Roles & Permissions" from every role you hold: you would lose access to this page. Ask a WordPress administrator to make that change.':null),
             'post_url'=>admin_url('admin-post.php'),'announce'=>$this->announce_grants_view(),   // announcements (3.31.205): null while off
             'office_days'=>$this->office_days_grants_view(),   // the office days report (3.31.220): null while off
         ]);
@@ -75,16 +120,21 @@ trait EWS_Settings_Pages_Trait {
         $matrix=RolePermissions::fromPost(map_deep(wp_unslash($_POST['roles']??[]),'sanitize_text_field'),array_keys($this->role_defs()),array_keys($this->role_permission_defs()));
         // Permissions not on the page (the AI ones while both AI features are off) keep what they are.
         $hidden=array_merge($this->ai_hidden_caps(),$this->leave_files_hidden_caps(),$this->announce_hidden_caps(),$this->office_days_hidden_caps());   // and See leave attachments, announcements while those are off
-        if($hidden){$now=$this->roles_matrix();foreach($matrix as $slug=>$caps)foreach($hidden as $cap)$matrix[$slug][$cap]=!empty($now[$slug][$cap]);}
+        $build=function()use($matrix,$hidden){
+            if($hidden){$now=$this->roles_matrix();foreach($matrix as $slug=>$caps)foreach($hidden as $cap)$matrix[$slug][$cap]=!empty($now[$slug][$cap]);}
+            return $matrix;
+        };
         $page=admin_url('admin.php?page=ews31-roles');
         if(RolePermissions::locksOut($matrix,(array)wp_get_current_user()->roles,current_user_can('manage_options'))){
             wp_safe_redirect(add_query_arg('roles_error','lockout',$page));exit;
         }
-        $this->roles_apply($matrix);
-        $this->audit('roles_permissions_update','role',0,'Updated EWS role permissions');
+        $refused=$this->roles_apply($build,true);
+        if($refused===null){wp_safe_redirect(add_query_arg('roles_error','busy',$page));exit;}
+        $this->audit('roles_permissions_update','role',0,'Updated EWS role permissions'.($refused?'; not applied, the site refused: '.RolePermissions::pack($refused,100):''));
         $page=add_query_arg($this->announce_grants_save(wp_unslash($_POST)),$page);   // one person's announcements permission (3.31.205): only while on
         $page=add_query_arg($this->office_days_grants_save(wp_unslash($_POST)),$page);
-        wp_safe_redirect(add_query_arg('roles_notice','saved',$page));exit;
+        $told=RolePermissions::shown($refused,array_diff_key($this->role_permission_defs(),array_flip($hidden)));   // what the person changed; the rest is in the Audit Log
+        wp_safe_redirect(add_query_arg($told?['roles_refused'=>RolePermissions::pack($told)]+(count($told,COUNT_RECURSIVE)-count($told)>RolePermissions::PACK?['roles_more'=>1]:[]):['roles_notice'=>'saved'],$page));exit;
     }
 
     /**
