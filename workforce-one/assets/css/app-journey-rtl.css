@@ -5,7 +5,8 @@
 @media(prefers-color-scheme:dark){[data-wfo-theme=system] .wfo-jr{--jr-sel:#fff;--jr-a1:45%;--jr-a2:#fff;--jr-a3:38%}}
 .wfo-jr *{box-sizing:border-box;min-width:0}
 .wfo-jr :is(p,h2,h3,ul,ol,li,fieldset,legend,form){margin:0;padding:0;border:0;list-style:none}
-.wfo-jr em{font-style:normal}
+.wfo-jr :is(em,i){font-style:normal}
+.wfo-jr [dir=auto]{text-align:right}
 .wfo-jr a{text-decoration:none;color:var(--jr-pr)}
 .wfo-jr.is-narrow{max-width:760px;width:100%}
 .wfo-jr :is(a,button,summary,input,select):focus-visible,.wfo-jr-home:focus-visible{outline:3px solid var(--wfo-pri);outline-offset:2px}
@@ -35,6 +36,7 @@
 .wfo-jr .jr-tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--wfo-surface);box-shadow:var(--wfo-shadow);align-self:flex-start;max-width:100%;overflow-x:auto}
 .wfo-jr .jr-tabs a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:11px;font-weight:600;color:var(--jr-ink2)}
 .wfo-jr .jr-tabs .is-on{background:var(--wfo-pri-soft);color:var(--jr-sel)}
+.wfo-jr .jr-card .jr-tabs{margin:10px 0;background:var(--wfo-bg);box-shadow:none}
 .wfo-jr .jr-back{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;min-height:44px;font-weight:600}
 .wfo-jr .jr-back svg{transform:rotate(-180deg)}
 .wfo-jr .jr-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -86,6 +88,7 @@
 .wfo-jr .jr-steps .jr-step:first-child{border-top:0}
 .wfo-jr .jr-sum{display:flex;align-items:center;gap:10px;min-height:54px}
 .wfo-jr .jr-sum b{flex:1 1 auto;font-size:15.5px;font-weight:600;line-height:1.4;color:var(--wfo-ink);overflow-wrap:anywhere}
+.wfo-jr .jr-sum b i{display:block;font-size:13.5px;font-weight:500;color:var(--wfo-muted)}
 .wfo-jr .jr-sum b svg{margin-inline-end:6px;vertical-align:-3px;color:var(--jr-ok)}
 .wfo-jr .jr-sum em{flex:none;font-size:13.5px;font-weight:500;color:var(--wfo-muted)}
 .wfo-jr .is-late .jr-sum em{font-weight:700;color:var(--jr-bad)}
@@ -97,6 +100,7 @@
 .wfo-jr .jr-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .wfo-jr .jr-in .jr-act:not(:empty){margin-top:6px}
 .wfo-jr .is-bare .jr-sum{min-height:40px}
+.wfo-jr .jr-tx{flex:1 1 auto}
 .wfo-jr .jr-tx b{display:block;font-size:15.5px;font-weight:600;line-height:1.4;color:var(--wfo-ink);overflow-wrap:anywhere}
 .wfo-jr .jr-tx small{display:block}
 .wfo-jr .jr-where{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:6px 0 10px}

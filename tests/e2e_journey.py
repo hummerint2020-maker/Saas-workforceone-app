@@ -92,7 +92,7 @@ def main():
     def step(p, title):
         """One step as shown on a page: its text, '' = not there."""
         return next((clean(x) for x in re.findall(r'<li class="jr-step.*?</li>', p, re.S) if title in html.unescape(x)), '')
-    steps = lambda p: [clean(re.search(r'<b dir="auto">(.*?)</b>', x, re.S).group(1)) for x in re.findall(r'<li class="jr-step.*?</li>', p, re.S)]
+    steps = lambda p: [clean(re.search(r'<b dir="auto">(.*?)(?:<i>.*?)?</b>', x, re.S).group(1)) for x in re.findall(r'<li class="jr-step.*?</li>', p, re.S)]
     onroad = lambda k: page(k)
     asked = lambda k: [x for x in steps(page(k).split('id="jr-others"')[0])]
     count = lambda t, w='1=1': int(q("SELECT COUNT(*) n FROM {p}ews_%s WHERE %s" % (t, w))[0]['n'])

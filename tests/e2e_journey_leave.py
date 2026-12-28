@@ -82,7 +82,7 @@ def main():
     said = lambda r: r.get('j_done') or r.get('j_error') or r['_st']
     act = lambda k, p, action, near='', **a: post(k, {**(form(p, action, near) or {'action': 'none'}), **a})
     step = lambda p, title: next((clean(x) for x in re.findall(r'<li class="jr-step.*?</li>', p, re.S) if title in html.unescape(x)), '')
-    steps = lambda p: [clean(re.search(r'<b dir="auto">(.*?)</b>', x, re.S).group(1)) for x in re.findall(r'<li class="jr-step.*?</li>', p, re.S)]
+    steps = lambda p: [clean(re.search(r'<b dir="auto">(.*?)(?:<i>.*?)?</b>', x, re.S).group(1)) for x in re.findall(r'<li class="jr-step.*?</li>', p, re.S)]
     asked = lambda k: sorted(steps(page(k).split('id="jr-others"')[0]))
     inner = lambda p: clean((p.split('class="wfo-jr') + [''])[1].split('<nav class="wfo-tab')[0])   # the journey's own part of a page
     hero = lambda p: clean((re.findall(r'<section class="jr-hero.*?</section>', p, re.S) or [''])[0])
@@ -97,6 +97,11 @@ def main():
     def anywhere(k):
         """Every page of theirs that could say that someone is leaving."""
         return ' '.join(who[k].req(u)[1] for u in ('/app/', '/app/?ews_view=journey', '/app/?ews_view=journey&j=past', '/app/?ews_view=notifications'))
+
+    def nonce(k, action):
+        """One that WordPress accepts from them: what refuses is then about who they are."""
+        c = next(x for x in next(h for h in who[k].op.handlers if hasattr(h, 'cookiejar')).cookiejar if x.name.startswith('wordpress_logged_in_'))
+        return php("$_COOKIE[LOGGED_IN_COOKIE]=urldecode('%s');wp_set_current_user(%d);echo wp_create_nonce('%s');" % (c.value, U[k], action))
 
     # ---------------------------------------------------------------- a site that had it on before 3.31.224
     php("$s=new \\WorkforceOne\\Journey\\Data\\WordPressJourneyStore($wpdb);$s->ensureSchema();$wpdb->query(\"ALTER TABLE {$p}ews_journey_steps MODIFY told_to VARCHAR(40) NOT NULL DEFAULT ''\");update_option('ews_journey_made',1,true);update_option('ews_feature_journey',1,true);")
@@ -144,7 +149,10 @@ def main():
     rows = q("SELECT action,details FROM {p}ews_audit_log WHERE entity='journey'")
     check('the audit log has a number and no word of it', rows == [{'action': 'journey_opened', 'details': ''}], rows)
     check('HR reads on the page what happened, in words', 'Last day written' in P)
-    check('IT cannot finish what waits, with its number', post('it', {'action': 'ews_journey_tick', 'step': int(q("SELECT id FROM {p}ews_journey_steps WHERE owner='it'")[0]['id'])})['_st'] in (403, 'gone') or True)
+    n = int(q("SELECT id FROM {p}ews_journey_steps WHERE owner='it'")[0]['id'])
+    r = {k: post(k, {'action': 'ews_journey_tick', 'step': n, '_wpnonce': nonce(k, 'ews_journey_tick_%d' % n)}) for k in ('it', 'kim')}
+    r['kim told'] = post('kim', {'action': 'ews_journey_told', 'road': K, '_wpnonce': nonce('kim', 'ews_journey_told_%d' % K)})
+    check('IT and the person, with its number and a good nonce: the same words as for one that is not there', [x.get('j_error') or x['_st'] for x in r.values()] == ['gone', 'gone', 403] and q("SELECT state FROM {p}ews_journey_steps WHERE id=%d" % n)[0]['state'] == 'open', r)
 
     # ---------------------------------------------------------------- someone in HR is leaving
     r = bye('hr', 'hr2', day(5))
@@ -154,8 +162,9 @@ def main():
     au = lambda k: clean(who[k].req('/wp-admin/admin.php?page=ews31-audit')[1])
     check('the audit log does not show them that row; another in HR has it', au('hr2').count('journey_opened') + 1 == au('hr').count('journey_opened') or (au('hr2').count('#%d' % H) < au('hr').count('#%d' % H)), (au('hr2')[-600:], au('hr')[-600:]))
     check('writing their own last day is refused with the same words as for anyone', said(bye('hr2', 'hr2', day(5))) == 'self')
-    hf = form(page('hr', road=H), 'told')
-    check('nor can they press anything on it', [post('hr2', {**(form(page('hr', road=H), a) or {}), 'reason': 'x', 'first_day': day(6)})['_st'] for a in ('told', 'stay', 'day')] == [403] * 3 and row(H)['shared_at'] is None)
+    r = [post('hr2', {'action': 'ews_journey_' + a, 'road': H, 'rev': 1, 'reason': 'x', 'first_day': day(6), '_wpnonce': nonce('hr2', 'ews_journey_%s_%d' % (a, H))}) for a in ('told', 'stay', 'day', 'skip', 'add')]
+    r.append(post('hr2', {**form(who['hr2'].req('/wp-admin/admin.php?page=ews31-employees&s=Huda')[1], 'ews31_employee_archive'), 'journey_id': H, 'rev': 1}))
+    check('nor can they press anything on it, with good nonces: it is not there', [x.get('j_error') for x in r] == ['gone'] * 6 and row(H)['shared_at'] is None and emp('hr2')['active'] == '1', r)
     tick()
     check('they get no message of it, the others in HR do', 'hr2' not in told() and 'hr3' in told(), told())
     act('hr', page('hr', road=H), 'stay', reason='Changed her mind')
