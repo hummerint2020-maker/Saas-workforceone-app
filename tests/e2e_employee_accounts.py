@@ -39,6 +39,7 @@ def restore():
     for f in (MU + '/ews-e2e-accounts-mail.php', MAIL, FAIL):
         if os.path.exists(f):
             os.remove(f)
+    php(JOURNEY_GONE)
     php("delete_option('ews_feature_employee_accounts'); require_once ABSPATH.'wp-admin/includes/user.php';"
         "foreach(%s as $l){$u=get_user_by('login',$l);if($u)wp_delete_user($u->ID);}"
         "foreach(['ahmed.s@nile.example','pw@nile.example','karim.f@nile.example','sara.h@nile.example','typo@nile.exmaple','fixed@nile.example','road.leave@nile.example'] as $e){$u=get_user_by('email',$e);if($u)wp_delete_user($u->ID);}"
@@ -252,7 +253,7 @@ check('an old page of the leaving archives nobody, and the link still works', 'j
 rev = int(q("SELECT rev FROM {p}ews_journeys WHERE id=%d" % road)[0]['rev'])
 new = leave(rev)
 check('archiving from the leaving makes the pending link useless too', 'j_done=archived' in new and int(emp('road.leave')['active']) == 0 and not key_ok(link), new)
-php(JOURNEY_GONE)
+php(JOURNEY_GONE)   # also in restore(), should something above stop it
 
 # An EWS Manager (no right to create users): as before.
 php("if(!username_exists('acc_mgr'))wp_create_user('acc_mgr','acc-mgr-pass-1','acc_mgr@nile.example'); (new WP_User(get_user_by('login','acc_mgr')->ID))->set_role('ews_manager');")

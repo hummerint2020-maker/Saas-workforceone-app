@@ -258,6 +258,33 @@ check('capacity: two admins add the last seat at once, exactly one passes', afte
 qs = add(adm)
 check('...the next add is refused with seat_limit', qs.get('employee_error') == 'seat_limit', qs)
 
+# Someone who left through the employee journey, made active again with a full plan (3.32.4): nobody comes back and their leaving stays ended.
+JL_WAS = js("echo wp_json_encode([get_option('ews_feature_journey',null),get_option('ews_journey_made',null),(bool)$wpdb->get_var(\"SHOW TABLES LIKE '{$p}ews_journeys'\")]);")
+JL_BACK = (''.join("delete_option('%s');" % n if w is None else "update_option('%s',%s,true);" % (n, json.dumps(w)) for n, w in zip(('ews_feature_journey', 'ews_journey_made'), JL_WAS))
+           + "wp_clear_scheduled_hook('ews_journey_tick');$wpdb->query(\"DELETE FROM {$p}ews_employees WHERE domain_name='jl.seat'\");"
+           + ("$wpdb->query(\"DELETE r,s FROM {$p}ews_journeys r LEFT JOIN {$p}ews_journey_steps s ON s.journey_id=r.id WHERE r.name='Left Seat'\");" if JL_WAS[2] else
+              "foreach(['ews_journey_list','ews_journeys','ews_journey_steps'] as $t)$wpdb->query(\"DROP TABLE IF EXISTS {$p}$t\");"))
+atexit.register(lambda: php(JL_BACK))
+gone, jl = js("$s=new \\WorkforceOne\\Journey\\Data\\WordPressJourneyStore($wpdb);$s->ensureSchema();update_option('ews_journey_made',2,true);update_option('ews_feature_journey',1,true);"
+              "$wpdb->insert($p.'ews_employees',['name'=>'Left Seat','domain_name'=>'jl.seat','email'=>'jl.seat@example.com','department_id'=>%d,'active'=>0,'attendance_enabled'=>1,'last_working_day'=>current_time('Y-m-d')]);$e=(int)$wpdb->insert_id;"
+              "$r=$s->create(['submit_token'=>wp_generate_uuid4(),'kind'=>'leave','employee_id'=>$e,'open_key'=>'leave:'.$e,'name'=>'Left Seat','job_title'=>'','department_id'=>0,'manager_employee_id'=>0,"
+              "'anchor'=>current_time('Y-m-d'),'floor_on'=>current_time('Y-m-d'),'created_by'=>1,'created_at'=>current_time('mysql'),'shared_at'=>current_time('mysql')],[['title'=>'Archive in Employees','owner'=>'hr','day_offset'=>0,'system'=>'archive']]);"
+              "$wpdb->update($p.'ews_journeys',['status'=>'done','open_key'=>null,'closed_at'=>current_time('mysql')],['id'=>$r]);echo wp_json_encode([$e,$r]);" % ctx['d'])
+
+
+def back_again():
+    n = next(re.search(r'name="_wpnonce" value="([^"]+)"', f).group(1) for f in re.findall(r'<form.*?</form>', adm.req(PAGE)[1], re.S) if 'value="ews31_employee_update"' in f)
+    qs = adm.post('ews31_employee_update', _wpnonce=n, id=gone, name='Left Seat', domain_name='jl.seat', email='jl.seat@example.com', department_id=ctx['d'], default_shift_id=0, attendance_enabled=1, active=1)[1]
+    return qs, q("SELECT active FROM {p}ews_employees WHERE id=%d" % gone)[0]['active'], [q("SELECT status,outcome FROM {p}ews_journeys WHERE id=%d" % jl)[0][k] for k in ('status', 'outcome')]
+
+
+qs, on, road = back_again()
+check('...so is making active again someone who left through the journey: their leaving stays ended', gone and jl and qs.get('employee_error') == 'seat_limit' and str(on) == '0' and road == ['done', ''], (gone, jl, qs, on, road))
+hq_says(mode='full', status='active', limits={'max_employees': after + 1, 'max_daily_workers': 10})
+qs, on, road = back_again()
+check('...with one more seat they come back, and the leaving is taken back', qs.get('employee_notice') == 'updated' and str(on) == '1' and road == ['cancelled', 'back'], (qs, on, road))
+php(JL_BACK)
+
 # ------------------------------------------------------------------ features
 tasks_before = js("echo wp_json_encode(get_option('ews_feature_tasks',null));")
 atexit.register(lambda: php("delete_option('ews_feature_tasks');" if tasks_before is None else "update_option('ews_feature_tasks',%s);" % json.dumps(tasks_before)))

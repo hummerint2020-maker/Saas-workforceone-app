@@ -173,12 +173,27 @@ leaving and its simpler pages (docs/tasks/employee-journey-leaving.md), in the s
 
 - The archiving of the road is a new way to archive someone, and it did not know this version's employee accounts: a pending invitation link would have
   gone on working. It stops now, as from Employees, and `tests/e2e_employee_accounts.py` holds it.
-- Made active again in Employees, the seat of the plan is taken first. With a full plan nobody is made active and the leaving stays as it is.
-- No new table or column. A site that has the journey on runs its table check once, in any mode.
+- Made active again in Employees, the seat of the plan is taken first. With a full plan nobody is made active and the leaving stays as it is
+  (`tests/e2e_licensing_enforce.py`).
+- No new table or column. A site that has the journey on runs its table check once, in any mode; with the plan's lock on, when it is lifted.
 - Conflicts: version, readme, CHANGELOG, trait list, `journey_features_save()` (the plan's lock and the new tables version), golden `expected.json`,
   translations.
 - The main version also corrected `tests/e2e_leave_return.py` (its commit 88a8d8b5): the test's own days no longer cross from one year into the next. It
   comes with this merge as it is. The plugin did not change for it.
+
+## Found in the review of 3.32.4
+
+A read-only review compared the merge with both parents and found nothing lost, and no hole in money, permissions or the modes. Fixed, in tests and
+here only: the accounts suite puts the journey back also when it stops midway, the full plan with a leaving has a check, and the line about the table
+check above names the plan's lock.
+
+Known, not changed here:
+
+- **Older than this merge (3.31.200):** someone made inactive in Employees, with their WordPress user cleared or changed in the same save, keeps a
+  pending invitation link that works. So does someone whose teams could not be saved after they were made inactive. The link only sets the password
+  of a user with no active employee. A small fix for a later release.
+- The Company Admin of a hosted site counts as an administrator, so as HR for the journey: they see a leaving before the person is told, the advance
+  and the balance, as an administrator does in the main version. Never their own leaving.
 
 ## Open for the owner (3.32.4)
 
