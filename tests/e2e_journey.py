@@ -404,6 +404,7 @@ def main():
     r = post('hr', {**form(page('hr', j='new'), 'open'), 'name': 'Rnia Declins', 'first_day': day(4), 'manager_ref': 'basma boss', 'department_id': 0})
     X = int(r.get('road', 0))
     P = page('hr', road=X)
+    check('"Edit their details" has the departments to choose from', re.search(r'<option value="%d"[^>]*>Jr Sales</option>' % D['Sales'], P.split('value="ews_journey_details"')[1].split('</form>')[0]) is not None)
     check('a manager typed by their whole name is found', said(r) == 'opened' and 'Manager: Basma Boss' in clean(P) and 'Sales kit' not in P, r)
     tick()
     # A write that fails half way changes nothing, and what was typed is still there.

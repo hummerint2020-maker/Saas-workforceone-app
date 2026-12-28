@@ -16947,3 +16947,16 @@ msgstr "بعد التشغيل: افتح الرحلة في التطبيق، وا�
 
 msgid "No, not yet"
 msgstr "لا، ليس بعد"
+
+msgid "IT, payroll and the person get their steps after this. Until then HR has them."
+msgstr "بعدها تصل الخطوات إلى الدعم الفني والمرتبات والموظف. وحتى ذلك الحين هي عند الموارد البشرية."
+
+#, php-format
+msgid "%s has left. Give the others their steps?"
+msgstr "غادر %s. هل تصل الخطوات إلى الباقين؟"
+
+msgid "IT and payroll were not asked yet: nobody has said that the person was told."
+msgstr "لم يُطلب شيء من الدعم الفني والمرتبات بعد، لأن أحدًا لم يسجّل أن الموظف أُبلغ."
+
+msgid "The steps of your first days"
+msgstr "خطوات أيامك الأولى"

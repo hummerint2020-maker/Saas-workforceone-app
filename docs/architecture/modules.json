@@ -1258,7 +1258,7 @@
         "journey_after_status",
         "journey_archive_ask",
         "journey_archived",
-        "journey_hidden_ids"
+        "journey_audit_hidden"
       ],
       "layered": [
         {

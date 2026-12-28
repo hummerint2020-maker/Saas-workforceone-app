@@ -89,7 +89,9 @@ PRIMARY KEY  (id),
 KEY journey (journey_id,state)
 ) {$c};");
         foreach ([$this->l, $this->r, $this->s] as $t) if ((string) $this->db->get_var($this->db->prepare('SHOW TABLES LIKE %s', $this->db->esc_like($t))) !== $t) return false;
-        return true;
+        // A column of the test builds before 3.31.222 that could not be changed: not ready, so that it is tried again.
+        $c = $this->db->get_row("SHOW COLUMNS FROM {$this->s} LIKE 'told_to'");
+        return is_object($c) && stripos((string) $c->Type, 'text') !== false;
     }
 
     public function begin(): bool
@@ -242,7 +244,7 @@ KEY journey (journey_id,state)
         // One statement: that they were told, and the steps that waited for it, which nobody but HR has heard of.
         $in = implode(',', array_fill(0, count($owners), '%s'));
         return $this->wrote($this->db->prepare("UPDATE {$this->r} r LEFT JOIN {$this->s} s ON s.journey_id=r.id AND s.state='open' AND s.owner IN ({$in})
-            SET r.shared_at=%s,r.rev=r.rev+1,s.floor_on=GREATEST(COALESCE(s.floor_on,%s),%s),s.told_at=NULL,s.asked_by=%d
+            SET r.shared_at=%s,r.rev=r.rev+1,s.floor_on=GREATEST(COALESCE(s.floor_on,%s),%s),s.told_at=NULL,s.told_to=NULL,s.asked_by=%d
             WHERE r.id=%d AND r.rev=%d AND r.kind='leave' AND r.status='open' AND r.shared_at IS NULL", array_merge($owners, [$now, substr($now, 0, 10), substr($now, 0, 10), $by, $id, $rev])));
     }
 
@@ -251,6 +253,12 @@ KEY journey (journey_id,state)
         // Also to say who it was, when the job closed the step before them.
         return $this->wrote($this->db->prepare("UPDATE {$this->s} s JOIN {$this->r} r ON r.id=s.journey_id SET s.state='done',s.done_by=%d,s.done_name=%s,s.done_at=%s
             WHERE r.id=%d AND r.kind='leave' AND r.status='open' AND s.sys_key='archive' AND (s.state='open' OR (s.done_by=0 AND %d>0))", $by, $name, $now, $id, $by));
+    }
+
+    public function takenBack(): ?array
+    {
+        return $this->rows("SELECT s.id,s.told_to,s.told_at,r.closed_by FROM {$this->s} s JOIN {$this->r} r ON r.id=s.journey_id
+            WHERE r.kind='leave' AND r.status='cancelled' AND r.outcome IN ('stayed','back') AND s.state='open' AND s.told_to<>'' ORDER BY s.id LIMIT 500 FOR UPDATE");
     }
 
     public function about(array $employeeIds): ?array

@@ -343,7 +343,7 @@ trait EWS_Journey_Trait {
         usort($mine,$by);usort($others,$by);
         usort($people,function($a,$b){return [$a['road']['anchor'],$a['road']['id']]<=>[$b['road']['anchor'],$b['road']['id']];});
         // Someone who is only on the road themselves: their own days.
-        if($own && count($own)===count($people) && !$me['hr'] && !$me['groups'] && !$me['setup'])return $this->journey_own_page($base,$own['leave']??$own['join']);
+        if($own && count($own)===count($people) && !$me['hr'] && !$me['groups'] && !$me['setup'])return $this->journey_own_page($base,$own['leave']??$own['join'],isset($own['leave'],$own['join'])?$own['join']:null);
         $groups=$me['hr'] || $me['setup']?$this->journey_group_people():[];$lists=[];
         if($me['hr'])foreach(Road::KINDS as $k)$lists[$k]=$this->journey_store()->lists($k);
         return $this->render_template('app/journey',$base+['add_link'=>$me['employees'] && $me['hr']?function($s){return $this->journey_add_url((int)$s['road']);}:null,'next'=>$next?$next[1]:null,'people'=>$people,'mine'=>$mine,'others'=>$others,'where'=>$where,
@@ -363,9 +363,9 @@ trait EWS_Journey_Trait {
         return ['ok',$n?sprintf(__('%1$d of %2$d done','workforce-one'),$r['done'],$n):__('On time','workforce-one')];
     }
 
-    /** Someone's own first days, or their leaving once they were told. */
-    private function journey_own_page(array $base,array $road){
-        return $this->render_template('app/journey-mine',['owners'=>$this->journey_owner_names($road['kind'])]+$base+['road'=>$road,'money'=>$this->journey_money($road)]);
+    /** Someone's own first days, or their leaving once they were told. @param array<string,mixed>|null $other their first days, when both go on */
+    private function journey_own_page(array $base,array $road,?array $other=null){
+        return $this->render_template('app/journey-mine',['owners'=>$this->journey_owner_names($road['kind'])]+$base+['road'=>$road,'other_url'=>$other?$other['url']:'','money'=>$this->journey_money($road)]);
     }
 
     /** A page of its own to write someone new, or a last day (HR). */
@@ -385,7 +385,7 @@ trait EWS_Journey_Trait {
         if($road['full']){
             $labels=$this->journey_log_labels($road['kind']);$names=[];$fields=['name'=>__('Name','workforce-one'),'job_title'=>__('Job title','workforce-one'),'department_id'=>__('Department','workforce-one'),'manager_employee_id'=>__('Their manager','workforce-one')];
             $titles=[];
-            foreach($road['steps'] as $s)$titles['#'.$s['id']]=$s['title'];   // of a leaving the audit log has the step's number, not its words
+            if($leave)foreach($road['steps'] as $s)$titles['#'.$s['id']]=$s['title'];   // of a leaving the audit log has the step's number, not its words
             foreach($this->services()->auditReads()->byEntity('journey',$road['id'],100) as $l){
                 $u=(int)$l->user_id;
                 if(!isset($names[$u])){$w=$u?get_userdata($u):null;$names[$u]=$w?(string)$w->display_name:__('The plugin','workforce-one');}
@@ -396,7 +396,7 @@ trait EWS_Journey_Trait {
         $hr=$road['hr'];$open=$road['status']==='open';$linked=(bool)$road['employee'];$can=$base['me']['employees'];$new=$hr && $open && !$leave && !$linked;
         $typed=$new?$this->journey_typed('details'):[];$ask=isset($_GET['ask']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only asks once more before the button that archives
         return $this->render_template('app/journey-person',['owners'=>$this->journey_owner_names($road['kind'])]+$base+['road'=>$road,'next'=>$this->journey_next($road,$ask),'money'=>$this->journey_money($road),'team'=>$this->journey_team($road),'log'=>$log,'typed'=>($typed['road']??0)===$road['id']?$typed:[],'may'=>[
-            'day'=>$hr && $open && ($leave?$road['here']:!$linked || $can),'details'=>$new,'add'=>$hr && $open,'skip'=>$hr && $open,'decline'=>$new,'link'=>$new && $can,'reopen'=>$hr && $road['outcome']==='declined','stay'=>$hr && $open && $leave && $road['here'],
+            'day'=>$hr && $open && ($leave?$road['here']:!$linked || $can),'details'=>$new,'add'=>$hr && $open,'skip'=>$hr && $open,'decline'=>$new,'link'=>$new && $can,'reopen'=>$hr && $road['outcome']==='declined','stay'=>$hr && $open && $leave && $road['here'],'told'=>$hr && $open && $leave && !$road['told'],
             'unlink'=>$hr && $open && !$leave && $linked && $can && (bool)array_filter($road['steps'],function($s){return $s['system']==='add_employee';})],
             'add_link'=>$new && $can?function()use($road){return $this->journey_add_url($road['id']);}:null,'people'=>$new?$this->journey_people_list():[],'departments'=>$new?$this->people_department_names():[],
             'staff_url'=>$can?admin_url('admin.php?page=ews31-employees'):'','min'=>Road::addDays($base['today'],-31),'max'=>Road::addDays($base['today'],366),'keep'=>Road::KEEP_MONTHS]);

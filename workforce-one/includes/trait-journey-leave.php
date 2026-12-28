@@ -60,6 +60,10 @@ trait EWS_Journey_Leave_Trait {
             /* translators: %s: a first name */
             if($today===$road['anchor'])return $say('ask',1,sprintf(__('Today is the last day of %s','workforce-one'),$name),__('Archive them after they have signed out.','workforce-one').$who,$may?'ask':'');
         }
+        // Archived before anyone said so: the steps that wait are asked of nobody but HR until this is pressed.
+        if($leave && $hr && !$road['here'] && !$road['told'])return $say('ask',1,
+            /* translators: %s: a first name */
+            sprintf(__('%s has left. Give the others their steps?','workforce-one'),$name),__('IT and payroll were not asked yet: nobody has said that the person was told.','workforce-one'),'told');
         $quiet=$leave && !$road['told'] && !$hr?' '.__('They were not told yet, so do not speak to them about it.','workforce-one'):'';
         if($first){
             $late=$first['when']==='late';$now=$late || $first['when']==='today';
@@ -74,7 +78,7 @@ trait EWS_Journey_Leave_Trait {
             /* translators: 1: a step, 2: when, such as "By Wed 6 Jan" */
             return $say('ok',7,$leave && !$road['here']?sprintf(/* translators: %s: a first name */ __('%s has left, and there are steps to finish','workforce-one'),$name):__('Everything is on time','workforce-one'),sprintf(__('Next: %1$s. %2$s','workforce-one'),$first['title'],$when.$with));
         }
-        return $say('ok',8,__('Nothing is waiting for you now.','workforce-one'),$road['full']?'':($road['open']?'':__('Your part is done.','workforce-one')));
+        return $say('ok',8,__('Nothing is waiting for you now.','workforce-one'),trim(($road['full'] || $road['open']?'':__('Your part is done.','workforce-one')).$quiet));
     }
 
     /* ------------------------------------------------------------------ money, and who reports to them */
@@ -157,7 +161,7 @@ trait EWS_Journey_Leave_Trait {
         if(!$road['here'])$this->journey_go(['road'=>$id,'j_error'=>'changed']);
         if(!$this->journey_store()->close($id,'cancelled','stayed',$this->journey_text('reason',Road::REASON),$me['user'],current_time('mysql')))$this->journey_go(['road'=>$id,'j_error'=>'changed']);
         $this->audit('journey_declined','journey',$id);
-        $this->journey_tell_off($road);
+        $this->journey_tell_off();   // when it cannot be sent now, the job sends it
         $this->journey_go(['road'=>$id,'j_done'=>'stays']);
     }
 
@@ -194,7 +198,9 @@ trait EWS_Journey_Leave_Trait {
         if(!$r || !$now)return false;
         $id=(int)$r->id;$at=current_time('mysql');$any=false;
         if(!(int)$now->active){
-            if($store->archived($id,$by,$by?mb_substr($this->journey_me()['name'],0,190):__('The plugin','workforce-one'),$at)){$this->audit('journey_step_done','journey',$id);$any=true;}
+            $step='';
+            foreach($store->steps([$id])[$id]??[] as $s)if((string)$s->sys_key==='archive')$step='#'.(int)$s->id;
+            if($store->archived($id,$by,$by?mb_substr($this->journey_me()['name'],0,190):__('The plugin','workforce-one'),$at)){$this->audit('journey_step_done','journey',$id,$step);$any=true;}
             // The real last day is the one in Employees.
             $last=(string)($now->last_working_day??'');
             if(Road::isDate($last) && $last!=='0000-00-00' && $last!==(string)$r->anchor && $store->setDay($id,(int)$r->rev,$last,substr($at,0,10),$by))$any=true;
@@ -207,11 +213,17 @@ trait EWS_Journey_Leave_Trait {
         return $any;
     }
 
-    /** The audit log never shows someone the rows of their own leaving before they were told: the numbers of these roads, for the current user. @return list<int> */
-    private function journey_hidden_ids(){
+    /**
+     * The audit log never shows someone the rows of their own leaving before they were told, nor that something is hidden: a condition for the current
+     * user, for the table called $a. @return array{0:string,1:list<int>} '' = nothing to hide
+     */
+    private function journey_audit_hidden($a='a'){
         $all=wp_load_alloptions();
-        if(empty($all['ews_journey_made']))return [];   // a site that never had it on: no query
+        if(empty($all['ews_journey_made']))return ['',[]];   // a site that never had it on: no query
         $e=$this->people_id_by_user(get_current_user_id());
-        return $e?array_map(function($r){return (int)$r->id;},(array)$this->journey_store()->about([$e])):[];
+        $rows=$e?$this->journey_store()->about([$e]):[];
+        if($rows===null)return ["$a.entity<>'journey'",[]];   // not known: none of them
+        $ids=array_map(function($r){return (int)$r->id;},$rows);
+        return $ids?["NOT ($a.entity='journey' AND $a.entity_id IN (".implode(',',array_fill(0,count($ids),'%d')).'))',$ids]:['',[]];
     }
 }

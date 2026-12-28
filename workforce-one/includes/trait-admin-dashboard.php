@@ -114,8 +114,8 @@ trait EWS_Admin_Dashboard_Trait {
         if($user_id){$where[]='a.user_id = %d';$args[]=$user_id;}
         if($action!==''){$where[]='a.action = %s';$args[]=$action;}
         // Employee journey (3.31.224): never the rows of the reader's own leaving before they were told.
-        $hide=$this->journey_hidden_ids();
-        if($hide){$where[]="NOT (a.entity='journey' AND a.entity_id IN (".implode(',',array_fill(0,count($hide),'%d')).'))';$args=array_merge($args,$hide);}
+        [$hide,$hidden]=$this->journey_audit_hidden();
+        if($hide!==''){$where[]=$hide;$args=array_merge($args,$hidden);}
         $condition=$where?' WHERE '.implode(' AND ',$where):'';
         $count_sql="SELECT COUNT(*) FROM {$this->audit} a".$condition;
         // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- the SQL is fixed text and prepare() fragments built in this function
@@ -133,13 +133,17 @@ trait EWS_Admin_Dashboard_Trait {
             for($i=max(1,$paging['page']-2);$i<=min($paging['pages'],$paging['page']+2);$i++)$page_links[]=['label'=>(string)$i,'url'=>add_query_arg($filters+['audit_page'=>$i],admin_url('admin.php')),'current'=>$i===$paging['page']];
             if($paging['page']<$paging['pages'])$page_links[]=['label'=>'Next »','url'=>add_query_arg($filters+['audit_page'=>$paging['page']+1],admin_url('admin.php')),'current'=>false];
         }
+        // The lists to choose from leave out what is hidden too: an action that is offered and finds nothing would say it.
+        $only=$hide!==''?' WHERE '.$hide:'';
+        // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $only is fixed text with its own placeholders (journey_audit_hidden())
         $this->print_template('admin/audit',[
             'from'=>$from,'to'=>$to,'user_id'=>$user_id,'action'=>$action,'total'=>$total,'paging'=>$paging,'page_links'=>$page_links,
-            'users'=>(array)$wpdb->get_results($wpdb->prepare("SELECT DISTINCT u.ID,u.user_login FROM %i a INNER JOIN %i u ON u.ID=a.user_id ORDER BY u.user_login ASC",$this->audit,$wpdb->users)),
-            'actions'=>(array)$wpdb->get_col($wpdb->prepare("SELECT DISTINCT action FROM %i ORDER BY action ASC",$this->audit)),
+            'users'=>(array)$wpdb->get_results($wpdb->prepare("SELECT DISTINCT u.ID,u.user_login FROM %i a INNER JOIN %i u ON u.ID=a.user_id{$only} ORDER BY u.user_login ASC",array_merge([$this->audit,$wpdb->users],$hidden))),
+            'actions'=>(array)$wpdb->get_col($wpdb->prepare("SELECT DISTINCT a.action FROM %i a{$only} ORDER BY a.action ASC",array_merge([$this->audit],$hidden))),
             'rows'=>array_map(function($r)use($labels){return ['date'=>$r->created_at,'actor'=>$r->user_login?:'System','action'=>$r->action,'entity'=>$r->entity,'id'=>(int)$r->entity_id,'target'=>$labels[$r->entity.':'.(int)$r->entity_id]??'—','details'=>$r->details];},$rows),
             'reset_url'=>admin_url('admin.php?page=ews31-audit'),
         ]);
+        // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 }

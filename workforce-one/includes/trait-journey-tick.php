@@ -26,6 +26,7 @@ trait EWS_Journey_Tick_Trait {
     public function journey_tick(){
         if(!$this->journey_on()){wp_clear_scheduled_hook('ews_journey_tick');return;}
         $this->ews_with_lock('journey_tick',function(){
+            $this->journey_tell_off();
             $roads=$this->journey_open_roads();
             if(!$roads)return;
             if($this->journey_follow($roads))$roads=$this->journey_open_roads();
@@ -202,14 +203,23 @@ trait EWS_Journey_Tick_Trait {
         return $ok?'':($none?'nudged':'save');
     }
 
-    /** A leaving was taken back: whoever was told of an open step of it, except who did it, hears once that it is not needed. @param array<string,mixed> $road as it was */
-    private function journey_tell_off(array $road){
-        $n=[];$me=$this->journey_me()['employee'];
-        foreach($road['steps'] as $s)if($s['state']==='open' && $s['told_was'][1]!==null)
-            foreach(array_filter(array_map('intval',explode(',',$s['told_was'][0]))) as $e)if($e!==$me && !($e===$road['employee'] && !$road['told']))$n[$e]=($n[$e]??0)+1;
-        if($n)$this->journey_send(function()use($n){return $n;},function($uid,$c){
+    /**
+     * Leavings that were taken back, by HR or because the person is active again in Employees: whoever was told of an open step hears once that it is not
+     * needed, except whoever took it back. Their names stay on the step until this is sent, so the job sends what could not be sent at once.
+     */
+    private function journey_tell_off(){
+        return $this->journey_send(function($store,&$undo){
+            $rows=$store->takenBack();
+            if($rows===null)return null;
+            if(!$rows)return [];
+            $undo=function()use($store,$rows){foreach($rows as $r)$store->told([(int)$r->id],(string)$r->told_to,$r->told_at===null?null:(string)$r->told_at);};
+            $n=[];
+            foreach($rows as $r)foreach(array_filter(array_map('intval',explode(',',(string)$r->told_to))) as $e)$n[$e][(int)$r->closed_by]=($n[$e][(int)$r->closed_by]??0)+1;
+            return $store->told(array_map(function($r){return (int)$r->id;},$rows),'',null)?$n:null;
+        },function($uid,$by){
+            unset($by[$uid]);$c=(int)array_sum($by);
             /* translators: %d: how many steps */
-            return [__('Employee journey','workforce-one'),sprintf(_n('%d step that was with you is not needed any more.','%d steps that were with you are not needed any more.',$c,'workforce-one'),$c)];
+            return $c?[__('Employee journey','workforce-one'),sprintf(_n('%d step that was with you is not needed any more.','%d steps that were with you are not needed any more.',$c,'workforce-one'),$c)]:null;
         });
     }
 

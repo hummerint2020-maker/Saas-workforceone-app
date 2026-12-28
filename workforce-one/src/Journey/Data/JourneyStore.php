@@ -100,6 +100,12 @@ interface JourneyStore
     /** They are archived in Employees: that step closes. Later once more only to say who it was. @param int $by 0 = the job found it so */
     public function archived(int $id, int $by, string $name, string $now): bool;
 
+    /**
+     * The open steps of leavings that were taken back whose people have not heard of that yet, locked until the end of the transaction: told_to is kept until
+     * they have, then emptied. @return object[]|null id, told_to, told_at, closed_by (a user)
+     */
+    public function takenBack(): ?array;
+
     /** The leavings of these employees they were not told of, open or not. @param list<int> $employeeIds @return object[]|null id */
     public function about(array $employeeIds): ?array;
 

@@ -179,3 +179,16 @@ All answered (top of this file). Kept as asked.
 5. **How long is a taken-back leaving kept?** Recommended: six months, HR only, as for someone who declined.
 6. **Is someone in HR kept from handling their own leaving?** Recommended: yes; another HR person or an administrator does it.
 7. **If people report to the leaving person, should HR see a line about it?** Archiving does not move them. Recommended: yes, a line with a link that blocks nothing.
+
+## 3.31.224 as built
+Files: `includes/trait-journey-leave.php` (new), the journey's traits, rules, store and templates, `templates/app/journey-next.php` (the one thing to do),
+`journey-write.php` (someone new, a last day), `journey-money.php`. Tests: `tests/e2e_journey_leave.py`, `tests/unit/JourneyTest.php`.
+
+**What differs from the design, and why**
+- The pages are the third mockup's first design, for the first days too: the road drawn with stations is gone, everyone is one line, and "Someone new" has a
+  page of its own beside "A last day".
+- The leaving needs its list first, as the first days do. The suggested one is one press away, and the form says so.
+- In the audit log a row of a leaving holds the step's number or nothing, never a date either.
+- No link to HR letters from the page: the mockup had none, and the step in the list says it. Easy to add later.
+- The quick buttons of the mockup for the day (in a week, in two weeks) are not there: the page works without a script, and suggests ten working days ahead.
+- Someone who is leaving and manages people on the road has the usual page, with their own line in it; the thanks, their steps and numbers are one press away.

@@ -31,7 +31,7 @@ $head = !empty($bare) ? 'p' : 'summary';
 $short = $todo ? ($s['when'] === 'late' ? __('Late', 'workforce-one') : ($s['when'] === 'today' ? __('Today', 'workforce-one') : $day($s['due']))) : ($s['state'] === 'done' ? __('Done', 'workforce-one') : __('Not needed', 'workforce-one'));
 ?>
 <li class="jr-step is-<?php echo esc_attr($s['state']); ?><?php echo $todo ? ' is-' . esc_attr($s['when']) : ''; ?>"><<?php echo $tag; ?>>
-    <<?php echo $head; ?> class="jr-sum"><b dir="auto"><?php if ($s['state'] === 'done') echo Icons::svg('check', 16, 2.6); ?><?php echo esc_html($s['title']); ?><?php if ($who !== '' && empty($s['who']['own'])): ?><i><bdi><?php echo esc_html($who); ?></bdi></i><?php endif; ?></b><em aria-hidden="true"><?php echo esc_html($short); ?></em></<?php echo $head; ?>>
+    <<?php echo $head; ?> class="jr-sum"><b dir="auto"><?php if ($s['state'] === 'done') echo Icons::svg('check', 16, 2.6); ?><?php echo esc_html($s['title']); ?><?php if ($who !== '' && empty($s['who']['own'])): ?><i><bdi><?php echo esc_html($who); ?></bdi></i><?php endif; ?></b><em<?php if (!empty($bare)): /* said in full right under it */ ?> aria-hidden="true"<?php endif; ?>><?php echo esc_html($short); ?></em></<?php echo $head; ?>>
     <div class="jr-in">
         <small><?php if ($who !== '' && empty($s['who']['own'])): ?><a href="<?php echo esc_url($s['who']['url']); ?>"><bdi><?php echo esc_html($who); ?></bdi></a> · <?php endif; ?><?php
         if ($s['state'] === 'done') echo esc_html(sprintf(/* translators: 1: a name, 2: a day */ __('Done by %1$s, %2$s', 'workforce-one'), $s['done_name'], $day($s['done_at'])));
