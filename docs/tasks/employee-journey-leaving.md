@@ -13,6 +13,8 @@
 7. Someone in HR never handles their own leaving; another in HR, or an administrator, does.
 8. A leaving taken back is kept six months, for HR only, then deleted.
 9. The screens as a mockup first (`docs/mockups/employee-leaving/index.html`), then the building.
+10. The first mockup was too busy, what matters did not stand out, and the style should change (2026-12-28): three designs to choose from, in the same file.
+    The one chosen goes for the first days as well, so that the two look alike.
 
 Paths are under `workforce-one/` unless noted. "Self" = the person leaving. "Told" = HR pressed "They have been told".
 
