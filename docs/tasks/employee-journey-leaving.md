@@ -15,6 +15,7 @@
 9. The screens as a mockup first (`docs/mockups/employee-leaving/index.html`), then the building.
 10. The first mockup was too busy, what matters did not stand out, and the style should change (2026-12-28): three designs to choose from, in the same file.
     The one chosen goes for the first days as well, so that the two look alike.
+11. The first of the three, "the most important first" (2026-12-28): one panel with the one thing to do now, quiet lines under it, details on a press.
 
 Paths are under `workforce-one/` unless noted. "Self" = the person leaving. "Told" = HR pressed "They have been told".
 

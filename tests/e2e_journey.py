@@ -93,7 +93,7 @@ def main():
         """One step as shown on a page: its text, '' = not there."""
         return next((clean(x) for x in re.findall(r'<li class="jr-step.*?</li>', p, re.S) if title in html.unescape(x)), '')
     steps = lambda p: [clean(re.search(r'<b dir="auto">(.*?)</b>', x, re.S).group(1)) for x in re.findall(r'<li class="jr-step.*?</li>', p, re.S)]
-    onroad = lambda k: page(k).split('<details class="jr-card jr-new"')[0]   # without the pick lists' names
+    onroad = lambda k: page(k)
     asked = lambda k: [x for x in steps(page(k).split('id="jr-others"')[0])]
     count = lambda t, w='1=1': int(q("SELECT COUNT(*) n FROM {p}ews_%s WHERE %s" % (t, w))[0]['n'])
     broken = lambda what='', how='fail': php("update_option('ews_e2e_jr',['%s'=>'%s'],false);" % (how, what) if what else "delete_option('ews_e2e_jr');")
@@ -105,7 +105,7 @@ def main():
     # ---------------------------------------------------------------- off
     home = adm.req('/app/')[1]
     check('off: no tables, no job, no menu, the address shows the Dashboard', tables() == 0 and cron() == '0' and 'ews_view=journey' not in home and 'wfo-jr' not in page('adm'), (tables(), cron()))
-    check('off: every action refuses', all(who['adm'].req('/wp-admin/admin-post.php', {'action': 'ews_journey_' + a})[0] == 403 for a in ('open', 'tick', 'undo', 'skip', 'add', 'day', 'details', 'decline', 'reopen', 'link', 'unlink', 'remind', 'list', 'starter', 'groups')))
+    check('off: every action refuses', all(who['adm'].req('/wp-admin/admin-post.php', {'action': 'ews_journey_' + a})[0] == 403 for a in ('open', 'leave', 'told', 'stay', 'tick', 'undo', 'skip', 'add', 'day', 'details', 'decline', 'reopen', 'link', 'unlink', 'remind', 'list', 'starter', 'groups')))
     nav = adm.req('/wp-admin/admin.php?page=ews31-navigation')[1]
     check('off: not on View Navigation or Notification Settings', 'Journey' not in clean(nav) and 'journey' not in adm.req('/wp-admin/admin.php?page=ews31-notifications')[1])
 
@@ -118,7 +118,7 @@ def main():
     check('on: the tables and the job are there, nobody is on the road', tables() == 3 and cron() == '1' and count('journeys') == 0, (tables(), cron()))
     check('on: someone it does not concern sees no menu and gets the Dashboard', 'ews_view=journey' not in who['other'].req('/app/')[1] and 'wfo-jr' not in page('other'))
     p = page('adm')
-    check('an administrator is told what comes first, and cannot add anyone yet', 'Say who HR is' in p and form(p, 'open') is None, clean(p)[:400])
+    check('an administrator is told what comes first, and cannot add anyone yet', 'Say who HR is' in p and form(page('adm', j='new'), 'open') is None, clean(p)[:400])
     L = page('adm', j='lists')
     r = act('adm', L, 'groups', hr_department=D['People'], it_department=D['Tech'], it_add=ref('it'), payroll_add='Nobody Real')
     g = json.loads(php("echo wp_json_encode(get_option('ews_journey_groups'));"))
@@ -143,15 +143,15 @@ def main():
 
     # ---------------------------------------------------------------- someone new
     new = {'name': 'Malak Samir', 'first_day': day(4), 'job_title': 'Designer', 'department_id': D['Sales'], 'manager_ref': ref('boss')}
-    f = form(page('hr'), 'open')
+    f = form(page('hr', j='new'), 'open')
     got = [said(post('hr', {**f, **new, **x})) for x in ({'name': ' '}, {'first_day': day(400)}, {'first_day': '2027-02-30'}, {'department_id': 99999}, {'manager_ref': 'Someone'}, {'token': 'x'})]
     check('no name, a day out of reach, no such day, department or manager: refused', got == ['name', 'date', 'date', 'department', 'manager', 'save'] and count('journeys') == 0, got)
     # What was typed stays, also with a manager's name that is on no list; it is shown once, and is not in the address.
     r = post('hr', {**f, **new, 'manager_ref': 'Basma Bos'})
-    kept, again = page('hr', j_error='manager'), page('hr')
+    kept, again = page('hr', j='new', j_error='manager'), page('hr', j='new')
     vals = lambda p: re.findall(r'(?:name="(?:name|first_day|job_title|manager_ref)"[^>]*? value="([^"]*)")', p.split('id="wfo-jr-new"')[1].split('</form>')[0])
     check('the manager typed but not found: nothing typed is lost, the form is open again, and only once', said(r) == 'manager' and 'Malak' not in str(r) and vals(kept) == ['Malak Samir', day(4), 'Designer', 'Basma Bos']
-          and 'id="wfo-jr-new" open' in kept and re.search(r'value="%d"\s+selected' % D['Sales'], kept) and 'Malak' not in again and 'id="wfo-jr-new" open' not in again, (r, vals(kept)))
+          and r.get('j') == 'new' and re.search(r'value="%d"\s+selected' % D['Sales'], kept) and 'Malak' not in again, (r, vals(kept)))
     for what, how, title in (('ews_journey_steps (journey_id', 'fail', 'the steps cannot be written'), ('ews_journey_steps (journey_id', 'lost', 'the connection is lost between the person and the steps')):
         broken(what, how)
         r = post('hr', {**f, **new})
@@ -334,7 +334,7 @@ def main():
     U['malak'] = int(q("SELECT wp_user_id u FROM {p}ews_employees WHERE id=%d" % m)[0]['u'])
     P, H = page('malak'), who['malak'].req('/app/')[1]
     check('the new colleague sees their own steps only, no log and nobody else', steps(P) == ['Rules read'] and 'Welcome, Malak' in P and 'What happened' not in P and '1 step is yours in your first days' in clean(H), (steps(P), clean(P)[:300]))
-    X = int(post('hr', {**form(page('hr'), 'open'), **new, 'name': 'Nada Another'}).get('road', 0))
+    X = int(post('hr', {**form(page('hr', j='new'), 'open'), **new, 'name': 'Nada Another'}).get('road', 0))
     P = page('malak', road=X)
     check('they open nobody else by address', X > 0 and 'was not found' in P and 'Nada' not in P, clean(P)[:300])
     php("$wpdb->query(\"DELETE FROM {$p}ews_journeys WHERE id=%d\");$wpdb->query(\"DELETE FROM {$p}ews_journey_steps WHERE journey_id=%d\");" % (X, X))
@@ -373,7 +373,7 @@ def main():
     act('hr', page('hr', road=J), 'undo', 'Undo: Rules read')
     r = act('malak', page('malak'), 'tick')
     check('whoever does the last step is told so, though the page is not theirs any more', said(r) == 'all' and 'That was the last step' in page('malak', j_done='all'), r)
-    f = form(page('hr'), 'open', 'employee_ref')
+    f = form(page('hr', j='new'), 'open', 'employee_ref')
     r = post('hr', {**f, 'employee_ref': ref('other'), 'first_day': ''})
     php("$wpdb->update($p.'ews_employees',['hire_date'=>'2019-01-01'],['id'=>%d]);" % E['other'])
     far = said(post('hr', {**f, 'employee_ref': ref('other'), 'first_day': ''}))
@@ -381,7 +381,7 @@ def main():
     has = said(post('hr', {**f, 'employee_ref': ref('other'), 'first_day': day(0)}))
     check('an old hiring date, and a day beside the hiring date: refused with the reason', (far, has) == ('far', 'has_day') and count('journeys', 'employee_id=%d' % E['other']) == 0, (far, has))
     r2 = post('hr', {**f, 'employee_ref': ref('other'), 'first_day': ''})
-    r3 = post('hr', {**form(page('hr'), 'open', 'employee_ref'), 'employee_ref': ref('other'), 'first_day': day(0)})
+    r3 = post('hr', {**form(page('hr', j='new'), 'open', 'employee_ref'), 'employee_ref': ref('other'), 'first_day': day(0)})
     J2 = int(r2.get('road', 0))
     check('someone in Employees already: a day is asked for when they have no hiring date; not twice', said(r) == 'date' and said(r2) == 'opened' and said(r3) == 'on_road' and count('journey_steps', "journey_id=%d AND sys_key<>''" % J2) == 0, (r, r2, r3))
     php("$wpdb->update($p.'ews_employees',['active'=>0],['id'=>%d]);" % E['other'])
@@ -390,7 +390,7 @@ def main():
     php("$wpdb->update($p.'ews_employees',['active'=>1],['id'=>%d]);" % E['other'])
 
     # ---------------------------------------------------------------- declined
-    r = post('hr', {**form(page('hr'), 'open'), **new, 'name': 'Nour Declines', 'manager_ref': '', 'department_id': 0})
+    r = post('hr', {**form(page('hr', j='new'), 'open'), **new, 'name': 'Nour Declines', 'manager_ref': '', 'department_id': 0})
     N = int(r.get('road', 0))
     P = page('hr', road=N)
     check('no manager and no department: the manager\'s step is HR\'s', 'They have no manager yet' in step(P, 'Tour') and 'Sales kit' not in P, step(P, 'Tour'))
@@ -401,7 +401,7 @@ def main():
     check('the wrong person: taken back, Employees as it was', said(r) == 'unlinked' and 'Nour Declines' in P and 'Done by' not in step(P, 'Add them') and count('employees', 'id=%d AND active=1' % E['ghost']) == 1, r)
     act('hr', P, 'link', employee_ref=ref('ghost')), tick()
     # Changing who they are while they are on the road only. The manager's whole name, typed, is enough when nobody else has it.
-    r = post('hr', {**form(page('hr'), 'open'), 'name': 'Rnia Declins', 'first_day': day(4), 'manager_ref': 'basma boss', 'department_id': 0})
+    r = post('hr', {**form(page('hr', j='new'), 'open'), 'name': 'Rnia Declins', 'first_day': day(4), 'manager_ref': 'basma boss', 'department_id': 0})
     X = int(r.get('road', 0))
     P = page('hr', road=X)
     check('a manager typed by their whole name is found', said(r) == 'opened' and 'Manager: Basma Boss' in clean(P) and 'Sales kit' not in P, r)
@@ -434,7 +434,7 @@ def main():
     act('hr', page('hr', road=X), 'decline')
     php("$wpdb->query(\"DELETE FROM {$p}ews_journeys WHERE id=%d\");$wpdb->query(\"DELETE FROM {$p}ews_journey_steps WHERE journey_id=%d\");" % (X, X))
     tick()
-    r = post('hr', {**form(page('hr'), 'open'), **new, 'name': 'Rania Declines'})
+    r = post('hr', {**form(page('hr', j='new'), 'open'), **new, 'name': 'Rania Declines'})
     N = int(r.get('road', 0))
     r = act('hr', page('hr', road=N), 'decline', reason='A better offer')
     tick()
@@ -453,7 +453,7 @@ def main():
     broken()
     check('a read that fails says so and shows no empty road', 'could not be read right now' in P, clean(P)[:300])
     php("update_option('ews_feature_substitutes',1);$t=$p.'ews_approval_substitutes';if($wpdb->get_var(\"SHOW TABLES LIKE '$t'\"))$wpdb->insert($t,['manager_employee_id'=>%d,'substitute_employee_id'=>%d,'starts_at'=>'2020-01-01 00:00:00','ends_at'=>'2035-01-01 00:00:00','status'=>'active','source'=>'hr','created_by'=>1,'created_at'=>current_time('mysql')]);" % (E['boss'], E['tech']))
-    r = post('hr', {**form(page('hr'), 'open'), **new, 'name': 'Salma Last'})
+    r = post('hr', {**form(page('hr', j='new'), 'open'), **new, 'name': 'Salma Last'})
     S1 = int(r.get('road', 0))
     act('hr', page('hr', road=S1), 'skip', step=int(q("SELECT id FROM {p}ews_journey_steps WHERE journey_id=%d AND title='Laptop and email'" % S1)[0]['id']), reason='Has their own')
     check('why a step is not needed: HR and the manager read it, whose it was does not', 'Has their own' in page('boss', road=S1) and 'Not needed' in step(page('it', road=S1), 'Laptop') and 'Has their own' not in page('it', road=S1))

@@ -95,6 +95,7 @@ trait EWS_Employee_Admin_Trait {
         $last_day=$in['active']?null:$this->employee_last_working_day_input((string)($old->last_working_day??''));
         $r=$this->services()->employees()->update($id,$old,$in,$last_day);
         if($r['error'])$this->employee_admin_redirect(['employee_error'=>$r['error']]);
+        if((int)$old->active!==(int)$in['active'])$this->journey_after_status($id,get_current_user_id());   // employee journey (3.31.224); nothing while off
         $this->employee_admin_redirect($r['advance_left']>0?['employee_notice'=>'updated','advance_left'=>$r['advance_left']]:['employee_notice'=>'updated']);
     }
 
@@ -102,11 +103,16 @@ trait EWS_Employee_Admin_Trait {
         if(!$this->can('ews_manage_employees'))wp_die('Access denied');
         check_admin_referer('ews31_employee_archive');
         $id=absint($_POST['id']??0);
+        // From the leaving of the employee journey (3.31.224): the employee and the last day are the road's.
+        $road=absint($_POST['journey_id']??0);$asked=$road?$this->journey_archive_ask($road):null;
+        if($asked)$id=$asked[0];
         $row=$id?$this->services()->employees()->status($id):null;
         if(!$row)$this->employee_admin_redirect(['employee_error'=>'not_found']);
-        $last_day=$this->employee_last_working_day_input();
+        $last_day=$asked?$asked[1]:$this->employee_last_working_day_input();
         $r=$this->services()->employees()->archive($id,$row,$last_day);
+        if($asked){wp_safe_redirect($this->journey_archived($road,$id,$r['error']));exit;}
         if($r['error'])$this->employee_admin_redirect(['employee_error'=>$r['error']]);
+        $this->journey_after_status($id,get_current_user_id());
         $this->employee_admin_redirect($r['advance_left']>0?['employee_notice'=>'archived','advance_left'=>$r['advance_left']]:['employee_notice'=>'archived']);
     }
 

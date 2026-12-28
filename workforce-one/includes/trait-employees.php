@@ -21,6 +21,11 @@ trait EWS_Employees_Trait {
         return $this->services()->people()->userIsLinked((int)$user_id);
     }
 
+    /** The employee, active or not, linked to a WordPress user (3.31.224); 0 = none. */
+    private function people_id_by_user($user_id){
+        return $this->services()->people()->idByUser((int)$user_id);
+    }
+
     private function people_employee_by_user($user_id){
         return $this->services()->people()->employeeByUser((int)$user_id);
     }

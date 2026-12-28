@@ -3,7 +3,7 @@ namespace WorkforceOne\Journey\Data;
 
 if (!defined('ABSPATH')) exit;
 
-/** SQL adapter for JourneyStore (3.31.222). */
+/** SQL adapter for JourneyStore (3.31.222; the leaving: 3.31.224). */
 final class WordPressJourneyStore implements JourneyStore
 {
     /** @var \wpdb */
@@ -164,7 +164,7 @@ KEY journey (journey_id,state)
 
     public function open(int $limit): ?array { return $this->rows($this->db->prepare("SELECT * FROM {$this->r} WHERE status='open' ORDER BY anchor,id LIMIT %d", $limit)); }
 
-    public function whose(int $limit): ?array { return $this->rows($this->db->prepare("SELECT employee_id,manager_employee_id FROM {$this->r} WHERE status='open' LIMIT %d", $limit)); }
+    public function whose(int $limit): ?array { return $this->rows($this->db->prepare("SELECT kind,employee_id,manager_employee_id,shared_at FROM {$this->r} WHERE status='open' LIMIT %d", $limit)); }
 
     public function early(): ?array { return $this->rows("SELECT employee_id,DATE(created_at) since,anchor first_day FROM {$this->r} WHERE kind='join' AND employee_id IS NOT NULL AND anchor>DATE(created_at)"); }
 
@@ -232,7 +232,31 @@ KEY journey (journey_id,state)
 
     public function purgeDeclined(string $before): int
     {
-        return (int) $this->db->query($this->db->prepare("DELETE r,s FROM {$this->r} r LEFT JOIN {$this->s} s ON s.journey_id=r.id WHERE r.status='cancelled' AND r.outcome='declined' AND r.closed_at<%s", $before));
+        return (int) $this->db->query($this->db->prepare("DELETE r,s FROM {$this->r} r LEFT JOIN {$this->s} s ON s.journey_id=r.id WHERE r.status='cancelled' AND r.outcome IN ('declined','stayed') AND r.closed_at<%s", $before));
+    }
+
+    /* ---------------------------------------------------------------- the leaving */
+
+    public function share(int $id, int $rev, array $owners, string $now, int $by): bool
+    {
+        // One statement: that they were told, and the steps that waited for it, which nobody but HR has heard of.
+        $in = implode(',', array_fill(0, count($owners), '%s'));
+        return $this->wrote($this->db->prepare("UPDATE {$this->r} r LEFT JOIN {$this->s} s ON s.journey_id=r.id AND s.state='open' AND s.owner IN ({$in})
+            SET r.shared_at=%s,r.rev=r.rev+1,s.floor_on=GREATEST(COALESCE(s.floor_on,%s),%s),s.told_at=NULL,s.asked_by=%d
+            WHERE r.id=%d AND r.rev=%d AND r.kind='leave' AND r.status='open' AND r.shared_at IS NULL", array_merge($owners, [$now, substr($now, 0, 10), substr($now, 0, 10), $by, $id, $rev])));
+    }
+
+    public function archived(int $id, int $by, string $name, string $now): bool
+    {
+        // Also to say who it was, when the job closed the step before them.
+        return $this->wrote($this->db->prepare("UPDATE {$this->s} s JOIN {$this->r} r ON r.id=s.journey_id SET s.state='done',s.done_by=%d,s.done_name=%s,s.done_at=%s
+            WHERE r.id=%d AND r.kind='leave' AND r.status='open' AND s.sys_key='archive' AND (s.state='open' OR (s.done_by=0 AND %d>0))", $by, $name, $now, $id, $by));
+    }
+
+    public function about(array $employeeIds): ?array
+    {
+        $ids = $this->ids($employeeIds);
+        return $ids ? $this->rows("SELECT id FROM {$this->r} WHERE kind='leave' AND shared_at IS NULL AND employee_id IN (" . implode(',', $ids) . ')') : [];
     }
 
     /* ---------------------------------------------------------------- the steps */

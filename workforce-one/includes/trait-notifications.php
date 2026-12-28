@@ -52,7 +52,7 @@ trait EWS_Notifications_Trait {
             'poll'=>['label'=>'Polls','description'=>'A new poll to answer.','push_default'=>1],
             'presence'=>['label'=>'Presence Verification','description'=>'A request to verify your presence, which expires in minutes.','push_default'=>1],
         ]+($this->announce_on()?['announcement'=>['label'=>'Announcements','description'=>'A company announcement, and the reminder to confirm an important one.','push_default'=>1]]:[])   // 3.31.205: only while on
-         +($this->journey_on()?['journey'=>['label'=>'Employee journey','description'=>'Steps for a new colleague: new ones, and the reminders. Never a name.','push_default'=>1]]:[]);   // 3.31.222: the same
+         +($this->journey_on()?['journey'=>['label'=>'Employee journey','description'=>'Steps for someone who starts or leaves: new ones, and the reminders. Never a name.','push_default'=>1]]:[]);   // 3.31.222: the same
     }
 
     private function notification_policy_defaults(){

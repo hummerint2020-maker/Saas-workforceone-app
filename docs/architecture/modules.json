@@ -130,7 +130,8 @@
         "team_ids_by_employee",
         "emps",
         "employee_attendance_enabled",
-        "approval_set_relationship"
+        "approval_set_relationship",
+        "people_id_by_user"
       ],
       "layered": [
         {
@@ -697,7 +698,8 @@
         "leave_cancel_decide",
         "leave_prompt_facts",
         "leave_brief",
-        "leave_approved_until"
+        "leave_approved_until",
+        "leave_balances_left"
       ],
       "layered": [
         {
@@ -1075,7 +1077,8 @@
         "advance_left_for",
         "advance_money",
         "advances_can_pay",
-        "payroll_closed_months"
+        "payroll_closed_months",
+        "advance_unpaid_for"
       ]
     },
     "hr_letters": {
@@ -1224,10 +1227,11 @@
       ]
     },
     "journey": {
-      "label": "Employee journey: someone's first days, step by step (3.31.222, docs/tasks/employee-journey.md)",
+      "label": "Employee journey: someone's first days and their leaving, step by step (3.31.222, 3.31.224; docs/tasks/employee-journey.md, employee-journey-leaving.md)",
       "traits": [
         "journey",
-        "journey-tick"
+        "journey-tick",
+        "journey-leave"
       ],
       "tables": [
         "journey_list",
@@ -1250,7 +1254,11 @@
         "journey_latest_day",
         "journey_added",
         "journey_hire_latest",
-        "journey_add_form"
+        "journey_add_form",
+        "journey_after_status",
+        "journey_archive_ask",
+        "journey_archived",
+        "journey_hidden_ids"
       ],
       "layered": [
         {
@@ -1271,7 +1279,8 @@
           "moved": [],
           "traits_clean": [
             "journey",
-            "journey-tick"
+            "journey-tick",
+            "journey-leave"
           ]
         }
       ]

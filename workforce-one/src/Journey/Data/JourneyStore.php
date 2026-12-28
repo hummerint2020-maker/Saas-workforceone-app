@@ -51,7 +51,7 @@ interface JourneyStore
     /** Everyone on the road now, by first day. @return object[]|null */
     public function open(int $limit): ?array;
 
-    /** Only whose they are: employee_id and manager_employee_id of everyone on the road now (read on every page). @return object[]|null */
+    /** Only whose they are: kind, employee_id, manager_employee_id and shared_at of everyone on the road now (read on every page). @return object[]|null */
     public function whose(int $limit): ?array;
 
     /** Those put on the road before their first day and in Employees now, whether the road is over or not: employee_id, since (the day they were put on it), first_day. @return object[]|null */
@@ -86,8 +86,22 @@ interface JourneyStore
     /** Back on the road. */
     public function reopen(int $id, string $today, int $by): bool;
 
-    /** Deletes those who declined before a time, with their steps. @return int how many rows */
+    /** Deletes those who declined, and the leavings that were taken back, before a time, with their steps. @return int how many rows */
     public function purgeDeclined(string $before): int;
+
+    /* ---- the leaving (3.31.224) */
+
+    /**
+     * Whoever is leaving was told: the steps that waited for it go to whose they are, never late the moment they get them, and are told again.
+     * @param list<string> $owners whose steps waited (JourneyRules::HELD) @return bool false: told already, or changed in the meantime
+     */
+    public function share(int $id, int $rev, array $owners, string $now, int $by): bool;
+
+    /** They are archived in Employees: that step closes. Later once more only to say who it was. @param int $by 0 = the job found it so */
+    public function archived(int $id, int $by, string $name, string $now): bool;
+
+    /** The leavings of these employees they were not told of, open or not. @param list<int> $employeeIds @return object[]|null id */
+    public function about(array $employeeIds): ?array;
 
     /* ---- the steps */
 

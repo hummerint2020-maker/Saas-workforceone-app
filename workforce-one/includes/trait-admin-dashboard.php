@@ -113,6 +113,9 @@ trait EWS_Admin_Dashboard_Trait {
         if($to!==''){$where[]='a.created_at <= %s';$args[]=$to.' 23:59:59';}
         if($user_id){$where[]='a.user_id = %d';$args[]=$user_id;}
         if($action!==''){$where[]='a.action = %s';$args[]=$action;}
+        // Employee journey (3.31.224): never the rows of the reader's own leaving before they were told.
+        $hide=$this->journey_hidden_ids();
+        if($hide){$where[]="NOT (a.entity='journey' AND a.entity_id IN (".implode(',',array_fill(0,count($hide),'%d')).'))';$args=array_merge($args,$hide);}
         $condition=$where?' WHERE '.implode(' AND ',$where):'';
         $count_sql="SELECT COUNT(*) FROM {$this->audit} a".$condition;
         // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- the SQL is fixed text and prepare() fragments built in this function

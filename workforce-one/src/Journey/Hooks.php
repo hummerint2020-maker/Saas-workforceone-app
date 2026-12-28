@@ -3,7 +3,7 @@ namespace WorkforceOne\Journey;
 
 if (!defined('ABSPATH')) exit;
 
-/** WordPress hooks of the employee journey (3.31.222). Every handler refuses while the feature is off. */
+/** WordPress hooks of the employee journey (3.31.222; the leaving: 3.31.224). Every handler refuses while the feature is off. */
 final class Hooks
 {
     /** @param object $plugin The plugin instance that implements the handlers. */
@@ -24,6 +24,9 @@ final class Hooks
         add_action('admin_post_ews_journey_list', [$plugin, 'journey_list_action']);
         add_action('admin_post_ews_journey_starter', [$plugin, 'journey_starter_action']);
         add_action('admin_post_ews_journey_groups', [$plugin, 'journey_groups_action']);
+        add_action('admin_post_ews_journey_leave', [$plugin, 'journey_leave_action']);
+        add_action('admin_post_ews_journey_told', [$plugin, 'journey_told_action']);
+        add_action('admin_post_ews_journey_stay', [$plugin, 'journey_stay_action']);
         add_action('ews_journey_tick', [$plugin, 'journey_tick']);
     }
 }
