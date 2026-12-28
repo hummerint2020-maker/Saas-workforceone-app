@@ -241,7 +241,7 @@ try:
     hours = dict(work_start='08:00', work_end='16:00', grace_period=10, absent_after=120, times_from=day)
     st, qs, _ = adm.post('ews31_working_hours_save', _wpnonce=form(adm.req(CONFIG)[1], 'ews31_working_hours_save'), early_minutes=20, **hours)
     text, _, _ = page_text()
-    check('the company hours open 20 minutes before too', qs.get('schedule_notice') == 'hours_saved' and text.startswith('Sign In is available now. Your working hours start at 8:00 AM') and call('working_hours', EID, yesterday)['sign_in_early_minutes'] == 0, (qs, text))
+    check('the company hours open 20 minutes before too', qs.get('schedule_notice') == 'hours_saved' and text.startswith('Sign In is available now. Your working hours start at 8:00 AM') and 'sign_in_early_minutes' not in call('working_hours', EID, yesterday), (qs, text))
     st, qs, _ = adm.post('ews31_working_hours_save', _wpnonce=form(adm.req(CONFIG)[1], 'ews31_working_hours_save'), **hours)
     check('...a form without the field keeps it', call('working_hours', EID, day)['sign_in_early_minutes'] == 20, qs)
 

@@ -66,7 +66,7 @@ trait EWS_Work_Time_Trait {
             $out=$out?:$this->default_shifts();
             // A shift's times today come from its history when it has one (3.31.108: dated times).
             $today=current_time('Y-m-d');
-            foreach($out as &$shift){$v=$this->shift_times_on((int)$shift['id'],$today);if($v)$shift=array_merge($shift,array_intersect_key($v,array_flip(['start','end','grace','sign_in_cutoff_minutes','overnight','sign_in_early_minutes'])));}
+            foreach($out as &$shift){$v=$this->shift_times_on((int)$shift['id'],$today);if($v)$shift=array_merge($shift,array_intersect_key($v,array_flip(['start','end','grace','sign_in_cutoff_minutes','overnight','sign_in_early_minutes'])));if(!$shift['sign_in_early_minutes'])unset($shift['sign_in_early_minutes']);}   // there only when it is used (3.31.225)
             unset($shift);
             self::$ews_shifts_cache=$out;
             return self::$ews_shifts_cache;
@@ -159,7 +159,7 @@ trait EWS_Work_Time_Trait {
                 $end_ts=strtotime('1970-01-01 '.$shift['end'].':00');
                 if($cutoff_ts!==false && $end_ts!==false && empty($shift['overnight']) && $cutoff_ts>$end_ts)$cutoff_ts=$end_ts;
                 $normal_until=$cutoff_ts!==false?gmdate('H:i',$cutoff_ts):$shift['end'];
-                return self::$ews_working_hours_cache[$key]=['start'=>$shift['start'],'normal_until'=>$normal_until,'end'=>$shift['end'],'grace'=>$shift['grace'],'sign_in_cutoff_minutes'=>$shift['sign_in_cutoff_minutes'],'overnight'=>$shift['overnight'],'shift_id'=>$shift['id'],'shift_name'=>$shift['name'],'sign_in_early_minutes'=>EarlySignIn::minutes($shift['sign_in_early_minutes']??0)]
+                return self::$ews_working_hours_cache[$key]=['start'=>$shift['start'],'normal_until'=>$normal_until,'end'=>$shift['end'],'grace'=>$shift['grace'],'sign_in_cutoff_minutes'=>$shift['sign_in_cutoff_minutes'],'overnight'=>$shift['overnight'],'shift_id'=>$shift['id'],'shift_name'=>$shift['name']]+(empty($shift['sign_in_early_minutes'])?[]:['sign_in_early_minutes'=>EarlySignIn::minutes($shift['sign_in_early_minutes'])])
                     +(!empty($shift['ramadan'])?['ramadan'=>1,'base_start'=>$shift['base_start'],'base_end'=>$shift['base_end'],'base_overnight'=>$shift['base_overnight']]:[]);
             }
             $cfg=$this->option('ews_working_hours'); $defaults=$this->default_working_hours(); if(!is_array($cfg))$cfg=[];
@@ -173,7 +173,7 @@ trait EWS_Work_Time_Trait {
             $extra=[];
             $rm=$this->ramadan_apply(['id'=>0,'start'=>$start,'end'=>$end,'overnight'=>$overnight],$employee_id,$date);   // Ramadan working hours (3.31.186)
             if(!empty($rm['ramadan'])){$extra=['ramadan'=>1,'base_start'=>$start,'base_end'=>$end,'base_overnight'=>$overnight];$start=$rm['start'];$end=$rm['end'];$normal_until=$rm['end'];$overnight=(int)$rm['overnight'];}
-            return self::$ews_working_hours_cache[$key]=['start'=>$start,'normal_until'=>$normal_until,'end'=>$end,'grace'=>$grace,'sign_in_cutoff_minutes'=>240,'overnight'=>$overnight,'shift_id'=>0,'shift_name'=>'Company Default','sign_in_early_minutes'=>$early]+$extra;
+            return self::$ews_working_hours_cache[$key]=['start'=>$start,'normal_until'=>$normal_until,'end'=>$end,'grace'=>$grace,'sign_in_cutoff_minutes'=>240,'overnight'=>$overnight,'shift_id'=>0,'shift_name'=>'Company Default']+($early?['sign_in_early_minutes'=>$early]:[])+$extra;
         }
 
     private function global_grace_period(){ return max(0,min(180,(int)$this->option('ews_grace_period'))); }
@@ -191,8 +191,7 @@ trait EWS_Work_Time_Trait {
     /** Whether a shift, or the company hours, opens Sign In before its start, now or on an earlier day (3.31.225). */
     private function early_sign_in_used(){
             foreach($this->shift_versions_all() as $list)foreach($list as $v)if(!empty($v['sign_in_early_minutes']))return true;
-            $raw=$this->option('ews_shifts');
-            return (is_array($raw) && array_filter(array_column($raw,'sign_in_early_minutes'))) || !empty($this->company_hours_now()['sign_in_early_minutes']);
+            return false;
         }
 
     /**

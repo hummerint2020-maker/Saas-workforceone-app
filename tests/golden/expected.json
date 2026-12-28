@@ -29,6 +29,8 @@
    "reason": "Signing in before the shift (3.31.225, docs/tasks/early-sign-in.md): the Opens Before fields"
   }
  ],
- "actions": {},
+ "actions": {
+  "features:_rows:options": "Signing in before the shift (3.31.225, docs/tasks/early-sign-in.md): the new option ews_overtime_opens_sign_in is in the Overtime section's list, never written while off"
+ },
  "hooks_added": []
 }
