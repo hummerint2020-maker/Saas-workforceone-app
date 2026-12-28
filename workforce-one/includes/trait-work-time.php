@@ -1,6 +1,8 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
+use WorkforceOne\Attendance\EarlySignIn;
+
 /**
  * Working time: shifts and working hours per employee, grace period and Sign In window, working
  * days, company holidays, which day the current (overnight) shift belongs to and today's events.
@@ -26,7 +28,7 @@ trait EWS_Work_Time_Trait {
                 if($ev->event_type==='sign_out')$sign_out=$ev->event_at; // the last one
             }
             $cfg=$this->working_hours((int)$eid,(string)$date);
-            $o=\WorkforceOne\Reports\DayMetrics::overtime($date,$cfg['start'],$cfg['end'],$sign_in,$sign_out,array_map(function($r){return ['start'=>$r->start_time,'end'=>$r->end_time];},$requests));
+            $o=\WorkforceOne\Reports\DayMetrics::overtime($date,$cfg['start'],$cfg['end'],$sign_in,$sign_out,array_map(function($r){return ['start'=>$r->start_time,'end'=>$r->end_time];},$requests),!empty($cfg['sign_in_early_minutes'])||$this->overtime_opens_sign_in());
             $details=[];
             foreach(array_values(array_filter($requests,function($r)use($date){return strtotime($date.' '.$r->end_time)>strtotime($date.' '.$r->start_time);})) as $i=>$r)$details[]=['id'=>(int)$r->id,'date'=>$date,'start'=>$r->start_time,'end'=>$r->end_time,'approved_minutes'=>$o['windows'][$i]['approved'],'actual_minutes'=>$o['windows'][$i]['actual']];
             return ['approved_minutes'=>$o['approved'],'actual_approved_minutes'=>$o['actual'],'unapproved_extra_minutes'=>$o['extra'],'approved_requests'=>$details,'sign_in'=>$sign_in,'sign_out'=>$sign_out,'scheduled_start'=>$cfg['start'],'scheduled_end'=>$cfg['end']];
@@ -59,12 +61,12 @@ trait EWS_Work_Time_Trait {
                 $name=trim(sanitize_text_field($shift['name']??''));
                 $start=sanitize_text_field($shift['start']??''); $end=sanitize_text_field($shift['end']??'');
                 if(!$id||$name===''||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$start)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$end))continue;
-                $out[]=['id'=>$id,'name'=>$name,'start'=>$start,'end'=>$end,'grace'=>max(0,min(180,(int)($shift['grace']??10))),'sign_in_cutoff_minutes'=>max(0,min(1440,(int)($shift['sign_in_cutoff_minutes']??240))),'overnight'=>!empty($shift['overnight'])?1:0,'active'=>array_key_exists('active',$shift)?(!empty($shift['active'])?1:0):1];
+                $out[]=['id'=>$id,'name'=>$name,'start'=>$start,'end'=>$end,'grace'=>max(0,min(180,(int)($shift['grace']??10))),'sign_in_cutoff_minutes'=>max(0,min(1440,(int)($shift['sign_in_cutoff_minutes']??240))),'overnight'=>!empty($shift['overnight'])?1:0,'active'=>array_key_exists('active',$shift)?(!empty($shift['active'])?1:0):1,'sign_in_early_minutes'=>EarlySignIn::minutes($shift['sign_in_early_minutes']??0)];
             }
             $out=$out?:$this->default_shifts();
             // A shift's times today come from its history when it has one (3.31.108: dated times).
             $today=current_time('Y-m-d');
-            foreach($out as &$shift){$v=$this->shift_times_on((int)$shift['id'],$today);if($v)$shift=array_merge($shift,array_intersect_key($v,array_flip(['start','end','grace','sign_in_cutoff_minutes','overnight'])));}
+            foreach($out as &$shift){$v=$this->shift_times_on((int)$shift['id'],$today);if($v)$shift=array_merge($shift,array_intersect_key($v,array_flip(['start','end','grace','sign_in_cutoff_minutes','overnight','sign_in_early_minutes'])));}
             unset($shift);
             self::$ews_shifts_cache=$out;
             return self::$ews_shifts_cache;
@@ -103,7 +105,7 @@ trait EWS_Work_Time_Trait {
             $today=current_time('Y-m-d');
             if(empty($def['active']) && (string)$date>=$today)return null;
             $v=$this->shift_times_on($shift_id,(string)$date);
-            if($v)$def=array_merge($def,array_intersect_key($v,array_flip(['start','end','grace','sign_in_cutoff_minutes','overnight'])));
+            if($v)$def=array_merge($def,array_intersect_key($v,array_flip(['start','end','grace','sign_in_cutoff_minutes','overnight','sign_in_early_minutes'])));
             return $def;
         }
 
@@ -157,21 +159,21 @@ trait EWS_Work_Time_Trait {
                 $end_ts=strtotime('1970-01-01 '.$shift['end'].':00');
                 if($cutoff_ts!==false && $end_ts!==false && empty($shift['overnight']) && $cutoff_ts>$end_ts)$cutoff_ts=$end_ts;
                 $normal_until=$cutoff_ts!==false?gmdate('H:i',$cutoff_ts):$shift['end'];
-                return self::$ews_working_hours_cache[$key]=['start'=>$shift['start'],'normal_until'=>$normal_until,'end'=>$shift['end'],'grace'=>$shift['grace'],'sign_in_cutoff_minutes'=>$shift['sign_in_cutoff_minutes'],'overnight'=>$shift['overnight'],'shift_id'=>$shift['id'],'shift_name'=>$shift['name']]
+                return self::$ews_working_hours_cache[$key]=['start'=>$shift['start'],'normal_until'=>$normal_until,'end'=>$shift['end'],'grace'=>$shift['grace'],'sign_in_cutoff_minutes'=>$shift['sign_in_cutoff_minutes'],'overnight'=>$shift['overnight'],'shift_id'=>$shift['id'],'shift_name'=>$shift['name'],'sign_in_early_minutes'=>EarlySignIn::minutes($shift['sign_in_early_minutes']??0)]
                     +(!empty($shift['ramadan'])?['ramadan'=>1,'base_start'=>$shift['base_start'],'base_end'=>$shift['base_end'],'base_overnight'=>$shift['base_overnight']]:[]);
             }
             $cfg=$this->option('ews_working_hours'); $defaults=$this->default_working_hours(); if(!is_array($cfg))$cfg=[];
             $start=preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$cfg['start']??'')?$cfg['start']:$defaults['start'];
             $end=preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$cfg['end']??'')?$cfg['end']:$defaults['end'];
             $normal_until=preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$cfg['normal_until']??'')?$cfg['normal_until']:$end;
-            $grace=$this->global_grace_period();$overnight=(int)$this->option('ews_allow_overnight_shift');
+            $grace=$this->global_grace_period();$overnight=(int)$this->option('ews_allow_overnight_shift');$early=EarlySignIn::minutes($cfg['sign_in_early_minutes']??0);
             // The company hours of that day (their history: shift 0).
             $v=$this->shift_times_on(0,$date);
-            if($v){$start=$v['start'];$end=$v['end'];$normal_until=$v['end'];$grace=(int)$v['grace'];$overnight=(int)$v['overnight'];}
+            if($v){$start=$v['start'];$end=$v['end'];$normal_until=$v['end'];$grace=(int)$v['grace'];$overnight=(int)$v['overnight'];$early=EarlySignIn::minutes($v['sign_in_early_minutes']??0);}
             $extra=[];
             $rm=$this->ramadan_apply(['id'=>0,'start'=>$start,'end'=>$end,'overnight'=>$overnight],$employee_id,$date);   // Ramadan working hours (3.31.186)
             if(!empty($rm['ramadan'])){$extra=['ramadan'=>1,'base_start'=>$start,'base_end'=>$end,'base_overnight'=>$overnight];$start=$rm['start'];$end=$rm['end'];$normal_until=$rm['end'];$overnight=(int)$rm['overnight'];}
-            return self::$ews_working_hours_cache[$key]=['start'=>$start,'normal_until'=>$normal_until,'end'=>$end,'grace'=>$grace,'sign_in_cutoff_minutes'=>240,'overnight'=>$overnight,'shift_id'=>0,'shift_name'=>'Company Default']+$extra;
+            return self::$ews_working_hours_cache[$key]=['start'=>$start,'normal_until'=>$normal_until,'end'=>$end,'grace'=>$grace,'sign_in_cutoff_minutes'=>240,'overnight'=>$overnight,'shift_id'=>0,'shift_name'=>'Company Default','sign_in_early_minutes'=>$early]+$extra;
         }
 
     private function global_grace_period(){ return max(0,min(180,(int)$this->option('ews_grace_period'))); }
@@ -180,15 +182,45 @@ trait EWS_Work_Time_Trait {
             $h=$this->working_hours($employee_id,$date); return isset($h['grace'])?(int)$h['grace']:$this->global_grace_period();
         }
 
+    /** Approved overtime before the shift opens Sign In at its start (3.31.225; a switch of its own, off by default, while Overtime is on). From the loaded options: no query. */
+    private function overtime_opens_sign_in(){
+            $all=wp_load_alloptions();
+            return !empty($all['ews_overtime_opens_sign_in']) && $this->overtime_enabled();
+        }
+
+    /** Whether a shift, or the company hours, opens Sign In before its start, now or on an earlier day (3.31.225). */
+    private function early_sign_in_used(){
+            foreach($this->shift_versions_all() as $list)foreach($list as $v)if(!empty($v['sign_in_early_minutes']))return true;
+            return (bool)array_filter(array_column($this->shifts(),'sign_in_early_minutes')) || !empty($this->company_hours_now()['sign_in_early_minutes']);
+        }
+
+    /**
+     * Someone's day as the reports count it, when their shift opens before its start and they signed in then (3.31.225); null on every other day.
+     * @return array{from:int,counted:list<array{0:int,1:int}>}|null from = when their time starts to count; counted is [] while they are still in
+     */
+    private function early_sign_in_counts($employee_id,$date,$in,$out=null){
+            $h=$this->working_hours((int)$employee_id,(string)$date);
+            if(empty($h['sign_in_early_minutes']))return null;
+            $in=(int)strtotime((string)$in);$start=(int)strtotime($date.' '.$h['start'].':00');$end=(int)strtotime($date.' '.$h['end'].':00');
+            if($end<=$start)$end+=DAY_IN_SECONDS;
+            if($in>=$start || !$this->is_working_day($date) || $this->company_leave_dates($date,$date))return null;
+            $before=EarlySignIn::before((string)$date,$start,$end,$this->overtime_enabled()?$this->approved_overtime_on($employee_id,$date):[]);
+            return ['from'=>EarlySignIn::countsFrom($in,$start,$before),'counted'=>$out===null?[]:EarlySignIn::counted($in,(int)strtotime((string)$out),$start,$before)];
+        }
+
+    /**
+     * The Sign In window: start = the shift's start, opens = when the button opens (the same, or earlier: 3.31.225), cutoff, end.
+     * @return array<string,mixed> with overtime = [from,to] when approved overtime opened it
+     */
     private function sign_in_window_bounds($employee_id=0,$at=null){
             // $at (3.31.183): a site-local timestamp instead of now, with that day's hours; null keeps today's behaviour exactly.
             $now=$at===null?current_time('timestamp'):(int)$at; $cfg=$at===null?$this->working_hours($employee_id):$this->working_hours($employee_id,gmdate('Y-m-d',(int)$at));
             $start_time=(string)($cfg['start']??''); $end_time=(string)($cfg['end']??'');
             $cutoff_minutes=max(0,min(1440,(int)($cfg['sign_in_cutoff_minutes']??240)));
-            if(!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$start_time)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$end_time))return ['start'=>0,'cutoff'=>0,'end'=>0,'cutoff_minutes'=>$cutoff_minutes];
+            if(!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$start_time)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$end_time))return ['start'=>0,'cutoff'=>0,'end'=>0,'cutoff_minutes'=>$cutoff_minutes,'opens'=>0];
             $today=gmdate('Y-m-d',$now);
             $start=strtotime($today.' '.$start_time.':00');
-            if($start===false)return ['start'=>0,'cutoff'=>0,'end'=>0,'cutoff_minutes'=>$cutoff_minutes];
+            if($start===false)return ['start'=>0,'cutoff'=>0,'end'=>0,'cutoff_minutes'=>$cutoff_minutes,'opens'=>0];
             $overnight=!empty($cfg['overnight']) && $start_time>$end_time;
             $back=$overnight && gmdate('H:i',$now)<=$end_time;   // after midnight: still yesterday's shift
             // Ramadan working hours (3.31.186): when yesterday's hours differ from today's (the night before its first day or after its
@@ -205,14 +237,23 @@ trait EWS_Work_Time_Trait {
             if($end!==false && $overnight && $end<=$start)$end=strtotime('+1 day',$end);
             $cutoff=$start+($cutoff_minutes*60);
             if($end!==false && $end>0 && $cutoff>$end)$cutoff=$end;
-            return ['start'=>$start,'cutoff'=>$cutoff,'end'=>$end?:0,'cutoff_minutes'=>$cutoff_minutes];
+            $b=['start'=>$start,'cutoff'=>$cutoff,'end'=>$end?:0,'cutoff_minutes'=>$cutoff_minutes,'opens'=>$start];
+            if($now>=$start || !$end)return $b;
+            $minutes=EarlySignIn::minutes($cfg['sign_in_early_minutes']??0);$before=[];
+            if($this->overtime_opens_sign_in()){
+                $eid=absint($employee_id);if(!$eid){$emp=$this->current_employee();$eid=$emp?(int)$emp->id:0;}
+                $day=gmdate('Y-m-d',$start);
+                if($eid)$before=EarlySignIn::before($day,$start,$end,$this->approved_overtime_on($eid,$day));
+            }
+            if($minutes||$before){$o=EarlySignIn::opens($start,$minutes,$before);$b['opens']=$o['opens'];if($o['overtime'])$b['overtime']=$o['overtime'];}
+            return $b;
         }
 
     private function sign_in_window_open($employee_id=0,$at=null){
             $b=$this->sign_in_window_bounds($employee_id,$at);
             if(!$b['start']||!$b['cutoff'])return false;
             $now=$at===null?current_time('timestamp'):(int)$at;
-            return $now>=$b['start'] && $now<=$b['cutoff'];
+            return $now>=$b['opens'] && $now<=$b['cutoff'];
         }
 
     /** Drop the working hours remembered in this request (3.31.149): a long export forgets them between windows, so memory does not grow with the period. */
@@ -225,11 +266,11 @@ trait EWS_Work_Time_Trait {
             return \WorkforceOne\Attendance\Lateness::classify($ts,(string)$cfg['start'],(string)$cfg['end'],!empty($cfg['overnight']),(int)$this->attendance_grace_period($employee_id,$day));
         }
 
-    private function working_hours_save($start,$normal_until,$end){
+    private function working_hours_save($start,$normal_until,$end,$early=0){
             $valid=function($v){return is_string($v)&&preg_match('/^(?:[01]\\d|2[0-3]):[0-5]\\d$/',$v);};
             if(!$valid($start)||!$valid($end))return new WP_Error('invalid_hours','Invalid working hours.');
             if($start===$end)return new WP_Error('invalid_hours','Work start and work end cannot be the same.');
-            update_option('ews_working_hours',['start'=>$start,'normal_until'=>$end,'end'=>$end],false);
+            update_option('ews_working_hours',['start'=>$start,'normal_until'=>$end,'end'=>$end]+($early?['sign_in_early_minutes'=>$early]:[]),false);
             return true;
         }
 

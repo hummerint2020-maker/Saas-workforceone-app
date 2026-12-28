@@ -29,6 +29,7 @@
  * @var string      $clock_state         'out' | 'in' | 'break' | 'done' (Ui\ClockFace::state())
  * @var float       $clock_progress      0 … 1, the ring around the avatar (Ui\ClockFace::progress())
  * @var string|null $signed_in_at        Sign In time (local, MySQL format) or null
+ * @var string      $counts_from         signed in before the shift's start: when their time starts to count, else '' (3.31.225)
  * @var string      $picture             photo / avatar URL, '' = initials
  * @var string      $initials
  * @var string      $corrections_html    My recent days + the correction sheet (3.31.74), '' when corrections are off
@@ -49,6 +50,9 @@ $needs_location = $working && $requires_location && !$signed_in && !isset($ev['s
 // One main action at a time: Sign In before, Sign Out after; the other form stays in the page, hidden.
 $primary = $clock_state === 'out' ? 'sign_in' : (in_array($clock_state, ['in', 'break'], true) ? 'sign_out' : '');
 $ring_r = 92; $ring_c = 2 * M_PI * $ring_r;
+// Sign In opens before the shift's start today (3.31.225).
+$opens_early = !empty($signin_bounds['opens']) && $signin_bounds['opens'] < $signin_bounds['start'];
+$before_start = $opens_early && current_time('timestamp') < $signin_bounds['start'];
 $pips = ['out' => 'clock', 'in' => 'check', 'break' => 'overtime', 'done' => 'logout'];
 ?>
             <?php if($needs_location): ?>
@@ -93,19 +97,24 @@ $pips = ['out' => 'clock', 'in' => 'check', 'break' => 'overtime', 'done' => 'lo
                     <?php if(isset($ev['sign_out'])): ?>
                         <strong><?php esc_html_e('You signed out today.','workforce-one'); ?></strong> <?php printf(/* translators: 1: sign-in time, 2: sign-out time */esc_html__('Sign In was recorded at %1$s and Sign Out at %2$s.','workforce-one'),esc_html(date_i18n('h:i A',strtotime(isset($ev['sign_in'])?$ev['sign_in']->event_at:$ev['late_sign_in']->event_at))),esc_html(date_i18n('h:i A',strtotime($ev['sign_out']->event_at)))); ?>
                     <?php elseif($signed_in): ?>
-                        <strong><?php esc_html_e('You are signed in.','workforce-one'); ?></strong> <?php printf(/* translators: 1: "On Time" / "Late Arrival" / "Sign In", 2: time */esc_html__('%1$s recorded at %2$s.','workforce-one'),esc_html(isset($ev['sign_in'])?$sign_in_status_label:__('Sign In','workforce-one')),esc_html(date_i18n('h:i A',strtotime(isset($ev['sign_in'])?$ev['sign_in']->event_at:$ev['late_sign_in']->event_at)))); ?>
+                        <strong><?php esc_html_e('You are signed in.','workforce-one'); ?></strong> <?php printf(/* translators: 1: "On Time" / "Late Arrival" / "Sign In", 2: time */esc_html__('%1$s recorded at %2$s.','workforce-one'),esc_html(isset($ev['sign_in'])?$sign_in_status_label:__('Sign In','workforce-one')),esc_html(date_i18n('h:i A',strtotime(isset($ev['sign_in'])?$ev['sign_in']->event_at:$ev['late_sign_in']->event_at)))); ?><?php if($counts_from!=='') printf(/* translators: %s: time */' '.esc_html__('Your time counts from %s.','workforce-one'),esc_html($counts_from)); ?>
+
+                    <?php elseif($sign_in_open && $before_start): ?>
+                        <strong><?php esc_html_e('Sign In is available now.','workforce-one'); ?></strong> <?php if(!empty($signin_bounds['overtime'])) printf(/* translators: 1: start time, 2: end time */esc_html__('You have approved overtime from %1$s to %2$s. It counts from the moment you sign in.','workforce-one'),esc_html(date_i18n('g:i A',$signin_bounds['overtime'][0])),esc_html(date_i18n('g:i A',$signin_bounds['overtime'][1])));
+                        else printf(/* translators: %s: start time */esc_html__('Your working hours start at %s, and your time counts from then.','workforce-one'),esc_html(date_i18n('g:i A',$signin_bounds['start']))); ?>
                     <?php elseif($sign_in_open): ?>
                         <strong><?php esc_html_e('Sign In is available now.','workforce-one'); ?></strong> <?php printf(/* translators: 1: start time, 2: end time, 3: sign-in cutoff time */esc_html__('Allowed window: %1$s – %2$s, with Sign In cutoff at %3$s.','workforce-one'),esc_html($hours_start_label),esc_html($hours['end']),esc_html($signin_bounds['cutoff']?date_i18n('g:i A',$signin_bounds['cutoff']):$hours_end_label)); ?>
                     <?php else: ?>
-                        <?php if($signin_bounds['start'] && current_time('timestamp')<$signin_bounds['start']): ?>
-                            <strong><?php esc_html_e('Sign In is not available yet.','workforce-one'); ?></strong> <?php printf(/* translators: %s: start time */esc_html__('Your working hours start at %s.','workforce-one'),esc_html(date_i18n('g:i A',$signin_bounds['start']))); ?>
+                        <?php if($signin_bounds['start'] && current_time('timestamp')<($signin_bounds['opens']??$signin_bounds['start'])): ?>
+                            <strong><?php esc_html_e('Sign In is not available yet.','workforce-one'); ?></strong> <?php if($opens_early) printf(/* translators: 1: when Sign In opens, 2: start time */esc_html__('It opens at %1$s, and your working hours start at %2$s.','workforce-one'),esc_html(date_i18n('g:i A',$signin_bounds['opens'])),esc_html(date_i18n('g:i A',$signin_bounds['start'])));
+                            else printf(/* translators: %s: start time */esc_html__('Your working hours start at %s.','workforce-one'),esc_html(date_i18n('g:i A',$signin_bounds['start']))); ?>
                         <?php else: ?>
                             <strong><?php esc_html_e('Sign In is no longer available.','workforce-one'); ?></strong> <?php printf(/* translators: %s: cutoff time */esc_html__('The Sign In cutoff was %s.','workforce-one'),esc_html($signin_bounds['cutoff']?date_i18n('g:i A',$signin_bounds['cutoff']):$hours_end_label)); ?>
                         <?php endif; ?>
                     <?php endif; ?>
                 </div>
                 <div class="ews-time-actions">
-                <form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>" class="ews-face-signin-form" data-face-event="sign_in"<?php echo $primary==='sign_in'?'':' hidden'; ?>><input type="hidden" name="face_verified" value="0"><?php wp_nonce_field('ews_time_event_sign_in'); ?><input type="hidden" name="action" value="ews31_time_event"><input type="hidden" name="event_type" value="sign_in"><input type="hidden" name="latitude" class="ews-lat"><input type="hidden" name="longitude" class="ews-lng"><input type="hidden" name="accuracy" class="ews-accuracy"><input type="hidden" name="location_timestamp" class="ews-location-timestamp"><button class="ews-time-btn sign-in" <?php disabled($signed_in||!$sign_in_open); ?>><?php echo Icons::svg('login', 22, 2.2); ?><span><?php esc_html_e('Sign In','workforce-one'); ?></span></button></form>
+                <form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>" class="ews-face-signin-form" data-face-event="sign_in"<?php echo $primary==='sign_in'?'':' hidden'; ?>><input type="hidden" name="face_verified" value="0"><?php wp_nonce_field('ews_time_event_sign_in'); ?><input type="hidden" name="action" value="ews31_time_event"><input type="hidden" name="event_type" value="sign_in"><input type="hidden" name="latitude" class="ews-lat"><input type="hidden" name="longitude" class="ews-lng"><input type="hidden" name="accuracy" class="ews-accuracy"><input type="hidden" name="location_timestamp" class="ews-location-timestamp"><button class="ews-time-btn sign-in" <?php disabled($signed_in||!$sign_in_open); if($opens_early && !$signed_in && !$sign_in_open && $before_start) echo ' data-opens-in="'.max(0,(int) $signin_bounds['opens']-(int) current_time('timestamp')).'"'; ?>><?php echo Icons::svg('login', 22, 2.2); ?><span><?php esc_html_e('Sign In','workforce-one'); ?></span></button></form>
                 <form method="post" action="<?php echo esc_url(admin_url("admin-post.php")); ?>"<?php echo $primary==='sign_out'?'':' hidden'; ?>><?php wp_nonce_field('ews_time_event_sign_out'); ?><input type="hidden" name="action" value="ews31_time_event"><input type="hidden" name="event_type" value="sign_out"><input type="hidden" name="latitude" class="ews-lat"><input type="hidden" name="longitude" class="ews-lng"><input type="hidden" name="accuracy" class="ews-accuracy"><input type="hidden" name="location_timestamp" class="ews-location-timestamp"><button class="ews-time-btn out" <?php disabled(!$signed_in||isset($ev['sign_out'])); ?>><?php echo Icons::svg('logout', 22, 2.2); ?><span><?php esc_html_e('Sign Out','workforce-one'); ?></span></button></form>
                 </div>
             </section>
@@ -116,6 +125,8 @@ $pips = ['out' => 'clock', 'in' => 'check', 'break' => 'overtime', 'done' => 'lo
                     if ($signed_in) echo esc_html($sign_in_status_label !== '' ? $sign_in_status_label : __('Sign In','workforce-one'));
                     /* translators: %s: sign-in cutoff time */
                     elseif ($sign_in_open) echo esc_html(sprintf(__('Open until %s','workforce-one'), $signin_bounds['cutoff'] ? date_i18n('g:i A', $signin_bounds['cutoff']) : $hours_end_label));
+                    /* translators: %s: when Sign In opens */
+                    elseif ($before_start) echo esc_html(sprintf(__('Opens at %s','workforce-one'), date_i18n('g:i A', $signin_bounds['opens'])));
                     else echo esc_html__('Closed','workforce-one');
                 ?></small></span></li>
                 <?php if($face_signin_enabled): ?><li class="<?php echo !$face_signin_enabled ? 'is-none' : ($face_enrolled ? 'is-info' : 'is-warn'); ?>"><span class="wfo-check-icon"><?php echo Icons::svg('user', 18); ?></span><span><strong><?php esc_html_e('Face check','workforce-one'); ?></strong><small><?php echo esc_html(!$face_signin_enabled ? __('Optional','workforce-one') : ($face_enrolled ? __('Camera opens on Sign In','workforce-one') : __('Set up your face first','workforce-one'))); ?></small></span></li><?php endif; ?>

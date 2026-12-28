@@ -21,6 +21,16 @@ trait EWS_Overtime_Trait {
             return (bool)$this->option('ews_feature_overtime');
         }
 
+    /** The approved overtime of one employee on a day, read once in a request. @return array<int,array{start:string,end:string}> */
+    private function approved_overtime_on($employee_id,$date){
+            static $read=[];
+            $key=(int)$employee_id.'|'.$date;
+            if(isset($read[$key]))return $read[$key];
+            global $wpdb;
+            $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT start_time,end_time FROM %i WHERE employee_id=%d AND overtime_date=%s AND status='Approved' ORDER BY start_time",$wpdb->prefix.'ews_overtime_requests',(int)$employee_id,(string)$date));
+            return $read[$key]=array_map(function($r){return ['start'=>(string)$r->start_time,'end'=>(string)$r->end_time];},$rows);
+        }
+
     private function overtime_request_minutes($start,$end){
             return OvertimeRules::minutes((string)$start,(string)$end);
         }

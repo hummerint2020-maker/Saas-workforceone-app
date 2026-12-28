@@ -311,7 +311,7 @@
         "shift_times_on",
         "shift_version_insert",
         "company_hours_now",
-        "shift_versions_all",
+        "shift_versions_all", "overtime_opens_sign_in", "early_sign_in_counts", "early_sign_in_used",
         "shift_for_employee_on",
         "api_status_labels",
         "working_hours",
@@ -807,7 +807,7 @@
         "overtime_withdraw",
         "early_leave_my_requests",
         "early_leave_withdraw",
-        "overtime_enabled",
+        "overtime_enabled","approved_overtime_on",
         "overtime_approved_dates",
         "overtime_legacy_approvals",
         "early_leave_legacy_approvals"

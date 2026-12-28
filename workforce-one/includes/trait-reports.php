@@ -325,7 +325,7 @@ trait EWS_Reports_Trait {
         $ids=array_map(function($x){return (int)$x->id;},$emps);
         $ph=implode(',',array_fill(0,count($ids),'%d'));
         $failed=function()use($wpdb,$ctx){if(!empty($ctx['strict'])&&$wpdb->last_error!=='')throw new \RuntimeException('report_days: '.$wpdb->last_error);}; // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- caught by the export, which shows its own message
-        $schedule=[];$first=[];$last=[];$breaks=[];
+        $schedule=[];$first=[];$last=[];$breaks=[];$sessions=[];
         // phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- table names are the plugin's own, built from $wpdb->prefix; one placeholder per IN value; the values go to prepare()
         foreach((array)$wpdb->get_results($wpdb->prepare("SELECT employee_id,work_date,status FROM {$this->schedule} WHERE employee_id IN ($ph) AND work_date BETWEEN %s AND %s",array_merge($ids,[$s,$e]))) as $r)$schedule[(int)$r->employee_id][$r->work_date]=trim((string)$r->status);
         // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
@@ -344,10 +344,11 @@ trait EWS_Reports_Trait {
         // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
             $mins=$r->actual_minutes!==null?(int)$r->actual_minutes:max(0,intdiv((int)strtotime($r->end_at)-(int)strtotime($r->start_at),60));
             $breaks[(int)$r->employee_id][$r->work_date]=($breaks[(int)$r->employee_id][$r->work_date]??0)+$mins;
+            $sessions[(int)$r->employee_id][$r->work_date][]=[$r->start_at,$r->end_at,$mins];
         }
         $failed();
         // Approved overtime windows (Overtime feature on): actual and unapproved overtime per day.
-        if(!array_key_exists('ot_on',$ctx))$ctx['ot_on']=$this->overtime_enabled();
+        if(!array_key_exists('ot_on',$ctx)){$ctx['ot_on']=$this->overtime_enabled();$ctx['ot_opens']=$this->overtime_opens_sign_in();}
         $ot_on=$ctx['ot_on'];$windows=[];
         if($ot_on){
             if(empty($ctx['ot_schema'])){$this->ensure_overtime_schema();$ctx['ot_schema']=true;}
@@ -377,15 +378,17 @@ trait EWS_Reports_Trait {
                 $type=$planned!==''?$this->schedule_type_config($planned):null;
                 $in=$first[$eid][$d]??null;$out=$last[$eid][$d]??null;
                 $asked=$type && (bool)$type['requires_sign_in'] && ($in || !$this->journey_not_started($eid,$d));   // 3.31.222: planned before their first day, and they were not here
+                // Signing in before the start (3.31.225): that time does not count on a shift that opens early; overtime before it ends with the Sign Out.
+                $early=!empty($h['sign_in_early_minutes']);$ends=$early||$ctx['ot_opens'];
                 $m=\WorkforceOne\Reports\DayMetrics::compute([
                     'date'=>$d,'today'=>$today,'now'=>$now,'holiday'=>$holidays[$d]??null,
                     'planned'=>$planned,'rule'=>$type?$type['attendance_rule']:null,'requires_sign_in'=>$asked,
                     'shift_start'=>$h['start'],'shift_end'=>$h['end'],'normal_until'=>$h['normal_until'],'grace'=>(int)($h['grace']??$this->global_grace_period()),'overnight'=>!empty($h['overnight']),'break_allowance'=>$allowance,
                     'first_in'=>$in?$in->event_at:null,'first_in_legacy_late'=>$in&&$in->event_type==='late_sign_in','last_out'=>$out?$out->event_at:null,'break_minutes'=>(int)($breaks[$eid][$d]??0),
-                ]);
+                ]+($ends?['cap_early'=>true]:[])+($early?['from_start'=>true,'windows'=>$windows[$eid][$d]??[],'breaks'=>array_map(function($b){return [(int)strtotime($b[0]),(int)strtotime($b[1]),$b[2]];},$sessions[$eid][$d]??[])]:[]));
                 // A company holiday has no shift: all approved overtime counts, as on a day off.
                 $ot=!$ot_on?['approved'=>0,'actual'=>0,'extra'=>0]:(isset($holidays[$d])?\WorkforceOne\Reports\DayMetrics::offDayOvertime($d,$in?$in->event_at:null,$out?$out->event_at:null,$windows[$eid][$d]??[])
-                    :\WorkforceOne\Reports\DayMetrics::overtime($d,$h['start'],$h['end'],$in?$in->event_at:null,$out?$out->event_at:null,$windows[$eid][$d]??[]));
+                    :\WorkforceOne\Reports\DayMetrics::overtime($d,$h['start'],$h['end'],$in?$in->event_at:null,$out?$out->event_at:null,$windows[$eid][$d]??[],$ends));
                 $rows[]=$m+['ot_approved'=>$ot['approved'],'ot_actual'=>$ot['actual'],'ot_extra'=>$ot['extra'],'rule'=>$type?$type['attendance_rule']:null,'employee_id'=>$eid,'employee'=>$emp->name,'domain'=>$emp->domain_name,'date'=>$d,'planned'=>$planned!==''?$planned:'Not Set',
                     'bucket'=>$type && $type['attendance_rule']==='business_trip' && $m['result']===$planned?'Business Trip':$m['result'],
                     'holiday'=>$holidays[$d]??'','sign_in'=>$in?date_i18n('H:i',strtotime($in->event_at)):'','sign_out'=>$out?date_i18n('H:i',strtotime($out->event_at)):'',
@@ -827,7 +830,7 @@ $styles.='<xf numFmtId="0" fontId="5" fillId="14" borderId="2" applyAlignment="1
         // Further sheets: the report's own (e.g. Daily Details), then the Definitions of every figure.
         $extra=$table['sheets']??[];
         if(($table['definitions']??true)!==false){
-        $defs=[];foreach(\WorkforceOne\Reports\Definitions::all() as $term=>$text)$defs[]=[$term,$text];
+        $defs=[];foreach(\WorkforceOne\Reports\Definitions::all() as $term=>$text)$defs[]=[$term,$text.($term==='Net Hours'&&$this->early_sign_in_used()?' '.\WorkforceOne\Reports\Definitions::EARLY:'')];
         $extra[]=['name'=>'Definitions','headers'=>['Figure','Definition'],'rows'=>$defs,'widths'=>[24,110]];
         }
         $sheets=[[$title,$sheet_file]];

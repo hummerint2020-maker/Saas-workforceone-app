@@ -250,6 +250,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_reports.py "$S"
       - name: Reports phase 2 (overtime, leave, trend, saved views)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_reports_more.py "$S"
+      - name: Signing in before the shift starts (off by default; "Opens Before" from a day; the hours count from the start and the real time is kept; approved overtime; a night shift; a database update that has not finished)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_early_sign_in.py "$S"
       - name: Employee journey, added before the first day (the days before it are no absence in reports, Attendance and payroll, owe no office day, and are not planned)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_journey_start.py "$S"
       - name: Employee journey, the leaving (only HR and the manager know until they were told; nobody handles their own; archived from the road with the archiving of Employees; the advance and the balance; staying after all)

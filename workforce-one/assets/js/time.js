@@ -22,6 +22,23 @@
         setInterval(tick, 1000);
     }
 
+    /* ---- Sign In opens before the shift's start (3.31.225): the page left open shows it when it does ---- */
+    function initOpens() {
+        var b = document.querySelector('.ews-time-btn[data-opens-in]');
+        if (!b) return;
+        var key = 'wfoOpens', at = Date.now() + (parseInt(b.getAttribute('data-opens-in'), 10) + 2) * 1000, last = 0;
+        try { last = parseInt(window.sessionStorage.getItem(key), 10) || 0; } catch (e) { return; }
+        var timer = setInterval(function () {
+            // Not while something is being written or a sheet is open on the page.
+            if (Date.now() < at || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
+            clearInterval(timer);
+            // At most once a minute: a copy of the page kept for offline use would say the same again.
+            if (Date.now() - last < 60000 || navigator.onLine === false) return;
+            try { window.sessionStorage.setItem(key, String(Date.now())); } catch (e) { return; }
+            window.location.reload();
+        }, 1000);
+    }
+
     /* ---- Location permission gate: Sign In / Out stay disabled until we have a position -- */
     function initLocationGate() {
         var gate = byId('ews-location-gate');
@@ -33,7 +50,7 @@
         var ready = false;
 
         function setForms(enabled) {
-            forms.forEach(function (form) { var b = form.querySelector('button'); if (b) b.disabled = !enabled; });
+            forms.forEach(function (form) { var b = form.querySelector('button'); if (b) b.disabled = !enabled || b.hasAttribute('data-opens-in'); });
         }
         function fill(selector, value) {
             document.querySelectorAll(selector).forEach(function (i) { i.value = value; });
@@ -194,6 +211,7 @@
         initClock();
         initBreakTimer();
         initLocationGate();
+        initOpens();
         initQrSignIn();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
