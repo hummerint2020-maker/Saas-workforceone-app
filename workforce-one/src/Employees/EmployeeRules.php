@@ -53,6 +53,7 @@ final class EmployeeRules
             'manages_team' => 'This employee manages an active team in their current Department. Reassign that Team Manager first.',
             'not_found' => 'Employee not found.',
             'save' => 'The employee could not be saved. Please try again.',
+            'changed' => 'Someone changed this employee, or their leaving, in the meantime. Nothing was saved. Look at them again, then try once more.',
             'teams' => 'Employee saved, but team membership could not be updated.',
             // The details for letters (HR letters HL2)
             'too_long' => 'The name in Arabic is too long (190 characters at most).',

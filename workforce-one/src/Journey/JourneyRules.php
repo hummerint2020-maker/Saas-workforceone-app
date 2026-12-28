@@ -4,8 +4,9 @@ namespace WorkforceOne\Journey;
 if (!defined('ABSPATH')) exit;
 
 /**
- * Someone's first days (3.31.222, docs/tasks/employee-journey.md): when each step is due, who owes it, who may do what, and when to remind.
- * Dates are worked out from the first day, never stored, so moving that day moves every open step. Pure: no WordPress calls.
+ * Someone's first days (3.31.222, docs/tasks/employee-journey.md) and their leaving (3.31.224, docs/tasks/employee-journey-leaving.md): when each step
+ * is due, who owes it, who may do what, and when to remind. Dates are worked out from the first or the last day, never stored, so moving that day moves
+ * every open step. Until HR says that someone who is leaving was told, only HR and their manager know of it. Pure: no WordPress calls.
  * Tests: tests/unit/JourneyTest.php.
  */
 final class JourneyRules
@@ -13,6 +14,10 @@ final class JourneyRules
     /** Who a step can be given to. hr, it and payroll are groups: a department, people chosen by name, or both. */
     public const OWNERS = ['hr', 'manager', 'it', 'payroll', 'employee'];
     public const GROUPS = ['hr', 'it', 'payroll'];
+    /** The first days, and the leaving. */
+    public const KINDS = ['join', 'leave'];
+    /** Whose steps of a leaving stay with HR until the person was told: they would hear it from whoever is asked. */
+    public const HELD = ['employee', 'it', 'payroll'];
     public const MAX_OFFSET = 60;
     /** The steps of one list section, and of one person. */
     public const MAX_STEPS = 60;
@@ -25,7 +30,7 @@ final class JourneyRules
     public const LATE_AFTER = 2;
     /** Reminders go out from this hour on working days. */
     public const FROM_HOUR = 9;
-    /** Someone who declined is deleted after so many months. */
+    /** Someone who declined, or whose leaving was taken back, is deleted after so many months. */
     public const KEEP_MONTHS = 6;
 
     public static function isDate(string $d): bool
@@ -110,21 +115,25 @@ final class JourneyRules
         return ['new' => $new, 'fresh' => $fresh, 'ids' => $fresh ? $new : array_values(array_unique(array_merge($was, $new)))];
     }
 
-    /** Where the person stands: before | week. Someone whose steps are all done is simply at work. */
-    public static function station(string $anchor, string $today): string
+    /** Where the person stands: before | week, or last for someone who is leaving. Someone whose steps are all done is simply at work. */
+    public static function station(string $anchor, string $today, string $kind = 'join'): string
     {
-        return $today < $anchor ? 'before' : 'week';
+        return $kind === 'leave' ? 'last' : ($today < $anchor ? 'before' : 'week');
     }
 
     /**
      * Who owes a step now. With nobody there it is HR's, and it says why.
      * @param array{groups:array<string,list<int>>,manager:int,manager_ok:bool,substitute:int,employee:int,employee_ok:bool} $f groups: people with an
-     *        account; manager 0 = none; *_ok: active, with an account; substitute: the manager's, 0 = none
-     * @return array{to:list<int>,as:string,why:string} employee ids; as: who it is asked of now; why: '' | group | no_manager | manager | no_account | not_added
+     *        account; manager 0 = none; *_ok: active, with an account; substitute: the manager's, 0 = none; held: they are leaving and were not told yet;
+     *        left: archived. Whoever is leaving is in none of the groups here
+     * @return array{to:list<int>,as:string,why:string} employee ids; as: who it is asked of now; why: '' | group | no_manager | manager | no_account | not_added |
+     *         not_told | left
      */
     public static function owes(string $owner, array $f): array
     {
         $hr = $f['groups']['hr'] ?? [];
+        if (!empty($f['held']) && in_array($owner, self::HELD, true)) return ['to' => $hr, 'as' => 'hr', 'why' => 'not_told'];
+        if (!empty($f['left']) && $owner === 'employee') return ['to' => $hr, 'as' => 'hr', 'why' => 'left'];
         if ($owner === 'manager') {
             $to = array_values(array_unique(array_filter([$f['manager_ok'] ? $f['manager'] : 0, $f['substitute']])));
             return $to ? ['to' => $to, 'as' => 'manager', 'why' => ''] : ['to' => $hr, 'as' => 'hr', 'why' => $f['manager'] ? 'manager' : 'no_manager'];
@@ -138,20 +147,30 @@ final class JourneyRules
 
     /**
      * What someone is to a person on the road: hr | manager | it, payroll (their own steps) | employee; none: they do not see them at all.
-     * @param array{employee:int,hr:bool,groups:list<string>} $me employee 0 = none; hr also for a WordPress administrator
-     * @param array{manager:int,substitute:int,employee:int} $road
+     * Whoever is leaving is nothing to their own leaving until they were told, also in HR, IT or payroll, or as an administrator; after that it is theirs only.
+     * @param array{employee:int,hr:bool,groups:list<string>,user?:int} $me employee 0 = none; hr also for a WordPress administrator
+     * @param array{manager:int,substitute:int,employee:int,kind?:string,told?:bool,user?:int} $road user: their WordPress user, also after they are archived
      * @return list<string>
      */
     public static function roles(array $me, array $road): array
     {
+        if (($road['kind'] ?? 'join') === 'leave' && self::self($me, $road)) return !empty($road['told']) ? ['employee'] : [];
         $out = $me['hr'] ? ['hr'] : [];
         if ($me['employee']) {
             // Never their own manager's view of themselves.
             if ($me['employee'] !== $road['employee'] && in_array($me['employee'], [$road['manager'], $road['substitute']], true)) $out[] = 'manager';
             if ($me['employee'] === $road['employee']) $out[] = 'employee';
         }
+        // IT and payroll hear of a leaving once the person was told.
+        if (($road['kind'] ?? 'join') === 'leave' && empty($road['told'])) return $out;
         foreach ($me['groups'] as $g) if ($g !== 'hr' && in_array($g, self::GROUPS, true)) $out[] = $g;
         return $out;
+    }
+
+    /** Whether it is about themselves. @param array{employee:int,user?:int} $me @param array{employee:int,user?:int} $road */
+    public static function self(array $me, array $road): bool
+    {
+        return ($me['employee'] && $me['employee'] === $road['employee']) || (!empty($me['user']) && $me['user'] === ($road['user'] ?? 0));
     }
 
     /** Whether they see a step. @param list<string> $roles roles() @param array{to:list<int>} $owes owes() */
@@ -182,6 +201,12 @@ final class JourneyRules
     public static function dayOk(string $day, string $today): bool
     {
         return self::isDate($day) && $day >= self::addDays($today, -31) && $day <= self::addDays($today, 366);
+    }
+
+    /** A last day HR may write: the same span, and not before they were hired ('' = not known). */
+    public static function lastDayOk(string $day, string $today, string $hired): bool
+    {
+        return self::dayOk($day, $today) && ($hired === '' || $day >= $hired);
     }
 
     /** One line of text as kept: no control characters, single spaces. */
@@ -241,20 +266,24 @@ final class JourneyRules
 
     /**
      * What one person's daily message counts.
-     * @param list<array{stage:int,to:list<int>,employee:int,just?:list<int>}> $steps the steps to remind about today; just: told of it a moment ago @param list<int> $hr
-     * @return array<int,array{own:int,due:int,late:int,others:int}> employee id => own: of their own first days; due, late: of a new colleague's, theirs to do;
-     *         others: late with someone else (HR, at the second reminder)
+     * @param list<array{stage:int,to:list<int>,employee:int,just?:list<int>,leave?:bool}> $steps the steps to remind about today; just: told of it a moment ago;
+     *        leave: of someone who is leaving @param list<int> $hr
+     * @return array<int,array{own:int,due:int,late:int,others:int,leave?:bool}> employee id => own: of their own first or last days; due, late: of a colleague's, theirs
+     *         to do; others: late with someone else (HR, at the second reminder; never about themselves); leave: a leaving is in it, so the text must not say
+     *         that it is about new colleagues
      */
     public static function digest(array $steps, array $hr): array
     {
         $out = [];
-        $add = function (int $e, string $k) use (&$out) {
+        $add = function (int $e, string $k, bool $leave) use (&$out) {
             if (!isset($out[$e])) $out[$e] = ['own' => 0, 'due' => 0, 'late' => 0, 'others' => 0];
             $out[$e][$k]++;
+            if ($leave) $out[$e]['leave'] = true;
         };
         foreach ($steps as $s) {
-            foreach ($s['to'] as $e) $add($e, $e === $s['employee'] ? 'own' : ($s['stage'] > 1 ? 'late' : 'due'));
-            if ($s['stage'] > 1) foreach (array_diff($hr, $s['to'], $s['just'] ?? []) as $e) $add($e, 'others');
+            $leave = !empty($s['leave']);
+            foreach ($s['to'] as $e) $add($e, $e === $s['employee'] ? 'own' : ($s['stage'] > 1 ? 'late' : 'due'), $leave);
+            if ($s['stage'] > 1) foreach (array_diff($hr, $s['to'], $s['just'] ?? [], $leave ? [$s['employee']] : []) as $e) $add($e, 'others', $leave);
         }
         return $out;
     }

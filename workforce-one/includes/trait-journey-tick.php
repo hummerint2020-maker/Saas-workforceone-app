@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) exit;
 use WorkforceOne\Journey\JourneyRules as Road;
 
 /**
- * Employee journey (3.31.222, docs/tasks/employee-journey.md): what happens by itself, every five minutes and only while it is on. A road ends
+ * Employee journey (3.31.222, docs/tasks/employee-journey.md; the leaving: 3.31.224): what happens by itself, every five minutes and only while it is on. A road ends
  * when its last step is done and the person is here; new or moved steps are told in one message a person; from 9:00 on working days, one
  * reminder a day a person for everything due: on the day, once more after two working days with HR told, then silence. What was told and the
  * notifications are saved together, so a stop midway tells nobody twice and forgets nobody. No text names anyone: a phone shows it to whoever
@@ -17,7 +17,9 @@ trait EWS_Journey_Tick_Trait {
 
     /** The job, only while on (no query while off). */
     public function journey_schedule(){
-        if($this->journey_on() && wp_next_scheduled('ews_journey_tick')===false)wp_schedule_event(time()+120,'ews_auto_five_minutes','ews_journey_tick');
+        if(!$this->journey_on())return;
+        $this->journey_tables_ready();
+        if(wp_next_scheduled('ews_journey_tick')===false)wp_schedule_event(time()+120,'ews_auto_five_minutes','ews_journey_tick');
     }
 
     /** WP-Cron, every five minutes while on. */
@@ -25,8 +27,9 @@ trait EWS_Journey_Tick_Trait {
         if(!$this->journey_on()){wp_clear_scheduled_hook('ews_journey_tick');return;}
         $this->ews_with_lock('journey_tick',function(){
             $roads=$this->journey_open_roads();
-            if(!$roads)return;
-            if($this->journey_follow($roads))$roads=$this->journey_open_roads();
+            if($roads && $this->journey_follow($roads))$roads=$this->journey_open_roads();
+            $this->journey_came_back([]);
+            $this->journey_tell_off();   // also of one that ended a moment ago
             if(!$roads)return;
             if($this->journey_tell_new($roads))$roads=$this->journey_open_roads();   // what it told is not reminded about again below
             if($roads)$this->journey_tell_due($roads);
@@ -43,6 +46,14 @@ trait EWS_Journey_Tick_Trait {
     private function journey_follow(array $roads){
         $store=$this->journey_store();$now=current_time('mysql');$today=substr($now,0,10);$any=false;
         foreach($roads as $r){
+            if($r['kind']==='leave'){
+                // Archived or active again in Employees, by hand or by a file; and the last step done after they were archived.
+                $done=array_filter($r['steps'],function($s){return $s['system']==='archive' && $s['state']!=='open';});
+                $last=$r['here']?'':(string)($r['last_day']??'');
+                if(($r['here']?(bool)$done:!$done || ($last!=='' && $last!==$r['anchor'])) && $this->journey_after_status($r['employee']))$any=true;
+                elseif(!$r['here'] && !$r['open'] && $this->journey_finish($r))$any=true;
+                continue;
+            }
             if(!$r['here']){
                 if($store->close($r['id'],'cancelled','left','',0,$now)){$this->audit('journey_left','journey',$r['id']);$any=true;}
                 continue;
@@ -82,7 +93,8 @@ trait EWS_Journey_Tick_Trait {
                 }
                 foreach($s['un']['new'] as $e){
                     $this->journey_just[$e][$id]=true;
-                    $n[$e]=$n[$e]??['own'=>0,'new'=>0,'today'=>0,'late'=>0,'by'=>[]];
+                    $n[$e]=$n[$e]??['own'=>0,'new'=>0,'today'=>0,'late'=>0,'by'=>[],'leave'=>false];
+                    if($s['leave'])$n[$e]['leave']=true;
                     if($e===$r['employee'])$n[$e]['own']++;
                     else{$n[$e]['new']++;if($s['due']<=$today)$n[$e][$s['due']<$today?'late':'today']++;}
                     $n[$e]['by'][$s['asked_by']]=1;
@@ -95,6 +107,16 @@ trait EWS_Journey_Tick_Trait {
             // Whoever did it themselves has just seen the steps; one that is due already they still hear of.
             if(!$c['own'] && !$c['today'] && !$c['late'] && array_keys($c['by'])===[$uid])return null;
             $t=[];
+            // A leaving is among them: nothing says that it is one, and nothing says that it is somebody's first days.
+            if($c['leave']){
+                /* translators: %d: how many steps */
+                if($c['own']+$c['new'])$t[]=sprintf(_n('%d step is new or has a new day.','%d steps are new or have a new day.',$c['own']+$c['new'],'workforce-one'),$c['own']+$c['new']);
+                /* translators: %d: how many steps */
+                if($c['today'])$t[]=sprintf(_n('%d is for today.','%d are for today.',$c['today'],'workforce-one'),$c['today']);
+                /* translators: %d: how many steps */
+                if($c['late'])$t[]=sprintf(_n('%d is late.','%d are late.',$c['late'],'workforce-one'),$c['late']);
+                return [__('Employee journey','workforce-one'),implode(' ',$t)];
+            }
             /* translators: %d: how many steps */
             if($c['own'])$t[]=sprintf(_n('%d step is yours in your first days.','%d steps are yours in your first days.',$c['own'],'workforce-one'),$c['own']);
             /* translators: %d: how many steps */
@@ -134,12 +156,22 @@ trait EWS_Journey_Tick_Trait {
             $sets=[];$steps=[];
             foreach($ids as $id){$s=$by[$id]['s'];$sets[$s['due'].'|'.$s['stage']][]=$id;
                 $just=array_values(array_filter($s['owes']['to'],function($e)use($id){return isset($this->journey_just[$e][$id]);}));
-                $steps[]=['stage'=>$s['stage'],'to'=>array_values(array_diff($s['owes']['to'],$just)),'just'=>$just,'employee'=>$by[$id]['r']['employee']];
+                $steps[]=['stage'=>$s['stage'],'to'=>array_values(array_diff($s['owes']['to'],$just)),'just'=>$just,'employee'=>$by[$id]['r']['employee'],'leave'=>$s['leave']];
             }
             foreach($sets as $k=>$x){[$d,$stage]=explode('|',$k);if(!$store->reminded($x,$d,(int)$stage))return null;}
             return Road::digest($steps,$hr);
         },function($uid,$c){
             $t=[];
+            if(!empty($c['leave'])){
+                $due=$c['own']+$c['due'];
+                /* translators: %d: how many steps */
+                if($due)$t[]=sprintf(_n('%d step is due.','%d steps are due.',$due,'workforce-one'),$due);
+                /* translators: %d: how many steps */
+                if($c['late'])$t[]=sprintf(_n('%d is late.','%d are late.',$c['late'],'workforce-one'),$c['late']);
+                /* translators: %d: how many steps */
+                if($c['others'])$t[]=sprintf(_n('%d step is late with someone else.','%d steps are late with someone else.',$c['others'],'workforce-one'),$c['others']);
+                return [__('Employee journey','workforce-one'),implode(' ',$t)];
+            }
             /* translators: %d: how many steps */
             if($c['own'])$t[]=sprintf(_n('%d step of your first days is waiting.','%d steps of your first days are waiting.',$c['own'],'workforce-one'),$c['own']);
             /* translators: %d: how many steps */
@@ -164,11 +196,49 @@ trait EWS_Journey_Tick_Trait {
             if(!$store->nudge($s['id'],current_time('Y-m-d'))){$none=true;return null;}
             $undo=function()use($store,$s){$store->unnudge($s['id']);};
             return array_fill_keys($to,1);
-        },function()use($name){
+        },function()use($name,$s){
             /* translators: %s: a name */
-            return [__('New colleagues: what is waiting','workforce-one'),sprintf(__('%s is asking about a step that is with you.','workforce-one'),$name)];
+            return [$s['leave']?__('Employee journey','workforce-one'):__('New colleagues: what is waiting','workforce-one'),sprintf(__('%s is asking about a step that is with you.','workforce-one'),$name)];
         });
         return $ok?'':($none?'nudged':'save');
+    }
+
+    /**
+     * Leavings that were taken back, by HR or because the person is active again in Employees. Whoever was told of an open step hears once that it is not
+     * needed; whoever finished one, that it may have to be put back (a door card taken, an account closed). Except whoever took it back. The marks stay on
+     * the steps until this is sent, so the job sends what could not be sent at once.
+     */
+    private function journey_tell_off(){
+        return $this->journey_send(function($store,&$undo){
+            $rows=$store->takenBack();
+            if($rows===null)return null;
+            if(!$rows)return [];
+            $open=array_filter($rows,function($r){return (string)$r->state==='open';});$done=array_filter($rows,function($r){return (string)$r->state!=='open';});
+            $ids=function(array $l){return array_values(array_map(function($r){return (int)$r->id;},$l));};
+            $undo=function()use($store,$open,$done){
+                foreach($open as $r)$store->told([(int)$r->id],(string)$r->told_to,$r->told_at===null?null:(string)$r->told_at);
+                foreach($done as $r)$store->reminded([(int)$r->id],$r->reminded_due===null?null:(string)$r->reminded_due,$store::TO_TELL);
+            };
+            $hr=$this->journey_group_people()['hr'];$n=[];$add=function($e,$k,$by)use(&$n){$n[$e][$k][$by]=($n[$e][$k][$by]??0)+1;};
+            foreach($open as $r)foreach(array_filter(array_map('intval',explode(',',(string)$r->told_to))) as $e)$add($e,'off',(int)$r->closed_by);
+            foreach($done as $r){
+                $e=$this->people_employee_by_user((int)$r->done_by);$e=$e?(int)$e->id:0;
+                // Done by the person themselves, or by someone who is gone: HR's to look at.
+                if($e && $e!==(int)$r->employee_id)$add($e,'redo',(int)$r->closed_by);
+                else foreach($hr as $h)if($h!==(int)$r->employee_id)$add($h,'left',(int)$r->closed_by);
+            }
+            return (!$open || $store->told($ids($open),'',null)) && (!$done || $store->reminded($ids($done),null,0))?$n:null;
+        },function($uid,$c){
+            $t=[];
+            foreach(['off','redo','left'] as $k){unset($c[$k][$uid]);$c[$k]=(int)array_sum($c[$k]??[]);}
+            /* translators: %d: how many steps */
+            if($c['off'])$t[]=sprintf(_n('%d step that was with you is not needed any more.','%d steps that were with you are not needed any more.',$c['off'],'workforce-one'),$c['off']);
+            /* translators: %d: how many steps */
+            if($c['redo'])$t[]=sprintf(_n('%d step you finished may have to be put back. Look at it in the app.','%d steps you finished may have to be put back. Look at them in the app.',$c['redo'],'workforce-one'),$c['redo']);
+            /* translators: %d: how many steps */
+            if($c['left'])$t[]=sprintf(_n('%d finished step may have to be put back, and whoever did it cannot. Look at it in the app.','%d finished steps may have to be put back, and whoever did them cannot. Look at them in the app.',$c['left'],'workforce-one'),$c['left']);
+            return $t?[__('Employee journey','workforce-one'),implode(' ',$t)]:null;
+        });
     }
 
     /**
@@ -207,7 +277,7 @@ trait EWS_Journey_Tick_Trait {
         return true;
     }
 
-    /** With the daily clean-up: those who declined, after six months. Also while off. */
+    /** With the daily clean-up: those who declined and the leavings that were taken back, after six months. Also while off. */
     public function journey_purge(){
         if(!$this->option('ews_journey_made'))return 0;
         $n=$this->journey_store()->purgeDeclined(gmdate('Y-m-d H:i:s',(int)strtotime(current_time('mysql').' UTC -'.Road::KEEP_MONTHS.' months')));
