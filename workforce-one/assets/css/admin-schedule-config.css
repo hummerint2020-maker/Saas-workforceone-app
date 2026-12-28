@@ -15,3 +15,5 @@
 .ews-sc-ramadan{margin-top:14px;padding:12px 14px;border:1px solid #f5d9a8;border-radius:11px;background:#fffaf0}.ews-sc-ramadan>strong{display:block;color:#93370d;font-size:13px;margin-bottom:6px}
 .ews-sc-ramadan-note{margin:0 0 12px;padding:10px 12px;border-radius:9px;background:#fffaf0;border:1px solid #f5d9a8;color:#7a2e0e;font-size:12.5px;line-height:1.5}
 .ews-sc-table th.ews-sc-rm{background:#fff4e0;color:#93370d}.ews-sc-table td.ews-sc-rm{background:#fffbf3}
+/* The shift's name is short: room for "Opens Before" without scrolling to it (3.31.225). */
+.ews-sc-table input[name^="shifts"][name$="[name]"],.ews-sc-table input[name="new_shift[name]"]{width:130px}
