@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T18:55:03+00:00\n"
+"POT-Creation-Date: 2026-12-28T19:10:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -2324,10 +2324,10 @@ msgstr ""
 #. translators: %s: a name
 #. translators: %d: how many steps
 #: includes/trait-app-layout.php:95
-#: includes/trait-journey-tick.php:118
-#: includes/trait-journey-tick.php:173
-#: includes/trait-journey-tick.php:201
-#: includes/trait-journey-tick.php:222
+#: includes/trait-journey-tick.php:117
+#: includes/trait-journey-tick.php:172
+#: includes/trait-journey-tick.php:200
+#: includes/trait-journey-tick.php:221
 #: includes/trait-whatsapp.php:216
 #: templates/admin/features.php:478
 #: templates/app/journey-card.php:23
@@ -5353,7 +5353,7 @@ msgid "The plugin"
 msgstr ""
 
 #. translators: %d: how many steps
-#: includes/trait-journey-tick.php:113
+#: includes/trait-journey-tick.php:112
 #, php-format
 msgid "%d step is new or has a new day."
 msgid_plural "%d steps are new or have a new day."
@@ -5361,8 +5361,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: how many steps
-#: includes/trait-journey-tick.php:115
-#: includes/trait-journey-tick.php:125
+#: includes/trait-journey-tick.php:114
+#: includes/trait-journey-tick.php:124
 #, php-format
 msgid "%d is for today."
 msgid_plural "%d are for today."
@@ -5370,10 +5370,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: how many steps
-#: includes/trait-journey-tick.php:117
-#: includes/trait-journey-tick.php:127
-#: includes/trait-journey-tick.php:170
-#: includes/trait-journey-tick.php:180
+#: includes/trait-journey-tick.php:116
+#: includes/trait-journey-tick.php:126
+#: includes/trait-journey-tick.php:169
+#: includes/trait-journey-tick.php:179
 #: templates/app/journey-card.php:19
 #, php-format
 msgid "%d is late."
@@ -5382,7 +5382,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: how many steps
-#: includes/trait-journey-tick.php:121
+#: includes/trait-journey-tick.php:120
 #: templates/app/journey-card.php:21
 #, php-format
 msgid "%d step is yours in your first days."
@@ -5391,25 +5391,25 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: how many steps
-#: includes/trait-journey-tick.php:123
+#: includes/trait-journey-tick.php:122
 #, php-format
 msgid "%d step for a new colleague is new or has a new day."
 msgid_plural "%d steps for new colleagues are new or have a new day."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-journey-tick.php:128
+#: includes/trait-journey-tick.php:127
 msgid "Something to prepare"
 msgstr ""
 
-#: includes/trait-journey-tick.php:128
-#: includes/trait-journey-tick.php:183
+#: includes/trait-journey-tick.php:127
+#: includes/trait-journey-tick.php:182
 #: templates/app/journey-card.php:23
 msgid "Your first days"
 msgstr ""
 
 #. translators: %d: how many steps
-#: includes/trait-journey-tick.php:168
+#: includes/trait-journey-tick.php:167
 #, php-format
 msgid "%d step is due."
 msgid_plural "%d steps are due."
@@ -5417,8 +5417,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: how many steps
-#: includes/trait-journey-tick.php:172
-#: includes/trait-journey-tick.php:182
+#: includes/trait-journey-tick.php:171
+#: includes/trait-journey-tick.php:181
 #, php-format
 msgid "%d step is late with someone else."
 msgid_plural "%d steps are late with someone else."
@@ -5426,7 +5426,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: how many steps
-#: includes/trait-journey-tick.php:176
+#: includes/trait-journey-tick.php:175
 #, php-format
 msgid "%d step of your first days is waiting."
 msgid_plural "%d steps of your first days are waiting."
@@ -5434,7 +5434,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: how many steps
-#: includes/trait-journey-tick.php:178
+#: includes/trait-journey-tick.php:177
 #, php-format
 msgid "%d step for a new colleague is due."
 msgid_plural "%d steps for new colleagues are due."
@@ -5442,19 +5442,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a name
-#: includes/trait-journey-tick.php:183
-#: includes/trait-journey-tick.php:201
+#: includes/trait-journey-tick.php:182
+#: includes/trait-journey-tick.php:200
 msgid "New colleagues: what is waiting"
 msgstr ""
 
 #. translators: %s: a name
-#: includes/trait-journey-tick.php:201
+#: includes/trait-journey-tick.php:200
 #, php-format
 msgid "%s is asking about a step that is with you."
 msgstr ""
 
 #. translators: %d: how many steps
-#: includes/trait-journey-tick.php:222
+#: includes/trait-journey-tick.php:221
 #, php-format
 msgid "%d step that was with you is not needed any more."
 msgid_plural "%d steps that were with you are not needed any more."

@@ -171,9 +171,9 @@ def main():
     hp = page('hr2', road=H)
     check('someone in HR, not told: their own page of HR shows nothing of it, nor by address', said(r) == 'leaving' and 'not yours to see' in hp and 'Karim Leaves' in page('hr2') and 'road=%d"' % H not in page('hr2') and 'road=%d&' % H not in page('hr2') and 'Huda' not in inner(page('hr2')), inner(page('hr2'))[:600])
     au = lambda k: who[k].req('/wp-admin/admin.php?page=ews31-audit')[1]
-    cells = lambda k: [clean(x) for x in re.findall(r'<tr>.*?</tr>', au(k), re.S) if 'journey' in x]
+    cells = lambda k: [clean(x) for x in re.findall(r'<tr>.*?</tr>', au(k), re.S) if re.search(r' journey \d', clean(x))]
     offered = lambda k: 'value="journey_opened"' in au(k)
-    seen = [[x for x in cells(k) if '#%d' % H in x] for k in ('hr', 'hr2')]
+    seen = [[x for x in cells(k) if 'journey_opened journey %d ' % H in x] for k in ('hr', 'hr2')]
     php("update_option('ews_e2e_jl_audit',$wpdb->get_results(\"SELECT * FROM {$p}ews_audit_log WHERE entity='journey' AND entity_id=%d\",ARRAY_A),false);$wpdb->query(\"DELETE FROM {$p}ews_audit_log WHERE entity='journey' AND entity_id=%d\");" % (K, K))
     lists = (offered('hr'), offered('hr2'))
     broken('AND shared_at IS NULL AND employee_id IN')
@@ -190,7 +190,7 @@ def main():
     tick()
     check('they get no message of it, the others in HR do', 'hr2' not in told() and 'hr3' in told(), told())
     act('hr', page('hr', road=H), 'stay', reason='Changed her mind')
-    check('taken back before she knew: she finds it in Finished neither, and nothing in the audit log', 'Huda' not in inner(page('hr2', j='past')) and 'Huda People' in clean(page('hr', j='past')) and 'not yours' in page('hr2', road=H) and not [x for x in cells('hr2') if '#%d' % H in x], inner(page('hr2', j='past'))[:300])
+    check('taken back before she knew: she finds it in Finished neither, and nothing in the audit log', 'Huda' not in inner(page('hr2', j='past')) and 'Huda People' in clean(page('hr', j='past')) and 'not yours' in page('hr2', road=H) and not [x for x in cells('hr2') if ' journey %d ' % H in x], inner(page('hr2', j='past'))[:300])
     php("update_option('ews_journey_groups',['hr'=>['department'=>0,'people'=>[%d]],'it'=>['department'=>0,'people'=>[%d]],'payroll'=>['department'=>0,'people'=>[]]],true);" % (E['hr2'], E['it']))
     check('the only one in HR cannot leave without somebody to take the steps', said(bye('adm', 'hr2', day(5))) == 'no_hr_left')
     php("update_option('ews_journey_groups',['hr'=>['department'=>%d,'people'=>[]],'it'=>['department'=>0,'people'=>[%d]],'payroll'=>['department'=>0,'people'=>[%d]]],true);" % (ids['Jl People'], E['it'], E['pay']))
@@ -276,6 +276,7 @@ def main():
     r = bye('hr', 'kim', day(3), '1')
     K2 = int(r.get('road', 0))
     check('someone who knows already: everyone has their steps from the start', said(r) == 'leaving' and row(K2)['shared_at'] is not None and asked('it') == ['Take back the laptop and the access card'] and 'Thank you, Karim' in page('kim') and 'been told?' not in page('hr', road=K2), r)
+    tick()
     ef = who['hr'].req('/wp-admin/admin.php?page=ews31-employees&s=Karim')[1]
     n = re.search(r'name="action" value="ews31_employee_archive".{0,400}?name="_wpnonce" value="([^"]+)"', ef, re.S).group(1)
     r = who['hr'].req('/wp-admin/admin-post.php', {'action': 'ews31_employee_archive', 'id': E['kim'], '_wpnonce': n, 'last_working_day': day(0)})
@@ -296,6 +297,7 @@ def main():
     K3 = int(r.get('road', 0))
     tick()
     act('hr', page('hr', road=K3), 'day', first_day=day(6))   # the day moves, and before anybody hears of that:
+    php('$wpdb->query("DELETE FROM {$p}ews_notifications");')
     broken('INSERT INTO `' + php('echo $p;') + 'ews_notifications`')
     r = act('hr', page('hr', road=K3), 'stay', reason='A new offer')
     broken()

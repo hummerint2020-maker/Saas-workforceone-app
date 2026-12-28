@@ -26,10 +26,9 @@ trait EWS_Journey_Tick_Trait {
     public function journey_tick(){
         if(!$this->journey_on()){wp_clear_scheduled_hook('ews_journey_tick');return;}
         $this->ews_with_lock('journey_tick',function(){
-            $this->journey_tell_off();
             $roads=$this->journey_open_roads();
-            if(!$roads)return;
-            if($this->journey_follow($roads))$roads=$this->journey_open_roads();
+            if($roads && $this->journey_follow($roads))$roads=$this->journey_open_roads();
+            $this->journey_tell_off();   // also of one that ended a moment ago
             if(!$roads)return;
             if($this->journey_tell_new($roads))$roads=$this->journey_open_roads();   // what it told is not reminded about again below
             if($roads)$this->journey_tell_due($roads);
