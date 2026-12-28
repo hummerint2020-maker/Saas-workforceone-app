@@ -12,7 +12,7 @@ write the list of a leaving (Lists and people → Last day; a suggested one is t
   by itself: when the day has passed, HR sees it in red.
 - **The advance and the leave balance** are shown to HR, payroll, and the person once told; not to the manager or IT. Nothing is calculated or paid out.
 - **Nobody handles their own leaving**, also in HR or as an administrator. Before they are told they find it nowhere: not by address, not in the audit log.
-- **They are staying after all:** whoever was asked for a step gets one message, without a name. Kept six months for HR, then deleted.
+- **They are staying after all:** whoever was asked for a step gets one message, without a name. The same when they are made active again in Employees. Kept six months for HR, then deleted.
 - HR is told when people have the one leaving as their manager. Archived or made active again in Employees directly: the road follows.
 - No message says who is leaving, nor that someone is.
 ### Simpler pages, for the first days too

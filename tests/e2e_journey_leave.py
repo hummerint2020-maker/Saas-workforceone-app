@@ -176,7 +176,7 @@ def main():
     seen = [[x for x in cells(k) if '#%d' % H in x] for k in ('hr', 'hr2')]
     php("update_option('ews_e2e_jl_audit',$wpdb->get_results(\"SELECT * FROM {$p}ews_audit_log WHERE entity='journey' AND entity_id=%d\",ARRAY_A),false);$wpdb->query(\"DELETE FROM {$p}ews_audit_log WHERE entity='journey' AND entity_id=%d\");" % (K, K))
     lists = (offered('hr'), offered('hr2'))
-    broken("kind='leave' AND shared_at IS NULL AND employee_id IN")
+    broken('AND shared_at IS NULL AND employee_id IN')
     blind = cells('hr2')
     broken()
     php("foreach(get_option('ews_e2e_jl_audit') as $r)$wpdb->insert($p.'ews_audit_log',$r);delete_option('ews_e2e_jl_audit');")

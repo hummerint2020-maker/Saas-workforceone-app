@@ -192,3 +192,16 @@ Files: `includes/trait-journey-leave.php` (new), the journey's traits, rules, st
 - No link to HR letters from the page: the mockup had none, and the step in the list says it. Easy to add later.
 - The quick buttons of the mockup for the day (in a week, in two weeks) are not there: the page works without a script, and suggests ten working days ahead.
 - Someone who is leaving and manages people on the road has the usual page, with their own line in it; the thanks, their steps and numbers are one press away.
+
+**The review (read-only, 2026-12-28): ten findings, all fixed**
+1. "Edit their details" of someone new had lost its list of departments, from the new order of the page.
+2. "They have been told" was nowhere once the last day had passed or the person was archived, so IT and payroll were never asked. Now it stays on the page, and
+   after an archiving it is the one thing asked of HR.
+3. The audit log's list of actions offered one that found nothing: that alone would have told someone. When it cannot be known, no row of the journey is shown.
+4. The message of a leaving taken back could be lost: now it is kept on the steps until it is sent, by the job when need be. It also goes out when the person is
+   made active again in Employees after others were asked (not in the design; the same reason as the owner's answer 5).
+5. In "What happened" a step's title could stand where an employee's number was meant.
+6. Someone on both roads could not reach the steps of their first days. 7. A step's day was hidden from screen readers. 8. The manager's "do not speak to them
+   about it" went away with their last step. 9. A column that could not be changed counted as changed. 10. Five checks proved less than they said.
+
+**Known and left:** whoever may read the audit log can see that a road was opened without its day, so that somebody, unnamed, is leaving.
