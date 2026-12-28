@@ -36,7 +36,10 @@ final class EarlySignIn
         return [$from, $to];
     }
 
-    /** The approved windows before the shift, placed, oldest first. @param array<int,array{start:string,end:string}> $windows @return list<array{0:int,1:int}> */
+    /**
+     * The approved overtime before the shift, placed, oldest first; windows that touch or overlap are one.
+     * @param array<int,array{start:string,end:string}> $windows @return list<array{0:int,1:int}>
+     */
     public static function before(string $date, int $start, int $end, array $windows): array
     {
         $out = [];
@@ -45,25 +48,32 @@ final class EarlySignIn
             if ($p && $p[0] < $start) $out[] = [$p[0], min($p[1], $start)];
         }
         sort($out);
-        return $out;
+        return self::joined($out);
+    }
+
+    /** @param list<array{0:int,1:int}> $parts in order of their start @return list<array{0:int,1:int}> without the empty ones; what touches or overlaps is one */
+    private static function joined(array $parts): array
+    {
+        $list = [];
+        foreach ($parts as $p) {
+            if ($p[1] <= $p[0]) continue;
+            $n = count($list);
+            if ($n && $p[0] <= $list[$n - 1][1]) $list[$n - 1][1] = max($list[$n - 1][1], $p[1]);
+            else $list[] = $p;
+        }
+        return $list;
     }
 
     /**
      * When Sign In opens: the shift's minutes before its start, and earlier through approved overtime that runs up to there without a gap;
      * never before the shift's own day.
-     * @param list<array{0:int,1:int}> $before before() @return array{opens:int,overtime:array{0:int,1:int}|null} overtime: the one that opened it
+     * @param list<array{0:int,1:int}> $before before()
      */
-    public static function opens(int $start, int $minutes, array $before): array
+    public static function opens(int $start, int $minutes, array $before): int
     {
         $opens = max($start - self::minutes($minutes) * 60, (int) strtotime(gmdate('Y-m-d', $start)));
-        $ot = null;
-        foreach (array_reverse($before) as $w) {
-            if ($w[1] < $opens) continue;   // a gap: this one does not reach it, an earlier and longer one may
-            if ($w[0] >= $opens) continue;
-            $opens = $w[0];
-            $ot = [$w[0], max($w[1], $ot[1] ?? 0)];
-        }
-        return ['opens' => $opens, 'overtime' => $ot];
+        foreach ($before as $w) if ($w[0] < $opens && $w[1] >= $opens) $opens = $w[0];
+        return $opens;
     }
 
     /**
@@ -75,14 +85,7 @@ final class EarlySignIn
         $parts = [];
         foreach ($before as $w) $parts[] = [max($w[0], $in), min($w[1], $start, $out)];
         $parts[] = [max($start, $in), $out];
-        $list = [];
-        foreach ($parts as $p) {
-            if ($p[1] <= $p[0]) continue;
-            $n = count($list);
-            if ($n && $p[0] <= $list[$n - 1][1]) $list[$n - 1][1] = max($list[$n - 1][1], $p[1]);
-            else $list[] = $p;
-        }
-        return $list;
+        return self::joined($parts);
     }
 
     /** @param list<array{0:int,1:int}> $counted counted() */

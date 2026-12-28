@@ -830,7 +830,8 @@ $styles.='<xf numFmtId="0" fontId="5" fillId="14" borderId="2" applyAlignment="1
         // Further sheets: the report's own (e.g. Daily Details), then the Definitions of every figure.
         $extra=$table['sheets']??[];
         if(($table['definitions']??true)!==false){
-        $defs=[];foreach(\WorkforceOne\Reports\Definitions::all() as $term=>$text)$defs[]=[$term,$text.($term==='Net Hours'&&$this->early_sign_in_used()?' '.\WorkforceOne\Reports\Definitions::EARLY:'')];
+        $defs=[];$hours=false;foreach(array_merge([$table],$extra) as $sh)if(in_array('Net Hours',(array)($sh['headers']??[]),true))$hours=true;
+        foreach(\WorkforceOne\Reports\Definitions::all() as $term=>$text)$defs[]=[$term,$text.($hours&&$term==='Net Hours'&&$this->early_sign_in_used()?' '.\WorkforceOne\Reports\Definitions::EARLY:'')];
         $extra[]=['name'=>'Definitions','headers'=>['Figure','Definition'],'rows'=>$defs,'widths'=>[24,110]];
         }
         $sheets=[[$title,$sheet_file]];

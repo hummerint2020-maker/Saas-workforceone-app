@@ -4342,6 +4342,7 @@ return [
 'You have already signed in today.'=>['m'=>'attendance','r'=>['includes/trait-attendance.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'error'],
 'You have already signed out today.'=>['m'=>'attendance','r'=>['includes/trait-attendance.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'error'],
 'You have already voted in this poll.'=>['m'=>'engagement','r'=>['includes/trait-polls.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
+'You have approved overtime from %1$s to %2$s, and your time counts from then.'=>['m'=>'attendance','r'=>['templates/app/time.php'],'n'=>1,'c'=>'translators: 1: start time, 2: end time','p'=>0,'j'=>0,'k'=>'ui'],
 'You have approved overtime from %1$s to %2$s. It counts from the moment you sign in.'=>['m'=>'attendance','r'=>['templates/app/time.php'],'n'=>1,'c'=>'translators: 1: start time, 2: end time','p'=>0,'j'=>0,'k'=>'ui'],
 'You have been assigned the task: %s.'=>['m'=>'tasks','r'=>['includes/trait-task-extras.php'],'n'=>1,'c'=>'translators: %s: task title','p'=>0,'j'=>0,'k'=>'notification'],
 'You have been logged out successfully.'=>['m'=>'shell','r'=>['includes/trait-app-layout.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],

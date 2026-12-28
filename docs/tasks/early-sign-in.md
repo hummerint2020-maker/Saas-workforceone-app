@@ -168,3 +168,25 @@ None starts at the shift start today.
 - **Q3. Approved overtime before the shift: inside "Net Hours" too?** Recommended: yes, as overtime after the shift is today: 7:00 to 17:00 shows 10 hours, of which 2 are overtime. Payroll pays the 2 hours once either way.
 - **Q4. People without a shift (company working hours): the same field?** Recommended: yes, on the Working Hours card, 0 by default. Otherwise they can never sign in early.
 - **Q5. Does any shift start at midnight or just after?** Recommended for this release: the button never opens before 00:00, so a 00:00 shift gets no early time. If you have such shifts, it needs a separate, larger change.
+
+## 3.31.225 as built
+Files: `src/Attendance/EarlySignIn.php` (new, the rules), `includes/trait-work-time.php` (the window, who counts from when), `trait-shift-history.php`, `trait-schedule-config.php`,
+`trait-reports.php`, `src/Reports/DayMetrics.php`, `templates/app/time.php`, `assets/js/time.js`. Tests: `tests/e2e_early_sign_in.py`, `tests/early_sign_in_browser.js`,
+`tests/unit/EarlySignInTest.php`.
+
+**What differs from the design, and why**
+- The page left open is read again when Sign In opens. The design left that out; with "It opens at 8:30" on the page, people wait there.
+- A form of the shifts from before the update keeps the minutes of the day it saves from; the design did not say what happens to it.
+- The AI answers get no extra sentence about early Sign In: their figures come from the same engine.
+- The night page moves on from yesterday's shift early only when tonight has something to sign in to.
+
+**The review (read-only, 2026-12-28): eight findings, all fixed**
+1. With the location asked, the button stayed closed on a copy of the page kept for offline use, and when the internet was gone at the moment it opens: a press
+   that worked in 3.31.224 did not. 2. The page said "your time counts from 9:00" when approved overtime inside "Opens Before" was counted and paid, and named
+   overtime that was over. It now says what the reports count. 3. The page gave up opening by itself after one moment without internet. 4. A forgotten Sign Out of
+   a night shift could not be made on a day off, in the minutes before the shift's hour. 5. The page could read itself again while the camera was open.
+   6. A shifts form from before the update, saved from a later day, took today's minutes. 7. The API's `opens_at` changed when the shift started. 8. The capacity
+   Excel asked for the shifts without need, and one empty line was new in the page of everybody.
+
+**Not covered by a test here:** a Ramadan night with early minutes (read through in the review), a payroll amount end to end (the overtime minutes and the net hours it is made
+from are tested), a press sent later through the whole offline road (its decision for a past moment is).

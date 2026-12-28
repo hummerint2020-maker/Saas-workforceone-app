@@ -425,6 +425,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" node tests/offline_browser.js
       - name: Sign In buttons never stay dead (3.31.192)
         run: WP_CLI="wp --path=$WP" node tests/signin_stuck_browser.js
+      - name: Sign In opens before the shift, in Chromium (the page left open opens by itself; not over an open window; no internet at that moment; a kept copy)
+        run: WP_CLI="wp --path=$WP" node tests/early_sign_in_browser.js
       - name: Offline mode in Chromium (kept pages, Sign In pressed offline and sent later, network lost, Log out guard)
         run: WP_CLI="wp --path=$WP" OFFLINE_SHOTS="$S" node tests/offline_mode_browser.js
       - name: Organization chart in Chromium (branches drawn when opened, panel, search, zoom, Arabic, phone width, My team)

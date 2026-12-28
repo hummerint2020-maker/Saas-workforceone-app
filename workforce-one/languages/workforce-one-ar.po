@@ -17055,3 +17055,7 @@ msgstr "ساعات عملك تبدأ في %s، ويُحسب وقتك منها."
 #, php-format
 msgid "Opens at %s"
 msgstr "يفتح في %s"
+
+#, php-format
+msgid "You have approved overtime from %1$s to %2$s, and your time counts from then."
+msgstr "لديك عمل إضافي موافَق عليه من %1$s إلى %2$s، ويُحسب وقتك من بدايته."

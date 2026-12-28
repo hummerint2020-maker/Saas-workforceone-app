@@ -656,6 +656,7 @@ components:
               opens_at:
                 type: string
                 format: date-time
+                description: When the Sign In button opens; the shift's start, or earlier where the shift opens before it. Approved overtime that opens it earlier is counted only until the shift starts.
               closes_at:
                 type: string
                 format: date-time

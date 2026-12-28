@@ -19,7 +19,7 @@ final class EarlySignInTest extends TestCase
 
     private static function opens(int $minutes, array $w = [], string $start = '09:00', string $end = '17:00'): string
     {
-        return gmdate('H:i', E::opens(self::at($start), $minutes, self::before($w, $start, $end))['opens']);
+        return gmdate('H:i', E::opens(self::at($start), $minutes, self::before($w, $start, $end)));
     }
 
     public function testTheMinutesAreKeptInBounds(): void
@@ -47,9 +47,17 @@ final class EarlySignInTest extends TestCase
         $this->assertSame('09:00', self::opens(0, [['17:00', '19:00']]), 'after the shift');
         $this->assertSame('20:00', self::opens(0, [['20:00', '22:00']], '22:00', '06:00'));
         $this->assertSame('22:00', self::opens(0, [['06:00', '08:00']], '22:00', '06:00'), 'the morning after a night shift');
-        $o = E::opens(self::at('09:00'), 0, self::before([['07:00', '09:00']]));
-        $this->assertSame([self::at('07:00'), self::at('09:00')], $o['overtime']);
-        $this->assertNull(E::opens(self::at('09:00'), 30, [])['overtime']);
+        $this->assertSame([[self::at('06:00'), self::at('09:00')]], self::before([['07:30', '09:00'], ['06:00', '07:30'], ['17:00', '18:00']]), 'windows that touch are one, to read and to count');
+    }
+
+    public function testFromWhenItCounts(): void
+    {
+        $f = static function (string $in, array $w) { return gmdate('H:i', E::countsFrom(self::at($in), self::at('09:00'), self::before($w))); };
+        $this->assertSame('09:00', $f('08:41', []));
+        $this->assertSame('08:05', $f('08:05', [['08:00', '09:00']]));
+        $this->assertSame('09:00', $f('08:45', [['07:00', '08:30']]), 'that overtime is over');
+        $this->assertSame('08:30', $f('08:05', [['08:30', '09:00']]), 'not begun yet');
+        $this->assertSame('09:12', $f('09:12', []));
     }
 
     private static function hours(string $in, string $out, array $w = [], string $start = '09:00', string $end = '17:00', int $outDay = 0): int

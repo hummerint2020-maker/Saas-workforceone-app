@@ -191,7 +191,8 @@ trait EWS_Work_Time_Trait {
     /** Whether a shift, or the company hours, opens Sign In before its start, now or on an earlier day (3.31.225). */
     private function early_sign_in_used(){
             foreach($this->shift_versions_all() as $list)foreach($list as $v)if(!empty($v['sign_in_early_minutes']))return true;
-            return (bool)array_filter(array_column($this->shifts(),'sign_in_early_minutes')) || !empty($this->company_hours_now()['sign_in_early_minutes']);
+            $raw=$this->option('ews_shifts');
+            return (is_array($raw) && array_filter(array_column($raw,'sign_in_early_minutes'))) || !empty($this->company_hours_now()['sign_in_early_minutes']);
         }
 
     /**
@@ -210,13 +211,13 @@ trait EWS_Work_Time_Trait {
 
     /**
      * The Sign In window: start = the shift's start, opens = when the button opens (the same, or earlier: 3.31.225), cutoff, end.
-     * @return array<string,mixed> with overtime = [from,to] when approved overtime opened it
+     * @return array<string,mixed> before the start also overtime = [from,to]: the approved overtime that runs now or comes next
      */
     private function sign_in_window_bounds($employee_id=0,$at=null){
             // $at (3.31.183): a site-local timestamp instead of now, with that day's hours; null keeps today's behaviour exactly.
             $now=$at===null?current_time('timestamp'):(int)$at; $cfg=$at===null?$this->working_hours($employee_id):$this->working_hours($employee_id,gmdate('Y-m-d',(int)$at));
             $start_time=(string)($cfg['start']??''); $end_time=(string)($cfg['end']??'');
-            $cutoff_minutes=max(0,min(1440,(int)($cfg['sign_in_cutoff_minutes']??240)));
+            $cutoff_minutes=max(0,min(1440,(int)($cfg['sign_in_cutoff_minutes']??240)));$early=EarlySignIn::minutes($cfg['sign_in_early_minutes']??0);
             if(!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$start_time)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$end_time))return ['start'=>0,'cutoff'=>0,'end'=>0,'cutoff_minutes'=>$cutoff_minutes,'opens'=>0];
             $today=gmdate('Y-m-d',$now);
             $start=strtotime($today.' '.$start_time.':00');
@@ -229,7 +230,7 @@ trait EWS_Work_Time_Trait {
                 $y=$this->working_hours($employee_id,gmdate('Y-m-d',strtotime($today.' -1 day')));
                 if([(string)$y['start'],(string)$y['end'],(int)!empty($y['overnight'])]!==[$start_time,$end_time,(int)!empty($cfg['overnight'])]){
                     $back=!empty($y['overnight'])&&$y['start']>$y['end']&&gmdate('H:i',$now)<=$y['end'];
-                    if($back){$start_time=(string)$y['start'];$end_time=(string)$y['end'];$overnight=true;$cutoff_minutes=max(0,min(1440,(int)($y['sign_in_cutoff_minutes']??240)));}
+                    if($back){$start_time=(string)$y['start'];$end_time=(string)$y['end'];$overnight=true;$cutoff_minutes=max(0,min(1440,(int)($y['sign_in_cutoff_minutes']??240)));$early=EarlySignIn::minutes($y['sign_in_early_minutes']??0);}
                 }
             }
             if($back)$start=strtotime(gmdate('Y-m-d',strtotime($today.' -1 day')).' '.$start_time.':00');
@@ -238,14 +239,19 @@ trait EWS_Work_Time_Trait {
             $cutoff=$start+($cutoff_minutes*60);
             if($end!==false && $end>0 && $cutoff>$end)$cutoff=$end;
             $b=['start'=>$start,'cutoff'=>$cutoff,'end'=>$end?:0,'cutoff_minutes'=>$cutoff_minutes,'opens'=>$start];
-            if($now>=$start || !$end)return $b;
-            $minutes=EarlySignIn::minutes($cfg['sign_in_early_minutes']??0);$before=[];
-            if($this->overtime_opens_sign_in()){
-                $eid=absint($employee_id);if(!$eid){$emp=$this->current_employee();$eid=$emp?(int)$emp->id:0;}
-                $day=gmdate('Y-m-d',$start);
-                if($eid)$before=EarlySignIn::before($day,$start,$end,$this->approved_overtime_on($eid,$day));
+            if(!$end)return $b;
+            $before=[];$by_overtime=false;
+            if($now<$start){   // after the start the button is open anyway: no need to know the overtime
+                $by_overtime=$this->overtime_opens_sign_in();
+                if($by_overtime || ($early && $this->overtime_enabled())){
+                    $eid=absint($employee_id);if(!$eid){$emp=$this->current_employee();$eid=$emp?(int)$emp->id:0;}
+                    $day=gmdate('Y-m-d',$start);
+                    if($eid)$before=EarlySignIn::before($day,$start,$end,$this->approved_overtime_on($eid,$day));
+                }
             }
-            if($minutes||$before){$o=EarlySignIn::opens($start,$minutes,$before);$b['opens']=$o['opens'];if($o['overtime'])$b['overtime']=$o['overtime'];}
+            if($early||$before)$b['opens']=EarlySignIn::opens($start,$early,$by_overtime?$before:[]);
+            $next=array_values(array_filter($before,function($w)use($now){return $w[1]>$now;}));
+            if($next)$b['overtime']=$next[0];
             return $b;
         }
 

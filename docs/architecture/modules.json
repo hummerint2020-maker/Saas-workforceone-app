@@ -289,7 +289,7 @@
         "om_cfg",
         "week_lock_changes_on",
         "om_settings",
-        "schedule_type_config",
+        "schedule_type_config", "schedule_type_requires_sign_in",
         "swap_statuses_of",
         "working_days",
         "schedule_leave_dates",

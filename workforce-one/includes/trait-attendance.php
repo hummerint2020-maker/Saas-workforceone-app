@@ -122,7 +122,10 @@ trait EWS_Attendance_Trait {
     /** Sign In of the coming shift is open already, before its start (3.31.225): a night shift still open from yesterday no longer holds the page. */
     private function opened_early($eid,$at=null){
             $b=$this->sign_in_window_bounds((int)$eid,$at);$now=$at===null?current_time('timestamp'):(int)$at;
-            return $b['opens']<$b['start'] && $now>=$b['opens'] && $now<$b['start'];
+            if($b['opens']>=$b['start'] || $now<$b['opens'] || $now>=$b['start'])return false;
+            // Only when they have something to sign in to: on a day off yesterday's Sign Out stays there until the start, as before.
+            $day=gmdate('Y-m-d',$b['start']);$row=$this->services()->scheduleDays()->day((int)$eid,$day);
+            return $row && $this->schedule_type_requires_sign_in($row->status) && !$this->company_leave_dates($day,$day);
         }
 
     /** Attendance decisions for this request (Sign In / Out, breaks); see AttendanceContext for what it may touch. */

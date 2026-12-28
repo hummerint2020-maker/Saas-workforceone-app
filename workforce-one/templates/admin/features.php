@@ -793,7 +793,7 @@ else esc_html_e('Ended', 'workforce-one');
 </div>
     <div class="wfo-feature-fields" style="margin-top:12px">
         <input type="hidden" name="overtime_opens_present" value="1">
-        <label><input type="checkbox" name="overtime_opens_sign_in" value="1" <?php checked($on['overtime_opens']); ?>> <strong>Open Sign In at the start of approved overtime before the shift</strong><span style="display:block;color:#646970;font-size:12px">Approved 07:00–09:00 for a shift of 09:00: that day Sign In opens at 07:00, and the time counts as that overtime, in reports and in Payroll. Off: Sign In opens with the shift, so overtime before it can only be worked when an administrator records the Sign In. Overtime that does not reach the shift does not open it.</span></label>
+        <label><input type="checkbox" name="overtime_opens_sign_in" value="1" <?php checked($on['overtime_opens']); ?>> <strong>Open Sign In at the start of approved overtime before the shift</strong><span style="display:block;color:#646970;font-size:12px">Approved 07:00–09:00 for a shift of 09:00: that day Sign In opens at 07:00, and the time counts as that overtime, in reports and in Payroll. Off: Sign In opens as the shift says (Schedule Configuration → Opens Before), and overtime earlier than that can only be worked when an administrator records the Sign In. Overtime that does not reach the shift does not open it.</span></label>
     </div>
 </div>
 

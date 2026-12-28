@@ -114,8 +114,7 @@ trait EWS_Schedule_Config_Trait {
         $highest=max(array_merge([(int)$this->option('ews_shifts_highest_id')],$stored));
         $rows=wp_unslash($_POST['shifts']??[]);if(!is_array($rows))$rows=[]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ConfigRules::shifts() validates each field
         // A page from before 3.31.225 has no "Opens Before": what is there stays.
-        $kept=array_column($before,'sign_in_early_minutes','id');
-        foreach($rows as $i=>$r)if(is_array($r) && !isset($r['sign_in_early_minutes']) && !empty($kept[(int)($r['id']??0)]))$rows[$i]['sign_in_early_minutes']=$kept[(int)$r['id']];
+        foreach($rows as $i=>$r)if(is_array($r) && !isset($r['sign_in_early_minutes'])){$v=$this->shift_times_on((int)($r['id']??0),$from)?:$this->shift_saved((int)($r['id']??0));$rows[$i]['sign_in_early_minutes']=(int)($v['sign_in_early_minutes']??0);}
         [$clean,$error]=ConfigRules::shifts($rows,wp_unslash($_POST['new_shift']??[]),$highest); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- ConfigRules::shifts() validates each field
         if($error)$this->schedule_config_redirect(['schedule_error'=>$error]);
         foreach($clean as &$shift)$shift['name']=sanitize_text_field($shift['name']);
