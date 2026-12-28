@@ -13,6 +13,8 @@ final class Navigation
         'dashboard' => ['label' => 'Dashboard', 'mobile_label' => 'Dashboard', 'icon' => '🏠', 'desktop_visible' => 1, 'mobile_visible' => 1, 'desktop_order' => 10, 'mobile_order' => 10],
         // 3.31.205: shown only while announcements are on; on the phone under More.
         'announcements' => ['label' => 'Announcements', 'mobile_label' => 'Announcements', 'icon' => '📣', 'desktop_visible' => 1, 'mobile_visible' => 1, 'desktop_order' => 15, 'mobile_order' => 47],
+        // 3.31.222: shown only while the employee journey is on, and only to whom it concerns; on the phone under More.
+        'journey' => ['label' => 'Journey', 'mobile_label' => 'Journey', 'icon' => '🛣', 'desktop_visible' => 1, 'mobile_visible' => 1, 'desktop_order' => 85, 'mobile_order' => 85],
         'schedule' => ['label' => 'Schedule', 'mobile_label' => 'Schedule', 'icon' => '📅', 'desktop_visible' => 1, 'mobile_visible' => 1, 'desktop_order' => 20, 'mobile_order' => 20],
         'time' => ['label' => 'Sign In / Out', 'mobile_label' => 'Sign In / Out', 'icon' => '🕘', 'desktop_visible' => 1, 'mobile_visible' => 1, 'desktop_order' => 30, 'mobile_order' => 30],
         'vacation' => ['label' => 'Leave', 'mobile_label' => 'Leave', 'icon' => '📝', 'desktop_visible' => 1, 'mobile_visible' => 1, 'desktop_order' => 40, 'mobile_order' => 40],

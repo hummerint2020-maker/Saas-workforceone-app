@@ -99,12 +99,13 @@ final class EmployeeService
      * Adds an employee: the row, the first shift in the history (its result is not looked at: quirk t) and the supervisor.
      *
      * @param array<string,mixed> $in the cleaned and checked form
+     * @param int $newId set to the new employee's id once the row is there
      * @return string|null error code ('save') or null when saved
      */
-    public function create(array $in): ?string
+    public function create(array $in, int &$newId = 0): ?string
     {
         // Within the plan's limit, counted and written under one lock (licensing, phase 5; no limit without it).
-        $r = $this->ports->seats->within('max_employees', 1, function () use ($in): ?string { return $this->insertNew($in); });
+        $r = $this->ports->seats->within('max_employees', 1, function () use ($in, &$newId): ?string { return $this->insertNew($in, $newId); });
         return $r === null ? null : (string) $r;
     }
 
@@ -146,14 +147,14 @@ final class EmployeeService
         return true;
     }
 
-    /** @param array<string,mixed> $in @return string|null */
-    private function insertNew(array $in): ?string
+    /** @param array<string,mixed> $in @param int $newId set to the new employee's id once the row is there @return string|null */
+    private function insertNew(array $in, int &$newId = 0): ?string
     {
         $row = ['name' => $in['name'], 'domain_name' => $in['domain_name'], 'email' => $in['email'], 'wp_user_id' => $in['wp_user_id'], 'default_shift_id' => $in['default_shift_id'],
             'attendance_enabled' => $in['attendance_enabled'], 'department_id' => $in['department_id']] + ($in['job_title'] !== null && $in['job_title'] !== '' ? ['job_title' => $in['job_title']] : [])
             + (array) ($in['details'] ?? []);   // name_ar, gender, hire_date when filled (HR letters HL2)
         if ($this->store->insert($row) === false) return 'save';
-        $id = $this->store->insertId();
+        $id = $newId = $this->store->insertId();
         $this->ports->changed->changed($id, (int) $in['wp_user_id']);
         $this->ports->shifts->fromBeginning($id, (int) $in['default_shift_id']);
         if (!$this->moves->setSupervisorOnly($id, (int) $in['supervisor_id'])) return 'save';

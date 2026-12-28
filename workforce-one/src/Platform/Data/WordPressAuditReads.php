@@ -30,4 +30,9 @@ final class WordPressAuditReads implements AuditReads
         $rows = array_values((array) $this->db->get_results("SELECT id,user_id,action,entity_id,details,created_at FROM {$this->t} WHERE {$where} ORDER BY id DESC" . $this->db->prepare(' LIMIT %d', max(1, $limit))));
         return array_reverse($rows);
     }
+
+    public function byEntity(string $entity, int $entityId, int $limit): array
+    {
+        return array_values((array) $this->db->get_results($this->db->prepare("SELECT id,user_id,action,details,created_at FROM {$this->t} WHERE entity=%s AND entity_id=%d ORDER BY id DESC LIMIT %d", $entity, $entityId, max(1, $limit))));
+    }
 }

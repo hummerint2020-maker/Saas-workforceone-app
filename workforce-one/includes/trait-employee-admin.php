@@ -68,6 +68,7 @@ trait EWS_Employee_Admin_Trait {
     public function employee_save(){
         if(!$this->can('ews_manage_employees'))wp_die('Access denied');
         check_admin_referer('ews31_employee_save');
+        $road=$this->journey_to_add(absint($_POST['journey_id']??0));   // someone on the road before their first day (3.31.222); null for anyone else
         // Employee accounts (3.31.200): with the switch off (or without the right to create users) always the old behaviour.
         $account_mode=$this->employee_account_mode();
         [$in,$error]=$this->employee_admin_input(0,null,$account_mode!==\WorkforceOne\Employees\AccountRules::EXISTING);
@@ -75,12 +76,15 @@ trait EWS_Employee_Admin_Trait {
         // The optional details for letters (HR letters HL2); a form without them adds none.
         $raw=[];
         foreach(\WorkforceOne\Employees\EmployeeDetailsRules::FIELDS as $f)if(isset($_POST[$f]))$raw[$f]=sanitize_text_field(wp_unslash($_POST[$f]));
-        $details=\WorkforceOne\Employees\EmployeeDetailsRules::clean($raw,current_time('Y-m-d'));
+        $details=\WorkforceOne\Employees\EmployeeDetailsRules::clean($raw,current_time('Y-m-d'),false,$road?$this->journey_latest_day():'');
         if($details['error']!==null)$this->employee_admin_redirect(['employee_error'=>$details['error']]);
         $in['details']=array_filter($details['values'],function($v){return $v!==null;});
-        if(\WorkforceOne\Employees\AccountRules::createsUser($account_mode))$this->employee_save_with_account($in,$account_mode);
-        $error=$this->services()->employees()->create($in);
+        if(\WorkforceOne\Employees\AccountRules::createsUser($account_mode))$this->employee_save_with_account($in,$account_mode,$road);
+        $new=0;
+        $error=$this->services()->employees()->create($in,$new);
         if($error)$this->employee_admin_redirect(['employee_error'=>$error]);
+        $to=$this->journey_added($road,$new);
+        if($to!==''){wp_safe_redirect($to);exit;}
         $this->employee_admin_redirect(['employee_notice'=>'added']);
     }
 

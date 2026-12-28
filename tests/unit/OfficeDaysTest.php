@@ -184,4 +184,14 @@ final class OfficeDaysTest extends TestCase
     {
         $this->assertSame(['2026-11-05', '2026-11-12', '2026-11-05'], [O::asOf('2026-11-05', '2026-11-04'), O::asOf('2026-11-05', '2026-11-12'), O::asOf('2026-11-05', '2026-11-13')]);
     }
+
+    /** What a saved result keeps (3.31.221): the row comes back from JSON the same, null and 0 apart, and the totals are of whoever is shown. */
+    public function testASavedPersonComesBackTheSame(): void
+    {
+        $a = $this->run1(['0.47 1', '1', '0 1 2'], ['free' => false] + self::RULE) + ['name' => 'أحمد "=1+1"', 'own' => 0];
+        $b = $this->run1(['0 1'], self::RULE, '2026-11-01', '2026-12-03') + ['name' => 'B', 'own' => null];
+        foreach ([$a, $b] as $x) $this->assertSame($x, json_decode((string) json_encode($x), true));
+        $this->assertSame(['people' => 2, 'owe' => 1, 'over' => $a['over'] ? 1 : 0, 'made' => $a['made'], 'no_plan' => 0], O::totals([$a, $b]));
+        $this->assertSame(['people' => 0, 'owe' => 0, 'over' => 0, 'made' => 0, 'no_plan' => 0], O::totals([]));
+    }
 }

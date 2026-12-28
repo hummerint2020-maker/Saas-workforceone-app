@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.32.3
+### The main version's 3.31.221 to 3.31.223 (owner, 2026-12-26: carry on with the updates; docs/tasks/sync-3.32.0.md)
+Three releases of WFplugin: saved results in the office days report, the employee journey (off by default), and Reject asks first on My approvals.
+Their entries are below. They come after 3.32.2, which is in here too.
+- In limited mode what is saved stays open to read (a saved result and its Excel file, the Journey page). Saving or deleting a result, and every
+  step, list or reminder of the journey, wait until the subscription is paid. Someone whose first day has not come is still not counted absent.
+- The site obeys a plan that turns the employee journey off (`journey`); HQ's plan screen does not list it yet.
+- "Add to Employees" from the road takes a seat of the plan, as any new employee does; with a full plan nothing is added and the road stays as it is.
+
 ## 3.32.2
 ### Roles & Permissions on hosted company sites (owner, 2026-12-26; docs/tasks/hosted-role-permissions.md)
 The Company Admin's changes said "saved" and never took effect. WordPress keeps every role in one option, and the lockdown of a hosted site refused
@@ -143,6 +152,50 @@ Off unless `WFO_HQ_URL` is set in wp-config.php. Without it nothing is registere
   site shows the answer as not verified.
 - Tests: `tests/unit/LicensingTokenTest.php` (including a licence made by HQ's own code, `tests/fixtures/licence-v1-vector.json`),
   `tests/unit/LicensingClientTest.php`, `tests/unit/LicensingViewTest.php`, `tests/e2e_licensing.py` (the page and the button too) with a fake HQ (`tests/e2e_licensing_mu.php`).
+
+## 3.31.223
+### Found by the owner while trying 3.31.222 (2026-12-27)
+- **My approvals: Reject asks first** for a leave (on the Leave page too), and for a correction, a letter, an advance or a schedule change: they were rejected at the first press
+  (overtime, early leave, a swap and a leave's cancellation asked already). Two new boxes under Features → Confirmation Dialogs, both ticked. The dialog
+  is in the reader's language.
+- **Employee journey, someone new:** when something has to be corrected, the form opens again with everything that was typed. A manager typed by their
+  whole name is found without being chosen from the list, when nobody else has that name.
+- **Employee journey, "Edit their details":** the name, job title, department and manager of someone who is not in Employees yet. A new manager is told
+  of their steps; a new department adds its own, and those there already stay.
+
+## 3.31.222
+### Employee journey: the first days (owner, 2026-12-26; docs/tasks/employee-journey.md)
+New switch, off by default (Features → People): **Employee journey**. Off, nothing changes: no menu, no tables, no job.
+- **One list, written once**, with more steps for a department: what, who does it (HR, their manager, IT, payroll, the new colleague) and how many
+  working days before or after the first day. A suggested list to start from.
+- **HR puts someone on the road** with their first day. Every step gets its day by itself, without days off and holidays; a first day that moves takes
+  every open step with it. Someone who has not started counts nowhere in attendance, leave or payroll until HR adds them to Employees, which opens the
+  usual form filled in; only for them may the hiring date be ahead of today. The days before it are not theirs: no absence, and "Plan the week"
+  leaves them empty.
+- **Everyone sees what is asked of them**, on the new Journey page and on the Dashboard. HR sees everyone, a manager their own people, IT and payroll
+  their own steps, the new colleague theirs.
+- **HR, IT and payroll** are each a department, people chosen by name, or both; any one of them finishes a step. With nobody there, HR has it.
+- **Reminders** from 9:00 on working days, one message a day a person: on the day, once more two working days later with HR told, then silence. No
+  message names anyone.
+- Someone who declines is taken off the road, and deleted after six months.
+
+### Internal
+- Three tables, `ews_journey_list`, `ews_journeys` and `ews_journey_steps`, made when it is turned on. `src/Journey/`, `includes/trait-journey.php`,
+  `includes/trait-journey-tick.php`, `templates/app/journey*.php`. Job: `ews_journey_tick`, every five minutes, only while on.
+
+## 3.31.221
+### Office days report: saved results (owner, 2026-12-26; docs/tasks/office-days.md)
+Part of the office days report's switch (Features → Reports & AI); off, nothing changes.
+- **Save result**, after a Run: kept under a name with who saved it and when, the period and the rule, exactly as it was that day. It is opened again
+  from the list under the form, goes to Excel, and is deleted by whoever saved it or by someone with the whole-company permission.
+- Whoever may see the whole company sees all of them. "Their own team" sees those saved by them or by another manager with someone under them in it,
+  and only their own people in it.
+- If something changed between Run and Save, nothing is saved: the new numbers are shown first. At most 50 a person.
+
+### Internal
+- Two tables, `ews_office_day_results` and `ews_office_day_result_people`, made when the report is turned on, or on the next request where it is on
+  already. `src/Reports/Data/OfficeDaysStore.php`, `includes/trait-office-days-saved.php`.
+
 ## 3.31.220
 ### Office days report (owner, 2026-12-25 and 26; docs/tasks/office-days.md)
 New switch, off by default (Features → Reports & AI): **Office days report**, a tab of the app's Reports.

@@ -151,6 +151,19 @@ final class OfficeDays
         return $r;
     }
 
+    /** @param array<string,mixed>[] $people @return array{people:int,owe:int,over:int,made:int,no_plan:int} people, those who owe, past their time, days made up, with an unplanned week */
+    public static function totals(array $people): array
+    {
+        $t = ['people' => count($people), 'owe' => 0, 'over' => 0, 'made' => 0, 'no_plan' => 0];
+        foreach ($people as $r) {
+            $t['owe'] += $r['owes'] ? 1 : 0;
+            $t['over'] += $r['over'] ? 1 : 0;
+            $t['made'] += $r['made'];
+            $t['no_plan'] += $r['no_plan'] ? 1 : 0;
+        }
+        return $t;
+    }
+
     /** The day the time left is counted from: today while the week after the last one is not over, else that last day (a period in the past). */
     public static function asOf(string $last, string $today): string
     {

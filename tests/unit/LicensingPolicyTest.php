@@ -65,6 +65,16 @@ final class LicensingPolicyTest extends TestCase
         $this->assertContains('office_days', \WorkforceOne\Licensing\FeatureLocks::knownFrom(['ews_feature_office_days']));
     }
 
+    /** The main version's 3.31.221 to 3.31.223 (3.32.3, docs/tasks/sync-3.32.0.md): what is saved stays open to read, every change waits. */
+    public function testSavedResultsAndTheEmployeeJourney(): void
+    {
+        foreach (['ews_office_days_save', 'ews_office_days_delete', 'ews_journey_open', 'ews_journey_tick', 'ews_journey_remind', 'ews_journey_groups'] as $a) {
+            foreach (['limited', 'blocked', 'setup'] as $m) $this->assertFalse(Policy::allowsAction($m, $a), $a . ' ' . $m);
+        }
+        foreach (['limited', 'blocked', 'setup'] as $m) $this->assertFalse(CronPolicy::runs('ews_journey_tick', $m), 'nobody is reminded of what cannot be done: ' . $m);
+        $this->assertSame(['journey'], \WorkforceOne\Licensing\FeatureLocks::knownFrom(['ews_feature_journey']));
+    }
+
     /** Every admin-post action of the plugin is allowed or refused in limited mode on purpose: a new one that nobody decided on fails here. */
     public function testEveryActionWasDecided(): void
     {

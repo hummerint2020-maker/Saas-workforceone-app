@@ -105,6 +105,8 @@ trait EWS_Schedule_Planner_Trait {
         foreach($this->leave_pending_newest_first(array_keys($people)) as $l){
             foreach($dates as $d)if($d>=(string)$l->start_date&&$d<=(string)$l->end_date)$blocked[(int)$l->employee_id][$d]=true;
         }
+        // Someone added before their first day (3.31.222): the days before it stay empty.
+        foreach(array_keys($people) as $eid)foreach($dates as $d)if($this->journey_not_started($eid,$d))$blocked[$eid][$d]=true;
         $prefs=[];
         if($cfg['prefs'])foreach($own as $eid=>$r){$p=PlannerPrefs::decode($r['prefs']);if($p)$prefs[(int)$eid]=$p;}
         $in=['week'=>$dates,'open'=>$wk['open'],'holidays'=>$wk['holidays'],'office'=>$t['office'],'home'=>$t['home'],

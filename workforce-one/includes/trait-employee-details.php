@@ -28,7 +28,7 @@ trait EWS_Employee_Details_Trait {
         check_admin_referer('ews31_employee_details_'.$id);
         $raw=[];
         foreach(EmployeeDetailsRules::FIELDS as $f)$raw[$f]=sanitize_text_field(wp_unslash($_POST[$f]??''));
-        $error=$this->services()->employeeDetails()->save($id,$raw);
+        $error=$this->services()->employeeDetails()->save($id,$raw,$this->journey_hire_latest($id));
         $back=['page'=>'ews31-employee-profile','employee_id'=>$id];
         if($error!==null)$this->employee_details_back($back+['details_error'=>$error,'edit_details'=>1]);
         $this->employee_details_back($back+['details_notice'=>'saved']);

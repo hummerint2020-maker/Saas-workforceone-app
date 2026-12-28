@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from e2e_support import Session, check, php, q, results, wp, HERE  # noqa: E402
 
 PAGE = '/wp-admin/admin.php?page=ews31-features'
-CONFIRM = ['swap_cancel', 'swap_reject', 'leave_cancel', 'leave_cancel_reject', 'overtime_reject', 'early_leave_reject',
+CONFIRM = ['swap_cancel', 'swap_reject', 'leave_cancel', 'leave_cancel_reject', 'leave_reject', 'request_reject', 'overtime_reject', 'early_leave_reject',
            'attendance_reset', 'general_leave_delete', 'employee_delete', 'feature_disable']
 
 

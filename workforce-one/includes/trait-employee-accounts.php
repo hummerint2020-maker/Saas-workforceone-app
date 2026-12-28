@@ -61,7 +61,7 @@ trait EWS_Employee_Accounts_Trait {
      *
      * @param array<string,mixed> $in
      */
-    private function employee_save_with_account(array $in,$mode){
+    private function employee_save_with_account(array $in,$mode,$road=null){
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- called from employee_save(), after check_admin_referer()
         $login=strtolower(sanitize_user(wp_unslash($_POST['account_login']??''),true));
         $password=$mode===AccountRules::PASSWORD?(string)wp_unslash($_POST['account_password']??''):''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a password is used as typed, never stored by us
@@ -88,6 +88,7 @@ trait EWS_Employee_Accounts_Trait {
             return $this->services()->employees()->createWithAccount($in,$make,$undo)+['linked'=>false];
         },['error'=>'busy','user'=>0,'linked'=>false]);
         if($r['error'])$this->employee_admin_redirect(['employee_error'=>$r['error']]);
+        $this->journey_added($road,$this->employee_id_for_user((int)$r['user']));   // employee journey (3.31.222): the road is theirs; null for anyone else
         if($r['linked'])$this->employee_admin_redirect(['employee_notice'=>'linked_existing']);
         if($mode===AccountRules::PASSWORD){
             $this->audit('employee_account_created','employee',$this->employee_id_for_user((int)$r['user']),'user #'.(int)$r['user'].' · password set by the admin');

@@ -30,13 +30,17 @@ final class EmployeeDetailsService
     /**
      * Saves what HR typed on the profile (the three fields; empty = not set).
      * @param array<string,mixed> $raw name_ar, gender, hire_date
+     * @param string $latest the latest hiring date allowed when that is after today ('' = today)
      * @return string|null an error code (not_found, too_long, bad_gender, bad_date, future_date, save), or null when saved (or nothing changed)
      */
-    public function save(int $id, array $raw): ?string
+    public function save(int $id, array $raw, string $latest = ''): ?string
     {
         $row = $this->store->byId($id, false);
         if (!$row) return 'not_found';
-        $clean = EmployeeDetailsRules::clean($raw, $this->ports->clock->today());
+        // The date saved already may stay, also after what allowed it ended (3.31.222): someone who changes only the name does not have to clear it.
+        $saved = (string) EmployeeDetailsRules::stored($row, 'hire_date');
+        if ($saved !== '' && isset($raw['hire_date']) && EmployeeDetailsRules::date((string) $raw['hire_date']) === $saved) $latest = max($latest, $saved);
+        $clean = EmployeeDetailsRules::clean($raw, $this->ports->clock->today(), false, $latest);
         if ($clean['error'] !== null) return $clean['error'];
         $diff = EmployeeDetailsRules::diff($row, $clean['values']);
         if (!$diff) return null;

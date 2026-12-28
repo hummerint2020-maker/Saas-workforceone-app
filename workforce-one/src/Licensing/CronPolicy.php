@@ -26,6 +26,7 @@ final class CronPolicy
         'ews_whatsapp_send'            => ['limited'],
         'ews_announce_send'            => ['limited'],                       // the rest of an announcement already being sent
         'ews_announce_tick'            => [],                                // planned ones, new employees, reminders
+        'ews_journey_tick'             => [],                                // reminders of steps nobody can tick while paused
         'ews_tasks_tick'               => [],
         'ews_approvals_tick'           => [],
         'ews_office_minimum_tick'      => [],
