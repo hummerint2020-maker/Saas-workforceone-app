@@ -297,3 +297,27 @@ Both forms use the same field ids (`templates/app/new-request.php:51-59`, `templ
 - **Q4. In "warn the approver only" the employee is not told**: the day shows as available.
 - **Q5. Only leave requests count**, not a day marked "Vacation" in the schedule.
 - **Q6. HR may record leave on closed days**, with the same warning and audit row.
+
+## As built, and the review (2026-12-29)
+
+**Different from the design**
+- The tiles say Free, Full, Not open ("Available" and "Closed" already had other Arabic words). The row of counts is "People away".
+- A code of a closed day carries the row that closes it (`limit_closed_20270112_5`), so the message gives the right reason.
+- "Others in the department away" is taken off the card only when the limit counts the same people (a department's limit on all planned leave). With a
+  company's limit, or one on named types, it stays: it is another number.
+- Turning it on is refused when the database does not keep one connection inside and outside a transaction (`ll_proxy`).
+
+**The review** (read-only, eleven findings; none in the lock, in what an employee may learn, or in the off path). All fixed:
+1. "Between two dates" without dates was saved as all year. Refused now.
+2. The WhatsApp question's "others in the department away" counted the whole company with a company's limit, only seven days of a long leave, and only the named types.
+3. Days closed since the request was sent were announced as "more people on leave than the limit". They have their own words.
+4. With two closed periods on a day the message could name the wrong one, and the form could offer a type that the other forbids.
+5. Behind a database proxy or read replicas a leave could never be saved, with no trace. Refused when turned on, and a lost connection is written to the Audit Log once a day.
+6. HR's row in the Audit Log was worked out again after saving. It is now what they said yes to, under the lock.
+7. Dates that do not come back every year show their year in the list.
+8. A refused form kept the newest version of the row, and could overwrite somebody else's change.
+9. "Save changes" stopped at the first row it could not save. It checks all of them first, and one changed by someone else does not hold back the others.
+10. The limit of 30 questions a minute was renewed by each question.
+11. The chosen days answer in the site's language, as the page, not in that of the person's profile.
+
+**Not covered by a test:** a real proxy or read replicas; WordPress on SQLite; a leave of 500 people's company measured under load.
