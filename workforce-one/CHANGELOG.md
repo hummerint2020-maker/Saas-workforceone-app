@@ -2,11 +2,22 @@
 
 ## 3.32.6
 ### The main version's 3.31.225: signing in before the shift starts (owner, 2026-12-28: update the SaaS version; docs/tasks/sync-3.32.0.md)
-Off until it is set: every shift starts at 0, and then nothing changes. Its entry is below. (3.32.5 is planning the schedule in limited mode, a release of
-its own.)
+Off until it is set: every shift starts at 0, and then nothing changes. Its entry is below.
 - In limited mode it works as Sign In does: the button opens as many minutes before the start as the shift says, or with approved overtime. Changing
   the minutes, or the switch on the Overtime card, waits until the subscription is paid, as every setting does.
 - A plan without Overtime Requests: approved overtime opens nothing, and the stored choice stays.
+
+## 3.32.5
+### The schedule can be planned in limited mode (owner, 2026-12-29; docs/tasks/limited-schedule.md)
+Sign in was kept open in limited mode and saving the schedule was not, so attendance stopped after the last planned day: "Today is not a working day
+for you", and no manager could plan another.
+- The Attendance page saves again: the grid, the import from a file, and the planner's draft (Plan, change a day, Refresh, Discard, Apply).
+- Only planning gets in: a day from today on, and never a leave. A past day, a day set to a leave or "Absent", and a day that is a leave now are left
+  as they are, and the page says how many and why.
+- Everything else waits as before: employees, leave, requests, payroll, settings, shifts, the planner's Gemini box. Suspended is unchanged.
+- After midnight in an overnight shift, the shift's day can be planned while it is empty: Sign In still asks for it.
+- The bar and the Subscription page say that planning the schedule keeps working.
+- Off, observing or in full mode: nothing changes.
 
 ## 3.32.4
 ### The main version's 3.31.224 (owner, 2026-12-28: update the SaaS version first; docs/tasks/sync-3.32.0.md)

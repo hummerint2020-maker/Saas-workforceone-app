@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T23:06:27+00:00\n"
+"POT-Creation-Date: 2026-12-28T19:35:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -252,7 +252,7 @@ msgstr ""
 #: templates/app/notifications.php:21
 #: templates/app/overtime.php:119
 #: templates/app/schedule.php:170
-#: templates/app/time.php:73
+#: templates/app/time.php:69
 msgid "Today"
 msgstr ""
 
@@ -574,9 +574,9 @@ msgstr ""
 #: includes/trait-my-approvals.php:259
 #: includes/trait-my-approvals.php:383
 #: includes/trait-my-approvals.php:615
-#: includes/trait-overtime.php:354
-#: includes/trait-overtime.php:412
-#: includes/trait-overtime.php:415
+#: includes/trait-overtime.php:344
+#: includes/trait-overtime.php:402
+#: includes/trait-overtime.php:405
 #: includes/trait-whatsapp.php:214
 #: templates/app/new-request.php:86
 #: templates/app/pay.php:62
@@ -588,9 +588,9 @@ msgstr ""
 #: includes/trait-admin-requests.php:327
 #: includes/trait-my-approvals.php:383
 #: includes/trait-my-approvals.php:613
-#: includes/trait-overtime.php:387
-#: includes/trait-overtime.php:430
-#: includes/trait-overtime.php:433
+#: includes/trait-overtime.php:377
+#: includes/trait-overtime.php:420
+#: includes/trait-overtime.php:423
 #: includes/trait-whatsapp.php:214
 #: templates/app/new-request.php:71
 #: templates/app/report-ask-table.php:38
@@ -1082,9 +1082,9 @@ msgstr ""
 #: includes/trait-admin-requests.php:432
 #: includes/trait-admin-requests.php:433
 #: includes/trait-office-days.php:287
-#: includes/trait-reports.php:686
-#: includes/trait-reports.php:706
-#: includes/trait-reports.php:888
+#: includes/trait-reports.php:683
+#: includes/trait-reports.php:703
+#: includes/trait-reports.php:884
 #: includes/trait-time-report.php:228
 msgid "The export could not be completed. Please try again."
 msgstr ""
@@ -1316,8 +1316,8 @@ msgstr ""
 #: includes/trait-advances.php:263
 #: includes/trait-corrections.php:1096
 #: includes/trait-leave.php:975
-#: includes/trait-overtime.php:353
-#: includes/trait-overtime.php:386
+#: includes/trait-overtime.php:343
+#: includes/trait-overtime.php:376
 #: includes/trait-schedule-change.php:289
 #: templates/admin/advances.php:30
 #: templates/admin/corrections.php:81
@@ -2345,7 +2345,7 @@ msgid "Dashboard"
 msgstr ""
 
 #: includes/trait-app-layout.php:95
-#: includes/trait-overtime.php:352
+#: includes/trait-overtime.php:342
 msgid "Time"
 msgstr ""
 
@@ -2380,7 +2380,7 @@ msgstr ""
 #. translators: 1: location name, 2: minutes
 #: includes/trait-app-layout.php:95
 #: includes/trait-presence.php:110
-#: templates/app/time.php:182
+#: templates/app/time.php:171
 msgid "Presence Verification"
 msgstr ""
 
@@ -2929,75 +2929,69 @@ msgstr ""
 msgid "Unable to record Sign In. Please contact the administrator."
 msgstr ""
 
-#: includes/trait-attendance.php:227
+#: includes/trait-attendance.php:218
 msgid "Your WordPress account is not linked to an active employee."
 msgstr ""
 
-#: includes/trait-attendance.php:228
+#: includes/trait-attendance.php:219
 msgid "Face verification is required before Sign In. Please complete Face Verification and try again."
 msgstr ""
 
-#: includes/trait-attendance.php:229
+#: includes/trait-attendance.php:220
 msgid "Today is a General Leave day. Sign In is not required."
 msgstr ""
 
-#: includes/trait-attendance.php:230
+#: includes/trait-attendance.php:221
 msgid "Today is not a working day for you."
 msgstr ""
 
-#. translators: 1: when Sign In opens, 2: start of the working hours
-#: includes/trait-attendance.php:232
-#, php-format
-msgid "Sign In is not available yet. It opens at %1$s, and your working hours start at %2$s."
-msgstr ""
-
 #. translators: %s: start time
-#: includes/trait-attendance.php:233
+#: includes/trait-attendance.php:222
 #, php-format
 msgid "Sign In is not available yet. Your working hours start at %s."
 msgstr ""
 
 #. translators: %s: cutoff time
-#: includes/trait-attendance.php:236
+#: includes/trait-attendance.php:225
 #, php-format
 msgid "Sign In is no longer available. The Sign In cutoff was %s."
 msgstr ""
 
 #. translators: %s: cutoff time
-#: includes/trait-attendance.php:237
+#: includes/trait-attendance.php:226
 msgid "You have already signed in today."
 msgstr ""
 
-#: includes/trait-attendance.php:238
+#: includes/trait-attendance.php:227
 msgid "Please Resume Work before signing out."
 msgstr ""
 
-#: includes/trait-attendance.php:239
+#: includes/trait-attendance.php:228
 msgid "You cannot sign out before signing in."
 msgstr ""
 
-#: includes/trait-attendance.php:240
+#: includes/trait-attendance.php:229
 msgid "You have already signed out today."
 msgstr ""
 
-#: includes/trait-attendance.php:242
+#: includes/trait-attendance.php:231
 msgid "Unable to record this action."
 msgstr ""
 
-#: includes/trait-attendance.php:421
+#: includes/trait-attendance.php:410
 msgid "This week is final. To change a day, ask HR."
 msgstr ""
 
-#: includes/trait-attendance.php:421
+#: includes/trait-attendance.php:410
 msgid "This day is an approved leave. A manager cannot change it; HR records a return from leave."
 msgstr ""
 
-#: includes/trait-attendance.php:464
+#: includes/trait-attendance.php:453
 msgid "The week of this day is final"
 msgstr ""
 
 #. translators: %d: leave request number
-#: includes/trait-attendance.php:480
+#: includes/trait-attendance.php:469
 #, php-format
 msgid "Approved leave (#%d): HR records a return from leave"
 msgstr ""
@@ -3245,8 +3239,8 @@ msgid "The request now goes to HR for the second approval."
 msgstr ""
 
 #: includes/trait-corrections.php:1095
-#: includes/trait-overtime.php:352
-#: includes/trait-overtime.php:385
+#: includes/trait-overtime.php:342
+#: includes/trait-overtime.php:375
 #: includes/trait-swap.php:535
 #: templates/admin/corrections.php:81
 #: templates/admin/corrections.php:165
@@ -3277,8 +3271,8 @@ msgid "Change"
 msgstr ""
 
 #: includes/trait-corrections.php:1115
-#: includes/trait-overtime.php:373
-#: includes/trait-overtime.php:392
+#: includes/trait-overtime.php:363
+#: includes/trait-overtime.php:382
 msgid "Anyone who can manage Sign In / Out"
 msgstr ""
 
@@ -4112,7 +4106,7 @@ msgstr ""
 #. translators: %s: sign-in time
 #: includes/trait-employee-profile.php:99
 #: templates/app/my-profile.php:97
-#: templates/app/time.php:74
+#: templates/app/time.php:70
 msgid "Ramadan hours"
 msgstr ""
 
@@ -4240,12 +4234,12 @@ msgid "Yes, turn it on"
 msgstr ""
 
 #. translators: %d: Sign Outs kept on phones while offline, waiting to be sent
-#: includes/trait-features.php:690
+#: includes/trait-features.php:688
 msgid "Offline mode goes off too."
 msgstr ""
 
 #. translators: %d: Sign Outs kept on phones while offline, waiting to be sent
-#: includes/trait-features.php:690
+#: includes/trait-features.php:688
 #, php-format
 msgid "%d Sign Out waiting from an offline phone is kept as a Sign In attempt."
 msgid_plural "%d Sign Outs waiting from offline phones are kept as Sign In attempts."
@@ -4253,7 +4247,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: phones set up to work offline
-#: includes/trait-features.php:692
+#: includes/trait-features.php:690
 #, php-format
 msgid "%d phone set up stops working offline."
 msgid_plural "%d phones set up stop working offline."
@@ -4261,7 +4255,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: waiting schedule change requests to HR
-#: includes/trait-features.php:695
+#: includes/trait-features.php:693
 #, php-format
 msgid "%d waiting change request to HR is closed and its manager told."
 msgid_plural "%d waiting change requests to HR are closed and their managers told."
@@ -4378,8 +4372,8 @@ msgstr ""
 #: templates/app/substitutes-bar.php:13
 #: templates/app/tasks.php:153
 #: templates/app/tasks.php:267
-#: templates/app/time.php:178
-#: templates/app/time.php:196
+#: templates/app/time.php:167
+#: templates/app/time.php:185
 msgid "Close"
 msgstr ""
 
@@ -4490,7 +4484,7 @@ msgid "The overtime request has been updated."
 msgstr ""
 
 #: includes/trait-frontend.php:239
-#: includes/trait-overtime.php:83
+#: includes/trait-overtime.php:73
 msgid "Overtime Rejected"
 msgstr ""
 
@@ -4514,7 +4508,7 @@ msgstr ""
 #: includes/trait-frontend.php:252
 #: includes/trait-frontend.php:270
 #: includes/trait-leave.php:750
-#: includes/trait-overtime.php:286
+#: includes/trait-overtime.php:276
 msgid "You cannot decide your own request. Another approver must."
 msgstr ""
 
@@ -7055,9 +7049,9 @@ msgstr ""
 #: templates/app/correction-sheet.php:48
 #: templates/app/dashboard.php:96
 #: templates/app/my-profile.php:192
-#: templates/app/time.php:90
-#: templates/app/time.php:118
-#: templates/app/time.php:166
+#: templates/app/time.php:86
+#: templates/app/time.php:109
+#: templates/app/time.php:155
 msgid "Sign Out"
 msgstr ""
 
@@ -7073,11 +7067,11 @@ msgstr ""
 #: templates/app/correction-sheet.php:48
 #: templates/app/dashboard.php:95
 #: templates/app/my-profile.php:192
-#: templates/app/time.php:92
-#: templates/app/time.php:100
-#: templates/app/time.php:117
-#: templates/app/time.php:125
-#: templates/app/time.php:164
+#: templates/app/time.php:88
+#: templates/app/time.php:96
+#: templates/app/time.php:108
+#: templates/app/time.php:116
+#: templates/app/time.php:153
 msgid "Sign In"
 msgstr ""
 
@@ -7144,12 +7138,12 @@ msgstr ""
 
 #: includes/trait-offline-mode.php:527
 #: templates/app/corrections.php:100
-#: templates/app/time.php:123
+#: templates/app/time.php:114
 msgid "Location"
 msgstr ""
 
 #: includes/trait-offline-mode.php:527
-#: templates/app/time.php:132
+#: templates/app/time.php:121
 msgid "Face check"
 msgstr ""
 
@@ -7402,107 +7396,107 @@ msgid "The organization chart is switched off."
 msgstr ""
 
 #. translators: 1: day, 2: start time, 3: end time, 4: duration
-#: includes/trait-overtime.php:79
+#: includes/trait-overtime.php:69
 #, php-format
 msgid "Your overtime request for %1$s (%2$s–%3$s, %4$s) has been approved."
 msgstr ""
 
 #. translators: 1: day, 2: start time, 3: end time
-#: includes/trait-overtime.php:81
+#: includes/trait-overtime.php:71
 #, php-format
 msgid "Your overtime request for %1$s (%2$s–%3$s) has been rejected."
 msgstr ""
 
-#: includes/trait-overtime.php:83
-#: includes/trait-overtime.php:111
+#: includes/trait-overtime.php:73
+#: includes/trait-overtime.php:101
 msgid "Overtime Approved"
 msgstr ""
 
 #. translators: 1: day, 2: start time, 3: end time
-#: includes/trait-overtime.php:113
+#: includes/trait-overtime.php:103
 #, php-format
 msgid "Your overtime request for %1$s (%2$s–%3$s) has been approved."
 msgstr ""
 
-#: includes/trait-overtime.php:116
-#: includes/trait-overtime.php:193
-#: includes/trait-overtime.php:317
+#: includes/trait-overtime.php:106
+#: includes/trait-overtime.php:183
+#: includes/trait-overtime.php:307
 msgid "Overtime Approval Required"
 msgstr ""
 
 #. translators: 1: employee name, 2: hours, 3: day, 4: start time, 5: end time, 6: approval level number
-#: includes/trait-overtime.php:118
+#: includes/trait-overtime.php:108
 #, php-format
 msgid "%1$s requested %2$s hour(s) of overtime on %3$s (%4$s–%5$s). It is awaiting your Level %6$d approval."
 msgstr ""
 
 #. translators: 1: employee name, 2: hours, 3: day, 4: start time, 5: end time
-#: includes/trait-overtime.php:123
+#: includes/trait-overtime.php:113
 #, php-format
 msgid "%1$s requested %2$s hour(s) of overtime on %3$s (%4$s–%5$s). Approval is required."
 msgstr ""
 
-#: includes/trait-overtime.php:126
+#: includes/trait-overtime.php:116
 msgid "Overtime Request"
 msgstr ""
 
 #. translators: 1: employee name, 2: day, 3: start time, 4: end time, 5: approval level number
-#: includes/trait-overtime.php:195
+#: includes/trait-overtime.php:185
 #, php-format
 msgid "%1$s overtime request for %2$s (%3$s–%4$s) is awaiting your Level %5$d approval."
 msgstr ""
 
-#: includes/trait-overtime.php:233
+#: includes/trait-overtime.php:223
 msgid "Early Leave Approved"
 msgstr ""
 
-#: includes/trait-overtime.php:233
+#: includes/trait-overtime.php:223
 msgid "Early Leave Rejected"
 msgstr ""
 
 #. translators: %s: day
-#: includes/trait-overtime.php:236
+#: includes/trait-overtime.php:226
 #, php-format
 msgid "Your Early Leave request for %s has been approved."
 msgstr ""
 
 #. translators: %s: day
-#: includes/trait-overtime.php:238
+#: includes/trait-overtime.php:228
 #, php-format
 msgid "Your Early Leave request for %s has been rejected."
 msgstr ""
 
 #. translators: 1: employee name, 2: hours, 3: minutes, 4: day
-#: includes/trait-overtime.php:266
+#: includes/trait-overtime.php:256
 #, php-format
 msgid "%1$s requested Early Leave of %2$dh %3$dm on %4$s."
 msgstr ""
 
-#: includes/trait-overtime.php:269
+#: includes/trait-overtime.php:259
 msgid "Early Leave Request"
 msgstr ""
 
 #. translators: %s: employee name
-#: includes/trait-overtime.php:319
+#: includes/trait-overtime.php:309
 #, php-format
 msgid "%s overtime request is waiting for your approval."
 msgstr ""
 
 #. translators: %s: employee name
-#: includes/trait-overtime.php:319
+#: includes/trait-overtime.php:309
 msgid "An employee"
 msgstr ""
 
-#: includes/trait-overtime.php:352
-#: includes/trait-overtime.php:385
+#: includes/trait-overtime.php:342
+#: includes/trait-overtime.php:375
 msgid "Length"
 msgstr ""
 
-#: includes/trait-overtime.php:373
+#: includes/trait-overtime.php:363
 msgid "The overtime approval workflow is not set yet, so it is decided as before"
 msgstr ""
 
-#: includes/trait-overtime.php:392
+#: includes/trait-overtime.php:382
 msgid "Early leave has no approval workflow, so it is decided as before"
 msgstr ""
 
@@ -7810,8 +7804,8 @@ msgid "Check again"
 msgstr ""
 
 #: includes/trait-ramadan.php:85
-#: includes/trait-shift-history.php:415
-#: includes/trait-shift-history.php:441
+#: includes/trait-shift-history.php:397
+#: includes/trait-shift-history.php:423
 msgid "Company working hours"
 msgstr ""
 
@@ -7868,7 +7862,7 @@ msgstr ""
 #: templates/app/my-profile.php:49
 #: templates/app/office-minimum-managers.php:71
 #: templates/app/schedule.php:40
-#: templates/app/time.php:71
+#: templates/app/time.php:67
 msgid "Not Set"
 msgstr ""
 
@@ -8527,11 +8521,11 @@ msgstr ""
 msgid "No employees to show."
 msgstr ""
 
-#: includes/trait-schema.php:510
+#: includes/trait-schema.php:509
 msgid "The Workforce One database update did not finish."
 msgstr ""
 
-#: includes/trait-schema.php:511
+#: includes/trait-schema.php:510
 msgid "It is tried again every 10 minutes. If this stays, send this to your host or developer:"
 msgstr ""
 
@@ -8575,46 +8569,40 @@ msgid "You signed in at %s. If you have left, request a correction with the time
 msgstr ""
 
 #. translators: %d: minutes
-#: includes/trait-shift-history.php:422
+#: includes/trait-shift-history.php:404
 #, php-format
 msgid "grace %d min"
 msgstr ""
 
-#. translators: %d: minutes
-#: includes/trait-shift-history.php:422
-#, php-format
-msgid "Sign In opens %d min before"
-msgstr ""
-
-#: includes/trait-shift-history.php:427
+#: includes/trait-shift-history.php:409
 msgid "Pick a valid day."
 msgstr ""
 
-#: includes/trait-shift-history.php:427
+#: includes/trait-shift-history.php:409
 msgid "Pick a shift."
 msgstr ""
 
-#: includes/trait-shift-history.php:427
+#: includes/trait-shift-history.php:409
 msgid "Only HR can change the shift from a past day."
 msgstr ""
 
-#: includes/trait-shift-history.php:428
+#: includes/trait-shift-history.php:410
 msgid "The shift could not be saved. Nothing was changed; please try again."
 msgstr ""
 
-#: includes/trait-shift-history.php:429
+#: includes/trait-shift-history.php:411
 msgid "This employee's shift was changed by someone else at the same moment. Check the history and try again."
 msgstr ""
 
-#: includes/trait-shift-history.php:430
+#: includes/trait-shift-history.php:412
 msgid "This employee's shift is being saved by someone else. Try again in a moment."
 msgstr ""
 
-#: includes/trait-shift-history.php:432
+#: includes/trait-shift-history.php:414
 msgid "The upcoming change was removed."
 msgstr ""
 
-#: includes/trait-shift-history.php:432
+#: includes/trait-shift-history.php:414
 msgid "Shift saved."
 msgstr ""
 
@@ -9327,10 +9315,10 @@ msgstr ""
 #: templates/app/pay.php:94
 #: templates/app/pay.php:97
 #: templates/app/pay.php:98
-#: templates/app/time.php:140
-#: templates/app/time.php:146
-#: templates/app/time.php:155
-#: templates/app/time.php:170
+#: templates/app/time.php:129
+#: templates/app/time.php:135
+#: templates/app/time.php:144
+#: templates/app/time.php:159
 #, php-format
 msgid "%d min"
 msgstr ""
@@ -9880,7 +9868,7 @@ msgstr ""
 
 #: includes/trait-whatsapp-log.php:63
 #: templates/app/poll-card.php:16
-#: templates/app/time.php:130
+#: templates/app/time.php:119
 msgid "Closed"
 msgstr ""
 
@@ -10531,8 +10519,8 @@ msgstr ""
 #: templates/admin/corrections.php:143
 #: templates/admin/features.php:328
 #: templates/admin/leaves.php:49
-#: templates/app/time.php:132
-#: templates/app/time.php:182
+#: templates/app/time.php:121
+#: templates/app/time.php:171
 msgid "Optional"
 msgstr ""
 
@@ -11030,9 +11018,9 @@ msgstr ""
 #: templates/admin/daily-workers.php:236
 #: templates/app/dashboard.php:95
 #: templates/app/dashboard.php:96
-#: templates/app/time.php:164
-#: templates/app/time.php:165
-#: templates/app/time.php:166
+#: templates/app/time.php:153
+#: templates/app/time.php:154
+#: templates/app/time.php:155
 msgid "Not recorded"
 msgstr ""
 
@@ -11204,7 +11192,7 @@ msgstr ""
 #: templates/admin/employee-profile.php:119
 #: templates/admin/org-chart.php:139
 #: templates/app/announcement-form.php:70
-#: templates/app/time.php:88
+#: templates/app/time.php:84
 msgid "Now"
 msgstr ""
 
@@ -17691,7 +17679,7 @@ msgstr ""
 #: templates/app/corrections.php:107
 #: templates/app/poll-card.php:16
 #: templates/app/tasks.php:94
-#: templates/app/time.php:170
+#: templates/app/time.php:159
 msgid "Open"
 msgstr ""
 
@@ -17902,7 +17890,7 @@ msgid "No schedule has been set for your upcoming days."
 msgstr ""
 
 #: templates/app/dashboard.php:189
-#: templates/app/time.php:70
+#: templates/app/time.php:66
 msgid "Employee account not linked"
 msgstr ""
 
@@ -23098,337 +23086,300 @@ msgstr ""
 msgid "No manager or team is set for this person yet."
 msgstr ""
 
-#: templates/app/time.php:59
+#: templates/app/time.php:55
 msgid "Location permission required"
 msgstr ""
 
-#: templates/app/time.php:62
+#: templates/app/time.php:58
 msgid "Location Services Required"
 msgstr ""
 
-#: templates/app/time.php:63
+#: templates/app/time.php:59
 msgid "Please allow location access when your browser asks. Your location is required to record Sign In / Sign Out."
 msgstr ""
 
-#: templates/app/time.php:65
+#: templates/app/time.php:61
 msgid "Allow Location / Try Again"
 msgstr ""
 
-#: templates/app/time.php:70
+#: templates/app/time.php:66
 msgid "Your WordPress account is not linked to an active employee. Please contact your manager."
 msgstr ""
 
-#: templates/app/time.php:71
+#: templates/app/time.php:67
 msgid "Today is not a working day for you"
 msgstr ""
 
 #. translators: %s: today's schedule status
-#: templates/app/time.php:71
+#: templates/app/time.php:67
 #, php-format
 msgid "Your schedule today is %s. Sign In / Sign Out is only available on working days."
 msgstr ""
 
-#: templates/app/time.php:98
+#: templates/app/time.php:94
 msgid "You signed out today."
 msgstr ""
 
 #. translators: 1: sign-in time, 2: sign-out time
-#: templates/app/time.php:98
+#: templates/app/time.php:94
 #, php-format
 msgid "Sign In was recorded at %1$s and Sign Out at %2$s."
 msgstr ""
 
-#: templates/app/time.php:100
+#: templates/app/time.php:96
 msgid "You are signed in."
 msgstr ""
 
 #. translators: 1: "On Time" / "Late Arrival" / "Sign In", 2: time
-#: templates/app/time.php:100
+#: templates/app/time.php:96
 #, php-format
 msgid "%1$s recorded at %2$s."
 msgstr ""
 
-#. translators: %s: time
-#: templates/app/time.php:100
-#, php-format
-msgid "Your time counts from %s."
-msgstr ""
-
-#: templates/app/time.php:102
-#: templates/app/time.php:106
+#: templates/app/time.php:98
 msgid "Sign In is available now."
 msgstr ""
 
-#. translators: 1: start time, 2: end time
-#: templates/app/time.php:102
-#, php-format
-msgid "You have approved overtime from %1$s to %2$s, and your time counts from then."
-msgstr ""
-
-#. translators: 1: start time, 2: end time
-#: templates/app/time.php:103
-#, php-format
-msgid "You have approved overtime from %1$s to %2$s. It counts from the moment you sign in."
-msgstr ""
-
-#. translators: %s: start time
-#: templates/app/time.php:104
-#, php-format
-msgid "Your working hours start at %s, and your time counts from then."
-msgstr ""
-
 #. translators: 1: start time, 2: end time, 3: sign-in cutoff time
-#: templates/app/time.php:106
+#: templates/app/time.php:98
 #, php-format
 msgid "Allowed window: %1$s – %2$s, with Sign In cutoff at %3$s."
 msgstr ""
 
-#: templates/app/time.php:109
+#: templates/app/time.php:101
 msgid "Sign In is not available yet."
 msgstr ""
 
-#. translators: 1: when Sign In opens, 2: start time
-#: templates/app/time.php:109
-#, php-format
-msgid "It opens at %1$s, and your working hours start at %2$s."
-msgstr ""
-
 #. translators: %s: start time
-#: templates/app/time.php:110
+#: templates/app/time.php:101
 #, php-format
 msgid "Your working hours start at %s."
 msgstr ""
 
-#: templates/app/time.php:112
+#: templates/app/time.php:103
 msgid "Sign In is no longer available."
 msgstr ""
 
 #. translators: %s: cutoff time
-#: templates/app/time.php:112
+#: templates/app/time.php:103
 #, php-format
 msgid "The Sign In cutoff was %s."
 msgstr ""
 
-#: templates/app/time.php:122
+#: templates/app/time.php:113
 msgid "Before you sign in"
 msgstr ""
 
 #. translators: %s: branch
-#: templates/app/time.php:123
+#: templates/app/time.php:114
 #, php-format
 msgid "At %s, planned for today"
 msgstr ""
 
 #. translators: %s: branch
-#: templates/app/time.php:123
+#: templates/app/time.php:114
 #, php-format
 msgid "At %s, your branch"
 msgstr ""
 
 #. translators: %s: branch
-#: templates/app/time.php:123
+#: templates/app/time.php:114
 msgid "Needed for this schedule"
 msgstr ""
 
 #. translators: %s: branch
-#: templates/app/time.php:123
+#: templates/app/time.php:114
 msgid "Not needed today"
 msgstr ""
 
 #. translators: %s: branch
-#: templates/app/time.php:124
+#: templates/app/time.php:115
 msgid "Sign-in window"
 msgstr ""
 
 #. translators: %s: sign-in cutoff time
-#: templates/app/time.php:127
+#: templates/app/time.php:118
 #, php-format
 msgid "Open until %s"
 msgstr ""
 
-#. translators: %s: when Sign In opens
-#: templates/app/time.php:129
-#, php-format
-msgid "Opens at %s"
-msgstr ""
-
-#: templates/app/time.php:132
+#: templates/app/time.php:121
 msgid "Camera opens on Sign In"
 msgstr ""
 
-#: templates/app/time.php:132
+#: templates/app/time.php:121
 msgid "Set up your face first"
 msgstr ""
 
-#: templates/app/time.php:139
+#: templates/app/time.php:128
 msgid "BREAK MANAGEMENT"
 msgstr ""
 
-#: templates/app/time.php:139
+#: templates/app/time.php:128
 msgid "You are on break"
 msgstr ""
 
-#: templates/app/time.php:139
+#: templates/app/time.php:128
 msgid "Take a break"
 msgstr ""
 
 #. translators: %s: minutes
-#: templates/app/time.php:140
+#: templates/app/time.php:129
 #, php-format
 msgid "Your break is being tracked. The standard break duration is %s."
 msgstr ""
 
 #. translators: %s: minutes
-#: templates/app/time.php:140
+#: templates/app/time.php:129
 msgid "Each break session is limited to the configured duration. Breaks are informative and do not affect attendance or overtime calculations."
 msgstr ""
 
 #. translators: %s: minutes
-#: templates/app/time.php:141
+#: templates/app/time.php:130
 msgid "remaining"
 msgstr ""
 
-#: templates/app/time.php:145
+#: templates/app/time.php:134
 msgid "ON BREAK"
 msgstr ""
 
-#: templates/app/time.php:145
+#: templates/app/time.php:134
 msgid "Elapsed time"
 msgstr ""
 
-#: templates/app/time.php:146
+#: templates/app/time.php:135
 msgid "Standard duration"
 msgstr ""
 
 #. translators: %d: minutes
-#: templates/app/time.php:146
+#: templates/app/time.php:135
 #, php-format
 msgid "Manager alert at %d min"
 msgstr ""
 
-#: templates/app/time.php:150
+#: templates/app/time.php:139
 msgid "Resume Work"
 msgstr ""
 
-#: templates/app/time.php:155
+#: templates/app/time.php:144
 msgid "Start Break"
 msgstr ""
 
 #. translators: %d: number of break sessions
-#: templates/app/time.php:158
+#: templates/app/time.php:147
 #, php-format
 msgid "You have used all %d break sessions available today."
 msgstr ""
 
-#: templates/app/time.php:163
+#: templates/app/time.php:152
 msgid "Today's Record"
 msgstr ""
 
-#: templates/app/time.php:165
+#: templates/app/time.php:154
 msgid "Attendance Status"
 msgstr ""
 
-#: templates/app/time.php:168
+#: templates/app/time.php:157
 msgid "Break Sessions"
 msgstr ""
 
 #. translators: %d: break number
-#: templates/app/time.php:170
+#: templates/app/time.php:159
 #, php-format
 msgid "Break %d"
 msgstr ""
 
-#: templates/app/time.php:176
+#: templates/app/time.php:165
 msgid "QR Sign In"
 msgstr ""
 
-#: templates/app/time.php:176
+#: templates/app/time.php:165
 msgid "Scan the dynamic QR displayed at your workplace. This is an additional Sign In method; your normal Sign In remains available."
 msgstr ""
 
-#: templates/app/time.php:176
+#: templates/app/time.php:165
 msgid "Rotating QR"
 msgstr ""
 
-#: templates/app/time.php:177
-#: templates/app/time.php:178
+#: templates/app/time.php:166
+#: templates/app/time.php:167
 msgid "Scan Workplace QR"
 msgstr ""
 
-#: templates/app/time.php:178
+#: templates/app/time.php:167
 msgid "Point your camera at the QR displayed at your workplace."
 msgstr ""
 
-#: templates/app/time.php:178
+#: templates/app/time.php:167
 msgid "Starting camera…"
 msgstr ""
 
-#: templates/app/time.php:178
+#: templates/app/time.php:167
 msgid "Sign In with QR"
 msgstr ""
 
-#: templates/app/time.php:182
+#: templates/app/time.php:171
 msgid "If a manager requests a physical presence check, the request will appear here and in your notifications."
 msgstr ""
 
-#: templates/app/time.php:189
+#: templates/app/time.php:178
 msgid "Face Sign In"
 msgstr ""
 
-#: templates/app/time.php:189
+#: templates/app/time.php:178
 msgid "Face verification is required before Sign In."
 msgstr ""
 
-#: templates/app/time.php:189
+#: templates/app/time.php:178
 msgid "Face verification is available but currently optional."
 msgstr ""
 
-#: templates/app/time.php:189
+#: templates/app/time.php:178
 msgid "Face processing runs in this browser."
 msgstr ""
 
-#: templates/app/time.php:190
+#: templates/app/time.php:179
 msgid "Not enrolled"
 msgstr ""
 
-#: templates/app/time.php:192
-#: templates/app/time.php:208
+#: templates/app/time.php:181
+#: templates/app/time.php:197
 msgid "Verify Face"
 msgstr ""
 
-#: templates/app/time.php:192
+#: templates/app/time.php:181
 msgid "Set Up / Verify Face"
 msgstr ""
 
-#: templates/app/time.php:196
+#: templates/app/time.php:185
 msgid "Face Verification"
 msgstr ""
 
-#: templates/app/time.php:196
+#: templates/app/time.php:185
 msgid "Blink once and gently move your head. Face processing stays on this device."
 msgstr ""
 
 #. translators: %d: days
-#: templates/app/time.php:201
+#: templates/app/time.php:190
 #, php-format
 msgid "A photo is kept with this Sign In. Only HR can see it, and it is deleted after %d days."
 msgstr ""
 
 #. translators: %d: days
-#: templates/app/time.php:203
+#: templates/app/time.php:192
 #, php-format
 msgid "A photo is kept with this Sign In. Only HR and your manager can see it, and it is deleted after %d days."
 msgstr ""
 
-#: templates/app/time.php:205
+#: templates/app/time.php:194
 msgid "Loading face model…"
 msgstr ""
 
-#: templates/app/time.php:207
+#: templates/app/time.php:196
 msgid "Enroll Face"
 msgstr ""
 
-#: templates/app/time.php:209
+#: templates/app/time.php:198
 msgid "Request Reset"
 msgstr ""
 
@@ -23681,11 +23632,19 @@ msgid "This action is paused while the subscription is suspended."
 msgstr ""
 
 #: includes/trait-licensing.php:259
+msgid "Some features are paused for now. Sign In / Out and planning the schedule work as usual."
+msgstr ""
+
+#: includes/trait-licensing.php:290
 msgid "Some features are paused for now. Sign In / Out works as usual."
 msgstr ""
 
 #: includes/trait-licensing.php:260
-msgid "Limited mode: the subscription is not paid. Sign in/out, breaks and exports keep working; changes are paused until payment."
+msgid "Limited mode: the subscription is not paid. Sign in/out, breaks, planning the schedule and exports keep working; other changes are paused until payment."
+msgstr ""
+
+#: includes/trait-licensing.php:167
+msgid "In limited mode the schedule can be planned from today on. Past days, leave and \"Absent\" are paused."
 msgstr ""
 
 #. translators: %s: a date
@@ -24095,7 +24054,7 @@ msgid "%1$s from %2$s"
 msgstr ""
 
 #: templates/admin/subscription.php:174
-msgid "Sign in/out, breaks, viewing and exports keep working; changes and new requests are paused."
+msgid "Sign in/out, breaks, planning the schedule, viewing and exports keep working; other changes and new requests are paused."
 msgstr ""
 
 #: templates/admin/subscription.php:177
@@ -24446,4 +24405,52 @@ msgstr ""
 #: templates/admin/roles.php:23
 #, php-format
 msgid "The table shows these as you saved them, but they are not in effect yet: %s. Press Save Permissions to apply them."
+msgstr ""
+
+#. translators: 1: when Sign In opens, 2: start of the working hours
+#: includes/trait-attendance.php:232
+#, php-format
+msgid "Sign In is not available yet. It opens at %1$s, and your working hours start at %2$s."
+msgstr ""
+
+#. translators: %d: minutes
+#: includes/trait-shift-history.php:422
+#, php-format
+msgid "Sign In opens %d min before"
+msgstr ""
+
+#. translators: %s: time
+#: templates/app/time.php:100
+#, php-format
+msgid "Your time counts from %s."
+msgstr ""
+
+#. translators: 1: start time, 2: end time
+#: templates/app/time.php:102
+#, php-format
+msgid "You have approved overtime from %1$s to %2$s, and your time counts from then."
+msgstr ""
+
+#. translators: 1: start time, 2: end time
+#: templates/app/time.php:103
+#, php-format
+msgid "You have approved overtime from %1$s to %2$s. It counts from the moment you sign in."
+msgstr ""
+
+#. translators: %s: start time
+#: templates/app/time.php:104
+#, php-format
+msgid "Your working hours start at %s, and your time counts from then."
+msgstr ""
+
+#. translators: 1: when Sign In opens, 2: start time
+#: templates/app/time.php:109
+#, php-format
+msgid "It opens at %1$s, and your working hours start at %2$s."
+msgstr ""
+
+#. translators: %s: when Sign In opens
+#: templates/app/time.php:129
+#, php-format
+msgid "Opens at %s"
 msgstr ""

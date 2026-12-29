@@ -17026,38 +17026,6 @@ msgstr[3] "%d خطوات مكتملة قد تحتاج إلى التراجع عن
 msgstr[4] "%d خطوة مكتملة قد تحتاج إلى التراجع عنها، ولا يستطيع من أنجزها ذلك. راجعها في التطبيق."
 msgstr[5] "%d خطوة مكتملة قد تحتاج إلى التراجع عنها، ولا يستطيع من أنجزها ذلك. راجعها في التطبيق."
 
-#, php-format
-msgid "Sign In opens %d min before"
-msgstr "يفتح تسجيل الحضور قبل البداية بـ %d دقيقة"
-
-#, php-format
-msgid "Sign In is not available yet. It opens at %1$s, and your working hours start at %2$s."
-msgstr "تسجيل الحضور غير متاح بعد. يفتح في %1$s، وساعات عملك تبدأ في %2$s."
-
-#, php-format
-msgid "It opens at %1$s, and your working hours start at %2$s."
-msgstr "يفتح في %1$s، وساعات عملك تبدأ في %2$s."
-
-#, php-format
-msgid "Your time counts from %s."
-msgstr "يُحسب وقتك من %s."
-
-#, php-format
-msgid "You have approved overtime from %1$s to %2$s. It counts from the moment you sign in."
-msgstr "لديك عمل إضافي موافَق عليه من %1$s إلى %2$s، ويُحسب لك من لحظة تسجيلك."
-
-#, php-format
-msgid "Your working hours start at %s, and your time counts from then."
-msgstr "ساعات عملك تبدأ في %s، ويُحسب وقتك منها."
-
-#, php-format
-msgid "Opens at %s"
-msgstr "يفتح في %s"
-
-#, php-format
-msgid "You have approved overtime from %1$s to %2$s, and your time counts from then."
-msgstr "لديك عمل إضافي موافَق عليه من %1$s إلى %2$s، ويُحسب وقتك من بدايته."
-
 msgid "This site did not accept these changes, so they were not saved: %s. Anything else you changed was saved. The table shows what each role has now. Ask the person who runs your site to make them."
 msgstr "لم يقبل الموقع هذه التغييرات، فلم تُحفظ: %s. أي شيء آخر غيّرته حُفظ. يعرض الجدول ما يملكه كل دور الآن. اطلب من المسؤول عن موقعك أن يجريها."
 
@@ -17441,8 +17409,11 @@ msgstr "HQ ماقدرش يأكّد الاشتراك بقاله 7 أيام، وا
 msgid "Limited mode"
 msgstr "تشغيل محدود"
 
-msgid "Limited mode: the subscription is not paid. Sign in/out, breaks and exports keep working; changes are paused until payment."
-msgstr "تشغيل محدود: الاشتراك مش مدفوع. الحضور والانصراف والبريكات والتصدير شغالين، والتعديلات متوقفة لحد الدفع."
+msgid "Limited mode: the subscription is not paid. Sign in/out, breaks, planning the schedule and exports keep working; other changes are paused until payment."
+msgstr "تشغيل محدود: الاشتراك مش مدفوع. الحضور والانصراف والبريكات وتخطيط جدول الشغل والتصدير شغالين، وباقي التعديلات متوقفة لحد الدفع."
+
+msgid "In limited mode the schedule can be planned from today on. Past days, leave and \"Absent\" are paused."
+msgstr "في التشغيل المحدود تقدر تخطط جدول الشغل من النهارده وطالع. الأيام اللي فاتت والإجازات و\"غياب\" متوقفة."
 
 msgid "Locked by plan"
 msgstr "مقفولة بالباقة"
@@ -17481,8 +17452,11 @@ msgstr[5] "الدفعة متأخرة. التشغيل المحدود هيبدأ �
 msgid "Sign in / out, last 90 days (CSV)"
 msgstr "الحضور والانصراف، آخر 90 يوم (CSV)"
 
-msgid "Sign in/out, breaks, viewing and exports keep working; changes and new requests are paused."
-msgstr "الحضور والانصراف والبريكات والعرض والتصدير شغالين، والتعديلات والطلبات الجديدة متوقفة."
+msgid "Sign in/out, breaks, planning the schedule, viewing and exports keep working; other changes and new requests are paused."
+msgstr "الحضور والانصراف والبريكات وتخطيط جدول الشغل والعرض والتصدير شغالين، وباقي التعديلات والطلبات الجديدة متوقفة."
+
+msgid "Some features are paused for now. Sign In / Out and planning the schedule work as usual."
+msgstr "بعض الخدمات متوقفة مؤقتًا. تسجيل الحضور والانصراف وتخطيط جدول الشغل شغالين عادي."
 
 msgid "Some features are paused for now. Sign In / Out works as usual."
 msgstr "بعض الخدمات متوقفة مؤقتًا. تسجيل الحضور والانصراف شغال عادي."
@@ -17655,3 +17629,35 @@ msgstr "المستخدم مش موجود"
 msgctxt "subscription"
 msgid "No plan"
 msgstr "لا توجد باقة"
+
+#, php-format
+msgid "Sign In opens %d min before"
+msgstr "يفتح تسجيل الحضور قبل البداية بـ %d دقيقة"
+
+#, php-format
+msgid "Sign In is not available yet. It opens at %1$s, and your working hours start at %2$s."
+msgstr "تسجيل الحضور غير متاح بعد. يفتح في %1$s، وساعات عملك تبدأ في %2$s."
+
+#, php-format
+msgid "It opens at %1$s, and your working hours start at %2$s."
+msgstr "يفتح في %1$s، وساعات عملك تبدأ في %2$s."
+
+#, php-format
+msgid "Your time counts from %s."
+msgstr "يُحسب وقتك من %s."
+
+#, php-format
+msgid "You have approved overtime from %1$s to %2$s. It counts from the moment you sign in."
+msgstr "لديك عمل إضافي موافَق عليه من %1$s إلى %2$s، ويُحسب لك من لحظة تسجيلك."
+
+#, php-format
+msgid "Your working hours start at %s, and your time counts from then."
+msgstr "ساعات عملك تبدأ في %s، ويُحسب وقتك منها."
+
+#, php-format
+msgid "Opens at %s"
+msgstr "يفتح في %s"
+
+#, php-format
+msgid "You have approved overtime from %1$s to %2$s, and your time counts from then."
+msgstr "لديك عمل إضافي موافَق عليه من %1$s إلى %2$s، ويُحسب وقتك من بدايته."

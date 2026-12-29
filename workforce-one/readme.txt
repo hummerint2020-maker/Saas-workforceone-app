@@ -42,6 +42,9 @@ In CHANGELOG.md, in the plugin folder.
 = 3.32.6 =
 * The main version's 3.31.225: signing in before the shift starts, as many minutes as each shift says. Off until it is set.
 
+= 3.32.5 =
+* A company in limited mode can still plan the work schedule, so its employees can keep signing in. Past days, leave and every other change wait until the subscription is paid.
+
 = 3.32.4 =
 * The main version's 3.31.224: the employee journey's leaving (a last day, who knows of it, the steps of each, the archiving) and simpler pages. Off by default.
 
