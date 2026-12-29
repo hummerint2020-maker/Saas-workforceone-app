@@ -173,7 +173,7 @@ trait EWS_Services_Trait {
             new class implements Permissions {
                 public function isAdmin(int $userId): bool { return (bool)user_can($userId,'manage_options'); }
             },
-            $this->approval_ports(),$this->substitute_ports(),$this->attendance_ports(),$this->letter_ports(),$this->leave_holiday_ports(),$this->leave_return_ports(),$this->schedule_change_ports());
+            $this->approval_ports(),$this->substitute_ports(),$this->attendance_ports(),$this->letter_ports(),$this->leave_holiday_ports(),$this->leave_return_ports(),$this->schedule_change_ports(),$this->leave_limit_ports());
     }
 
     /** Company holidays charged as leave (3.31.162): what HolidayRefundService reaches in the plugin. */
@@ -196,6 +196,21 @@ trait EWS_Services_Trait {
                     sprintf(__('%1$d day(s) went back to your balance: your %2$s leave (%3$s – %4$s) was charged for company holidays (%5$s). It now counts %6$s day(s).','workforce-one'),
                         (int)$facts['days'],$facts['type'],$facts['start'],$facts['end'],implode(', ',$facts['holidays']),$facts['after']),['entity_id'=>$leaveId]);
             }
+            public function actorId(): int { return (int)get_current_user_id(); }
+        };
+    }
+
+    /** Leave limits (3.31.226): what LimitService reaches in the plugin. */
+    private function leave_limit_ports(): \WorkforceOne\Leave\LimitPorts {
+        $call=function($fn,...$args){return $this->$fn(...$args);};
+        return new class($call) implements \WorkforceOne\Leave\LimitPorts {
+            private $call;
+            public function __construct(callable $call){ $this->call=$call; }
+            public function workingWeekdays(): array { return array_map('intval',(array)($this->call)('working_days')); }
+            public function holidays(string $from,string $to): array { return array_map('strval',array_keys((array)($this->call)('leave_company_holidays',$from,$to))); }
+            public function holidaysAreFree(): bool { return (bool)($this->call)('leave_holidays_on'); }
+            public function today(): string { return (string)current_time('Y-m-d'); }
+            public function now(): string { return (string)current_time('mysql'); }
             public function actorId(): int { return (int)get_current_user_id(); }
         };
     }

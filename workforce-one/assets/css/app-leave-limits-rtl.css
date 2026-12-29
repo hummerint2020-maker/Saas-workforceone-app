@@ -1,0 +1,48 @@
+/* The most people away on one day, and closed days (3.31.226, docs/tasks/leave-limit.md; mockup docs/mockups/leave-limit/). Only while the feature is on.
+   Logical properties, so the -rtl copy is the same file. */
+
+/* The chosen days in the leave form (templates/app/leave-days.php) */
+.wfo-ll{display:grid;gap:12px}
+.wfo-ll[hidden]{display:none}
+.wfo-ll.is-busy{opacity:.6}
+.wfo-ll p{margin:0}
+.wfo-ll-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.wfo-ll-days li{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;margin:0;padding:8px 2px 7px;border-radius:12px;background:var(--wfo-surface-2,#F3F4FA);color:var(--wfo-ink-2,#3B4466);font-size:11px;line-height:1.5}
+.wfo-ll-days b{font-size:17px;line-height:1.3;color:var(--wfo-ink,#141A33)}
+.wfo-ll-days i{font-style:normal;font-weight:600;font-size:10.5px}
+.wfo-ll-days .is-full{background:var(--wfo-bad-soft,#FDECEC);color:var(--wfo-bad,#B42318)}
+.wfo-ll-days .is-full b{color:var(--wfo-bad,#B42318)}
+.wfo-ll-days .is-closed{background:var(--wfo-line,#E8E9F2);color:var(--wfo-ink-2,#4A5073)}
+.wfo-ll-sum{font-size:12.5px;color:var(--wfo-muted,#6A7090)}
+.wfo-ll-msg{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:14px;background:var(--wfo-bad-soft,#FDECEC);color:var(--wfo-ink-2,#7A2A2A);font-size:12.5px;line-height:1.65}
+.wfo-ll-msg strong{display:block;font-size:13.5px;color:var(--wfo-bad,#B42318)}
+.wfo-ll-msg .wfo-icon{flex:none;margin-top:3px;color:var(--wfo-bad,#B42318)}
+.wfo-ll-msg.is-closed{background:var(--wfo-surface-2,#EEEFF6);color:var(--wfo-ink-2,#3B4466)}
+.wfo-ll-msg.is-closed strong,.wfo-ll-msg.is-closed .wfo-icon{color:var(--wfo-ink,#141A33)}
+.wfo-ll-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--wfo-muted,#6A7090)}
+.wfo-app .wfo-ll-pick button{width:auto;min-height:44px;margin:0;padding:6px 16px;border:1px solid var(--wfo-pri,#5B3FD9);border-radius:999px;background:var(--wfo-surface,#fff);color:var(--wfo-pri-ink,#4B34B2);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:none}
+.wfo-app .wfo-ll-pick button:active{transform:scale(.97)}
+.wfo-app .wfo-ll-pick button:focus-visible{outline:2px solid var(--wfo-pri,#5B3FD9);outline-offset:2px}
+
+/* Away on these days, on the approver's card (templates/app/leave-away.php) */
+.wfo-ll-box{margin:12px 0;padding:12px;border:1px solid var(--wfo-line,#E8E9F2);border-radius:16px;background:var(--wfo-surface-2,#F7F7FC)}
+.wfo-ll-box p{margin:0}
+.wfo-ll-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;font-size:13px;color:var(--wfo-ink,#141A33)}
+.wfo-ll-h span{font-size:11.5px;font-weight:600;color:var(--wfo-muted,#6A7090)}
+.wfo-ll-grid{display:grid;grid-template-columns:minmax(64px,92px) repeat(var(--ll-n),minmax(0,1fr));gap:5px 4px;align-items:center;margin-top:8px;font-size:12px;color:var(--wfo-ink-2,#3B4466)}
+.wfo-ll-grid>*{min-width:0}
+.wfo-ll-d{text-align:center;font-size:10.5px;line-height:1.35;color:var(--wfo-muted,#6A7090);overflow:hidden}
+.wfo-ll-d b{display:block;font-size:13px;color:var(--wfo-ink,#141A33)}
+.wfo-ll-n{grid-column:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:start}
+.wfo-ll-n.is-me{font-weight:700;color:var(--wfo-ink,#141A33)}
+.wfo-ll-n.is-sum{color:var(--wfo-muted,#6A7090)}
+.wfo-ll-bar{height:16px;border-radius:8px;background:var(--wfo-ll-bar,#B9B2EE)}
+.wfo-ll-bar.is-me{background:var(--wfo-pri,#5B3FD9)}
+.wfo-ll-c{margin-top:4px;padding:3px 0;border-radius:8px;text-align:center;font-weight:700;background:var(--wfo-line,#E8E9F2);color:var(--wfo-ink-2,#3B4466)}
+.wfo-ll-c.is-last{background:var(--wfo-warn-soft,#FFF2DE);color:var(--wfo-warn,#8A4F00)}
+.wfo-ll-c.is-over{background:#B42318;color:#fff}
+.wfo-ll-box .wfo-ll-sum{margin-top:8px}
+.wfo-ll-note{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--wfo-warn,#8A4F00)}
+.wfo-ll-note.is-over{color:var(--wfo-bad,#B42318)}
+.wfo-ll-note .wfo-icon{flex:none;margin-top:2px}
+.wfo-ll-box>.wfo-ll-note:first-child{margin-top:0}

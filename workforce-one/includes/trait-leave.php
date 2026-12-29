@@ -2,6 +2,7 @@
 if (!defined('ABSPATH')) exit;
 
 use WorkforceOne\Leave\Balance;
+use WorkforceOne\Leave\LimitService;
 use WorkforceOne\Leave\TypeRules;
 use WorkforceOne\Leave\CancellationRules;
 use WorkforceOne\Leave\RequestRules;
@@ -217,10 +218,18 @@ trait EWS_Leave_Trait {
      * employee's leave lock). Checked again here, after the insert (3.31.91): no other pending or
      * approved leave of this employee overlaps it, and the reservation never takes the balance below
      * zero (a conditional update, so two requests sent together cannot both use the last days).
-     * @return int|string request id, or an error code: save | overlap | balance
+     * The most people away and closed days (3.31.226): the rules are locked first and the days checked after the insert, with this leave in; $confirmed:
+     * null for the employee's own request, else what HR already said yes to (LimitService::checkInserted()). Nothing of it while off.
+     * @param string|null $confirmed
+     * @return int|string request id, or an error code: save | overlap | balance | limit_full_Ymd | limit_closed_Ymd | limit_ask
      */
-    private function leave_insert_request($emp,$type,$start,$end,$days,$reason,$bal){
+    private function leave_insert_request($emp,$type,$start,$end,$days,$reason,$bal,$confirmed=null){
             global $wpdb;
+            $limits=null;
+            if($this->leave_limits_on()){
+                $limits=$this->leave_limit_lock();
+                if($limits===null)return 'save';
+            }
             $row=['employee_id'=>$emp->id,'leave_type_id'=>(int)$type->id,'start_date'=>$start,'end_date'=>$end,'requested_days'=>$days,'reason'=>$reason,'status'=>'Pending','requested_by'=>get_current_user_id(),'balance_id'=>$bal?(int)$bal->id:null];
             $fmt=['%d','%d','%s','%s','%f','%s','%s','%d','%d'];
             // Counted without the company holidays (3.31.162): the leave keeps the holidays it skipped, so its approval skips exactly those
@@ -232,6 +241,7 @@ trait EWS_Leave_Trait {
             if($ok===false)return 'save';
             $id=(int)$wpdb->insert_id;
             if($this->leave_overlap((int)$emp->id,$start,$end,$id))return 'overlap';
+            if($limits && ($stop=$this->services()->leaveLimits()->checkInserted($id,LimitService::me($emp,$type),(string)$start,(string)$end,$limits,$this->leave_limit_connection,$confirmed))!=='')return $stop;
             if((int)$type->deduct_balance){
                 $q=$wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}ews_leave_balances SET pending=pending+%f,updated_at=%s WHERE id=%d AND entitlement-used-pending>=%f",$days,current_time('mysql'),$bal->id,(float)$days-0.0001));
                 if($q===false)return 'save';
@@ -479,6 +489,7 @@ trait EWS_Leave_Trait {
                 $facts['remaining']=$bal?Balance::remaining((float)$bal->entitlement,(float)$bal->used,(float)$bal->pending):0.0;
                 $error=RequestRules::check($facts);
             }
+            if(!$error)$error=$this->leave_limit_refusal($emp,$type,$start,$end);   // a full or closed day (3.31.226)
             // A manager's substitute while away (3.31.107), picked in the same form.
             if(!$error)$error=$this->substitute_leave_check($emp,$start,$end);
             if($error)$this->leave_redirect(['leave_error'=>$error]);
@@ -498,6 +509,7 @@ trait EWS_Leave_Trait {
     private function leave_request_create_locked($emp,$type,$start,$end,$days,$reason,$bal,$staged=[]){
             /* translators: 1: employee name, 2: number of days, 3: leave type, 4: first day, 5: last day */
             $request_msg=sprintf(__('%1$s requested %2$s day(s) of %3$s from %4$s to %5$s. Approval is required.','workforce-one'),$emp->name,$days,$type->name,$start,$end);
+            $this->leave_limit_begin();   // the most people away (3.31.226): the connection, before the transactions below
             /* translators: %d: number of files */
             if($staged)$request_msg.=' '.sprintf(_n('%d file attached.','%d files attached.',count($staged),'workforce-one'),count($staged));
             if($this->leave_approval_active()){
@@ -924,9 +936,11 @@ trait EWS_Leave_Trait {
             $card=$this->leave_approval_card('leave',(int)$id,$r);
             $away=0;
             foreach((array)($card['facts']??[]) as $f)if(($f[0]??'')===__('Others in the department away','workforce-one'))$away=(int)preg_replace('/\D/','',(string)$f[1]);
+            $limit=$this->leave_limits_on()?$this->leave_limit_prompt($card):null;   // the same people the card's block counts (3.31.226)
+            if($limit && $limit['away']!==null)$away=$limit['away'];
             return ['employee_id'=>(int)$r->employee_id,'name'=>$emp?(string)$emp->name:'','requester_user_id'=>$emp?(int)($emp->wp_user_id??0):0,'type'=>(string)$r->type_name,
                 'days'=>(float)$r->requested_days,'range'=>$this->leave_day_range($r->start_date,$r->end_date),
-                'files'=>(int)($this->leave_files_counts([(int)$id])[(int)$id]??0),'away'=>$away,'om'=>!empty($card['om'])];
+                'files'=>(int)($this->leave_files_counts([(int)$id])[(int)$id]??0),'away'=>$away,'om'=>!empty($card['om'])]+($limit?['limit'=>$limit['over']]:[]);
         }
 
     /**
@@ -980,6 +994,7 @@ trait EWS_Leave_Trait {
                 'om'=>!$cancel && $this->my_requests_leave_on()?$this->om_leave_impact((int)$r->employee_id,(string)$r->start_date,(string)$r->end_date):null]
                 // Leave attachments (3.31.174): the files, before Approve and Reject; nothing while off.
                 +(!$cancel && $this->leave_files_on()?['files'=>$this->leave_files_for_card($r)]:[])
+                +($cancel?[]:$this->leave_limit_card($r,$who))   // who is away on those days (3.31.226), read once for the whole page
                 +($this->approvals_face?['face'=>$this->leave_approval_face($r,$cancel,$days_txt,$back_days,$back_from,$kept_until,$round?$round['n']:0,$left,$away)]:[]);
         }
 

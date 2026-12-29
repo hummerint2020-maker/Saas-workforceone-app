@@ -27,6 +27,8 @@ trait EWS_Leave_Admin_Trait {
         if(($tab==='return'||$tab==='changed') && $this->leave_return_on()){$this->print_template('admin/leave-return',$this->leave_admin_return_view($tab));return;}
         // Company holidays are not leave days (3.31.162): its tab, only with the switch on.
         if($tab==='holidays' && $this->leave_holidays_on()){$this->print_template('admin/leave-holidays',$this->leave_admin_holidays_view());return;}
+        // The most people away, and closed days (3.31.226): its tab, only with the switch on.
+        if($tab==='limits' && $this->leave_limits_on()){$this->print_template('admin/leave-limits',$this->leave_limits_view());return;}
         $year=$this->leave_year();
         $years=AdminRecordRules::balanceYears($year);
         $shown_year=absint($_GET['balance_year']??$year);
@@ -48,7 +50,7 @@ trait EWS_Leave_Admin_Trait {
             'saved'=>isset($_GET['leave_admin_saved']),'recorded'=>isset($_GET['leave_recorded']),
             'record_error'=>isset($_GET['leave_record_error'])?sanitize_text_field(wp_unslash($_GET['leave_record_error'])):'',
             'post_url'=>admin_url('admin-post.php'),'page_url'=>admin_url('admin.php?page=ews31-leaves'),
-            'tabs'=>$this->leave_return_on(),'holiday_tab'=>$this->leave_holidays_on(),'files_tab'=>$this->leave_files_tab_url(),
+            'tabs'=>$this->leave_return_on(),'holiday_tab'=>$this->leave_holidays_on(),'files_tab'=>$this->leave_files_tab_url(),'limits_tab'=>$this->leave_limits_tab_url(),'ask'=>$this->leave_limit_ask_view(),
         ]);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
@@ -84,20 +86,25 @@ trait EWS_Leave_Admin_Trait {
         if($error=AdminRecordRules::check($facts))$fail($error,max(0,$remaining));
 
         $now=current_time('mysql');
+        // A day over the limit or closed (3.31.226): HR is asked first, then it is recorded (what they said yes to comes back with the form).
+        $confirmed=$this->leave_limits_on()?sanitize_key($_POST['limit_yes']??''):null;
+        $this->leave_limit_begin();
         // Under the employee's leave lock, as an employee's own request (3.31.91).
-        [$error,$id]=$this->ews_with_lock('leave_emp_'.$employee_id,function()use($wpdb,$emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining){return $this->leave_admin_record_locked($wpdb,$emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining);},['Another leave of this employee is being saved. Try again in a moment.',0]);
+        [$error,$id]=$this->ews_with_lock('leave_emp_'.$employee_id,function()use($wpdb,$emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining,$confirmed){return $this->leave_admin_record_locked($wpdb,$emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining,$confirmed);},['Another leave of this employee is being saved. Try again in a moment.',0]);
+        if($error==='limit_ask')$this->leave_limit_ask($emp,$type,['employee_id'=>$employee_id,'leave_type_id'=>$leave_type_id,'start'=>$start,'end'=>$end,'reason'=>$reason]);
         if($error)$this->leave_admin_redirect(['leave_record_error'=>rawurlencode($error)]);
+        if($confirmed!==null && $confirmed!=='')$this->leave_limit_recorded($id,$emp,$type,$start,$end);
         $this->audit('admin_leave_record','leave_request',$id,$emp->name.' / '.$type->name.' / '.$start.' to '.$end.' / '.$days.' working day(s) / direct Admin approval');
         $this->leave_admin_redirect(['leave_recorded'=>1]);
     }
 
     /** @return array{0:string,1:int} [error message ('' = saved), request id] */
-    private function leave_admin_record_locked($wpdb,$emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining){
+    private function leave_admin_record_locked($wpdb,$emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining,$confirmed=null){
         $error='';$id=0;
         if($wpdb->query('START TRANSACTION')===false)$error='Could not start the database transaction.';
         if(!$error){
-            $id=$this->leave_insert_request($emp,$type,$start,$end,$days,$reason,$bal);
-            if(!is_int($id)){$error=$id==='overlap'||$id==='balance'?AdminRecordRules::message($id,max(0,$remaining)):'Could not create the leave record.';$id=0;}
+            $id=$this->leave_insert_request($emp,$type,$start,$end,$days,$reason,$bal,$confirmed);
+            if(!is_int($id)){$error=$id==='limit_ask'?'limit_ask':($id==='overlap'||$id==='balance'?AdminRecordRules::message($id,max(0,$remaining)):'Could not create the leave record.');$id=0;}
         }
         if(!$error){
             // Direct Admin recording is an immediate approval through the normal final-approval path.
@@ -165,7 +172,7 @@ trait EWS_Leave_Admin_Trait {
     private function leave_admin_return_view($tab){
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only filters and a preview
         $base=['tab'=>$tab,'post_url'=>admin_url('admin-post.php'),'page_url'=>admin_url('admin.php?page=ews31-leaves'),'employees'=>$this->people_active_list(),
-            'error'=>isset($_GET['lr_error'])?$this->leave_admin_return_error(sanitize_key($_GET['lr_error'])):'','done'=>isset($_GET['lr_done'])?sanitize_key($_GET['lr_done']):'','holiday_tab'=>$this->leave_holidays_on(),'files_tab'=>$this->leave_files_tab_url()];
+            'error'=>isset($_GET['lr_error'])?$this->leave_admin_return_error(sanitize_key($_GET['lr_error'])):'','limits_tab'=>$this->leave_limits_tab_url(),'done'=>isset($_GET['lr_done'])?sanitize_key($_GET['lr_done']):'','holiday_tab'=>$this->leave_holidays_on(),'files_tab'=>$this->leave_files_tab_url()];
         $today=current_time('Y-m-d');
         if($tab==='changed'){
             $from=sanitize_text_field(wp_unslash($_GET['from']??''));$to=sanitize_text_field(wp_unslash($_GET['to']??''));
