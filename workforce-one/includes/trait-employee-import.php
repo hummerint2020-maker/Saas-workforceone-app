@@ -96,9 +96,9 @@ trait EWS_Employee_Import_Trait {
     /** Reads the uploaded file and keeps the preview for 30 minutes (admin-post ews31_employees_import). Nothing is saved. */
     public function employees_import(){
         $this->employee_import_guard('ews31_employees_import');
-        // An import that is not finished keeps its page: people or invitations would be left waiting without a word.
-        $p=get_transient($this->employee_import_key('progress'));
-        if(is_array($p)&&$p['state']!=='done')$this->employee_import_back(['add_error'=>'unfinished']);
+        // An import that is not finished keeps its page: people or invitations would be left waiting without a word. Asked again under the lock, below.
+        if($this->employee_import_unfinished())$this->employee_import_back(['add_error'=>'unfinished']);
+        $before=$this->employee_import_token();
         $f=$_FILES['employees_file']??null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- checked below, read only
         if(!is_array($f)||!is_string($f['tmp_name']??null)||(int)($f['error']??1)!==UPLOAD_ERR_OK||!is_uploaded_file($f['tmp_name'])||(int)$f['size']>5*MB_IN_BYTES)$this->employee_import_back(['add_error'=>'file']);
         $name=sanitize_file_name((string)$f['name']);
@@ -115,9 +115,15 @@ trait EWS_Employee_Import_Trait {
         if($plan['error'])$this->employee_import_back(['add_error'=>$plan['error']]+($plan['error']==='column_twice'?['column'=>rawurlencode(mb_substr($plan['value'],0,60))]:[]));
         // The token ties "Add" to this preview: a file uploaded later in another tab replaces the preview, and the older page's button is refused.
         $kept=['plan'=>$plan,'file'=>$name,'token'=>wp_generate_password(20,false)];
-        if(!set_transient($this->employee_import_key('preview'),$kept,30*MINUTE_IN_SECONDS)||!is_array(get_transient($this->employee_import_key('preview'))))$this->employee_import_back(['add_error'=>'preview']);
-        delete_transient($this->employee_import_key('job'));delete_transient($this->employee_import_key('progress'));
-        $this->employee_import_back();
+        // Reading the file took a while: what another tab began meanwhile stays, and so does its result, which nobody may have seen yet.
+        $error=$this->ews_with_lock('employee_import_u'.get_current_user_id(),function()use($kept,$before){
+            if($this->employee_import_unfinished())return 'unfinished';
+            if($this->employee_import_token()!==$before&&$this->employee_import_token()!=='')return 'other';
+            if(!$this->employee_import_keep('preview',$kept,30*MINUTE_IN_SECONDS))return 'preview';
+            $this->employee_import_forget(['progress','job']);
+            return '';
+        },'unfinished');
+        $this->employee_import_back($error===''?[]:['add_error'=>$error]);
     }
 
     /** "Add N employees" under the preview, or Cancel (admin-post ews31_employees_import_apply). */
@@ -129,97 +135,150 @@ trait EWS_Employee_Import_Trait {
         if($invite&&!$this->employee_accounts_usable())wp_die(esc_html__('Access denied','workforce-one'),'',['response'=>403]);
         // Pressed twice: the second finds no preview.
         $r=$this->ews_with_lock('employee_import_u'.get_current_user_id(),function()use($token,$cancel,$invite){
-            $saved=get_transient($this->employee_import_key('preview'));
-            if(!is_array($saved)||empty($saved['plan'])||$token===''||!hash_equals((string)$saved['token'],$token)){
-                $job=get_transient($this->employee_import_key('job'));
-                return $cancel||($token!==''&&is_array($job)&&hash_equals((string)$job['token'],$token))?'':'expired';   // the second press: the first one is at work
-            }
+            if(!$cancel&&$token!==''&&hash_equals($this->employee_import_token(),$token))return '';   // the second press: the first one is at work
+            $saved=$this->employee_import_read('preview');
+            if(!is_array($saved)||empty($saved['plan'])||$token===''||!hash_equals((string)$saved['token'],$token))return $cancel?'':'expired';
             if($cancel){delete_transient($this->employee_import_key('preview'));return '';}
+            if($this->employee_import_unfinished())return 'unfinished';
             $people=$saved['plan']['people'];
             $left=$this->license_seats_left();
             if(!$people)return 'empty';
             if($left!==null&&count($people)>$left)return 'seat_limit';
-            $this->employee_import_save(['state'=>'adding','error'=>'','invite'=>$invite,'queued'=>false,'queue'=>[],'sent'=>0,'not_sent'=>[],'open'=>0,'streak'=>0]+EmployeeImportService::start(),
-                ['people'=>$people,'file'=>(string)$saved['file'],'token'=>$token]);
+            // Both are kept before anybody is added, and the preview goes only then: a start that cannot be kept changes nothing.
+            $progress=['token'=>$token,'state'=>'adding','error'=>'','invite'=>$invite,'queued'=>false,'queue'=>[],'sent'=>0,'not_sent'=>[],'open'=>0,'streak'=>0,'saves'=>0]+EmployeeImportService::start();
+            if(!$this->employee_import_save($progress,true)||!$this->employee_import_keep('job',['people'=>$people,'file'=>(string)$saved['file'],'token'=>$token])){
+                $this->employee_import_forget(['progress','job']);
+                return 'unsaved';
+            }
             delete_transient($this->employee_import_key('preview'));
-            $this->employee_import_flag('go');
             return null;
         },'busy');
         if($r!==null)$this->employee_import_back($r===''?[]:['add_error'=>$r]);
-        $this->employee_import_part();
-        $this->employee_import_back();
+        $this->employee_import_back($this->employee_import_part($token));
     }
 
     /** The next part, Stop, Go on, or closing the result (admin-post ews31_employees_import_run). */
     public function employees_import_run(){
         $this->employee_import_guard('ews31_employees_import_run');
         $token=sanitize_text_field(wp_unslash($_POST['job']??''));
-        $job=get_transient($this->employee_import_key('job'));
-        if(!is_array($job)||$token===''||!hash_equals((string)$job['token'],$token))$this->employee_import_back(['add_error'=>'expired']);
-        if(!empty($_POST['close'])){foreach(['job','progress','flag'] as $k)delete_transient($this->employee_import_key($k));$this->employee_import_back();}
+        if($token===''||!hash_equals($this->employee_import_token(),$token))$this->employee_import_back(['add_error'=>'expired']);
+        $stop=!empty($_POST['stop']);$resume=!empty($_POST['resume']);
+        if(!empty($_POST['close'])){
+            // Under the lock: a part at work would write its progress again afterwards, and that would hold up the next file with nothing on the page.
+            $r=$this->ews_with_lock('employee_import_u'.get_current_user_id(),function()use($token){
+                if(hash_equals($this->employee_import_token(),$token))$this->employee_import_forget(['progress','job','flag']);
+                return '';
+            },'busy');
+            $this->employee_import_back($r===''?[]:['add_error'=>$r]);
+        }
         // Stop is written down first, outside the lock: the part at work looks at it before each person and each email. Only "the rest" takes it back.
-        if(!empty($_POST['stop']))$this->employee_import_flag('stop');
-        elseif(!empty($_POST['resume']))$this->employee_import_flag('go');
-        $this->employee_import_part(!empty($_POST['resume']));
-        $this->employee_import_back();
+        // It carries the job's token, so it never stops another file.
+        $heard=$stop?$this->employee_import_keep('flag',$token.':stop'):true;
+        if(!$stop&&$resume)$this->employee_import_keep('flag',$token.':go');
+        $r=$this->employee_import_part($token,$resume,$stop);
+        // Not written down while a part is at work: that part does not know. The page says so and waits, and Stop can be pressed again.
+        if(!$heard&&($r['add_error']??'')==='busy')$r=['add_error'=>'unsaved'];
+        $this->employee_import_back($r);
     }
 
-    /** @param array<string,mixed> $progress @param array<string,mixed>|null $job written once, at the start */
-    private function employee_import_save(array $progress,$job=null){
-        if($job!==null)set_transient($this->employee_import_key('job'),$job,WEEK_IN_SECONDS);
-        set_transient($this->employee_import_key('progress'),$progress,WEEK_IN_SECONDS);
+    /** What is kept of this person's import, read past this request's own cache: another request may have changed it. @return mixed */
+    private function employee_import_read($what){
+        $key=$this->employee_import_key($what);
+        if(wp_using_ext_object_cache())return wp_cache_get($key,'transient',true);
+        $names=['_transient_'.$key,'_transient_timeout_'.$key];
+        foreach($names as $n)wp_cache_delete($n,'options');
+        $missing=wp_cache_get('notoptions','options');   // WordPress also remembers what was not there
+        if(is_array($missing)&&array_intersect_key($missing,array_flip($names)))wp_cache_set('notoptions',array_diff_key($missing,array_flip($names)),'options');
+        return get_transient($key);
     }
 
-    private function employee_import_flag($value){
-        set_transient($this->employee_import_key('flag'),$value,WEEK_IN_SECONDS);
+    /** Keeps it, and says whether it was really written. @param mixed $value */
+    private function employee_import_keep($what,$value,$for=WEEK_IN_SECONDS){
+        // What set_transient() answers is not enough: it is false when nothing changed, and an object cache may drop what it accepted.
+        set_transient($this->employee_import_key($what),$value,$for);
+        return maybe_serialize($this->employee_import_read($what))===maybe_serialize($value);
     }
 
-    /** Whether Stop was pressed, by another request while this one is at work: read past this request's own cache. */
-    private function employee_import_stopped(){
-        $key=$this->employee_import_key('flag');
-        if(wp_using_ext_object_cache())return wp_cache_get($key,'transient',true)==='stop';
-        wp_cache_delete('_transient_'.$key,'options');
-        return get_transient($key)==='stop';
+    private function employee_import_forget(array $what){
+        foreach($what as $w)delete_transient($this->employee_import_key($w));
     }
 
-    /** One part of the work: people first, then the invitations that were asked for. $resume: "the rest" was pressed after a stop. */
-    private function employee_import_part($resume=false){
+    /** The token of the file being added, '' when there is none. */
+    private function employee_import_token(){
+        $job=$this->employee_import_read('job');
+        return is_array($job)?(string)($job['token']??''):'';
+    }
+
+    /** People or invitations are waiting. Progress without its file is nothing: there is no page to go on from. */
+    private function employee_import_unfinished(){
+        $p=$this->employee_import_read('progress');
+        return is_array($p)&&$p['state']!=='done'&&$this->employee_import_token()!=='';
+    }
+
+    /**
+     * @param array<string,mixed> $progress
+     * @param bool $start the first one of a file
+     * @return bool whether it was written: nobody is added or emailed after one that was not
+     */
+    private function employee_import_save(array &$progress,$start=false){
+        // A part that hung so long that the database let go of it has lost its lock too: what another part, or another file, wrote since stays.
+        $now=$start?null:$this->employee_import_read('progress');
+        if(!$start&&(!is_array($now)||($now['token']??'')!==$progress['token']||(int)$now['saves']!==(int)$progress['saves']))return false;
+        $progress['saves']=(int)$progress['saves']+1;
+        return $this->employee_import_keep('progress',$progress);
+    }
+
+    /** Whether Stop was pressed for this file, by another request while this one is at work. */
+    private function employee_import_stopped($token){
+        return $this->employee_import_read('flag')===$token.':stop';
+    }
+
+    /**
+     * One part of the work: people first, then the invitations that were asked for.
+     *
+     * @param string $token the file it is for: another one may have taken its place while this request waited
+     * @param bool $resume "the rest" was pressed after a stop
+     * @param bool $stop Stop was pressed in this very request, whether or not it could be written down
+     * @return array<string,string> what to tell on the page
+     */
+    private function employee_import_part($token,$resume=false,$stop=false){
         ExportTime::extend(120);
-        $busy=$this->ews_with_lock('employee_import_u'.get_current_user_id(),function()use($resume){
-            $job=get_transient($this->employee_import_key('job'));$p=get_transient($this->employee_import_key('progress'));
-            if(!is_array($job)||!is_array($p)||$p['state']==='done')return false;
-            if($this->employee_import_stopped()){$p['state']='stopped';$p['error']='';$this->employee_import_save($p);return false;}
-            if($p['state']==='stopped'&&!$resume)return false;   // it stopped by itself; an old page of the work does not start it again
+        $r=$this->ews_with_lock('employee_import_u'.get_current_user_id(),function()use($token,$resume,$stop){
+            $job=$this->employee_import_read('job');$p=$this->employee_import_read('progress');
+            if(!is_array($job)||!is_array($p)||!hash_equals((string)$job['token'],$token))return 'expired';
+            if($p['state']==='done')return '';
+            if($stop||$this->employee_import_stopped($token)){$p['state']='stopped';$p['error']='';return $this->employee_import_save($p)?'':'unsaved';}
+            if($p['state']==='stopped'&&!$resume)return '';   // it stopped by itself; an old page of the work does not start it again
             $p['error']='';
             if($resume)$p['streak']=0;
             $total=count($job['people']);
             if($p['next']<$total){
                 $p['state']='adding';
                 [$shifts]=$this->employee_import_choices();
-                $save=function()use(&$p){$this->employee_import_save($p);};
+                $save=function()use(&$p){return $this->employee_import_save($p);};
                 // One import at a time on the site: two files with the same people cannot pass each other's checks.
-                $error=$this->ews_with_lock('employee_import',function()use($job,&$p,$shifts,$save){
-                    return $this->services()->employeeImport()->run($job['people'],$p,$shifts,(string)$job['file'],5,$save,function(){return $this->employee_import_stopped();});
+                $error=$this->ews_with_lock('employee_import',function()use($job,&$p,$shifts,$save,$token){
+                    return $this->services()->employeeImport()->run($job['people'],$p,$shifts,(string)$job['file'],5,$save,function()use($token){return $this->employee_import_stopped($token);});
                 },'busy');
+                if($error==='unsaved')return $error;
                 if($error!==null){$p['error']=$error;$p['state']='stopped';}
                 elseif($p['next']>=$total&&!$p['invite'])$p['state']='done';
-                $this->employee_import_save($p);
-                return false;
+                return $this->employee_import_save($p)?'':'unsaved';
             }
-            if(!$p['invite']){$p['state']='done';$this->employee_import_save($p);return false;}
+            if(!$p['invite']){$p['state']='done';return $this->employee_import_save($p)?'':'unsaved';}
             // The people to invite are listed here and not at the end of the adding, so a request cut off in between loses nobody.
             if(!$p['queued']){$p['queue']=array_values($p['ids']);$p['queued']=true;}
             $p['state']='inviting';
             if(!$this->employee_accounts_usable()){$p['error']='accounts';$p['state']='stopped';}
-            else $this->employee_import_invite($p);
-            $this->employee_import_save($p);
-            return false;
-        },true);
-        if($busy&&!$this->employee_import_stopped())$this->employee_import_back(['add_error'=>'busy']);
+            elseif(!$this->employee_import_invite($p,$token))return 'unsaved';
+            return $this->employee_import_save($p)?'':'unsaved';
+        },'busy');
+        if($r==='busy'&&$this->employee_import_stopped($token))$r='';   // the part at work hears it
+        return $r===''?[]:['add_error'=>$r];
     }
 
-    /** Sends the waiting invitations for some seconds. Each person leaves the list before their email goes, so nobody gets two. @param array<string,mixed> $p */
-    private function employee_import_invite(array &$p){
+    /** Sends the waiting invitations for some seconds. Each person leaves the list before their email goes, so nobody gets two. @param array<string,mixed> $p @return bool false when the progress could not be kept: no email goes after that */
+    private function employee_import_invite(array &$p,$token){
         if($p['open']){   // the part before was cut off while this one was sent
             $p['not_sent'][]=['name'=>(string)$this->services()->people()->name((int)$p['open']),'code'=>'unsure'];
             $p['open']=0;
@@ -228,13 +287,13 @@ trait EWS_Employee_Import_Trait {
         $until=time()+8;
         while(true){
             // Three failures in a row, also over several parts (a slow mail server fails once or twice in each): the others are not tried in vain.
-            if($p['streak']>=3&&$p['queue']){$p['error']='mail';$p['state']='stopped';return;}
-            if(!$p['queue']){$p['state']='done';return;}
-            if(time()>=$until)return;
-            if($this->employee_import_stopped()){$p['state']='stopped';return;}
+            if($p['streak']>=3&&$p['queue']){$p['error']='mail';$p['state']='stopped';return true;}
+            if(!$p['queue']){$p['state']='done';return true;}
+            if(time()>=$until)return true;
+            if($this->employee_import_stopped($token)){$p['state']='stopped';return true;}
             $id=(int)array_shift($p['queue']);
             $p['open']=$id;
-            $this->employee_import_save($p);
+            if(!$this->employee_import_save($p))return false;
             $emp=$this->services()->people()->employee($id,true);
             $code=null;
             if(!$emp)$code='gone';
@@ -247,7 +306,7 @@ trait EWS_Employee_Import_Trait {
             }
             if($code!==null)$p['not_sent'][]=['name'=>$emp?(string)$emp->name:'#'.$id,'code'=>$code];
             $p['open']=0;
-            $this->employee_import_save($p);
+            if(!$this->employee_import_save($p))return false;
         }
     }
 
@@ -269,14 +328,16 @@ trait EWS_Employee_Import_Trait {
             'max_rows'=>AddImportPlan::MAX_ROWS,'preview'=>null,'job'=>null];
         $job=get_transient($this->employee_import_key('job'));$p=get_transient($this->employee_import_key('progress'));
         $saved=get_transient($this->employee_import_key('preview'));
-        if($full&&is_array($saved)&&!empty($saved['plan']))$vars['preview']=$this->employee_import_preview($saved,$accounts);
+        $unfinished=is_array($job)&&is_array($p)&&$p['state']!=='done';   // never hidden behind a preview
+        if($full&&!$unfinished&&is_array($saved)&&!empty($saved['plan']))$vars['preview']=$this->employee_import_preview($saved,$accounts);
         elseif(is_array($job)&&is_array($p)){
           $left_to_add=count($job['people'])-(int)$p['next'];
           $waiting=!$p['invite']||$left_to_add?0:count($p['queued']?$p['queue']:$p['ids']);
-          $vars['job']=['file'=>(string)$job['file'],'token'=>(string)$job['token'],'state'=>$p['state']!=='done'&&$this->employee_import_stopped()?'stopped':(string)$p['state'],'total'=>count($job['people']),'added'=>count($p['ids']),'done'=>(int)$p['next'],
+          $vars['job']=['file'=>(string)$job['file'],'token'=>(string)$job['token'],'state'=>$p['state']!=='done'&&$this->employee_import_stopped((string)$job['token'])?'stopped':(string)$p['state'],'total'=>count($job['people']),'added'=>count($p['ids']),'done'=>(int)$p['next'],
             'left'=>$left_to_add,'invite'=>(bool)$p['invite'],'sent'=>(int)$p['sent'],'waiting'=>$waiting,'error'=>$p['error']!==''?$this->employee_import_message((string)$p['error']):'',
             'failed'=>array_map(function($x){return ['row'=>(int)$x['row'],'name'=>(string)$x['name'],'why'=>$this->employee_import_message((string)$x['code'],(string)$x['value'])];},$p['failed']),
             'no_manager'=>$p['no_manager'],
+            'hold'=>$error==='unsaved',   // the site cannot write: the page does not try again and again by itself
             'not_sent'=>array_map(function($x){return ['name'=>(string)$x['name'],'why'=>$this->employee_import_message('invite_'.$x['code'])];},$p['not_sent'])];
         }
         $this->print_template('admin/employees-add-import',$vars);
@@ -318,6 +379,8 @@ trait EWS_Employee_Import_Trait {
             case 'expired': return __('The preview expired. Upload the file again.','workforce-one');
             case 'preview': return __('The preview could not be kept on this site. Upload a smaller file (fewer rows).','workforce-one');
             case 'unfinished': return __('The last file is not finished yet. Go on with it, or close it below, then upload this one.','workforce-one');
+            case 'other': return __('Another file was added while this one was being read. Its result is below: look at it, then upload this file again.','workforce-one');
+            case 'unsaved': return __('How far the work is could not be kept on this site, so nothing more was added or sent. Wait a little and try again. If it happens again, tell who looks after the site: its database may be full.','workforce-one');
             // The plan
             case 'seat_limit': return __('The plan has no room for everyone left in this file, so no more are added. Archive employees who left, or ask to upgrade the plan.','workforce-one');
             case 'busy': return __('Someone else is adding employees right now. Wait a little, then go on.','workforce-one');

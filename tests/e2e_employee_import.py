@@ -25,6 +25,7 @@ LIST = '/wp-admin/admin.php?page=ews31-employees'
 POST = '/wp-admin/admin-post.php'
 RACE = os.environ.get('WFO_RACE_URL', B)   # a server with several workers (PHP_CLI_SERVER_WORKERS): a real one answers Stop while a part is at work
 MU = php('echo WPMU_PLUGIN_DIR;')
+NOSAVE, SLOW = MU + '/ews-e2e-import-nosave.txt', MU + '/ews-e2e-import-slow.txt'
 MAIL, FAIL = MU + '/ews-e2e-import-mail.txt', MU + '/ews-e2e-import-fail.txt'
 OPTS = ['ews_feature_employee_import', 'ews_feature_employee_accounts', 'ews_org_chart', 'ews_e2e_hq', 'ews_e2e_hq_log', 'ews_e2e_hq_queue', 'ews_license_state', 'ews_e2e_hq_enforce', 'ews_e2e_hq_start']
 OPTS_PHP = 'array(' + ','.join("'%s'" % o for o in OPTS) + ')'
@@ -32,7 +33,7 @@ DOMAIN = 'imp.example'
 
 
 def clean():
-    for f in ('/ews-e2e-import-mail.php', '/ews-e2e-import-mail.txt', '/ews-e2e-import-fail.txt', '/ews-e2e-licensing-mu.php'):
+    for f in ('/ews-e2e-import-mail.php', '/ews-e2e-import-mail.txt', '/ews-e2e-import-fail.txt', '/ews-e2e-import-nosave.txt', '/ews-e2e-import-slow.txt', '/ews-e2e-import-slow.txt.reading', '/ews-e2e-licensing-mu.php'):
         if os.path.exists(MU + f):
             os.remove(MU + f)
     php("foreach(%s as $o)delete_option($o);wp_unschedule_hook('ews_license_tick');require_once ABSPATH.'wp-admin/includes/user.php';"
@@ -68,7 +69,7 @@ def csv(rows, enc='utf-8'):
     return '\r\n'.join(','.join('"%s"' % str(c).replace('"', '""') for c in r) for r in rows).encode(enc)
 
 
-def upload(sess, data, name='people.csv', page=None):
+def upload(sess, data, name='people.csv', page=None, busy=False):
     page = page if page is not None else sess.req(VIEW)[1]
     m = re.search(r'<form method="post" action="([^"]*ews31_employees_import&[^"]*)" enctype', page)
     if not m:   # a preview or a result is on the page: the address is built from a fresh nonce
@@ -78,7 +79,7 @@ def upload(sess, data, name='people.csv', page=None):
     url = unescape(m.group(1)).replace(B, '')
     bd = 'e2eimportboundary'
     body = ('--%s\r\nContent-Disposition: form-data; name="employees_file"; filename="%s"\r\nContent-Type: application/octet-stream\r\n\r\n' % (bd, name)).encode() + data + ('\r\n--%s--\r\n' % bd).encode()
-    r = urllib.request.Request(B + url, data=body, headers={'Content-Type': 'multipart/form-data; boundary=' + bd})
+    r = urllib.request.Request((RACE if busy else B) + url, data=body, headers={'Content-Type': 'multipart/form-data; boundary=' + bd})
     try:
         res = sess.op.open(r)
         loc = res.headers.get('Location', '')
@@ -152,7 +153,11 @@ clean()
 os.makedirs(MU, exist_ok=True)
 open(MU + '/ews-e2e-import-mail.php', 'w').write(
     "<?php add_filter('pre_wp_mail',function($n,$a){$f=__DIR__.'/ews-e2e-import-fail.txt';if(file_exists($f)){$slow=(float)file_get_contents($f);if($slow<=0)return false;usleep((int)($slow*1e6));}"
-    "file_put_contents(__DIR__.'/ews-e2e-import-mail.txt',wp_json_encode(['to'=>$a['to'],'message'=>$a['message']]).\"\\n\",FILE_APPEND|LOCK_EX);return true;},10,2);\n")
+    "file_put_contents(__DIR__.'/ews-e2e-import-mail.txt',wp_json_encode(['to'=>$a['to'],'message'=>$a['message']]).\"\\n\",FILE_APPEND|LOCK_EX);return true;},10,2);\n"
+    # "progress:2": after two more writes of the progress, none is kept (a full disk, a lost database). A slow file: its reading takes some seconds.
+    "add_filter('query',function($q){$f=__DIR__.'/ews-e2e-import-nosave.txt';if(!file_exists($f)||!preg_match('/^\\s*(INSERT|UPDATE).*_transient_ews_emp_add_([a-z]+)_\\d/s',$q,$m))return $q;"
+    "[$what,$n]=explode(':',file_get_contents($f));if($m[2]!==$what)return $q;if((int)$n>0){file_put_contents($f,$what.':'.((int)$n-1));return $q;}return 'UPDATE ews_e2e_no_such_table SET a=1';});\n"
+    "add_filter('pre_option_ews_shifts',function($v){static $done=false;$f=__DIR__.'/ews-e2e-import-slow.txt';if(!$done&&($_GET['action']??'')==='ews31_employees_import'&&file_exists($f)){$done=true;$n=(int)file_get_contents($f);rename($f,$f.'.reading');sleep($n);}return $v;});\n")
 ids = json.loads(php("""
     $wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name<>'emp1'"); $wpdb->query("DELETE FROM {$p}ews_audit_log");
     $wpdb->query("DELETE FROM {$p}ews_departments WHERE code IN ('impfin','impops','impold')");
@@ -413,10 +418,176 @@ page = finish(adm)
 check('the list of invitations is made when they start, from who was added', json.loads(x) == [2, False, 'adding'] and sorted(m['to'] for m in mails()) == ['n1@' + DOMAIN, 'n2@' + DOMAIN] and state(page) == 'done', (x, mails()))
 close(adm, page)
 
+# ------------------------------------------------------------------ two tabs, and progress that cannot be kept (review of PR #26)
+def people(letter, n):
+    return csv([['Name', 'Email']] + [['%s %d' % (letter, i), '%s%d@%s' % (letter.lower(), i, DOMAIN)] for i in range(n)])
+
+
+def added(letter):
+    return int(q("SELECT COUNT(*) AS n FROM {p}ews_employees WHERE email LIKE '%s%%@%s'" % (letter.lower(), DOMAIN))[0]['n'])
+
+
+def sent_to(letter):
+    return sorted(m['to'] for m in mails() if m['to'].startswith(letter.lower()))
+
+
+def all_once(letter, n):
+    return ['%s%d@%s' % (letter.lower(), i, DOMAIN) for i in range(n)]
+
+
+def nosave(rule):
+    open(NOSAVE, 'w').write(rule)
+
+
+def being_read():
+    """The late upload is past its first look and reads its file."""
+    for _ in range(100):
+        if os.path.exists(SLOW + '.reading'):
+            return
+        time.sleep(0.1)
+    raise RuntimeError('the slow upload never began')
+
+
+# A second tab reads a file while the first presses Add: the second may not throw the first one's work away.
+wipe()
+blank = adm.req(VIEW)[1]
+upload(adm, people('R', 4))
+page = adm.req(VIEW)[1]
+open(SLOW, 'w').write('4')
+late = {}
+tab = threading.Thread(target=lambda: late.update(upload(adm, people('S', 2), 'late.csv', blank, True)))
+tab.start(); being_read()
+press(adm, 'ews31_employees_import_apply', page, True, accounts='invite')
+tab.join(); os.remove(SLOW + '.reading')
+page = adm.req(VIEW)[1]
+check('two tabs: a file still being read does not wipe the import that began meanwhile', '4 of 4 employees added' in page and late.get('add_error') == ['unfinished'], (late, state(page), 'ews-ef-counts' in page))
+page = finish(adm)
+check('...which goes on to its end: everyone invited once', sent_to('r') == all_once('r', 4) and added('s') == 0 and state(page) == 'done', (sent_to('r'), state(page)))
+close(adm, page)
+
+# The result of the first file has not been seen yet: the late one does not take its place.
+wipe()
+blank = adm.req(VIEW)[1]
+upload(adm, people('R', 1))
+page = adm.req(VIEW)[1]
+open(SLOW, 'w').write('4')
+late = {}
+tab = threading.Thread(target=lambda: late.update(upload(adm, people('S', 2), 'late.csv', blank, True)))
+tab.start(); being_read()
+press(adm, 'ews31_employees_import_apply', page, True)
+tab.join(); os.remove(SLOW + '.reading')
+page = adm.req(VIEW)[1]
+check('...a finished one keeps its result on the page too', state(page) == 'done' and '1 of 1 employees added' in page and late.get('add_error') == ['other'], (late, state(page)))
+close(adm, page)
+
+# Closed while a part is at work: nothing of it is left behind to hold up the next file.
+wipe()
+open(FAIL, 'w').write('1.0')
+upload(adm, people('T', 14))   # more than one part sends
+press(adm, 'ews31_employees_import_apply', adm.req(VIEW)[1], accounts='invite')
+page = adm.req(VIEW)[1]
+part = threading.Thread(target=press, args=(adm, 'ews31_employees_import_run', page, True))
+part.start(); time.sleep(1.5)
+press(adm, 'ews31_employees_import_run', page, True, close=1)
+part.join(); os.remove(FAIL)
+r = upload(adm, people('U', 1))
+page = adm.req(VIEW)[1]
+check('closed while a part is at work: the next file is taken', 'add_error' not in r and 'ews-ef-counts' in page, r)
+close(adm, page)
+
+# The progress cannot be kept: nobody more is added than what the site can remember.
+for after, most in ((0, 0), (2, 2)):
+    wipe()
+    upload(adm, people('V', 5))
+    page = adm.req(VIEW)[1]
+    nosave('progress:%d' % (after + 1))   # the first one is the start itself
+    r = press(adm, 'ews31_employees_import_apply', page, accounts='invite')[1]
+    n = added('v')
+    page = adm.req(VIEW + '&add_error=' + r.get('add_error', [''])[0])[1]   # where the browser is sent
+    check('progress not kept after %d writes: at most %d added, the page says so and does not go on by itself' % (after, most), n <= most and 'could not be kept' in page and '.click()' not in page, (n, state(page)))
+    os.remove(NOSAVE)
+    page = finish(adm)
+    if state(page) != 'done':
+        press(adm, 'ews31_employees_import_run', page, resume=1)
+        page = finish(adm)
+    check('...the site writes again: the rest are added, nobody twice, everyone invited once', added('v') == 5 and sent_to('v') == all_once('v', 5) and state(page) == 'done' and 'Not added' not in page, (added('v'), sent_to('v'), state(page)))
+    close(adm, page)
+
+# The same for the emails: none goes that the site cannot remember.
+for after, most in ((0, 0), (3, 2)):
+    wipe()
+    upload(adm, people('W', 4))
+    press(adm, 'ews31_employees_import_apply', adm.req(VIEW)[1], accounts='invite')
+    page = adm.req(VIEW)[1]
+    nosave('progress:%d' % after)
+    press(adm, 'ews31_employees_import_run', page)
+    press(adm, 'ews31_employees_import_run', page)
+    n = len(sent_to('w'))
+    page = adm.req(VIEW)[1]
+    check('invitations, progress not kept after %d writes: at most %d sent' % (after, most), n <= most, (n, sent_to('w')))
+    os.remove(NOSAVE)
+    page = finish(adm)
+    got = sent_to('w')
+    check('...then the rest, and nobody gets two', len(got) == len(set(got)) and len(got) >= 3 and state(page) == 'done', got)
+    close(adm, page)
+
+# The start itself cannot be kept: nobody is added, the preview stays, and Add works later.
+for what in ('job', 'progress'):
+    wipe()
+    upload(adm, people('X', 2))
+    page = adm.req(VIEW)[1]
+    nosave(what + ':0')
+    st, r, _ = press(adm, 'ews31_employees_import_apply', page)
+    n = added('x')
+    os.remove(NOSAVE)
+    page = adm.req(VIEW)[1]
+    check('the start cannot be kept (%s): nobody is added, the page says so, the preview is still there' % what, n == 0 and r.get('add_error') and 'ews-ef-counts' in page, (n, r))
+    press(adm, 'ews31_employees_import_apply', page)
+    page = finish(adm)
+    check('...and Add works later', added('x') == 2 and state(page) == 'done', (added('x'), state(page)))
+    close(adm, page)
+
+# A part that lost the database, and its lock with it, wakes up after another one went on: it does not write over what is newer.
+wipe()
+open(FAIL, 'w').write('2.0')
+upload(adm, people('Z', 3))
+press(adm, 'ews31_employees_import_apply', adm.req(VIEW)[1], accounts='invite')
+page = adm.req(VIEW)[1]
+part = threading.Thread(target=press, args=(adm, 'ews31_employees_import_run', page, True))
+part.start(); time.sleep(1.2)
+php("$n='ews_emp_add_progress_'.get_user_by('login','admin')->ID;$x=get_transient($n);$x['saves']+=5;$x['sent']=77;set_transient($n,$x,3600);")
+part.join(); os.remove(FAIL)
+check('a part that lost its lock does not write over newer progress, and sends no more', len(sent_to('z')) == 1 and php("echo get_transient('ews_emp_add_progress_'.get_user_by('login','admin')->ID)['sent'];") == '77', sent_to('z'))
+finish(adm)
+check('...and nobody gets two', sent_to('z') == all_once('z', 3), sent_to('z'))
+close(adm, adm.req(VIEW)[1])
+
+# A Stop of an older file does not stop this one.
+wipe()
+upload(adm, people('Q', 2))
+php("set_transient('ews_emp_add_flag_'.get_user_by('login','admin')->ID,'an-older-file:stop',3600);")
+press(adm, 'ews31_employees_import_apply', adm.req(VIEW)[1])
+page = finish(adm)
+check('a Stop left by an older file does not stop this one', added('q') == 2 and state(page) == 'done', state(page))
+close(adm, page)
+
+# Stop that cannot be written down stops all the same.
+wipe()
+upload(adm, people('Y', 3))
+press(adm, 'ews31_employees_import_apply', adm.req(VIEW)[1], accounts='invite')
+page = adm.req(VIEW)[1]
+nosave('flag:0')
+press(adm, 'ews31_employees_import_run', page, stop=1)
+os.remove(NOSAVE)
+check('Stop that cannot be written down: nothing is sent', sent_to('y') == [], sent_to('y'))
+finish(adm)
+close(adm, adm.req(VIEW)[1])
+
 # An EWS Manager manages employees but may not create users.
 php("(new WP_User(wp_insert_user(['user_login'=>'imp.mgr','user_email'=>'mgr@%s','user_pass'=>'imp-mgr-pass-1','role'=>'ews_manager'])));" % DOMAIN)
 mgr = Session('imp.mgr', 'imp-mgr-pass-1')
-os.remove(MAIL)
+if os.path.exists(MAIL):
+    os.remove(MAIL)
 wipe_keep = count()
 upload(mgr, csv([['Name', 'Email'], ['F 1', 'f1@' + DOMAIN], ['F 2', 'mgr@' + DOMAIN]]))
 page = mgr.req(VIEW)[1]

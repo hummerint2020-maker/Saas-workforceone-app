@@ -18044,3 +18044,9 @@ msgstr "سيب الـ %d المستنيين وارفع ملف تاني"
 
 msgid "Correct these rows, then upload the file again."
 msgstr "صحّح الصفوف دي، وبعدها ارفع الملف تاني."
+
+msgid "Another file was added while this one was being read. Its result is below: look at it, then upload this file again."
+msgstr "فيه ملف تاني اتضاف وإحنا بنقرا الملف ده. نتيجته تحت: بص عليها، وبعدها ارفع الملف ده تاني."
+
+msgid "How far the work is could not be kept on this site, so nothing more was added or sent. Wait a little and try again. If it happens again, tell who looks after the site: its database may be full."
+msgstr "الموقع ماقدرش يحفظ وصلنا لفين، فماضفناش ولا بعتنا حاجة زيادة. استنى شوية وجرّب تاني. لو حصل تاني، قول للمسؤول عن الموقع: ممكن قاعدة البيانات تكون مليانة."

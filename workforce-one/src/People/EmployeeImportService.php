@@ -9,7 +9,8 @@ if (!defined('ABSPATH')) exit;
 /**
  * Adds the people of a previewed file (3.32.7, docs/tasks/employee-import.md; the plan: Employees\AddImportPlan). A part at a time: each part holds the
  * plan's seats for everyone still to be added, so a file never fills the plan halfway while someone else takes the rest. Each person is saved
- * on their own, as the Add form does, and the progress after each one, so a part that was cut off goes on where it stopped.
+ * on their own, as the Add form does, and the progress after each one, so a part that was cut off goes on where it stopped. Progress that cannot be
+ * kept stops the part there: at most one person is ahead of what is written down, and the next part recognises them.
  */
 final class EmployeeImportService
 {
@@ -48,9 +49,9 @@ final class EmployeeImportService
      * @param list<array<string,mixed>> $people AddImportPlan's people, managers first
      * @param array{next:int,running:bool,ids:array<int,int>,failed:list<array{row:int,name:string,code:string,value:string}>,no_manager:list<string>} $progress changed as people are added
      * @param array<int,mixed> $shifts the active shifts, by id
-     * @param callable():void $save keeps $progress
+     * @param callable():bool $save keeps $progress; false when it could not be written
      * @param callable():bool $stopped whether Stop was pressed, asked after each person
-     * @return string|null why nothing more can be added now: 'seat_limit', 'busy' or 'subscription'
+     * @return string|null why nothing more can be added now: 'seat_limit', 'busy', 'subscription' or 'unsaved'
      */
     public function run(array $people, array &$progress, array $shifts, string $file, int $seconds, callable $save, callable $stopped): ?string
     {
@@ -66,14 +67,14 @@ final class EmployeeImportService
                 $progress['next']++;
             }
             $progress['running'] = false;
+            if (!$save()) return 'unsaved';
             if ($id && $progress['next'] >= $total) $this->finished($progress, $file);
-            $save();
         }
         if ($progress['next'] >= $total) return null;
         $until = $this->ports->clock->timestamp() + $seconds;
         $r = $this->ports->seats->within('max_employees', $total - $progress['next'], function () use ($people, &$progress, $shifts, $file, $until, $save, $stopped, $total): ?string {
             $progress['running'] = true;
-            $save();
+            if (!$save()) return 'unsaved';   // nobody is added that a cut-off could not find again
             do {
                 $p = $people[$progress['next']];
                 $in = self::form($p, $progress['ids']);
@@ -91,11 +92,11 @@ final class EmployeeImportService
                     $progress['failed'][] = ['row' => (int) $p['row'], 'name' => (string) $p['name'], 'code' => (string) $error, 'value' => $error === 'manager_row' ? (string) $p['manager_row'] : ''];
                 }
                 $progress['next']++;
-                $save();
+                if (!$save()) return 'unsaved';
             } while ($progress['next'] < $total && $this->ports->clock->timestamp() < $until && !$stopped());
             $progress['running'] = false;
+            if (!$save()) return 'unsaved';
             if ($progress['next'] >= $total) $this->finished($progress, $file);
-            $save();
             return null;
         });
         return is_string($r) ? $r : null;

@@ -15,7 +15,7 @@
  * @var string $upload_url
  * @var int $max_rows
  * @var array{file:string,token:string,people:list<array<string,mixed>>,existing:list<array{row:int,name:string,employee:string}>,ignored:list<string>,emails:int,org:bool,problems:list<array{row:int,name:string,why:string}>}|null $preview
- * @var array{file:string,token:string,state:string,total:int,added:int,done:int,left:int,invite:bool,sent:int,waiting:int,error:string,failed:list<array{row:int,name:string,why:string}>,no_manager:list<string>,not_sent:list<array{name:string,why:string}>}|null $job
+ * @var array{file:string,token:string,state:string,total:int,added:int,done:int,left:int,invite:bool,sent:int,waiting:int,error:string,failed:list<array{row:int,name:string,why:string}>,no_manager:list<string>,hold:bool,not_sent:list<array{name:string,why:string}>}|null $job
  */
 if (!defined('ABSPATH')) exit;
 $row = static function (int $n): string { return sprintf(/* translators: %d: row number in the file */ __('Row %d', 'workforce-one'), $n); };
@@ -44,7 +44,7 @@ $refused = static function (array $problems) use ($row): void { ?>
         <?php else: ?><p><?php esc_html_e('No email was sent to anyone.', 'workforce-one'); ?></p><?php endif; ?>
         <?php if ($job['error'] !== ''): ?><div class="notice notice-warning inline"><p><?php echo esc_html($job['error']); ?></p></div>
         <?php elseif ($job['state'] === 'stopped'): ?><div class="notice notice-warning inline"><p><?php esc_html_e('Stopped. Who was added stays added.', 'workforce-one'); ?></p></div><?php endif; ?>
-        <form method="post" action="<?php echo esc_url($post_url); ?>"<?php echo $working ? ' data-add-go' : ''; ?>>
+        <form method="post" action="<?php echo esc_url($post_url); ?>"<?php echo $working && !$job['hold'] ? ' data-add-go' : ''; ?>>
             <?php wp_nonce_field('ews31_employees_import_run'); ?><input type="hidden" name="action" value="ews31_employees_import_run"><input type="hidden" name="job" value="<?php echo esc_attr($job['token']); ?>">
             <?php if ($working): ?>
             <p><?php esc_html_e('Keep this page open until it is finished. If it closes, open it again to go on.', 'workforce-one'); ?></p>
@@ -54,7 +54,7 @@ $refused = static function (array $problems) use ($row): void { ?>
             <?php if (!$paused): $rest = $job['left'] + $job['waiting']; ?><button class="button" name="close" value="1"><?php echo esc_html($rest ? sprintf(/* translators: %d: people or invitations still waiting */ __('Leave the %d waiting and upload another file', 'workforce-one'), $rest) : __('Upload another file', 'workforce-one')); ?></button> <?php endif; ?><a class="button" href="<?php echo esc_url($employees_url); ?>"><?php esc_html_e('See the employees', 'workforce-one'); ?></a></p>
             <?php endif; ?>
         </form>
-        <?php if ($working): ?><script>(function(f){var t=setTimeout(function(){f.querySelector('[data-add-next]').click();},600);f.addEventListener('submit',function(){clearTimeout(t);});f.querySelector('[name=stop]').addEventListener('pointerdown',function(){clearTimeout(t);});})(document.querySelector('[data-add-go]'));</script><?php endif; ?>
+        <?php if ($working && !$job['hold']): ?><script>(function(f){var t=setTimeout(function(){f.querySelector('[data-add-next]').click();},600);f.addEventListener('submit',function(){clearTimeout(t);});f.querySelector('[name=stop]').addEventListener('pointerdown',function(){clearTimeout(t);});})(document.querySelector('[data-add-go]'));</script><?php endif; ?>
     </div>
     <?php if ($job['failed']): ?><h2><?php echo esc_html(sprintf(/* translators: %d: number of rows */ __('Not added (%d)', 'workforce-one'), count($job['failed']))); ?></h2>
     <p><?php esc_html_e('Something changed since the preview. Correct these rows and upload the file again: who is in the company already is skipped.', 'workforce-one'); ?></p><?php $refused($job['failed']); ?><?php endif; ?>

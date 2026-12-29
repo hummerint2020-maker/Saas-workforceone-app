@@ -11,6 +11,8 @@ new company. Features, on the Organization Chart card.
 - Emails: none, unless the person adding picks "Make their accounts and email N invitations now" (with employee accounts on, and the right to create
   users). They go in parts with a count and a Stop button; after three failures in a row the rest wait.
 - The work goes in parts of some seconds. A part that was cut off goes on where it stopped.
+- Two tabs: a file that is still being read never takes the place of one that began meanwhile. If the site cannot save how far the work is, nobody more is
+  added or emailed.
 - Limited, blocked and setup: paused, as adding one employee is.
 - Fixed in every upload: a CSV file saved by Excel on Arabic Windows stopped the page with an error (PHP's mbstring does not know Windows-1256).
 - An Excel file with a cell far below or far to the right no longer fills the memory.

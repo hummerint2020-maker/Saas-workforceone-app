@@ -21,6 +21,8 @@ final class EmployeeImportServiceTest extends TestCase
     private $svc;
     /** @var int how often the progress was kept */
     private $kept = 0;
+    /** @var int which of them fails */
+    private $failAt = 0;
 
     protected function setUp(): void
     {
@@ -44,7 +46,7 @@ final class EmployeeImportServiceTest extends TestCase
     /** @param list<array<string,mixed>> $people */
     private function part(array $people, array &$progress, array $shifts = []): ?string
     {
-        return $this->svc->run($people, $progress, $shifts, 'f.xlsx', 0, function (): void { $this->kept++; }, static function (): bool { return false; });
+        return $this->svc->run($people, $progress, $shifts, 'f.xlsx', 0, function (): bool { $this->kept++; return $this->kept !== $this->failAt; }, static function (): bool { return false; });
     }
 
     /** @return array<string,int> domain => id */
@@ -89,6 +91,35 @@ final class EmployeeImportServiceTest extends TestCase
         $this->assertGreaterThanOrEqual(6, $this->kept, 'kept before the first person of a part and after each');
         $this->assertNull($this->part($people, $p), 'nothing left: nothing happens');
         $this->assertSame([2, 1], $seats->asked);
+    }
+
+    /** Review of PR #26: whatever cannot be written down stops the work, and the next part puts it right without adding anybody twice. */
+    public function testProgressThatCannotBeKeptStopsTheWork(): void
+    {
+        $people = [$this->person(2, 'One'), $this->person(3, 'Two', 0, 2), $this->person(4, 'Three', 0, 2)];
+        foreach ([1 => 0, 2 => 1, 3 => 1, 4 => 1, 5 => 2] as $failAt => $added) {
+            $this->setUp();
+            $this->kept = 0;
+            $this->failAt = $failAt;
+            $p = $stored = EmployeeImportService::start();
+            $error = null;
+            for ($part = 0; $part < 9 && $error === null && $p['next'] < 3; $part++) {
+                $error = $this->svc->run($people, $p, [], 'f.xlsx', 0, function () use (&$p, &$stored): bool {
+                    if (++$this->kept === $this->failAt) return false;
+                    $stored = $p;
+                    return true;
+                }, static function (): bool { return false; });
+            }
+            $this->assertSame('unsaved', $error, "write $failAt");
+            $this->assertCount(1 + $added, $this->s->people->rows, "write $failAt: nobody after it");
+            $p = $stored;   // the next request knows only what was written
+            for ($part = 0; $part < 9 && $p['next'] < 3; $part++) $this->assertNull($this->part($people, $p));
+            $ids = $this->ids();
+            $this->assertCount(4, $ids, "write $failAt: everyone, nobody twice");
+            $this->assertSame([], $p['failed']);
+            $this->assertSame($ids['one'], $this->s->rep->currentManagerId($ids['three']));
+        }
+        $this->failAt = 0;
     }
 
     public function testThePlanFillsUpMeanwhile(): void

@@ -24999,3 +24999,11 @@ msgstr ""
 #: templates/admin/employees-add-import.php:81
 msgid "Correct these rows, then upload the file again."
 msgstr ""
+
+#: includes/trait-employee-import.php:372
+msgid "Another file was added while this one was being read. Its result is below: look at it, then upload this file again."
+msgstr ""
+
+#: includes/trait-employee-import.php:373
+msgid "How far the work is could not be kept on this site, so nothing more was added or sent. Wait a little and try again. If it happens again, tell who looks after the site: its database may be full."
+msgstr ""

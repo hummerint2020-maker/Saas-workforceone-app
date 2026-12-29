@@ -52,6 +52,10 @@ plan screen does not list it yet, as with the other new features.
   shift history and the manager open their own. Managers go in before their people.
 - The progress is written after each person. A part that was cut off goes on where it stopped; the person who was in the middle is recognised by domain
   name and email, not added again, and their manager is put right.
+- The end of an upload, Add, Close and every part take the same lock (one per user) and look again under it, past the request's own cache. A file that was
+  being read while another tab began one is refused: "not finished yet", or "another file was added", and the first one's page stays.
+- Every save of the progress is read back. One that was not kept stops the work before anybody more is added or emailed, the page says so and does not go
+  on by itself. A start that cannot be kept adds nobody and keeps the preview. A part whose lock was lost does not write over newer progress.
 - Locks: the user's own import, then `employee_import` (one import at a time on the site), then the plan's seats, then the shift history's.
   `employee_account` is never taken inside the seats: accounts are made after everyone is added.
 - Audit Log: one `employee_create` per person, marked "import", and `employees_imported` for the file.
@@ -89,3 +93,12 @@ All nine findings were fixed, and the related tests run again:
 7. Pressing twice showed an error about work that was going well.
 8. Limited mode showed the upload form without saying that it is paused.
 9. A row with cells far to the right was read whole (now 256 columns at most).
+
+## 11. Second review, of the pull request (brought by the owner, 2026-12-29)
+Both points were shown with failing tests first, then fixed:
+1. A file still being read in one tab wiped the import that another tab began meanwhile: its people stayed, its invitations were lost.
+2. Progress that could not be saved did not stop the adding or the emails.
+Its suggestion (one lock over upload, Add and Close; check the save before every write) is what was built. Also changed with it: Stop carries the file it is
+for, and a Stop that cannot be written down stops too. A read-only review of the fix found nothing serious; its small points are in.
+Left as it is: the progress is a WordPress transient. On a site with a persistent object cache, emptying that cache in the middle of an import loses it (the
+sites made by `tools/new_company.sh` have none). Uploading the same file again adds whoever is missing.
