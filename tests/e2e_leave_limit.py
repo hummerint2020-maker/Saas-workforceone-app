@@ -373,6 +373,43 @@ for title, when in (('between the lock and the insert', "strpos($q,'INSERT INTO'
     out = php(GATE % P[six[0]]['id'] + KILL % when + SAVE % '')
     left = q("SELECT id FROM {p}ews_leave_requests")
     check('the connection lost %s: nothing is saved' % title, out.endswith('save') and not left and float(q("SELECT SUM(pending) s FROM {p}ews_leave_balances")[0]['s'] or 0) == 0, (out, left))
+# With a share of the people there is one more read (the head count); and the balance is written last. Neither may reserve days for a leave that went with its transaction.
+for title, row, when in (('before the head count', {'amount': 90, 'unit': 'percent'}, "strpos($q,'COUNT(*) people')!==false"), ('before the balance, a share', {'amount': 90, 'unit': 'percent'}, "strpos($q,'SET pending=pending+')!==false"),
+                         ('before the balance, a number', {'amount': 3}, "strpos($q,'SET pending=pending+')!==false")):
+    clear()
+    rules(row)
+    out = php(GATE % P[six[0]]['id'] + KILL % when + SAVE % '')
+    left = q("SELECT id FROM {p}ews_leave_requests")
+    check('the connection lost %s: no leave and no day reserved' % title, out.endswith('save') and not left and float(q("SELECT SUM(pending) s FROM {p}ews_leave_balances")[0]['s'] or 0) == 0, (out, left, q("SELECT employee_id,pending FROM {p}ews_leave_balances WHERE pending>0")))
+# What no rule is about, a refusal, and a leave that deducts nothing: the answer and what is kept say the same.
+INSERT, OVERLAP, RESERVE = "strpos($q,'INSERT INTO')===0&&strpos($q,'ews_leave_requests')!==false", "strpos($q,'ews_leave_requests')!==false&&strpos($q,'SELECT')===0", "strpos($q,'SET pending=pending+')!==false"
+FREE = "$t->deduct_balance=0;"
+for title, row, setup, when, taken in (
+        ('before the balance, sick leave', [{'amount': 3}], '$t->kind="unplanned";', RESERVE, 0), ('before the balance, no limit at all', [], '', RESERVE, 0),
+        ('after the insert, a leave that deducts nothing', [], FREE, OVERLAP, 0), ('at the insert, on days already taken', [], '', INSERT, 1), ('at the insert, on days already taken, with a limit', [{'amount': 3}], '', INSERT, 1)):
+    clear()
+    rules(*row)
+    if taken:
+        away(six[0], 0, 0)
+    php("delete_transient('ews_leave_limits_lost'); $wpdb->query(\"DELETE FROM {$p}ews_audit_log WHERE action='leave_limits_connection_lost'\");")
+    out = php(GATE % P[six[0]]['id'] + setup + KILL % when + SAVE % '' + " $f('leave_limit_lost_audit');")
+    left = q("SELECT id FROM {p}ews_leave_requests")
+    check('the connection lost %s: refused, nothing kept, and logged' % title, out.endswith('save') and len(left) == taken and float(q("SELECT SUM(pending) s FROM {p}ews_leave_balances")[0]['s'] or 0) == 0
+          and len(q("SELECT id FROM {p}ews_audit_log WHERE action='leave_limits_connection_lost'")) == 1, (out, left))
+clear()
+rules()
+away(six[0], 0, 0)
+check('days already taken are still said as such', php(GATE % P[six[0]]['id'] + SAVE % '') == 'overlap')
+clear()
+rules({'amount': 90, 'unit': 'percent'})
+out = php(GATE % P[six[0]]['id'] + SAVE % '')
+check('and with the connection kept, the leave and its day', out == '1' and len(q("SELECT id FROM {p}ews_leave_requests")) == 1 and float(q("SELECT SUM(pending) s FROM {p}ews_leave_balances")[0]['s']) == 1, out)
+clear()
+php("$wpdb->query(\"UPDATE {$p}ews_leave_balances SET entitlement=used WHERE employee_id=%d\");" % P[six[0]]['id'])
+rules({'amount': 90, 'unit': 'percent'})
+out = php(GATE % P[six[0]]['id'] + SAVE % '')
+check('too few days left is still said as such', out == 'balance' and not q("SELECT id FROM {p}ews_leave_requests"), out)
+php("$wpdb->query(\"UPDATE {$p}ews_leave_balances SET entitlement=200 WHERE employee_id=%d\");" % P[six[0]]['id'])
 
 # ------------------------------------------------------------------ rows and tables that are not right
 rules({'amount': 0}, {'amount': 2, 'department_id': 99999})

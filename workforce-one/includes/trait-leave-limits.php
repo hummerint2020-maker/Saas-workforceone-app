@@ -41,10 +41,15 @@ trait EWS_Leave_Limits_Trait {
         return $l['ok']?$l['rules']:null;
     }
 
-    /** Passes the answer of the check on; a connection that changed is written once a day, so a site where it always does (a proxy, read replicas) can be told why. */
-    private function leave_limit_stopped($stop){
-        if($stop==='save' && $this->services()->leaveLimits()->lostConnection())$this->leave_limit_lost=true;
-        return $stop;
+    /**
+     * The end of leave_insert_request(): what is answered and what is kept are the same, also when the connection was lost on the way. That is written once a
+     * day, so a site where it always happens (a proxy, read replicas) can be told why. @param int|string $kept @return int|string
+     */
+    private function leave_limit_settled($id,$emp,$kept){
+        $limits=$this->services()->leaveLimits();
+        $code=$limits->settle((int)$id,(int)$emp->id,$this->leave_limit_connection,is_int($kept)?'':(string)$kept);
+        if($limits->lostConnection())$this->leave_limit_lost=true;
+        return $code===''?(int)$id:$code;
     }
     private $leave_limit_lost=false;
 

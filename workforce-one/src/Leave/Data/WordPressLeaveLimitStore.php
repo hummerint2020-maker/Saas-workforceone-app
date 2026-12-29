@@ -110,4 +110,18 @@ PRIMARY KEY  (id)
     {
         return $this->db->delete($this->db->prefix . 'ews_leave_requests', ['id' => $leaveId, 'employee_id' => $employeeId, 'status' => 'Pending'], ['%d', '%d', '%s']) !== false;
     }
+
+    public function reserveDays(int $leaveId, int $employeeId, int $balanceId, float $days, string $now): ?bool
+    {
+        $p = $this->db->prefix;
+        $n = $this->db->query($this->db->prepare("UPDATE {$p}ews_leave_balances SET pending=pending+%f,updated_at=%s WHERE id=%d AND entitlement-used-pending>=%f
+            AND EXISTS(SELECT 1 FROM {$p}ews_leave_requests lr WHERE lr.id=%d AND lr.employee_id=%d AND lr.status='Pending')", $days, $now, $balanceId, $days - 0.0001, $leaveId, $employeeId));
+        return $n === false ? null : $n === 1;
+    }
+
+    public function leaveIsThere(int $leaveId, int $employeeId): ?bool
+    {
+        $n = $this->db->get_var($this->db->prepare("SELECT COUNT(*) FROM {$this->db->prefix}ews_leave_requests WHERE id=%d AND employee_id=%d AND status='Pending'", $leaveId, $employeeId));
+        return $n === null ? null : (int) $n > 0;
+    }
 }

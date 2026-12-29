@@ -159,6 +159,7 @@ public static function nearest(array $me, string $start, string $end, string $ea
 - Different, or our own row is missing: delete our row by id, employee and status `Pending`, and answer `save`.
 - Reading the id only at the lock is not enough: a connection lost just before the lock would compare equal.
 - If the connection is lost after the check, the server throws our insert away, so the limit cannot be passed.
+  Corrected 2026-12-29: true for the limit, not for the balance. The reservation comes after the check and would be saved on its own (see the second review).
 - Already there, not part of this: `leave_transaction_result()` (`:204`) can report a lost COMMIT as sent.
 
 **Deadlocks:** the limits lock always comes first inside the transaction, then the leave, the balance, the approval rows, the schedule. No other code locks this table while holding those rows, and nothing inside the transaction takes a named lock, so no circle can form. Saving a limit is one plain statement. SQLite has no `FOR UPDATE` (left out as elsewhere, `WordPressLeaveReturnStore.php:19`); it lets one writer through at a time.
@@ -319,5 +320,20 @@ Both forms use the same field ids (`templates/app/new-request.php:51-59`, `templ
 9. "Save changes" stopped at the first row it could not save. It checks all of them first, and one changed by someone else does not hold back the others.
 10. The limit of 30 questions a minute was renewed by each question.
 11. The chosen days answer in the site's language, as the page, not in that of the person's profile.
+
+**The second review** (from the owner, on PR #115): days could be reserved without a leave when the connection is lost during the head count. CONFIRMED by
+killing the connection: no leave, one day reserved, and the employee told that it was sent. Two causes, both fixed:
+- With a limit that is a share of the people, the head count was read after the leaves, so nobody checked the connection that answered it. It is read first now.
+- Whatever the limit, a connection lost just before the reservation did the same. With the feature on, the reservation is one statement that also asks for the
+  leave itself (`LimitService::reserve()`); when it is gone the answer is `save` and nothing is kept.
+
+The reviewer of that fix found two rarer neighbours, both fixed: a request refused after a lost connection could stay saved (seen on days already taken), and a
+leave that deducts nothing could be answered "sent" when it was gone. `LimitService::settle()` now ends every save while the feature is on: kept means that
+the leave is there, refused after a change of connection means that it is taken back.
+
+**Already there before this release, and left as it is** (off changes nothing; a release of its own):
+- With leave limits off, all of the above: days reserved without a leave, a refused leave that stays, "sent" without a leave.
+- On or off, a connection lost after the leave was saved and before the end (its files, its approval) leaves an approval without a leave (nothing
+  reserved), and the employee is told that it was sent.
 
 **Not covered by a test:** a real proxy or read replicas; WordPress on SQLite; a leave of 500 people's company measured under load.

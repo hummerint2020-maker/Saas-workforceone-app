@@ -75,8 +75,8 @@ final class LimitService
     /** The days against the rules, with one read of the leaves. @return array{judged:array<string,array<string,mixed>>,away:array<string,mixed>}|null null: a read failed */
     private function look(array $me, array $days, array $rules, bool $names = false): ?array
     {
-        $away = $this->away->between($days[0], $days[count($days) - 1], $names);
-        $heads = $this->heads($rules);
+        $heads = $this->heads($rules);   // first: the read of the leaves must be the last one, as it says which connection answered (checkInserted())
+        $away = $heads === null ? null : $this->away->between($days[0], $days[count($days) - 1], $names);
         if ($away === null || $heads === null) return null;
         return ['judged' => LimitRules::judge($me, $days, $rules, $away['leaves'], $heads), 'away' => $away];
     }
@@ -202,7 +202,7 @@ final class LimitService
         return $this->agreed;
     }
 
-    /** Whether the last checkInserted() found that the connection had changed. */
+    /** Whether the last checkInserted() or settle() found that the connection had changed. */
     public function lostConnection(): bool
     {
         return $this->lost;
@@ -251,6 +251,35 @@ final class LimitService
         if ($seal !== '' && $seal !== $confirmed) return 'limit_ask';
         if ($seal !== '') $this->agreed = self::lines($look['judged'], $rules);
         return '';
+    }
+
+    /**
+     * The days of the leave just inserted, reserved in the balance, after checkInserted(): never for a leave that is not there any more. A connection lost since
+     * the check took the leave with its transaction, and wpdb repeats the statement on a new connection, where it would be saved on its own.
+     * @return string '' = reserved | save | balance (too few days left)
+     */
+    public function reserve(int $leaveId, int $employeeId, int $balanceId, float $days): string
+    {
+        $done = $this->store->reserveDays($leaveId, $employeeId, $balanceId, $days, $this->site->now());
+        if ($done) return '';
+        return $done === null || !$this->store->leaveIsThere($leaveId, $employeeId) ? 'save' : 'balance';
+    }
+
+    /**
+     * The last word on the leave just inserted, whatever its type and rules. Kept: it must be there. Refused: when the connection changed on the way, the
+     * caller's ROLLBACK no longer takes the leave back, so it is taken back here. @param string $answer '' = kept, or the refusal @return string the same, or save
+     */
+    public function settle(int $leaveId, int $employeeId, string $connection, string $answer): string
+    {
+        if ($answer === '') {
+            $there = $this->store->leaveIsThere($leaveId, $employeeId);
+            $this->lost = $there === false;
+            return $there ? '' : 'save';
+        }
+        $this->lost = $this->store->connection() !== $connection;
+        if (!$this->lost) return $answer;
+        $this->store->undoLeave($leaveId, $employeeId);
+        return 'save';
     }
 
     /* ------------------------------------------------------------------ HR records a leave */

@@ -241,9 +241,18 @@ trait EWS_Leave_Trait {
             $ok=$wpdb->insert($wpdb->prefix.'ews_leave_requests',$row,$fmt);
             if($ok===false)return 'save';
             $id=(int)$wpdb->insert_id;
+            $kept=$this->leave_insert_checked($id,$emp,$type,$start,$end,$days,$bal,$limits,$confirmed);
+            return $limits===null?$kept:$this->leave_limit_settled($id,$emp,$kept);
+        }
+
+    /** The leave just inserted: the overlap, the most people away (3.31.226; $limits null while off), and its days reserved. @return int|string as leave_insert_request() */
+    private function leave_insert_checked($id,$emp,$type,$start,$end,$days,$bal,$limits,$confirmed){
+            global $wpdb;
             if($this->leave_overlap((int)$emp->id,$start,$end,$id))return 'overlap';
-            if($limits && ($stop=$this->services()->leaveLimits()->checkInserted($id,LimitService::me($emp,$type),(string)$start,(string)$end,$limits,$this->leave_limit_connection,$confirmed))!=='')return $this->leave_limit_stopped($stop);
+            if($limits && ($stop=$this->services()->leaveLimits()->checkInserted($id,LimitService::me($emp,$type),(string)$start,(string)$end,$limits,$this->leave_limit_connection,$confirmed))!=='')return $stop;
             if((int)$type->deduct_balance){
+                // With the limits on, only while the leave is there: a connection lost on the way took it along.
+                if($limits!==null)return $this->services()->leaveLimits()->reserve($id,(int)$emp->id,(int)$bal->id,(float)$days)?:$id;
                 $q=$wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}ews_leave_balances SET pending=pending+%f,updated_at=%s WHERE id=%d AND entitlement-used-pending>=%f",$days,current_time('mysql'),$bal->id,(float)$days-0.0001));
                 if($q===false)return 'save';
                 if($q!==1)return 'balance';

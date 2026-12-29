@@ -24,4 +24,8 @@ interface LeaveLimitStore
     public function delete(int $id, int $rev): ?bool;
     /** Takes back a leave that was saved outside its transaction (the connection was lost). */
     public function undoLeave(int $leaveId, int $employeeId): bool;
+    /** Adds the days to the balance's waiting ones, in one statement: only while this leave is there and enough days are left. @return bool|null null = a database error */
+    public function reserveDays(int $leaveId, int $employeeId, int $balanceId, float $days, string $now): ?bool;
+    /** Whether this waiting leave of this person is there. @return bool|null null = could not be read */
+    public function leaveIsThere(int $leaveId, int $employeeId): ?bool;
 }

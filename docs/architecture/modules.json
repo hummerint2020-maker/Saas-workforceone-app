@@ -808,7 +808,8 @@
           "slice": "limits",
           "tables": [
             "leave_limits",
-            "leave_requests"
+            "leave_requests",
+            "leave_balances"
           ],
           "store": "workforce-one/src/Leave/Data/WordPressLeaveLimitStore.php",
           "services": [

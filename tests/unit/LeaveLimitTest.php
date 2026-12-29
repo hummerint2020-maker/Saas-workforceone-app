@@ -209,6 +209,38 @@ final class LeaveLimitTest extends TestCase
     private $readFails = false;
     private $saved = [];
 
+    private $reserved = true;
+    private $there = true;
+
+    public function test_the_days_are_reserved_only_for_a_leave_that_is_there(): void
+    {
+        $s = $this->service([]);
+        foreach ([[true, true, ''], [false, true, 'balance'], [false, false, 'save'], [false, null, 'save'], [null, true, 'save']] as [$this->reserved, $this->there, $answer]) $this->assertSame($answer, $s->reserve(500, 99, 3, 2.0));
+    }
+
+    public function test_the_answer_and_what_is_kept_are_the_same(): void
+    {
+        $s = $this->service([]);
+        foreach ([[true, '', false], [false, 'save', true], [null, 'save', false]] as [$this->there, $answer, $lost]) {
+            $this->assertSame($answer, $s->settle(500, 99, '5', ''));
+            $this->assertSame($lost, $s->lostConnection());
+        }
+        $this->assertSame('overlap', $s->settle(500, 99, '5', 'overlap'));
+        $this->assertFalse($s->lostConnection());
+        $this->assertSame([], $this->undone);
+        $this->assertSame('save', $s->settle(500, 99, '4', 'overlap'), 'the caller could not roll it back any more');
+        $this->assertTrue($s->lostConnection());
+        $this->assertSame([[500, 99]], $this->undone);
+    }
+
+    /** The connection is lost while the head count is read (wpdb repeats the statement on a new one). */
+    private $lostAtHeads = false;
+
+    public function headsRead(): void
+    {
+        if ($this->lostAtHeads) $this->connections[1] = '6';
+    }
+
     private function service(array $leaves): LimitService
     {
         $t = $this;
@@ -225,6 +257,8 @@ final class LeaveLimitTest extends TestCase
             public function update(int $id, int $rev, array $row): ?bool { $this->t->keep('saved', $row + ['id' => $id]); return $rev === 1; }
             public function delete(int $id, int $rev): ?bool { return $rev === 1; }
             public function undoLeave(int $leaveId, int $employeeId): bool { $this->t->keep('undone', [$leaveId, $employeeId]); return true; }
+            public function reserveDays(int $leaveId, int $employeeId, int $balanceId, float $days, string $now): ?bool { return $this->t->peek('reserved'); }
+            public function leaveIsThere(int $leaveId, int $employeeId): ?bool { return $this->t->peek('there'); }
         };
         $away = new class($t, $leaves) implements LeaveAwayQuery {
             private $t; private $leaves;
@@ -236,7 +270,7 @@ final class LeaveLimitTest extends TestCase
                 return ['leaves' => $in, 'connection' => $in ? $this->t->peek('connections')[1] : ''];
             }
             public function types(): array { return []; }
-            public function heads(): ?array { return [0 => 40, 7 => 14]; }
+            public function heads(): ?array { $this->t->headsRead(); return [0 => 40, 7 => 14]; }
         };
         $site = new class implements LimitPorts {
             public function workingWeekdays(): array { return [0, 1, 2, 3, 4]; }
@@ -314,6 +348,10 @@ final class LeaveLimitTest extends TestCase
         $this->connections = ['5', '5'];
         $this->assertSame('save', $this->service([$this->leave(1, '10', '14')])->checkInserted(500, $this->me(), '2027-01-10', '2027-01-14', [$this->rule(['amount' => 50])], '5', null), 'the own row is not there');
         $this->assertSame([[500, 99], [500, 99]], $this->undone);
+        $share = $this->rule(['amount' => 90, 'unit' => 'percent']);
+        $this->assertSame('', $this->service([$mine])->checkInserted(500, $this->me(), '2027-01-10', '2027-01-14', [$share], '5', null));
+        $this->lostAtHeads = true;
+        $this->assertSame('save', $this->service([$mine])->checkInserted(500, $this->me(), '2027-01-10', '2027-01-14', [$share], '5', null), 'lost while counting the people');
     }
 
     public function test_a_missing_table_lets_requests_pass_and_a_failed_read_does_not(): void
