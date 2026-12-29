@@ -17,7 +17,7 @@ final class LabStop extends Exception {}   // a redirect or wp_die, the end of a
 
 final class Lab
 {
-    public $o; public $side; public $tables = []; public $report = []; public $folder = 'workforce-one-leave-files'; public $base = []; public $only = '';
+    public $o; public $side; public $tables = []; public $report = []; public $folder = 'workforce-one-leave-files'; public $base = []; public $only = ''; public $made = [];
     private $count = 0; private $at = 0; private $fault = ''; public $sql = []; private $committed = false; private $aside = false; public $starts = 0; public $opened = 0;
 
     public function __construct(array $tables)
@@ -213,7 +213,7 @@ final class Lab
             file_put_contents($path, '%PDF-1.4');
             $m->setValue($this->o, $m->getValue($this->o) + [$key => [$this->folder, false]]);
             $rows[] = ['file_key' => $key, 'kind' => 'pdf', 'orig_name' => 'note.pdf', 'size' => 8];
-            $keys[] = $key;
+            $keys[] = $this->made[] = $key;
         }
         return $rows;
     }
@@ -383,6 +383,7 @@ try {
     echo 'LAB ERROR ', $e->getMessage(), ' ', $e->getFile(), ':', $e->getLine(), "\n", $e->getTraceAsString(), "\n";
 } finally {
     $whole->restore($KEEP);
+    foreach ($L->made as $key) $L->call('private_files_delete', $L->folder, $key);
     $side = $whole->side;
     $side->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ews\\_%'");
     foreach ($SAVED['o'] as $r) $side->query("INSERT INTO {$wpdb->options} (option_name,option_value,autoload) VALUES ('" . implode("','", array_map([$side, 'real_escape_string'], $r)) . "')");

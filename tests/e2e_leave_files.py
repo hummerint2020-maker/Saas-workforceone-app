@@ -24,7 +24,7 @@ wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
 # Every plugin option is put back at the end (the Features form saves the other switches too).
 php("""file_put_contents(getenv('S').'/leave_files_saved.ser',serialize(['o'=>$wpdb->get_results("SELECT option_name,option_value,autoload FROM {$wpdb->options} WHERE option_name LIKE 'ews\\\\_%' AND option_name NOT LIKE '%transient%'",ARRAY_A),
     'w'=>$wpdb->get_results("SELECT id,approval_mode,active FROM {$p}ews_approval_workflows",ARRAY_A)]));""")
-php("@unlink(%s); $wpdb->query(\"DROP TABLE IF EXISTS {$p}ews_leave_files\"); foreach(['ews_feature_leave_files','ews_leave_files','ews_leave_files_table','ews_private_files_check'] as $o) delete_option($o);" % MU)
+php("@unlink(%s); $wpdb->query(\"DROP TABLE IF EXISTS {$p}ews_leave_files\"); foreach(['ews_feature_leave_files','ews_leave_files','ews_leave_files_table','ews_private_files_check'] as $o) delete_option($o); $wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name LIKE '%%transient%%ews\\_lfv\\_%%'\");" % MU)   # opened today, by an earlier run
 shutil.rmtree(PRIV, ignore_errors=True)
 ids = json.loads(php("""
     $eid=(int)json_decode(file_get_contents(getenv('S').'/ids.json'))->eid;
