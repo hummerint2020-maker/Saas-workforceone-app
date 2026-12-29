@@ -289,11 +289,11 @@ Both forms use the same field ids (`templates/app/new-request.php:51-59`, `templ
 
 **Left out:** limits by team, branch, job or weekday; exceptions for a person; a waiting list or a message when a place frees; a calendar of free days; the block on the wp-admin Requests page; early leave; the mobile API.
 
-### 11. Open questions for the owner
+### 11. The open questions, answered by the owner (2026-12-29)
 
-- **Q1. Does sick leave take a place in the number?** It is never stopped either way. Recommended: yes, for limits on "all planned" leave, because the person really is away. A limit on named types counts only those types. Consequence: with 3 allowed and one person on long sick leave, 2 others can plan leave.
-- **Q2. A request already waiting, then a stop limit is added and the day is over it. May the manager still approve?** Recommended: yes, with a red warning. It has held its place since it was sent. If no, only HR could finish it, and its approval would sit blocked.
-- **Q3. May an HR person record their own leave over the limit?** Today HR can record their own leave with no limit in the way. Recommended: yes, marked "their own leave" in the Audit Log. If no, a company with one HR person has nobody to do it. For "Back at work" you chose that another HR person must (2026-11-24).
-- **Q4. In "warn the approver only", does the employee see that the day is over the number?** Recommended: no, it shows as available. Consequence: the manager may refuse a day that looked free. If yes, the day needs a third look that is not in the mockup.
-- **Q5. A day the manager marked "Vacation" in the schedule, with no leave request: does it take a place?** Recommended: no, only leave requests count. Consequence: someone away that way is not in the number or on the card.
-- **Q6. Closed days: may HR record leave on them, with the same warning and audit row?** Recommended: yes, the same as for the limit. If no, HR would have to delete the closed days to make one exception.
+- **Q1. Sick leave takes a place** in the number (it is never stopped). A limit on named types counts only those types.
+- **Q2. A request waiting since before the limit may still be approved**, with a red warning.
+- **Q3. An HR person may record their own leave over the limit**; the Audit Log says it is their own.
+- **Q4. In "warn the approver only" the employee is not told**: the day shows as available.
+- **Q5. Only leave requests count**, not a day marked "Vacation" in the schedule.
+- **Q6. HR may record leave on closed days**, with the same warning and audit row.
