@@ -91,9 +91,10 @@ trait EWS_Leave_Admin_Trait {
         $this->leave_limit_begin();
         // Under the employee's leave lock, as an employee's own request (3.31.91).
         [$error,$id]=$this->ews_with_lock('leave_emp_'.$employee_id,function()use($wpdb,$emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining,$confirmed){return $this->leave_admin_record_locked($wpdb,$emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining,$confirmed);},['Another leave of this employee is being saved. Try again in a moment.',0]);
+        $this->leave_limit_lost_audit();
         if($error==='limit_ask')$this->leave_limit_ask($emp,$type,['employee_id'=>$employee_id,'leave_type_id'=>$leave_type_id,'start'=>$start,'end'=>$end,'reason'=>$reason]);
         if($error)$this->leave_admin_redirect(['leave_record_error'=>rawurlencode($error)]);
-        if($confirmed!==null && $confirmed!=='')$this->leave_limit_recorded($id,$emp,$type,$start,$end);
+        if($confirmed!==null && $confirmed!=='')$this->leave_limit_recorded($id,$emp);
         $this->audit('admin_leave_record','leave_request',$id,$emp->name.' / '.$type->name.' / '.$start.' to '.$end.' / '.$days.' working day(s) / direct Admin approval');
         $this->leave_admin_redirect(['leave_recorded'=>1]);
     }

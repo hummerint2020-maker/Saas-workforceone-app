@@ -80,6 +80,15 @@ PRIMARY KEY  (id)
         return $this->sqlite() ? 'sqlite' : (string) $this->db->get_var('SELECT CONNECTION_ID()');
     }
 
+    public function steady(): bool
+    {
+        $out = $this->connection();
+        if ($out === '' || $this->db->query('START TRANSACTION') === false) return false;
+        $in = $this->connection();
+        $this->db->query('ROLLBACK');
+        return $in === $out;
+    }
+
     public function insert(array $row): int
     {
         return $this->db->insert($this->table, $row + ['rev' => 1]) === 1 ? (int) $this->db->insert_id : 0;

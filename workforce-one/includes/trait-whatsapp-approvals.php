@@ -126,6 +126,7 @@ trait EWS_WhatsApp_Approvals_Trait {
         if((int)$f['files'])$warn[]=sprintf(/* translators: %d: files */_n('%d file attached','%d files attached',(int)$f['files'],'workforce-one'),(int)$f['files']);
         if(!empty($f['om']))$warn[]=__('the office minimum would not be met','workforce-one');
         if(!empty($f['limit']))$warn[]=__('more people on leave than the limit','workforce-one');
+        if(!empty($f['closed']))$warn[]=__('the days are closed for leave now','workforce-one');
         if((int)$f['away'])$warn[]=sprintf(/* translators: %d: people */_n('%d other in the department away','%d others in the department away',(int)$f['away'],'workforce-one'),(int)$f['away']);
         /* translators: %s: what else to look at */
         if($warn)$line.=' '.sprintf(__('(%s: open the app to see.)','workforce-one'),implode(', ',$warn));

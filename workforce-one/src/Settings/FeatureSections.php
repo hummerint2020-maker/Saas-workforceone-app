@@ -44,7 +44,7 @@ final class FeatureSections
         'sp_days' => ['schedule_planner', ['sp_office_days']], 'sp_key' => ['schedule_planner', ['sp_gemini_key']], 'sp_sodium' => ['schedule_planner', ['sp_gemini_key']],
         'ai_provider' => ['ai_reports', ['ai_report_provider']], 'ai_groq_key' => ['ai_reports', ['ai_groq_key']], 'ai_groq_storage' => ['ai_reports', ['ai_groq_key']],
         'ai_groq_required' => ['ai_reports', ['ai_groq_key']], 'ai_limits' => ['ai_reports', ['ai_per_user_day', 'ai_site_day']], 'ai_hour' => ['ai_reports', ['ai_summary_hour']],
-        'lf_months' => ['leave_files', ['lf_months']], 'lf_exposed' => ['leave_files', ['leave_files_enabled']], 'lf_table' => ['leave_files', []], 'an_table' => ['announcements', []], 'jr_table' => ['journey', []], 'od_table' => ['office_days', []], 'll_table' => ['leave_limits', []],
+        'lf_months' => ['leave_files', ['lf_months']], 'lf_exposed' => ['leave_files', ['leave_files_enabled']], 'lf_table' => ['leave_files', []], 'an_table' => ['announcements', []], 'jr_table' => ['journey', []], 'od_table' => ['office_days', []], 'll_table' => ['leave_limits', []], 'll_proxy' => ['leave_limits', []],
         'offline_mode_needs' => ['offline_mode', ['offline_mode_enabled']], 'offline_mode_table' => ['offline_mode', []],
         'offline_mode_numbers' => ['offline_mode', ['offline_mode_delay', 'offline_mode_cap']],
         'wa_key' => ['whatsapp', ['wa_key']], 'wa_storage' => ['whatsapp', ['wa_key']], 'wa_required' => ['whatsapp', ['wa_key']], 'wa_account' => ['whatsapp', ['wa_account']],

@@ -15,6 +15,8 @@ interface LeaveLimitStore
     public function lockRows(): ?array;
     /** The database connection's number: another one later means the transaction and its lock were lost. '' = could not be read. */
     public function connection(): string;
+    /** Whether that number is the same inside a transaction as outside it. */
+    public function steady(): bool;
     /** @param array<string,mixed> $row @return int id, 0 = not saved */
     public function insert(array $row): int;
     /** Only when nobody changed it meanwhile. @param array<string,mixed> $row @return bool|null null = a database error */

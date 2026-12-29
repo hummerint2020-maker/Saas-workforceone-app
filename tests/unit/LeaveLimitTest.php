@@ -48,7 +48,7 @@ final class LeaveLimitTest extends TestCase
         $j = LimitRules::judge($this->me(), $this->days('10', '14'), [$this->rule()], $this->week(), []);
         $this->assertSame(['free', 'free', 'full', 'free', 'free'], array_column($j, 'state'));
         $this->assertSame([2, 3, 4, 3, 2], array_map(static function ($d) { return $d['by'][1]['count']; }, array_values($j)));
-        $this->assertSame(['code' => 'full', 'day' => '2027-01-12'], LimitRules::refusal($j));
+        $this->assertSame(['code' => 'full', 'day' => '2027-01-12', 'rule' => 0], LimitRules::refusal($j));
         $warn = LimitRules::judge($this->me(), $this->days('10', '14'), [$this->rule(['action' => 'warn'])], $this->week(), []);
         $this->assertNull(LimitRules::refusal($warn));
         $this->assertCount(1, $warn['2027-01-12']['over']);
@@ -144,6 +144,7 @@ final class LeaveLimitTest extends TestCase
         $this->assertSame('', $err(['department' => '0']));
         foreach (['0', '-1', '2.5', '', '99999', 'x'] as $a) $this->assertSame('amount', $err(['amount' => $a]), $a);
         $this->assertSame('dates', $err(['period' => 'dates', 'start_on' => '2027-03-01', 'end_on' => '']));
+        $this->assertSame('dates', $err(['period' => 'dates', 'start_on' => '', 'end_on' => '']), 'between two dates, and none written: not all year');
         $this->assertSame('long', $err(['period' => 'dates', 'start_on' => '2027-03-01', 'end_on' => '2028-03-01', 'yearly' => '1']));
         $this->assertSame('types', $err(['types_which' => 'some', 'types' => []]));
         $this->assertSame('types', $err(['types_which' => 'some', 'types' => ['5']]));
@@ -171,7 +172,7 @@ final class LeaveLimitTest extends TestCase
         $me = $this->me();
         $rules = [$this->rule(), $this->rule(['id' => 3, 'department_id' => 0, 'amount' => 40])];
         $b = LimitBoard::build($me, LimitRules::judge($me, $this->days('10', '14'), $rules, $this->week(), []), $rules, $this->week());
-        $this->assertSame(['department' => 7, 'places' => 3, 'stop' => true], $b['limit']);
+        $this->assertSame(['department' => 7, 'places' => 3, 'stop' => true, 'everyone' => true], $b['limit']);
         $this->assertSame([['2027-01-10', 2, 'ok'], ['2027-01-11', 3, 'last'], ['2027-01-12', 4, 'over'], ['2027-01-13', 3, 'last'], ['2027-01-14', 2, 'ok']], array_map(static function ($d, $c) { return [$d, $c['count'], $c['state']]; }, array_keys($b['days']), $b['days']));
         $this->assertSame([['P1', [[0, 3]]], ['P2', [[1, 3]]], ['P3', [[2, 3]]], ['Me', [[0, 5]]]], array_map(static function ($r) { return [$r['name'], $r['bars']]; }, $b['rows']));
         $this->assertSame([['day' => '2027-01-12', 'count' => 4, 'places' => 3]], $b['over']);
@@ -183,6 +184,11 @@ final class LeaveLimitTest extends TestCase
         $b = LimitBoard::build($me, LimitRules::judge($me, $this->days('03', '31'), $rules, $many, []), $rules, $many);
         $this->assertSame([7, 21, 3, 7, 10], [count($b['days']), $b['total'], $b['more'], count($b['rows']), $b['days']['2027-01-20']['count']]);
         $this->assertSame('2027-01-17', array_keys($b['days'])[0]);
+        $this->assertSame(9, $b['away']);
+        $far = array_merge($many, [$this->leave(12, '04', '04')]);
+        $this->assertSame(10, LimitBoard::build($me, LimitRules::judge($me, $this->days('03', '31'), $rules, $far, []), $rules, $far)['away'], 'also the ones outside the seven days shown');
+        $named = [$this->rule(['leave_types' => '1'])];
+        $this->assertFalse(LimitBoard::build($me, LimitRules::judge($me, $this->days('20', '21'), $named, $many, []), $named, $many)['limit']['everyone']);
 
         // Two limits gone over: the other one gets a line. Days closed since the request was sent.
         $rules = [$this->rule(['amount' => 1]), $this->rule(['id' => 3, 'department_id' => 0, 'amount' => 2]), $this->rule(['id' => 4, 'kind' => 'closed', 'name' => 'Opening', 'start_on' => '2027-01-14', 'end_on' => '2027-01-20'])];
@@ -214,6 +220,7 @@ final class LeaveLimitTest extends TestCase
             public function rows(): ?array { return $this->t->peek('gone') ? null : $this->t->peek('rows'); }
             public function lockRows(): ?array { return $this->rows(); }
             public function connection(): string { return $this->t->peek('connections')[0]; }
+            public function steady(): bool { return true; }
             public function insert(array $row): int { $this->t->keep('saved', $row); return 9; }
             public function update(int $id, int $rev, array $row): ?bool { $this->t->keep('saved', $row + ['id' => $id]); return $rev === 1; }
             public function delete(int $id, int $rev): ?bool { return $rev === 1; }
@@ -264,7 +271,12 @@ final class LeaveLimitTest extends TestCase
         $this->assertSame([4, true, ['day' => '2027-01-12', 'company' => false], ['start' => '2027-01-17', 'end' => '2027-01-21'], 5], [$r['free'], $r['stop'], $r['full'], $r['nearest'], $r['count']]);
         $this->assertStringNotContainsString('P1', (string) json_encode($r));
         $r = $s->strip($this->me(), '2027-01-24', '2027-01-28', '2026-12-30');
-        $this->assertSame([['name' => 'Opening', 'from' => '2027-01-24', 'to' => '2027-01-28', 'open' => [4]], null, null], [$r['closed'], $r['full'], $r['nearest']]);
+        $this->assertEquals([['name' => 'Opening', 'from' => '2027-01-24', 'to' => '2027-01-28', 'open' => [4]], null, null], [$r['closed'], $r['full'], $r['nearest']]);
+        $this->rows[] = $this->row(['id' => 3, 'kind' => 'closed', 'name' => 'Stocktake', 'start_on' => '2027-01-28', 'end_on' => '2027-01-28', 'leave_types' => '5']);
+        $this->assertSame([], $s->strip($this->me(), '2027-01-24', '2027-01-28', '2026-12-30')['closed']['open'], 'a type one of the closed days forbids is not offered');
+        $this->assertSame('limit_closed_20270128_3', $s->refusal($this->me(['type' => 4]), '2027-01-28', '2027-01-28'), 'the rule that stops it, not the first of the day');
+        $this->assertSame('Stocktake', $s->closedRule(3, 7, '2027-01-28')['name']);
+        $this->assertNull($s->closedRule(3, 8, '2027-01-28'), 'nor of another department');
         $this->assertNull($s->strip($this->me(['department' => 8]), '2027-01-10', '2027-01-14', '2026-12-30'), 'no rule about this person');
         $this->assertNull($s->strip($this->me(['unplanned' => true]), '2027-01-10', '2027-01-14', '2026-12-30'));
         $this->rows = [$this->row(['action' => 'warn'])];
@@ -284,7 +296,9 @@ final class LeaveLimitTest extends TestCase
         $this->assertSame('limit_ask', $check(''));
         $c = $s->concerns($this->me(), '2027-01-10', '2027-01-14');
         $this->assertSame([['day' => '2027-01-12', 'closed' => '', 'over' => [['department' => 7, 'count' => 4, 'places' => 3]]]], $c['days']);
+        $this->assertNull($s->agreed());
         $this->assertSame('', $check($c['seal']), 'HR said yes to exactly this');
+        $this->assertSame($c['days'], $s->agreed(), 'and what they said yes to is kept for the Audit Log');
         $this->assertSame('limit_ask', $check('something older'));
         $this->assertSame([], $this->undone);
         $this->readFails = true;
@@ -326,9 +340,9 @@ final class LeaveLimitTest extends TestCase
         $this->assertSame('', $s->save(1, 1, $this->rule(['amount' => 2, 'action' => 'warn']), $labels));
         $this->assertSame('stale', $s->save(1, 3, $this->rule(), $labels));
         $this->assertSame('stale', $s->save(4, 1, $this->rule(), $labels));
-        $this->assertSame(['saved' => 0, 'error' => ''], $s->saveRows([1 => ['rev' => '1', 'amount' => '3', 'unit' => 'people', 'over' => 'stop']], $labels));
-        $this->assertSame(['saved' => 1, 'error' => ''], $s->saveRows([1 => ['rev' => '1', 'amount' => '5', 'unit' => 'people', 'over' => 'stop']], $labels));
-        $this->assertSame(['saved' => 0, 'error' => 'amount'], $s->saveRows([1 => ['rev' => '1', 'amount' => '0', 'unit' => 'people', 'over' => 'stop']], $labels));
+        $this->assertSame(['saved' => 0, 'error' => ''], $s->saveRows([1 => ['rev' => '1', 'was' => '3|people|stop', 'amount' => '3', 'unit' => 'people', 'over' => 'stop']], $labels));
+        $this->assertSame(['saved' => 1, 'error' => ''], $s->saveRows([1 => ['rev' => '1', 'was' => '3|people|stop', 'amount' => '5', 'unit' => 'people', 'over' => 'stop']], $labels));
+        $this->assertSame(['saved' => 0, 'error' => 'amount'], $s->saveRows([1 => ['rev' => '1', 'was' => '3|people|stop', 'amount' => '0', 'unit' => 'people', 'over' => 'stop']], $labels));
         $this->assertSame('', $s->delete(1, 1, $labels));
         $this->assertSame(['leave_limit_added Support · 3 people · all year · Annual · stop', 'leave_limit_updated Support · 3 people · all year · all planned · stop → Support · 2 people · all year · all planned · warn only',
             'leave_limit_updated Support · 3 people · all year · all planned · stop → Support · 5 people · all year · all planned · stop', 'leave_limit_deleted Support · 3 people · all year · all planned · stop'], $this->written);

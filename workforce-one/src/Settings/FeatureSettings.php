@@ -189,6 +189,7 @@ final class FeatureSettings
             'offline_mode_needs' => 'Offline mode needs the Offline Screen and Attendance Corrections on first. Nothing was saved.',
             'offline_mode_table' => 'Offline mode could not be turned on: its tables could not be made. Nothing was saved.',
             'offline_mode_numbers' => 'Offline mode: the delay must be 1 to 72 hours and the monthly number 0 to 31. Nothing was saved.',
+            'll_proxy' => 'Leave limits could not be turned on: this site reaches its database through a proxy or read replicas, so two people asking for the last place could not be kept apart. Nothing was saved.',
             'll_table' => 'Leave limits could not be turned on: their table could not be made. Nothing was saved.',
             'od_table' => 'The office days report could not be turned on: its tables could not be made. Nothing was saved.',
             'jr_table' => 'The employee journey could not be turned on: its tables could not be made. Nothing was saved.',

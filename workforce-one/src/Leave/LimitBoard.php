@@ -31,7 +31,7 @@ final class LimitBoard
                 if ($b['count'] > $b['places']) $over[$id][] = ['day' => (string) $day, 'count' => $b['count'], 'places' => $b['places']];
             }
         }
-        $board = ['closed' => array_values($closed), 'limit' => null, 'days' => [], 'total' => 0, 'rows' => [], 'more' => 0, 'over' => [], 'last' => '', 'others' => []];
+        $board = ['closed' => array_values($closed), 'limit' => null, 'days' => [], 'total' => 0, 'rows' => [], 'more' => 0, 'over' => [], 'last' => '', 'others' => [], 'away' => 0];
         if (!$room) return $closed ? $board : null;
         // The least room; the same room: a department's limit before the company's, then the older one.
         $ids = array_keys($room);
@@ -42,7 +42,11 @@ final class LimitBoard
         foreach ($judged as $day => $j) if (isset($j['by'][$id])) $all[(string) $day] = $j['by'][$id];
         $days = self::window($all);
         $first = reset($all);
-        $board['limit'] = ['department' => $rule['department'], 'places' => $first['places'], 'stop' => LimitRules::stops($rule, $me['type'], $me['unplanned'])];
+        $board['limit'] = ['department' => $rule['department'], 'places' => $first['places'], 'stop' => LimitRules::stops($rule, $me['type'], $me['unplanned']),
+            'everyone' => $rule['department'] !== 0 && !$rule['types']];   // it counts everybody of the department on leave, as "Others in the department away" does
+        $others = [];
+        foreach (LimitRules::away($rule, $leaves, array_keys($all), $me['employee']) as $who) $others += $who;
+        $board['away'] = count($others);
         $board['total'] = count($all);
         foreach ($days as $d) $board['days'][$d] = ['count' => $all[$d]['count'], 'state' => $all[$d]['count'] > $all[$d]['places'] ? 'over' : ($all[$d]['count'] === $all[$d]['places'] ? 'last' : 'ok')];
         foreach ($all as $d => $b) if ($board['last'] === '' && $b['count'] === $b['places']) $board['last'] = (string) $d;

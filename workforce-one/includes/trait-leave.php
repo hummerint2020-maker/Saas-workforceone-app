@@ -195,6 +195,7 @@ trait EWS_Leave_Trait {
     private function leave_transaction(callable $fn,$codes=null){
             $result=$this->leave_transaction_result($fn);
             if($result===true)return;
+            $this->leave_limit_lost_audit();   // only after a leave was taken back because the connection changed (3.31.226)
             $this->leave_redirect($codes===null?['leave_error'=>$result]:['leave_cancel_error'=>$codes[$result]??'save']);
         }
 
@@ -241,7 +242,7 @@ trait EWS_Leave_Trait {
             if($ok===false)return 'save';
             $id=(int)$wpdb->insert_id;
             if($this->leave_overlap((int)$emp->id,$start,$end,$id))return 'overlap';
-            if($limits && ($stop=$this->services()->leaveLimits()->checkInserted($id,LimitService::me($emp,$type),(string)$start,(string)$end,$limits,$this->leave_limit_connection,$confirmed))!=='')return $stop;
+            if($limits && ($stop=$this->services()->leaveLimits()->checkInserted($id,LimitService::me($emp,$type),(string)$start,(string)$end,$limits,$this->leave_limit_connection,$confirmed))!=='')return $this->leave_limit_stopped($stop);
             if((int)$type->deduct_balance){
                 $q=$wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}ews_leave_balances SET pending=pending+%f,updated_at=%s WHERE id=%d AND entitlement-used-pending>=%f",$days,current_time('mysql'),$bal->id,(float)$days-0.0001));
                 if($q===false)return 'save';
@@ -940,7 +941,7 @@ trait EWS_Leave_Trait {
             if($limit && $limit['away']!==null)$away=$limit['away'];
             return ['employee_id'=>(int)$r->employee_id,'name'=>$emp?(string)$emp->name:'','requester_user_id'=>$emp?(int)($emp->wp_user_id??0):0,'type'=>(string)$r->type_name,
                 'days'=>(float)$r->requested_days,'range'=>$this->leave_day_range($r->start_date,$r->end_date),
-                'files'=>(int)($this->leave_files_counts([(int)$id])[(int)$id]??0),'away'=>$away,'om'=>!empty($card['om'])]+($limit?['limit'=>$limit['over']]:[]);
+                'files'=>(int)($this->leave_files_counts([(int)$id])[(int)$id]??0),'away'=>$away,'om'=>!empty($card['om'])]+($limit?['limit'=>$limit['over'],'closed'=>$limit['closed']]:[]);
         }
 
     /**

@@ -23,6 +23,10 @@ final class LimitService
     private $site;
     /** @var AuditLog */
     private $audit;
+    /** @var list<array<string,mixed>>|null */
+    private $agreed = null;
+    /** @var bool */
+    private $lost = false;
 
     public function __construct(LeaveLimitStore $store, LeaveAwayQuery $away, LimitPorts $site, AuditLog $audit)
     {
@@ -98,12 +102,23 @@ final class LimitService
             $out['days'][(string) $day] = $j['state'];
             if ($j['state'] === 'free') { $out['free']++; continue; }
             $out['stop'] = true;
-            if ($j['state'] === 'closed' && !$out['closed']) $out['closed'] = self::closedOn($rules, $j['closed'], (string) $day);
+            if ($j['state'] === 'closed' && !$out['closed']) $out['closed'] = ['open' => self::openTypes($me, $all, $days)] + self::closedOn($rules, $j['closed'], (string) $day);
             if ($j['state'] === 'full' && !$out['full']) $out['full'] = ['day' => (string) $day, 'company' => self::companyOnly($rules, $j['over'])];
         }
         $out['count'] = count($this->counted($start, $end));
         if ($out['full']) $out['nearest'] = $this->nearest($me, $start, $end, $out['count'], max($earliest, $this->site->today()), $all);
         return $out;
+    }
+
+    /** The planned types that every closed day among these leaves open. @return list<int> */
+    private static function openTypes(array $me, array $rules, array $days): array
+    {
+        $open = null;
+        foreach ($rules as $r) {
+            if ($r['kind'] !== 'closed' || !LimitRules::touches($r, $me['department']) || !array_filter($days, static function ($d) use ($r) { return LimitRules::covers($r, $d); })) continue;
+            $open = $open === null ? $r['types'] : array_values(array_intersect($open, $r['types']));
+        }
+        return $open ?? [];
     }
 
     /** @return array{name:string,from:string,to:string,open:list<int>} */
@@ -158,22 +173,40 @@ final class LimitService
         return $look === null ? '' : self::code(LimitRules::refusal($look['judged']));
     }
 
-    /** limit_full_20270112 | limit_closed_20270112 | '' */
+    /** limit_full_20270112 | limit_closed_20270112_5 (the row that closes it) | '' */
     private static function code(?array $refusal): string
     {
-        return $refusal === null ? '' : 'limit_' . $refusal['code'] . '_' . str_replace('-', '', $refusal['day']);
+        return $refusal === null ? '' : 'limit_' . $refusal['code'] . '_' . str_replace('-', '', $refusal['day']) . ($refusal['rule'] ? '_' . $refusal['rule'] : '');
     }
 
-    /** The closed days a code is about, for its message. @return array{name:string,from:string,to:string,open:list<int>}|null */
-    public function closedRule(array $me, string $day): ?array
+    /** The closed days a code is about, for its message: only what touches this person. @return array{name:string,from:string,to:string,open:list<int>}|null */
+    public function closedRule(int $id, int $departmentId, string $day): ?array
     {
         foreach (self::rules($this->store->rows() ?? []) as $r) {
-            if ($r['kind'] === 'closed' && LimitRules::touches($r, $me['department']) && LimitRules::stops($r, $me['type'], $me['unplanned']) && LimitRules::covers($r, $day)) return self::closedOn([$r], $r['id'], $day);
+            if ($r['id'] === $id && $r['kind'] === 'closed' && LimitRules::touches($r, $departmentId) && LimitRules::covers($r, $day)) return self::closedOn([$r], $r['id'], $day);
         }
         return null;
     }
 
     /* ------------------------------------------------------------------ saving a leave (the caller owns the transaction) */
+
+    /** Whether the database keeps one connection inside and outside a transaction (a proxy or read replicas may not): without it a leave would never be saved. */
+    public function steady(): bool
+    {
+        return $this->store->steady();
+    }
+
+    /** What HR said yes to in the last checkInserted(), as it was under the lock; null: nothing was gone over. @return list<array{day:string,closed:string,over:list<array{department:int,count:int,places:int}>}>|null */
+    public function agreed(): ?array
+    {
+        return $this->agreed;
+    }
+
+    /** Whether the last checkInserted() found that the connection had changed. */
+    public function lostConnection(): bool
+    {
+        return $this->lost;
+    }
 
     /** Read before START TRANSACTION, for checkInserted(). */
     public function connection(): string
@@ -197,6 +230,8 @@ final class LimitService
      */
     public function checkInserted(int $leaveId, array $me, string $start, string $end, array $rules, string $connection, ?string $confirmed): string
     {
+        $this->agreed = null;
+        $this->lost = false;
         if ($me['unplanned']) return '';
         $days = $rules ? $this->days($start, $end) : [];
         $rules = self::about($me, $rules, $days, $confirmed !== null);
@@ -207,12 +242,15 @@ final class LimitService
         foreach ($look['away']['leaves'] as $l) if ($l['id'] === $leaveId) $mine = true;
         if (!$mine || $connection === '' || $look['away']['connection'] !== $connection) {
             // The connection was lost on the way: the transaction and the lock went with it, and what was written since is saved on its own. Take it back.
+            $this->lost = true;
             $this->store->undoLeave($leaveId, $me['employee']);
             return 'save';
         }
         if ($confirmed === null) return self::code(LimitRules::refusal($look['judged']));
         $seal = LimitRules::fingerprint($look['judged']);
-        return $seal === '' || $seal === $confirmed ? '' : 'limit_ask';
+        if ($seal !== '' && $seal !== $confirmed) return 'limit_ask';
+        if ($seal !== '') $this->agreed = self::lines($look['judged'], $rules);
+        return '';
     }
 
     /* ------------------------------------------------------------------ HR records a leave */
@@ -226,12 +264,18 @@ final class LimitService
         $look = $rules ? $this->look($me, $days, $rules) : null;
         $seal = $look === null ? '' : LimitRules::fingerprint($look['judged']);
         if ($seal === '') return null;
+        return ['seal' => $seal, 'days' => self::lines($look['judged'], $rules)];
+    }
+
+    /** The days over a limit and the closed ones, with their numbers. @return list<array{day:string,closed:string,over:list<array{department:int,count:int,places:int}>}> */
+    private static function lines(array $judged, array $rules): array
+    {
         $byId = [];
         foreach ($rules as $r) $byId[$r['id']] = $r;
-        $out = ['seal' => $seal, 'days' => []];
-        foreach ($look['judged'] as $day => $j) {
+        $out = [];
+        foreach ($judged as $day => $j) {
             if (!$j['closed'] && !$j['over']) continue;
-            $out['days'][] = ['day' => (string) $day, 'closed' => $j['closed'] ? $byId[$j['closed']]['name'] : '',
+            $out[] = ['day' => (string) $day, 'closed' => $j['closed'] ? $byId[$j['closed']]['name'] : '',
                 'over' => array_map(static function ($o) use ($byId) { return ['department' => $byId[$o['rule']]['department'], 'count' => $o['count'], 'places' => $o['places']]; }, $j['over'])];
         }
         return $out;
@@ -330,28 +374,33 @@ final class LimitService
     }
 
     /**
-     * The number and what happens over it, changed in the list. @param array<int,array<string,mixed>> $edits id => rev, amount, unit, over
+     * The number and what happens over it, changed in the list. A row nobody touched is left alone (was: what the page showed), nothing is saved when a value is
+     * wrong, and a row someone else changed meanwhile does not hold back the others. @param array<int,array<string,mixed>> $edits id => rev, was, amount, unit, over
      * @return array{saved:int,error:string}
      */
     public function saveRows(array $edits, array $labels): array
     {
-        $saved = 0;
+        $todo = [];
         foreach ($this->store->rows() ?? [] as $r) {
             $e = $edits[(int) $r->id] ?? null;
             if ((string) $r->kind !== 'limit' || !is_array($e)) continue;
             $text = static function (string $k) use ($e): string { return isset($e[$k]) && is_scalar($e[$k]) ? trim((string) $e[$k]) : ''; };
-            if ($text('amount') === (string) (int) $r->amount && $text('unit') === (string) $r->unit && $text('over') === (string) $r->action) continue;
+            if ($text('amount') . '|' . $text('unit') . '|' . $text('over') === $text('was')) continue;
             $new = (array) $r;
             $new['amount'] = ctype_digit($text('amount')) && strlen($text('amount')) < 6 ? (int) $text('amount') : 0;
             $new['unit'] = $text('unit');
             $new['action'] = $text('over');
             $rule = LimitRules::fromRow($new);
-            if (!$rule) return ['saved' => $saved, 'error' => 'amount'];
-            $error = $this->save((int) $r->id, (int) $text('rev'), $rule, $labels);
-            if ($error !== '') return ['saved' => $saved, 'error' => $error];
-            $saved++;
+            if (!$rule) return ['saved' => 0, 'error' => 'amount'];
+            $todo[] = [(int) $r->id, (int) $text('rev'), $rule];
         }
-        return ['saved' => $saved, 'error' => ''];
+        $out = ['saved' => 0, 'error' => ''];
+        foreach ($todo as [$id, $rev, $rule]) {
+            $error = $this->save($id, $rev, $rule, $labels);
+            if ($error === '') $out['saved']++;
+            else $out['error'] = $error;
+        }
+        return $out;
     }
 
     /** @return string '' | stale | db */

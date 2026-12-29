@@ -4823,6 +4823,7 @@ return [
 'the administrators'=>['m'=>'approvals','r'=>['includes/trait-approval-deadlines.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'the app was opened again while offline, so its time cannot be proven'=>['m'=>'attendance','r'=>['includes/trait-offline-mode.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'the day is already so'=>['m'=>'schedule','r'=>['includes/trait-schedule-change.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
+'the days are closed for leave now'=>['m'=>'whatsapp','r'=>['includes/trait-whatsapp-approvals.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'the employee was archived'=>['m'=>'people','r'=>['templates/admin/org-chart.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'the face check was not a live capture'=>['m'=>'attendance','r'=>['includes/trait-offline-mode.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'the face did not match'=>['m'=>'attendance','r'=>['includes/trait-offline-mode.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],

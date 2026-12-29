@@ -41,6 +41,21 @@ trait EWS_Leave_Limits_Trait {
         return $l['ok']?$l['rules']:null;
     }
 
+    /** Passes the answer of the check on; a connection that changed is written once a day, so a site where it always does (a proxy, read replicas) can be told why. */
+    private function leave_limit_stopped($stop){
+        if($stop==='save' && $this->services()->leaveLimits()->lostConnection())$this->leave_limit_lost=true;
+        return $stop;
+    }
+    private $leave_limit_lost=false;
+
+    /** After the transaction (an audit row inside it would be rolled back with it). */
+    private function leave_limit_lost_audit(){
+        if(!$this->leave_limit_lost || get_transient('ews_leave_limits_lost'))return;
+        $this->leave_limit_lost=false;
+        set_transient('ews_leave_limits_lost',1,DAY_IN_SECONDS);
+        $this->audit('leave_limits_connection_lost','settings',0,'A leave was not saved: the database connection changed while it was being saved. If this comes back every day, the site uses a database proxy or read replicas');
+    }
+
     /** The days that stop an employee's request, before its files are taken: an error code, or null. */
     private function leave_limit_refusal($emp,$type,$start,$end){
         if(!$this->leave_limits_on())return null;
@@ -48,13 +63,13 @@ trait EWS_Leave_Limits_Trait {
         return $code!==''?$code:null;
     }
 
-    /** What a refused request says: limit_full_20270112 | limit_closed_20270112. */
+    /** What a refused request says: limit_full_20270112 | limit_closed_20270112_5. */
     private function leave_limit_message($code){
-        if(!$this->leave_limits_on() || !preg_match('/^limit_(full|closed)_(\d{4})(\d\d)(\d\d)$/',(string)$code,$m) || !checkdate((int)$m[3],(int)$m[4],(int)$m[2]))return __('Please review the leave details and try again.','workforce-one');
+        if(!$this->leave_limits_on() || !preg_match('/^limit_(full|closed)_(\d{4})(\d\d)(\d\d)(?:_(\d{1,9}))?$/',(string)$code,$m) || !checkdate((int)$m[3],(int)$m[4],(int)$m[2]))return __('Please review the leave details and try again.','workforce-one');
         $day="$m[2]-$m[3]-$m[4]";$name=date_i18n('l j F',strtotime($day));
         if($m[1]==='full')return sprintf(/* translators: %s: a day, e.g. Tuesday 12 January */__('%s is full: the most people away on that day has been reached. Choose other days.','workforce-one'),$name);
         $emp=$this->current_employee();
-        $rule=$emp?$this->services()->leaveLimits()->closedRule(['employee'=>(int)$emp->id,'department'=>(int)($emp->department_id??0),'type'=>0,'unplanned'=>false],$day):null;
+        $rule=$emp?$this->services()->leaveLimits()->closedRule((int)($m[5]??0),(int)($emp->department_id??0),$day):null;
         return $rule?sprintf(/* translators: 1: a day, 2: the reason, 3: the closed days */__('%1$s is closed for leave: %2$s, %3$s. Choose other days.','workforce-one'),$name,$rule['name'],$this->leave_day_range($rule['from'],$rule['to']))
             :sprintf(/* translators: %s: a day */__('%s is closed for leave. Choose other days.','workforce-one'),$name);
     }
@@ -86,9 +101,9 @@ trait EWS_Leave_Limits_Trait {
         $emp=$this->current_employee();
         if(!$emp)wp_send_json(['html'=>'','stop'=>false],403);
         // So many questions a minute are a script, not a person choosing dates.
-        $key='ews_leave_days_'.get_current_user_id();$n=(int)get_transient($key);
+        $key='ews_leave_days_'.get_current_user_id().'_'.intdiv(time(),MINUTE_IN_SECONDS);$n=(int)get_transient($key);
         if($n>=30)wp_send_json(['html'=>'','stop'=>false],429);
-        set_transient($key,$n+1,MINUTE_IN_SECONDS);
+        set_transient($key,$n+1,2*MINUTE_IN_SECONDS);
         $start=sanitize_text_field(wp_unslash($_POST['start']??''));$end=sanitize_text_field(wp_unslash($_POST['end']??''));
         $type=null;$types=array_filter($this->services()->leaveLimits()->types(),function($t){return (int)$t->active===1;});
         foreach($types as $t)if((int)$t->id===absint($_POST['type']??0))$type=$t;
@@ -102,7 +117,11 @@ trait EWS_Leave_Limits_Trait {
             if(TypeRules::config($t)['kind']==='unplanned' || in_array((int)$t->id,$strip['closed']['open'],true))$open[]=(string)$t->name;
         }
         $range=function($a,$b){return $this->leave_day_range($a,$b);};
-        wp_send_json(['html'=>$this->render_template('app/leave-days',['strip'=>$strip,'open'=>$open,'range'=>$range]),'stop'=>$strip['stop']]);
+        // The app's pages are in the site's language; an address of admin-post.php would answer in the language of the person's profile.
+        $switched=determine_locale()!==get_locale() && switch_to_locale(get_locale());
+        $html=$this->render_template('app/leave-days',['strip'=>$strip,'open'=>$open,'range'=>$range]);
+        if($switched)restore_previous_locale();
+        wp_send_json(['html'=>$html,'stop'=>$strip['stop']]);
     }
 
     /* ------------------------------------------------------------------ the approver's card */
@@ -122,7 +141,7 @@ trait EWS_Leave_Limits_Trait {
 
     /**
      * "Away on these days" on the leaves of a page a person may decide, with a few reads for all of them. The block replaces "Others in the department away"
-     * (approved leaves only), so a card never says two numbers. @param list<array<string,mixed>> $items @return list<array<string,mixed>>
+     * (approved leaves only) when it counts the same people, so a card never says two numbers for one thing. @param list<array<string,mixed>> $items @return list<array<string,mixed>>
      */
     private function leave_limit_cards(array $items){
         if(!$this->leave_limits_on())return $items;
@@ -133,7 +152,7 @@ trait EWS_Leave_Limits_Trait {
             unset($items[$i]['ll']);
             if(!isset($boards[$i]))continue;
             $items[$i]['away']=$this->leave_limit_labels($boards[$i]);
-            if(!$boards[$i]['limit'])continue;
+            if(empty($boards[$i]['limit']['everyone']))continue;
             $label=__('Others in the department away','workforce-one');
             $items[$i]['facts']=array_values(array_filter((array)($items[$i]['facts']??[]),function($f)use($label){return $f[0]!==$label;}));
             if(isset($items[$i]['face']['signals']))$items[$i]['face']['signals']=array_values(array_filter($items[$i]['face']['signals'],function($s){return $s[0]!=='people';}));
@@ -160,10 +179,10 @@ trait EWS_Leave_Limits_Trait {
         return $b;
     }
 
-    /** For the WhatsApp prompt of one leave: whether a limit is gone over, and how many others are away by it (null: no limit). @return array{over:bool,away:int|null} */
+    /** For the WhatsApp prompt of one leave: a limit gone over, days closed since, and how many others of the department are away (null: this limit does not say). @return array{over:bool,closed:bool,away:int|null} */
     private function leave_limit_prompt($card){
         $b=empty($card['ll'])?null:($this->services()->leaveLimits()->boards([$card['ll']])[0]??null);
-        return ['over'=>$b && ($b['over']||$b['others']||$b['closed']),'away'=>$b && $b['limit']?count($b['rows'])-1+$b['more']:null];
+        return ['over'=>$b && ($b['over']||$b['others']),'closed'=>$b && $b['closed'],'away'=>$b && !empty($b['limit']['everyone'])?$b['away']:null];
     }
 
     /* ------------------------------------------------------------------ HR records a leave */
@@ -194,13 +213,13 @@ trait EWS_Leave_Limits_Trait {
         return ['lines'=>$lines,'seal'=>$a['ask']['seal']]+$a;
     }
 
-    /** After HR recorded a leave they were asked about. */
-    private function leave_limit_recorded($id,$emp,$type,$start,$end){
+    /** After HR recorded a leave they were asked about: what they said yes to, as it was when it was saved. */
+    private function leave_limit_recorded($id,$emp){
         delete_transient($this->leave_limit_ask_key());
-        $c=$this->services()->leaveLimits()->concerns(LimitService::me($emp,$type),(string)$start,(string)$end);
-        if(!$c)return;
+        $agreed=$this->services()->leaveLimits()->agreed();
+        if(!$agreed)return;
         $days=[];
-        foreach($c['days'] as $d)$days[]=$d['day'].': '.implode(', ',array_merge($d['closed']!==''?['closed ('.$d['closed'].')']:[],array_map(function($o){return $o['count'].' away, '.$o['places'].' allowed';},$d['over'])));
+        foreach($agreed as $d)$days[]=$d['day'].': '.implode(', ',array_merge($d['closed']!==''?['closed ('.$d['closed'].')']:[],array_map(function($o){return $o['count'].' away, '.$o['places'].' allowed';},$d['over'])));
         $self=(int)($emp->wp_user_id??0)===get_current_user_id();
         $this->audit('leave_limit_over','leave_request',(int)$id,$emp->name.($self?' (their own leave)':'').' · recorded over the limit · '.implode(' · ',$days));
     }
@@ -256,8 +275,8 @@ trait EWS_Leave_Limits_Trait {
 
     private function leave_limit_when(array $rule){
         if($rule['start']==='')return __('All year','workforce-one');
-        if(!$rule['yearly'])return $this->leave_day_range($rule['start'],$rule['end']);
-        $f=function($d){return date_i18n('j F',strtotime($d));};
+        $f=function($d)use($rule){return date_i18n($rule['yearly']?'j F':'j M Y',strtotime($d));};
+        if(!$rule['yearly'])return $rule['start']===$rule['end']?$f($rule['start']):$f($rule['start']).' – '.$f($rule['end']);
         return sprintf(/* translators: 1: first day, 2: last day, e.g. 1 March, 31 March */__('%1$s – %2$s, every year','workforce-one'),$f($rule['start']),$f($rule['end']));
     }
 
@@ -289,7 +308,7 @@ trait EWS_Leave_Limits_Trait {
         $error=$f['rule']?$service->save($id,$rev,$f['rule'],$c):$f['error'];
         if($error===''){delete_transient('ews_leave_limit_form_'.get_current_user_id());$this->leave_limits_go(['ll_saved'=>'1']);}
         if($f['rule'])$this->leave_limits_go(['ll_error'=>$error]);
-        $typed=['kind'=>$kind,'id'=>$id];
+        $typed=['kind'=>$kind,'id'=>$id,'rev'=>$rev];   // the copy that was opened: somebody else's change is still noticed
         foreach(['name','department','amount','unit','over','period','start_on','end_on','yearly','types_which'] as $k)$typed[$k]=isset($post[$k]) && is_scalar($post[$k])?sanitize_text_field((string)$post[$k]):'';
         $typed['types']=array_map('absint',is_array($post['types']??null)?$post['types']:[]);
         set_transient('ews_leave_limit_form_'.get_current_user_id(),$typed,10*MINUTE_IN_SECONDS);
@@ -304,7 +323,7 @@ trait EWS_Leave_Limits_Trait {
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value is checked in LimitService::saveRows()
         foreach((array)wp_unslash($_POST['rows']??[]) as $id=>$r)if(is_array($r))$rows[absint($id)]=$r;
         $done=$this->services()->leaveLimits()->saveRows($rows,$this->leave_limit_choices());
-        $this->leave_limits_go($done['error']!==''?['ll_error'=>$done['error']]:['ll_saved'=>$done['saved']?'1':'same']);
+        $this->leave_limits_go(($done['error']!==''?['ll_error'=>$done['error']]:[])+($done['saved']?['ll_saved'=>'1']:($done['error']===''?['ll_saved'=>'same']:[])));
     }
 
     public function admin_leave_limit_delete(){
@@ -321,7 +340,10 @@ trait EWS_Leave_Limits_Trait {
     private function leave_limits_features_validate(array $post){
         if(!isset($post['leave_limits_present']))return null;
         $on=!empty($post['leave_limits_enabled']);
-        if($on && !$this->leave_limits_on() && !$this->services()->leaveLimits()->ensureSchema())$this->features_redirect(['features_error'=>'ll_table']);
+        if($on && !$this->leave_limits_on()){
+            if(!$this->services()->leaveLimits()->ensureSchema())$this->features_redirect(['features_error'=>'ll_table']);
+            if(!$this->services()->leaveLimits()->steady())$this->features_redirect(['features_error'=>'ll_proxy']);
+        }
         return $on;
     }
 

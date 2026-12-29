@@ -52,6 +52,7 @@ final class LimitRules
             'start' => $all ? '' : $text('start_on'), 'end' => $all ? '' : $text('end_on'), 'yearly' => !$all && !empty($post['yearly']),
             'types' => self::ids(is_array($post['types'] ?? null) ? $post['types'] : []), 'action' => 'stop', 'rev' => 0];
         if (array_diff($rule['types'], array_map('intval', $types))) return $no('types');
+        if (!$all && ($rule['start'] === '' || $rule['end'] === '')) return $no('dates');   // without dates a row means all year
         if ($kind === 'limit') {
             if ($text('types_which') !== 'some') $rule['types'] = [];
             elseif (!$rule['types']) return $no('types');
@@ -217,10 +218,10 @@ final class LimitRules
         return $out;
     }
 
-    /** The first day that stops the leave, or null. @return array{code:string,day:string}|null */
+    /** The first day that stops the leave, or null. @return array{code:string,day:string,rule:int}|null rule: the closed days that stop it, 0 = a limit */
     public static function refusal(array $judged): ?array
     {
-        foreach ($judged as $day => $j) if ($j['state'] !== 'free') return ['code' => $j['state'], 'day' => (string) $day];
+        foreach ($judged as $day => $j) if ($j['state'] !== 'free') return ['code' => $j['state'], 'day' => (string) $day, 'rule' => $j['closed']];
         return null;
     }
 

@@ -158,11 +158,23 @@ check('a department that does not exist is refused', save(department='99999').ge
 check('dates the wrong way round are refused', save(period='dates', start_on=day(5), end_on=day(1)).get('ll_error') == 'dates')
 check('nothing was saved by them', len(q("SELECT id FROM {p}ews_leave_limits")) == 1)
 rid = int(row[0]['id'])
-r = adm.post('ews_leave_limits_rows', _wpnonce=nonce_of(adm, TAB, 'ews_leave_limits_rows'), **{'rows[%d][rev]' % rid: '1', 'rows[%d][amount]' % rid: '2', 'rows[%d][unit]' % rid: 'people', 'rows[%d][over]' % rid: 'warn'})[1]
+r = adm.post('ews_leave_limits_rows', _wpnonce=nonce_of(adm, TAB, 'ews_leave_limits_rows'), **{'rows[%d][rev]' % rid: '1', 'rows[%d][was]' % rid: '3|people|stop', 'rows[%d][amount]' % rid: '2', 'rows[%d][unit]' % rid: 'people', 'rows[%d][over]' % rid: 'warn'})[1]
 now = q("SELECT amount,action,rev FROM {p}ews_leave_limits")[0]
 check('the number and what happens are changed in the list', r.get('ll_saved') == '1' and (now['amount'], now['action'], now['rev']) == ('2', 'warn', '2'), (r, now))
 r = save(id=rid, rev='1', amount='9')
 check('a form opened before that change does not overwrite it', r.get('ll_error') == 'stale' and q("SELECT amount FROM {p}ews_leave_limits")[0]['amount'] == '2', r)
+check('"between two dates" without dates is refused, not saved as all year', save(period='dates').get('ll_error') == 'dates' and len(q("SELECT id FROM {p}ews_leave_limits")) == 1)
+wrong = save(id=rid, rev='2', amount='0')
+php("$wpdb->query(\"UPDATE {$p}ews_leave_limits SET amount=7,rev=3\");")
+back = adm.req('/wp-admin/admin.php?page=ews31-leaves&tab=limits&ll_edit=%d&ll_error=amount' % rid)[1].split('ews-ll-form')[-1]
+check('a refused form keeps the copy it was opened with', wrong.get('ll_error') == 'amount' and 'name="rev" value="2"' in back, back[:600])
+php("$wpdb->query(\"UPDATE {$p}ews_leave_limits SET amount=2,rev=2\");")
+second = save(amount='4')
+a2, b2 = [int(x['id']) for x in q("SELECT id FROM {p}ews_leave_limits ORDER BY id")]
+r = adm.post('ews_leave_limits_rows', _wpnonce=nonce_of(adm, TAB, 'ews_leave_limits_rows'), **{'rows[%d][rev]' % a2: '1', 'rows[%d][was]' % a2: '9|people|stop', 'rows[%d][amount]' % a2: '8', 'rows[%d][unit]' % a2: 'people', 'rows[%d][over]' % a2: 'stop',
+                                                                                                  'rows[%d][rev]' % b2: '1', 'rows[%d][was]' % b2: '4|people|stop', 'rows[%d][amount]' % b2: '6', 'rows[%d][unit]' % b2: 'people', 'rows[%d][over]' % b2: 'stop'})[1]
+check('a row someone else changed does not hold back the others', r.get('ll_error') == 'stale' and r.get('ll_saved') == '1' and [x['amount'] for x in q("SELECT amount FROM {p}ews_leave_limits ORDER BY id")] == ['2', '6'], r)
+php("$wpdb->query(\"DELETE FROM {$p}ews_leave_limits WHERE id=%d\");" % b2)
 check('closed days need a reason', save(kind='closed', name='', start_on=day(14), end_on=day(18)).get('ll_error') == 'name')
 check('closed days are added', save(kind='closed', name='New branch opening', start_on=day(14), end_on=day(18), **{'types[]': STUDY}).get('ll_saved') == '1')
 page = adm.req(TAB)[1]
@@ -231,11 +243,11 @@ check('a limit larger than the department says it never stops anyone', 'This nev
 clear()
 
 # ------------------------------------------------------------------ closed days
-rules({'kind': 'closed', 'name': 'New branch opening', 'amount': 0, 'start_on': day(14), 'end_on': day(18), 'leave_types': str(STUDY)})
+cl = rules({'kind': 'closed', 'name': 'New branch opening', 'amount': 0, 'start_on': day(14), 'end_on': day(18), 'leave_types': str(STUDY)})
 st, ans = strip(14, 18)
 check('closed days: the reason, the dates and what stays open', states(ans) == ['closed'] * 5 and ans['stop'] and 'New branch opening' in ans['html'] and 'LL Study' in ans['html'] and 'Sick Leave' in ans['html'] and 'data-ll-take' not in ans['html'], ans)
 r = ask(13, 14)
-CLOSED = 'limit_closed_' + day(14).replace('-', '')
+CLOSED = 'limit_closed_%s_%d' % (day(14).replace('-', ''), cl[0])
 check('a request over them is refused', r.get('leave_error') == CLOSED and not mine(), r)
 check('and the message says why', 'New branch opening' in emp.req('/app/?ews_view=requests&leave_error=' + CLOSED)[1])
 check('a type still allowed goes', 'leave_sent' in ask(14, 14, STUDY))
@@ -324,7 +336,10 @@ form = [f for f in re.findall(r'<form.*?</form>', adm.req('/app/?ews_view=approv
 r = adm.post('ews_vacation_request_respond', _wpnonce=re.search(r'name="_wpnonce" value="([^"]+)"', form).group(1), request_id=i, approval_step=0, decision='approve', ews_return='approvals')
 check('a leave over the limit can still be approved', mine()[0]['status'] == 'Approved', (r[1], mine()))
 facts = json.loads(php("wp_set_current_user(1); $o=new EWS_Manager_V31_1(); echo wp_json_encode($o->leave_prompt_facts(%d));" % int(q("SELECT id FROM {p}ews_leave_requests WHERE status='Pending' AND start_date='%s'" % day(0))[0]['id'])))
-check('the WhatsApp question says it is over the limit', facts.get('limit') is True and 'name' in facts, facts)
+check('the WhatsApp question says it is over the limit, not that the days are closed', facts.get('limit') is True and facts.get('closed') is False, facts)
+rules({'kind': 'closed', 'name': 'Opening', 'amount': 0, 'start_on': day(0), 'end_on': day(1)})
+facts = json.loads(php("wp_set_current_user(1); $o=new EWS_Manager_V31_1(); echo wp_json_encode($o->leave_prompt_facts(%d));" % int(q("SELECT id FROM {p}ews_leave_requests WHERE status='Pending' AND start_date='%s'" % day(0))[0]['id'])))
+check('days closed since are said as such', facts.get('limit') is False and facts.get('closed') is True, facts)
 
 # ------------------------------------------------------------------ six people, one last place
 GATE = ("wp_set_current_user(1); $o=new EWS_Manager_V31_1(); $f=function($n,...$a)use($o){$m=new ReflectionMethod('EWS_Manager_V31_1',$n);$m->setAccessible(true);return $m->invokeArgs($o,$a);};"

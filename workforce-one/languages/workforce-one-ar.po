@@ -17363,3 +17363,6 @@ msgstr[2] "أقرب يومين متاحين:"
 msgstr[3] "أقرب %d أيام متاحة:"
 msgstr[4] "أقرب %d يومًا متاحًا:"
 msgstr[5] "أقرب %d يوم متاح:"
+
+msgid "the days are closed for leave now"
+msgstr "الأيام مقفولة للإجازات الآن"
