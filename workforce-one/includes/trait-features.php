@@ -63,7 +63,7 @@ trait EWS_Features_Trait {
                 'my_approvals'=>$this->my_approvals_enabled(),
                 'requests_waiting_first'=>(bool)(int)$this->option('ews_feature_requests_waiting_first'),
                 'approvals_overdue_first'=>(bool)(int)$this->option('ews_feature_approvals_overdue_first'),
-                'hub_reports'=>$this->hub_reports_enabled(),'my_requests_leave'=>(bool)$this->option('ews_feature_my_requests_leave'),'leave_return'=>(bool)$this->option('ews_feature_leave_return'),'leave_holidays'=>(bool)$this->option('ews_feature_leave_holidays'),'break_escalation_admin'=>(bool)$this->option('ews_feature_break_escalation_company_admin'),'employee_accounts'=>(bool)$this->option('ews_feature_employee_accounts'),'my_requests_cx_balance'=>(bool)$this->option('ews_feature_my_requests_cx_balance'),'leave_page'=>(bool)$this->option('ews_feature_leave_page'),
+                'hub_reports'=>$this->hub_reports_enabled(),'my_requests_leave'=>(bool)$this->option('ews_feature_my_requests_leave'),'leave_return'=>(bool)$this->option('ews_feature_leave_return'),'leave_holidays'=>(bool)$this->option('ews_feature_leave_holidays'),'break_escalation_admin'=>(bool)$this->option('ews_feature_break_escalation_company_admin'),'employee_accounts'=>(bool)$this->option('ews_feature_employee_accounts'),'employee_import'=>(bool)$this->option('ews_feature_employee_import'),'my_requests_cx_balance'=>(bool)$this->option('ews_feature_my_requests_cx_balance'),'leave_page'=>(bool)$this->option('ews_feature_leave_page'),
                 'app_api'=>$this->app_api_enabled(),
                 'api_refresh_safe'=>$this->api_refresh_safe_enabled(),
                 'substitutes'=>$this->substitutes_enabled(),
@@ -383,6 +383,11 @@ trait EWS_Features_Trait {
         if(isset($post['employee_accounts_present'])&&(bool)$this->option('ews_feature_employee_accounts')!==$flag('employee_accounts_enabled')){
             update_option('ews_feature_employee_accounts',$flag('employee_accounts_enabled')?1:0,false);
             $this->audit('employee_accounts_feature_update','settings',0,$flag('employee_accounts_enabled')?'enabled':'disabled');
+        }
+        // Adding employees from a file (3.32.7, docs/tasks/employee-import.md): written and audited only when it changes.
+        if(isset($post['employee_import_present'])&&(bool)$this->option('ews_feature_employee_import')!==$flag('employee_import_enabled')){
+            update_option('ews_feature_employee_import',$flag('employee_import_enabled')?1:0,false);
+            $this->audit('employee_import_feature_update','settings',0,$flag('employee_import_enabled')?'enabled':'disabled');
         }
         // Corrections balance in My requests (3.31.163): written and audited only when it changes.
         if(isset($post['my_requests_cx_balance_present'])&&(bool)$this->option('ews_feature_my_requests_cx_balance')!==$flag('my_requests_cx_balance_enabled')){

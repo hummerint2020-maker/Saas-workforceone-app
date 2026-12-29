@@ -250,6 +250,8 @@ rm -f "$TMP_ZIP"
 wpc post create --post_type=page --post_status=publish --post_title=App --post_name=app --post_content='[employee_app]'
 # Long-break alerts go to the company admin, never to the operator account (Workforce One 3.31.199; owner's choice, Dec 23 2026).
 wpc option update ews_feature_break_escalation_company_admin 1
+# The company adds all its people from an Excel file at the start (Workforce One 3.32.7, off by default on the sites that are there already).
+wpc option update ews_feature_employee_import 1
 # The app and its sign-in page show the company's own name from the start, not the plugin's built-in brand name
 # (Settings -> Appearance -> Company name). The script goes in on standard input, so the site user never reads tools/.
 CN_OUT=$(wpc eval-file - "$NAME" < "$COMPANY_NAME_PHP" 2>&1 || true)

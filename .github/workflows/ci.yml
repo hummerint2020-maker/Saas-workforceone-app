@@ -265,6 +265,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_break_escalation.py "$S"
       - name: Employee accounts by invitation (3.31.200)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_employee_accounts.py "$S"
+      - name: Adding employees from a file (off by default; the template, each refusal, Arabic, managers in the file, twice at once, cut off, invitations only when asked, the plan's seats, limited mode)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_employee_import.py "$S"
       - name: Hosting scripts inside a company site (company name, admin welcome email)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_hosting_scripts.py "$S"
       - name: Roles & Permissions on a hosted company site (the lockdown installed; the company's change takes effect, nothing else in the roles or the locked settings can be written; a refused change is not "saved"; 3.32.2)

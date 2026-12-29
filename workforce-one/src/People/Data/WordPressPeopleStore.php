@@ -201,6 +201,16 @@ final class WordPressPeopleStore implements PeopleStore
         return $this->db->get_var($this->db->prepare("SELECT id FROM {$this->t} WHERE domain_name=%s AND id<>%d LIMIT 1", $domain, $exceptId));
     }
 
+    public function emailOwner(string $email): ?string
+    {
+        return $this->db->get_var($this->db->prepare("SELECT id FROM {$this->t} WHERE email=%s LIMIT 1", $email));
+    }
+
+    public function addImportRows(): array
+    {
+        return array_values((array) $this->db->get_results("SELECT id,name,name_ar,domain_name,email,active FROM {$this->t} ORDER BY id ASC"));
+    }
+
     public function userOwner(int $userId, int $exceptId): ?string
     {
         return $this->db->get_var($this->db->prepare("SELECT id FROM {$this->t} WHERE wp_user_id=%d AND id<>%d LIMIT 1", $userId, $exceptId));

@@ -11,6 +11,10 @@ ews31_employee_details_save
 ews31_employee_moments_save
 ews31_employee_save
 ews31_employee_update
+ews31_employees_import
+ews31_employees_import_apply
+ews31_employees_import_run
+ews31_employees_template
 ews31_face_reset_approve
 ews31_face_reset_reject
 ews31_features_layout

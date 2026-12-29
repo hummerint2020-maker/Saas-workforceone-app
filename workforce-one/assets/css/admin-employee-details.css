@@ -14,3 +14,11 @@
 .ews-ef-details p{margin-block:10px 0}
 .ews-ef-preview{margin-block-start:10px}
 .ews-ef-refused td{color:#b42318}
+.ews-ef-counts{display:flex;flex-wrap:wrap;gap:10px;margin-block:10px}
+.ews-ef-counts span{background:#fff;border:1px solid #e4e7ec;border-radius:8px;padding:10px 16px;color:#344054}
+.ews-ef-counts b{font-size:20px;margin-inline-end:4px}
+.ews-ef-counts .is-bad{border-color:#fda29b;color:#b42318}
+.ews-ef-scroll{overflow-x:auto}
+.ews-ef-choice{background:#fff;border:1px solid #dcdcde;border-radius:8px;padding:6px 16px;margin-block:16px;max-width:760px}
+.ews-ef-big{font-size:18px;font-weight:600;margin-block:10px 6px}
+.ews-ef-add progress{width:100%;height:12px}

@@ -153,6 +153,32 @@ trait EWS_Employee_Accounts_Trait {
         $this->audit('employee_invite_accepted','employee',$this->employee_id_for_user((int)$uid),'user #'.(int)$uid);
     }
 
+    /**
+     * Makes the WordPress user of an active employee who has none, with a login name from their email, and links it. No email is sent here.
+     * Used by "Send invitation" in the list and by adding employees from a file (3.32.7).
+     *
+     * @return int|string the new user's id, or an error code (EmployeeRules)
+     */
+    private function employee_account_make($emp){
+        return $this->ews_with_lock('employee_account',function()use($emp){
+            $email=(string)$emp->email;
+            $facts=$this->employee_account_facts($email,'');
+            if($facts['email_user']>0)return $facts['email_user_operator']?'email_operator':($facts['email_user_employee']?'email_user_taken':'email_exists_list');
+            $base=AccountRules::loginFromEmail($email);$login=$base;
+            for($i=2;username_exists($login)&&$i<100;$i++)$login=$base.$i;
+            if(username_exists($login))return 'login_taken';
+            $new=wp_insert_user(['user_login'=>$login,'user_email'=>$email,'display_name'=>(string)$emp->name,'role'=>'ews_employee','user_pass'=>wp_generate_password(40,true,true)]);
+            if(is_wp_error($new))return 'save';
+            // The row may have changed meanwhile: link only while it still has no user.
+            if(!$this->services()->employees()->linkNewUser((int)$emp->id,(int)$new)){
+                require_once ABSPATH.'wp-admin/includes/user.php'; wp_delete_user((int)$new); return 'save';
+            }
+            update_user_meta((int)$new,'ews_invite',['created_by_invite'=>1,'sent_at'=>0,'sent_by'=>get_current_user_id(),'day'=>'','sends_today'=>0,'accepted_at'=>0]);
+            $this->audit('employee_account_created','employee',(int)$emp->id,'user #'.(int)$new.' · by invitation');
+            return (int)$new;
+        },'busy');
+    }
+
     /** Send / Resend invitation from the list (admin-post ews_employee_invite). */
     public function employee_invite_handler(){
         if(!$this->employee_accounts_enabled()||!$this->can('ews_manage_employees')||!current_user_can('create_users'))wp_die('Access denied');
@@ -165,23 +191,7 @@ trait EWS_Employee_Accounts_Trait {
         if($uid>0&&!get_userdata($uid))$this->employee_admin_redirect(['employee_error'=>'user_missing']);
         if($uid<=0){
             // No account yet: make one now, with a login name from the email.
-            $r=$this->ews_with_lock('employee_account',function()use($emp){
-                $email=(string)$emp->email;
-                $facts=$this->employee_account_facts($email,'');
-                if($facts['email_user']>0)return $facts['email_user_operator']?'email_operator':($facts['email_user_employee']?'email_user_taken':'email_exists_list');
-                $base=AccountRules::loginFromEmail($email);$login=$base;
-                for($i=2;username_exists($login)&&$i<100;$i++)$login=$base.$i;
-                if(username_exists($login))return 'login_taken';
-                $new=wp_insert_user(['user_login'=>$login,'user_email'=>$email,'display_name'=>(string)$emp->name,'role'=>'ews_employee','user_pass'=>wp_generate_password(40,true,true)]);
-                if(is_wp_error($new))return 'save';
-                // The row may have changed meanwhile: link only while it still has no user.
-                if(!$this->services()->employees()->linkNewUser((int)$emp->id,(int)$new)){
-                    require_once ABSPATH.'wp-admin/includes/user.php'; wp_delete_user((int)$new); return 'save';
-                }
-                update_user_meta((int)$new,'ews_invite',['created_by_invite'=>1,'sent_at'=>0,'sent_by'=>get_current_user_id(),'day'=>'','sends_today'=>0,'accepted_at'=>0]);
-                $this->audit('employee_account_created','employee',(int)$emp->id,'user #'.(int)$new.' · by invitation');
-                return (int)$new;
-            },'busy');
+            $r=$this->employee_account_make($emp);
             if(!is_int($r))$this->employee_admin_redirect(['employee_error'=>$r]);
             $uid=$r;
             $sent=$this->employee_invite_send($uid,(int)$emp->id);

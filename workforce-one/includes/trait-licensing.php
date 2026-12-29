@@ -105,6 +105,13 @@ trait EWS_Licensing_Trait {
         },'busy',10);
     }
 
+    /** How many more active employees fit in the plan; null: no limit (or the module is off or only observing). For showing only: license_seat_within() decides. */
+    private function license_seats_left(){
+        if(!$this->license_enabled() || !$this->license_config()->enforce())return null;
+        $limit=$this->license_effective()->limit('max_employees');
+        return $limit===null?null:max(0,(int)$limit-(int)$this->services()->people()->activeCount());
+    }
+
     /** Whether the plan turns this feature off (docs/tasks/licensing-enforce.md §7). False while off or observing. */
     public function license_feature_locked($name){
         if(!$this->license_enabled() || !$this->license_config()->enforce())return false;

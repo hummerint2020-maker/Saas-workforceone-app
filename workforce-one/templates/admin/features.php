@@ -756,6 +756,10 @@ else esc_html_e('Ended', 'workforce-one');
     <div><div class="wfo-feature-title"><?php esc_html_e('Employee accounts by invitation', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('When you add an employee you can make their account too: an email invitation to set their own password (the link works for 24 hours), a password you give them, an existing user, or none yet. The Employees list shows each account and can send the invitation again. Only for people who may create users (the company admin). Off: adding employees is exactly as today (link an existing user).', 'workforce-one'); ?></div></div>
     <input type="hidden" name="employee_accounts_present" value="1"><?php $switch('employee_accounts_enabled', $on['employee_accounts']); ?>
 </div>
+<div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Add employees from a file', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('The Employees page gets "Add employees from a file": download a template, fill one row per person, upload it, and see who will be added and which rows cannot be, before anything is saved. Within the plan\'s employee limit. Invitation emails go only when the person adding asks for them. Off: employees are added one by one.', 'workforce-one'); ?></div></div>
+    <input type="hidden" name="employee_import_present" value="1"><?php $switch('employee_import_enabled', $on['employee_import']); ?>
+</div>
 </div>
 
 <?php $mark('splash'); ?><div class="wfo-feature-section">

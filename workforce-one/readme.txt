@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.32.6
+Stable tag: 3.32.7
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -39,6 +39,8 @@ In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
 
+= 3.32.7 =
+* Add all your new employees at once from an Excel or CSV file: a template to fill, then a preview of who will be added and which rows need a correction, before anything is saved. Within the plan's employee limit; invitation emails go only when you ask for them. Off by default (Features).
 = 3.32.6 =
 * The main version's 3.31.225: signing in before the shift starts, as many minutes as each shift says. Off until it is set.
 

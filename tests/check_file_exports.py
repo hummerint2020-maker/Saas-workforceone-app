@@ -13,6 +13,7 @@ os.chdir(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 # function that sends a file => the actions that reach it
 SENDERS = {
     'schedule_pdf': ['ews_schedule_pdf'], 'employee_details_export': ['ews31_employee_details_export'], 'att_sample': ['ews31_att_sample'],
+    'employees_template': ['ews31_employees_template'],
     'whatsapp_log_export': ['ews_whatsapp_log_export'], 'corrections_export': ['ews_corrections_export'], 'settings_overview_export': ['ews_settings_export'],
     'org_export': ['ews_org_export'], 'admin_time_csv': ['ews31_time_csv'], 'admin_requests_export': ['ews31_requests_export'], 'task_file': ['ews_task_file'],
     'payroll_send_pdf': ['ews_payroll_pdf', 'ews_payslip_pdf'], 'payroll_export': ['ews_payroll_export'], 'poll_export': ['ews_poll_export'],

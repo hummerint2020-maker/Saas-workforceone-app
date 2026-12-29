@@ -24454,3 +24454,534 @@ msgstr ""
 #, php-format
 msgid "Opens at %s"
 msgstr ""
+
+#: includes/trait-employee-import.php:41
+msgid "The full name."
+msgstr ""
+
+#: includes/trait-employee-import.php:42
+msgid "Their own address: nobody else in the company or in the file has it."
+msgstr ""
+
+#: includes/trait-employee-import.php:43
+msgid "A short name that only they have. Empty: the part of the email before @."
+msgstr ""
+
+#: includes/trait-employee-import.php:44
+msgid "For the organization chart."
+msgstr ""
+
+#: includes/trait-employee-import.php:45
+msgid "A department that is already in Workforce One, as it is written there."
+msgstr ""
+
+#: includes/trait-employee-import.php:46
+msgid "The manager's domain name, email or full name: someone in the company, or another row of this file."
+msgstr ""
+
+#: includes/trait-employee-import.php:47
+msgid "The name of a shift. Empty: the company's working hours."
+msgstr ""
+
+#: includes/trait-employee-import.php:48
+#: includes/trait-employee-import.php:90
+#: templates/admin/employees-add-import.php:85
+msgid "Attendance tracking"
+msgstr ""
+
+#: includes/trait-employee-import.php:48
+msgid "yes or no. Empty: yes."
+msgstr ""
+
+#: includes/trait-employee-import.php:49
+msgid "For letters."
+msgstr ""
+
+#: includes/trait-employee-import.php:50
+msgid "male or female."
+msgstr ""
+
+#: includes/trait-employee-import.php:51
+msgid "Written as YYYY-MM-DD, not after today."
+msgstr ""
+
+#: includes/trait-employee-import.php:88
+msgid "New employees"
+msgstr ""
+
+#: includes/trait-employee-import.php:89
+msgid "How to fill it"
+msgstr ""
+
+#: includes/trait-employee-import.php:89
+msgid "Column"
+msgstr ""
+
+#: includes/trait-employee-import.php:89
+msgid "Needed"
+msgstr ""
+
+#: includes/trait-employee-import.php:89
+msgid "What to write"
+msgstr ""
+
+#: includes/trait-employee-import.php:89
+msgid "Example"
+msgstr ""
+
+#: includes/trait-employee-import.php:90
+msgid "Shifts"
+msgstr ""
+
+#: includes/trait-employee-import.php:239
+msgid "Download the template (Excel)"
+msgstr ""
+
+#: includes/trait-employee-import.php:239
+msgid "Download the template (CSV)"
+msgstr ""
+
+#: includes/trait-employee-import.php:283
+msgid "The file has no employees to add."
+msgstr ""
+
+#: includes/trait-employee-import.php:284
+msgid "The file needs a \"Name\" column and an \"Email\" column. Start from the template."
+msgstr ""
+
+#. translators: %s: column header
+#: includes/trait-employee-import.php:285
+#, php-format
+msgid "The column \"%s\" is in the file twice. Keep one of them."
+msgstr ""
+
+#. translators: %s: number of rows
+#: includes/trait-employee-import.php:286
+#, php-format
+msgid "The file has more than %s employees. Split it into smaller files."
+msgstr ""
+
+#: includes/trait-employee-import.php:290
+msgid "The plan has no room for everyone left in this file, so no more are added. Archive employees who left, or ask to upgrade the plan."
+msgstr ""
+
+#: includes/trait-employee-import.php:291
+msgid "Someone else is adding employees right now. Wait a little, then go on."
+msgstr ""
+
+#: includes/trait-employee-import.php:292
+msgid "Adding employees is paused while the subscription is in limited mode."
+msgstr ""
+
+#: includes/trait-employee-import.php:294
+msgid "The name is missing"
+msgstr ""
+
+#: includes/trait-employee-import.php:295
+msgid "The name, email or domain name is too long (190 characters at most)"
+msgstr ""
+
+#: includes/trait-employee-import.php:296
+msgid "The email is missing"
+msgstr ""
+
+#. translators: %s: what is in the email cell
+#: includes/trait-employee-import.php:297
+#, php-format
+msgid "\"%s\" is not a valid email"
+msgstr ""
+
+#. translators: %s: employee name
+#: includes/trait-employee-import.php:298
+#, php-format
+msgid "%s already has this email"
+msgstr ""
+
+#. translators: %s: employee name
+#: includes/trait-employee-import.php:298
+msgid "Another employee already has this email"
+msgstr ""
+
+#. translators: %s: row number
+#: includes/trait-employee-import.php:299
+#, php-format
+msgid "The same email as row %s"
+msgstr ""
+
+#. translators: %s: employee name
+#: includes/trait-employee-import.php:300
+#, php-format
+msgid "%s already has this domain name"
+msgstr ""
+
+#. translators: %s: employee name
+#: includes/trait-employee-import.php:301
+#, php-format
+msgid "This domain name belongs to %s, who is archived"
+msgstr ""
+
+#. translators: %s: row number
+#: includes/trait-employee-import.php:302
+#, php-format
+msgid "The same domain name as row %s"
+msgstr ""
+
+#. translators: %s: domain name
+#: includes/trait-employee-import.php:303
+#, php-format
+msgid "Write a Domain name: \"%s\", from the email, is taken"
+msgstr ""
+
+#. translators: %s: domain name
+#: includes/trait-employee-import.php:304
+msgid "Another employee already has this domain name"
+msgstr ""
+
+#. translators: %s: employee name
+#: includes/trait-employee-import.php:305
+#, php-format
+msgid "%s was in the company and is archived. Make them active again on the Employees page."
+msgstr ""
+
+#. translators: %s: employee name
+#: includes/trait-employee-import.php:306
+msgid "The job title is missing (it is required in Features)"
+msgstr ""
+
+#: includes/trait-employee-import.php:307
+msgid "The job title is too long (120 characters at most)"
+msgstr ""
+
+#: includes/trait-employee-import.php:308
+msgid "The department is no longer active"
+msgstr ""
+
+#. translators: %s: what is in the department cell
+#: includes/trait-employee-import.php:309
+#, php-format
+msgid "No active department is called \"%s\". Add it on the Departments page first, or correct the name."
+msgstr ""
+
+#. translators: %s: what is in the department cell
+#: includes/trait-employee-import.php:310
+#, php-format
+msgid "More than one department is called \"%s\""
+msgstr ""
+
+#. translators: %s: what is in the shift cell
+#: includes/trait-employee-import.php:311
+#, php-format
+msgid "No active shift is called \"%s\""
+msgstr ""
+
+#. translators: %s: what is in the shift cell
+#: includes/trait-employee-import.php:311
+msgid "The shift is no longer active"
+msgstr ""
+
+#. translators: %s: what is in the shift cell
+#: includes/trait-employee-import.php:312
+#, php-format
+msgid "More than one shift is called \"%s\""
+msgstr ""
+
+#. translators: %s: what is in the shift cell
+#: includes/trait-employee-import.php:313
+msgid "Attendance tracking must be yes or no"
+msgstr ""
+
+#. translators: %s: what is in the manager cell
+#: includes/trait-employee-import.php:318
+#, php-format
+msgid "No manager found for \"%s\", in the company or in the file"
+msgstr ""
+
+#. translators: %s: what is in the manager cell
+#: includes/trait-employee-import.php:319
+#, php-format
+msgid "More than one person is called \"%s\". Write the manager's domain name or email."
+msgstr ""
+
+#. translators: %s: what is in the manager cell
+#: includes/trait-employee-import.php:320
+#, php-format
+msgid "The manager \"%s\" is archived"
+msgstr ""
+
+#. translators: %s: what is in the manager cell
+#: includes/trait-employee-import.php:321
+msgid "The manager is no longer an active employee"
+msgstr ""
+
+#: includes/trait-employee-import.php:323
+msgid "The managers go round in a circle: each is under the other"
+msgstr ""
+
+#. translators: %s: row number
+#: includes/trait-employee-import.php:324
+#, php-format
+msgid "The manager is in row %s, which cannot be added. Correct that row first."
+msgstr ""
+
+#: includes/trait-employee-import.php:326
+msgid "Three invitations in a row could not be sent, so the rest are waiting. Check that the site can send email, then go on."
+msgstr ""
+
+#: includes/trait-employee-import.php:327
+msgid "Employee accounts by invitation was turned off, so the rest of the invitations are waiting."
+msgstr ""
+
+#: includes/trait-employee-import.php:328
+msgid "No longer an active employee"
+msgstr ""
+
+#: includes/trait-employee-import.php:329
+msgid "Has an account already"
+msgstr ""
+
+#: includes/trait-employee-import.php:330
+msgid "The email belongs to a user of the site: link that user on the Employees page"
+msgstr ""
+
+#: includes/trait-employee-import.php:331
+msgid "The email could not be sent: use \"Resend invitation\" on the Employees page"
+msgstr ""
+
+#: includes/trait-employee-import.php:332
+msgid "The email may not have been sent: look at the account on the Employees page"
+msgstr ""
+
+#: includes/trait-employee-import.php:333
+msgid "The account could not be made: use \"Send invitation\" on the Employees page"
+msgstr ""
+
+#: includes/trait-employee-import.php:335
+msgid "The employee could not be saved"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:29
+#: templates/admin/employees.php:58
+#: templates/admin/features.php:760
+msgid "Add employees from a file"
+msgstr ""
+
+#. translators: 1: added so far, 2: employees in the file
+#: templates/admin/employees-add-import.php:37
+#, php-format
+msgid "%1$d of %2$d employees added"
+msgstr ""
+
+#. translators: 1: invitations sent, 2: still waiting
+#: templates/admin/employees-add-import.php:40
+#, php-format
+msgid "%1$d invitation(s) sent, %2$d waiting"
+msgstr ""
+
+#. translators: 1: invitations sent, 2: still waiting
+#: templates/admin/employees-add-import.php:41
+msgid "The invitations go after everyone is added."
+msgstr ""
+
+#: templates/admin/employees-add-import.php:42
+msgid "No email was sent to anyone."
+msgstr ""
+
+#: templates/admin/employees-add-import.php:44
+msgid "Stopped. Who was added stays added."
+msgstr ""
+
+#: templates/admin/employees-add-import.php:48
+msgid "Keep this page open until it is finished. If it closes, open it again to go on."
+msgstr ""
+
+#: templates/admin/employees-add-import.php:49
+msgid "Go on"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:49
+msgid "Stop"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:51
+msgid "Add the rest"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:51
+msgid "Send the rest of the invitations"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:52
+msgid "Upload another file"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:52
+msgid "See the employees"
+msgstr ""
+
+#. translators: %d: number of rows
+#: templates/admin/employees-add-import.php:57
+#, php-format
+msgid "Not added (%d)"
+msgstr ""
+
+#. translators: %d: number of rows
+#: templates/admin/employees-add-import.php:58
+msgid "Something changed since the preview. Correct these rows and upload the file again: who is in the company already is skipped."
+msgstr ""
+
+#: templates/admin/employees-add-import.php:59
+msgid "Added, but the manager was not saved"
+msgstr ""
+
+#. translators: %d: number of people
+#: templates/admin/employees-add-import.php:60
+#, php-format
+msgid "Added without an invitation (%d)"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:68
+msgid "to add"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:69
+msgid "cannot be added"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:70
+msgid "in the company already"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:71
+msgid "free in your plan"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:73
+msgid "Nothing is saved yet."
+msgstr ""
+
+#. translators: 1: employees in the file, 2: how many the plan has room for, 3: how many rows to take out
+#: templates/admin/employees-add-import.php:74
+#, php-format
+msgid "The file has %1$d new employees and your plan has room for %2$d."
+msgstr ""
+
+#. translators: %d: how many rows to take out
+#: templates/admin/employees-add-import.php:74
+#, php-format
+msgid "Take %d row(s) out of the file and upload it again, or ask to upgrade the plan. Nobody is added until everyone in the file fits."
+msgstr ""
+
+#. translators: %s: column headers
+#: templates/admin/employees-add-import.php:75
+#, php-format
+msgid "These columns are not used: %s"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:78
+msgid "Rows that cannot be added"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:79
+msgid "You can add the others now. Then correct these rows and upload the same file again: who is in the company already is skipped."
+msgstr ""
+
+#: templates/admin/employees-add-import.php:84
+msgid "Who will be added"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:85
+msgid "Details for letters"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:87
+msgid "A user of the site has this email: no invitation"
+msgstr ""
+
+#. translators: %d: number of people
+#: templates/admin/employees-add-import.php:92
+#, php-format
+msgid "In the company already (%d): skipped, nothing about them changes"
+msgstr ""
+
+#. translators: %d: number of employees
+#: templates/admin/employees-add-import.php:98
+#, php-format
+msgid "Add %d employee(s)"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:100
+msgid "Accounts and emails"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:101
+msgid "Add them only: no accounts, and no email goes to anyone"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:101
+msgid "You can send each invitation later from the Employees list."
+msgstr ""
+
+#. translators: %d: number of emails
+#: templates/admin/employees-add-import.php:102
+#, php-format
+msgid "Make their accounts and email %d invitation(s) now"
+msgstr ""
+
+#. translators: %d: number of emails
+#: templates/admin/employees-add-import.php:102
+msgid "Each person gets a link to set their own password. The link works for 24 hours."
+msgstr ""
+
+#: templates/admin/employees-add-import.php:104
+msgid "They are added without accounts, and no email goes to anyone. To send invitations, someone who may create users turns on \"Employee accounts by invitation\" in Features."
+msgstr ""
+
+#. translators: 1: number of employees, 2: number of emails
+#: templates/admin/employees-add-import.php:105
+#, php-format
+msgid "Add %1$d employee(s) and send %2$d email(s)"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:111
+msgid "Adding employees is paused until the subscription is paid."
+msgstr ""
+
+#: templates/admin/employees-add-import.php:114
+msgid "Add all your new employees at once"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:116
+msgid "Download the template and fill one row per person. Only the name and the email are needed."
+msgstr ""
+
+#: templates/admin/employees-add-import.php:117
+msgid "If you use departments or shifts, add them in Workforce One first and write their names as they are there."
+msgstr ""
+
+#: templates/admin/employees-add-import.php:118
+msgid "Upload the file: you see who will be added and which rows need a correction. Nothing is saved before you press Add."
+msgstr ""
+
+#. translators: %d: number of employees
+#: templates/admin/employees-add-import.php:120
+#, php-format
+msgid "Your plan has room for %d more employee(s)."
+msgstr ""
+
+#: templates/admin/employees-add-import.php:123
+msgid "The filled file"
+msgstr ""
+
+#: templates/admin/employees-add-import.php:123
+msgid "Upload and check"
+msgstr ""
+
+#. translators: %s: number of employees
+#: templates/admin/employees-add-import.php:125
+#, php-format
+msgid "Excel or CSV, up to %s employees in a file. To change people who are here already, use \"Update details from a file\"."
+msgstr ""
+
+#: templates/admin/features.php:760
+msgid "The Employees page gets \"Add employees from a file\": download a template, fill one row per person, upload it, and see who will be added and which rows cannot be, before anything is saved. Within the plan's employee limit. Invitation emails go only when the person adding asks for them. Off: employees are added one by one."
+msgstr ""

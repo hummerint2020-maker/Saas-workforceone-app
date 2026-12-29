@@ -20,7 +20,7 @@ final class Download
      * (3.31.210). A new export needs only its action here: tests/check_file_exports.py fails when one is missing.
      */
     public const FILES = [
-        'ews31_att_sample', 'ews31_employee_details_export', 'ews31_report_download', 'ews31_report_xlsx', 'ews31_requests_export', 'ews31_time_csv',
+        'ews31_att_sample', 'ews31_employee_details_export', 'ews31_employees_template', 'ews31_report_download', 'ews31_report_xlsx', 'ews31_requests_export', 'ews31_time_csv',
         'ews_announce_export', 'ews_corrections_export', 'ews_dw_export', 'ews_dw_payout_pdf', 'ews_office_days_export', 'ews_org_export', 'ews_payroll_export', 'ews_payroll_pdf',
         'ews_payslip_pdf', 'ews_poll_export', 'ews_schedule_pdf', 'ews_settings_export', 'ews_task_file', 'ews_whatsapp_log_export',
     ];
