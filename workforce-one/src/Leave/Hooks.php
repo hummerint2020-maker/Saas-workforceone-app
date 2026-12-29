@@ -26,6 +26,11 @@ final class Hooks
         add_action('admin_post_nopriv_ews_leave_file', 'auth_redirect');   // a link opened after the session ended: the login page, then the file
         add_action('admin_post_ews_leave_file_add', [$plugin, 'leave_file_add']);
         add_action('admin_post_ews_leave_file_remove', [$plugin, 'leave_file_remove']);
+        // The most people away on one day, and closed days (3.31.226): always registered; each handler refuses while the feature is off.
+        add_action('admin_post_ews_leave_days', [$plugin, 'leave_days_answer']);
+        add_action('admin_post_ews_leave_limit_save', [$plugin, 'admin_leave_limit_save']);
+        add_action('admin_post_ews_leave_limits_rows', [$plugin, 'admin_leave_limits_rows']);
+        add_action('admin_post_ews_leave_limit_delete', [$plugin, 'admin_leave_limit_delete']);
         // The Leave page switched off (3.31.158): after notification_mark_landed (priority 1), so an opened notification is still marked read.
         add_action('template_redirect', [$plugin, 'leave_page_redirect'], 5);
     }

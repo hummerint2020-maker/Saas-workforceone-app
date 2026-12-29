@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.225
+Stable tag: 3.31.226
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,10 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.226 =
+* Leave limits: the most people who may be away on one day, for a department or the whole company, as a number or a share of them (Features, Requests & approvals; off by default). A full day stops the request, or only warns the approver. The employee sees that the day is full and the nearest free days, never who is away; the approver sees the names.
+* Closed days: days on which planned leave cannot be asked for, with the reason. Sick leave is never stopped.
 
 = 3.31.225 =
 * Signing in before the shift starts. Each shift, and the company working hours, has a new number: how many minutes before the start Sign In opens. 0, the default, is as before. The time before the start is not counted; the real Sign In time is kept.

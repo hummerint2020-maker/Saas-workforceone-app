@@ -264,7 +264,7 @@ trait EWS_Leave_Files_Trait {
         $this->print_template('admin/leave-files',['rows'=>$rows,'total'=>$found['total'],'page'=>$page,'pages'=>max(1,(int)ceil($found['total']/$per)),
             'emp'=>$emp,'month'=>$month,'months'=>$months,'employees'=>$this->people_active_list(),'page_url'=>admin_url('admin.php?page=ews31-leave-files'),
             // A tab of the Leaves page (owner, 2026-11-30): its tab bar, for whoever may open the Leaves page.
-            'leaves_url'=>$this->can('ews_manage_settings')?admin_url('admin.php?page=ews31-leaves'):'','return_tabs'=>$this->leave_return_on(),'holiday_tab'=>$this->leave_holidays_on()]); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+            'leaves_url'=>$this->can('ews_manage_settings')?admin_url('admin.php?page=ews31-leaves'):'','return_tabs'=>$this->leave_return_on(),'holiday_tab'=>$this->leave_holidays_on(),'limits_tab'=>$this->leave_limits_tab_url()]); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
     }
 
     /* ------------------------------------------------------------------ handlers */

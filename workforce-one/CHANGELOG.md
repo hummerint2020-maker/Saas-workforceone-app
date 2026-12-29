@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.31.226
+### Leave limits and closed days (owner, 2026-12-29; docs/tasks/leave-limit.md)
+Off by default (Features → Requests & approvals → Leave limits and closed days). Off, nothing changes. On, it does nothing until a limit or closed days are
+added in wp-admin → Leaves → Limits and closed days.
+- **The most people away on one day**, for a department or the whole company: a number, or a share of the people (rounded down, at least one). All year, or
+  between two dates, every year if wanted; for all planned leave, or for some types.
+- **A full day** stops the request, or only warns the approver, as each limit says. A leave takes its place when it is sent, and gives it back when it is
+  refused, withdrawn or cancelled. Sick and other unplanned leave takes a place too, and is never stopped. Two people asking for the last place in the same
+  second: one gets it.
+- **The employee** sees the chosen days, which one is full, and the nearest free days, before sending. Never who is away, nor how many.
+- **The approver** sees who is away on those days and a count for each, with this leave in it. It replaces "Others in the department away" on that card. A
+  leave already sent can always be approved.
+- **Closed days**, with a reason people see and the leave types still allowed.
+- **HR** can record a leave over a limit or on closed days, after a warning; the Audit Log keeps it, and says when it was their own.
+
+### Internal
+- `src/Leave/LimitRules.php`, `LimitBoard.php`, `LimitService.php`; table `ews_leave_limits`, made when the feature is turned on (no upgrade); option
+  `ews_feature_leave_limits` (autoloaded).
+
 ## 3.31.225
 ### Signing in before the shift starts (owner, 2026-12-28; docs/tasks/early-sign-in.md)
 Off until it is set: every shift starts at 0, and then nothing changes.

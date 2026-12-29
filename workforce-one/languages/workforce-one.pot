@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary (commercial, see LICENSE.txt).
 msgid ""
 msgstr ""
-"Project-Id-Version: Workforce One 3.31.225\n"
+"Project-Id-Version: Workforce One 3.31.226\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/workforce-one\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T23:06:27+00:00\n"
+"POT-Creation-Date: 2026-12-29T07:48:44+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -53,9 +53,9 @@ msgstr[1] ""
 #. translators: %s: how many days
 #: includes/trait-achievements-progress.php:153
 #: includes/trait-journey-leave.php:110
-#: includes/trait-leave.php:968
-#: includes/trait-leave.php:1095
-#: includes/trait-my-approvals.php:391
+#: includes/trait-leave.php:983
+#: includes/trait-leave.php:1111
+#: includes/trait-my-approvals.php:393
 #: includes/trait-schedule-change.php:299
 #: includes/trait-schedule-change.php:357
 #: includes/trait-whatsapp-approvals.php:115
@@ -175,7 +175,7 @@ msgstr ""
 #: includes/trait-app-layout.php:95
 #: includes/trait-app-layout.php:113
 #: includes/trait-system-messages.php:43
-#: templates/admin/features.php:367
+#: templates/admin/features.php:368
 #: templates/app/announcement-form.php:56
 #: templates/app/report-ask-table.php:31
 msgid "People"
@@ -203,8 +203,8 @@ msgstr ""
 #: includes/trait-app-layout.php:113
 #: templates/admin/corrections.php:44
 #: templates/admin/corrections.php:126
-#: templates/admin/features.php:429
-#: templates/admin/features.php:517
+#: templates/admin/features.php:430
+#: templates/admin/features.php:523
 msgid "Requests"
 msgstr ""
 
@@ -248,7 +248,7 @@ msgstr ""
 #: templates/app/insights-pulse.php:59
 #: templates/app/journey-step.php:31
 #: templates/app/journey-step.php:43
-#: templates/app/new-request.php:89
+#: templates/app/new-request.php:91
 #: templates/app/notifications.php:21
 #: templates/app/overtime.php:119
 #: templates/app/schedule.php:170
@@ -259,8 +259,8 @@ msgstr ""
 #. translators: %d: people
 #: includes/trait-admin-nav.php:39
 #: includes/trait-app-layout.php:95
-#: templates/admin/features.php:134
-#: templates/admin/features.php:518
+#: templates/admin/features.php:135
+#: templates/admin/features.php:524
 #: templates/admin/requests-reports.php:41
 #: templates/app/attendance-insights.php:83
 #: templates/app/attendance.php:132
@@ -272,7 +272,7 @@ msgid "Employees"
 msgstr ""
 
 #: includes/trait-admin-nav.php:40
-#: templates/admin/features.php:345
+#: templates/admin/features.php:346
 #: templates/admin/requests-reports.php:40
 #: templates/app/announcement-form.php:52
 msgid "Departments"
@@ -311,7 +311,7 @@ msgstr ""
 #: includes/trait-admin-nav.php:46
 #: includes/trait-app-layout.php:95
 #: includes/trait-app-layout.php:113
-#: includes/trait-my-approvals.php:259
+#: includes/trait-my-approvals.php:260
 #: templates/app/requests-waiting.php:43
 msgid "Corrections"
 msgstr ""
@@ -325,14 +325,14 @@ msgid "Face resets"
 msgstr ""
 
 #: includes/trait-admin-nav.php:49
-#: templates/admin/features.php:192
+#: templates/admin/features.php:193
 #: templates/admin/requests-reports.php:28
 #: templates/admin/requests-tabs.php:10
 msgid "Requests Hub"
 msgstr ""
 
 #: includes/trait-admin-nav.php:50
-#: templates/admin/features.php:466
+#: templates/admin/features.php:472
 msgid "Leaves"
 msgstr ""
 
@@ -341,7 +341,7 @@ msgid "Approval workflows"
 msgstr ""
 
 #: includes/trait-admin-nav.php:52
-#: templates/admin/features.php:321
+#: templates/admin/features.php:322
 #: templates/admin/substitutes.php:22
 msgid "Substitutes"
 msgstr ""
@@ -350,7 +350,7 @@ msgstr ""
 #: includes/trait-app-layout.php:95
 #: includes/trait-app-layout.php:113
 #: includes/trait-whatsapp.php:213
-#: templates/admin/features.php:431
+#: templates/admin/features.php:432
 #: templates/app/corrections.php:104
 #: templates/app/report-ask-answer.php:158
 msgid "Schedule"
@@ -372,28 +372,29 @@ msgstr ""
 
 #: includes/trait-admin-nav.php:57
 #: includes/trait-admin.php:116
-#: includes/trait-my-approvals.php:259
-#: templates/admin/features.php:197
+#: includes/trait-my-approvals.php:260
+#: templates/admin/features.php:198
 msgid "Advances"
 msgstr ""
 
 #: includes/trait-admin-nav.php:58
 #: includes/trait-admin.php:134
-#: includes/trait-my-approvals.php:259
+#: includes/trait-my-approvals.php:260
 #: includes/trait-system-messages.php:41
-#: templates/admin/features.php:210
+#: templates/admin/features.php:211
 #: templates/admin/hr-letters.php:42
 msgid "HR letters"
 msgstr ""
 
 #: includes/trait-admin-nav.php:59
 #: includes/trait-admin.php:136
-#: templates/admin/features.php:457
+#: templates/admin/features.php:463
 #: templates/admin/leave-files.php:26
 #: templates/admin/leave-files.php:28
 #: templates/admin/leave-holidays.php:26
+#: templates/admin/leave-limits.php:35
 #: templates/admin/leave-return.php:38
-#: templates/admin/leaves.php:34
+#: templates/admin/leaves.php:36
 msgid "Leave attachments"
 msgstr ""
 
@@ -472,7 +473,7 @@ msgid "Roles & permissions"
 msgstr ""
 
 #: includes/trait-admin-nav.php:72
-#: templates/admin/features.php:311
+#: templates/admin/features.php:312
 #: templates/app/my-profile.php:125
 #: templates/app/my-profile.php:128
 msgid "Appearance"
@@ -500,7 +501,7 @@ msgstr ""
 #: includes/trait-admin.php:131
 #: includes/trait-system-health.php:839
 #: includes/trait-system-messages.php:43
-#: templates/admin/features.php:291
+#: templates/admin/features.php:292
 #: templates/admin/system-health.php:43
 msgid "System health"
 msgstr ""
@@ -508,7 +509,7 @@ msgstr ""
 #: includes/trait-admin-nav.php:78
 #: includes/trait-admin.php:132
 #: includes/trait-system-messages.php:45
-#: templates/admin/features.php:316
+#: templates/admin/features.php:317
 #: templates/admin/system-messages.php:75
 msgid "System messages"
 msgstr ""
@@ -536,10 +537,10 @@ msgstr ""
 #: includes/trait-admin-requests.php:197
 #: includes/trait-app-layout.php:95
 #: includes/trait-app-layout.php:113
-#: includes/trait-leave.php:976
-#: includes/trait-my-approvals.php:259
-#: includes/trait-my-approvals.php:383
-#: includes/trait-my-approvals.php:609
+#: includes/trait-leave.php:991
+#: includes/trait-my-approvals.php:260
+#: includes/trait-my-approvals.php:385
+#: includes/trait-my-approvals.php:613
 #: includes/trait-system-messages.php:39
 #: includes/trait-whatsapp.php:213
 #: templates/admin/leave-return.php:101
@@ -560,9 +561,9 @@ msgstr ""
 
 #. translators: %s: number of days
 #: includes/trait-admin-requests.php:197
-#: includes/trait-leave.php:976
-#: includes/trait-leave.php:999
-#: includes/trait-my-approvals.php:383
+#: includes/trait-leave.php:991
+#: includes/trait-leave.php:1015
+#: includes/trait-my-approvals.php:385
 #: templates/app/report-ask-table.php:37
 msgid "Leave cancellation"
 msgstr ""
@@ -571,14 +572,14 @@ msgstr ""
 #: includes/trait-admin-requests.php:327
 #: includes/trait-app-layout.php:95
 #: includes/trait-app-layout.php:113
-#: includes/trait-my-approvals.php:259
-#: includes/trait-my-approvals.php:383
-#: includes/trait-my-approvals.php:615
+#: includes/trait-my-approvals.php:260
+#: includes/trait-my-approvals.php:385
+#: includes/trait-my-approvals.php:619
 #: includes/trait-overtime.php:354
 #: includes/trait-overtime.php:412
 #: includes/trait-overtime.php:415
 #: includes/trait-whatsapp.php:214
-#: templates/app/new-request.php:86
+#: templates/app/new-request.php:88
 #: templates/app/pay.php:62
 #: templates/app/report-ask-table.php:37
 msgid "Overtime"
@@ -586,13 +587,13 @@ msgstr ""
 
 #: includes/trait-admin-requests.php:198
 #: includes/trait-admin-requests.php:327
-#: includes/trait-my-approvals.php:383
-#: includes/trait-my-approvals.php:613
+#: includes/trait-my-approvals.php:385
+#: includes/trait-my-approvals.php:617
 #: includes/trait-overtime.php:387
 #: includes/trait-overtime.php:430
 #: includes/trait-overtime.php:433
 #: includes/trait-whatsapp.php:214
-#: templates/app/new-request.php:71
+#: templates/app/new-request.php:73
 #: templates/app/report-ask-table.php:38
 msgid "Early leave"
 msgstr ""
@@ -600,7 +601,7 @@ msgstr ""
 #. translators: %s: colleague's name
 #: includes/trait-admin-requests.php:198
 #: includes/trait-admin-requests.php:336
-#: includes/trait-my-approvals.php:384
+#: includes/trait-my-approvals.php:386
 #: includes/trait-swap.php:532
 #: includes/trait-swap.php:577
 #: includes/trait-swap.php:582
@@ -616,8 +617,8 @@ msgstr ""
 #: includes/trait-corrections.php:1097
 #: includes/trait-corrections.php:1127
 #: includes/trait-corrections.php:1131
-#: includes/trait-my-approvals.php:384
-#: includes/trait-my-approvals.php:618
+#: includes/trait-my-approvals.php:386
+#: includes/trait-my-approvals.php:622
 #: includes/trait-whatsapp.php:215
 #: templates/app/report-ask-table.php:38
 msgid "Attendance correction"
@@ -626,20 +627,20 @@ msgstr ""
 #: includes/trait-admin-requests.php:199
 #: includes/trait-admin-requests.php:357
 #: includes/trait-hr-letters.php:282
-#: includes/trait-my-approvals.php:384
-#: includes/trait-my-approvals.php:629
-#: templates/app/new-request.php:156
+#: includes/trait-my-approvals.php:386
+#: includes/trait-my-approvals.php:633
+#: templates/app/new-request.php:158
 msgid "HR letter"
 msgstr ""
 
 #: includes/trait-admin-requests.php:199
 #: includes/trait-admin-requests.php:370
 #: includes/trait-face-reset.php:243
-#: includes/trait-my-approvals.php:259
-#: includes/trait-my-approvals.php:385
-#: includes/trait-my-approvals.php:630
-#: includes/trait-my-approvals.php:631
-#: templates/app/new-request.php:127
+#: includes/trait-my-approvals.php:260
+#: includes/trait-my-approvals.php:387
+#: includes/trait-my-approvals.php:634
+#: includes/trait-my-approvals.php:635
+#: templates/app/new-request.php:129
 msgid "Face reset"
 msgstr ""
 
@@ -663,7 +664,7 @@ msgstr ""
 #: includes/trait-corrections.php:699
 #: includes/trait-corrections.php:702
 #: includes/trait-corrections.php:703
-#: includes/trait-frontend.php:687
+#: includes/trait-frontend.php:688
 #: includes/trait-leave-files.php:261
 #: includes/trait-whatsapp-log.php:60
 #: templates/admin/corrections.php:65
@@ -686,7 +687,7 @@ msgstr ""
 #: includes/trait-admin-requests.php:204
 #: includes/trait-corrections.php:593
 #: includes/trait-corrections.php:700
-#: includes/trait-frontend.php:687
+#: includes/trait-frontend.php:688
 #: includes/trait-leave-files.php:261
 #: includes/trait-whatsapp-log.php:60
 #: templates/admin/corrections.php:65
@@ -718,7 +719,7 @@ msgstr ""
 
 #. translators: %d: employee ID
 #: includes/trait-admin-requests.php:205
-#: includes/trait-frontend.php:687
+#: includes/trait-frontend.php:688
 #: includes/trait-hr-letters.php:248
 #: includes/trait-leave-files.php:261
 #: templates/admin/hr-letters.php:37
@@ -740,7 +741,7 @@ msgstr ""
 
 #. translators: %s: employee name
 #: includes/trait-admin-requests.php:249
-#: includes/trait-my-approvals.php:372
+#: includes/trait-my-approvals.php:374
 #: templates/admin/requests-reports.php:41
 #, php-format
 msgid "%s (archived)"
@@ -794,7 +795,7 @@ msgstr ""
 
 #. translators: %s: number of days
 #: includes/trait-admin-requests.php:304
-#: templates/app/leave.php:39
+#: templates/app/leave.php:40
 #, php-format
 msgid "%s day(s)"
 msgstr ""
@@ -853,7 +854,7 @@ msgstr ""
 
 #. translators: %s: the colleague in the swap
 #: includes/trait-admin-requests.php:337
-#: includes/trait-my-approvals.php:405
+#: includes/trait-my-approvals.php:407
 #, php-format
 msgid "with %s"
 msgstr ""
@@ -887,7 +888,7 @@ msgstr ""
 #: includes/trait-hr-letters.php:279
 #: includes/trait-hr-letters.php:283
 #: includes/trait-hr-letters.php:287
-#: includes/trait-my-approvals.php:408
+#: includes/trait-my-approvals.php:410
 #: templates/admin/hr-letters.php:39
 #: templates/admin/hr-letters.php:96
 msgid "Arabic"
@@ -902,7 +903,7 @@ msgstr ""
 #: includes/trait-hr-letters.php:279
 #: includes/trait-hr-letters.php:283
 #: includes/trait-hr-letters.php:287
-#: includes/trait-my-approvals.php:408
+#: includes/trait-my-approvals.php:410
 #: templates/admin/hr-letters.php:39
 #: templates/admin/hr-letters.php:96
 msgid "English"
@@ -955,7 +956,7 @@ msgid "Requests Hub reports are switched off."
 msgstr ""
 
 #: includes/trait-admin-requests.php:399
-#: includes/trait-my-approvals.php:385
+#: includes/trait-my-approvals.php:387
 #: templates/admin/requests-reports.php:54
 #: templates/app/report-ask-table.php:57
 msgid "Request"
@@ -965,8 +966,8 @@ msgstr ""
 #. translators: %d: number of requests
 #: includes/trait-admin-requests.php:399
 #: includes/trait-my-approvals.php:174
-#: includes/trait-my-approvals.php:224
-#: includes/trait-my-approvals.php:372
+#: includes/trait-my-approvals.php:225
+#: includes/trait-my-approvals.php:374
 #: includes/trait-schedule-view.php:94
 #: includes/trait-whatsapp-log.php:224
 #: templates/admin/advances.php:30
@@ -1004,11 +1005,14 @@ msgstr ""
 msgid "Employee"
 msgstr ""
 
+#. translators: 1: a day, 2: people away with this leave, 3: the most allowed, 4: department or "Whole company"
 #. translators: %d: number of requests
 #. translators: %d: people
 #: includes/trait-admin-requests.php:399
 #: includes/trait-announcements.php:800
 #: includes/trait-journey.php:397
+#: includes/trait-leave-limits.php:176
+#: includes/trait-leave-limits.php:211
 #: templates/admin/corrections.php:119
 #: templates/admin/corrections.php:126
 #: templates/admin/org-chart.php:45
@@ -1023,8 +1027,8 @@ msgstr ""
 #: includes/trait-admin-requests.php:399
 #: templates/admin/requests-reports.php:54
 #: templates/admin/system-health.php:80
-#: templates/app/approvals-overdue.php:114
-#: templates/app/approvals.php:94
+#: templates/app/approvals-overdue.php:115
+#: templates/app/approvals.php:95
 #: templates/app/office-minimum-managers.php:30
 #: templates/app/office-minimum.php:27
 #: templates/app/requests-waiting.php:114
@@ -1073,7 +1077,7 @@ msgstr ""
 #: includes/trait-hr-letters.php:281
 #: templates/admin/requests-reports.php:54
 #: templates/admin/system-health.php:39
-#: templates/app/approvals-overdue.php:169
+#: templates/app/approvals-overdue.php:171
 #: templates/app/attendance.php:360
 msgid "Note"
 msgstr ""
@@ -1102,7 +1106,7 @@ msgid "All statuses"
 msgstr ""
 
 #: includes/trait-admin-requests.php:489
-#: includes/trait-leave.php:523
+#: includes/trait-leave.php:536
 msgid "Vacation Approved"
 msgstr ""
 
@@ -1120,7 +1124,7 @@ msgstr ""
 
 #: includes/trait-admin.php:116
 #: templates/admin/advances.php:23
-#: templates/admin/features.php:197
+#: templates/admin/features.php:198
 msgid "Salary advances"
 msgstr ""
 
@@ -1194,7 +1198,7 @@ msgstr ""
 #: includes/trait-frontend.php:247
 #: includes/trait-frontend.php:270
 #: includes/trait-hr-letters.php:157
-#: includes/trait-my-approvals.php:443
+#: includes/trait-my-approvals.php:445
 #: includes/trait-schedule-change.php:72
 #: includes/trait-swap.php:166
 msgid "Write why you reject it, then reject it again."
@@ -1205,7 +1209,7 @@ msgstr ""
 #: includes/trait-frontend.php:247
 #: includes/trait-frontend.php:270
 #: includes/trait-hr-letters.php:158
-#: includes/trait-my-approvals.php:442
+#: includes/trait-my-approvals.php:444
 #: includes/trait-schedule-change.php:73
 #: includes/trait-swap.php:166
 msgid "This request moved to another approval level since you opened the page, so nothing was changed. Open it again to see where it is."
@@ -1224,7 +1228,7 @@ msgstr ""
 #: includes/trait-face-reset.php:255
 #: includes/trait-hr-letters.php:197
 #: includes/trait-hr-letters.php:211
-#: includes/trait-my-approvals.php:637
+#: includes/trait-my-approvals.php:641
 #: includes/trait-occasions.php:213
 #: includes/trait-schedule-change.php:217
 #: includes/trait-substitutes.php:263
@@ -1315,7 +1319,7 @@ msgstr ""
 #. translators: %d: months
 #: includes/trait-advances.php:263
 #: includes/trait-corrections.php:1096
-#: includes/trait-leave.php:975
+#: includes/trait-leave.php:990
 #: includes/trait-overtime.php:353
 #: includes/trait-overtime.php:386
 #: includes/trait-schedule-change.php:289
@@ -1324,16 +1328,16 @@ msgstr ""
 #: templates/admin/corrections.php:170
 #: templates/admin/daily-workers.php:226
 #: templates/admin/daily-workers.php:233
-#: templates/admin/features.php:540
+#: templates/admin/features.php:546
 #: templates/admin/org-chart.php:244
 #: templates/app/correction-sheet.php:54
 #: templates/app/dw-day.php:184
-#: templates/app/leave.php:83
-#: templates/app/leave.php:152
-#: templates/app/new-request.php:62
-#: templates/app/new-request.php:77
-#: templates/app/new-request.php:99
-#: templates/app/new-request.php:141
+#: templates/app/leave.php:86
+#: templates/app/leave.php:156
+#: templates/app/new-request.php:64
+#: templates/app/new-request.php:79
+#: templates/app/new-request.php:101
+#: templates/app/new-request.php:143
 #: templates/app/overtime.php:129
 #: templates/app/substitutes-bar.php:55
 msgid "Reason"
@@ -1344,9 +1348,9 @@ msgstr ""
 #: includes/trait-advances.php:264
 #: includes/trait-advances.php:277
 #: includes/trait-advances.php:280
-#: includes/trait-my-approvals.php:384
-#: includes/trait-my-approvals.php:626
-#: templates/app/new-request.php:137
+#: includes/trait-my-approvals.php:386
+#: includes/trait-my-approvals.php:630
+#: templates/app/new-request.php:139
 msgid "Salary advance"
 msgstr ""
 
@@ -1383,7 +1387,7 @@ msgstr ""
 
 #. translators: %d: months
 #: includes/trait-advances.php:276
-#: includes/trait-my-approvals.php:409
+#: includes/trait-my-approvals.php:411
 #, php-format
 msgid "Over %d month"
 msgid_plural "Over %d months"
@@ -1417,6 +1421,7 @@ msgstr ""
 #: includes/trait-advances.php:383
 #: includes/trait-hr-letters.php:311
 #: includes/trait-journey.php:292
+#: templates/admin/leave-limits.php:32
 #: templates/admin/system-health.php:44
 #: templates/app/whatsapp-card.php:31
 msgid "Saved."
@@ -1903,7 +1908,7 @@ msgid "Everyone"
 msgstr ""
 
 #: includes/trait-announcements.php:209
-#: templates/app/new-request.php:109
+#: templates/app/new-request.php:111
 msgid "Your team"
 msgstr ""
 
@@ -2219,6 +2224,8 @@ msgstr ""
 #: includes/trait-daily-workers.php:1050
 #: includes/trait-journey.php:397
 #: templates/admin/daily-workers.php:137
+#: templates/admin/leave-limits.php:71
+#: templates/admin/leave-limits.php:87
 #: templates/admin/role-grants.php:20
 #: templates/app/dw-day.php:137
 #: templates/app/employees.php:24
@@ -2314,7 +2321,7 @@ msgstr ""
 
 #: includes/trait-app-layout.php:95
 #: includes/trait-app-layout.php:113
-#: templates/admin/features.php:471
+#: templates/admin/features.php:477
 #: templates/app/announcements-top.php:22
 #: templates/app/announcements.php:38
 #: templates/app/announcements.php:54
@@ -2328,7 +2335,7 @@ msgstr ""
 #: includes/trait-journey-tick.php:201
 #: includes/trait-journey-tick.php:240
 #: includes/trait-whatsapp.php:216
-#: templates/admin/features.php:478
+#: templates/admin/features.php:484
 #: templates/app/journey-card.php:23
 #: templates/app/journey-top.php:19
 msgid "Employee journey"
@@ -2773,7 +2780,7 @@ msgstr ""
 #: includes/trait-approvals.php:479
 #: includes/trait-corrections.php:1132
 #: includes/trait-journey.php:256
-#: includes/trait-my-approvals.php:369
+#: includes/trait-my-approvals.php:371
 #: templates/admin/corrections.php:85
 #: templates/admin/substitutes.php:19
 #: templates/app/corrections.php:70
@@ -2817,7 +2824,7 @@ msgstr ""
 
 #. translators: %s: working hours
 #: includes/trait-approvals.php:573
-#: includes/trait-my-approvals.php:221
+#: includes/trait-my-approvals.php:222
 #, php-format
 msgid "Deciding now · waiting %s working hours"
 msgstr ""
@@ -2854,12 +2861,12 @@ msgid "Skipped: nobody to decide it"
 msgstr ""
 
 #: includes/trait-attendance-api.php:36
-#: includes/trait-frontend.php:693
+#: includes/trait-frontend.php:694
 msgid "On Time"
 msgstr ""
 
 #: includes/trait-attendance-api.php:36
-#: includes/trait-frontend.php:693
+#: includes/trait-frontend.php:694
 msgid "Late Arrival"
 msgstr ""
 
@@ -3185,7 +3192,7 @@ msgid "You cannot decide this request."
 msgstr ""
 
 #: includes/trait-corrections.php:640
-#: includes/trait-whatsapp-approvals.php:230
+#: includes/trait-whatsapp-approvals.php:232
 msgid "This request was already decided."
 msgstr ""
 
@@ -3256,7 +3263,7 @@ msgstr ""
 #: templates/app/correction-sheet.php:32
 #: templates/app/dw-day.php:52
 #: templates/app/insights-pulse.php:53
-#: templates/app/new-request.php:111
+#: templates/app/new-request.php:113
 #: templates/app/report-ask-table.php:58
 #: templates/app/report-ask-table.php:118
 #: templates/app/schedule.php:275
@@ -3269,7 +3276,7 @@ msgstr ""
 
 #. translators: %s: a day
 #: includes/trait-corrections.php:1095
-#: includes/trait-leave.php:972
+#: includes/trait-leave.php:987
 #: templates/admin/corrections.php:81
 #: templates/admin/daily-workers.php:233
 #: templates/app/report-ask-table.php:97
@@ -3763,13 +3770,15 @@ msgstr ""
 #: includes/trait-daily-workers.php:1644
 #: includes/trait-daily-workers.php:1645
 #: includes/trait-daily-workers.php:1650
-#: includes/trait-leave.php:969
+#: includes/trait-leave.php:984
 #: includes/trait-schedule-change.php:289
 #: templates/admin/daily-workers.php:61
 #: templates/admin/daily-workers.php:122
 #: templates/admin/daily-workers.php:126
 #: templates/admin/daily-workers.php:188
 #: templates/admin/leave-files.php:37
+#: templates/admin/leave-limits.php:71
+#: templates/admin/leave-limits.php:93
 msgid "Days"
 msgstr ""
 
@@ -3899,10 +3908,10 @@ msgstr ""
 
 #: includes/trait-daily-workers.php:1650
 #: templates/app/attendance.php:360
-#: templates/app/leave.php:149
+#: templates/app/leave.php:153
 #: templates/app/my-profile.php:192
-#: templates/app/new-request.php:74
-#: templates/app/new-request.php:87
+#: templates/app/new-request.php:76
+#: templates/app/new-request.php:89
 #: templates/app/overtime.php:117
 msgid "Date"
 msgstr ""
@@ -4159,93 +4168,93 @@ msgid "Face Reset Approval Required"
 msgstr ""
 
 #: includes/trait-face-reset.php:243
-#: includes/trait-my-approvals.php:411
+#: includes/trait-my-approvals.php:413
 msgid "Register the face again"
 msgstr ""
 
-#: includes/trait-features.php:153
+#: includes/trait-features.php:154
 msgid "A new layout of this page is ready: tabs, search and a Save per section."
 msgstr ""
 
-#: includes/trait-features.php:155
+#: includes/trait-features.php:156
 msgid "Switch to it"
 msgstr ""
 
-#: includes/trait-features.php:215
+#: includes/trait-features.php:216
 msgid "My requests, waiting first: My approvals is off"
 msgstr ""
 
-#: includes/trait-features.php:215
+#: includes/trait-features.php:216
 msgid "My approvals, overdue first: My approvals is off"
 msgstr ""
 
-#: includes/trait-features.php:216
+#: includes/trait-features.php:217
 msgid "HR letters: HR is not set in Approval Workflows"
 msgstr ""
 
-#: includes/trait-features.php:217
+#: includes/trait-features.php:218
 msgid "HR letters: My approvals is off"
 msgstr ""
 
-#: includes/trait-features.php:218
+#: includes/trait-features.php:219
 msgid "Occasions: the occasion has ended"
 msgstr ""
 
-#: includes/trait-features.php:221
+#: includes/trait-features.php:222
 msgid "Office minimum: more managers asked for than there are"
 msgstr ""
 
-#: includes/trait-features.php:222
+#: includes/trait-features.php:223
 msgid "AI on reports: it needs a Gemini key that works"
 msgstr ""
 
-#: includes/trait-features.php:223
+#: includes/trait-features.php:224
 msgid "Leave attachments: private files can be opened by a direct link"
 msgstr ""
 
-#: includes/trait-features.php:224
+#: includes/trait-features.php:225
 msgid "Announcements: private files can be opened by a direct link"
 msgstr ""
 
-#: includes/trait-features.php:226
+#: includes/trait-features.php:227
 msgid "WhatsApp: the number is not connected"
 msgstr ""
 
-#: includes/trait-features.php:227
+#: includes/trait-features.php:228
 msgid "Schedule planner: it needs an active Office and WFH schedule type"
 msgstr ""
 
-#: includes/trait-features.php:229
+#: includes/trait-features.php:230
 msgid "Ramadan: review the dates"
 msgstr ""
 
-#: includes/trait-features.php:230
+#: includes/trait-features.php:231
 msgid "Ramadan: no shift has Ramadan times yet"
 msgstr ""
 
-#: includes/trait-features.php:231
+#: includes/trait-features.php:232
 msgid "Change requests to HR: My approvals is off"
 msgstr ""
 
-#: includes/trait-features.php:234
+#: includes/trait-features.php:235
 msgid "Offline mode stopped: it needs the Offline Screen and Attendance Corrections"
 msgstr ""
 
-#: includes/trait-features.php:316
+#: includes/trait-features.php:318
 msgid "Delete all data when the plugin is deleted?"
 msgstr ""
 
-#: includes/trait-features.php:316
+#: includes/trait-features.php:318
 msgid "Yes, turn it on"
 msgstr ""
 
 #. translators: %d: Sign Outs kept on phones while offline, waiting to be sent
-#: includes/trait-features.php:690
+#: includes/trait-features.php:693
 msgid "Offline mode goes off too."
 msgstr ""
 
 #. translators: %d: Sign Outs kept on phones while offline, waiting to be sent
-#: includes/trait-features.php:690
+#: includes/trait-features.php:693
 #, php-format
 msgid "%d Sign Out waiting from an offline phone is kept as a Sign In attempt."
 msgid_plural "%d Sign Outs waiting from offline phones are kept as Sign In attempts."
@@ -4253,7 +4262,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: phones set up to work offline
-#: includes/trait-features.php:692
+#: includes/trait-features.php:695
 #, php-format
 msgid "%d phone set up stops working offline."
 msgid_plural "%d phones set up stop working offline."
@@ -4261,7 +4270,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: waiting schedule change requests to HR
-#: includes/trait-features.php:695
+#: includes/trait-features.php:698
 #, php-format
 msgid "%d waiting change request to HR is closed and its manager told."
 msgid_plural "%d waiting change requests to HR are closed and their managers told."
@@ -4327,6 +4336,8 @@ msgstr ""
 #: templates/admin/features-tabs.php:55
 #: templates/admin/features-tabs.php:137
 #: templates/admin/hr-letters.php:82
+#: templates/admin/leave-limits.php:102
+#: templates/admin/leaves.php:85
 #: templates/admin/org-chart.php:146
 #: templates/admin/org-chart.php:217
 #: templates/admin/org-chart.php:246
@@ -4343,7 +4354,7 @@ msgstr ""
 #. translators: 1: number of employees, 2: minimum
 #: includes/trait-frontend.php:196
 #: templates/admin/system-health.php:159
-#: templates/app/leave.php:47
+#: templates/app/leave.php:48
 #: templates/app/office-minimum-managers.php:76
 #: templates/app/office-minimum-teams.php:37
 msgid "OK"
@@ -4351,7 +4362,7 @@ msgstr ""
 
 #. translators: %s: day
 #: includes/trait-frontend.php:197
-#: includes/trait-frontend.php:305
+#: includes/trait-frontend.php:306
 #: templates/admin/system-messages.php:124
 #: templates/app/attendance-insights.php:83
 #: templates/app/attendance.php:195
@@ -4364,7 +4375,7 @@ msgstr ""
 #: templates/app/insights-pulse.php:42
 #: templates/app/insights-pulse.php:117
 #: templates/app/layout.php:118
-#: templates/app/leave.php:47
+#: templates/app/leave.php:48
 #: templates/app/my-profile.php:196
 #: templates/app/my-profile.php:215
 #: templates/app/new-request.php:23
@@ -4513,13 +4524,13 @@ msgstr ""
 #: includes/trait-frontend.php:247
 #: includes/trait-frontend.php:252
 #: includes/trait-frontend.php:270
-#: includes/trait-leave.php:750
+#: includes/trait-leave.php:763
 #: includes/trait-overtime.php:286
 msgid "You cannot decide your own request. Another approver must."
 msgstr ""
 
 #: includes/trait-frontend.php:247
-#: includes/trait-leave-view.php:205
+#: includes/trait-leave-view.php:206
 msgid "Overtime Requests are currently disabled."
 msgstr ""
 
@@ -4625,7 +4636,7 @@ msgid "Shift Swap Submitted"
 msgstr ""
 
 #: includes/trait-frontend.php:259
-#: includes/trait-my-approvals.php:505
+#: includes/trait-my-approvals.php:507
 msgid "Your shift swap request has been submitted."
 msgstr ""
 
@@ -4666,12 +4677,12 @@ msgid "This leave ends today, so there are no days left to cancel."
 msgstr ""
 
 #: includes/trait-frontend.php:266
-#: includes/trait-leave.php:417
+#: includes/trait-leave.php:428
 msgid "Pick the day you are back at work: from the first day of the leave (or today) up to its last day."
 msgstr ""
 
 #: includes/trait-frontend.php:266
-#: includes/trait-leave.php:417
+#: includes/trait-leave.php:428
 msgid "No leave day is left from that day on."
 msgstr ""
 
@@ -4717,144 +4728,146 @@ msgstr ""
 
 #: includes/trait-frontend.php:272
 #: includes/trait-frontend.php:273
+#: includes/trait-frontend.php:274
 msgid "Leave Request Not Submitted"
 msgstr ""
 
-#: includes/trait-frontend.php:273
+#: includes/trait-frontend.php:274
+#: includes/trait-leave-limits.php:68
 msgid "Please review the leave details and try again."
 msgstr ""
 
-#: includes/trait-frontend.php:276
+#: includes/trait-frontend.php:277
 msgid "Please select a future date for Early Leave."
 msgstr ""
 
-#: includes/trait-frontend.php:276
-#: templates/app/leave.php:50
+#: includes/trait-frontend.php:277
+#: templates/app/leave.php:51
 msgid "Early Leave is available only on a configured working day."
 msgstr ""
 
-#: includes/trait-frontend.php:276
+#: includes/trait-frontend.php:277
 msgid "Early Leave is available only on an Office workday. It cannot be requested on Work From Home or Leave/Vacation days."
 msgstr ""
 
-#: includes/trait-frontend.php:276
-#: templates/app/leave.php:51
+#: includes/trait-frontend.php:277
+#: templates/app/leave.php:52
 msgid "The requested Early Leave exceeds the maximum duration allowed for one request."
 msgstr ""
 
-#: includes/trait-frontend.php:276
-#: templates/app/leave.php:52
+#: includes/trait-frontend.php:277
+#: templates/app/leave.php:53
 msgid "The requested Early Leave exceeds the remaining monthly allowance."
 msgstr ""
 
-#: includes/trait-frontend.php:276
+#: includes/trait-frontend.php:277
 msgid "We could not submit the Early Leave request. Please try again."
 msgstr ""
 
-#: includes/trait-frontend.php:276
+#: includes/trait-frontend.php:277
 msgid "This request can no longer be approved because the employee is no longer scheduled for an eligible Office workday."
 msgstr ""
 
-#: includes/trait-frontend.php:276
+#: includes/trait-frontend.php:277
 msgid "This request was already decided or withdrawn, so nothing was changed."
 msgstr ""
 
-#: includes/trait-frontend.php:277
-#: templates/app/leave.php:47
+#: includes/trait-frontend.php:278
+#: templates/app/leave.php:48
 msgid "Early Leave Not Available"
 msgstr ""
 
-#: includes/trait-frontend.php:277
+#: includes/trait-frontend.php:278
 msgid "Please review the Early Leave details and try again."
 msgstr ""
 
-#: includes/trait-frontend.php:305
+#: includes/trait-frontend.php:306
 msgid "Preparing the file…"
 msgstr ""
 
-#: includes/trait-frontend.php:305
+#: includes/trait-frontend.php:306
 msgid "Open or save"
 msgstr ""
 
-#: includes/trait-frontend.php:306
+#: includes/trait-frontend.php:307
 msgid "The file could not be prepared. Please try again."
 msgstr ""
 
-#: includes/trait-frontend.php:520
+#: includes/trait-frontend.php:521
 msgid "Task overdue"
 msgstr ""
 
-#: includes/trait-frontend.php:520
+#: includes/trait-frontend.php:521
 msgid "Due today"
 msgstr ""
 
 #. translators: 1: task title, 2: due date
-#: includes/trait-frontend.php:523
+#: includes/trait-frontend.php:524
 #, php-format
 msgid "%1$s was due on %2$s."
 msgstr ""
 
 #. translators: %s: task title
-#: includes/trait-frontend.php:523
+#: includes/trait-frontend.php:524
 #, php-format
 msgid "%s is due today."
 msgstr ""
 
 #. translators: %s: task title
-#: includes/trait-frontend.php:524
+#: includes/trait-frontend.php:525
 msgid "Open Task"
 msgstr ""
 
-#: includes/trait-frontend.php:687
+#: includes/trait-frontend.php:688
 #: templates/app/attendance-insights.php:25
-#: templates/app/leave.php:123
-#: templates/app/leave.php:137
+#: templates/app/leave.php:127
+#: templates/app/leave.php:141
 #: templates/app/presence.php:21
 #: templates/app/schedule.php:54
 msgid "Pending"
 msgstr ""
 
-#: includes/trait-frontend.php:687
+#: includes/trait-frontend.php:688
 #: includes/trait-swap.php:538
 #: templates/app/approvals-overdue.php:48
 #: templates/app/schedule.php:54
 msgid "Accepted"
 msgstr ""
 
-#: includes/trait-frontend.php:687
+#: includes/trait-frontend.php:688
 #: includes/trait-tasks.php:246
 #: templates/app/tasks.php:42
 #: templates/app/tasks.php:105
 msgid "Completed"
 msgstr ""
 
-#: includes/trait-frontend.php:687
+#: includes/trait-frontend.php:688
 #: templates/app/presence.php:21
 #: templates/app/requests-waiting.php:26
 #: templates/app/requests.php:25
 msgid "Expired"
 msgstr ""
 
-#: includes/trait-frontend.php:687
+#: includes/trait-frontend.php:688
 #: templates/app/presence.php:21
 msgid "Verified"
 msgstr ""
 
-#: includes/trait-frontend.php:700
+#: includes/trait-frontend.php:701
 msgid "Attendance tracking is disabled"
 msgstr ""
 
-#: includes/trait-frontend.php:700
+#: includes/trait-frontend.php:701
 msgid "Attendance is not required for your employee profile."
 msgstr ""
 
 #: includes/trait-hr-letters.php:54
-#: includes/trait-my-approvals.php:408
+#: includes/trait-my-approvals.php:410
 #: templates/admin/hr-letters.php:153
 #: templates/app/attendance-insights.php:23
 #: templates/app/insights-pulse.php:36
 #: templates/app/insights-pulse.php:48
-#: templates/app/new-request.php:159
+#: templates/app/new-request.php:161
 #: templates/app/report-ask-table.php:31
 msgid "Other"
 msgstr ""
@@ -5158,7 +5171,7 @@ msgstr ""
 
 #: includes/trait-hr-letters.php:280
 #: templates/admin/hr-letters.php:156
-#: templates/app/new-request.php:162
+#: templates/app/new-request.php:164
 msgid "Addressed to"
 msgstr ""
 
@@ -5187,10 +5200,10 @@ msgstr ""
 #: templates/admin/corrections.php:98
 #: templates/admin/daily-workers.php:242
 #: templates/app/approvals-overdue.php:82
-#: templates/app/approvals.php:107
+#: templates/app/approvals.php:108
 #: templates/app/corrections.php:115
-#: templates/app/leave.php:122
-#: templates/app/leave.php:165
+#: templates/app/leave.php:126
+#: templates/app/leave.php:169
 #: templates/app/overtime.php:92
 #: templates/app/schedule.php:240
 msgid "Approve"
@@ -5201,9 +5214,9 @@ msgstr ""
 #: templates/admin/corrections.php:98
 #: templates/admin/daily-workers.php:242
 #: templates/app/approvals-overdue.php:82
-#: templates/app/approvals.php:107
+#: templates/app/approvals.php:108
 #: templates/app/corrections.php:115
-#: templates/app/leave.php:33
+#: templates/app/leave.php:34
 #: templates/app/overtime.php:92
 #: templates/app/schedule.php:240
 #: templates/app/schedule.php:247
@@ -5673,6 +5686,7 @@ msgid "Noted."
 msgstr ""
 
 #: includes/trait-journey.php:292
+#: templates/admin/leave-limits.php:32
 msgid "Deleted."
 msgstr ""
 
@@ -5838,7 +5852,7 @@ msgid "On time"
 msgstr ""
 
 #: includes/trait-journey.php:397
-#: templates/app/approvals-overdue.php:118
+#: templates/app/approvals-overdue.php:120
 #: templates/app/employees.php:50
 #: templates/app/journey-person.php:81
 #: templates/app/journey-write.php:46
@@ -5881,8 +5895,8 @@ msgstr ""
 
 #. translators: %s: a day
 #: includes/trait-journey.php:420
-#: templates/app/approvals-overdue.php:189
-#: templates/app/approvals.php:121
+#: templates/app/approvals-overdue.php:191
+#: templates/app/approvals.php:122
 #: templates/app/dashboard.php:120
 #: templates/app/journey-next.php:32
 #: templates/app/journey-step.php:31
@@ -5963,70 +5977,71 @@ msgstr ""
 msgid "Stayed"
 msgstr ""
 
-#: includes/trait-leave-admin.php:157
+#: includes/trait-leave-admin.php:165
 msgid "The leave changed since the preview. Check it again."
 msgstr ""
 
-#: includes/trait-leave-admin.php:157
+#: includes/trait-leave-admin.php:165
 msgid "The employee's change was decided meanwhile. Check the leave again."
 msgstr ""
 
-#: includes/trait-leave-admin.php:158
+#: includes/trait-leave-admin.php:166
 msgid "Another leave of this employee is being saved. Try again in a moment."
 msgstr ""
 
-#: includes/trait-leave-admin.php:158
+#: includes/trait-leave-admin.php:166
 #: includes/trait-leave-holidays.php:55
+#: includes/trait-leave-limits.php:289
 #: includes/trait-system-messages.php:59
 msgid "Could not save. Nothing was changed."
 msgstr ""
 
-#: includes/trait-leave-admin.php:159
+#: includes/trait-leave-admin.php:167
 msgid "The leave is no longer approved."
 msgstr ""
 
-#: includes/trait-leave-admin.php:159
+#: includes/trait-leave-admin.php:167
 msgid "This day is no longer a leave day."
 msgstr ""
 
-#: includes/trait-leave-admin.php:159
+#: includes/trait-leave-admin.php:167
 msgid "This day is already leave in the schedule."
 msgstr ""
 
-#: includes/trait-leave-admin.php:222
-#: includes/trait-leave-admin.php:270
+#: includes/trait-leave-admin.php:230
+#: includes/trait-leave-admin.php:278
 msgid "Leave return is off."
 msgstr ""
 
 #. translators: 1: the day back at work, 2: what happened to the leave (a sentence), 3: HR's reason
-#: includes/trait-leave-admin.php:245
+#: includes/trait-leave-admin.php:253
 #, php-format
 msgid "HR recorded that you were back at work on %1$s. %2$s Reason: %3$s"
 msgstr ""
 
 #. translators: 1: leave type, 2: number of days
-#: includes/trait-leave-admin.php:248
+#: includes/trait-leave-admin.php:256
 #, php-format
 msgid "Your %1$s leave was cancelled and %2$s day(s) went back to your balance."
 msgstr ""
 
 #. translators: 1: leave type, 2: new last day, 3: number of days, 4: first day given back
-#: includes/trait-leave-admin.php:250
+#: includes/trait-leave-admin.php:258
 #, php-format
 msgid "Your %1$s leave now ends on %2$s; %3$s day(s) from %4$s on went back to your balance."
 msgstr ""
 
-#: includes/trait-leave-admin.php:251
+#: includes/trait-leave-admin.php:259
 msgid "Your change request was closed because HR recorded your return."
 msgstr ""
 
-#: includes/trait-leave-admin.php:252
-#: includes/trait-leave-admin.php:255
+#: includes/trait-leave-admin.php:260
+#: includes/trait-leave-admin.php:263
 msgid "Back at work recorded"
 msgstr ""
 
 #. translators: 1: employee name, 2: the day back at work, 3: number of days, 4: leave type
-#: includes/trait-leave-admin.php:257
+#: includes/trait-leave-admin.php:265
 #, php-format
 msgid "HR recorded that %1$s was back at work on %2$s: %3$s day(s) of %4$s went back to the balance."
 msgstr ""
@@ -6135,9 +6150,106 @@ msgstr ""
 msgid "Company holidays are not leave days is off."
 msgstr ""
 
+#. translators: %s: a day, e.g. Tuesday 12 January
+#: includes/trait-leave-limits.php:70
+#, php-format
+msgid "%s is full: the most people away on that day has been reached. Choose other days."
+msgstr ""
+
+#. translators: 1: a day, 2: the reason, 3: the closed days
+#: includes/trait-leave-limits.php:73
+#, php-format
+msgid "%1$s is closed for leave: %2$s, %3$s. Choose other days."
+msgstr ""
+
+#. translators: %s: a day
+#: includes/trait-leave-limits.php:74
+#, php-format
+msgid "%s is closed for leave. Choose other days."
+msgstr ""
+
+#: includes/trait-leave-limits.php:156
+#: includes/trait-leave.php:939
+#: includes/trait-leave.php:989
+msgid "Others in the department away"
+msgstr ""
+
+#. translators: 1: a day, 2: people away with this leave, 3: the most allowed, 4: department or "Whole company"
+#: includes/trait-leave-limits.php:176
+#: includes/trait-leave-limits.php:211
+#: includes/trait-leave-limits.php:254
+#: templates/admin/leave-limits.php:88
+#: templates/app/leave-away.php:21
+msgid "Whole company"
+msgstr ""
+
+#: includes/trait-leave-limits.php:195
+msgid "The days changed while you were saving. Please try again."
+msgstr ""
+
+#. translators: 1: a day, 2: the reason
+#: includes/trait-leave-limits.php:210
+#, php-format
+msgid "%1$s: closed for leave (%2$s)"
+msgstr ""
+
+#. translators: 1: a day, 2: people away with this leave, 3: the most allowed, 4: department or "Whole company"
+#: includes/trait-leave-limits.php:211
+#, php-format
+msgid "%1$s: %2$d away, %3$d allowed (%4$s)"
+msgstr ""
+
+#: includes/trait-leave-limits.php:266
+#: templates/admin/leave-limits.php:30
+msgid "Archived department"
+msgstr ""
+
+#: includes/trait-leave-limits.php:277
+#: templates/admin/leave-limits.php:91
+msgid "All year"
+msgstr ""
+
+#. translators: 1: first day, 2: last day, e.g. 1 March, 31 March
+#: includes/trait-leave-limits.php:280
+#, php-format
+msgid "%1$s – %2$s, every year"
+msgstr ""
+
+#: includes/trait-leave-limits.php:284
+msgid "Choose a department or the whole company."
+msgstr ""
+
+#: includes/trait-leave-limits.php:284
+msgid "Write how many people may be away: 1 or more, or a share from 1 to 100%."
+msgstr ""
+
+#: includes/trait-leave-limits.php:285
+msgid "Choose the first and the last day, in that order."
+msgstr ""
+
+#: includes/trait-leave-limits.php:285
+msgid "Days that come back every year must be shorter than a year."
+msgstr ""
+
+#: includes/trait-leave-limits.php:286
+msgid "Write why the days are closed: people see it."
+msgstr ""
+
+#: includes/trait-leave-limits.php:286
+msgid "Choose at least one leave type from the list."
+msgstr ""
+
+#: includes/trait-leave-limits.php:287
+msgid "Someone changed or deleted this meanwhile. The list shows it as it is now; please change it again."
+msgstr ""
+
+#: includes/trait-leave-limits.php:288
+msgid "There are already 100 limits and closed days. Delete one first."
+msgstr ""
+
 #. translators: 1: hours, 2: minutes
 #: includes/trait-leave-view.php:19
-#: templates/app/new-request.php:83
+#: templates/app/new-request.php:85
 #: templates/app/overtime.php:53
 #, php-format
 msgid "%1$d h %2$d min"
@@ -6146,54 +6258,54 @@ msgstr ""
 #. translators: %d: hours
 #: includes/trait-leave-view.php:21
 #: includes/trait-system-health.php:785
-#: templates/app/new-request.php:83
+#: templates/app/new-request.php:85
 #: templates/app/overtime.php:51
 #, php-format
 msgid "%d h"
 msgstr ""
 
 #. translators: 1: max hours per request, 2: monthly allowance in hours, 3: remaining hours
-#: includes/trait-leave-view.php:196
+#: includes/trait-leave-view.php:197
 #, php-format
 msgid "Available only on Office workdays · Maximum per request: %1$s hours · Monthly allowance: %2$s hours · Remaining this month: %3$s hours."
 msgstr ""
 
-#: includes/trait-leave.php:416
+#: includes/trait-leave.php:427
 msgid "Only an approved leave can be changed."
 msgstr ""
 
-#: includes/trait-leave.php:416
+#: includes/trait-leave.php:427
 msgid "A change of this leave is already waiting."
 msgstr ""
 
-#: includes/trait-leave.php:418
+#: includes/trait-leave.php:429
 msgid "The payroll of those days is closed, so they stay leave."
 msgstr ""
 
-#: includes/trait-leave.php:418
+#: includes/trait-leave.php:429
 msgid "Write the reason."
 msgstr ""
 
-#: includes/trait-leave.php:419
+#: includes/trait-leave.php:430
 msgid "You cannot record a return on your own leave. Another HR person must."
 msgstr ""
 
-#: includes/trait-leave.php:419
+#: includes/trait-leave.php:430
 msgid "No leave day is left to return."
 msgstr ""
 
-#: includes/trait-leave.php:420
+#: includes/trait-leave.php:431
 msgid "The leave could not be changed."
 msgstr ""
 
 #. translators: 1: employee name, 2: number of days, 3: leave type, 4: first day, 5: last day
-#: includes/trait-leave.php:500
+#: includes/trait-leave.php:512
 #, php-format
 msgid "%1$s requested %2$s day(s) of %3$s from %4$s to %5$s. Approval is required."
 msgstr ""
 
 #. translators: %d: number of files
-#: includes/trait-leave.php:502
+#: includes/trait-leave.php:515
 #, php-format
 msgid "%d file attached."
 msgid_plural "%d files attached."
@@ -6201,167 +6313,162 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: leave type, 2: first day, 3: last day
-#: includes/trait-leave.php:525
-#: includes/trait-leave.php:609
-#: includes/trait-leave.php:878
+#: includes/trait-leave.php:538
+#: includes/trait-leave.php:622
+#: includes/trait-leave.php:891
 #, php-format
 msgid "Your %1$s request from %2$s to %3$s has been approved."
 msgstr ""
 
-#: includes/trait-leave.php:527
-#: includes/trait-leave.php:618
-#: includes/trait-leave.php:888
+#: includes/trait-leave.php:540
+#: includes/trait-leave.php:631
+#: includes/trait-leave.php:901
 msgid "Vacation Request"
 msgstr ""
 
-#: includes/trait-leave.php:543
+#: includes/trait-leave.php:556
 msgid "Leave Request"
 msgstr ""
 
 #. translators: 1: leave type, 2: first day, 3: last day
-#: includes/trait-leave.php:611
-#: includes/trait-leave.php:880
+#: includes/trait-leave.php:624
+#: includes/trait-leave.php:893
 #, php-format
 msgid "Your %1$s request from %2$s to %3$s has been rejected."
 msgstr ""
 
-#: includes/trait-leave.php:613
-#: includes/trait-leave.php:876
+#: includes/trait-leave.php:626
+#: includes/trait-leave.php:889
 msgid "Leave Approved"
 msgstr ""
 
-#: includes/trait-leave.php:613
-#: includes/trait-leave.php:876
+#: includes/trait-leave.php:626
+#: includes/trait-leave.php:889
 msgid "Leave Rejected"
 msgstr ""
 
 #. translators: 1: employee name, 2: leave type, 3: first day, 4: last day
-#: includes/trait-leave.php:620
+#: includes/trait-leave.php:633
 #, php-format
 msgid "%1$s %2$s request from %3$s to %4$s is waiting for your approval."
 msgstr ""
 
-#: includes/trait-leave.php:676
-#: includes/trait-leave.php:731
-#: includes/trait-leave.php:820
-#: includes/trait-leave.php:885
+#: includes/trait-leave.php:689
+#: includes/trait-leave.php:744
+#: includes/trait-leave.php:833
+#: includes/trait-leave.php:898
 msgid "Vacation Cancellation Request"
 msgstr ""
 
 #. translators: 1: employee name, 2: the day back at work, 3: last day
-#: includes/trait-leave.php:678
-#: includes/trait-leave.php:692
-#: includes/trait-leave.php:730
+#: includes/trait-leave.php:691
+#: includes/trait-leave.php:705
+#: includes/trait-leave.php:743
 #, php-format
 msgid "%1$s is back at work on %2$s and asks to cancel %2$s to %3$s. Approval is required."
 msgstr ""
 
 #. translators: 1: employee name, 2: first day, 3: last day
-#: includes/trait-leave.php:680
+#: includes/trait-leave.php:693
 #, php-format
 msgid "%1$s requested cancellation of %2$s to %3$s. Approval is required."
 msgstr ""
 
-#: includes/trait-leave.php:690
-#: includes/trait-leave.php:734
+#: includes/trait-leave.php:703
+#: includes/trait-leave.php:747
 msgid "Leave Cancellation Request"
 msgstr ""
 
 #. translators: 1: employee name, 2: first day, 3: last day
-#: includes/trait-leave.php:694
+#: includes/trait-leave.php:707
 #, php-format
 msgid "%1$s asked to cancel %2$s to %3$s. Approval is required."
 msgstr ""
 
 #. translators: 1: employee name, 2: first day, 3: last day
-#: includes/trait-leave.php:728
+#: includes/trait-leave.php:741
 #, php-format
 msgid "%1$s asked to cancel %2$s to %3$s (all of it). Approval is required."
 msgstr ""
 
 #. translators: %s: leave type
-#: includes/trait-leave.php:809
+#: includes/trait-leave.php:822
 #, php-format
 msgid "Your %s leave was cancelled and the previous schedule was restored."
 msgstr ""
 
 #. translators: %s: leave type
-#: includes/trait-leave.php:811
+#: includes/trait-leave.php:824
 #, php-format
 msgid "Your %s leave cancellation request was rejected."
 msgstr ""
 
 #. translators: 1: leave type, 2: new last day, 3: first day given back
-#: includes/trait-leave.php:813
+#: includes/trait-leave.php:826
 #, php-format
 msgid "Your %1$s leave now ends on %2$s; the days from %3$s on went back to your balance and schedule."
 msgstr ""
 
 #. translators: %s: leave type
-#: includes/trait-leave.php:814
+#: includes/trait-leave.php:827
 #, php-format
 msgid "Your %s leave had ended before the cancellation was decided, so nothing changed."
 msgstr ""
 
 #. translators: %s: leave type
-#: includes/trait-leave.php:815
+#: includes/trait-leave.php:828
 #, php-format
 msgid "The days of your %s leave you asked to cancel are in a closed payroll month, so they stay leave."
 msgstr ""
 
 #. translators: %s: leave type
-#: includes/trait-leave.php:816
+#: includes/trait-leave.php:829
 msgid "Days in a closed payroll month stay leave."
 msgstr ""
 
-#: includes/trait-leave.php:817
+#: includes/trait-leave.php:830
 msgid "Leave Cancelled"
 msgstr ""
 
-#: includes/trait-leave.php:817
+#: includes/trait-leave.php:830
 msgid "Leave Cancellation Rejected"
 msgstr ""
 
 #. translators: %s: leave type
-#: includes/trait-leave.php:822
+#: includes/trait-leave.php:835
 #, php-format
 msgid "Your %s leave cancellation is waiting for your approval."
 msgstr ""
 
 #. translators: %s: employee name
-#: includes/trait-leave.php:887
+#: includes/trait-leave.php:900
 #, php-format
 msgid "%s vacation cancellation is waiting for your approval."
 msgstr ""
 
 #. translators: 1: employee name, 2: leave type
-#: includes/trait-leave.php:890
+#: includes/trait-leave.php:903
 #, php-format
 msgid "%1$s %2$s request is waiting for your approval."
 msgstr ""
 
-#: includes/trait-leave.php:926
-#: includes/trait-leave.php:974
-msgid "Others in the department away"
-msgstr ""
-
-#: includes/trait-leave.php:969
+#: includes/trait-leave.php:984
 #: templates/admin/daily-workers.php:259
 msgid "Dates"
 msgstr ""
 
-#: includes/trait-leave.php:970
+#: includes/trait-leave.php:985
 #: templates/admin/leave-return.php:58
 msgid "Back at work on"
 msgstr ""
 
-#: includes/trait-leave.php:970
+#: includes/trait-leave.php:985
 msgid "Cancelled from"
 msgstr ""
 
 #. translators: %s: number of days
-#: includes/trait-leave.php:970
-#: includes/trait-leave.php:998
+#: includes/trait-leave.php:985
+#: includes/trait-leave.php:1014
 #, php-format
 msgid "%s day back"
 msgid_plural "%s days back"
@@ -6369,39 +6476,39 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of days
-#: includes/trait-leave.php:971
+#: includes/trait-leave.php:986
 msgid "Payroll closed"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-leave.php:971
+#: includes/trait-leave.php:986
 #, php-format
 msgid "The days up to %s stay leave: their payroll month is closed."
 msgstr ""
 
 #. translators: %d: how many times the leave was changed
-#: includes/trait-leave.php:972
-#: includes/trait-leave.php:993
+#: includes/trait-leave.php:987
+#: includes/trait-leave.php:1009
 #, php-format
 msgid "Change %d of this leave"
 msgstr ""
 
 #. translators: %d: how many times the leave was changed
-#: includes/trait-leave.php:973
+#: includes/trait-leave.php:988
 msgid "Balance after cancelling"
 msgstr ""
 
 #. translators: %d: how many times the leave was changed
-#: includes/trait-leave.php:973
+#: includes/trait-leave.php:988
 msgid "Balance after"
 msgstr ""
 
-#: includes/trait-leave.php:992
+#: includes/trait-leave.php:1008
 msgid "Payroll closed for some of the days"
 msgstr ""
 
 #. translators: %s: number of people
-#: includes/trait-leave.php:994
+#: includes/trait-leave.php:1010
 #, php-format
 msgid "%s other away"
 msgid_plural "%s others away"
@@ -6409,7 +6516,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of days
-#: includes/trait-leave.php:995
+#: includes/trait-leave.php:1011
 #, php-format
 msgid "%s day left after"
 msgid_plural "%s days left after"
@@ -6418,124 +6525,124 @@ msgstr[1] ""
 
 #. translators: %s: a day
 #. translators: %s: time
-#: includes/trait-leave.php:999
+#: includes/trait-leave.php:1015
 #: templates/app/insights-pulse-today.php:83
 #, php-format
 msgid "from %s"
 msgstr ""
 
-#: includes/trait-leave.php:1024
+#: includes/trait-leave.php:1040
 msgid "Anyone who can manage settings"
 msgstr ""
 
-#: includes/trait-leave.php:1025
+#: includes/trait-leave.php:1041
 msgid "Asked while leave approvals were off, so it has no levels: the administrators decide it"
 msgstr ""
 
-#: includes/trait-leave.php:1025
+#: includes/trait-leave.php:1041
 msgid "Leave approvals are off, so the cancellation is decided as before"
 msgstr ""
 
-#: includes/trait-leave.php:1025
+#: includes/trait-leave.php:1041
 msgid "Leave approvals are off, so it is decided as before"
 msgstr ""
 
-#: includes/trait-leave.php:1050
-#: includes/trait-leave.php:1061
+#: includes/trait-leave.php:1066
+#: includes/trait-leave.php:1077
 msgid "Cancellation asked"
 msgstr ""
 
-#: includes/trait-leave.php:1051
-#: includes/trait-leave.php:1085
+#: includes/trait-leave.php:1067
+#: includes/trait-leave.php:1101
 msgid "Cancellation waiting"
 msgstr ""
 
-#: includes/trait-leave.php:1061
+#: includes/trait-leave.php:1077
 msgid "Shortened at your request"
 msgstr ""
 
-#: includes/trait-leave.php:1061
+#: includes/trait-leave.php:1077
 msgid "Cancelled at your request"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-leave.php:1064
+#: includes/trait-leave.php:1080
 #, php-format
 msgid "Back at work on %s: the days from then on are cancelled once it is approved; until then the leave stands."
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-leave.php:1065
+#: includes/trait-leave.php:1081
 msgid "The leave stands until the cancellation is approved."
 msgstr ""
 
-#: includes/trait-leave.php:1066
+#: includes/trait-leave.php:1082
 msgid "Cancelling it was refused, so it cannot be asked again."
 msgstr ""
 
-#: includes/trait-leave.php:1067
+#: includes/trait-leave.php:1083
 msgid "You withdrew the cancellation, so the leave stands."
 msgstr ""
 
-#: includes/trait-leave.php:1068
+#: includes/trait-leave.php:1084
 msgid "It was decided after the leave had ended, so nothing was cancelled."
 msgstr ""
 
-#: includes/trait-leave.php:1069
+#: includes/trait-leave.php:1085
 msgid "The cancellation was approved after the leave started: the days from that day on were cancelled and went back to your balance."
 msgstr ""
 
-#: includes/trait-leave.php:1070
+#: includes/trait-leave.php:1086
 msgid "It has started, so it can no longer be cancelled."
 msgstr ""
 
 #. translators: %s: number of days
-#: includes/trait-leave.php:1071
+#: includes/trait-leave.php:1087
 #, php-format
 msgid "%s day went back to your balance."
 msgid_plural "%s days went back to your balance."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-leave.php:1077
+#: includes/trait-leave.php:1093
 msgid "Back at work, recorded by HR"
 msgstr ""
 
 #. translators: 1: a day, 2: number of days, 3: the reason HR wrote
-#: includes/trait-leave.php:1078
+#: includes/trait-leave.php:1094
 #, php-format
 msgid "HR recorded that you were back at work on %1$s: %2$s day(s) went back to your balance. Reason: %3$s"
 msgstr ""
 
 #. translators: 1: a day, 2: number of days, 3: the reason HR wrote
-#: includes/trait-leave.php:1079
+#: includes/trait-leave.php:1095
 msgid "Cancelling it was refused. You can ask again."
 msgstr ""
 
 #. translators: 1: a day, 2: number of days, 3: the reason HR wrote
-#: includes/trait-leave.php:1079
+#: includes/trait-leave.php:1095
 msgid "Cancelling it was refused."
 msgstr ""
 
-#: includes/trait-leave.php:1080
+#: includes/trait-leave.php:1096
 msgid "You withdrew the change, so the leave stands. You can ask again."
 msgstr ""
 
-#: includes/trait-leave.php:1081
+#: includes/trait-leave.php:1097
 msgid "Shortened at your request: the days from then on went back to your balance. You can change it again."
 msgstr ""
 
-#: includes/trait-leave.php:1082
+#: includes/trait-leave.php:1098
 msgid "Days in a closed payroll month stayed leave."
 msgstr ""
 
 #. translators: %s: working hours
-#: includes/trait-my-approvals.php:221
+#: includes/trait-my-approvals.php:222
 msgid "Deciding now"
 msgstr ""
 
 #. translators: %d: number of requests
-#: includes/trait-my-approvals.php:254
+#: includes/trait-my-approvals.php:255
 #, php-format
 msgid "All your approvals in one place · %d waiting"
 msgid_plural "All your approvals in one place · %d waiting"
@@ -6543,23 +6650,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of requests
-#: includes/trait-my-approvals.php:254
+#: includes/trait-my-approvals.php:255
 msgid "All your approvals in one place"
 msgstr ""
 
-#: includes/trait-my-approvals.php:259
+#: includes/trait-my-approvals.php:260
 msgid "Swaps"
 msgstr ""
 
-#: includes/trait-my-approvals.php:259
+#: includes/trait-my-approvals.php:260
 msgid "Schedule changes"
 msgstr ""
 
-#: includes/trait-my-approvals.php:374
+#: includes/trait-my-approvals.php:376
 msgid "Your substitute"
 msgstr ""
 
-#: includes/trait-my-approvals.php:385
+#: includes/trait-my-approvals.php:387
 #: includes/trait-schedule-change.php:296
 #: includes/trait-schedule-change.php:357
 #: templates/app/report-ask-table.php:39
@@ -6567,7 +6674,7 @@ msgid "Schedule change"
 msgstr ""
 
 #. translators: %d: number of requests
-#: includes/trait-my-approvals.php:424
+#: includes/trait-my-approvals.php:426
 #, php-format
 msgid "%d request approved."
 msgid_plural "%d requests approved."
@@ -6575,127 +6682,127 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of requests
-#: includes/trait-my-approvals.php:425
+#: includes/trait-my-approvals.php:427
 #, php-format
 msgid "%d could not be approved: open it to see why."
 msgid_plural "%d could not be approved: open them to see why."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-my-approvals.php:428
+#: includes/trait-my-approvals.php:430
 msgid "The advance was decided."
 msgstr ""
 
-#: includes/trait-my-approvals.php:430
+#: includes/trait-my-approvals.php:432
 msgid "The letter request was decided."
 msgstr ""
 
-#: includes/trait-my-approvals.php:433
+#: includes/trait-my-approvals.php:435
 msgid "The leave request was rejected, and the employee was told."
 msgstr ""
 
-#: includes/trait-my-approvals.php:435
+#: includes/trait-my-approvals.php:437
 msgid "You accepted: both schedules are updated."
 msgstr ""
 
-#: includes/trait-my-approvals.php:435
+#: includes/trait-my-approvals.php:437
 msgid "You accepted. It now goes to the approver."
 msgstr ""
 
-#: includes/trait-my-approvals.php:436
+#: includes/trait-my-approvals.php:438
 #: includes/trait-swap.php:163
 msgid "The swap was approved and both schedules were updated."
 msgstr ""
 
-#: includes/trait-my-approvals.php:437
+#: includes/trait-my-approvals.php:439
 msgid "Rejected, and they were told."
 msgstr ""
 
-#: includes/trait-my-approvals.php:438
+#: includes/trait-my-approvals.php:440
 msgid "The shift swap was updated."
 msgstr ""
 
-#: includes/trait-my-approvals.php:444
-#: includes/trait-my-approvals.php:445
+#: includes/trait-my-approvals.php:446
+#: includes/trait-my-approvals.php:447
 msgid "This swap is no longer waiting: it was withdrawn or already answered."
 msgstr ""
 
-#: includes/trait-my-approvals.php:446
+#: includes/trait-my-approvals.php:448
 #: includes/trait-swap.php:166
 msgid "The schedule changed after the swap request was created, so it can no longer be accepted."
 msgstr ""
 
-#: includes/trait-my-approvals.php:447
+#: includes/trait-my-approvals.php:449
 #: includes/trait-swap.php:166
 msgid "This day has already passed, so it can no longer be swapped."
 msgstr ""
 
-#: includes/trait-my-approvals.php:449
+#: includes/trait-my-approvals.php:451
 msgid "The shift swap could not be decided. Try again."
 msgstr ""
 
-#: includes/trait-my-approvals.php:457
+#: includes/trait-my-approvals.php:459
 msgid "This swap request is no longer waiting for your answer: it was withdrawn."
 msgstr ""
 
-#: includes/trait-my-approvals.php:458
+#: includes/trait-my-approvals.php:460
 msgid "This swap request is no longer waiting for your answer: it was already answered."
 msgstr ""
 
-#: includes/trait-my-approvals.php:459
+#: includes/trait-my-approvals.php:461
 msgid "This swap request is no longer waiting for your answer: its day has passed."
 msgstr ""
 
-#: includes/trait-my-approvals.php:501
+#: includes/trait-my-approvals.php:503
 msgid "Advance asked. You will be told when it is decided."
 msgstr ""
 
-#: includes/trait-my-approvals.php:503
+#: includes/trait-my-approvals.php:505
 msgid "Your letter is ready. Download it below."
 msgstr ""
 
-#: includes/trait-my-approvals.php:503
+#: includes/trait-my-approvals.php:505
 msgid "Letter asked. You will be told when it is decided."
 msgstr ""
 
-#: includes/trait-my-approvals.php:507
+#: includes/trait-my-approvals.php:509
 msgid "Face reset asked. Your current face is used until it is approved."
 msgstr ""
 
-#: includes/trait-my-approvals.php:507
+#: includes/trait-my-approvals.php:509
 msgid "Withdrawn. Nobody needs to decide it any more."
 msgstr ""
 
-#: includes/trait-my-approvals.php:508
+#: includes/trait-my-approvals.php:510
 msgid "The face reset could not be asked. Register your face first on the Sign In page."
 msgstr ""
 
-#: includes/trait-my-approvals.php:508
+#: includes/trait-my-approvals.php:510
 msgid "It was already decided, so it can no longer be withdrawn."
 msgstr ""
 
-#: includes/trait-my-approvals.php:508
+#: includes/trait-my-approvals.php:510
 msgid "It could not be withdrawn. Try again."
 msgstr ""
 
 #. translators: 1: days left, 2: leave type
-#: includes/trait-my-approvals.php:608
+#: includes/trait-my-approvals.php:612
 #, php-format
 msgid "%1$s %2$s left"
 msgstr ""
 
 #. translators: %s: hours
-#: includes/trait-my-approvals.php:613
+#: includes/trait-my-approvals.php:617
 #, php-format
 msgid "%s h left this month"
 msgstr ""
 
-#: includes/trait-my-approvals.php:615
+#: includes/trait-my-approvals.php:619
 msgid "Before or after work"
 msgstr ""
 
 #. translators: %d: requests left
-#: includes/trait-my-approvals.php:618
+#: includes/trait-my-approvals.php:622
 #, php-format
 msgid "%d left this month"
 msgid_plural "%d left this month"
@@ -6703,49 +6810,49 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: requests left
-#: includes/trait-my-approvals.php:618
+#: includes/trait-my-approvals.php:622
 msgid "A missing or wrong Sign In or Out"
 msgstr ""
 
 #. translators: %s: the colleague's schedule that day
-#: includes/trait-my-approvals.php:622
-#: templates/app/new-request.php:110
+#: includes/trait-my-approvals.php:626
+#: templates/app/new-request.php:112
 msgid "Swap with a colleague"
 msgstr ""
 
-#: includes/trait-my-approvals.php:622
+#: includes/trait-my-approvals.php:626
 msgid "An office day for a home day"
 msgstr ""
 
-#: includes/trait-my-approvals.php:622
+#: includes/trait-my-approvals.php:626
 msgid "You are not in a department yet"
 msgstr ""
 
-#: includes/trait-my-approvals.php:622
+#: includes/trait-my-approvals.php:626
 msgid "No office or home days in the next two weeks"
 msgstr ""
 
-#: includes/trait-my-approvals.php:622
+#: includes/trait-my-approvals.php:626
 msgid "Nobody else in your department"
 msgstr ""
 
 #. translators: 1: limit, 2: most instalments
-#: includes/trait-my-approvals.php:626
-#: templates/app/new-request.php:139
+#: includes/trait-my-approvals.php:630
+#: templates/app/new-request.php:141
 #, php-format
 msgid "Up to %1$s · back over up to %2$d months"
 msgstr ""
 
-#: includes/trait-my-approvals.php:630
+#: includes/trait-my-approvals.php:634
 msgid "If your face is not recognised"
 msgstr ""
 
-#: includes/trait-my-approvals.php:631
+#: includes/trait-my-approvals.php:635
 msgid "Already asked, waiting"
 msgstr ""
 
 #: includes/trait-notifications.php:404
-#: templates/app/approvals-overdue.php:105
+#: templates/app/approvals-overdue.php:106
 msgid "Just now"
 msgstr ""
 
@@ -6901,7 +7008,7 @@ msgstr ""
 #. translators: %s: department name
 #. translators: %s: department
 #: includes/trait-office-minimum.php:187
-#: templates/admin/features.php:345
+#: templates/admin/features.php:346
 #: templates/admin/roles.php:40
 #: templates/app/ai-summary-card.php:35
 #: templates/app/office-minimum-scope.php:12
@@ -7717,7 +7824,7 @@ msgstr ""
 #. translators: %d: number of days
 #. translators: %d: days
 #: includes/trait-privacy.php:77
-#: templates/admin/features.php:297
+#: templates/admin/features.php:298
 #, php-format
 msgid "%d days"
 msgstr ""
@@ -8411,7 +8518,7 @@ msgid "Another request on this draft is still running. Try again in a moment."
 msgstr ""
 
 #: includes/trait-schedule-planner.php:299
-#: templates/admin/features.php:489
+#: templates/admin/features.php:495
 #: templates/app/planner.php:30
 msgid "The planner needs an active Office and WFH schedule type."
 msgstr ""
@@ -8562,12 +8669,12 @@ msgstr ""
 msgid "%1$d day(s) went back to your balance: your %2$s leave (%3$s – %4$s) was charged for company holidays (%5$s). It now counts %6$s day(s)."
 msgstr ""
 
-#: includes/trait-services.php:426
+#: includes/trait-services.php:441
 msgid "You did not sign out today"
 msgstr ""
 
 #. translators: %s: time
-#: includes/trait-services.php:428
+#: includes/trait-services.php:443
 #, php-format
 msgid "You signed in at %s. If you have left, request a correction with the time you left."
 msgstr ""
@@ -8989,8 +9096,8 @@ msgstr ""
 #: templates/app/dashboard.php:152
 #: templates/app/insights-pulse.php:35
 #: templates/app/insights-pulse.php:47
-#: templates/app/new-request.php:109
-#: templates/app/new-request.php:112
+#: templates/app/new-request.php:111
+#: templates/app/new-request.php:114
 #: templates/app/planner-prefs.php:11
 #: templates/app/report-ask-table.php:30
 #: templates/app/report-ask-table.php:32
@@ -9003,8 +9110,8 @@ msgstr ""
 #: templates/app/dashboard.php:152
 #: templates/app/insights-pulse.php:35
 #: templates/app/insights-pulse.php:47
-#: templates/app/new-request.php:109
-#: templates/app/new-request.php:112
+#: templates/app/new-request.php:111
+#: templates/app/new-request.php:114
 #: templates/app/planner.php:56
 msgid "WFH"
 msgstr ""
@@ -9579,7 +9686,7 @@ msgid "High"
 msgstr ""
 
 #: includes/trait-tasks.php:247
-#: templates/admin/features.php:583
+#: templates/admin/features.php:589
 #: templates/app/tasks.php:41
 msgid "Normal"
 msgstr ""
@@ -9592,7 +9699,7 @@ msgstr ""
 #. translators: 1: date and time, 2: first day of the week
 #. translators: %s: date and time
 #: includes/trait-week-lock.php:97
-#: templates/admin/features.php:514
+#: templates/admin/features.php:520
 #: templates/app/schedule.php:93
 msgid "D j M, g:i A"
 msgstr ""
@@ -9628,8 +9735,16 @@ msgstr[1] ""
 msgid "the office minimum would not be met"
 msgstr ""
 
-#. translators: %d: people
 #: includes/trait-whatsapp-approvals.php:128
+msgid "more people on leave than the limit"
+msgstr ""
+
+#: includes/trait-whatsapp-approvals.php:129
+msgid "the days are closed for leave now"
+msgstr ""
+
+#. translators: %d: people
+#: includes/trait-whatsapp-approvals.php:130
 #, php-format
 msgid "%d other in the department away"
 msgid_plural "%d others in the department away"
@@ -9637,106 +9752,106 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: what else to look at
-#: includes/trait-whatsapp-approvals.php:130
+#: includes/trait-whatsapp-approvals.php:132
 #, php-format
 msgid "(%s: open the app to see.)"
 msgstr ""
 
 #. translators: %s: day and time
-#: includes/trait-whatsapp-approvals.php:132
+#: includes/trait-whatsapp-approvals.php:134
 #, php-format
 msgid "Swipe-reply to this message: 1 to approve, or 2 and the reason to reject. Valid until %s."
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:134
-#: includes/trait-whatsapp-approvals.php:240
+#: includes/trait-whatsapp-approvals.php:136
+#: includes/trait-whatsapp-approvals.php:242
 #: includes/trait-whatsapp.php:216
 msgid "Leave approval"
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:134
+#: includes/trait-whatsapp-approvals.php:136
 #: includes/trait-whatsapp.php:243
 #: includes/trait-whatsapp.php:563
 msgid "Open:"
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:187
+#: includes/trait-whatsapp-approvals.php:189
 msgid "You approved a leave from WhatsApp"
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:187
+#: includes/trait-whatsapp-approvals.php:189
 msgid "You rejected a leave from WhatsApp"
 msgstr ""
 
 #. translators: 1: employee, 2: dates
-#: includes/trait-whatsapp-approvals.php:189
+#: includes/trait-whatsapp-approvals.php:191
 #, php-format
 msgid "%1$s · %2$s. If this was not you, turn off approving from WhatsApp on My Profile and tell your administrator."
 msgstr ""
 
 #. translators: 1: employee, 2: dates
-#: includes/trait-whatsapp-approvals.php:224
+#: includes/trait-whatsapp-approvals.php:226
 #, php-format
 msgid "Done: %1$s's leave (%2$s) is approved."
 msgstr ""
 
 #. translators: 1: employee, 2: dates
-#: includes/trait-whatsapp-approvals.php:224
+#: includes/trait-whatsapp-approvals.php:226
 msgid "Done: approved."
 msgstr ""
 
 #. translators: %s: employee
-#: includes/trait-whatsapp-approvals.php:226
+#: includes/trait-whatsapp-approvals.php:228
 #, php-format
 msgid "Done: rejected. %s is told."
 msgstr ""
 
 #. translators: %s: employee
-#: includes/trait-whatsapp-approvals.php:226
+#: includes/trait-whatsapp-approvals.php:228
 msgid "Done: rejected."
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:227
+#: includes/trait-whatsapp-approvals.php:229
 msgid "Approved. It moved to the next level."
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:228
+#: includes/trait-whatsapp-approvals.php:230
 msgid "This request is no longer waiting for a decision."
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:229
+#: includes/trait-whatsapp-approvals.php:231
 msgid "This request moved to another level or person; nothing was changed."
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:231
+#: includes/trait-whatsapp-approvals.php:233
 msgid "This approval message is no longer valid. Decide it in the app:"
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:232
+#: includes/trait-whatsapp-approvals.php:234
 msgid "You can no longer decide this one here. Open the app:"
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:233
+#: includes/trait-whatsapp-approvals.php:235
 msgid "A reason is needed to reject: swipe-reply to the request message again with 2 and the reason."
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:234
+#: includes/trait-whatsapp-approvals.php:236
 msgid "Not saved. Open the app to see why:"
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:235
+#: includes/trait-whatsapp-approvals.php:237
 msgid "You reached today's limit for decisions from WhatsApp. Decide it in the app:"
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:236
+#: includes/trait-whatsapp-approvals.php:238
 msgid "To decide a leave, swipe-reply to the request message itself and send 1 to approve, or 2 and the reason to reject."
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:237
+#: includes/trait-whatsapp-approvals.php:239
 msgid "Approving from WhatsApp is off. Open the app:"
 msgstr ""
 
-#: includes/trait-whatsapp-approvals.php:238
+#: includes/trait-whatsapp-approvals.php:240
 msgid "Confirm your number again on My Profile, then decide in the app:"
 msgstr ""
 
@@ -9960,6 +10075,8 @@ msgid "Not linked"
 msgstr ""
 
 #: includes/trait-whatsapp-log.php:224
+#: templates/admin/leave-limits.php:48
+#: templates/admin/leave-limits.php:91
 #: templates/admin/whatsapp-log.php:46
 #: templates/admin/whatsapp-log.php:74
 #: templates/app/journey-line.php:18
@@ -10258,8 +10375,8 @@ msgid "Bank transfer"
 msgstr ""
 
 #: templates/admin/advances.php:38
-#: templates/app/approvals-overdue.php:122
-#: templates/app/approvals.php:101
+#: templates/app/approvals-overdue.php:124
+#: templates/app/approvals.php:102
 #: templates/app/dw-payout.php:87
 msgid "Note (optional)"
 msgstr ""
@@ -10527,16 +10644,16 @@ msgid "Off"
 msgstr ""
 
 #: templates/admin/corrections.php:143
-#: templates/admin/features.php:328
-#: templates/admin/leaves.php:49
+#: templates/admin/features.php:329
+#: templates/admin/leaves.php:51
 #: templates/app/time.php:132
 #: templates/app/time.php:182
 msgid "Optional"
 msgstr ""
 
 #: templates/admin/corrections.php:143
-#: templates/admin/features.php:328
-#: templates/admin/leaves.php:49
+#: templates/admin/features.php:329
+#: templates/admin/leaves.php:51
 msgid "Required"
 msgstr ""
 
@@ -10814,6 +10931,7 @@ msgstr ""
 
 #: templates/admin/daily-workers.php:117
 #: templates/admin/hr-letters.php:97
+#: templates/admin/leave-limits.php:27
 #: templates/admin/system-messages.php:142
 #: templates/app/journey-lists.php:35
 #: templates/app/tasks.php:97
@@ -11130,7 +11248,7 @@ msgid "Subcontractors"
 msgstr ""
 
 #: templates/admin/daily-workers.php:272
-#: templates/admin/features.php:443
+#: templates/admin/features.php:444
 msgid "Permissions"
 msgstr ""
 
@@ -11139,11 +11257,11 @@ msgid "\"Foreman (daily workers)\", \"Pay daily workers\" and \"View national ID
 msgstr ""
 
 #: templates/admin/daily-workers.php:272
-#: templates/admin/features.php:407
-#: templates/admin/features.php:443
-#: templates/admin/features.php:467
-#: templates/admin/features.php:471
-#: templates/admin/features.php:516
+#: templates/admin/features.php:408
+#: templates/admin/features.php:444
+#: templates/admin/features.php:473
+#: templates/admin/features.php:477
+#: templates/admin/features.php:522
 msgid "Roles & Permissions"
 msgstr ""
 
@@ -11269,6 +11387,7 @@ msgstr ""
 #: templates/admin/employee-profile.php:132
 #: templates/admin/hr-letters.php:116
 #: templates/admin/hr-letters.php:141
+#: templates/admin/leave-limits.php:102
 #: templates/admin/planner-profile.php:22
 #: templates/admin/substitutes.php:54
 #: templates/admin/system-health.php:195
@@ -11300,9 +11419,9 @@ msgstr ""
 #: templates/admin/substitutes.php:51
 #: templates/admin/whatsapp-log.php:68
 #: templates/app/dw-day.php:162
-#: templates/app/leave.php:76
+#: templates/app/leave.php:77
 #: templates/app/new-request.php:56
-#: templates/app/new-request.php:95
+#: templates/app/new-request.php:97
 #: templates/app/overtime.php:125
 #: templates/app/report-ask-table.php:59
 #: templates/app/substitutes-bar.php:44
@@ -11318,7 +11437,7 @@ msgid "Until"
 msgstr ""
 
 #: templates/admin/employee-profile.php:118
-#: templates/admin/features.php:583
+#: templates/admin/features.php:589
 #: templates/app/corrections.php:105
 #: templates/app/my-profile.php:112
 msgid "Shift"
@@ -11566,20 +11685,20 @@ msgid "The notifications you choose in Notification Settings also go to WhatsApp
 msgstr ""
 
 #: templates/admin/features-whatsapp.php:38
-#: templates/admin/features.php:342
-#: templates/admin/features.php:413
-#: templates/admin/features.php:458
-#: templates/admin/features.php:486
-#: templates/admin/features.php:506
-#: templates/admin/features.php:559
+#: templates/admin/features.php:343
+#: templates/admin/features.php:414
+#: templates/admin/features.php:464
+#: templates/admin/features.php:492
+#: templates/admin/features.php:512
+#: templates/admin/features.php:565
 msgid "Enabled"
 msgstr ""
 
 #: templates/admin/features-whatsapp.php:38
-#: templates/admin/features.php:413
-#: templates/admin/features.php:458
-#: templates/admin/features.php:486
-#: templates/admin/features.php:506
+#: templates/admin/features.php:414
+#: templates/admin/features.php:464
+#: templates/admin/features.php:492
+#: templates/admin/features.php:512
 msgid "Disabled"
 msgstr ""
 
@@ -11650,8 +11769,8 @@ msgid "A key is saved · leave blank to keep it"
 msgstr ""
 
 #: templates/admin/features-whatsapp.php:58
-#: templates/admin/features.php:398
-#: templates/admin/features.php:424
+#: templates/admin/features.php:399
+#: templates/admin/features.php:425
 msgid "Remove the saved key"
 msgstr ""
 
@@ -11660,7 +11779,7 @@ msgid "The saved key cannot be read (the site's security keys changed). Enter it
 msgstr ""
 
 #: templates/admin/features-whatsapp.php:60
-#: templates/admin/features.php:401
+#: templates/admin/features.php:402
 msgid "This server cannot store the key safely (PHP sodium is missing)."
 msgstr ""
 
@@ -11921,39 +12040,39 @@ msgstr ""
 msgid "Nobody has linked a number yet."
 msgstr ""
 
-#: templates/admin/features.php:121
+#: templates/admin/features.php:122
 msgid "Attendance card details"
 msgstr ""
 
-#: templates/admin/features.php:121
+#: templates/admin/features.php:122
 msgid "On the Attendance page, each card (Employees, Present, Late, Absent, Attendance rate) opens a list with the person, the day and the time: sign-in and sign-out, the minutes late against the person's shift, or where an absent person was planned. It shows the same people the manager sees on the page, with the page's own filters. Off by default."
 msgstr ""
 
-#: templates/admin/features.php:126
+#: templates/admin/features.php:127
 msgid "Leave type on the Attendance page"
 msgstr ""
 
-#: templates/admin/features.php:126
+#: templates/admin/features.php:127
 msgid "A day of approved leave shows its type (Annual, Sick, Casual, or any type in Leave Types) instead of \"Leave\", with a Leave days card. A day set to leave by hand and a company holiday show as before. Off by default."
 msgstr ""
 
-#: templates/admin/features.php:131
-#: templates/admin/features.php:133
+#: templates/admin/features.php:132
+#: templates/admin/features.php:134
 msgid "Attendance page cards"
 msgstr ""
 
-#: templates/admin/features.php:131
+#: templates/admin/features.php:132
 msgid "The cards shown above the Attendance grid, for every manager."
 msgstr ""
 
-#: templates/admin/features.php:134
+#: templates/admin/features.php:135
 #: templates/app/attendance.php:133
 #: templates/app/attendance.php:146
 #: templates/app/attendance.php:153
 msgid "Present days"
 msgstr ""
 
-#: templates/admin/features.php:134
+#: templates/admin/features.php:135
 #: templates/app/attendance.php:134
 #: templates/app/attendance.php:147
 #: templates/app/attendance.php:153
@@ -11961,14 +12080,14 @@ msgstr ""
 msgid "Late days"
 msgstr ""
 
-#: templates/admin/features.php:134
+#: templates/admin/features.php:135
 #: templates/app/attendance.php:135
 #: templates/app/attendance.php:147
 #: templates/app/attendance.php:153
 msgid "Absent days"
 msgstr ""
 
-#: templates/admin/features.php:135
+#: templates/admin/features.php:136
 #: templates/app/attendance.php:136
 #: templates/app/attendance.php:150
 #: templates/app/attendance.php:178
@@ -11976,7 +12095,7 @@ msgstr ""
 msgid "Leave days"
 msgstr ""
 
-#: templates/admin/features.php:135
+#: templates/admin/features.php:136
 #: templates/app/attendance.php:138
 #: templates/app/attendance.php:148
 #: templates/app/attendance.php:153
@@ -11985,249 +12104,249 @@ msgstr ""
 msgid "Attendance rate"
 msgstr ""
 
-#: templates/admin/features.php:136
+#: templates/admin/features.php:137
 msgid "(with Leave type)"
 msgstr ""
 
-#: templates/admin/features.php:139
+#: templates/admin/features.php:140
 msgid "All shown by default, as today. A hidden card is only taken off the page; the numbers stay in the reports."
 msgstr ""
 
-#: templates/admin/features.php:143
+#: templates/admin/features.php:144
 msgid "Attendance page: compact layout"
 msgstr ""
 
-#: templates/admin/features.php:143
+#: templates/admin/features.php:144
 msgid "The same Attendance page in less space, so the employees start higher: the cards in one row, \"Set…\" and \"Branch…\" side by side, the office minimum warning and Plan the week on one line each. Days that have not come yet show their plan only. Nothing is removed. Off: the page looks as it does today."
 msgstr ""
 
-#: templates/admin/features.php:148
+#: templates/admin/features.php:149
 msgid "Attendance page: hide the row of days"
 msgstr ""
 
-#: templates/admin/features.php:148
+#: templates/admin/features.php:149
 msgid "Takes \"Set…\" and \"Branch…\" above each day off the Attendance page, so a day is not set for everyone from there. The search and the filters stay, and each person's day is still changed from the list. On a phone the office minimum counters stay in their place. Off: the row shows, as it does today."
 msgstr ""
 
-#: templates/admin/features.php:157
+#: templates/admin/features.php:158
 msgid "Leave in My requests"
 msgstr ""
 
-#: templates/admin/features.php:157
+#: templates/admin/features.php:158
 msgid "My requests also shows every leave balance, lets an employee ask to cancel an approved leave that has not started, and keeps the whole leave and early leave history. The office minimum warning also shows on leave in My approvals. With leave approvals off, the administrators are told of a cancellation asked. Only while My approvals is on."
 msgstr ""
 
-#: templates/admin/features.php:161
+#: templates/admin/features.php:162
 msgid "Leave return"
 msgstr ""
 
-#: templates/admin/features.php:161
+#: templates/admin/features.php:162
 msgid "An employee can say they are back at work on any day of an approved leave, the first or the last one too, and change a leave more than once (each change approved as a cancellation is today). Approved leave days are locked in the Attendance grid, the single day edit and the import, even for a locked week. HR records a return the employee forgot to ask for, with a reason, and finds leave days changed in the schedule before on the Leaves page. Days in a closed payroll month stay leave; a day returned is never returned twice; the carried days of the next year follow a late return. Off: exactly as today."
 msgstr ""
 
-#: templates/admin/features.php:165
+#: templates/admin/features.php:166
 msgid "Company holidays are not leave days"
 msgstr ""
 
-#: templates/admin/features.php:165
+#: templates/admin/features.php:166
 msgid "A leave no longer counts the company holidays inside it: they are not taken from the balance and stay holidays in the schedule. HR finds the leaves of this year that were charged for a holiday before on the Leaves page and gives those days back; the employee is told, and it is in the Audit Log. Off: exactly as today."
 msgstr ""
 
-#: templates/admin/features.php:169
+#: templates/admin/features.php:170
 msgid "Leave page in the app"
 msgstr ""
 
-#: templates/admin/features.php:169
+#: templates/admin/features.php:170
 msgid "On: shown as today. Off: the menu item goes, and its links open My requests (or My approvals for a decision). Can be turned off only while Leave in My requests is on."
 msgstr ""
 
-#: templates/admin/features.php:173
+#: templates/admin/features.php:174
 msgid "Corrections balance in My requests"
 msgstr ""
 
-#: templates/admin/features.php:173
+#: templates/admin/features.php:174
 msgid "\"Your balance\" at the top of My requests also shows how many attendance corrections are left this month, and what happens to the next one once none are left. Only while Attendance corrections and My approvals are on, and a monthly limit is set."
 msgstr ""
 
-#: templates/admin/features.php:178
+#: templates/admin/features.php:179
 msgid "My requests: waiting first"
 msgstr ""
 
-#: templates/admin/features.php:178
+#: templates/admin/features.php:179
 msgid "A new look for My requests: the requests waiting for a decision on top, each with whom it is, since when and which step; then an HR letter ready to download or collect (14 days); then the history of the last two months, with \"Show older\". A request opens to its steps, Withdraw or Change the leave. Nothing is removed. Off: the page looks as it does today."
 msgstr ""
 
-#: templates/admin/features.php:181
-#: templates/admin/features.php:188
+#: templates/admin/features.php:182
+#: templates/admin/features.php:189
 msgid "My approvals and My requests is off, so this has no effect until it is on."
 msgstr ""
 
-#: templates/admin/features.php:185
+#: templates/admin/features.php:186
 msgid "My approvals: overdue first"
 msgstr ""
 
-#: templates/admin/features.php:185
+#: templates/admin/features.php:186
 msgid "A new look for My approvals: the overdue requests on top, then what a colleague asked of the person, then the rest. What a decision needs is on the card: the balance after, who else is away, the office minimum. Reject asks for the reason in the card. Under them, the person's last 5 decisions, with \"Show older\" for two months. Nothing is removed. Off: the page looks as it does today."
 msgstr ""
 
-#: templates/admin/features.php:192
+#: templates/admin/features.php:193
 msgid "Requests Hub reports"
 msgstr ""
 
-#: templates/admin/features.php:192
+#: templates/admin/features.php:193
 msgid "A Reports tab on the Requests Hub: every request in every status, who decided it and when, with a CSV and Excel export. View only: requests are still decided on the first tab and in My approvals. Off, the Requests Hub is exactly as today."
 msgstr ""
 
-#: templates/admin/features.php:197
+#: templates/admin/features.php:198
 msgid "Employees ask for an advance from My requests → New request and choose how many months to pay it back over. It is decided on the approval engine (by default the direct manager, then Finance); Finance records it as paid, and the instalments come off the pay from the month after."
 msgstr ""
 
-#: templates/admin/features.php:201
+#: templates/admin/features.php:202
 msgid "The most per advance, in months of salary (0 = no limit by salary)"
 msgstr ""
 
-#: templates/admin/features.php:202
+#: templates/admin/features.php:203
 msgid "And at most this amount (0 = none)"
 msgstr ""
 
-#: templates/admin/features.php:203
+#: templates/admin/features.php:204
 msgid "The most instalments (months)"
 msgstr ""
 
-#: templates/admin/features.php:204
+#: templates/admin/features.php:205
 msgid "After how many months with the company"
 msgstr ""
 
-#: templates/admin/features.php:205
+#: templates/admin/features.php:206
 msgid "Times Finance may move an instalment to the end, per advance (0 = no limit)"
 msgstr ""
 
-#: templates/admin/features.php:206
+#: templates/admin/features.php:207
 msgid "One open advance at a time"
 msgstr ""
 
-#: templates/admin/features.php:210
+#: templates/admin/features.php:211
 msgid "Employees ask HR for a letter from My requests; it goes through the \"HR Letter\" approval workflow (HR at one level by default). Each type is a PDF made from its template, a file HR uploads, or the request only."
 msgstr ""
 
-#: templates/admin/features.php:210
+#: templates/admin/features.php:211
 #: templates/admin/hr-letters.php:34
 msgid "Types & templates"
 msgstr ""
 
-#: templates/admin/features.php:210
+#: templates/admin/features.php:211
 msgid "The \"HR Letter\" workflow"
 msgstr ""
 
-#: templates/admin/features.php:213
+#: templates/admin/features.php:214
 msgid "HR is not set in Approval Workflows: requests will go to the administrators."
 msgstr ""
 
-#: templates/admin/features.php:214
+#: templates/admin/features.php:215
 msgid "My approvals and My requests is off: employees will have nowhere to ask."
 msgstr ""
 
-#: templates/admin/features.php:216
+#: templates/admin/features.php:217
 msgid "Languages"
 msgstr ""
 
-#: templates/admin/features.php:219
+#: templates/admin/features.php:220
 msgid "Addressed to (default, Arabic)"
 msgstr ""
 
-#: templates/admin/features.php:220
+#: templates/admin/features.php:221
 msgid "Addressed to (default, English)"
 msgstr ""
 
-#: templates/admin/features.php:221
+#: templates/admin/features.php:222
 msgid "Currency in letters (Arabic · English; empty = the payroll currency code)"
 msgstr ""
 
-#: templates/admin/features.php:222
+#: templates/admin/features.php:223
 msgid "\"Other\": employees may ask for a letter not in the list"
 msgstr ""
 
-#: templates/admin/features.php:223
+#: templates/admin/features.php:224
 msgid "One open request per type and language"
 msgstr ""
 
-#: templates/admin/features.php:229
+#: templates/admin/features.php:230
 msgid "Valentine's Day"
 msgstr ""
 
-#: templates/admin/features.php:229
+#: templates/admin/features.php:230
 msgid "Ramadan"
 msgstr ""
 
-#: templates/admin/features.php:229
+#: templates/admin/features.php:230
 msgid "Eid al-Fitr"
 msgstr ""
 
-#: templates/admin/features.php:230
+#: templates/admin/features.php:231
 msgid "Eid al-Adha"
 msgstr ""
 
-#: templates/admin/features.php:230
+#: templates/admin/features.php:231
 msgid "Christmas"
 msgstr ""
 
-#: templates/admin/features.php:230
+#: templates/admin/features.php:231
 msgid "New Year"
 msgstr ""
 
-#: templates/admin/features.php:230
+#: templates/admin/features.php:231
 msgid "Halloween"
 msgstr ""
 
-#: templates/admin/features.php:231
+#: templates/admin/features.php:232
 msgid "National day · Egypt"
 msgstr ""
 
-#: templates/admin/features.php:231
+#: templates/admin/features.php:232
 msgid "The company's birthday"
 msgstr ""
 
-#: templates/admin/features.php:231
+#: templates/admin/features.php:232
 msgid "The employee's birthday"
 msgstr ""
 
-#: templates/admin/features.php:232
+#: templates/admin/features.php:233
 msgid "Greeting card title"
 msgstr ""
 
-#: templates/admin/features.php:232
+#: templates/admin/features.php:233
 msgid "The line under it"
 msgstr ""
 
-#: templates/admin/features.php:233
+#: templates/admin/features.php:234
 msgid "The big words of the occasion's moment"
 msgstr ""
 
-#: templates/admin/features.php:233
+#: templates/admin/features.php:234
 msgid "The line under the moment"
 msgstr ""
 
-#: templates/admin/features.php:236
+#: templates/admin/features.php:237
 #: templates/admin/system-messages.php:77
 msgid "Occasions"
 msgstr ""
 
-#: templates/admin/features.php:236
+#: templates/admin/features.php:237
 msgid "Decorations and colours for an occasion on the employee app, the login page and kiosks. You switch it on and off; nothing starts by itself."
 msgstr ""
 
 #. translators: %s: a date
-#: templates/admin/features.php:240
+#: templates/admin/features.php:241
 #, php-format
 msgid "The occasion ended on %s. Choose another one or a new last day."
 msgstr ""
 
-#: templates/admin/features.php:242
+#: templates/admin/features.php:243
 msgid "The occasion on now (one at a time)"
 msgstr ""
 
-#: templates/admin/features.php:244
-#: templates/admin/features.php:275
+#: templates/admin/features.php:245
+#: templates/admin/features.php:276
 #: templates/admin/hr-letters.php:121
 #: templates/admin/hr-letters.php:160
 #: templates/admin/leave-return.php:62
@@ -12236,324 +12355,324 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: templates/admin/features.php:246
+#: templates/admin/features.php:247
 msgid "No occasion"
 msgstr ""
 
-#: templates/admin/features.php:246
+#: templates/admin/features.php:247
 msgid "Birthdays only, if on"
 msgstr ""
 
-#: templates/admin/features.php:248
+#: templates/admin/features.php:249
 msgid "How it shows"
 msgstr ""
 
-#: templates/admin/features.php:249
+#: templates/admin/features.php:250
 msgid "Top bar and background"
 msgstr ""
 
-#: templates/admin/features.php:249
+#: templates/admin/features.php:250
 msgid "A few seconds of movement when a page opens, then the decorations stay quietly behind the content."
 msgstr ""
 
-#: templates/admin/features.php:250
+#: templates/admin/features.php:251
 msgid "Falling over the whole screen"
 msgstr ""
 
-#: templates/admin/features.php:250
+#: templates/admin/features.php:251
 msgid "Falls over the screen once for a few seconds, then is gone. It never blocks a tap or stays over Sign In / Out."
 msgstr ""
 
-#: templates/admin/features.php:252
+#: templates/admin/features.php:253
 msgid "Last day (optional)"
 msgstr ""
 
-#: templates/admin/features.php:252
+#: templates/admin/features.php:253
 msgid "Empty: until you switch it off."
 msgstr ""
 
-#: templates/admin/features.php:253
+#: templates/admin/features.php:254
 msgid "The company's founding date"
 msgstr ""
 
-#: templates/admin/features.php:253
+#: templates/admin/features.php:254
 msgid "For \"N years together\" on the company's birthday."
 msgstr ""
 
-#: templates/admin/features.php:254
+#: templates/admin/features.php:255
 msgid "Show on kiosk screens"
 msgstr ""
 
-#: templates/admin/features.php:254
+#: templates/admin/features.php:255
 msgid "The company occasion only, never names."
 msgstr ""
 
-#: templates/admin/features.php:256
+#: templates/admin/features.php:257
 msgid "Celebrate each employee on their birthday"
 msgstr ""
 
 #. translators: 1: employees with a birthday saved, 2: active employees
-#: templates/admin/features.php:257
+#: templates/admin/features.php:258
 #, php-format
 msgid "On their day only they see the decorations and \"Happy birthday\". The year is never shown. %1$d of %2$d employees have a birthday saved in"
 msgstr ""
 
 #. translators: 1: employees with a birthday saved, 2: active employees
-#: templates/admin/features.php:257
+#: templates/admin/features.php:258
 msgid "Employee Moments"
 msgstr ""
 
 #. translators: 1: employees with a birthday saved, 2: active employees
-#: templates/admin/features.php:258
+#: templates/admin/features.php:259
 msgid "Everyone sees the decorations on the birthday of:"
 msgstr ""
 
 #. translators: %d: the most people
-#: templates/admin/features.php:260
+#: templates/admin/features.php:261
 #, php-format
 msgid "Hold Ctrl (⌘ on a Mac) to pick several, %d at most. On their day the decorations and a greeting with their name show to every employee (not on kiosks or the login page)."
 msgstr ""
 
 #. translators: %d: the most people
-#: templates/admin/features.php:260
+#: templates/admin/features.php:261
 msgid "This works on its own, with the switch above on or off."
 msgstr ""
 
 #. translators: %d: the most people
-#: templates/admin/features.php:261
+#: templates/admin/features.php:262
 msgid "The cake moment for the birthday person"
 msgstr ""
 
 #. translators: %d: the most people
-#: templates/admin/features.php:261
+#: templates/admin/features.php:262
 msgid "A cake, its candle blown out and \"HAPPY BIRTHDAY\", once a day when they open the app."
 msgstr ""
 
-#: templates/admin/features.php:262
+#: templates/admin/features.php:263
 msgid "The cake moment for everyone on the picked people's birthday"
 msgstr ""
 
-#: templates/admin/features.php:262
+#: templates/admin/features.php:263
 msgid "Once a day for each employee."
 msgstr ""
 
-#: templates/admin/features.php:264
+#: templates/admin/features.php:265
 msgid "The words for each occasion"
 msgstr ""
 
-#: templates/admin/features.php:265
+#: templates/admin/features.php:266
 msgid "Write the words each occasion shows, in Arabic and English. An empty box uses the built-in words."
 msgstr ""
 
-#: templates/admin/features.php:266
+#: templates/admin/features.php:267
 msgid "Occasion"
 msgstr ""
 
 #. translators: %d: characters
-#: templates/admin/features.php:273
+#: templates/admin/features.php:274
 #, php-format
 msgid "%d characters at most."
 msgstr ""
 
-#: templates/admin/features.php:279
+#: templates/admin/features.php:280
 msgid "In the employee's birthday you may write {name} for their first name, and {years} in the company's birthday for the number of years."
 msgstr ""
 
-#: templates/admin/features.php:283
+#: templates/admin/features.php:284
 msgid "Mobile app API"
 msgstr ""
 
-#: templates/admin/features.php:283
+#: templates/admin/features.php:284
 msgid "Lets the Android and iPhone apps read the signed-in employee’s profile and menu, their own schedule and today’s attendance. Read only: it changes no rule, permission or request, and an employee can only ever read their own data. Off, the apps get “disabled” and nothing else changes."
 msgstr ""
 
-#: templates/admin/features.php:287
+#: templates/admin/features.php:288
 msgid "Safer app sign-in refresh: a phone that refreshes its sign-in several times at once, or retries, stays signed in (up to 4 more times within 30 seconds); a database error no longer signs it out. Off: as before."
 msgstr ""
 
-#: templates/admin/features.php:291
+#: templates/admin/features.php:292
 msgid "Measures how long Workforce One’s pages, actions and scheduled jobs take, their database queries, memory and PHP errors, and lists what to look at first. The data stays in this site’s database; nothing is sent anywhere. Adds about 1 ms to a Workforce One request."
 msgstr ""
 
-#: templates/admin/features.php:294
+#: templates/admin/features.php:295
 msgid "On a network only a super admin can change this."
 msgstr ""
 
-#: templates/admin/features.php:296
+#: templates/admin/features.php:297
 msgid "Detailed query data from this share of requests"
 msgstr ""
 
 #. translators: %d: percent
-#: templates/admin/features.php:296
+#: templates/admin/features.php:297
 #, php-format
 msgid "%d%% of requests"
 msgstr ""
 
 #. translators: %d: percent
-#: templates/admin/features.php:297
+#: templates/admin/features.php:298
 msgid "Keep the daily history for"
 msgstr ""
 
-#: templates/admin/features.php:301
+#: templates/admin/features.php:302
 msgid "Skeleton loading"
 msgstr ""
 
-#: templates/admin/features.php:301
+#: templates/admin/features.php:302
 msgid "In the app, after a tap on the menu, a grey outline of the next screen (its cards, list or table) shows at once while that screen loads, instead of the old screen staying still. The Attendance cards show grey rows while their list loads. Nothing else changes. Off by default."
 msgstr ""
 
-#: templates/admin/features.php:306
+#: templates/admin/features.php:307
 msgid "Attendance Insights: new look"
 msgstr ""
 
-#: templates/admin/features.php:306
+#: templates/admin/features.php:307
 msgid "A new look for Attendance Insights in the app: a ring for the day, when people arrived (every 30 minutes) and the week as a heat map. Every number opens the people behind it. Today updates with a Refresh button and when you come back to the app. The wp-admin page does not change. Off: the page looks as it does today."
 msgstr ""
 
-#: templates/admin/features.php:311
+#: templates/admin/features.php:312
 msgid "Dark mode"
 msgstr ""
 
-#: templates/admin/features.php:311
+#: templates/admin/features.php:312
 msgid "The employee app can show dark colours. It follows the phone's setting, and each employee can choose Light, Dark or Same as phone in My Profile. The dark colours are set in Appearance. Off: the app looks as it does today."
 msgstr ""
 
-#: templates/admin/features.php:316
+#: templates/admin/features.php:317
 msgid "Change the words of the texts the system shows (notifications, notices, errors, buttons), in Arabic and in English. Off: every text is the original; edited texts are kept for when it is turned on again. Who may edit them: the \"Manage system messages\" permission in Roles."
 msgstr ""
 
-#: templates/admin/features.php:321
+#: templates/admin/features.php:322
 msgid "A substitute while a manager is away"
 msgstr ""
 
-#: templates/admin/features.php:321
+#: templates/admin/features.php:322
 msgid "While a manager is away, the requests that would wait for them wait for their substitute, marked \"for\" them, in every request type. A manager picks one when they ask for leave, or with \"I'll be away\" in My approvals (any start and end time); HR can set one for anyone."
 msgstr ""
 
-#: templates/admin/features.php:325
+#: templates/admin/features.php:326
 msgid "The manager can still decide while away"
 msgstr ""
 
-#: templates/admin/features.php:326
+#: templates/admin/features.php:327
 msgid "When the manager is back, what still waits"
 msgstr ""
 
-#: templates/admin/features.php:326
+#: templates/admin/features.php:327
 msgid "Goes back to the manager"
 msgstr ""
 
-#: templates/admin/features.php:326
+#: templates/admin/features.php:327
 msgid "Stays with the substitute until decided"
 msgstr ""
 
-#: templates/admin/features.php:327
+#: templates/admin/features.php:328
 msgid "Who can be a substitute"
 msgstr ""
 
-#: templates/admin/features.php:327
+#: templates/admin/features.php:328
 msgid "Any active employee"
 msgstr ""
 
-#: templates/admin/features.php:327
+#: templates/admin/features.php:328
 msgid "Managers only (someone reports to them)"
 msgstr ""
 
-#: templates/admin/features.php:327
+#: templates/admin/features.php:328
 msgid "Someone in the same department"
 msgstr ""
 
-#: templates/admin/features.php:328
+#: templates/admin/features.php:329
 msgid "Ask managers for one when they request leave"
 msgstr ""
 
-#: templates/admin/features.php:328
+#: templates/admin/features.php:329
 msgid "Do not ask (HR sets them)"
 msgstr ""
 
-#: templates/admin/features.php:341
+#: templates/admin/features.php:342
 msgid "Office Minimum"
 msgstr ""
 
-#: templates/admin/features.php:341
+#: templates/admin/features.php:342
 msgid "A fixed number of people in the office every working day. Whoever sets the schedule sees a warning and the teams under their share; saving is never blocked."
 msgstr ""
 
-#: templates/admin/features.php:345
+#: templates/admin/features.php:346
 msgid "own settings"
 msgstr ""
 
-#: templates/admin/features.php:345
+#: templates/admin/features.php:346
 msgid "as the company"
 msgstr ""
 
-#: templates/admin/features.php:346
+#: templates/admin/features.php:347
 msgid "Save before switching tabs: a tab shows its saved settings."
 msgstr ""
 
 #. translators: %s: department
-#: templates/admin/features.php:349
+#: templates/admin/features.php:350
 #, php-format
 msgid "%s has its own settings"
 msgstr ""
 
 #. translators: %1$s: department
-#: templates/admin/features.php:350
+#: templates/admin/features.php:351
 #, php-format
 msgid "Off = %1$s works with the company's settings. On = the settings below are for %1$s only: its people, its teams and its managers; its schedule managers see its numbers and get its reminder."
 msgstr ""
 
 #. translators: %1$s: department
-#: templates/admin/features.php:351
+#: templates/admin/features.php:352
 msgid "A minimum of 0 means no check for this department."
 msgstr ""
 
-#: templates/admin/features.php:352
+#: templates/admin/features.php:353
 msgid "This department has no people counted yet."
 msgstr ""
 
-#: templates/admin/features.php:356
+#: templates/admin/features.php:357
 msgid "Minimum each day"
 msgstr ""
 
-#: templates/admin/features.php:356
+#: templates/admin/features.php:357
 msgid "people in the office"
 msgstr ""
 
-#: templates/admin/features.php:357
+#: templates/admin/features.php:358
 msgid "Working days only; company holidays and days off are not checked."
 msgstr ""
 
 #. translators: %d: number of team managers
-#: templates/admin/features.php:358
-#: templates/admin/features.php:383
+#: templates/admin/features.php:359
+#: templates/admin/features.php:384
 msgid "A different day (optional)"
 msgstr ""
 
-#: templates/admin/features.php:360
+#: templates/admin/features.php:361
 msgid "Empty = the minimum above. 0 = no minimum that day."
 msgstr ""
 
-#: templates/admin/features.php:361
+#: templates/admin/features.php:362
 msgid "Who counts as in the office"
 msgstr ""
 
-#: templates/admin/features.php:363
+#: templates/admin/features.php:364
 msgid "Leave, trips and training count only if ticked here."
 msgstr ""
 
-#: templates/admin/features.php:364
+#: templates/admin/features.php:365
 msgid "Each team's share"
 msgstr ""
 
-#: templates/admin/features.php:365
+#: templates/admin/features.php:366
 msgid "Automatic, by team size. You can fix a number for a team."
 msgstr ""
 
-#: templates/admin/features.php:366
+#: templates/admin/features.php:367
 msgid "No teams yet: the minimum is checked for the whole company."
 msgstr ""
 
-#: templates/admin/features.php:367
+#: templates/admin/features.php:368
 #: templates/app/attendance-insights.php:47
 #: templates/app/attendance.php:236
 #: templates/app/employees.php:24
@@ -12566,282 +12685,294 @@ msgstr ""
 msgid "Team"
 msgstr ""
 
-#: templates/admin/features.php:367
+#: templates/admin/features.php:368
 msgid "Automatic share"
 msgstr ""
 
-#: templates/admin/features.php:367
+#: templates/admin/features.php:368
 msgid "Fixed number"
 msgstr ""
 
-#: templates/admin/features.php:369
+#: templates/admin/features.php:370
 msgid "Auto"
 msgstr ""
 
-#: templates/admin/features.php:371
+#: templates/admin/features.php:372
 msgid "People in no team share one line (\"No team\")."
 msgstr ""
 
-#: templates/admin/features.php:372
+#: templates/admin/features.php:373
 #: templates/app/tasks.php:189
 msgid "Reminder"
 msgstr ""
 
-#: templates/admin/features.php:372
+#: templates/admin/features.php:373
 msgid "Every week, send schedule managers the days below the minimum next week"
 msgstr ""
 
-#: templates/admin/features.php:373
+#: templates/admin/features.php:374
 msgid "Reminder day"
 msgstr ""
 
-#: templates/admin/features.php:376
+#: templates/admin/features.php:377
 msgid "Managers in the office"
 msgstr ""
 
-#: templates/admin/features.php:377
+#: templates/admin/features.php:378
 msgid "A minimum number of team managers in the office every working day too. Works only while the Office minimum is on."
 msgstr ""
 
-#: templates/admin/features.php:379
+#: templates/admin/features.php:380
 #: templates/app/notifications.php:32
 msgid "Turn on"
 msgstr ""
 
-#: templates/admin/features.php:379
+#: templates/admin/features.php:380
 msgid "A minimum for managers too"
 msgstr ""
 
-#: templates/admin/features.php:380
+#: templates/admin/features.php:381
 msgid "Managers each day"
 msgstr ""
 
-#: templates/admin/features.php:380
+#: templates/admin/features.php:381
 msgid "managers in the office"
 msgstr ""
 
-#: templates/admin/features.php:381
+#: templates/admin/features.php:382
 msgid "Managers also count in the minimum above."
 msgstr ""
 
 #. translators: %d: number of team managers
-#: templates/admin/features.php:382
+#: templates/admin/features.php:383
 #, php-format
 msgid "Only %d team manager is counted: every working day will be below this number."
 msgid_plural "Only %d team managers are counted: every working day will be below this number."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/features.php:385
+#: templates/admin/features.php:386
 msgid "Empty = the managers' minimum. 0 = no managers' minimum that day."
 msgstr ""
 
-#: templates/admin/features.php:386
+#: templates/admin/features.php:387
 msgid "Who the managers are"
 msgstr ""
 
 #. translators: 1: number of team managers, 2: their names
-#: templates/admin/features.php:387
+#: templates/admin/features.php:388
 #, php-format
 msgid "The team managers (%1$d): %2$s"
 msgstr ""
 
 #. translators: 1: number of team managers, 2: their names
-#: templates/admin/features.php:388
+#: templates/admin/features.php:389
 #: templates/app/office-minimum-managers.php:64
 msgid "No team has a manager yet: set them on the Teams page."
 msgstr ""
 
-#: templates/admin/features.php:389
+#: templates/admin/features.php:390
 msgid "From the Teams page; a manager of two teams counts once, and people without attendance tracking are not counted. Uses the same \"in the office\" statuses and reminder as the minimum above."
 msgstr ""
 
-#: templates/admin/features.php:393
+#: templates/admin/features.php:394
 msgid "Google Gemini"
 msgstr ""
 
-#: templates/admin/features.php:393
+#: templates/admin/features.php:394
 msgid "Used by the schedule planner, weekly summary and report questions when Gemini is selected."
 msgstr ""
 
-#: templates/admin/features.php:395
+#: templates/admin/features.php:396
 msgid "Only site administrators can change the Gemini key."
 msgstr ""
 
-#: templates/admin/features.php:396
+#: templates/admin/features.php:397
 msgid "Gemini API key"
 msgstr ""
 
-#: templates/admin/features.php:398
-#: templates/admin/features.php:423
+#: templates/admin/features.php:399
+#: templates/admin/features.php:424
 msgid "A key is saved. Leave the box empty to keep it."
 msgstr ""
 
-#: templates/admin/features.php:399
+#: templates/admin/features.php:400
 msgid "A key is saved, but this server can no longer read it (PHP sodium is missing)."
 msgstr ""
 
-#: templates/admin/features.php:400
+#: templates/admin/features.php:401
 msgid "The saved key can no longer be read (the site's security keys changed). Paste it again."
 msgstr ""
 
-#: templates/admin/features.php:402
+#: templates/admin/features.php:403
 msgid "From Google AI Studio (Get API key). Stored encrypted and never shown again. The free tier has a daily limit for each model, shared by the features below."
 msgstr ""
 
 #. translators: %s: a Gemini model name
-#: templates/admin/features.php:403
+#: templates/admin/features.php:404
 #, php-format
 msgid "Model: %s. When Google no longer offers it to this key, the best one it offers is picked."
 msgstr ""
 
-#: templates/admin/features.php:407
+#: templates/admin/features.php:408
 msgid "Office days report"
 msgstr ""
 
-#: templates/admin/features.php:407
+#: templates/admin/features.php:408
 msgid "In the employee app, under Reports: who owes office days, since when, and why. A day missing from the week, or late past the grace, is made up by an extra day in the office. It runs only when someone presses Run, for any period; a result is kept only when someone saves it under a name, and nobody is told. Off by default."
 msgstr ""
 
-#: templates/admin/features.php:407
+#: templates/admin/features.php:408
 msgid "Who may see it:"
 msgstr ""
 
-#: templates/admin/features.php:412
+#: templates/admin/features.php:413
 msgid "AI on reports"
 msgstr ""
 
-#: templates/admin/features.php:412
+#: templates/admin/features.php:413
 msgid "Choose which provider interprets report questions and explains the figures calculated by the plugin."
 msgstr ""
 
-#: templates/admin/features.php:415
+#: templates/admin/features.php:416
 msgid "Only site administrators can change AI on reports."
 msgstr ""
 
-#: templates/admin/features.php:416
+#: templates/admin/features.php:417
 msgid "It needs a Gemini key that can be read: see the \"Google Gemini\" card."
 msgstr ""
 
-#: templates/admin/features.php:418
+#: templates/admin/features.php:419
 msgid "Report questions provider"
 msgstr ""
 
-#: templates/admin/features.php:420
+#: templates/admin/features.php:421
 msgid "Groq API key"
 msgstr ""
 
-#: templates/admin/features.php:422
+#: templates/admin/features.php:423
 msgid "Get a Groq API key"
 msgstr ""
 
-#: templates/admin/features.php:423
+#: templates/admin/features.php:424
 msgid "The saved Groq key cannot be read. Enter it again."
 msgstr ""
 
-#: templates/admin/features.php:425
+#: templates/admin/features.php:426
 msgid "Turn on questions about the reports (Report Center)"
 msgstr ""
 
-#: templates/admin/features.php:428
+#: templates/admin/features.php:429
 msgid "What else it can answer"
 msgstr ""
 
-#: templates/admin/features.php:430
+#: templates/admin/features.php:431
 msgid "Counts and status of leave, early-leave, overtime, correction, swap, schedule-change and leave-cancellation requests; which are overdue and with whom."
 msgstr ""
 
-#: templates/admin/features.php:432
+#: templates/admin/features.php:433
 msgid "Who is in the office on a day, office days per person, the plan against attendance, and the changes after a week became final. The past, this week and next week only."
 msgstr ""
 
-#: templates/admin/features.php:434
+#: templates/admin/features.php:435
 msgid "Turn on last week in brief (Dashboard)"
 msgstr ""
 
-#: templates/admin/features.php:436
+#: templates/admin/features.php:437
 msgid "Questions a day"
 msgstr ""
 
-#: templates/admin/features.php:437
+#: templates/admin/features.php:438
 msgid "a person"
 msgstr ""
 
-#: templates/admin/features.php:438
+#: templates/admin/features.php:439
 msgid "for the whole site"
 msgstr ""
 
-#: templates/admin/features.php:439
+#: templates/admin/features.php:440
 msgid "A report question normally uses two API calls to the selected provider."
 msgstr ""
 
-#: templates/admin/features.php:440
+#: templates/admin/features.php:441
 msgid "Summary time"
 msgstr ""
 
-#: templates/admin/features.php:442
+#: templates/admin/features.php:443
 msgid "On the first working day of the week, about the week before (site time). Departments of fewer than 3 people get no summary of their own; they count in the company's."
 msgstr ""
 
-#: templates/admin/features.php:443
+#: templates/admin/features.php:444
 msgid "\"Ask AI about reports\": administrators and managers. \"See the AI weekly summary\": administrators. A manager asks about, and sees, their own department only, as in the Reports."
 msgstr ""
 
-#: templates/admin/features.php:445
+#: templates/admin/features.php:446
 msgid "Report questions are sent to the selected provider. Weekly summaries use Google Gemini."
 msgstr ""
 
-#: templates/admin/features.php:446
+#: templates/admin/features.php:447
 msgid "The question, and the last 5 questions and answers of the conversation."
 msgstr ""
 
-#: templates/admin/features.php:447
+#: templates/admin/features.php:448
 msgid "The names of the departments and teams the person can see."
 msgstr ""
 
-#: templates/admin/features.php:448
+#: templates/admin/features.php:449
 msgid "The names of the employees in the answer, with their numbers (attendance, late, absent, leave, and the time worked when asked)."
 msgstr ""
 
-#: templates/admin/features.php:449
+#: templates/admin/features.php:450
 msgid "Requests (when on): their kind, counts and status; for overdue ones, since when, the working hours and the approver's name."
 msgstr ""
 
-#: templates/admin/features.php:450
+#: templates/admin/features.php:451
 msgid "Schedule (when on): each day's plan (office, home, leave…), the plan against attendance as counts, and the changes to a final week with who made them."
 msgstr ""
 
-#: templates/admin/features.php:451
+#: templates/admin/features.php:452
 msgid "The weekly summary: totals only, no names."
 msgstr ""
 
-#: templates/admin/features.php:452
+#: templates/admin/features.php:453
 msgid "Never sent: email, phone, national ID, login, pay, leave reasons, Sign In places and times, request reasons and notes, amounts and overtime hours, leave types. On the free tier Google may use this data to improve its products."
 msgstr ""
 
-#: templates/admin/features.php:457
-msgid "The employee uploads a photo or PDF (a medical report, say) with a leave request, and the approvers see it before they decide. Photo or PDF, up to 3 files, 10 MB each. Off by default."
+#: templates/admin/features.php:458
+msgid "Leave limits and closed days"
 msgstr ""
 
-#: templates/admin/features.php:460
-msgid "Only site administrators can change leave attachments."
+#: templates/admin/features.php:458
+msgid "The most people who may be away on one day, for a department or the whole company, and days that are closed for leave. A full day stops the request, or only warns the approver, as you choose. Employees see that a day is full, never who is away; approvers see the names. Sick and other unplanned leave is never stopped. Off by default."
 msgstr ""
 
-#: templates/admin/features.php:461
-msgid "It cannot be turned on yet."
-msgstr ""
-
-#: templates/admin/features.php:461
-msgid "Private files can be opened by a direct link on this server, and these are medical files. Fix it as the warning at the top of the page says (or set WFO_PRIVATE_DIR outside the website folder), then turn it on."
+#: templates/admin/features.php:458
+msgid "Set the limits"
 msgstr ""
 
 #: templates/admin/features.php:463
+msgid "The employee uploads a photo or PDF (a medical report, say) with a leave request, and the approvers see it before they decide. Photo or PDF, up to 3 files, 10 MB each. Off by default."
+msgstr ""
+
+#: templates/admin/features.php:466
+msgid "Only site administrators can change leave attachments."
+msgstr ""
+
+#: templates/admin/features.php:467
+msgid "It cannot be turned on yet."
+msgstr ""
+
+#: templates/admin/features.php:467
+msgid "Private files can be opened by a direct link on this server, and these are medical files. Fix it as the warning at the top of the page says (or set WFO_PRIVATE_DIR outside the website folder), then turn it on."
+msgstr ""
+
+#: templates/admin/features.php:469
 msgid "Delete files after"
 msgstr ""
 
 #. translators: %d: months
-#: templates/admin/features.php:464
-#: templates/app/new-request.php:140
+#: templates/admin/features.php:470
+#: templates/app/new-request.php:142
 #, php-format
 msgid "%d month"
 msgid_plural "%d months"
@@ -12849,345 +12980,347 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: months
-#: templates/admin/features.php:465
+#: templates/admin/features.php:471
 msgid "Counted from the leave's last day. The request itself stays, with a note that its file was deleted. Files of requests still waiting are never deleted. They are deleted on time even if you turn this off later."
 msgstr ""
 
-#: templates/admin/features.php:466
-#: templates/admin/features.php:538
+#: templates/admin/features.php:472
+#: templates/admin/features.php:544
+#: templates/admin/leave-limits.php:48
+#: templates/admin/leave-limits.php:96
 msgid "Leave types"
 msgstr ""
 
-#: templates/admin/features.php:466
+#: templates/admin/features.php:472
 msgid "No type takes files until you choose one on the Leaves page: no files, optional, or required."
 msgstr ""
 
-#: templates/admin/features.php:467
+#: templates/admin/features.php:473
 msgid "Who sees the files"
 msgstr ""
 
-#: templates/admin/features.php:467
+#: templates/admin/features.php:473
 msgid "The employee who sent it, the approvers on its path (and their substitutes), site administrators, and whoever has \"See leave attachments\" (the EWS Administrator role by default). A leave decided without approval levels: administrators and \"See leave attachments\" only."
 msgstr ""
 
-#: templates/admin/features.php:471
+#: templates/admin/features.php:477
 msgid "News from the company in the employee app: HR to anyone, a manager to the people under them. With a photo or a PDF, now or at a time you choose. An important one asks everyone to confirm they read it, waits on their Dashboard until they do, and also goes by WhatsApp when that is on. The writer sees who has read it. Off by default."
 msgstr ""
 
-#: templates/admin/features.php:471
+#: templates/admin/features.php:477
 msgid "Who may write one:"
 msgstr ""
 
-#: templates/admin/features.php:474
+#: templates/admin/features.php:480
 msgid "Private files can be opened by a direct link on this server, the photos and PDFs of announcements too. Fix it as the warning at the top of the page says."
 msgstr ""
 
-#: templates/admin/features.php:478
+#: templates/admin/features.php:484
 msgid "The first days of someone new, and the leaving of someone who goes: a list for each, written once, that says what, who and when. HR writes the first or the last day; HR, IT, payroll, the manager and the person each see their own steps, and are reminded on the day. Until HR says that someone who is leaving was told, only HR and their manager know. Nobody is archived by itself. Off by default."
 msgstr ""
 
-#: templates/admin/features.php:478
+#: templates/admin/features.php:484
 msgid "The lists, and who HR, IT and payroll are"
 msgstr ""
 
-#: templates/admin/features.php:478
+#: templates/admin/features.php:484
 msgid "Once on: open Journey in the app, write the lists, and say who HR, IT and payroll are."
 msgstr ""
 
-#: templates/admin/features.php:485
+#: templates/admin/features.php:491
 #: templates/admin/planner-profile.php:9
 #: templates/app/planner.php:28
 msgid "Schedule planner"
 msgstr ""
 
-#: templates/admin/features.php:485
+#: templates/admin/features.php:491
 msgid "A \"Plan the week\" button on the Attendance page for administrators: fills the empty days with Office or WFH and shows a draft before saving. It runs on your own server: free, and no data leaves the site."
 msgstr ""
 
-#: templates/admin/features.php:488
+#: templates/admin/features.php:494
 msgid "Only site administrators can change the schedule planner."
 msgstr ""
 
-#: templates/admin/features.php:491
+#: templates/admin/features.php:497
 msgid "Office days a week (default)"
 msgstr ""
 
 #. translators: %d: the company's number
-#: templates/admin/features.php:491
+#: templates/admin/features.php:497
 #: templates/admin/planner-profile.php:17
 msgid "days"
 msgstr ""
 
-#: templates/admin/features.php:492
+#: templates/admin/features.php:498
 msgid "Can be changed for any employee on their profile. Leave and holidays reduce it in their week."
 msgstr ""
 
-#: templates/admin/features.php:493
+#: templates/admin/features.php:499
 msgid "Takes into account"
 msgstr ""
 
-#: templates/admin/features.php:494
+#: templates/admin/features.php:500
 msgid "Preferred days (employees choose them in the app)"
 msgstr ""
 
-#: templates/admin/features.php:495
+#: templates/admin/features.php:501
 msgid "Fair rotation: nobody gets the same days every week"
 msgstr ""
 
-#: templates/admin/features.php:496
+#: templates/admin/features.php:502
 msgid "The office minimum comes from its own settings. Leave, holidays, pending leave requests and final weeks are never changed."
 msgstr ""
 
-#: templates/admin/features.php:498
+#: templates/admin/features.php:504
 msgid "Gemini assistant (optional)"
 msgstr ""
 
-#: templates/admin/features.php:499
+#: templates/admin/features.php:505
 msgid "A box under the draft where you write a change in plain words and Gemini changes the draft. The built-in planner works without it. It uses the key in the \"Google Gemini\" card."
 msgstr ""
 
-#: templates/admin/features.php:500
+#: templates/admin/features.php:506
 msgid "Turn the Gemini assistant on"
 msgstr ""
 
-#: templates/admin/features.php:501
+#: templates/admin/features.php:507
 msgid "Each use sends Google the employee names, departments, who is a manager, the planned week's days, office days, preferred days and the rules: never past weeks, attendance, contact details or pay. On the free tier Google may use this data to improve its products."
 msgstr ""
 
-#: templates/admin/features.php:505
+#: templates/admin/features.php:511
 msgid "Week lock"
 msgstr ""
 
-#: templates/admin/features.php:505
+#: templates/admin/features.php:511
 msgid "From a fixed time every week, next week's schedule is final and stays final: managers can no longer change it. Leave and swaps are still applied, and attendance is still fixed through corrections. Off by default."
 msgstr ""
 
-#: templates/admin/features.php:508
+#: templates/admin/features.php:514
 msgid "Only people with \"Edit a locked week\" can change these settings."
 msgstr ""
 
-#: templates/admin/features.php:510
+#: templates/admin/features.php:516
 msgid "Cutoff"
 msgstr ""
 
-#: templates/admin/features.php:512
+#: templates/admin/features.php:518
 msgid "Cutoff time"
 msgstr ""
 
 #. translators: %s: the site's time zone
-#: templates/admin/features.php:513
+#: templates/admin/features.php:519
 #, php-format
 msgid "Every week at this time, next week's schedule becomes final. Site time: %s (WordPress Settings → General)."
 msgstr ""
 
 #. translators: %s: the site's time zone
-#: templates/admin/features.php:514
+#: templates/admin/features.php:520
 msgid "Next cutoff"
 msgstr ""
 
 #. translators: 1: date and time, 2: first day of the week
-#: templates/admin/features.php:514
+#: templates/admin/features.php:520
 #, php-format
 msgid "%1$s, for the week of %2$s. Weeks before it are final."
 msgstr ""
 
 #. translators: 1: date and time, 2: first day of the week
-#: templates/admin/features.php:515
+#: templates/admin/features.php:521
 msgid "Who can edit a final week"
 msgstr ""
 
 #. translators: 1: date and time, 2: first day of the week
-#: templates/admin/features.php:515
+#: templates/admin/features.php:521
 msgid "By default: site administrators and the EWS Administrator role."
 msgstr ""
 
-#: templates/admin/features.php:516
+#: templates/admin/features.php:522
 msgid "The \"Edit a locked week\" permission. Give it to other roles (such as HR) on"
 msgstr ""
 
-#: templates/admin/features.php:516
+#: templates/admin/features.php:522
 msgid "Every change they make to a final week is in the Audit Log."
 msgstr ""
 
-#: templates/admin/features.php:517
+#: templates/admin/features.php:523
 msgid "Leave, leave cancellations and swaps are requested, approved and applied as usual, also on final days. Each change they make to a final week is in the Audit Log."
 msgstr ""
 
-#: templates/admin/features.php:518
+#: templates/admin/features.php:524
 msgid "Send everyone with a schedule that week a notification at the cutoff: \"Next week's schedule is final\""
 msgstr ""
 
-#: templates/admin/features.php:519
+#: templates/admin/features.php:525
 msgid "Employees always see \"Final\" on the week in their schedule."
 msgstr ""
 
-#: templates/admin/features.php:520
+#: templates/admin/features.php:526
 msgid "Banner text"
 msgstr ""
 
-#: templates/admin/features.php:521
+#: templates/admin/features.php:527
 msgid "What managers see above the Attendance page when the week is final. Leave it empty to keep the default text."
 msgstr ""
 
-#: templates/admin/features.php:523
+#: templates/admin/features.php:529
 msgid "Title (Arabic)"
 msgstr ""
 
-#: templates/admin/features.php:524
+#: templates/admin/features.php:530
 msgid "Text (Arabic)"
 msgstr ""
 
-#: templates/admin/features.php:525
+#: templates/admin/features.php:531
 msgid "Title (English)"
 msgstr ""
 
-#: templates/admin/features.php:526
+#: templates/admin/features.php:532
 msgid "Text (English)"
 msgstr ""
 
-#: templates/admin/features.php:528
+#: templates/admin/features.php:534
 msgid "{since} is replaced by the time the week was locked. Each person sees the text in their own language. With change requests to HR on, the same text shows on the page where managers send their changes."
 msgstr ""
 
-#: templates/admin/features.php:531
-#: templates/admin/features.php:533
+#: templates/admin/features.php:537
+#: templates/admin/features.php:539
 msgid "Change requests to HR"
 msgstr ""
 
-#: templates/admin/features.php:533
+#: templates/admin/features.php:539
 msgid "A manager's change on a day of a final week becomes a request to HR, with a reason"
 msgstr ""
 
-#: templates/admin/features.php:534
+#: templates/admin/features.php:540
 msgid "Works only while the week lock and My approvals are on. Switching it off (or the week lock, or My approvals) closes the waiting requests automatically and tells the managers."
 msgstr ""
 
-#: templates/admin/features.php:535
+#: templates/admin/features.php:541
 msgid "My approvals is on: HR decides in the app and on the Requests page."
 msgstr ""
 
-#: templates/admin/features.php:535
+#: templates/admin/features.php:541
 msgid "My approvals is off: switch it on first (HR decides there)."
 msgstr ""
 
-#: templates/admin/features.php:536
+#: templates/admin/features.php:542
 msgid "Statuses that can be requested"
 msgstr ""
 
-#: templates/admin/features.php:539
+#: templates/admin/features.php:545
 msgid "Leave goes through a leave request, so the balance is counted."
 msgstr ""
 
-#: templates/admin/features.php:540
+#: templates/admin/features.php:546
 msgid "characters at least (a reason is always required)"
 msgstr ""
 
-#: templates/admin/features.php:541
+#: templates/admin/features.php:547
 msgid "Most days in one request"
 msgstr ""
 
-#: templates/admin/features.php:542
+#: templates/admin/features.php:548
 msgid "Past days"
 msgstr ""
 
-#: templates/admin/features.php:542
+#: templates/admin/features.php:548
 msgid "days back (0 = today and later only)"
 msgstr ""
 
-#: templates/admin/features.php:543
+#: templates/admin/features.php:549
 msgid "Never in a month already closed in Payroll."
 msgstr ""
 
-#: templates/admin/features.php:544
+#: templates/admin/features.php:550
 msgid "A day changed before the decision"
 msgstr ""
 
-#: templates/admin/features.php:544
+#: templates/admin/features.php:550
 msgid "Skip that day and apply the others"
 msgstr ""
 
-#: templates/admin/features.php:545
+#: templates/admin/features.php:551
 msgid "Apply nothing (HR rejects it)"
 msgstr ""
 
-#: templates/admin/features.php:546
+#: templates/admin/features.php:552
 msgid "Expiry"
 msgstr ""
 
-#: templates/admin/features.php:546
+#: templates/admin/features.php:552
 msgid "days without a decision (0 = never)"
 msgstr ""
 
-#: templates/admin/features.php:547
+#: templates/admin/features.php:553
 msgid "It also closes when its month is closed in Payroll."
 msgstr ""
 
-#: templates/admin/features.php:548
+#: templates/admin/features.php:554
 msgid "CSV import"
 msgstr ""
 
-#: templates/admin/features.php:548
+#: templates/admin/features.php:554
 msgid "Rows in a final week are sent to HR as one request with one reason"
 msgstr ""
 
-#: templates/admin/features.php:549
+#: templates/admin/features.php:555
 msgid "Comes in the next release; until then CSV rows in a final week are refused as before."
 msgstr ""
 
-#: templates/admin/features.php:550
+#: templates/admin/features.php:556
 msgid "The employee"
 msgstr ""
 
-#: templates/admin/features.php:550
+#: templates/admin/features.php:556
 msgid "Also tell them when it is requested"
 msgstr ""
 
-#: templates/admin/features.php:551
+#: templates/admin/features.php:557
 msgid "They are always told when it is applied, like any schedule change."
 msgstr ""
 
-#: templates/admin/features.php:552
+#: templates/admin/features.php:558
 msgid "Who approves"
 msgstr ""
 
-#: templates/admin/features.php:552
+#: templates/admin/features.php:558
 msgid "HR, one level, until you change it on"
 msgstr ""
 
-#: templates/admin/features.php:552
+#: templates/admin/features.php:558
 msgid "Approval Workflows → Schedule Change"
 msgstr ""
 
 #. translators: %d: requests
-#: templates/admin/features.php:554
+#: templates/admin/features.php:560
 #, php-format
 msgid "If you switch this off now: %d waiting request will be closed automatically and its manager told."
 msgid_plural "If you switch this off now: %d waiting requests will be closed automatically and their managers told."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/features.php:558
+#: templates/admin/features.php:564
 msgid "Ramadan working hours"
 msgstr ""
 
-#: templates/admin/features.php:558
+#: templates/admin/features.php:564
 msgid "In Ramadan each shift works its own Ramadan times. Lateness and early leave are measured from them; work after them is overtime when a request is approved. The pay minute value stays as the rest of the year."
 msgstr ""
 
 #. translators: 1: Hijri year, 2: first day, 3: last day, 4: days
-#: templates/admin/features.php:563
+#: templates/admin/features.php:569
 #, php-format
 msgid "Ramadan %1$d: %2$s – %3$s · %4$d days"
 msgstr ""
 
 #. translators: 1: day, 2: days
-#: templates/admin/features.php:565
+#: templates/admin/features.php:571
 #, php-format
 msgid "Day %1$d of %2$d"
 msgstr ""
 
 #. translators: %d: days
-#: templates/admin/features.php:566
+#: templates/admin/features.php:572
 #, php-format
 msgid "Starts in %d day: review the dates"
 msgid_plural "Starts in %d days: review the dates"
@@ -13195,7 +13328,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: days
-#: templates/admin/features.php:567
+#: templates/admin/features.php:573
 #, php-format
 msgid "Starts in %d day"
 msgid_plural "Starts in %d days"
@@ -13203,19 +13336,20 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: days
-#: templates/admin/features.php:568
+#: templates/admin/features.php:574
 #: templates/admin/substitutes.php:17
 #: templates/app/announcement-reads.php:46
 #: templates/app/announcements-sent.php:20
 msgid "Ended"
 msgstr ""
 
-#: templates/admin/features.php:571
+#: templates/admin/features.php:577
 msgid "Off: nothing changes. Once on, review the dates, choose who is excepted, and set each shift's Ramadan times in Schedule Configuration."
 msgstr ""
 
-#: templates/admin/features.php:574
-#: templates/admin/features.php:575
+#: templates/admin/features.php:580
+#: templates/admin/features.php:581
+#: templates/admin/leave-limits.php:95
 #: templates/app/employees.php:51
 #: templates/app/journey-person.php:76
 #: templates/app/journey-write.php:45
@@ -13223,62 +13357,63 @@ msgstr ""
 msgid "First day"
 msgstr ""
 
-#: templates/admin/features.php:574
+#: templates/admin/features.php:580
 msgid "started: it cannot change"
 msgstr ""
 
-#: templates/admin/features.php:575
+#: templates/admin/features.php:581
 msgid "A day either side of the calculation, if the sighting differs."
 msgstr ""
 
-#: templates/admin/features.php:576
+#: templates/admin/features.php:582
+#: templates/admin/leave-limits.php:95
 #: templates/app/journey-lists.php:29
 #: templates/app/journey-person.php:76
 #: templates/app/report-office-days.php:37
 msgid "Last day"
 msgstr ""
 
-#: templates/admin/features.php:576
+#: templates/admin/features.php:582
 msgid "Ramadan is 29 or 30 days; which one is known on the evening of the 29th."
 msgstr ""
 
-#: templates/admin/features.php:579
+#: templates/admin/features.php:585
 msgid "Everyone has Ramadan hours, except:"
 msgstr ""
 
-#: templates/admin/features.php:581
+#: templates/admin/features.php:587
 msgid "Also except a department's people:"
 msgstr ""
 
-#: templates/admin/features.php:581
+#: templates/admin/features.php:587
 msgid "Added when you save."
 msgstr ""
 
-#: templates/admin/features.php:582
+#: templates/admin/features.php:588
 msgid "Changes count from today. People stay excepted next year until removed."
 msgstr ""
 
-#: templates/admin/features.php:583
+#: templates/admin/features.php:589
 msgid "In Ramadan"
 msgstr ""
 
-#: templates/admin/features.php:584
+#: templates/admin/features.php:590
 msgid "As normal (no Ramadan times)"
 msgstr ""
 
-#: templates/admin/features.php:586
+#: templates/admin/features.php:592
 msgid "No shift has Ramadan times yet: until one does, nothing changes."
 msgstr ""
 
-#: templates/admin/features.php:587
+#: templates/admin/features.php:593
 msgid "Each shift's Ramadan times are set in"
 msgstr ""
 
-#: templates/admin/features.php:587
+#: templates/admin/features.php:593
 msgid "Schedule Configuration → Shifts"
 msgstr ""
 
-#: templates/admin/features.php:587
+#: templates/admin/features.php:593
 msgid "Employees are told the day before, with their own times (and on WhatsApp when it is on), and again the day before normal hours come back."
 msgstr ""
 
@@ -13563,37 +13698,50 @@ msgstr ""
 
 #: templates/admin/leave-files.php:25
 #: templates/admin/leave-holidays.php:25
+#: templates/admin/leave-limits.php:34
 #: templates/admin/leave-return.php:37
 msgid "Leave Management"
 msgstr ""
 
 #: templates/admin/leave-files.php:26
 #: templates/admin/leave-holidays.php:26
+#: templates/admin/leave-limits.php:35
 #: templates/admin/leave-return.php:38
-#: templates/admin/leaves.php:34
+#: templates/admin/leaves.php:36
 msgid "Types and balances"
 msgstr ""
 
 #: templates/admin/leave-files.php:26
 #: templates/admin/leave-holidays.php:26
+#: templates/admin/leave-limits.php:35
 #: templates/admin/leave-return.php:38
-#: templates/admin/leaves.php:34
+#: templates/admin/leaves.php:36
 msgid "Back at work"
 msgstr ""
 
 #: templates/admin/leave-files.php:26
 #: templates/admin/leave-holidays.php:26
+#: templates/admin/leave-limits.php:35
 #: templates/admin/leave-return.php:38
 #: templates/admin/leave-return.php:89
-#: templates/admin/leaves.php:34
+#: templates/admin/leaves.php:36
 msgid "Changed leave days"
 msgstr ""
 
 #: templates/admin/leave-files.php:26
 #: templates/admin/leave-holidays.php:26
+#: templates/admin/leave-limits.php:35
 #: templates/admin/leave-return.php:38
-#: templates/admin/leaves.php:34
+#: templates/admin/leaves.php:36
 msgid "Company holidays"
+msgstr ""
+
+#: templates/admin/leave-files.php:26
+#: templates/admin/leave-holidays.php:26
+#: templates/admin/leave-limits.php:35
+#: templates/admin/leave-return.php:38
+#: templates/admin/leaves.php:36
+msgid "Limits and closed days"
 msgstr ""
 
 #: templates/admin/leave-files.php:30
@@ -13614,7 +13762,7 @@ msgid "No leave has files."
 msgstr ""
 
 #: templates/admin/leave-files.php:37
-#: templates/admin/leaves.php:49
+#: templates/admin/leaves.php:51
 msgid "Files"
 msgstr ""
 
@@ -13721,6 +13869,185 @@ msgstr ""
 msgid "Give back the selected"
 msgstr ""
 
+#: templates/admin/leave-limits.php:24
+msgid "people"
+msgstr ""
+
+#: templates/admin/leave-limits.php:24
+msgid "% of them"
+msgstr ""
+
+#: templates/admin/leave-limits.php:25
+msgid "Stop the request"
+msgstr ""
+
+#: templates/admin/leave-limits.php:25
+msgid "Warn the approver only"
+msgstr ""
+
+#: templates/admin/leave-limits.php:27
+#: templates/app/journey-lists.php:37
+#: templates/app/report-office-days.php:44
+#: templates/app/tasks.php:98
+msgid "Delete"
+msgstr ""
+
+#: templates/admin/leave-limits.php:29
+msgid "This row makes no sense and is not used. Edit it or delete it."
+msgstr ""
+
+#: templates/admin/leave-limits.php:32
+msgid "Nothing changed."
+msgstr ""
+
+#: templates/admin/leave-limits.php:32
+msgid "The table was made again. It is empty."
+msgstr ""
+
+#: templates/admin/leave-limits.php:39
+msgid "The limits cannot be read: their table is missing or the database did not answer. Until then requests are not checked against them."
+msgstr ""
+
+#: templates/admin/leave-limits.php:40
+msgid "Make the table again"
+msgstr ""
+
+#: templates/admin/leave-limits.php:44
+msgid "Most people away on one day"
+msgstr ""
+
+#: templates/admin/leave-limits.php:45
+msgid "Approved and waiting leaves count, sick leave too. Unplanned leave (sick, emergency) is never stopped. When several limits are about the same day, the strictest one decides."
+msgstr ""
+
+#: templates/admin/leave-limits.php:48
+#: templates/admin/leave-limits.php:71
+#: templates/admin/leave-limits.php:88
+msgid "Who"
+msgstr ""
+
+#: templates/admin/leave-limits.php:48
+#: templates/admin/leave-limits.php:53
+#: templates/admin/leave-limits.php:90
+msgid "Most away"
+msgstr ""
+
+#. translators: %s: leave types
+#: templates/admin/leave-limits.php:48
+#: templates/admin/leave-limits.php:57
+#: templates/admin/leave-limits.php:100
+msgid "Over the limit"
+msgstr ""
+
+#: templates/admin/leave-limits.php:53
+#: templates/admin/leave-limits.php:90
+msgid "People or a share of them"
+msgstr ""
+
+#. translators: 1: people who may be away, 2: people in the department or company
+#: templates/admin/leave-limits.php:54
+#, php-format
+msgid "%1$d of %2$d now"
+msgstr ""
+
+#. translators: %d: people
+#: templates/admin/leave-limits.php:55
+#, php-format
+msgid "This never stops anyone: there is %d person."
+msgid_plural "This never stops anyone: there are %d people."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: people
+#: templates/admin/leave-limits.php:56
+#: templates/admin/leave-limits.php:97
+msgid "All planned"
+msgstr ""
+
+#: templates/admin/leave-limits.php:62
+msgid "Save changes"
+msgstr ""
+
+#: templates/admin/leave-limits.php:62
+#: templates/admin/leave-limits.php:64
+#: templates/admin/leave-limits.php:84
+msgid "Add a limit"
+msgstr ""
+
+#: templates/admin/leave-limits.php:64
+msgid "No limit yet: any number of people may be away."
+msgstr ""
+
+#: templates/admin/leave-limits.php:68
+msgid "Closed days"
+msgstr ""
+
+#: templates/admin/leave-limits.php:69
+msgid "No planned leave can be asked for on these days. Leaves already sent or approved stay."
+msgstr ""
+
+#: templates/admin/leave-limits.php:71
+#: templates/admin/leave-limits.php:96
+msgid "Still allowed"
+msgstr ""
+
+#: templates/admin/leave-limits.php:77
+msgid "No closed days."
+msgstr ""
+
+#: templates/admin/leave-limits.php:78
+#: templates/admin/leave-limits.php:84
+msgid "Add closed days"
+msgstr ""
+
+#: templates/admin/leave-limits.php:80
+msgid "Delete it? People can ask for these days again."
+msgstr ""
+
+#: templates/admin/leave-limits.php:84
+msgid "Edit the limit"
+msgstr ""
+
+#: templates/admin/leave-limits.php:84
+msgid "Edit the closed days"
+msgstr ""
+
+#: templates/admin/leave-limits.php:87
+msgid "Why the days are closed, for example New branch opening. Employees see it."
+msgstr ""
+
+#: templates/admin/leave-limits.php:88
+#: templates/app/announcement-form.php:47
+msgid "Choose"
+msgstr ""
+
+#: templates/admin/leave-limits.php:90
+msgid "A share is rounded down, and always leaves room for one person. With room for one, a full day tells the others who is away."
+msgstr ""
+
+#: templates/admin/leave-limits.php:91
+msgid "Between two dates:"
+msgstr ""
+
+#: templates/admin/leave-limits.php:95
+msgid "Every year"
+msgstr ""
+
+#: templates/admin/leave-limits.php:97
+msgid "Only these, and only they are counted:"
+msgstr ""
+
+#. translators: %s: leave types
+#: templates/admin/leave-limits.php:99
+#, php-format
+msgid "Always allowed: %s."
+msgstr ""
+
+#. translators: %s: leave types
+#: templates/admin/leave-limits.php:100
+msgid "HR can still record a leave over the limit from this page, after a warning; the Audit Log keeps it."
+msgstr ""
+
 #: templates/admin/leave-return.php:40
 msgid "The return was recorded. The days went back to the balance, and the employee and their manager were told."
 msgstr ""
@@ -13808,9 +14135,9 @@ msgstr ""
 #: templates/app/announcement-form.php:45
 #: templates/app/announcements-sent.php:27
 #: templates/app/dw-day.php:163
-#: templates/app/leave.php:77
+#: templates/app/leave.php:78
 #: templates/app/new-request.php:57
-#: templates/app/new-request.php:96
+#: templates/app/new-request.php:98
 #: templates/app/overtime.php:126
 #: templates/app/report-ask-table.php:59
 msgid "To"
@@ -13853,7 +14180,7 @@ msgstr ""
 #. translators: 1: days, 2: page, 3: pages
 #: templates/admin/leave-return.php:125
 #: templates/admin/requests-reports.php:71
-#: templates/app/approvals-overdue.php:179
+#: templates/app/approvals-overdue.php:181
 #: templates/app/requests-waiting.php:147
 #: templates/app/requests.php:83
 msgid "Newer"
@@ -13863,18 +14190,32 @@ msgstr ""
 #. translators: %s: page number
 #: templates/admin/leave-return.php:126
 #: templates/admin/requests-reports.php:73
-#: templates/app/approvals-overdue.php:181
+#: templates/app/approvals-overdue.php:183
 #: templates/app/requests-waiting.php:149
 #: templates/app/requests.php:85
 msgid "Older"
 msgstr ""
 
-#: templates/admin/leaves.php:49
+#: templates/admin/leaves.php:51
 msgid "A photo or PDF (a medical report, say) with the request, seen by the approvers. Required: the request cannot be sent without one."
 msgstr ""
 
-#: templates/admin/leaves.php:49
+#: templates/admin/leaves.php:51
 msgid "No files"
+msgstr ""
+
+#. translators: 1: employee, 2: leave type
+#: templates/admin/leaves.php:83
+#, php-format
+msgid "%1$s, %2$s: not recorded yet."
+msgstr ""
+
+#: templates/admin/leaves.php:85
+msgid "Record it anyway"
+msgstr ""
+
+#: templates/admin/leaves.php:85
+msgid "The Audit Log keeps that you recorded it over the limit."
 msgstr ""
 
 #: templates/admin/notifications.php:41
@@ -14362,7 +14703,7 @@ msgid "Change the period or the filters."
 msgstr ""
 
 #: templates/admin/requests-reports.php:54
-#: templates/app/approvals-overdue.php:169
+#: templates/app/approvals-overdue.php:171
 #: templates/app/corrections.php:130
 #: templates/app/overtime.php:108
 #: templates/app/schedule.php:261
@@ -14869,7 +15210,7 @@ msgstr ""
 #. translators: %d: number of team tasks nobody took yet
 #: templates/admin/system-health.php:159
 #: templates/app/approvals-overdue.php:41
-#: templates/app/approvals-overdue.php:105
+#: templates/app/approvals-overdue.php:106
 #: templates/app/approvals.php:37
 #: templates/app/approvals.php:79
 #: templates/app/report-ask-table.php:28
@@ -14916,7 +15257,7 @@ msgstr ""
 
 #: templates/admin/system-health.php:174
 #: templates/app/corrections.php:70
-#: templates/app/leave.php:36
+#: templates/app/leave.php:37
 #: templates/app/overtime.php:84
 msgid "Level"
 msgstr ""
@@ -16136,10 +16477,6 @@ msgstr ""
 msgid "All your team"
 msgstr ""
 
-#: templates/app/announcement-form.php:47
-msgid "Choose"
-msgstr ""
-
 #: templates/app/announcement-form.php:50
 msgid "Department, branch or name"
 msgstr ""
@@ -16512,7 +16849,7 @@ msgstr ""
 
 #: templates/app/announcements-sent.php:35
 #: templates/app/announcements.php:51
-#: templates/app/approvals-overdue.php:155
+#: templates/app/approvals-overdue.php:157
 #: templates/app/requests-waiting.php:152
 msgid "Show older"
 msgstr ""
@@ -16615,7 +16952,7 @@ msgstr ""
 
 #. translators: %s: number of requests
 #: templates/app/approvals-overdue.php:70
-#: templates/app/approvals-overdue.php:156
+#: templates/app/approvals-overdue.php:158
 #, php-format
 msgid "You decided %s in the last 7 days."
 msgid_plural "You decided %s in the last 7 days."
@@ -16631,7 +16968,7 @@ msgstr ""
 #. translators: %s: the manager away
 #. translators: %s: team name
 #: templates/app/approvals-overdue.php:84
-#: templates/app/approvals-overdue.php:166
+#: templates/app/approvals-overdue.php:168
 #: templates/app/approvals.php:81
 #: templates/app/tasks.php:85
 #, php-format
@@ -16657,123 +16994,129 @@ msgstr ""
 msgid "%1$s: %2$d of %3$d managers in the office"
 msgstr ""
 
-#. translators: %s: person
+#. translators: 1: day, 2: people on leave, 3: the most allowed
 #: templates/app/approvals-overdue.php:88
+#, php-format
+msgid "%1$s: %2$d on leave, %3$d allowed"
+msgstr ""
+
+#. translators: %s: person
+#: templates/app/approvals-overdue.php:89
 #: templates/app/approvals.php:80
 #, php-format
 msgid "Moved up from %s"
 msgstr ""
 
 #. translators: %s: the substitute
-#: templates/app/approvals-overdue.php:90
+#: templates/app/approvals-overdue.php:91
 #: templates/app/approvals.php:83
 msgid "For administrators"
 msgstr ""
 
-#: templates/app/approvals-overdue.php:91
+#: templates/app/approvals-overdue.php:92
 #: templates/app/approvals.php:85
 msgid "No approval workflow"
 msgstr ""
 
 #. translators: %s: employee name
-#: templates/app/approvals-overdue.php:102
+#: templates/app/approvals-overdue.php:103
 #: templates/app/approvals.php:69
 #, php-format
 msgid "Select the request of %s"
 msgstr ""
 
 #. translators: %s: working hours a request has been waiting
-#: templates/app/approvals-overdue.php:105
+#: templates/app/approvals-overdue.php:106
 #, php-format
 msgid "%s working h"
 msgstr ""
 
-#: templates/app/approvals-overdue.php:120
-#: templates/app/approvals.php:96
+#: templates/app/approvals-overdue.php:122
+#: templates/app/approvals.php:97
 msgid "The path"
 msgstr ""
 
-#: templates/app/approvals-overdue.php:122
-#: templates/app/approvals.php:101
+#: templates/app/approvals-overdue.php:124
+#: templates/app/approvals.php:102
 msgid "Note (needed to reject)"
 msgstr ""
 
-#: templates/app/approvals-overdue.php:123
-#: templates/app/approvals.php:104
+#: templates/app/approvals-overdue.php:125
+#: templates/app/approvals.php:105
 msgid "Open its page"
 msgstr ""
 
-#: templates/app/approvals-overdue.php:123
-#: templates/app/approvals-overdue.php:133
-#: templates/app/approvals.php:104
+#: templates/app/approvals-overdue.php:125
+#: templates/app/approvals-overdue.php:135
+#: templates/app/approvals.php:105
 msgid "Decide it on its page"
 msgstr ""
 
-#: templates/app/approvals-overdue.php:138
+#: templates/app/approvals-overdue.php:140
 msgid "Why do you reject it?"
 msgstr ""
 
-#: templates/app/approvals-overdue.php:138
+#: templates/app/approvals-overdue.php:140
 msgid "Reject this request?"
 msgstr ""
 
 #. translators: %s: employee name
-#: templates/app/approvals-overdue.php:140
+#: templates/app/approvals-overdue.php:142
 #, php-format
 msgid "%s will read this. Needed."
 msgstr ""
 
 #. translators: %s: employee name
-#: templates/app/approvals-overdue.php:140
+#: templates/app/approvals-overdue.php:142
 #, php-format
 msgid "%s will read this. Optional."
 msgstr ""
 
-#: templates/app/approvals-overdue.php:142
-#: templates/app/approvals.php:102
+#: templates/app/approvals-overdue.php:144
+#: templates/app/approvals.php:103
 msgid "Write why you reject it first."
 msgstr ""
 
-#: templates/app/approvals-overdue.php:144
+#: templates/app/approvals-overdue.php:146
 #: templates/app/request-action.php:22
 msgid "Keep it"
 msgstr ""
 
-#: templates/app/approvals-overdue.php:155
+#: templates/app/approvals-overdue.php:157
 msgid "Your last decisions"
 msgstr ""
 
-#: templates/app/approvals-overdue.php:155
+#: templates/app/approvals-overdue.php:157
 msgid "Show fewer"
 msgstr ""
 
 #. translators: %s: number of requests
-#: templates/app/approvals-overdue.php:157
+#: templates/app/approvals-overdue.php:159
 #: templates/app/requests-waiting.php:131
 msgid "Nothing in the last two months."
 msgstr ""
 
 #. translators: %s: who decides the request after this person
-#: templates/app/approvals-overdue.php:163
+#: templates/app/approvals-overdue.php:165
 #, php-format
 msgid "Now with %s"
 msgstr ""
 
 #. translators: %s: the substitute
-#: templates/app/approvals-overdue.php:165
+#: templates/app/approvals-overdue.php:167
 #, php-format
 msgid "Decided by %s while you were away"
 msgstr ""
 
-#: templates/app/approvals-overdue.php:168
+#: templates/app/approvals-overdue.php:170
 msgid "This request is no longer available."
 msgstr ""
 
-#: templates/app/approvals-overdue.php:169
+#: templates/app/approvals-overdue.php:171
 msgid "Your note"
 msgstr ""
 
-#: templates/app/approvals-overdue.php:178
+#: templates/app/approvals-overdue.php:180
 #: templates/app/list-pager.php:15
 #: templates/app/report-office-days.php:117
 #: templates/app/requests-waiting.php:146
@@ -16782,34 +17125,34 @@ msgid "Pages"
 msgstr ""
 
 #. translators: %s: page number
-#: templates/app/approvals-overdue.php:180
+#: templates/app/approvals-overdue.php:182
 #: templates/app/requests-waiting.php:148
 #: templates/app/requests.php:84
 #, php-format
 msgid "Page %s"
 msgstr ""
 
-#: templates/app/approvals-overdue.php:190
-#: templates/app/approvals.php:120
+#: templates/app/approvals-overdue.php:192
+#: templates/app/approvals.php:121
 msgid "Approve the selected"
 msgstr ""
 
 #. translators: %d: number of requests
-#: templates/app/approvals-overdue.php:195
-#: templates/app/approvals.php:125
+#: templates/app/approvals-overdue.php:197
+#: templates/app/approvals.php:126
 #, php-format
 msgid "%d selected"
 msgstr ""
 
 #. translators: %d: most requests at a time
-#: templates/app/approvals-overdue.php:197
-#: templates/app/approvals.php:127
+#: templates/app/approvals-overdue.php:199
+#: templates/app/approvals.php:128
 #, php-format
 msgid "At most %d at a time."
 msgstr ""
 
-#: templates/app/approvals-overdue.php:198
-#: templates/app/approvals.php:128
+#: templates/app/approvals-overdue.php:200
+#: templates/app/approvals.php:129
 msgid "Approving…"
 msgstr ""
 
@@ -17069,7 +17412,9 @@ msgid "Up to 10 people below 100% show here."
 msgstr ""
 
 #. translators: 1: days attended, 2: working days that needed a sign-in
+#. translators: 1: days shown, 2: all the days
 #: templates/app/attendance.php:173
+#: templates/app/leave-away.php:30
 #, php-format
 msgid "%1$d of %2$d days"
 msgstr ""
@@ -17483,12 +17828,12 @@ msgstr ""
 
 #: templates/app/correction-sheet.php:61
 #: templates/app/dw-day.php:185
-#: templates/app/new-request.php:63
-#: templates/app/new-request.php:78
-#: templates/app/new-request.php:100
-#: templates/app/new-request.php:118
-#: templates/app/new-request.php:144
-#: templates/app/new-request.php:167
+#: templates/app/new-request.php:65
+#: templates/app/new-request.php:80
+#: templates/app/new-request.php:102
+#: templates/app/new-request.php:120
+#: templates/app/new-request.php:146
+#: templates/app/new-request.php:169
 msgid "Send request"
 msgstr ""
 
@@ -17714,8 +18059,8 @@ msgid "No corrections waiting"
 msgstr ""
 
 #: templates/app/corrections.php:133
-#: templates/app/leave.php:115
-#: templates/app/leave.php:131
+#: templates/app/leave.php:118
+#: templates/app/leave.php:135
 #: templates/app/notifications.php:53
 #: templates/app/overtime.php:82
 msgid "You're all caught up."
@@ -18071,7 +18416,7 @@ msgid "Starting"
 msgstr ""
 
 #: templates/app/dw-day.php:166
-#: templates/app/new-request.php:90
+#: templates/app/new-request.php:92
 #: templates/app/overtime.php:120
 msgid "Tomorrow"
 msgstr ""
@@ -18358,10 +18703,10 @@ msgstr ""
 #: templates/app/employee.php:91
 #: templates/app/leave-files-field.php:20
 #: templates/app/leave-files-field.php:26
-#: templates/app/leave.php:83
-#: templates/app/new-request.php:62
-#: templates/app/new-request.php:141
-#: templates/app/new-request.php:165
+#: templates/app/leave.php:86
+#: templates/app/new-request.php:64
+#: templates/app/new-request.php:143
+#: templates/app/new-request.php:167
 #: templates/app/substitute-field.php:18
 #: templates/app/substitutes-bar.php:55
 msgid "(optional)"
@@ -18763,12 +19108,6 @@ msgstr ""
 #: templates/app/journey-lists.php:33
 #: templates/app/journey-person.php:82
 msgid "a department that is gone"
-msgstr ""
-
-#: templates/app/journey-lists.php:37
-#: templates/app/report-office-days.php:44
-#: templates/app/tasks.php:98
-msgid "Delete"
 msgstr ""
 
 #: templates/app/journey-lists.php:41
@@ -19380,6 +19719,136 @@ msgstr ""
 msgid "Add to Home Screen"
 msgstr ""
 
+#: templates/app/leave-away.php:21
+msgid "Away on these days"
+msgstr ""
+
+#. translators: %d: people
+#: templates/app/leave-away.php:21
+#, php-format
+msgid "Limit: %d a day"
+msgstr ""
+
+#: templates/app/leave-away.php:25
+msgid "People away"
+msgstr ""
+
+#. translators: 1: a day, 2: people away with this leave, 3: names
+#: templates/app/leave-away.php:27
+#, php-format
+msgid "%1$s: %2$d away with this leave. %3$s"
+msgstr ""
+
+#. translators: %d: more people
+#: templates/app/leave-away.php:29
+#, php-format
+msgid "and %d more person"
+msgid_plural "and %d more people"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: a day, 2: people away with this leave, 3: the most allowed
+#: templates/app/leave-away.php:34
+#, php-format
+msgid "%1$s is over the limit: %2$d away, %3$d allowed."
+msgstr ""
+
+#. translators: %d: more days
+#: templates/app/leave-away.php:35
+#: templates/app/leave-days.php:23
+#, php-format
+msgid "and %d more day"
+msgid_plural "and %d more days"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: department or "Whole company", 2: a day, 3: people away with this leave, 4: the most allowed
+#: templates/app/leave-away.php:36
+#, php-format
+msgid "%1$s, %2$s: %3$d away, %4$d allowed."
+msgstr ""
+
+#. translators: %s: the reason
+#: templates/app/leave-away.php:37
+#, php-format
+msgid "These days are closed for leave now: %s."
+msgstr ""
+
+#. translators: %s: the reason
+#: templates/app/leave-away.php:38
+msgid "This request took its place when it was sent, so you can still approve."
+msgstr ""
+
+#. translators: 1: team, 2: in the office, 3: the team's share
+#. translators: %d: more people
+#: templates/app/leave-away.php:39
+#: templates/app/om-leave-note.php:14
+#: templates/app/om-leave-note.php:16
+msgid "This is only a warning; you can still approve."
+msgstr ""
+
+#. translators: %s: a day
+#: templates/app/leave-away.php:42
+#, php-format
+msgid "With this leave, %s is full."
+msgstr ""
+
+#: templates/app/leave-days.php:14
+msgid "Free"
+msgstr ""
+
+#: templates/app/leave-days.php:14
+msgid "Full"
+msgstr ""
+
+#: templates/app/leave-days.php:14
+msgid "Not open"
+msgstr ""
+
+#. translators: 1: free days, 2: days of the leave
+#: templates/app/leave-days.php:21
+#, php-format
+msgid "%1$d of %2$d days are available"
+msgstr ""
+
+#: templates/app/leave-days.php:25
+msgid "These days are closed for leave"
+msgstr ""
+
+#. translators: %s: leave types
+#: templates/app/leave-days.php:25
+#, php-format
+msgid "You can still ask for: %s."
+msgstr ""
+
+#. translators: %s: a day, e.g. Tuesday 12 January
+#: templates/app/leave-days.php:28
+#, php-format
+msgid "%s is full"
+msgstr ""
+
+#. translators: %s: a day, e.g. Tuesday 12 January
+#: templates/app/leave-days.php:28
+msgid "The most people away on that day has been reached. Choose other days."
+msgstr ""
+
+#. translators: %s: a day, e.g. Tuesday 12 January
+#: templates/app/leave-days.php:28
+msgid "Your department has reached the most people away on that day. Choose other days."
+msgstr ""
+
+#: templates/app/leave-days.php:31
+msgid "Nearest free day:"
+msgstr ""
+
+#. translators: %d: number of days
+#: templates/app/leave-days.php:31
+#, php-format
+msgid "Nearest %d free day:"
+msgid_plural "Nearest %d free days:"
+msgstr[0] ""
+msgstr[1] ""
+
 #: templates/app/leave-files-field.php:20
 msgid "(required)"
 msgstr ""
@@ -19473,51 +19942,51 @@ msgstr ""
 msgid "Files are locked after the decision."
 msgstr ""
 
-#: templates/app/leave.php:48
+#: templates/app/leave.php:49
 msgid "Please select a date for Early Leave."
 msgstr ""
 
-#: templates/app/leave.php:49
+#: templates/app/leave.php:50
 msgid "Early Leave must be requested for a future date."
 msgstr ""
 
-#: templates/app/leave.php:56
+#: templates/app/leave.php:57
 msgid "Request time off, track your balance and follow approvals in one place. Leave Types marked “No balance deduction” are recorded without consuming leave balance."
 msgstr ""
 
-#: templates/app/leave.php:59
+#: templates/app/leave.php:60
 msgid "Leave balance"
 msgstr ""
 
-#: templates/app/leave.php:60
+#: templates/app/leave.php:61
 msgid "Available"
 msgstr ""
 
 #. translators: %d: number of days
 #. translators: %s: days a year
-#: templates/app/leave.php:60
-#: templates/app/leave.php:71
+#: templates/app/leave.php:61
+#: templates/app/leave.php:72
 #: templates/app/requests-waiting.php:41
 #: templates/app/requests.php:36
 msgid "No balance deduction"
 msgstr ""
 
-#: templates/app/leave.php:65
-#: templates/app/leave.php:93
+#: templates/app/leave.php:66
+#: templates/app/leave.php:96
 msgid "Request Leave"
 msgstr ""
 
-#: templates/app/leave.php:66
+#: templates/app/leave.php:67
 msgid "Select a Leave Type and future date range. Working days are calculated automatically."
 msgstr ""
 
-#: templates/app/leave.php:68
+#: templates/app/leave.php:69
 #: templates/app/new-request.php:51
 msgid "Leave Type"
 msgstr ""
 
 #. translators: %d: number of days
-#: templates/app/leave.php:71
+#: templates/app/leave.php:72
 #: templates/app/new-request.php:52
 #, php-format
 msgid "Unplanned leave: you can ask for it on the day or up to %d day after it."
@@ -19526,128 +19995,128 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of days
-#: templates/app/leave.php:71
+#: templates/app/leave.php:72
 msgid "Unplanned leave: you can ask for it on the day itself."
 msgstr ""
 
 #. translators: %d: number of days
-#: templates/app/leave.php:71
+#: templates/app/leave.php:72
 #: templates/app/new-request.php:52
 msgid "Planned leave: ask for it before the day starts."
 msgstr ""
 
 #. translators: %d: number of days
-#: templates/app/leave.php:71
+#: templates/app/leave.php:72
 #, php-format
 msgid "Available: %s"
 msgstr ""
 
 #. translators: %d: number of working days
-#: templates/app/leave.php:80
+#: templates/app/leave.php:81
 #: templates/app/new-request.php:59
 msgid "Select a valid date range."
 msgstr ""
 
 #. translators: %d: number of working days
-#: templates/app/leave.php:80
+#: templates/app/leave.php:81
 #: templates/app/new-request.php:59
 #, php-format
 msgid "%d working day(s) requested."
 msgstr ""
 
 #. translators: %d: number of working days
-#: templates/app/leave.php:80
+#: templates/app/leave.php:81
 msgid "Select dates to calculate working days."
 msgstr ""
 
-#: templates/app/leave.php:84
+#: templates/app/leave.php:87
 msgid "Submit Leave Request"
 msgstr ""
 
-#: templates/app/leave.php:89
+#: templates/app/leave.php:92
 msgid "My Leave Requests"
 msgstr ""
 
-#: templates/app/leave.php:90
+#: templates/app/leave.php:93
 msgid "Back to recent requests"
 msgstr ""
 
-#: templates/app/leave.php:93
+#: templates/app/leave.php:96
 msgid "No Leave Requests Yet"
 msgstr ""
 
-#: templates/app/leave.php:93
+#: templates/app/leave.php:96
 msgid "You haven't submitted any leave requests yet."
 msgstr ""
 
 #. translators: %s: number of working days
-#: templates/app/leave.php:98
+#: templates/app/leave.php:101
 #, php-format
 msgid "%s working day(s)"
 msgstr ""
 
-#: templates/app/leave.php:99
+#: templates/app/leave.php:102
 msgid "Cancellation Pending"
 msgstr ""
 
-#: templates/app/leave.php:100
+#: templates/app/leave.php:103
 msgid "Cancellation Rejected — cannot be submitted again."
 msgstr ""
 
-#: templates/app/leave.php:101
+#: templates/app/leave.php:104
 msgid "Request Cancellation"
 msgstr ""
 
-#: templates/app/leave.php:102
+#: templates/app/leave.php:105
 msgid "Cancellation unavailable — leave has started."
 msgstr ""
 
-#: templates/app/leave.php:107
+#: templates/app/leave.php:110
 msgid "View all leave requests"
 msgstr ""
 
-#: templates/app/leave.php:114
+#: templates/app/leave.php:117
 msgid "Leave Requests Awaiting Your Approval"
 msgstr ""
 
-#: templates/app/leave.php:114
+#: templates/app/leave.php:117
 msgid "Pending Leave Requests"
 msgstr ""
 
-#: templates/app/leave.php:115
+#: templates/app/leave.php:118
 msgid "No Pending Leave Requests"
 msgstr ""
 
-#: templates/app/leave.php:130
+#: templates/app/leave.php:134
 msgid "Leave Cancellations Awaiting Your Approval"
 msgstr ""
 
-#: templates/app/leave.php:130
+#: templates/app/leave.php:134
 msgid "Cancellation Requests"
 msgstr ""
 
-#: templates/app/leave.php:131
+#: templates/app/leave.php:135
 msgid "No Cancellation Requests"
 msgstr ""
 
-#: templates/app/leave.php:136
+#: templates/app/leave.php:140
 msgid "Approve Cancellation"
 msgstr ""
 
-#: templates/app/leave.php:144
+#: templates/app/leave.php:148
 msgid "Early Leave"
 msgstr ""
 
-#: templates/app/leave.php:150
-#: templates/app/new-request.php:75
+#: templates/app/leave.php:154
+#: templates/app/new-request.php:77
 msgid "Duration (minutes)"
 msgstr ""
 
-#: templates/app/leave.php:153
+#: templates/app/leave.php:157
 msgid "Request Early Leave"
 msgstr ""
 
-#: templates/app/leave.php:160
+#: templates/app/leave.php:164
 msgid "Pending Early Leave"
 msgstr ""
 
@@ -20047,127 +20516,127 @@ msgstr ""
 msgid "Unplanned leave: you can ask for it on the day."
 msgstr ""
 
-#: templates/app/new-request.php:83
+#: templates/app/new-request.php:85
 #: templates/app/overtime.php:46
 msgid "Select the times to see the requested duration."
 msgstr ""
 
-#: templates/app/new-request.php:83
+#: templates/app/new-request.php:85
 #: templates/app/overtime.php:47
 msgid "End time must be after start time."
 msgstr ""
 
 #. translators: %s: duration
-#: templates/app/new-request.php:83
+#: templates/app/new-request.php:85
 #: templates/app/overtime.php:49
 #, php-format
 msgid "You are requesting %s."
 msgstr ""
 
-#: templates/app/new-request.php:99
+#: templates/app/new-request.php:101
 #: templates/app/overtime.php:129
 msgid "Why is overtime required?"
 msgstr ""
 
-#: templates/app/new-request.php:109
+#: templates/app/new-request.php:111
 msgid "No schedule"
 msgstr ""
 
-#: templates/app/new-request.php:109
+#: templates/app/new-request.php:111
 msgid "Same as your day"
 msgstr ""
 
-#: templates/app/new-request.php:109
+#: templates/app/new-request.php:111
 msgid "A swap with them is already waiting that day"
 msgstr ""
 
-#: templates/app/new-request.php:109
+#: templates/app/new-request.php:111
 msgid "Nobody can swap with you that day."
 msgstr ""
 
 #. translators: %s: the colleague's schedule that day
-#: templates/app/new-request.php:109
+#: templates/app/new-request.php:111
 #, php-format
 msgid "That day: %s"
 msgstr ""
 
-#: templates/app/new-request.php:114
+#: templates/app/new-request.php:116
 #: templates/app/schedule.php:278
 msgid "Swap with"
 msgstr ""
 
-#: templates/app/new-request.php:115
+#: templates/app/new-request.php:117
 msgid "Colleagues in your department. You can swap only with someone whose day is different from yours."
 msgstr ""
 
-#: templates/app/new-request.php:119
+#: templates/app/new-request.php:121
 #: templates/app/schedule.php:283
 msgid "Your colleague gets your day and you get theirs once they accept."
 msgstr ""
 
-#: templates/app/new-request.php:128
+#: templates/app/new-request.php:130
 msgid "Ask to register your face again. Your current face stays in use until the reset is approved; then you register it again on the Sign In page."
 msgstr ""
 
-#: templates/app/new-request.php:129
+#: templates/app/new-request.php:131
 msgid "Ask for a face reset"
 msgstr ""
 
 #. translators: 1: amount a month, 2: months
-#: templates/app/new-request.php:136
+#: templates/app/new-request.php:138
 #, php-format
 msgid "%1$s a month for %2$s months"
 msgstr ""
 
 #. translators: %s: currency
-#: templates/app/new-request.php:138
+#: templates/app/new-request.php:140
 #, php-format
 msgid "Amount (%s)"
 msgstr ""
 
 #. translators: 1: limit, 2: most instalments
-#: templates/app/new-request.php:139
+#: templates/app/new-request.php:141
 msgid "one open advance at a time"
 msgstr ""
 
 #. translators: 1: limit, 2: most instalments
-#: templates/app/new-request.php:140
+#: templates/app/new-request.php:142
 msgid "Paid back over"
 msgstr ""
 
-#: templates/app/new-request.php:143
+#: templates/app/new-request.php:145
 msgid "Once approved, Finance pays it, and the instalments come off your pay from the month after."
 msgstr ""
 
-#: templates/app/new-request.php:152
+#: templates/app/new-request.php:154
 msgid "Once approved, the letter is made as a PDF and you download it from My requests."
 msgstr ""
 
-#: templates/app/new-request.php:152
+#: templates/app/new-request.php:154
 msgid "Once approved, HR prepares the letter and attaches it here; you are told when it is ready."
 msgstr ""
 
-#: templates/app/new-request.php:153
+#: templates/app/new-request.php:155
 msgid "Once approved, HR prepares the letter and tells you where to collect it."
 msgstr ""
 
-#: templates/app/new-request.php:154
+#: templates/app/new-request.php:156
 msgid "It shows your salary."
 msgstr ""
 
-#: templates/app/new-request.php:157
+#: templates/app/new-request.php:159
 msgid "Letter type"
 msgstr ""
 
-#: templates/app/new-request.php:161
+#: templates/app/new-request.php:163
 msgid "Which letter do you need?"
 msgstr ""
 
-#: templates/app/new-request.php:163
+#: templates/app/new-request.php:165
 msgid "Letter language"
 msgstr ""
 
-#: templates/app/new-request.php:165
+#: templates/app/new-request.php:167
 msgid "Note for HR"
 msgstr ""
 
@@ -20426,13 +20895,6 @@ msgstr ""
 #: templates/app/om-leave-note.php:13
 #, php-format
 msgid "%1$s would have %2$d of their share of %3$d."
-msgstr ""
-
-#. translators: 1: team, 2: in the office, 3: the team's share
-#. translators: %d: more people
-#: templates/app/om-leave-note.php:14
-#: templates/app/om-leave-note.php:16
-msgid "This is only a warning; you can still approve."
 msgstr ""
 
 #. translators: 1: day, 2: managers in the office, 3: managers' minimum

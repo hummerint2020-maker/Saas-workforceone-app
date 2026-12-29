@@ -161,6 +161,7 @@ final class Options
         // Announcements (3.31.205, docs/tasks/announcements.md): off by default; all three autoloaded, so nothing is read while off.
         'ews_feature_announcements' => ['group' => 'features', 'label' => 'Announcements (HR to anyone, a manager to their own team, with who has read it)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_office_days' => ['group' => 'features', 'label' => 'Office days report', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
+        'ews_feature_leave_limits' => ['group' => 'features', 'label' => 'Leave limits and closed days', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_office_days_made' => ['group' => 'features', 'label' => 'Office days report: the roles have its permissions (1), its saved results have their tables (2)', 'kind' => 'int', 'default' => 0, 'internal' => true],
         'ews_office_days_grants' => ['group' => 'access', 'label' => 'Office days report: people given the permission by name', 'kind' => 'grouped', 'default' => [], 'builtin' => 'nobody', 'page' => 'ews31-roles'],
         'ews_announcements_made' => ['group' => 'features', 'label' => 'Announcements: the tables were made (1), and the roles have its later permission (2)', 'kind' => 'int', 'default' => 0, 'internal' => true],

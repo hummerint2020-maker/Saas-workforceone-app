@@ -289,7 +289,8 @@
         "om_cfg",
         "week_lock_changes_on",
         "om_settings",
-        "schedule_type_config", "schedule_type_requires_sign_in",
+        "schedule_type_config",
+        "schedule_type_requires_sign_in",
         "swap_statuses_of",
         "working_days",
         "schedule_leave_dates",
@@ -311,7 +312,10 @@
         "shift_times_on",
         "shift_version_insert",
         "company_hours_now",
-        "shift_versions_all", "overtime_opens_sign_in", "early_sign_in_counts", "early_sign_in_used",
+        "shift_versions_all",
+        "overtime_opens_sign_in",
+        "early_sign_in_counts",
+        "early_sign_in_used",
         "shift_for_employee_on",
         "api_status_labels",
         "working_hours",
@@ -646,6 +650,7 @@
         "leave-admin",
         "leave-view",
         "leave-holidays",
+        "leave-limits",
         "leave-files"
       ],
       "tables": [
@@ -656,7 +661,8 @@
         "vacation_requests",
         "leave_changes",
         "leave_holiday_refunds",
-        "leave_files"
+        "leave_files",
+        "leave_limits"
       ],
       "api": [
         "leave_company_holidays",
@@ -699,7 +705,15 @@
         "leave_prompt_facts",
         "leave_brief",
         "leave_approved_until",
-        "leave_balances_left"
+        "leave_balances_left",
+        "leave_limits_on",
+        "leave_limit_cards",
+        "leave_limit_message",
+        "leave_limits_features_validate",
+        "leave_limits_features_save",
+        "leave_limits_assets",
+        "leave_limits_field",
+        "leave_limits_tab_url"
       ],
       "layered": [
         {
@@ -789,6 +803,30 @@
           "reads": [],
           "moved": [],
           "traits_clean": []
+        },
+        {
+          "slice": "limits",
+          "tables": [
+            "leave_limits",
+            "leave_requests",
+            "leave_balances"
+          ],
+          "store": "workforce-one/src/Leave/Data/WordPressLeaveLimitStore.php",
+          "services": [
+            "workforce-one/src/Leave/LimitService.php"
+          ],
+          "reads": [
+            {
+              "file": "workforce-one/src/Leave/Data/WordPressLeaveAwayQuery.php",
+              "tables": [
+                "leave_requests",
+                "leave_types",
+                "employees"
+              ]
+            }
+          ],
+          "moved": [],
+          "traits_clean": []
         }
       ]
     },
@@ -807,7 +845,8 @@
         "overtime_withdraw",
         "early_leave_my_requests",
         "early_leave_withdraw",
-        "overtime_enabled","approved_overtime_on",
+        "overtime_enabled",
+        "approved_overtime_on",
         "overtime_approved_dates",
         "overtime_legacy_approvals",
         "early_leave_legacy_approvals"

@@ -85,6 +85,7 @@ $older_url = static function (int $n) use ($base_url): string { return add_query
             if (!empty($it['with'])) $sig[] = ['people', sprintf(/* translators: %s: the substitute */ __('With %s while you are away', 'workforce-one'), $it['with']), ''];
             if (!empty($it['om']['date'])) $sig[] = ['office', sprintf(/* translators: 1: day, 2: people in the office, 3: minimum */ __('%1$s: %2$d of %3$d in the office', 'workforce-one'), date_i18n('D j M', strtotime($it['om']['date'])), $it['om']['office'], $it['om']['min']), 'warn'];
             if (!empty($it['om']['mgr'])) $sig[] = ['people', sprintf(/* translators: 1: day, 2: managers in the office, 3: managers' minimum */ __('%1$s: %2$d of %3$d managers in the office', 'workforce-one'), date_i18n('D j M', strtotime($it['om']['mgr']['date'])), $it['om']['mgr']['office'], $it['om']['mgr']['min']), 'warn'];
+            if (!empty($it['away']['over'])) $sig[] = ['leave', sprintf(/* translators: 1: day, 2: people on leave, 3: the most allowed */ __('%1$s: %2$d on leave, %3$d allowed', 'workforce-one'), date_i18n('D j M', strtotime($it['away']['over'][0]['day'])), $it['away']['over'][0]['count'], $it['away']['over'][0]['places']), 'warn'];
             if ($p['moved_from'] !== '') $sig[] = ['arrow', sprintf(/* translators: %s: person */ __('Moved up from %s', 'workforce-one'), $p['moved_from']), 'warn'];
             $sig = array_merge($sig, $face['signals']);
             if ($it['admins']) $sig[] = ['shield', __('For administrators', 'workforce-one'), 'brand'];
@@ -114,6 +115,7 @@ $older_url = static function (int $n) use ($base_url): string { return add_query
                     <summary><?php esc_html_e('Details', 'workforce-one'); ?><?php echo $chev; ?></summary>
                     <div class="wfo-ao-in">
 <?php if (!empty($it['om'])): $om = $it['om']; include __DIR__ . '/om-leave-note.php'; endif; ?>
+<?php if (!empty($it['away'])): $ll = $it['away']; $ll_warned = !empty($it['om']); include __DIR__ . '/leave-away.php'; endif; ?>
 <?php if (!empty($it['sc_days'])): $sc_days = $it['sc_days']; $sc_class = 'is-card'; $sc_change = true; include __DIR__ . '/sc-days.php'; endif; ?>
                     <?php $facts = array_merge($it['title'] !== '' ? [[__('Job title', 'workforce-one'), $it['title']]] : [], $it['facts']);
                     if ($facts): ?><dl class="wfo-ao-facts"><?php foreach ($facts as [$k, $v]): ?><div><dt><?php echo esc_html($k); ?></dt><dd dir="auto"><?php echo esc_html($v); ?></dd></div><?php endforeach; ?></dl><?php endif; ?>

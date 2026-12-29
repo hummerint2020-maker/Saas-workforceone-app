@@ -17,6 +17,7 @@
  * @var array{on:bool,exposed:bool,roles_url:string} $announcements  announcements (3.31.205)
  * @var array{on:bool,url:string} $journey  employee journey (3.31.222)
  * @var bool $office_days  the office days report (3.31.220)
+ * @var array{on:bool,url:string} $leave_limits  the most people away on one day, and closed days (3.31.226)
  * @var array<string,mixed> $leave_files  leave attachments (3.31.174): on, months, choices, can, exposed, leaves_url, roles_url
  * @var array<string,mixed> $planner      schedule planner (3.31.170): on, gemini, settings, key (none|set|unreadable), can, sodium, types_ok
  * @var array<string,mixed> $ai           AI on reports (3.31.172): reports, summary, settings, key, can, roles_url
@@ -453,6 +454,11 @@ $occ_fields = ['card_title' => [__('Greeting card title', 'workforce-one'), 60],
 </fieldset></div>
 
 <?php $lfv = $leave_files; /* leave attachments (3.31.174, docs/tasks/leave-attachments.md) */ ?>
+<?php $mark('leave_limits'); ?><div class="wfo-feature-section" id="ews-leave-limits"><div class="wfo-feature-head">
+    <div><div class="wfo-feature-title"><?php esc_html_e('Leave limits and closed days', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('The most people who may be away on one day, for a department or the whole company, and days that are closed for leave. A full day stops the request, or only warns the approver, as you choose. Employees see that a day is full, never who is away; approvers see the names. Sick and other unplanned leave is never stopped. Off by default.', 'workforce-one'); ?><?php if ($leave_limits['url'] !== ''): ?> <a href="<?php echo esc_url($leave_limits['url']); ?>"><?php esc_html_e('Set the limits', 'workforce-one'); ?></a><?php endif; ?></div></div>
+    <input type="hidden" name="leave_limits_present" value="1"><?php $switch('leave_limits_enabled', $leave_limits['on']); ?>
+</div></div>
+
 <?php $mark('leave_files'); ?><div class="wfo-feature-section" id="ews-leave-files"><div class="wfo-feature-head">
     <div><div class="wfo-feature-title"><?php esc_html_e('Leave attachments', 'workforce-one'); ?></div><div class="wfo-feature-desc"><?php esc_html_e('The employee uploads a photo or PDF (a medical report, say) with a leave request, and the approvers see it before they decide. Photo or PDF, up to 3 files, 10 MB each. Off by default.', 'workforce-one'); ?></div></div>
     <?php if ($lfv['can']) { ?><input type="hidden" name="leave_files_present" value="1"><?php $switch('leave_files_enabled', $lfv['on']); } else { ?><span class="wfo-feature-status"><?php echo $lfv['on'] ? esc_html__('Enabled', 'workforce-one') : esc_html__('Disabled', 'workforce-one'); ?></span><?php } ?>
