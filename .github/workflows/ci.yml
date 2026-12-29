@@ -478,6 +478,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" S="$S" node tests/windows_browser.js
       - name: Feature Configuration's new layout in a browser (tabs, search, a Save per card without a reload, the confirmation inside the page, someone else's save, view-only, no JavaScript, Arabic on a phone)
         run: WP_CLI="wp --path=$WP" FT_SHOTS="$S" node tests/features_tabs_browser.js
+      - name: Adding employees from a file in a browser (over the plan, the preview, emails on the button, goes on by itself, Stop, a phone, Arabic)
+        run: WP_CLI="wp --path=$WP" S="$S" node tests/employee_import_browser.js
       - name: HR letters in a browser (the request sheet, approve and download, template chips, a phone)
         run: WP_CLI="wp --path=$WP" HL_SHOTS="$S" node tests/hr_letters_browser.js
       - name: Occasions in a browser (Sign In / Out reachable during a moment, never a tap, reduced motion, the kiosk's code uncovered)
