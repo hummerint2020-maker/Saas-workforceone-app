@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.32.4
+Stable tag: 3.32.5
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.32.5 =
+* A company in limited mode can still plan the work schedule, so its employees can keep signing in. Past days, leave and every other change wait until the subscription is paid.
 
 = 3.32.4 =
 * The main version's 3.31.224: the employee journey's leaving (a last day, who knows of it, the steps of each, the archiving) and simpler pages. Off by default.
