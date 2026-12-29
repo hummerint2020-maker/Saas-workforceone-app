@@ -105,7 +105,7 @@ final class ShiftPeriods
         foreach (['start', 'end', 'grace', 'sign_in_cutoff_minutes', 'overnight'] as $k) {
             if ((string) ($a[$k] ?? '') !== (string) ($b[$k] ?? '')) return true;
         }
-        return false;
+        return (int) ($a['sign_in_early_minutes'] ?? 0) !== (int) ($b['sign_in_early_minutes'] ?? 0);   // 3.31.225; missing is 0
     }
 
     /**
@@ -113,7 +113,7 @@ final class ShiftPeriods
      * what the newest version counts with now (the option). beginning: no version yet, record $live from the start; rewrite: the newest
      * version starts before $from and its stored values differ from $live, so store $live in it (it counts with $live today, and will keep
      * doing so once it is no longer the newest); none: nothing to do; later: a version already starts after $from (refused, owner decision).
-     * @param list<array<string,mixed>> $versions @param array<string,mixed> $live @return array{action:string,from?:string}
+     * @param list<array<string,mixed>> $versions @param array<string,mixed> $live @return array{action:string,from?:string,early?:int}
      */
     public static function settle(array $versions, string $from, array $live): array
     {
@@ -122,7 +122,7 @@ final class ShiftPeriods
         foreach ($versions as $v) if ($latest === null || (string) $v['from'] > (string) $latest['from']) $latest = $v;
         if ((string) $latest['from'] > $from) return ['action' => 'later', 'from' => (string) $latest['from']];
         if ((string) $latest['from'] === $from || !self::timesChanged($latest, $live)) return ['action' => 'none'];
-        return ['action' => 'rewrite', 'from' => (string) $latest['from']];
+        return ['action' => 'rewrite', 'from' => (string) $latest['from']] + (empty($latest['sign_in_early_minutes']) ? [] : ['early' => (int) $latest['sign_in_early_minutes']]);
     }
 
     /**

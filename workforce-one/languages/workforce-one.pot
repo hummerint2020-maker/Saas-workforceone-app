@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary (commercial, see LICENSE.txt).
 msgid ""
 msgstr ""
-"Project-Id-Version: Workforce One 3.32.5\n"
+"Project-Id-Version: Workforce One 3.32.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/workforce-one\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -24405,4 +24405,52 @@ msgstr ""
 #: templates/admin/roles.php:23
 #, php-format
 msgid "The table shows these as you saved them, but they are not in effect yet: %s. Press Save Permissions to apply them."
+msgstr ""
+
+#. translators: 1: when Sign In opens, 2: start of the working hours
+#: includes/trait-attendance.php:232
+#, php-format
+msgid "Sign In is not available yet. It opens at %1$s, and your working hours start at %2$s."
+msgstr ""
+
+#. translators: %d: minutes
+#: includes/trait-shift-history.php:422
+#, php-format
+msgid "Sign In opens %d min before"
+msgstr ""
+
+#. translators: %s: time
+#: templates/app/time.php:100
+#, php-format
+msgid "Your time counts from %s."
+msgstr ""
+
+#. translators: 1: start time, 2: end time
+#: templates/app/time.php:102
+#, php-format
+msgid "You have approved overtime from %1$s to %2$s, and your time counts from then."
+msgstr ""
+
+#. translators: 1: start time, 2: end time
+#: templates/app/time.php:103
+#, php-format
+msgid "You have approved overtime from %1$s to %2$s. It counts from the moment you sign in."
+msgstr ""
+
+#. translators: %s: start time
+#: templates/app/time.php:104
+#, php-format
+msgid "Your working hours start at %s, and your time counts from then."
+msgstr ""
+
+#. translators: 1: when Sign In opens, 2: start time
+#: templates/app/time.php:109
+#, php-format
+msgid "It opens at %1$s, and your working hours start at %2$s."
+msgstr ""
+
+#. translators: %s: when Sign In opens
+#: templates/app/time.php:129
+#, php-format
+msgid "Opens at %s"
 msgstr ""

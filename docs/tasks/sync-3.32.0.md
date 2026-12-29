@@ -199,3 +199,37 @@ Known, not changed here:
 
 1. Someone whose last day falls in limited mode stays active until the subscription is paid, and can still open the app: archiving is paused, as it
    has been since the subscription modes were built. Should archiving alone be allowed in limited mode?
+
+# 3.32.6: the main version's 3.31.225
+
+Owner, 2026-12-28: update the SaaS version. WFplugin `main` at cea3ceaa (its PR #114): signing in before the shift starts
+(docs/tasks/early-sign-in.md), off until it is set. It answers the second problem of the trial with three companies. It comes after 3.32.5,
+planning the schedule in limited mode, which does not depend on it.
+
+| | Limited | Suspended | A plan can turn it off |
+|---|---|---|---|
+| Sign In opens as many minutes before the start as the shift, or the company hours, say | yes, as Sign In does | no | no: it belongs to the shift |
+| Sign In opens with approved overtime before the shift | yes, for overtime that was approved | no | with Overtime Requests (`overtime`); the stored choice stays |
+| Change the minutes, or the switch on the Overtime card | no, as every setting | no | |
+| The time before the start is not counted, in reports, exports, Payroll and My profile | yes | exports only | |
+
+- One new column, `ews_shift_versions.sign_in_early_minutes` (0), and `ews_schema_target()` becomes 3.31.225. The update runs as every one before it, in
+  any mode; until it has run, 0 is read and nothing is lost.
+- Conflicts: version, readme, CHANGELOG, golden `expected.json`, translations. No conflict in the code of either side.
+- PR #24 (3.32.5, planning the schedule in limited mode) was merged first and this one brought up to date with it: the version, readme, CHANGELOG,
+  golden list and translations conflicted, no code did. In limited mode a manager plans the day and the employee signs in before its shift.
+- Tests: `tests/e2e_licensing_enforce.py` signs in before the shift in limited mode, and checks the paused settings and the plan without overtime.
+
+## Found in the review of 3.32.6
+
+A read-only review compared the merge with both parents and found nothing lost and no hole in the modes, the hours or the pay. Fixed: a test put its
+options back while the plan still locked one of them.
+
+Known, not changed here: when a plan without Overtime Requests arrives, overtime that was worked before the start of a shift that opens early is no
+longer counted in the hours of past days either (Overtime itself already reads 0 there). Closed payslips stay. The main version does the same when
+the switch is turned off by hand.
+
+## Open for the owner (3.32.6)
+
+1. New companies start with 0 minutes, so they meet the trial's problem until somebody sets it. Should a new company site start with some minutes, such as
+   15?

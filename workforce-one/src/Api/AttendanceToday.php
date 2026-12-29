@@ -34,7 +34,7 @@ final class AttendanceToday
         $bounds = (array) $s->get('bounds');
         $window = null;
         if ($requires && !$general && !empty($bounds['start']) && !empty($bounds['cutoff'])) {
-            $window = ['opens_at' => LocalTime::isoFromWall((int) $bounds['start'], $tz), 'closes_at' => LocalTime::isoFromWall((int) $bounds['cutoff'], $tz), 'open' => (bool) $s->get('window_open')];
+            $window = ['opens_at' => LocalTime::isoFromWall((int) ($bounds['opens'] ?? $bounds['start']), $tz), 'closes_at' => LocalTime::isoFromWall((int) $bounds['cutoff'], $tz), 'open' => (bool) $s->get('window_open')];
         }
         $signIn = null;
         if ($s->get('sign_in_at')) {

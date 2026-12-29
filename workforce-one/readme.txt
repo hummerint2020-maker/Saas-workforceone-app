@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.32.5
+Stable tag: 3.32.6
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.32.6 =
+* The main version's 3.31.225: signing in before the shift starts, as many minutes as each shift says. Off until it is set.
 
 = 3.32.5 =
 * A company in limited mode can still plan the work schedule, so its employees can keep signing in. Past days, leave and every other change wait until the subscription is paid.
@@ -75,6 +78,10 @@ In CHANGELOG.md, in the plugin folder.
 
 = 3.31.197 (SaaS) =
 * Subscription (SaaS): the site can check in with Workforce One HQ every 12 hours and show its plan on a new Subscription page (Settings). Off unless WFO_HQ_URL is set in wp-config.php; nothing is enforced yet.
+
+= 3.31.225 =
+* Signing in before the shift starts. Each shift, and the company working hours, has a new number: how many minutes before the start Sign In opens. 0, the default, is as before. The time before the start is not counted; the real Sign In time is kept.
+* Approved overtime before the shift can open Sign In at its start (Features, Overtime Requests; off by default).
 
 = 3.31.224 =
 * Employee journey: the leaving. HR writes a last day; HR, the manager, IT, payroll and the person each see their own steps. Until HR says that the person was told, only HR and the manager know. HR presses the archiving on the last day.

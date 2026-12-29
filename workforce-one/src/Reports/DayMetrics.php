@@ -3,6 +3,7 @@ namespace WorkforceOne\Reports;
 
 if (!defined('ABSPATH')) exit;
 
+use WorkforceOne\Attendance\EarlySignIn;
 use WorkforceOne\Attendance\Insights;
 use WorkforceOne\Attendance\Lateness;
 
@@ -28,9 +29,11 @@ final class DayMetrics
      *   date:string, today:string, now:string, holiday:?string,
      *   planned:string, rule:?string, requires_sign_in:bool,
      *   shift_start:string, shift_end:string, normal_until:string, grace:int, overnight:bool, break_allowance:int,
-     *   first_in:?string, first_in_legacy_late:bool, last_out:?string, break_minutes:int
-     * } $f  times are 'H:i'; first_in / last_out / now are 'Y-m-d H:i:s'
-     * @return array{result:string,expected:bool,late_minutes:int,early_minutes:int,gross_minutes:int,break_minutes:int,net_minutes:int,expected_minutes:int,missing_sign_out:bool}
+     *   first_in:?string, first_in_legacy_late:bool, last_out:?string, break_minutes:int,
+     *   from_start?:bool, windows?:array<int,array{start:string,end:string}>, breaks?:array<int,array{0:int,1:int,2:int}>, cap_early?:bool
+     * } $f  times are 'H:i'; first_in / last_out / now are 'Y-m-d H:i:s'. from_start (3.31.225, a shift that opens before its start): the time
+     *   before the start does not count, except the approved overtime in windows; breaks are then the day's breaks one by one
+     * @return array{result:string,expected:bool,late_minutes:int,early_minutes:int,gross_minutes:int,break_minutes:int,net_minutes:int,expected_minutes:int,missing_sign_out:bool,counted_from?:string}
      */
     public static function compute(array $f): array
     {
@@ -59,18 +62,28 @@ final class DayMetrics
 
         $gross = ($in !== null && $out !== null) ? intdiv($out - $in, 60) : 0;
         $break = min(max(0, $f['break_minutes']), $gross);
+        $from = null;
+        if (!empty($f['from_start']) && !$holiday && $in !== null && $in < $start) {
+            $before = EarlySignIn::before($f['date'], $start, $end, $f['windows'] ?? []);
+            $from = EarlySignIn::countsFrom($in, $start, $before);
+            if ($out !== null) {
+                $counted = EarlySignIn::counted($in, $out, $start, $before);
+                $gross = intdiv(EarlySignIn::seconds($counted), 60);
+                $break = min(EarlySignIn::breakMinutes($f['breaks'] ?? [], $counted), $gross);
+            }
+        }
         $length = intdiv($end - $start, 60);
         return [
             'result' => $result,
             'expected' => $expected,
             'late_minutes' => $result === 'Late' && $in !== null ? max(0, intdiv($in - $start, 60)) : 0,
-            'early_minutes' => $expected && $out !== null && $out < $end ? intdiv($end - $out, 60) : 0,
+            'early_minutes' => $expected && $out !== null && $out < $end ? intdiv($end - (empty($f['cap_early']) ? $out : max($out, $start)), 60) : 0,
             'gross_minutes' => $gross,
             'break_minutes' => $break,
             'net_minutes' => $gross - $break,
             'expected_minutes' => $expected ? max(0, $length - max(0, $f['break_allowance'])) : 0,
             'missing_sign_out' => $in !== null && $out === null && ($f['date'] < $f['today'] || strtotime($f['now']) > $end),
-        ];
+        ] + ($from !== null && $from > $in ? ['counted_from' => gmdate('H:i', $from)] : []);
     }
 
     /** 430 → "7:10" (hours:minutes, the timesheet convention). */
@@ -92,13 +105,12 @@ final class DayMetrics
      * - Actual: the part of a window before the shift start that the first Sign In covers, plus the
      *   part after the shift end that the last Sign Out covers (time inside the shift is not overtime).
      * - Unapproved extra: presence after the shift end not covered by an approved window.
-     * On a shift that ends after midnight (22:00–06:00), a window between its end and the next start is
-     * on the side it is nearer to: 06:00–08:00 is the next morning, after the shift (3.31.92: it was put
-     * before the shift on the same day and never counted); 20:00–22:00 stays before it.
+     * Which side of the shift a window is on: EarlySignIn::place(). $untilOut (3.31.225, where the time before the shift can be worked):
+     * a window before the shift counts only until the Sign Out.
      * @param array<int,array{start:string,end:string}> $windows 'H:i' or 'H:i:s'
      * @return array{approved:int,actual:int,extra:int,windows:array<int,array{approved:int,actual:int}>}
      */
-    public static function overtime(string $date, string $shiftStart, string $shiftEnd, ?string $firstIn, ?string $lastOut, array $windows): array
+    public static function overtime(string $date, string $shiftStart, string $shiftEnd, ?string $firstIn, ?string $lastOut, array $windows, bool $untilOut = false): array
     {
         $start = strtotime($date . ' ' . $shiftStart);
         $end = strtotime($date . ' ' . $shiftEnd);
@@ -106,18 +118,13 @@ final class DayMetrics
         $in = $firstIn ? strtotime($firstIn) : null;
         $out = $lastOut ? strtotime($lastOut) : null;
         $approved = 0; $actual = 0; $approvedPost = 0; $each = [];
-        $overnight = $end - $start < 86400 && gmdate('Y-m-d', $end) !== $date;
         foreach ($windows as $w) {
-            $rs = strtotime($date . ' ' . $w['start']);
-            $re = strtotime($date . ' ' . $w['end']);
-            if ($re <= $rs) continue;
-            if ($overnight) {
-                $morningEnd = $end - 86400;   // the shift's end, on the work date's clock
-                if ($re <= $morningEnd || ($rs >= $morningEnd && $re <= $start && $rs - $morningEnd <= $start - $re)) { $rs += 86400; $re += 86400; }
-            }
+            $placed = EarlySignIn::place($date, $start, $end, $w);
+            if (!$placed) continue;
+            [$rs, $re] = $placed;
             $mins = intdiv($re - $rs, 60);
             $real = 0;
-            if ($in !== null && $rs < $start) $real += max(0, intdiv(min($re, $start) - max($rs, $in), 60));
+            if ($in !== null && $rs < $start) $real += max(0, intdiv(min($re, $start, $untilOut && $out !== null ? $out : $start) - max($rs, $in), 60));
             if ($out !== null && $re > $end) $real += max(0, intdiv(min($re, $out) - max($rs, $end), 60));
             if ($re > $end) $approvedPost += intdiv($re - max($rs, $end), 60);
             $approved += $mins; $actual += $real;

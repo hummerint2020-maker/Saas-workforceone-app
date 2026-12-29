@@ -3,6 +3,8 @@ namespace WorkforceOne\Schedule;
 
 if (!defined('ABSPATH')) exit;
 
+use WorkforceOne\Attendance\EarlySignIn;
+
 /**
  * Validates and normalises the Schedule Configuration settings (working hours, working days,
  * shifts, schedule types). Pure: no WordPress calls. Error codes are the ?schedule_error= values.
@@ -82,6 +84,8 @@ final class ConfigRules
                 'grace' => self::graceMinutes($s['grace'] ?? 10),
                 'sign_in_cutoff_minutes' => max(0, min(1440, (int) ($s['sign_in_cutoff_minutes'] ?? 240))),
                 'overnight' => $overnight ? 1 : 0, 'active' => !empty($s['active']) ? 1 : 0];
+            $early = EarlySignIn::minutes($s['sign_in_early_minutes'] ?? 0);   // 3.31.225; stored only when it is used
+            if ($early) $clean[count($clean) - 1]['sign_in_early_minutes'] = $early;
             return null;
         };
         foreach ((array) $rows as $s) {
@@ -158,6 +162,7 @@ final class ConfigRules
             'times_from' => 'Pick a valid day for the new times. Only HR can pick a past day.',
             'ramadan_busy' => 'Ramadan times were not saved: another save of them was running. Try again (the rest was saved).',
             'ramadan_times' => 'Ramadan times: enter both start and end as HH:MM (they cannot be the same), or leave both empty for the normal times. Nothing was saved.',
+            'early_schema' => 'Nothing was saved: the database update has not finished, so "Opens Before" cannot be kept yet. Try again in ten minutes.',
             'times_later' => 'New times are already saved from a later day. Pick that day or a later one.',
             'shift_invalid' => 'Each shift needs a valid start and end time (HH:MM) that are not the same.',
             'shift_overnight' => 'A shift that ends before it starts crosses midnight: tick Overnight for it.',

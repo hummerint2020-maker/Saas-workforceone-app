@@ -40,7 +40,7 @@ $icons = ['Present' => ['check', 'green'], 'Late' => ['overtime', 'amber'], 'Abs
             <td><?php echo esc_html($r['teams'] ? implode(' · ', $r['teams']) : '—'); ?></td>
             <td><strong><?php echo esc_html(date_i18n('d M', strtotime($r['date']))); ?></strong><small><?php echo esc_html(date_i18n('D', strtotime($r['date'])) . ($r['holiday'] !== '' ? ' · ' . $r['holiday'] : '')); ?></small></td>
             <td><?php echo $r['planned_html']; // phpcs:ignore WordPress.Security.EscapeOutput -- built by report_planned_badge() ?></td>
-            <td><?php echo esc_html($r['sign_in'] ?: '—'); ?></td><td><?php echo esc_html($r['sign_out'] ?: '—'); ?></td>
+            <td><?php echo esc_html($r['sign_in'] ?: '—'); if (!empty($r['counted_from'])): ?><small>counted from <?php echo esc_html($r['counted_from']); ?></small><?php endif; ?></td><td><?php echo esc_html($r['sign_out'] ?: '—'); ?></td>
             <td><div class="ews-report-statuses"><?php echo $r['result_html']; // phpcs:ignore WordPress.Security.EscapeOutput -- built by report_status_badge() ?></div></td>
             <td><?php echo $r['late_minutes'] ? esc_html($r['late_minutes'] . ' min') : '—'; ?></td>
             <td><?php echo esc_html(DayMetrics::hm((int) $r['net_minutes']) . ($r['expected'] ? ' / ' . DayMetrics::hm((int) $r['expected_minutes']) : '')); ?></td></tr>

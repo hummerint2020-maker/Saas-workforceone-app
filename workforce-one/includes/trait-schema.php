@@ -384,7 +384,8 @@ private function ensure_break_schema(){
         /** @var string[] errors a step kept itself, because its later queries clear $wpdb->last_error */
         private $ews_step_errors=[];
 
-        private function ews_schema_target(){ return '3.31.216'; }   // 3.31.216: Achievements by year: ews_employee_achievements.period and its key
+        private function ews_schema_target(){ return '3.31.225'; }   // 3.31.225: Sign In before the shift: ews_shift_versions.sign_in_early_minutes
+        // 3.31.216: Achievements by year: ews_employee_achievements.period and its key
         // 3.31.169: Schedule change requests: ews_schedule_change_requests, ews_schedule_change_days; the Schedule Change workflow row
         // 3.31.166: System messages: the new capability ews_manage_messages reaches the roles (no table change)
         // 3.31.162: Company holidays are not leave days: ews_leave_holiday_refunds, ews_leave_requests.holidays_skipped

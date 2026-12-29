@@ -17629,3 +17629,35 @@ msgstr "المستخدم مش موجود"
 msgctxt "subscription"
 msgid "No plan"
 msgstr "لا توجد باقة"
+
+#, php-format
+msgid "Sign In opens %d min before"
+msgstr "يفتح تسجيل الحضور قبل البداية بـ %d دقيقة"
+
+#, php-format
+msgid "Sign In is not available yet. It opens at %1$s, and your working hours start at %2$s."
+msgstr "تسجيل الحضور غير متاح بعد. يفتح في %1$s، وساعات عملك تبدأ في %2$s."
+
+#, php-format
+msgid "It opens at %1$s, and your working hours start at %2$s."
+msgstr "يفتح في %1$s، وساعات عملك تبدأ في %2$s."
+
+#, php-format
+msgid "Your time counts from %s."
+msgstr "يُحسب وقتك من %s."
+
+#, php-format
+msgid "You have approved overtime from %1$s to %2$s. It counts from the moment you sign in."
+msgstr "لديك عمل إضافي موافَق عليه من %1$s إلى %2$s، ويُحسب لك من لحظة تسجيلك."
+
+#, php-format
+msgid "Your working hours start at %s, and your time counts from then."
+msgstr "ساعات عملك تبدأ في %s، ويُحسب وقتك منها."
+
+#, php-format
+msgid "Opens at %s"
+msgstr "يفتح في %s"
+
+#, php-format
+msgid "You have approved overtime from %1$s to %2$s, and your time counts from then."
+msgstr "لديك عمل إضافي موافَق عليه من %1$s إلى %2$s، ويُحسب وقتك من بدايته."

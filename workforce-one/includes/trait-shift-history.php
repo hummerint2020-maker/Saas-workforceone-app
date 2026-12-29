@@ -1,6 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
+use WorkforceOne\Attendance\EarlySignIn;
 use WorkforceOne\Schedule\ShiftPeriods;
 
 /**
@@ -55,6 +56,7 @@ trait EWS_Shift_History_Trait {
             grace SMALLINT UNSIGNED NOT NULL DEFAULT 10,
             sign_in_cutoff_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 240,
             overnight TINYINT(1) NOT NULL DEFAULT 0,
+            sign_in_early_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 0,
             created_by BIGINT UNSIGNED NOT NULL DEFAULT 0,
             created_at DATETIME NOT NULL,
             PRIMARY KEY  (id),
@@ -87,7 +89,23 @@ trait EWS_Shift_History_Trait {
         $cfg=$this->option('ews_working_hours');$d=$this->default_working_hours();if(!is_array($cfg))$cfg=[];
         $ok=function($v){return is_string($v)&&preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$v);};
         return ['start'=>$ok($cfg['start']??null)?$cfg['start']:$d['start'],'end'=>$ok($cfg['end']??null)?$cfg['end']:$d['end'],
-            'grace'=>$this->global_grace_period(),'sign_in_cutoff_minutes'=>240,'overnight'=>(int)$this->option('ews_allow_overnight_shift')];
+            'grace'=>$this->global_grace_period(),'sign_in_cutoff_minutes'=>240,'overnight'=>(int)$this->option('ews_allow_overnight_shift'),
+            'sign_in_early_minutes'=>EarlySignIn::minutes($cfg['sign_in_early_minutes']??0)];
+    }
+
+    /** The early minutes for a write to the history (3.31.225): left out while they are 0, so a site whose database update has not finished saves its shifts as before. */
+    private function shift_early_column(array $s,$was=0){
+        $m=EarlySignIn::minutes($s['sign_in_early_minutes']??0);
+        return $m||$was?['sign_in_early_minutes'=>$m]:[];
+    }
+
+    /** Whether the history can keep early minutes: its column is there, or could be added now. */
+    private function shift_early_ready(){
+        global $wpdb;$t=$this->shift_history_tables();
+        $has=function()use($wpdb,$t){return (bool)$wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM %i LIKE 'sign_in_early_minutes'",$t['versions']));};
+        if($has())return true;
+        $this->ensure_shift_history_schema();
+        return $has();
     }
 
     private function shift_version_insert($shift_id,$from,array $s){
@@ -95,7 +113,7 @@ trait EWS_Shift_History_Trait {
         $wpdb->delete($t['versions'],['shift_id'=>(int)$shift_id,'from_date'=>$from],['%d','%s']);
         $wpdb->insert($t['versions'],['shift_id'=>(int)$shift_id,'from_date'=>$from,'start_time'=>(string)$s['start'],'end_time'=>(string)$s['end'],
             'grace'=>max(0,min(180,(int)($s['grace']??10))),'sign_in_cutoff_minutes'=>max(0,min(1440,(int)($s['sign_in_cutoff_minutes']??240))),'overnight'=>!empty($s['overnight'])?1:0,
-            'created_by'=>(int)get_current_user_id(),'created_at'=>current_time('mysql')]);
+            'created_by'=>(int)get_current_user_id(),'created_at'=>current_time('mysql')]+$this->shift_early_column($s));
         self::$ews_shift_versions_cache=null;self::$ews_working_hours_cache=[];self::$ews_shift_for_employee_cache=[];self::$ews_shifts_cache=null;
     }
 
@@ -112,7 +130,7 @@ trait EWS_Shift_History_Trait {
             global $wpdb;$t=$this->shift_history_tables();
             // Only the times: the row keeps its id, its day and who made it.
             $wpdb->update($t['versions'],['start_time'=>(string)$live['start'],'end_time'=>(string)$live['end'],'grace'=>max(0,min(180,(int)($live['grace']??10))),
-                'sign_in_cutoff_minutes'=>max(0,min(1440,(int)($live['sign_in_cutoff_minutes']??240))),'overnight'=>!empty($live['overnight'])?1:0],
+                'sign_in_cutoff_minutes'=>max(0,min(1440,(int)($live['sign_in_cutoff_minutes']??240))),'overnight'=>!empty($live['overnight'])?1:0]+$this->shift_early_column($live,$do['early']??0),
                 ['shift_id'=>(int)$shift_id,'from_date'=>(string)$do['from']]);
             self::$ews_shift_versions_cache=null;self::$ews_working_hours_cache=[];self::$ews_shift_for_employee_cache=[];self::$ews_shifts_cache=null;
         }
@@ -131,7 +149,7 @@ trait EWS_Shift_History_Trait {
         if(self::$ews_shift_versions_cache!==null)return self::$ews_shift_versions_cache;
         global $wpdb;$t=$this->shift_history_tables();$out=[];
         $rows=$wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$t['versions']))===$t['versions']?(array)$wpdb->get_results($wpdb->prepare("SELECT * FROM %i ORDER BY shift_id,from_date",$t['versions'])):[];
-        foreach($rows as $r)$out[(int)$r->shift_id][]=['from'=>(string)$r->from_date,'start'=>(string)$r->start_time,'end'=>(string)$r->end_time,'grace'=>(int)$r->grace,'sign_in_cutoff_minutes'=>(int)$r->sign_in_cutoff_minutes,'overnight'=>(int)$r->overnight];
+        foreach($rows as $r)$out[(int)$r->shift_id][]=['from'=>(string)$r->from_date,'start'=>(string)$r->start_time,'end'=>(string)$r->end_time,'grace'=>(int)$r->grace,'sign_in_cutoff_minutes'=>(int)$r->sign_in_cutoff_minutes,'overnight'=>(int)$r->overnight,'sign_in_early_minutes'=>EarlySignIn::minutes($r->sign_in_early_minutes??0)];
         return self::$ews_shift_versions_cache=$out;
     }
 
@@ -157,7 +175,7 @@ trait EWS_Shift_History_Trait {
         foreach(is_array($raw)?$raw:[] as $s){
             if(absint($s['id']??0)!==(int)$shift_id)continue;
             if(!preg_match('/^\d{2}:\d{2}$/',(string)($s['start']??'')) || !preg_match('/^\d{2}:\d{2}$/',(string)($s['end']??'')))return null;
-            return ['start'=>(string)$s['start'],'end'=>(string)$s['end'],'grace'=>max(0,min(180,(int)($s['grace']??10))),'sign_in_cutoff_minutes'=>max(0,min(1440,(int)($s['sign_in_cutoff_minutes']??240))),'overnight'=>!empty($s['overnight'])?1:0];
+            return ['start'=>(string)$s['start'],'end'=>(string)$s['end'],'grace'=>max(0,min(180,(int)($s['grace']??10))),'sign_in_cutoff_minutes'=>max(0,min(1440,(int)($s['sign_in_cutoff_minutes']??240))),'overnight'=>!empty($s['overnight'])?1:0,'sign_in_early_minutes'=>EarlySignIn::minutes($s['sign_in_early_minutes']??0)];
         }
         return null;
     }
@@ -401,7 +419,7 @@ trait EWS_Shift_History_Trait {
             $h=$this->working_hours((int)$employee_id,$p['to']!==null&&$p['to']<$today?$p['to']:max($p['from'],$today));
             if(!empty($h['ramadan'])){$h['start']=$h['base_start'];$h['end']=$h['base_end'];}   // the shift's own times, not Ramadan's (3.31.186)
             $rows[]=['id'=>$p['id'],'from'=>$p['from']===ShiftPeriods::BEGINNING?'':$p['from'],'to'=>(string)$p['to'],'shift'=>$names[$p['shift_id']]??('#'.$p['shift_id']),
-                'times'=>$this->format_time_label($h['start']).' – '.$this->format_time_label($h['end']).' · '.sprintf(/* translators: %d: minutes */__('grace %d min','workforce-one'),(int)$h['grace']),
+                'times'=>$this->format_time_label($h['start']).' – '.$this->format_time_label($h['end']).' · '.sprintf(/* translators: %d: minutes */__('grace %d min','workforce-one'),(int)$h['grace']).(empty($h['sign_in_early_minutes'])?'':' · '.sprintf(/* translators: %d: minutes */__('Sign In opens %d min before','workforce-one'),(int)$h['sign_in_early_minutes'])),
                 'by'=>$p['created_by']&&($u=get_userdata($p['created_by']))?(string)$u->display_name:'','when'=>$p['created_by']?date_i18n(get_option('date_format'),strtotime($p['created_at'])):'',
                 'reason'=>$p['reason'],'state'=>$p['from']>$today?'later':(($p['to']===null||$p['to']>=$today)?'now':'past'),'removable'=>$p['from']>$today];
         }
