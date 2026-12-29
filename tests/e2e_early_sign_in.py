@@ -20,7 +20,8 @@ KEEP = json.loads(php("$o=[];foreach(['ews_shifts','ews_working_hours','ews_feat
 
 
 def clock(hm, day=0):
-    """The site's own time becomes hm on the test's day (+day): the site's time zone is moved, nothing else. Returns that date."""
+    """The site's own time becomes hm, give or take a minute (WordPress cuts the seconds of a time zone), on the test's day (+day): the site's
+    time zone is moved, nothing else. Returns that date."""
     return php("""$want=strtotime(gmdate('Y-m-d',strtotime('%s +%d days')).' %s UTC')+60;update_option('timezone_string','');
         update_option('gmt_offset',floor(($want-time())/60)/60);echo current_time('Y-m-d');""" % (DAY, day, hm)).splitlines()[-1]
 
@@ -228,7 +229,7 @@ try:
     check('...unless tonight is a day off: yesterday\'s Sign Out stays there until 22:00, as before', call('attendance_day', EID) == yesterday, call('attendance_day', EID))
     plan(day)
     press(); ev = events(day)
-    check('...the Sign In belongs to tonight, on time', len(ev) == 1 and ev[0][0] == 'sign_in' and ev[0][1][:4] == '21:5', ev)
+    check('...the Sign In belongs to tonight, on time', len(ev) == 1 and ev[0][0] == 'sign_in' and '21:46' <= ev[0][1] <= '21:59', ev)
     morning = clock('05:59', 1)
     check('...after midnight it is still that shift', call('attendance_day', EID) == day, morning)
     log(day, 'sign_out', morning + ' 06:00:00')
