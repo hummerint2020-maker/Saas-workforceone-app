@@ -124,13 +124,21 @@ final class EmployeeService
         return $error ?? $this->insertNew($in, $newId);
     }
 
-    /** The employee a stopped import had just added: the one with this domain name and email, whose manager may be missing. 0 when there is none. */
-    public function addedFromFile(array $in): int
+    /**
+     * The employee a cut-off import had just added: the one with this name, domain name and email. Their manager and their line in the Audit Log, which
+     * come after the row, are put right.
+     *
+     * @param array<string,mixed> $in
+     * @param bool $managerSaved false when the manager could not be saved
+     * @return int the employee's id, 0 when there is none
+     */
+    public function addedFromFile(array $in, bool &$managerSaved = true): int
     {
         $id = (int) $this->store->domainOwner((string) $in['domain_name'], 0);
         $row = $id ? $this->store->byId($id, true) : null;
-        if (!$row || strcasecmp((string) $row->email, (string) $in['email']) !== 0) return 0;
-        if ($in['supervisor_id'] && !$this->org->managerOf($id)) $this->moves->setSupervisorOnly($id, (int) $in['supervisor_id']);
+        if (!$row || strcasecmp((string) $row->email, (string) $in['email']) !== 0 || (string) $row->name !== (string) $in['name']) return 0;
+        $managerSaved = !$in['supervisor_id'] || $this->org->managerOf($id) || $this->moves->setSupervisorOnly($id, (int) $in['supervisor_id']);
+        $this->audit->record('employee_create', 'employee', $id, $in['name'] . ' / ' . $in['domain_name'] . ' · import, finished after it was cut off');
         return $id;
     }
 

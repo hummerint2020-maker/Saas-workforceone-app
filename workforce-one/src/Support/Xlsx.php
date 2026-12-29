@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) exit;
  */
 final class Xlsx
 {
-    private const MAX_COLUMNS = 1024;
+    private const MAX_COLUMNS = 256;
 
     public static function available(): bool
     {

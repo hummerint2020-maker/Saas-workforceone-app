@@ -44,7 +44,7 @@ final class EmployeeImportServiceTest extends TestCase
     /** @param list<array<string,mixed>> $people */
     private function part(array $people, array &$progress, array $shifts = []): ?string
     {
-        return $this->svc->run($people, $progress, $shifts, 'f.xlsx', 0, function (): void { $this->kept++; });
+        return $this->svc->run($people, $progress, $shifts, 'f.xlsx', 0, function (): void { $this->kept++; }, static function (): bool { return false; });
     }
 
     /** @return array<string,int> domain => id */

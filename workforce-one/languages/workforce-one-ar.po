@@ -18034,3 +18034,10 @@ msgstr "Excel أو CSV، لحد %s موظف في الملف. عشان تعدّل
 
 msgid "The Employees page gets \"Add employees from a file\": download a template, fill one row per person, upload it, and see who will be added and which rows cannot be, before anything is saved. Within the plan's employee limit. Invitation emails go only when the person adding asks for them. Off: employees are added one by one."
 msgstr "صفحة الموظفين بيظهر فيها \"إضافة موظفين من ملف\": نزّل قالب، املا صف لكل موظف، ارفعه، وشوف مين هيتضاف وأنهي صفوف مش هينفع، قبل ما أي حاجة تتحفظ. في حدود عدد موظفين الباقة. الدعوات بتتبعت بالبريد بس لما اللي بيضيف يطلب كده. لو مقفولة: الموظفين بيتضافوا واحد واحد."
+
+msgid "The last file is not finished yet. Go on with it, or close it below, then upload this one."
+msgstr "الملف اللي فات لسه ماخلصش. كمّله، أو اقفله من تحت، وبعدين ارفع الملف ده."
+
+#, php-format
+msgid "Leave the %d waiting and upload another file"
+msgstr "سيب الـ %d المستنيين وارفع ملف تاني"

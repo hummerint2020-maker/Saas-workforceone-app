@@ -14,7 +14,7 @@ Usage: WP_CLI="wp --path=/path/to/wp" python3 tests/e2e_employee_import.py <stat
 Needs tests/e2e_setup.php users (admin/admin, emp1/emp1pass) at http://127.0.0.1:8080. Wipes Workforce One test data; never run against a real site.
 Mail is kept in a file, never sent.
 """
-import atexit, io, json, os, re, sys, threading, urllib.parse, urllib.request, zipfile
+import atexit, io, json, os, re, sys, threading, time, urllib.parse, urllib.request, zipfile
 from html import unescape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -141,7 +141,7 @@ wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
 clean()
 os.makedirs(MU, exist_ok=True)
 open(MU + '/ews-e2e-import-mail.php', 'w').write(
-    "<?php add_filter('pre_wp_mail',function($n,$a){if(file_exists(__DIR__.'/ews-e2e-import-fail.txt'))return false;"
+    "<?php add_filter('pre_wp_mail',function($n,$a){$f=__DIR__.'/ews-e2e-import-fail.txt';if(file_exists($f)){$slow=(float)file_get_contents($f);if($slow<=0)return false;usleep((int)($slow*1e6));}"
     "file_put_contents(__DIR__.'/ews-e2e-import-mail.txt',wp_json_encode(['to'=>$a['to'],'message'=>$a['message']]).\"\\n\",FILE_APPEND|LOCK_EX);return true;},10,2);\n")
 ids = json.loads(php("""
     $wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name<>'emp1'"); $wpdb->query("DELETE FROM {$p}ews_audit_log");
@@ -174,6 +174,7 @@ st, body, h = adm.req(POST + '?action=ews31_employees_import&_wpnonce=bad', b'')
 check('a bad nonce is refused', st == 403 and 'add-import' not in h.get('Location', ''), st)
 
 # ------------------------------------------------------------------ the template
+UPLOAD = re.search(r'action="([^"]*ews31_employees_import&[^"]*)"', page).group(1)
 turl = unescape(re.search(r'href="([^"]*ews31_employees_template[^"]*)"', page).group(1)).replace(B, '')
 raw = adm.op.open(B + turl).read()
 z = zipfile.ZipFile(io.BytesIO(raw))
@@ -242,7 +243,7 @@ wipe()
 before = count()
 bad = [['Name', 'Email', 'Domain name', 'Department', 'Manager', 'Shift', 'Attendance tracking', 'Gender', 'Hiring date', 'Notes'],
        ['', 'x1@' + DOMAIN], ['No Mail', ''], ['Bad Mail', 'not an email'], ['Tricky Mail', 'vic(tim)@' + DOMAIN],
-       ['Has Email', 'boss@company.example', 'other'], ['Has Domain', 'x5@' + DOMAIN, 'boss'], ['Was Here', 'gone@company.example'],
+       ['Has Email', 'boss@company.example', 'other'], ['Has Domain', 'x5@' + DOMAIN, 'boss'], ['Old Timer', 'gone@company.example'],
        ['Dep', 'x7@' + DOMAIN, '', 'Closed Imp'], ['Shift', 'x8@' + DOMAIN, '', '', '', 'Moon shift'], ['Track', 'x9@' + DOMAIN, '', '', '', '', 'maybe'],
        ['Gen', 'x10@' + DOMAIN, '', '', '', '', '', 'm'], ['Date', 'x11@' + DOMAIN, '', '', '', '', '', '', '1/3/2021'], ['Future', 'x12@' + DOMAIN, '', '', '', '', '', '', '2099-01-01'],
        ['Man', 'x13@' + DOMAIN, '', '', 'Nobody Known'], ['Selfie', 'x14@' + DOMAIN, '', '', 'x14'], ['Loop A', 'x15@' + DOMAIN, '', '', 'x16'], ['Loop B', 'x16@' + DOMAIN, '', '', 'x15'],
@@ -280,10 +281,12 @@ check('Arabic headers and names from Arabic Windows', counts(page) == [2, 0, 0] 
 st, r, body = press(adm, 'ews31_employees_import_apply', page, preview='another-tab')
 check('a token of another preview adds nobody', r.get('add_error') == ['expired'] and count() == before, r)
 f = fields(page, 'ews31_employees_import_apply')
-twice = [threading.Thread(target=lambda: adm.req(POST, urllib.parse.urlencode(f).encode())) for _ in range(2)]
+locs = []
+twice = [threading.Thread(target=lambda: locs.append(adm.req(POST, urllib.parse.urlencode(f).encode())[2].get('Location', ''))) for _ in range(2)]
 [t.start() for t in twice]; [t.join() for t in twice]
 page = finish(adm)
 check('Add pressed twice at once: each person once', count() == before + 2 and state(page) == 'done' and 'Not added' not in page, count() - before)
+check('...and neither press is answered with an error', len(locs) == 2 and all('view=add-import' in x and 'add_error' not in x for x in locs), locs)
 close(adm, page)
 
 wipe()
@@ -339,13 +342,15 @@ check('...the accounts are EWS Employee, linked', str(u[0]) == e['c1']['wp_user_
 close(adm, page)
 
 wipe()
-open(FAIL, 'w').write('1')
+open(FAIL, 'w').write('0')
 upload(adm, csv([['Name', 'Email']] + [['D %d' % i, 'd%d@%s' % (i, DOMAIN)] for i in range(6)]))
 press(adm, 'ews31_employees_import_apply', adm.req(VIEW)[1], accounts='invite')
 page = finish(adm)
 check('the site cannot send email: everyone is added, it stops after three, and three are waiting', all('d%d' % i in employees() for i in range(6)) and state(page) == 'stopped' and '0 invitation(s) sent, 3 waiting' in page and 'Three invitations in a row' in page, state(page))
 os.remove(FAIL)
-press(adm, 'ews31_employees_import_run', page)
+r = upload(adm, b'', page='<form method="post" action="%s" enctype' % UPLOAD)
+check('...a file from another tab does not push the waiting ones out', r.get('add_error') == ['unfinished'] and '3 waiting' in adm.req(VIEW)[1] and 'Leave the 3 waiting' in page, r)
+press(adm, 'ews31_employees_import_run', page, resume=1)
 page = finish(adm)
 check('...email works again, "go on" sends the three that waited, once each', sorted(m['to'] for m in mails()) == ['d%d@%s' % (i, DOMAIN) for i in (3, 4, 5)] and state(page) == 'done', mails())
 close(adm, page)
@@ -359,14 +364,49 @@ page = adm.req(VIEW)[1]
 check('Stop: nothing more is sent', state(page) == 'stopped' and mails() == [] and '2 waiting' in page, (state(page), mails()))
 on('ews_feature_employee_accounts', 0)
 press(adm, 'ews31_employees_import_run', page)
+check('...an old page that goes on by itself does not take Stop back', mails() == [] and state(adm.req(VIEW)[1]) == 'stopped')
+press(adm, 'ews31_employees_import_run', page, resume=1)
 page = adm.req(VIEW)[1]
 check('...accounts turned off meanwhile: still nothing, and the page says so', mails() == [] and 'was turned off' in page)
 on('ews_feature_employee_accounts')
 close(adm, page)
 
+# Stop while the emails go out, each slow: the part at work hears it.
+wipe()
+open(FAIL, 'w').write('1.0')
+upload(adm, csv([['Name', 'Email']] + [['M %d' % i, 'm%d@%s' % (i, DOMAIN)] for i in range(8)]))
+press(adm, 'ews31_employees_import_apply', adm.req(VIEW)[1], accounts='invite')
+page = adm.req(VIEW)[1]
+part = threading.Thread(target=press, args=(adm, 'ews31_employees_import_run', page))
+part.start(); time.sleep(2.5)
+st, r, _ = press(adm, 'ews31_employees_import_run', page, stop=1)
+part.join()
+sent = len(mails())
+page = finish(adm)
+check('Stop during a part: it ends after the email it was at, no error, nothing more goes', 0 < sent < 6 and 'add_error' not in r and state(page) == 'stopped' and len(mails()) == sent and '%d waiting' % (8 - sent) in page, (sent, r, state(page)))
+os.remove(FAIL)
+# Failures are counted over the parts: a slow mail server fails only once or twice in each.
+open(FAIL, 'w').write('0')
+php("$n='ews_emp_add_progress_'.get_user_by('login','admin')->ID;$x=get_transient($n);$x['streak']=2;$x['state']='inviting';set_transient($n,$x,3600);set_transient(str_replace('progress','flag',$n),'go',3600);")
+press(adm, 'ews31_employees_import_run', page)
+page = adm.req(VIEW)[1]
+check('two failures in the part before and one now: it stops', state(page) == 'stopped' and 'Three invitations in a row' in page and '%d waiting' % (7 - sent) in page, state(page))
+os.remove(FAIL)
+close(adm, page)
+
+# Cut off between the last person added and the first invitation: everyone is still invited.
+wipe()
+upload(adm, csv([['Name', 'Email'], ['N 1', 'n1@' + DOMAIN], ['N 2', 'n2@' + DOMAIN]]))
+press(adm, 'ews31_employees_import_apply', adm.req(VIEW)[1], accounts='invite')
+x = php("$n='ews_emp_add_progress_'.get_user_by('login','admin')->ID;$x=get_transient($n);echo wp_json_encode([$x['next'],$x['queued'],$x['state']]);")
+page = finish(adm)
+check('the list of invitations is made when they start, from who was added', json.loads(x) == [2, False, 'adding'] and sorted(m['to'] for m in mails()) == ['n1@' + DOMAIN, 'n2@' + DOMAIN] and state(page) == 'done', (x, mails()))
+close(adm, page)
+
 # An EWS Manager manages employees but may not create users.
 php("(new WP_User(wp_insert_user(['user_login'=>'imp.mgr','user_email'=>'mgr@%s','user_pass'=>'imp-mgr-pass-1','role'=>'ews_manager'])));" % DOMAIN)
 mgr = Session('imp.mgr', 'imp-mgr-pass-1')
+os.remove(MAIL)
 wipe_keep = count()
 upload(mgr, csv([['Name', 'Email'], ['F 1', 'f1@' + DOMAIN], ['F 2', 'mgr@' + DOMAIN]]))
 page = mgr.req(VIEW)[1]
@@ -438,7 +478,7 @@ check('...a seat taken by someone else meanwhile: it stops before passing the pl
 hq(mode='limited', status='past_due', next_mode='blocked', next_at_offset=40 * 86400, limits={'max_employees': 100, 'max_daily_workers': 0})
 page = adm.req(VIEW)[1]
 n = count()
-check('limited mode: the page opens without Go on or an upload', 'data-add-go' not in page and 'name="employees_file"' not in page and state(page) == 'stopped' and 'Add the rest' not in page)
+check('limited mode: the page opens without Go on or an upload', 'data-add-go' not in page and 'name="employees_file"' not in page and state(page) == 'stopped' and 'Add the rest' not in page and 'data-add-paused' in page and 'name="close"' not in page)
 for a in ('ews31_employees_template', 'ews31_employees_import', 'ews31_employees_import_apply', 'ews31_employees_import_run'):
     st, r, _ = adm.post(a, _wpnonce='e2e')
     check('limited mode: %s is paused' % a, st == 303 and 'wfo_sub' in r, (st, r))

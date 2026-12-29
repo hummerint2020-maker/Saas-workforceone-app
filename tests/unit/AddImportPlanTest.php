@@ -76,7 +76,7 @@ final class AddImportPlanTest extends TestCase
     public function testWhoIsInTheCompanyAlready(): void
     {
         $p = $this->plan([['Name', 'Email', 'Domain name'],
-            ['Mona A.', 'MONA@x.test', ''], ['mona adel', 'new@x.test', 'Mona'], ['Mona Adel', 'mona@x.test', 'other'],
+            ['MONA ADEL', 'MONA@x.test', ''], ['mona adel', 'new@x.test', 'Mona'], ['Mona Adel', 'mona@x.test', 'other'],
             ['Someone Else', 'mona@x.test', 'else'], ['Someone Else', 'else@x.test', 'mona'], ['Someone Else', 'mona@y.test', ''],
             ['Old Timer', 'old@x.test', ''], ['New Person', 'np@x.test', 'old']]);
         $this->assertSame([2, 3, 4], array_column($p['existing'], 'row'));
@@ -116,6 +116,25 @@ final class AddImportPlanTest extends TestCase
         $p = $this->plan([['Name', 'Email', 'Manager'], ['Mona Adel', 'mona@x.test', ''], ['A', 'a@x.test', 'Mona Adel']]);
         $this->assertSame([], $p['problems'], 'one person, not two');
         $this->assertSame(1, $p['people'][0]['manager']);
+    }
+
+    public function testANamesakeIsNeverTakenForARefusedManager(): void
+    {
+        $head = ['Name', 'Email', 'Manager'];
+        $p = $this->plan([$head, ['Mona Adel', 'bad', ''], ['Omar', 'omar@x.test', 'Mona Adel']]);
+        $this->assertSame([2 => 'email_bad', 3 => 'manager_many'], $this->codes($p), 'the one in the company is another person');
+        $p = $this->plan([$head, ['Sami', 'bad', ''], ['Sami', 'sami@x.test', ''], ['Omar', 'omar@x.test', 'Sami']]);
+        $this->assertSame([2 => 'email_bad', 4 => 'manager_many'], $this->codes($p));
+        $p = $this->plan([$head, ['Sami', 'sami@x.test', ''], ['Sami', 'sami@x.test', ''], ['Omar', 'omar@x.test', 'Sami']]);
+        $this->assertSame([3 => 'email_twice'], $this->codes($p), 'the same person written twice is one manager');
+    }
+
+    public function testAnotherPersonWithTheSameEmailIsNotTheEmployee(): void
+    {
+        $p = $this->plan([['Name', 'Email', 'Domain name', 'Manager'], ['Sara Nabil', 'mona@x.test', '', ''], ['Omar', 'omar@x.test', '', 'Sara Nabil'], ['M. Adel', 'mona@x.test', 'mona', ''], ['Ola', 'ola@x.test', '', 'M. Adel']]);
+        $this->assertSame([2 => 'email_used', 3 => 'manager_row', 5 => 'manager_unknown'], $this->codes($p));
+        $this->assertSame([['row' => 4, 'name' => 'M. Adel', 'employee' => 'Mona Adel (mona)']], $p['existing'], 'shown under both names');
+        $this->assertSame([], $p['people']);
     }
 
     public function testValuesThatCannotBeUsed(): void

@@ -105,13 +105,19 @@ final class AddImportPlan
             $sameDomain = $dKey !== '' ? ($byDomain[$dKey] ?? 0) : 0;
             $isName = static function (int $id) use ($company, $c): bool { return $c['name'] !== '' && self::fold((string) $company[$id]->name) === self::fold($c['name']); };
             $is = 0;
-            if ($sameEmail && ($asked === '' || $sameDomain === $sameEmail || $isName($sameEmail))) $is = $sameEmail;
+            // The same email is not enough: one mailbox may be used by two people. The name says it, or the domain name they wrote.
+            if ($sameEmail && ($isName($sameEmail) || ($asked !== '' && $sameDomain === $sameEmail))) $is = $sameEmail;
             elseif (!$sameEmail && $sameDomain && $isName($sameDomain)) $is = $sameDomain;
             if ($is) {
                 $who = $company[$is]->name . ' (' . $company[$is]->domain_name . ')';
                 if ((int) $company[$is]->active !== 1) { $refuse('archived', $who); continue; }
-                $out['existing'][] = ['row' => $line, 'name' => $c['name'], 'employee' => $who];
-                foreach ([$c['name'], $c['name_ar'], $domain, $email] as $v) if ($v !== '') { unset($called[self::fold($v)]['r' . $line]); $called[self::fold($v)]['e' . $is] = true; }
+                $out['existing'][] = ['row' => $line, 'name' => $isName($is) ? '' : $c['name'], 'employee' => $who];
+                // Named in this file as this row is: the employee, not a second person. Under another name than the saved one it names nobody.
+                foreach ([$domain, $email, $c['name'], $c['name_ar']] as $v) {
+                    if ($v === '') continue;
+                    unset($called[self::fold($v)]['r' . $line]);
+                    if ($isName($is)) $called[self::fold($v)]['e' . $is] = true;
+                }
                 continue;
             }
 
@@ -120,7 +126,12 @@ final class AddImportPlan
             if ($email === '') { $refuse('email_missing'); continue; }
             if (!($facts['email_ok'])($email)) { $refuse('email_bad', $email); continue; }
             if ($sameEmail) { $refuse('email_used', (string) $company[$sameEmail]->name); continue; }
-            if (isset($rowEmail[$eKey])) { $refuse('email_twice', (string) $rowEmail[$eKey]); continue; }
+            if (isset($rowEmail[$eKey])) {
+                $refuse('email_twice', (string) $rowEmail[$eKey]);
+                // The same person written twice is one manager, not two.
+                if (self::fold($data[$rowEmail[$eKey]]['name']) === self::fold($c['name'])) foreach ([$domain, $email, $c['name'], $c['name_ar']] as $v) if ($v !== '') unset($called[self::fold($v)]['r' . $line]);
+                continue;
+            }
             if ($sameDomain) { $refuse($asked === '' ? 'domain_needed' : ((int) $company[$sameDomain]->active === 1 ? 'domain_used' : 'domain_archived'), $asked === '' ? $domain : (string) $company[$sameDomain]->name); continue; }
             if (isset($rowDomain[$dKey])) { $refuse($asked === '' ? 'domain_needed' : 'domain_twice', $asked === '' ? $domain : (string) $rowDomain[$dKey]); continue; }
             $rowEmail[$eKey] = $line;
@@ -191,7 +202,8 @@ final class AddImportPlan
             }
             // Named by a value of their own row and nobody else's.
             if ($good === ['r' . $line]) { $refuse($line, 'manager_self', ''); continue; }
-            if (count($good) > 1) { $refuse($line, 'manager_many', $text); continue; }
+            // Also when the other one is a row that cannot be added: who was meant is not known, and taking the one left over would be a guess.
+            if (count($good) > 1 || ($good && $badRow)) { $refuse($line, 'manager_many', $text); continue; }
             if (!$good) { $refuse($line, $badRow ? 'manager_row' : ($archived ? 'manager_archived' : 'manager_unknown'), $badRow ? (string) $badRow : $text); continue; }
             $n = (int) substr($good[0], 1);
             $people[$line][$good[0][0] === 'e' ? 'manager' : 'manager_row'] = $n;

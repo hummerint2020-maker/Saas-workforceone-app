@@ -49,23 +49,29 @@ final class EmployeeImportService
      * @param array{next:int,running:bool,ids:array<int,int>,failed:list<array{row:int,name:string,code:string,value:string}>,no_manager:list<string>} $progress changed as people are added
      * @param array<int,mixed> $shifts the active shifts, by id
      * @param callable():void $save keeps $progress
+     * @param callable():bool $stopped whether Stop was pressed, asked after each person
      * @return string|null why nothing more can be added now: 'seat_limit', 'busy' or 'subscription'
      */
-    public function run(array $people, array &$progress, array $shifts, string $file, int $seconds, callable $save): ?string
+    public function run(array $people, array &$progress, array $shifts, string $file, int $seconds, callable $save, callable $stopped): ?string
     {
         $total = count($people);
         // The part before was cut off: its last person may be in the company already, not yet written down here (and has a seat already).
         if ($progress['running'] && $progress['next'] < $total) {
             $p = $people[$progress['next']];
-            $id = $this->adding->addedFromFile(self::form($p, $progress['ids']));
-            if ($id) { $progress['ids'][(int) $p['row']] = $id; $progress['next']++; }
+            $managerSaved = true;
+            $id = $this->adding->addedFromFile(self::form($p, $progress['ids']), $managerSaved);
+            if ($id) {
+                $progress['ids'][(int) $p['row']] = $id;
+                if (!$managerSaved) $progress['no_manager'][] = (string) $p['name'];
+                $progress['next']++;
+            }
             $progress['running'] = false;
             if ($id && $progress['next'] >= $total) $this->finished($progress, $file);
             $save();
         }
         if ($progress['next'] >= $total) return null;
         $until = $this->ports->clock->timestamp() + $seconds;
-        $r = $this->ports->seats->within('max_employees', $total - $progress['next'], function () use ($people, &$progress, $shifts, $file, $until, $save, $total): ?string {
+        $r = $this->ports->seats->within('max_employees', $total - $progress['next'], function () use ($people, &$progress, $shifts, $file, $until, $save, $stopped, $total): ?string {
             $progress['running'] = true;
             $save();
             do {
@@ -86,7 +92,7 @@ final class EmployeeImportService
                 }
                 $progress['next']++;
                 $save();
-            } while ($progress['next'] < $total && $this->ports->clock->timestamp() < $until);
+            } while ($progress['next'] < $total && $this->ports->clock->timestamp() < $until && !$stopped());
             $progress['running'] = false;
             if ($progress['next'] >= $total) $this->finished($progress, $file);
             $save();

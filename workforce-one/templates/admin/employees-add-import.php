@@ -31,6 +31,8 @@ $refused = static function (array $problems) use ($row): void { ?>
     <hr class="wp-header-end">
     <?php if ($error !== ''): ?><div class="notice notice-error"><p><?php echo esc_html($error); ?></p></div><?php endif; ?>
 
+    <?php if ($paused): ?><div class="notice notice-warning inline" data-add-paused><p><?php esc_html_e('Adding employees is paused until the subscription is paid.', 'workforce-one'); ?></p></div><?php endif; ?>
+
     <?php if ($job !== null): $working = !$paused && in_array($job['state'], ['adding', 'inviting'], true); $adding = $job['left'] > 0; ?>
     <div class="ews-ef-add" data-add-state="<?php echo esc_attr($job['state']); ?>">
         <h2 dir="auto"><?php echo esc_html($job['file']); ?></h2>
@@ -48,8 +50,8 @@ $refused = static function (array $problems) use ($row): void { ?>
             <p><?php esc_html_e('Keep this page open until it is finished. If it closes, open it again to go on.', 'workforce-one'); ?></p>
             <p><button class="button button-primary" data-add-next><?php esc_html_e('Go on', 'workforce-one'); ?></button> <button class="button" name="stop" value="1"><?php esc_html_e('Stop', 'workforce-one'); ?></button></p>
             <?php else: ?>
-            <p><?php if ($job['state'] === 'stopped' && !$paused): ?><button class="button button-primary"><?php echo esc_html($adding ? __('Add the rest', 'workforce-one') : __('Send the rest of the invitations', 'workforce-one')); ?></button> <?php endif; ?>
-            <button class="button" name="close" value="1"><?php esc_html_e('Upload another file', 'workforce-one'); ?></button> <a class="button" href="<?php echo esc_url($employees_url); ?>"><?php esc_html_e('See the employees', 'workforce-one'); ?></a></p>
+            <p><?php if ($job['state'] === 'stopped' && !$paused): ?><button class="button button-primary" name="resume" value="1"><?php echo esc_html($adding ? __('Add the rest', 'workforce-one') : __('Send the rest of the invitations', 'workforce-one')); ?></button> <?php endif; ?>
+            <?php if (!$paused): $rest = $job['left'] + $job['waiting']; ?><button class="button" name="close" value="1"><?php echo esc_html($rest ? sprintf(/* translators: %d: people or invitations still waiting */ __('Leave the %d waiting and upload another file', 'workforce-one'), $rest) : __('Upload another file', 'workforce-one')); ?></button> <?php endif; ?><a class="button" href="<?php echo esc_url($employees_url); ?>"><?php esc_html_e('See the employees', 'workforce-one'); ?></a></p>
             <?php endif; ?>
         </form>
         <?php if ($working): ?><script>(function(f){var t=setTimeout(function(){f.querySelector('[data-add-next]').click();},600);f.addEventListener('submit',function(){clearTimeout(t);});f.querySelector('[name=stop]').addEventListener('pointerdown',function(){clearTimeout(t);});})(document.querySelector('[data-add-go]'));</script><?php endif; ?>
@@ -90,7 +92,7 @@ $refused = static function (array $problems) use ($row): void { ?>
     <?php endif; ?>
     <?php if ($preview['existing']): ?>
     <details class="ews-ef-details"><summary><?php echo esc_html(sprintf(/* translators: %d: number of people */ __('In the company already (%d): skipped, nothing about them changes', 'workforce-one'), count($preview['existing']))); ?></summary>
-        <ul><?php foreach ($preview['existing'] as $x): ?><li dir="auto"><?php echo esc_html($row((int) $x['row']) . ': ' . $x['employee']); ?></li><?php endforeach; ?></ul></details>
+        <ul><?php foreach ($preview['existing'] as $x): ?><li dir="auto"><?php echo esc_html($row((int) $x['row']) . ': ' . ($x['name'] !== '' ? $x['name'] . ' = ' : '') . $x['employee']); ?></li><?php endforeach; ?></ul></details>
     <?php endif; ?>
 
     <form method="post" action="<?php echo esc_url($post_url); ?>" class="ews-ef-apply">
@@ -107,9 +109,7 @@ $refused = static function (array $problems) use ($row): void { ?>
         <?php if ($n && !$over && $accounts): ?><script>(function(f){f.addEventListener('change',function(){var c=f.querySelector('[name=accounts]:checked'),b=f.querySelector('[data-add-none]');b.textContent=b.getAttribute('data-add-'+(c?c.value:'none'));});})(document.currentScript.closest('form'));</script><?php endif; ?>
     </form>
 
-    <?php elseif ($paused): ?>
-    <div class="notice notice-warning inline" data-add-paused><p><?php esc_html_e('Adding employees is paused until the subscription is paid.', 'workforce-one'); ?></p></div>
-    <?php else: ?>
+    <?php elseif (!$paused): ?>
     <div class="ews-ef-add">
         <h2><?php esc_html_e('Add all your new employees at once', 'workforce-one'); ?></h2>
         <ol class="ews-ef-steps">
