@@ -23,6 +23,7 @@ from e2e_support import B, Session, check, php, q, results, wp, HERE  # noqa: E4
 VIEW = '/wp-admin/admin.php?page=ews31-employees&view=add-import'
 LIST = '/wp-admin/admin.php?page=ews31-employees'
 POST = '/wp-admin/admin-post.php'
+RACE = os.environ.get('WFO_RACE_URL', B)   # a server with several workers (PHP_CLI_SERVER_WORKERS): a real one answers Stop while a part is at work
 MU = php('echo WPMU_PLUGIN_DIR;')
 MAIL, FAIL = MU + '/ews-e2e-import-mail.txt', MU + '/ews-e2e-import-fail.txt'
 OPTS = ['ews_feature_employee_import', 'ews_feature_employee_accounts', 'ews_org_chart', 'ews_e2e_hq', 'ews_e2e_hq_log', 'ews_e2e_hq_queue', 'ews_license_state', 'ews_e2e_hq_enforce', 'ews_e2e_hq_start']
@@ -93,11 +94,20 @@ def fields(page, action):
     return None
 
 
-def press(sess, action, page, **more):
+def at_once(sess, data):
+    """A press while another one is at work: on a server that answers more than one request at a time."""
+    try:
+        x = sess.op.open(urllib.request.Request(RACE + POST, data=urllib.parse.urlencode(data).encode()), timeout=90)
+    except urllib.error.HTTPError as e:
+        x = e
+    return x.status, x.read().decode('utf-8', 'replace'), dict(x.headers)
+
+
+def press(sess, action, page, busy=False, **more):
     f = fields(page, action)
     if f is None:
         return 'no form', {}, ''
-    st, body, h = sess.req(POST, urllib.parse.urlencode({**f, **more}).encode())
+    st, body, h = at_once(sess, {**f, **more}) if busy else sess.req(POST, urllib.parse.urlencode({**f, **more}).encode())
     return st, urllib.parse.parse_qs(urllib.parse.urlparse(h.get('Location', '')).query), body
 
 
@@ -282,7 +292,7 @@ st, r, body = press(adm, 'ews31_employees_import_apply', page, preview='another-
 check('a token of another preview adds nobody', r.get('add_error') == ['expired'] and count() == before, r)
 f = fields(page, 'ews31_employees_import_apply')
 locs = []
-twice = [threading.Thread(target=lambda: locs.append(adm.req(POST, urllib.parse.urlencode(f).encode())[2].get('Location', ''))) for _ in range(2)]
+twice = [threading.Thread(target=lambda: locs.append(at_once(adm, f)[2].get('Location', ''))) for _ in range(2)]
 [t.start() for t in twice]; [t.join() for t in twice]
 page = finish(adm)
 check('Add pressed twice at once: each person once', count() == before + 2 and state(page) == 'done' and 'Not added' not in page, count() - before)
@@ -377,9 +387,9 @@ open(FAIL, 'w').write('1.0')
 upload(adm, csv([['Name', 'Email']] + [['M %d' % i, 'm%d@%s' % (i, DOMAIN)] for i in range(8)]))
 press(adm, 'ews31_employees_import_apply', adm.req(VIEW)[1], accounts='invite')
 page = adm.req(VIEW)[1]
-part = threading.Thread(target=press, args=(adm, 'ews31_employees_import_run', page))
+part = threading.Thread(target=press, args=(adm, 'ews31_employees_import_run', page, True))
 part.start(); time.sleep(2.5)
-st, r, _ = press(adm, 'ews31_employees_import_run', page, stop=1)
+st, r, _ = press(adm, 'ews31_employees_import_run', page, True, stop=1)
 part.join()
 sent = len(mails())
 page = finish(adm)

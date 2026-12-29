@@ -4,6 +4,7 @@
    - Stop is heard; Arabic (right to left) and a phone, with no sideways scroll of the page; no JavaScript errors.
    Mail is counted, never sent. Puts back what it changes.
    Usage: WP_CLI="wp --path=..." node tests/employee_import_browser.js   (tests/e2e_setup.php users at http://127.0.0.1:8080)
+   WFO_RACE_URL=<url> of the same site on a server with several workers: the presses go there, so that Stop is answered while a part is at work.
    S=<dir> also saves screenshots. */
 const path = require('path');
 let chromium;
@@ -44,6 +45,7 @@ const SHOTS = process.env.S || '';
   const errors = [];
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 850 }, acceptDownloads: true });
+    if (process.env.WFO_RACE_URL) await ctx.route(B + '/wp-admin/admin-post.php*', r => r.continue({ url: r.request().url().replace(B, process.env.WFO_RACE_URL) }));
     const p = await ctx.newPage();
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(B + '/wp-login.php'); await p.fill('#user_login', 'admin'); await p.fill('#user_pass', 'admin'); await p.click('#wp-submit'); await p.waitForLoadState();
