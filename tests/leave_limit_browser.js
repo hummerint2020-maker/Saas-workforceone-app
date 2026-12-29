@@ -128,6 +128,7 @@ const day = n => new Date(+base + n * 864e5).toISOString().slice(0, 10);
     const o = await open(m, 'approvals');
     check('overdue first: the day is on the card, the block inside Details', await o.locator('.wfo-ao-sig .is-warn').first().isVisible() && await o.locator('.wfo-ll-box').first().isHidden());
     await o.locator('.wfo-ao-more summary').first().click();
+    await o.locator('.wfo-ll-box').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});   // the page's own script may still be starting
     check('...and opens with it', await o.locator('.wfo-ll-box').first().isVisible() && await wide(o) <= 0);
     await shot(o, 'overdue-ar');
     php("update_option('ews_feature_approvals_overdue_first',0);update_option('ews_feature_dark_mode',1);");
