@@ -2,7 +2,7 @@
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- a template: included inside render_template() / print_template(), so its variables are local to that call
 /**
  * wp-admin → Employees → Add employees from a file (3.32.7): the template and the upload; the preview (who will be added, which rows cannot be and
- * why, the room in the plan, accounts and emails); then how the adding goes and its result. Mockup: docs/mockups/employee-import/.
+ * why, the room in the plan, accounts and emails); then how the adding goes and its result. Design: docs/tasks/employee-import.md.
  *
  * @var string $error
  * @var bool $paused          the subscription is not in full mode: nothing can be added

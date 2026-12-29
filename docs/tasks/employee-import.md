@@ -1,62 +1,76 @@
 # Adding employees from a file (3.32.7)
 
-Owner, 2026-12-29: start with adding employees from Excel (the third problem of the trial with three companies: a new company adds its people one by
-one). The main version (WFplugin) is not touched.
+Owner, 2026-12-29: start with adding employees from Excel. It is the third problem of the trial with three companies: a new company adds its people one
+by one. The main version (WFplugin) is not touched.
 
-DRAFT for the architect: everything below may be corrected.
+Design by the read-only architect on this branch, corrected against the code; condensed here. No separate mockup was drawn: the owner looks at pictures
+of the working pages before the merge.
 
 ## 1. What the admin does
-Employees -> "Add employees from a file" (view=add-import), next to "Update details from a file".
-1. Download the template (.xlsx, or CSV without the PHP Zip extension).
-2. Fill one row per person, upload it.
-3. See the preview: who will be added, who is already in the company, which rows cannot be added and why, the seats left in the plan. Nothing is saved yet.
-4. Choose about accounts and invitation emails (only when "Employee accounts by invitation" is on and the person may create users): none now (default),
-   or an account and an email for each, with the number of emails on the choice and on the button.
-5. Press "Add N employees". The result page says what was added and what was not; invitations go in small batches with a visible count and a Stop button.
+Employees -> "Add employees from a file" (`view=add-import`), next to "Update details from a file".
+1. Downloads the template (.xlsx, or CSV without the PHP Zip extension).
+2. Fills one row per person and uploads it.
+3. Sees the preview: who will be added, who is in the company already, which rows cannot be added and why, the room in the plan. Nothing is saved.
+4. Chooses about accounts and emails, only when "Employee accounts by invitation" is on and they may create users: none now (the default), or an account
+   and an email for each, with the number of emails on the choice and on the button.
+5. Presses "Add N employees". The page shows how far it is, then who was added and who was not. Invitations have a count and a Stop button.
 
 ## 2. Switch
-`ews_feature_employee_import`, off by default, in the Organization Chart card of Features beside employee accounts. Off: no button, the view and the
-actions answer "Access denied", every page is as before. `tools/new_company.sh` turns it on for a new company (as it does for break alerts).
+`ews_feature_employee_import`, off by default, on the Organization Chart card of Features. Off: no button, the view is the ordinary list, the four actions
+answer "Access denied". `tools/new_company.sh` turns it on for a new company, as it does for break alerts. A plan can turn it off (`employee_import`); HQ's
+plan screen does not list it yet, as with the other new features.
 
 ## 3. The file
 | Column | Needed | Rule |
 |---|---|---|
-| Name | yes | 190 at most |
-| Email | yes | valid; not used by another employee or an earlier row |
-| Domain name | no | empty: the part of the email before @; not used by another employee or an earlier row |
-| Job title | when Features requires it | OrgChartSettings::title() |
-| Department | no | the name or code of an active department |
-| Manager | no | domain name, email or full name of an active employee, or of a row in the file; a name two people share is refused |
-| Shift | no | the name of an active shift; empty: company working hours |
-| Attendance tracking | no | yes / no (نعم / لا); empty: yes |
-| Name in Arabic, Gender, Hiring date | no | EmployeeDetailsRules, as "Update details from a file" |
+| Name | yes | 190 characters at most |
+| Email | yes | valid as typed (nothing is dropped from it silently); no other employee and no earlier row has it |
+| Domain name | no | empty: the part of the email before @; no other employee and no earlier row has it |
+| Job title | when Features requires it | only while the organization chart is on, as in the Add form |
+| Department | no | the name of an active department |
+| Manager | no | the domain name, email or full name of an active employee or of another row; two people with it: refused |
+| Shift | no | the name of an active shift; empty: the company's working hours |
+| Attendance tracking | no | yes / no / نعم / لا; empty: yes |
+| Name in Arabic, Gender, Hiring date | no | `EmployeeDetailsRules`, as "Update details from a file" |
 
-- Headers are found in English or Arabic, any order, any letter case. Unknown columns are ignored and named in the preview.
-- A row with any wrong value is refused whole. A row whose manager is a refused row, or in a circle of managers, is refused too, naming the row to fix.
-- Someone already in the company (same domain name, and the same email or name) is skipped, not changed. The same domain name with another person is a refusal.
-- 1,000 rows and 5 MB at most.
-- The template: "Employees" (headers only, text columns, drop-down lists for department, shift, gender, yes / no), "How to fill it" (each column, an example), "Lists".
+- Headers in English or Arabic, any order. A column that is not known is named in the preview and not used. The same column twice: the file is refused.
+- A row with any wrong value is refused whole. So is a row whose manager is a refused row (the message names the row to correct first) or in a circle.
+- In the company already (the same email; or the same domain name and name): skipped, nothing about them changes. Archived: refused, with where to go.
+- Spellings are compared as the database compares them: no letter case, أ إ آ ا as one, ة ه, ى ي, invisible direction marks dropped.
+- 1,000 people and 5 MB at most. The upload is read from PHP's temporary file and never kept.
 
-## 4. The plan's limit and the modes
-- Preview: seats left = the plan's limit minus the active employees. More rows than seats: no Add button; it says how many fit and how many rows to remove.
-- Apply: `seats->within('max_employees', N, ...)` once for the whole file: all the seats or none.
-- Limited, blocked, setup: every action of the import is paused at the Gate, and `license_writes_or_die()` at the top of the two that write. The page says why.
+## 4. The plan and the modes
+- The preview: more new people than room: no Add button, and how many rows to take out. Add sent anyway is refused.
+- Each part asks `seats->within('max_employees', everyone still to be added)`. If someone else took a seat meanwhile, it stops before the next person.
+- Limited, blocked, setup: the four actions are paused at the Gate and by `license_writes_or_die()`; the page opens and says so.
 
-## 5. Code
-- `src/Employees/AddImportPlan.php` (pure): headers, rows -> `people` (ready to add, managers first), `existing`, `problems`, `ignored` columns, `error`.
-- `src/People/EmployeeImportService.php`: the facts (every employee, departments), `apply(plan, file)`: under the seat, each row through
-  `EmployeeService::check()` again and the same insert as one employee, managers first; one Audit Log row each and one for the file.
-- `src/People/EmployeeService.php`: `addMany()`.
-- `includes/trait-employee-import.php`: controllers `ews31_employees_template`, `ews31_employees_import`, `ews31_employees_import_apply`,
-  `ews31_employees_import_invite`; the preview in a 30-minute transient per user, tied to the page by a token, as the details import.
-- `includes/trait-employee-accounts.php`: the "make a user from the email and link it" part of the list's Send invitation becomes a function both use.
-- `src/Support/Xlsx.php`: an optional 5th value per sheet (text columns, lists). Files written without it stay byte for byte the same.
-- `templates/admin/employees-add-import.php`; `Download::FILES`, `tests/check_file_exports.py`, `tests/fixtures/limited-paused-actions.txt`, modules.json, Options, FeatureSections.
+## 5. How it is saved
+- In parts of about 5 seconds, each its own request (the page goes on by itself, or by a button without JavaScript): 1,000 people took two parts here.
+- Each person on their own, through `EmployeeService::check()` again and the same insert as the Add form. One transaction for a file is not possible: the
+  shift history and the manager open their own. Managers go in before their people.
+- The progress is written after each person. A part that was cut off goes on where it stopped; the person who was in the middle is recognised by domain
+  name and email, not added again, and their manager is put right.
+- Locks: the user's own import, then `employee_import` (one import at a time on the site), then the plan's seats, then the shift history's.
+  `employee_account` is never taken inside the seats: accounts are made after everyone is added.
+- Audit Log: one `employee_create` per person, marked "import", and `employees_imported` for the file.
 
 ## 6. Invitations
-After Apply the added ids wait in a transient (1 day). Each request takes ids one at a time (removed from the list before the send, so nobody gets two),
-for about 10 seconds, then the page goes on by itself (or by a button without JavaScript). Stop empties the list. Closing the page stops it; the page
-offers to go on. Someone whose email already belongs to a site user is added and gets no invitation; the preview and the result say so.
+The people added wait in a list. Each is taken off it, and that is saved, before their email goes: nobody gets two. For someone cut off in the middle the page
+says that the email may not have gone. After three failures in a row the rest wait for "Send the rest". Stop keeps the rest waiting too. An email that belongs
+to a user of the site: the person is added, no account is made, and the preview and the result say so (only to who may create users).
 
-## 7. Edge cases, 8. Tests, 9. Open questions for the owner
-(for the architect)
+## 7. Tests
+`tests/unit/AddImportPlanTest.php`, `EmployeeImportServiceTest.php`, `XlsxTest.php`; `tests/e2e_employee_import.py`; the storage contract; golden (only the
+Features pages and the four hooks differ).
+
+## 8. Found on the way
+- Any CSV saved by Excel on Arabic Windows stopped every upload with an error (mbstring does not know Windows-1256). Fixed in `Support\Xlsx` for all.
+- An Excel file with a value or a format far away filled the memory. Fixed there too.
+
+## 9. Open questions for the owner (what is built now)
+1. More people than the plan has room for: add nobody (built), or add the first ones?
+2. The manager's row cannot be added: their people wait too (built), or go in without a manager?
+3. Two employees with one email: the file refuses it (built); the Add form allows it.
+4. New companies start with it on (built). Should they start with "Employee accounts by invitation" on too? Without it nobody can be invited from the
+   file. It needs a site that can send email.
+5. Which plans have it? Every plan (built).

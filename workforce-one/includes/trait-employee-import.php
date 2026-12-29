@@ -7,7 +7,7 @@ use WorkforceOne\Support\ExportTime;
 use WorkforceOne\Support\Xlsx;
 
 /**
- * Adding new employees from a file (3.32.7, docs/tasks/employee-import.md; mockup docs/mockups/employee-import/). Switch ews_feature_employee_import,
+ * Adding new employees from a file (3.32.7, docs/tasks/employee-import.md). Switch ews_feature_employee_import,
  * off by default. Employees → Add employees from a file: download the template, fill it, upload it, see who will be added and which rows cannot be,
  * then add them all. Controllers only: the file is read by src/Employees/AddImportPlan.php and saved by src/People/EmployeeImportService.php.
  * Who: Manage Employees, as adding one employee; accounts and invitation emails only for who may create users, and only when they ask for them.
