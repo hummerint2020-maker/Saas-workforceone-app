@@ -20,9 +20,9 @@
 if (!defined('ABSPATH')) exit;
 $row = static function (int $n): string { return sprintf(/* translators: %d: row number in the file */ __('Row %d', 'workforce-one'), $n); };
 $refused = static function (array $problems) use ($row): void { ?>
-    <table class="widefat striped ews-ef-preview"><thead><tr><th><?php esc_html_e('Row', 'workforce-one'); ?></th><th><?php esc_html_e('Name', 'workforce-one'); ?></th><th><?php esc_html_e('Why', 'workforce-one'); ?></th></tr></thead><tbody>
+    <div class="ews-ef-scroll"><table class="widefat striped ews-ef-preview"><thead><tr><th><?php esc_html_e('Row', 'workforce-one'); ?></th><th><?php esc_html_e('Name', 'workforce-one'); ?></th><th><?php esc_html_e('Why', 'workforce-one'); ?></th></tr></thead><tbody>
     <?php foreach ($problems as $x): ?><tr class="ews-ef-refused"><td><?php echo esc_html($row((int) $x['row'])); ?></td><td dir="auto"><?php echo esc_html($x['name'] !== '' ? $x['name'] : '—'); ?></td><td dir="auto"><?php echo esc_html($x['why']); ?></td></tr><?php endforeach; ?>
-    </tbody></table>
+    </tbody></table></div>
 <?php };
 ?>
 <div class="wrap ews-ef-wrap">
@@ -60,9 +60,9 @@ $refused = static function (array $problems) use ($row): void { ?>
     <p><?php esc_html_e('Something changed since the preview. Correct these rows and upload the file again: who is in the company already is skipped.', 'workforce-one'); ?></p><?php $refused($job['failed']); ?><?php endif; ?>
     <?php if ($job['no_manager']): ?><h2><?php esc_html_e('Added, but the manager was not saved', 'workforce-one'); ?></h2><p dir="auto"><?php echo esc_html(implode(', ', $job['no_manager'])); ?></p><?php endif; ?>
     <?php if ($job['not_sent']): ?><h2><?php echo esc_html(sprintf(/* translators: %d: number of people */ __('Added without an invitation (%d)', 'workforce-one'), count($job['not_sent']))); ?></h2>
-    <table class="widefat striped ews-ef-preview"><thead><tr><th><?php esc_html_e('Name', 'workforce-one'); ?></th><th><?php esc_html_e('Why', 'workforce-one'); ?></th></tr></thead><tbody>
+    <div class="ews-ef-scroll"><table class="widefat striped ews-ef-preview"><thead><tr><th><?php esc_html_e('Name', 'workforce-one'); ?></th><th><?php esc_html_e('Why', 'workforce-one'); ?></th></tr></thead><tbody>
         <?php foreach ($job['not_sent'] as $x): ?><tr><td dir="auto"><?php echo esc_html($x['name']); ?></td><td><?php echo esc_html($x['why']); ?></td></tr><?php endforeach; ?>
-    </tbody></table><?php endif; ?>
+    </tbody></table></div><?php endif; ?>
 
     <?php elseif ($preview !== null): $n = count($preview['people']); $over = $left !== null && $n > $left ? $n - $left : 0; ?>
     <h2 dir="auto"><?php esc_html_e('Check the file', 'workforce-one'); ?> · <?php echo esc_html($preview['file']); ?></h2>

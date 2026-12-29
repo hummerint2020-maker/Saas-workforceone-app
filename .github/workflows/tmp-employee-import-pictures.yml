@@ -70,8 +70,6 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Pictures
         run: WP_CLI="wp --path=$WP" S="$S" node tests/employee_import_browser.js
-      - uses: actions/upload-artifact@v4
+      - name: Pictures into the log
         if: always()
-        with:
-          name: employee-import-pictures
-          path: /tmp/wf-e2e/emp-import-*.png
+        run: for f in "$S"/emp-import-*.png; do echo "@@PIC $(basename $f)"; base64 -w 4000 "$f" | sed 's/^/@@B /'; done; echo "@@END"
