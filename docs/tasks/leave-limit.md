@@ -1,6 +1,6 @@
-# Leave limit and closed days (idea, not approved for building)
+# Leave limit and closed days (3.31.226)
 
-Mockup: `docs/mockups/leave-limit/index.html` (pictures of the real screens with the new parts placed on them). No design yet; nothing is built.
+Mockup: `docs/mockups/leave-limit/index.html` (pictures of the real screens with the new parts placed on them). The owner approved it on 2026-12-29.
 
 The owner asked (2026-12-29) what similar products have that this one does not, then chose this one to be drawn.
 
@@ -14,9 +14,10 @@ The owner asked (2026-12-29) what similar products have that this one does not, 
 What exists already: the office minimum warns the approver when a leave takes a day below the people needed in the office
 (`templates/app/om-leave-note.php`). It counts people in the office; this counts people on leave, and can stop the request.
 
-## Open questions for the owner
+## The owner's answers (2026-12-29)
 
-1. Who is counted: the department, or the people under the same manager?
-2. Does a leave still waiting for approval take a place?
-3. Does the employee see who is away, or only that the day is full?
-4. May a manager or HR go over a limit that stops the request?
+1. **Who is counted:** the whole department (or the whole company), whoever their managers are.
+2. **A leave still waiting takes a place.** Refused or cancelled, its place is free again.
+3. **The employee sees only that the day is full**, never the names. Names are for the approver.
+4. **Only HR may go over a limit that stops the request**: HR records the leave from the Leaves page, is warned that the number is exceeded, and it is
+   kept in the Audit Log under their name.
