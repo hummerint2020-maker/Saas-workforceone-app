@@ -141,6 +141,10 @@ Attendance:
 - `ews_presence_qr_signin`, `ews_presence_verify`, `ews_presence_request`.
 - `ews_dw_worker_login`, `ews_dw_worker_logout`, `ews_dw_self`, `ews_dw_sheet`.
 
+Planning the schedule (added in 3.32.5, `docs/tasks/limited-schedule.md`; only from today on, never a leave):
+- `ews31_att_grid_save`, `ews31_att_preview`, `ews31_att_import`.
+- `ews_sp_plan`, `ews_sp_edit`, `ews_sp_refresh`, `ews_sp_discard`, `ews_sp_apply`.
+
 Exports:
 - `ews31_report_download`, `ews31_report_xlsx`, `ews31_time_csv`, `ews31_att_sample`.
 - `ews31_employee_details_export`, `ews_org_export`, `ews31_requests_export`, `ews_settings_export`.
@@ -158,11 +162,11 @@ Own account and devices:
 - `ews_push_subscribe`, `ews_push_unsubscribe`, `ews_push_resubscribe`, `ews_offline_device_revoke`.
 
 Denied on purpose:
-- Every save, delete, decision and import.
+- Every save, delete, decision and import, apart from planning the schedule above.
 - Every new request.
 - `ews31_att_single`, `ews_dw_admin_day`, `ews_auto_attendance_*`, `ews_dw_worker_add`.
 - `ews31_report_email`, `ews_profile_photo_save`, `ews_poll_vote`, `ews_kudos_submit`.
-- `ews_ai_*`, `ews_sp_*`, `ews_health_*`, `ews_whatsapp_*` (the log export is allowed).
+- `ews_ai_*`, `ews_sp_ask`, `ews_sp_undo`, `ews_sp_chat_reset`, `ews_sp_prefs_save`, `ews_sp_employee_save`, `ews_health_*`, `ews_whatsapp_*` (the log export is allowed).
 
 **BLOCKED** adds the export list; the handlers still check capabilities.
 
@@ -196,7 +200,7 @@ These return at once while off or observing.
 - `EmployeeService::create()` and `update()` (reactivation only), through the seat port.
 - `AttendanceService::record()` / `startBreak()` / `resumeBreak()` and `AutoAttendanceService::event()`: refused in blocked and setup.
 - `ManualRecordService::save()` / `reset()` and `CorrectionRequests::create()` (plus the direct insert in `trait-corrections.php`): full mode only.
-- `org_import_apply()`, `att_import()`, `employee_details_import_apply()`: a guard at the top of each.
+- `org_import_apply()`, `employee_details_import_apply()`: a guard at the top of each. `att_import()`: refused in blocked and setup; in limited it plans (3.32.5).
 
 ### 4.5 Bypass paths searched
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.32.5
+### The schedule can be planned in limited mode (owner, 2026-12-29; docs/tasks/limited-schedule.md)
+Sign in was kept open in limited mode and saving the schedule was not, so attendance stopped after the last planned day: "Today is not a working day
+for you", and no manager could plan another.
+- The Attendance page saves again: the grid, the import from a file, and the planner's draft (Plan, change a day, Refresh, Discard, Apply).
+- Only planning gets in: a day from today on, and never a leave. A past day, a day set to a leave or "Absent", and a day that is a leave now are left
+  as they are, and the page says how many and why.
+- Everything else waits as before: employees, leave, requests, payroll, settings, shifts, the planner's Gemini box. Suspended is unchanged.
+- The bar and the Subscription page say that planning the schedule keeps working.
+- Off, observing or in full mode: nothing changes.
+
 ## 3.32.4
 ### The main version's 3.31.224 (owner, 2026-12-28: update the SaaS version first; docs/tasks/sync-3.32.0.md)
 The employee journey's leaving, and its simpler pages. Off by default, in the same switch as the first days. Its entry is below.

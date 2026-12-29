@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) exit;
 /**
  * What each mode allows (docs/tasks/licensing-enforce.md §4.2), as data. Deny by default: an admin-post action or a
  * REST route that is not listed here is refused in limited, blocked and setup. In limited only sign in/out, breaks,
- * viewing, exports and the user's own account and devices keep working; in blocked only the exports (for the admin);
+ * planning the schedule, viewing, exports and the user's own account and devices keep working; in blocked only the exports (for the admin);
  * in setup nothing but the way back. "Ask HQ now" works in every mode.
  */
 final class Policy
@@ -19,6 +19,15 @@ final class Policy
         'ews_offline_press', 'ews_offline_anchor', 'ews_offline_device', 'ews_signin_offline',
         'ews_presence_qr_signin', 'ews_presence_verify', 'ews_presence_request',
         'ews_dw_worker_login', 'ews_dw_worker_logout', 'ews_dw_self', 'ews_dw_sheet',
+    ];
+
+    /**
+     * Planning the schedule on the Attendance page (3.32.5, docs/tasks/limited-schedule.md): without a planned day nobody can sign in.
+     * Only from today on and never a leave: Schedule\LimitedPlan, checked by each of the saves. The planner's Gemini box stays paused.
+     */
+    public const PLANNING = [
+        'ews31_att_grid_save', 'ews31_att_preview', 'ews31_att_import',
+        'ews_sp_plan', 'ews_sp_edit', 'ews_sp_refresh', 'ews_sp_discard', 'ews_sp_apply',
     ];
 
     /** Downloads: read only; the handlers still check capabilities. */
@@ -71,7 +80,7 @@ final class Policy
     {
         switch ($mode) {
             case 'limited':
-                return array_merge(self::ALWAYS, self::ATTENDANCE, self::EXPORTS, self::VIEWING, self::ACCOUNT);
+                return array_merge(self::ALWAYS, self::ATTENDANCE, self::PLANNING, self::EXPORTS, self::VIEWING, self::ACCOUNT);
             case 'blocked':
                 return array_merge(self::ALWAYS, self::EXPORTS);
             default:

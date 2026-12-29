@@ -39,8 +39,22 @@ final class LicensingPolicyTest extends TestCase
         }
         // Writes allowed on purpose: the user's own view state and account, and the manager's presence check.
         $ownWrites = ['ews_presence_request', 'ews_report_view_save', 'ews_report_view_delete', 'ews_profile_theme_save'];
-        foreach (array_diff(Policy::actions('limited'), $ownWrites) as $a) {
+        foreach (array_diff(Policy::actions('limited'), $ownWrites, Policy::PLANNING) as $a) {
             $this->assertDoesNotMatchRegularExpression('/(^|_)(save|delete|decide|decision|import|request|respond|approve|reject)$/', $a, 'no write slipped into the limited list: ' . $a);
+        }
+    }
+
+    /** 3.32.5: without a planned day nobody signs in, so the schedule is planned in limited mode; the list is exactly this. */
+    public function testTheScheduleIsPlannedInLimited(): void
+    {
+        $this->assertSame(['ews31_att_grid_save', 'ews31_att_preview', 'ews31_att_import', 'ews_sp_plan', 'ews_sp_edit', 'ews_sp_refresh', 'ews_sp_discard', 'ews_sp_apply'], Policy::PLANNING);
+        foreach (Policy::PLANNING as $a) {
+            $this->assertTrue(Policy::allowsAction('limited', $a), $a);
+            foreach (['blocked', 'setup'] as $m) $this->assertFalse(Policy::allowsAction($m, $a), $a . ' ' . $m);
+        }
+        foreach (['ews31_att_single', 'ews_schedule_change_request', 'ews_schedule_change_decide', 'ews_swap_create', 'ews_shift_period_save', 'ews31_shifts_save', 'ews31_working_days_save',
+                  'ews31_schedule_config_save', 'ews31_general_leave_save', 'ews_sp_ask', 'ews_sp_undo', 'ews_sp_employee_save', 'ews31_leave_save', 'ews31_time_save'] as $a) {
+            $this->assertFalse(Policy::allowsAction('limited', $a), $a);
         }
     }
 

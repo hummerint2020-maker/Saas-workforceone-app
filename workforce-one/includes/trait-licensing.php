@@ -13,6 +13,7 @@ use WorkforceOne\Licensing\CronPolicy;
 use WorkforceOne\Licensing\Capacity;
 use WorkforceOne\Licensing\FeatureLocks;
 use WorkforceOne\Licensing\Notices;
+use WorkforceOne\Schedule\LimitedPlan;
 use WorkforceOne\Ui\Icons;
 use WorkforceOne\Support\Lifecycle;
 use WorkforceOne\Settings\Options;
@@ -141,10 +142,36 @@ trait EWS_Licensing_Trait {
         finally{ $this->ews_license_feature_raw=false; }
     }
 
-    /** A second layer for writes reached without admin-post (imports): stops unless the site runs in full mode. */
-    private function license_writes_or_die(){
+    /**
+     * Planning in limited mode (3.32.5, docs/tasks/limited-schedule.md): why this schedule day may not be saved now, '' when it may.
+     * Always '' outside limited mode: full saves as before, and blocked and setup never get this far. $old: the day's status now, null for none.
+     */
+    public function license_plan_refusal($date,$new,$old){
+        if($this->license_mode()!=='limited')return '';
+        $rule=function($status){ $type=$this->schedule_type_config((string)$status); return $type?(string)$type['attendance_rule']:null; };
+        return LimitedPlan::refuses((string)$date,current_time('Y-m-d'),(string)$new,$rule($new),$old===null?null:(string)$old,$rule($old));
+    }
+
+    /** The saved days an import would write over, read once and only in limited mode. @return array<int,array<string,string>> employee => date => status */
+    public function license_plan_saved(array $dates){
+        if($this->license_mode()!=='limited')return [];
+        $today=current_time('Y-m-d');
+        $dates=array_filter($dates,function($d)use($today){return (string)$d>=$today;});
+        if(!$dates)return [];
+        $out=[];
+        foreach($this->services()->scheduleDays()->rowsBetween(min($dates),max($dates)) as $r)$out[(int)$r->employee_id][(string)$r->work_date]=(string)$r->status;
+        return $out;
+    }
+
+    /** What a manager reads when a day was not saved for that reason. */
+    public function license_plan_text(){
+        return __('In limited mode the schedule can be planned from today on. Past days and leave are paused.','workforce-one');
+    }
+
+    /** A second layer for writes reached without admin-post (imports): stops unless the site runs in full mode, or in limited when it only plans. */
+    private function license_writes_or_die($planning=false){
         $mode=$this->license_mode();
-        if($mode==='full')return;
+        if($mode==='full' || ($planning && $mode==='limited'))return;
         wp_die(esc_html($mode==='limited'?__('This action is paused while the subscription is in limited mode.','workforce-one'):$this->license_closed_text($mode)),'',['response'=>403]);
     }
 
@@ -257,7 +284,7 @@ trait EWS_Licensing_Trait {
                 case 'refused_limited': $text=__('This action is paused while the subscription is in limited mode.','workforce-one'); break;
                 case 'refused_blocked': $text=__('This action is paused while the subscription is suspended.','workforce-one'); break;
                 case 'limited_staff': $text=__('Some features are paused for now. Sign In / Out works as usual.','workforce-one'); break;
-                case 'limited_unpaid': $text=__('Limited mode: the subscription is not paid. Sign in/out, breaks and exports keep working; changes are paused until payment.','workforce-one'); $link=__('Subscription','workforce-one'); break;
+                case 'limited_unpaid': $text=__('Limited mode: the subscription is not paid. Sign in/out, breaks, planning the schedule and exports keep working; other changes are paused until payment.','workforce-one'); $link=__('Subscription','workforce-one'); break;
                 /* translators: %s: a date */
                 case 'suspend_soon': $text=sprintf(__('The site will be suspended on %s.','workforce-one'),$day($a['at'])); break;
                 /* translators: %s: a date */

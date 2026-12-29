@@ -171,7 +171,7 @@ if ($done === 'wait' && (int) $v['retry_until'] > 0) {
                 ?></dd>
             <?php endif; ?>
         </dl>
-        <?php if ($applied['applied'] === 'limited'): ?><p class="description"><?php esc_html_e('Sign in/out, breaks, viewing and exports keep working; changes and new requests are paused.', 'workforce-one'); ?></p><?php endif; ?>
+        <?php if ($applied['applied'] === 'limited'): ?><p class="description"><?php esc_html_e('Sign in/out, breaks, planning the schedule, viewing and exports keep working; other changes and new requests are paused.', 'workforce-one'); ?></p><?php endif; ?>
     </section>
     <?php if ($applied['applied'] === 'blocked'): ?>
     <div class="wfo-sub-note is-bad"><?php echo Icons::svg('alert', 18, 2); // phpcs:ignore WordPress.Security.EscapeOutput -- static markup ?><p><?php esc_html_e('The site is suspended: employees cannot open the app or sign in. When the subscription is back, everything returns as it was.', 'workforce-one'); ?></p></div>

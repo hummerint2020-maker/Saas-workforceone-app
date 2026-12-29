@@ -2,9 +2,6 @@
 # workforce-one/src/Licensing/Policy.php). A new action goes in one of the two: does it change something a paused subscription must not?
 ews31_appearance_reset
 ews31_appearance_save
-ews31_att_grid_save
-ews31_att_import
-ews31_att_preview
 ews31_att_single
 ews31_email_save
 ews31_employee_archive
@@ -159,15 +156,10 @@ ews_schedule_change_request
 ews_shift_period_save
 ews_smart_nudge_test_push
 ews_smart_nudges_save
-ews_sp_apply
 ews_sp_ask
 ews_sp_chat_reset
-ews_sp_discard
-ews_sp_edit
 ews_sp_employee_save
-ews_sp_plan
 ews_sp_prefs_save
-ews_sp_refresh
 ews_sp_undo
 ews_substitute_end
 ews_substitute_save

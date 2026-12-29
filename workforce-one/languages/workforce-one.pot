@@ -2,7 +2,7 @@
 # This file is distributed under the Proprietary (commercial, see LICENSE.txt).
 msgid ""
 msgstr ""
-"Project-Id-Version: Workforce One 3.32.4\n"
+"Project-Id-Version: Workforce One 3.32.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/workforce-one\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23636,7 +23636,11 @@ msgid "Some features are paused for now. Sign In / Out works as usual."
 msgstr ""
 
 #: includes/trait-licensing.php:260
-msgid "Limited mode: the subscription is not paid. Sign in/out, breaks and exports keep working; changes are paused until payment."
+msgid "Limited mode: the subscription is not paid. Sign in/out, breaks, planning the schedule and exports keep working; other changes are paused until payment."
+msgstr ""
+
+#: includes/trait-licensing.php:167
+msgid "In limited mode the schedule can be planned from today on. Past days and leave are paused."
 msgstr ""
 
 #. translators: %s: a date
@@ -24046,7 +24050,7 @@ msgid "%1$s from %2$s"
 msgstr ""
 
 #: templates/admin/subscription.php:174
-msgid "Sign in/out, breaks, viewing and exports keep working; changes and new requests are paused."
+msgid "Sign in/out, breaks, planning the schedule, viewing and exports keep working; other changes and new requests are paused."
 msgstr ""
 
 #: templates/admin/subscription.php:177

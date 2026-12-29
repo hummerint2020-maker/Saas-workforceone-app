@@ -221,7 +221,8 @@ trait EWS_Schedule_Planner_Trait {
         foreach((array)(get_option('ews_planner_drafts',[])[$dates[0]]??[]) as $other=>$at)if((int)$other!==$uid){$u=get_userdata((int)$other);if($u)$others[]=['name'=>$u->display_name,'at'=>(string)$at];}
         return array_merge($view,['mode'=>'draft','draft'=>$draft,'check'=>$check,'taken'=>$taken,'om_override'=>$live,'others'=>$others,
             'names'=>array_map(function($p){return $p['name'];},$in['people']),'depts'=>$this->people_department_names(),
-            'gemini'=>$this->sp_gemini_on()&&$wk['status']==='open','last_batch'=>$draft['batches']?end($draft['batches']):null,
+            'gemini'=>$this->sp_gemini_on()&&$wk['status']==='open'&&$this->license_mode()==='full',   // paused in limited mode, like every AI feature (3.32.5)
+            'last_batch'=>$draft['batches']?end($draft['batches']):null,
             'warn_text'=>function($w)use($in){return $this->sp_warning_text($w,array_map(function($p){return $p['name'];},$in['people']),$this->people_department_names());}]);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
@@ -293,6 +294,7 @@ trait EWS_Schedule_Planner_Trait {
             case 'refreshed': return ['type'=>'info','text'=>sprintf(_n('The draft was refreshed: %d day that is no longer free left it.','The draft was refreshed: %d days that are no longer free left it.',$n,'workforce-one'),$n)];
             case 'locked': return ['type'=>'error','text'=>__('This week is final: it cannot be planned or applied.','workforce-one')];
             case 'past': return ['type'=>'error','text'=>__('This week has no day left to plan.','workforce-one')];
+            case 'paused': return ['type'=>'error','text'=>$this->license_plan_text()];
             case 'expired': return ['type'=>'error','text'=>__('The draft is no longer available. Plan the week again.','workforce-one')];
             case 'stale': return ['type'=>'error','text'=>__('The draft changed in another window. Reload the page.','workforce-one')];
             case 'busy': return ['type'=>'error','text'=>__('Another request on this draft is still running. Try again in a moment.','workforce-one')];
@@ -359,7 +361,7 @@ trait EWS_Schedule_Planner_Trait {
         // Back to the week that was posted (review 2: "Plan next week" from the current week shows next week's draft).
         $week=sanitize_text_field(wp_unslash($_POST['week']??''));
         if($this->valid_date($week)&&!isset($args['week']))$args=['ews_view'=>'attendance','week'=>$week]+$args;
-        $u=remove_query_arg(['sp_msg','sp_n','sp_d','sp_s','grid_saved','grid_skipped','grid_invalid','grid_conflict','grid_locked','grid_leave','saved'],wp_get_referer()?:$this->app_home_url());
+        $u=remove_query_arg(['sp_msg','sp_n','sp_d','sp_s','grid_saved','grid_skipped','grid_invalid','grid_conflict','grid_locked','grid_leave','grid_paused','saved'],wp_get_referer()?:$this->app_home_url());
         wp_safe_redirect(add_query_arg($args,$u));exit;
         // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
@@ -421,6 +423,7 @@ trait EWS_Schedule_Planner_Trait {
         $uid=get_current_user_id();$week=$wk['dates'][0];
         $eid=absint($_POST['employee']??0);$date=sanitize_text_field(wp_unslash($_POST['date']??''));$status=sanitize_text_field(wp_unslash($_POST['status']??''));
         if($status!==''&&!in_array($status,$this->schedule_type_names(true),true))wp_send_json(['ok'=>false,'error'=>'status'],400);
+        if($status!==''&&$this->license_plan_refusal($date,$status,null)!=='')$this->sp_done('paused',0,0,true,409);   // limited mode (3.32.5)
         $result=$this->ews_with_lock('sp_draft_'.$uid,function()use($uid,$week,$wk,$eid,$date,$status){
             $draft=$this->sp_draft_get($uid,$week);
             if(!$draft)return 'expired';
@@ -476,6 +479,8 @@ trait EWS_Schedule_Planner_Trait {
             $bad=$r['dropped'];
             foreach($cells as $days)foreach($days as $st)if(!in_array($st,$active,true))$bad++;
             if($bad)return ['code'=>'changed','n'=>$bad];
+            // Limited mode (3.32.5): a leave put in the draft by hand before the pause does not go in.
+            foreach($cells as $days)foreach($days as $d=>$st)if($this->license_plan_refusal($d,$st,null)!=='')return ['code'=>'paused','n'=>0];
             $check=PlanCheck::run($in,$cells,(array)$draft['overs']);
             $src=PlanDraft::sources($draft);
             $n=0;foreach($cells as $days)$n+=count($days);
