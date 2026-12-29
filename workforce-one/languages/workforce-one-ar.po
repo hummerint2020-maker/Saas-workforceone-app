@@ -17806,7 +17806,7 @@ msgstr "الإدارة مابقتش نشطة"
 
 #, php-format
 msgid "No active department is called \"%s\". Add it on the Departments page first, or correct the name."
-msgstr "مفيش إدارة نشطة اسمها \"%s\". ضيفها الأول من صفحة الإدارات، أو صحّح الاسم."
+msgstr "مفيش إدارة نشطة اسمها \"%s\". ضيفها الأول من صفحة الأقسام، أو صحّح الاسم."
 
 #, php-format
 msgid "More than one department is called \"%s\""

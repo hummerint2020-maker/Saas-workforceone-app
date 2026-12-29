@@ -35,7 +35,9 @@ plan screen does not list it yet, as with the other new features.
 
 - Headers in English or Arabic, any order. A column that is not known is named in the preview and not used. The same column twice: the file is refused.
 - A row with any wrong value is refused whole. So is a row whose manager is a refused row (the message names the row to correct first) or in a circle.
-- In the company already (the same email; or the same domain name and name): skipped, nothing about them changes. Archived: refused, with where to go.
+- In the company already (the same email or domain name, and either the name says so or the domain name written is theirs): skipped, nothing about them
+  changes. The same email with another person's name is not that person: the row is refused with whose email it is. Archived: refused, with where to go.
+- A manager's name that belongs to an employee and to a refused row of the file: refused, never the namesake.
 - Spellings are compared as the database compares them: no letter case, أ إ آ ا as one, ة ه, ى ي, invisible direction marks dropped.
 - 1,000 people and 5 MB at most. The upload is read from PHP's temporary file and never kept.
 
@@ -56,12 +58,13 @@ plan screen does not list it yet, as with the other new features.
 
 ## 6. Invitations
 The people added wait in a list. Each is taken off it, and that is saved, before their email goes: nobody gets two. For someone cut off in the middle the page
-says that the email may not have gone. After three failures in a row the rest wait for "Send the rest". Stop keeps the rest waiting too. An email that belongs
+says that the email may not have gone. After three failures in a row, counted over the parts, the rest wait for "Send the rest". Stop is heard before the next person or email, in the part that is
+running too, and keeps the rest waiting. An email that belongs
 to a user of the site: the person is added, no account is made, and the preview and the result say so (only to who may create users).
 
 ## 7. Tests
-`tests/unit/AddImportPlanTest.php`, `EmployeeImportServiceTest.php`, `XlsxTest.php`; `tests/e2e_employee_import.py`; the storage contract; golden (only the
-Features pages and the four hooks differ).
+`tests/unit/AddImportPlanTest.php`, `EmployeeImportServiceTest.php`, `XlsxTest.php`; `tests/e2e_employee_import.py`; `tests/employee_import_browser.js` (a real browser: the preview, the choice of
+emails, Stop, a phone, Arabic); the storage contract; golden (only the Features pages and the four hooks differ).
 
 ## 8. Found on the way
 - Any CSV saved by Excel on Arabic Windows stopped every upload with an error (mbstring does not know Windows-1256). Fixed in `Support\Xlsx` for all.
@@ -74,3 +77,15 @@ Features pages and the four hooks differ).
 4. New companies start with it on (built). Should they start with "Employee accounts by invitation" on too? Without it nobody can be invited from the
    file. It needs a site that can send email.
 5. Which plans have it? Every plan (built).
+
+## 10. Review before the release (read-only, against this design)
+All nine findings were fixed, and the related tests run again:
+1. The manager named was a refused row, and an employee with the same name was taken instead.
+2. The same email with a different name was taken as "in the company already".
+3. Three failures in a row were counted in one part only, so a broken mail server was tried again in every part.
+4. People still waiting for an invitation could be dropped from the list when the work stopped.
+5. Stop was heard only when the running part had finished.
+6. Going on after a cut-off left out the Audit Log row and the result of the manager for the person in the middle.
+7. Pressing twice showed an error about work that was going well.
+8. Limited mode showed the upload form without saying that it is paused.
+9. A row with cells far to the right was read whole (now 256 columns at most).
