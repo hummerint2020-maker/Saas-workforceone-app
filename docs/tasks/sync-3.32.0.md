@@ -216,10 +216,18 @@ planning the schedule in limited mode (PR #24), which does not depend on this on
 - One new column, `ews_shift_versions.sign_in_early_minutes` (0), and `ews_schema_target()` becomes 3.31.225. The update runs as every one before it, in
   any mode; until it has run, 0 is read and nothing is lost.
 - Conflicts: version, readme, CHANGELOG, golden `expected.json`, translations. No conflict in the code of either side.
-- With PR #24: the same lines of the version, readme, CHANGELOG, golden and translations conflict for whichever is merged second. Their code does not. #24
-  lets the empty day of a night shift that still runs be planned after midnight; when Sign In of the coming shift opens early, that day is over a little
-  sooner, by the same minutes.
+- With PR #24: the same lines of the version, readme, CHANGELOG, golden and translations conflict for whichever is merged second. Their code does not.
+  Merge #24 first, so that the numbers go up in order; should this one go first, #24 takes the next number after it.
 - Tests: `tests/e2e_licensing_enforce.py` signs in before the shift in limited mode, and checks the paused settings and the plan without overtime.
+
+## Found in the review of 3.32.6
+
+A read-only review compared the merge with both parents and found nothing lost and no hole in the modes, the hours or the pay. Fixed: a test put its
+options back while the plan still locked one of them, and the line about PR #24.
+
+Known, not changed here: when a plan without Overtime Requests arrives, overtime that was worked before the start of a shift that opens early is no
+longer counted in the hours of past days either (Overtime itself already reads 0 there). Closed payslips stay. The main version does the same when
+the switch is turned off by hand.
 
 ## Open for the owner (3.32.6)
 

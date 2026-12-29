@@ -347,8 +347,8 @@ hq_says(mode='full', status='active', features={'tasks': True, 'overtime': True}
 check('approved overtime opens Sign In: with the plan', js(OT_OPENS) == [True, 1], js(OT_OPENS))
 hq_says(mode='full', status='active', features={'tasks': True, 'overtime': False})
 check('...not when the plan has no overtime requests, and the choice stays', js(OT_OPENS) == [False, 1], js(OT_OPENS))
+hq_says(mode='full', status='active', features={'tasks': True})   # first: a locked feature keeps its stored value
 er_restore()
-hq_says(mode='full', status='active', features={'tasks': True})
 
 # Announcements read the loaded options themselves: the plan's lock counts there too (3.32.0).
 an_before = js("echo wp_json_encode([get_option('ews_feature_announcements',null),get_option('ews_announcements_made',null)]);")
