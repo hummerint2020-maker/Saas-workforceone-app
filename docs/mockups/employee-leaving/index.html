@@ -1,0 +1,184 @@
+<title>مغادرة موظف</title>
+<meta name="claude:search" content="Working mockup of an employee's leaving in a workforce app, right to left, in three designs to choose from: the most important thing first, a card for each person, or day by day. Look as HR, the manager, the person leaving, IT or payroll, move between today, the last day and after it, and press the real buttons. Under it, the messages each one received. White ground, navy and purple panels, yellow buttons.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#fff,#0b0f26);--bg:light-dark(#fff,#11162F);--sf:light-dark(#fff,#1B2145);--ink:light-dark(#13235B,#EEF0FF);--mut:light-dark(#596081,#A9B0D3);--ln:light-dark(#E3E5F0,#323b70);--p:light-dark(#5B3FD9,#B3A2FF);--ps:light-dark(#EFECFC,#2C2763);--y:#FFC83D;--yi:#13235B;--r:light-dark(#A51D3E,#FFB0BE);--rs:light-dark(#FFE8EC,#4A2130);--g:light-dark(#0F6B43,#7FE0B2);--gs:light-dark(#E2F5EB,#173B33);--ys:light-dark(#FFF1CC,#46391B);--yk:light-dark(#6B4A00,#FFDC8A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--page);color:var(--ink);font:16px/1.6 Alexandria,system-ui,Tahoma,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,form,fieldset,legend{margin:0;padding:0;border:0;list-style:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,42px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1000px;margin:auto}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.2;font-weight:800}
+.lead{margin:6px 0 18px;color:var(--mut);max-width:62ch}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick button{text-align:start;padding:14px 16px;border-radius:18px;border:2px solid var(--ln);background:var(--sf)}
+.pick b{display:block;font-size:17px;line-height:1.4}.pick span{font-size:14px;color:var(--mut);line-height:1.5;display:block}
+.pick [aria-pressed=true]{border-color:var(--p);background:var(--ps)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:16px}
+.ctl label{font-size:14px;font-weight:600;flex:1 1 200px}.ctl select{display:block;width:100%;margin-top:4px}
+input,select{min-height:48px;padding:8px 14px;border:1px solid var(--ln);border-radius:14px;background:var(--sf);font-size:16px}
+.hint{margin-top:14px;font-weight:600;color:var(--p)}
+.app{margin-top:14px;border-radius:28px;overflow:hidden;border:1px solid var(--ln);background:var(--bg)}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--ln)}.bar b{font-size:18px}.bar i{font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ps);color:var(--p);font-weight:700;font-size:13px}
+#v{padding:clamp(14px,3vw,28px);min-height:440px;display:grid;gap:18px;align-content:start}
+.msgs li{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--ln)}
+.band h2.h{font-size:23px;margin-bottom:12px}
+/* shared pieces */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 26px;border-radius:16px;font-weight:700;background:var(--y);color:var(--yi)}
+.btn.red{background:#A51D3E;color:#fff}.btn.sm{min-height:44px;padding:6px 18px;border-radius:13px;font-size:15px}
+.gh{min-height:44px;padding:6px 18px;border-radius:13px;font-weight:600;font-size:15px;border:1.5px solid currentColor}
+.lk{min-height:44px;font-weight:600;color:var(--p);display:inline-flex;align-items:center;gap:6px;justify-self:start}
+.ac{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.say{padding:12px 16px;border-radius:14px;background:var(--gs);color:var(--g);font-weight:600}.say.er{background:var(--rs);color:var(--r)}
+.av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--ps);color:var(--p);font-weight:700;font-size:14px}
+.ppl{display:grid}.ppl button{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 0;text-align:start;border-top:1px solid var(--ln)}.ppl li:first-child button{border:0}
+.ppl span:nth-child(2){flex:1}.ppl b{display:block;font-size:17px;line-height:1.4}.ppl small{font-size:14px;color:var(--mut)}
+.tag{flex:none;padding:3px 12px;border-radius:99px;font-size:13.5px;font-weight:700;background:var(--ps);color:var(--p)}.tag.y{background:var(--ys);color:var(--yk)}.tag.r{background:var(--rs);color:var(--r)}.tag.g{background:var(--gs);color:var(--g)}
+h3{font-size:18px;line-height:1.4}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-end:4px;flex:none}details[open]>summary::after{transform:rotate(-135deg)}
+.st>li{border-top:1px solid var(--ln)}.st>li:first-child{border:0}
+.st summary{min-height:56px;font-weight:500}.st summary b{flex:1;font-weight:600;font-size:16px;line-height:1.45}.st small{font-size:14px;color:var(--mut)}.st small.r{color:var(--r);font-weight:700}.st small.y{color:var(--yk);font-weight:700}
+.st .ok b{font-weight:500;color:var(--mut)}.st .ok b::before{content:"✓ ";color:var(--g);font-weight:800}.st details>div{padding-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--mut);font-size:14.5px}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px;min-height:52px;border-top:1px solid var(--ln);padding:8px 0}.row span{color:var(--mut)}
+.more{border-top:1px solid var(--ln)}.more form{display:grid;gap:10px;padding:4px 0 18px;justify-items:start}.more form>*{max-width:100%}.more label{font-weight:600;font-size:14px}.more input{display:block;margin-top:4px;width:260px;max-width:100%}
+.back{justify-self:start;min-height:44px;font-weight:600;color:var(--p)}
+.new{display:grid;gap:18px;max-width:520px}.new>label,.new legend{font-weight:700;font-size:17px}.new input,.new select{width:100%;margin-top:8px;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.two label{display:block;padding:14px;border:2px solid var(--ln);border-radius:16px;cursor:pointer;font-weight:700;font-size:16px}.two small{display:block;font-weight:400;font-size:14px;color:var(--mut)}.two input{position:absolute;opacity:0;width:1px;min-height:0;height:1px;margin:0}.two label:has(:checked){border-color:var(--p);background:var(--ps)}.two label:has(:focus-visible){outline:3px solid var(--p)}
+.q{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.q button{min-height:44px;padding:4px 16px;border-radius:12px;background:var(--ps);color:var(--p);font-weight:600}
+/* A: the one thing */
+.hero{border-radius:26px;padding:clamp(22px,4vw,38px);background:linear-gradient(125deg,#13235B,#37319A 55%,#5B3FD9);color:#fff}
+.hero p{opacity:.92;max-width:46ch}.hero h2{font-size:clamp(25px,4.4vw,36px);line-height:1.3;font-weight:800;margin:2px 0 6px}.hero.bad{background:linear-gradient(125deg,#5a0f26,#A51D3E)}.hero.good{background:linear-gradient(125deg,#0b3f3a,#0F6B43)}
+.pips{display:flex;gap:6px;margin-top:20px}.pips i{flex:1;height:8px;border-radius:9px;background:#ffffff3d}.pips i.on{background:var(--y)}
+.pl{padding-inline:4px;display:grid;gap:0}
+/* B: a card each */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.cd{border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:4px;background:var(--ps);text-align:start}
+.cd.y{background:light-dark(#FFE08A,#5b4714)}.cd.r{background:light-dark(#FFC9D3,#63243a)}.cd.g{background:light-dark(#BFEBD3,#1b4d3f)}.cd.p{background:light-dark(#DCD5FB,#383079)}
+.cd h2{font-size:22px;line-height:1.35}.cd .num{font-size:46px;line-height:1.1;font-weight:800;margin-top:14px}.cd .num small{font-size:17px;font-weight:600}.cd p{line-height:1.5}.cd .ac{margin-top:auto;padding-top:16px}
+.cd .btn{background:#13235B;color:#fff}.cd .btn.red{background:#A51D3E}
+.cd .nm{font-weight:700;display:flex;align-items:center;gap:10px}.cd .nm .av{width:38px;height:38px;font-size:12px;background:light-dark(#ffffffb0,#ffffff26);color:inherit}
+.cd.add{background:none;border:2px dashed var(--ln);align-items:center;justify-content:center;min-height:150px;font-weight:700;color:var(--p)}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.tl .cd{padding:16px;border-radius:20px;min-height:132px}.tl .cd>b{font-size:17px;line-height:1.45}.tl .cd>small{font-size:14px}.tl .ac{padding-top:10px}
+/* C: day by day */
+.days{position:relative;display:grid;gap:0}.days>li{display:grid;grid-template-columns:112px 26px minmax(0,1fr);gap:0 12px}
+.days .d{text-align:end;padding-top:4px;font-weight:700;line-height:1.35}.days .d small{display:block;font-weight:500;font-size:13.5px;color:var(--mut)}
+.days .dot{position:relative}.days .dot::before{content:"";position:absolute;inset:0 11px;background:var(--ln)}.days>li:first-child .dot::before{top:14px}.days>li:last-child .dot::before{bottom:calc(100% - 20px)}
+.days .dot::after{content:"";position:absolute;top:8px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--p)}
+.days .now .dot::after{background:var(--y);border-color:#13235B}.days .bad .dot::after{background:#A51D3E;border-color:#A51D3E}.days .end .dot::after{top:2px;left:-1px;width:28px;height:28px;background:#13235B;border-color:light-dark(#13235B,#B3A2FF)}
+.days .c{padding-bottom:26px;display:grid;gap:8px}.it{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:44px}.it>span{flex:1 1 190px}.it b{display:block;font-size:17px;line-height:1.4}.it small{font-size:14px;color:var(--mut)}.it.ok b{color:var(--mut);font-weight:500}.it.ok b::before{content:"✓ ";color:var(--g)}
+.box{padding:18px;border-radius:20px;background:light-dark(#13235B,#28306b);color:#fff}.box h3{font-size:20px}.box.bad{background:#7d1531}.box p{opacity:.92}
+.ttl{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px}.ttl h2{font-size:clamp(24px,4vw,32px);line-height:1.3;font-weight:800}.ttl p{color:var(--mut)}
+@media(max-width:600px){.pick{grid-template-columns:1fr}.pick button{padding:10px 14px}.days>li{grid-template-columns:78px 24px minmax(0,1fr);gap:0 8px}.days .d{font-size:14.5px}.msgs li{grid-template-columns:96px 1fr}.hero .btn{width:100%}.two{grid-template-columns:1fr}}
+</style>
+<div dir="rtl" lang="ar">
+<div class="band"><div class="in">
+<h1>مغادرة موظف</h1>
+<p class="lead">نفس الصفحات بـ 3 أشكال. اختار شكل، ودوس على أي زرار. الأسماء والأرقام أمثلة.</p>
+<div class="pick" id="pick" role="group" aria-label="الشكل"></div>
+<div class="ctl"><label for="who">مين بيبص<select id="who"></select></label><label for="day">النهارده<select id="day"></select></label></div>
+<p class="hint" id="hint" role="status"></p>
+<div class="app"><div class="bar"><b id="ttl"></b><i id="me" aria-hidden="true"></i></div><div id="v"></div></div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="in"><h2 class="h">الرسايل اللي وصلت</h2><ul class="msgs" id="msgs"></ul></div></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DAY=864e5,D=(y,m,d)=>Date.UTC(y,m-1,d),WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const wd=t=>WD[new Date(t).getUTCDay()],dm=t=>`${new Date(t).getUTCDate()} ${MO[new Date(t).getUTCMonth()]}`,fmt=t=>wd(t)+' '+dm(t),iso=t=>new Date(t).toISOString().slice(0,10),work=t=>![5,6].includes(new Date(t).getUTCDay());
+const off=(t,n)=>{const s=Math.sign(n);while(n){t+=s*DAY;if(work(t))n-=s}return t},cnt=(n,a,b,c,d)=>n===1?a:n===2?b:n<11?`${n} ${c}`:`${n} ${d}`,nst=n=>cnt(n,'خطوة واحدة','خطوتان','خطوات','خطوة');
+const O={hr:'الموارد البشرية',mgr:'مديره',it:'الدعم الفني',pay:'المرتبات',emp:'الموظف'},WHO={hr:['سارة، HR','سع'],mgr:['منى، مديرة كريم','مع'],emp:['كريم، اللي ماشي','كف'],it:['الدعم الفني','دف'],pay:['المرتبات','مر']};
+const STY={a:['الأهم أولًا','حاجة واحدة كبيرة تعملها دلوقتي، والباقي سطور هادية.'],b:['كارت لكل واحد','كارت ملوّن لكل موظف. اللون يقولك مين محتاجك.'],c:['يوم بيوم','خط واحد بالأيام، من النهارده لحد آخر يوم.']};
+const LIST=[['تسليم العمل إلى زميل','mgr',-3],['نقل ملفات العمل إلى مجلد الفريق','emp',-1],['مراجعة السلفة ورصيد الإجازات','pay',-1],['استلام اللابتوب وبطاقة الدخول','it',0],['خطاب الخبرة','hr',0],['أرشفته في الموظفين','hr',0,1]];
+const T0=D(2026,12,28),DAYS=[[T0,'الاثنين 28 ديسمبر'],[D(2026,12,31),'الخميس 31 ديسمبر، آخر يوم'],[D(2027,1,4),'الاثنين 4 يناير، بعده']],HELD=['it','pay','emp'];
+const JOIN=[['ملك سمير',D(2027,1,3)],['لينا فؤاد',D(2026,12,24)]],dys=n=>n===1?'يوم':n===2?'يومان':n<11?'أيام':'يومًا';
+let S,sty='a';
+const person=(n,j,last,now,told,x={})=>({n,f:n.split(' ')[0],j,last,from:now,told,arch:false,stay:false,adv:'لا توجد',bal:'11 يومًا',team:0,steps:LIST.map(([t,o,d,sys],i)=>({i,t,o,d,sys,done:''})),...x});
+const start=()=>{S={who:'hr',now:T0,at:'road',sel:0,ask:false,say:null,P:[person('كريم فؤاد','مسؤول التصميم',D(2026,12,31),T0,false,{adv:'4,500 جنيه',bal:'6 أيام',team:3})],msgs:[['المدير','لديك خطوة جديدة في رحلة الموظف.']]}};
+const has=(p,s)=>!p.told&&HELD.includes(s.o)?'hr':p.arch&&s.o==='emp'?'hr':s.o,held=(p,s)=>!p.told&&HELD.includes(s.o);
+const due=(p,s)=>Math.max(off(p.last,s.d),p.from,HELD.includes(s.o)?p.told||0:0),when=(p,s)=>{const d=due(p,s);return d<S.now?'r':d===S.now?'y':''};
+const open=p=>p.steps.filter(s=>!s.done),on=p=>!p.stay&&open(p).length,full=()=>S.who==='hr'||S.who==='mgr',mine=(p,s)=>has(p,s)===S.who;
+const sees=p=>on(p)&&(full()||(p.told&&open(p).some(s=>s.o===S.who)));
+const rel=t=>{const n=Math.round((t-S.now)/DAY);return n===0?'اليوم':n===1?'غدًا':n>1?`بعد ${cnt(n,'','يومين','أيام','يومًا')}`:`منذ ${n===-1?'يوم':cnt(-n,'','يومين','أيام','يومًا')}`};
+const tell=(to,t)=>S.msgs.unshift([to,t]),av=n=>`<span class="av" aria-hidden="true">${esc(n.split(' ').map(x=>x[0]).join(''))}</span>`;
+const doB=(i,s,c='btn')=>`<button class="${c}" data-do="${i},${s.i}">تمت</button>`,nud=(i,s,c='btn')=>s.nud===S.now?'<span>ذُكّر اليوم</span>':`<button class="${c}" data-nud="${i},${s.i}">ذكّره</button>`;
+// the one thing to do about a person now: tone, title, line, button, weight
+function next(p,i){const o=open(p),by=o.filter(s=>!s.sys).sort((a,b)=>due(p,a)-due(p,b));
+ if(S.who!=='hr'){const s=by.find(s=>mine(p,s));if(!s)return ['g','لا شيء مطلوب منك',`آخر يوم ل${p.f} ${fmt(p.last)}.`,'',9];return [when(p,s)||'p',s.t,`${esc(p.n)} · ${when(p,s)==='r'?'متأخرة '+rel(due(p,s)):rel(due(p,s))}${p.told||S.who!=='mgr'?'':'<br>لم يُبلَّغ بعد، فلا تحدّثه في الأمر.'}`,doB(i,s),when(p,s)==='r'?1:when(p,s)==='y'?2:4]}
+ if(S.ask===i)return ['r',`أرشفة ${p.f}؟`,`سيخرج من التطبيق في الحال، ويُحسب مرتبه حتى ${fmt(p.last)}.`,`<button class="btn" data-arch="${i}">نعم، أرشفه</button><button class="gh" data-no>ليس الآن</button>`,0];
+ if(!p.arch&&S.now>p.last)return ['r',`مضى آخر يوم ل${p.f}`,'لم يؤرشف بعد، وما زال يدخل التطبيق.',`<button class="btn" data-ask="${i}">أرشفه الآن</button>`,0];
+ if(!p.told)return ['y',`هل تم إبلاغ ${p.f}؟`,'لا يعرف بعد. تعرف الموارد البشرية ومديره فقط.',`<button class="btn" data-told="${i}">تم إبلاغه</button>`,1];
+ if(!p.arch&&S.now===p.last)return ['y',`اليوم آخر يوم ل${p.f}`,'أرشفه بعد أن يسجّل انصرافه.',`<button class="btn" data-ask="${i}">أرشفه الآن</button>`,1];
+ const s=by[0];if(s&&when(p,s)){const m=mine(p,s);return [when(p,s),s.t,`${esc(p.f)} · ${when(p,s)==='r'?'متأخرة '+rel(due(p,s)):'اليوم'}${m?'':' · عند '+O[has(p,s)]}`,m?doB(i,s):nud(i,s),2]}
+ return ['g',p.arch?`غادر ${p.f}، وبقيت ${nst(o.length)}`:'كل شيء في موعده',s?`أقرب خطوة: ${s.t}، ${rel(due(p,s))}.`:'',p.arch&&s?mine(p,s)?doB(i,s):nud(i,s):'',5]}
+const chip=(p,i)=>{if(p.arch)return ['p','بقيت '+nst(open(p).length)];if(S.now>p.last)return ['r','لم يؤرشف'];if(S.who==='hr'&&!p.told)return ['y','لم يُبلَّغ'];const l=open(p).filter(s=>when(p,s)==='r').length;return l?['r',l===1?'خطوة متأخرة':nst(l)+' متأخرة']:['g','في الموعد']};
+const list=(L,x='')=>`<ul class="ppl">${L.map(([p,i])=>{const c=chip(p,i);return `<li><button data-open="${i}">${av(p.n)}<span><b>${esc(p.n)}</b><small>${p.arch?'غادر':'يغادر'} ${fmt(p.last)}</small></span><span class="tag ${c[0]}">${c[1]}</span></button></li>`}).join('')}${x}</ul>`;
+const joins=()=>JOIN.map(([n,d])=>`<li><button data-join>${av(n)}<span><b>${n}</b><small>${d>S.now?'تبدأ':'بدأت'} ${fmt(d)}</small></span><span class="tag g">في الموعد</span></button></li>`).join('');
+const line=(p,i,s,name)=>{const w=when(p,s),m=mine(p,s),b=s.done?(!s.sys&&(m||S.who==='hr')?`<button class="lk" data-undo="${i},${s.i}">تراجع</button>`:''):s.sys?'':m||S.who==='hr'?doB(i,s,'btn sm'):'';
+ return `<li><details class="${s.done?'ok':''}"><summary><b>${esc(s.t)}</b><small class="${s.done?'':w}">${s.done?'تمت':w==='r'?'متأخرة':rel(due(p,s))}</small></summary><div>${s.done?esc(s.done):held(p,s)?`${O[s.o]}، بعد إبلاغه`:O[has(p,s)]}${name?' · '+esc(p.n):''}${s.done?'':' · '+fmt(due(p,s))}${s.sys&&!s.done?S.now>=p.last&&S.who==='hr'?`<button class="btn sm" data-ask="${i}">أرشفه الآن</button>`:' · يُفتح في آخر يوم':''}${b}${!s.done&&!m&&full()&&!held(p,s)?nud(i,s,'gh'):''}</div></details></li>`};
+const say=()=>S.say?`<p class="say ${S.say[0]}" role="status">${esc(S.say[1])}</p>`:'';
+const money=p=>`<div class="row"><span>السلفة المتبقية</span><b>${p.adv}</b></div><div class="row"><span>رصيد الإجازات</span><b>${p.bal}</b></div>`;
+const extras=(p,i)=>S.who!=='hr'?'':`<div>${money(p)}${p.team?`<div class="row"><span>${p.team} أشخاص يحتاجون إلى مدير جديد</span><button class="lk" data-team>افتحهم</button></div>`:''}${p.arch?'':`<details class="more"><summary>غيّر آخر يوم</summary><form id="mv"><label>آخر يوم عمل<input id="mv-d" type="date" required value="${iso(p.last)}" min="${iso(S.now)}"></label><button class="btn sm">احفظ</button></form></details><details class="more"><summary>سيبقى معنا</summary><form id="st"><label>لماذا؟ تراه الموارد البشرية فقط<input id="st-w" maxlength="300" autocomplete="off"></label><button class="btn sm red">ألغِ المغادرة</button></form></details>`}</div>`;
+const act=b=>b?`<div class="ac">${b}</div>`:'',hero=(n,pips='',pre='')=>`<section class="hero ${n[0]==='r'?'bad':n[0]==='g'?'good':''}">${pre}<h2>${n[1]}</h2><p>${n[2]}</p>${act(n[3])}${pips}</section>`;
+const pips=p=>`<div class="pips" role="img" aria-label="تم ${6-open(p).length} من 6">${p.steps.map((s,k)=>`<i class="${k<6-open(p).length?'on':''}"></i>`).join('')}</div>`;
+const people=()=>S.P.map((p,i)=>[p,i]).filter(([p])=>sees(p)),addB='<button class="lk" data-new>+ آخر يوم لموظف</button>';
+const group=(items,row)=>{const m=new Map();items.sort((a,b)=>a[0]-b[0]).forEach(x=>m.set(x[0],[...(m.get(x[0])||[]),x]));return [...m].map(([d,x])=>row(d,x)).join('')};
+const dayLi=(d,c,k='')=>`<li class="${k||(d<S.now?'bad':d===S.now?'now':'')}"><div class="d">${d===S.now?'اليوم':wd(d)}<small>${dm(d)}</small></div><div class="dot"></div><div class="c">${c}</div></li>`;
+const item=(p,i,s,name)=>{const m=mine(p,s),w=when(p,s);return `<div class="it ${s.done?'ok':''}"><span><b>${esc(s.t)}</b><small>${name?esc(p.n)+' · ':''}${s.done?'تمت':held(p,s)?O[s.o]+'، بعد إبلاغه':m?'عندك':'عند '+O[has(p,s)]}</small></span>${s.done||s.sys||held(p,s)?'':m?doB(i,s,'btn sm'):full()&&w?nud(i,s,'gh'):''}</div>`};
+function road(){const L=people(),hr=S.who==='hr',N=L.map(([p,i])=>[next(p,i),p,i]).sort((a,b)=>a[0][4]-b[0][4]),none='<section class="hero good"><h2>لا شيء مطلوب منك</h2><p>سيصلك إشعار عندما تكون هناك خطوة.</p></section>';
+ const all=[];for(const [p,i] of L)for(const s of open(p))if(!s.sys&&!held(p,s))all.push([p,i,s]);all.sort((a,b)=>due(a[0],a[2])-due(b[0],b[2]));const my=all.filter(x=>mine(x[0],x[2])),ot=all.filter(x=>!mine(x[0],x[2]));
+ if(sty==='a')return `${N.length?hero(N[0][0]):none}${full()&&(L.length||hr)?`<section class="pl"><div class="ttl"><h3>على الطريق</h3>${hr?addB:''}</div>${list(L,hr?joins():'')}</section>`:''}${full()&&all.length?`<section class="pl">${my.length?`<details class="more"><summary>كل المطلوب منك (${my.length})</summary><ul class="st">${my.map(x=>line(...x,1)).join('')}</ul></details>`:''}${ot.length?`<details class="more"><summary>عند غيرك (${ot.length})</summary><ul class="st">${ot.map(x=>line(...x,1)).join('')}</ul></details>`:''}</section>`:''}`;
+ if(sty==='b')return `<section class="cards">${N.map(([n,p,i])=>card(n,p,i)).join('')||'<div class="cd g"><h2>لا شيء مطلوب منك</h2><p>سيصلك إشعار عندما تكون هناك خطوة.</p></div>'}${hr?JOIN.map(([n,d])=>`<button class="cd g" data-join><span class="nm">${av(n)}${n}</span><span class="num">${Math.abs(Math.round((d-S.now)/DAY))} <small>${dys(Math.abs(Math.round((d-S.now)/DAY)))} ${d>S.now?'وتبدأ':'منذ بدأت'}</small></span><p>في الموعد</p></button>`).join('')+'<button class="cd add" data-new>+ آخر يوم لموظف</button>':''}</section>`;
+ const items=all.filter(x=>full()||mine(x[0],x[2])).map(([p,i,s])=>[due(p,s),item(p,i,s,1)]);
+ if(full())for(const [p,i] of L)if(!p.arch)items.push([p.last,`<div class="it"><span><b>آخر يوم ل${esc(p.n)}</b><small>${!p.told?'لم يُبلَّغ بعد':S.now>p.last?'لم يؤرشف بعد':'أُبلغ'}</small></span><button class="${hr&&(!p.told||S.now>=p.last)?'btn sm':'gh'}" data-open="${i}">افتح</button></div>`]);
+ if(hr)JOIN.filter(j=>j[1]>=S.now).forEach(j=>items.push([j[1],`<div class="it"><span><b>أول يوم ل${j[0]}</b><small>في الموعد</small></span><button class="gh" data-join>افتح</button></div>`]));
+ const n=N[0]&&N[0][0][4]<2&&hr?N[0][0]:null;
+ return `<div class="ttl"><div><h2>${items.length?'الأيام القادمة':'لا شيء مطلوب منك'}</h2></div>${hr?addB:''}</div>${n?`<section class="box ${n[0]==='r'?'bad':''}"><h3>${n[1]}</h3><p>${n[2]}</p>${act(n[3])}</section>`:''}<ol class="days">${group(items,(d,x)=>dayLi(d,x.map(y=>y[1]).join('')))}</ol>`}
+const card=(n,p,i,big)=>{const k=Math.round((p.last-S.now)/DAY);return `<section class="cd ${n[0]}">${big?'':`<span class="nm">${av(p.n)}${esc(p.n)}</span>`}<span class="num">${p.arch?'غادر':k===0?'اليوم':k>0?`${k} <small>${dys(k)} على آخر يوم</small>`:`${-k} <small>${dys(-k)} بعد آخر يوم</small>`}</span><h2>${n[1]}</h2><p>${n[2]}</p><div class="ac">${n[3]}${big||!full()?'':`<button class="gh" data-open="${i}">افتح</button>`}</div></section>`};
+function one(){const i=S.sel,p=S.P[i],n=next(p,i),o=open(p),head=`<div class="ttl"><div><h2>${esc(p.n)}</h2><p>${esc(p.j)} · ${p.arch?'غادر':'يغادر'} ${fmt(p.last)}</p></div></div>`,back='<button class="back" data-road>→ الطريق</button>';
+ if(p.stay||!o.length)return back+head+`<section class="hero good"><h2>${p.stay?'سيبقى معنا':'اكتمل كل شيء'}</h2><p>${p.stay?'لا خطوات مطلوبة من أحد. يُحذف هذا بعد 6 أشهر.':'تم الانتهاء من كل خطوات المغادرة.'}</p></section>`;
+ if(sty==='a'){const L=p.steps.filter(s=>!s.done),d=p.steps.filter(s=>s.done);return back+hero(n,pips(p),`<p>${esc(p.n)} · ${p.arch?'غادر':'يغادر'} ${fmt(p.last)}</p>`)+`<section class="pl"><h3>الخطوات</h3><ul class="st">${L.map(s=>line(p,i,s)).join('')}</ul>${d.length?`<details class="more"><summary>تمت (${d.length})</summary><ul class="st">${d.map(s=>line(p,i,s)).join('')}</ul></details>`:''}${extras(p,i)}</section>`}
+ if(sty==='b')return back+head+card(n,p,i,1)+`<section class="tl">${p.steps.filter(s=>!s.sys).map(s=>{const m=mine(p,s),w=when(p,s);return `<div class="cd ${s.done?'g':held(p,s)?'':w||'p'}"><small>${O[held(p,s)?s.o:has(p,s)]}</small><b>${esc(s.t)}</b><small>${s.done?'تمت ✓':held(p,s)?'بعد إبلاغه':w==='r'?'متأخرة':rel(due(p,s))}</small><div class="ac">${s.done?'':held(p,s)?'':m||S.who==='hr'&&p.arch?doB(i,s,'btn sm'):full()?nud(i,s,'gh'):''}</div></div>`}).join('')}</section>`+extras(p,i);
+ const g=p.steps.filter(s=>!s.sys&&(s.done||due(p,s)!==p.last)).map(s=>[due(p,s),item(p,i,s)]),end=p.steps.filter(s=>!s.sys&&!s.done&&due(p,s)===p.last);
+ return back+head+(n[4]<2?`<section class="box ${n[0]==='r'?'bad':''}"><h3>${n[1]}</h3><p>${n[2]}</p>${act(n[3])}</section>`:'')+`<ol class="days">${group(g.filter(x=>x[0]<=p.last),(d,x)=>dayLi(d,x.map(y=>y[1]).join(''),x.every(y=>y[1].includes('it ok'))?'ok':''))}${dayLi(p.last,`<h3>آخر يوم</h3>${end.map(s=>item(p,i,s)).join('')}<div class="it ${p.arch?'ok':''}"><span><b>${p.arch?'أُرشف':'الأرشفة'}</b><small>${p.arch?'انتهى دخوله إلى التطبيق':'تضغطها الموارد البشرية بعد انصرافه'}</small></span></div>`,'end')}${group(g.filter(x=>x[0]>p.last),(d,x)=>dayLi(d,x.map(y=>y[1]).join('')))}</ol>${extras(p,i)}`}
+function self(){const p=S.P[0],s=p.steps[1];if(p.arch)return '<div class="ttl"><div><h2>تم تسجيل خروجك</h2><p>هذا الحساب لم يعد متاحًا. لأي سؤال، تواصل مع الموارد البشرية.</p></div></div>';
+ if(!p.told||p.stay)return '<div class="ttl"><div><h2>صباح الخير، كريم</h2><p>الدوام اليوم 09:00 – 17:00</p></div></div><button class="btn" style="justify-self:start">تسجيل الحضور</button>';
+ const thx=['p','شكرًا لك، كريم',`آخر يوم لك معنا ${fmt(p.last)}.`,''],b=s.done?'':doB(0,s,'btn');
+ if(sty==='a')return hero(thx)+`<section class="pl"><h3>${s.done?'أنهيت خطوتك':'بقيت خطوة واحدة عليك'}</h3><div class="row"><b>${s.t}</b>${s.done?'<span class="tag g">تمت</span>':b}</div>${money(p)}</section>`;
+ if(sty==='b')return `<section class="cards"><div class="cd p" style="grid-column:1/-1"><span class="num">${rel(p.last)}</span><h2>شكرًا لك، كريم</h2><p>آخر يوم لك معنا ${fmt(p.last)}.</p></div><div class="cd ${s.done?'g':'y'}"><h2>${s.t}</h2><p>${s.done?'تمت ✓':rel(due(p,s))}</p><div class="ac">${b}</div></div><div class="cd"><h2>أرقامك</h2><p>السلفة المتبقية: <b>${p.adv}</b><br>رصيد الإجازات: <b>${p.bal}</b></p></div></section>`;
+ return `<div class="ttl"><div><h2>شكرًا لك، كريم</h2><p>آخر يوم لك معنا ${fmt(p.last)}.</p></div></div><ol class="days">${dayLi(due(p,s),`<div class="it ${s.done?'ok':''}"><span><b>${s.t}</b></span>${s.done?'':doB(0,s,'btn sm')}</div>`)}${dayLi(p.last,'<h3>آخر يوم لك</h3>','end')}</ol><div>${money(p)}</div>`}
+const form=()=>`<button class="back" data-road>→ الطريق</button><form class="new" id="new"><label for="n-emp">من سيغادر؟<select id="n-emp">${['حسام نبيل','ياسر عادل'].filter(n=>!S.P.some(p=>p.n===n&&on(p))).map(n=>`<option>${n}</option>`).join('')}<option value="me">سارة عمر (أنت)</option></select></label><div><label for="n-day" style="font-weight:700;font-size:17px">آخر يوم له</label><div class="q"><button type="button" data-in="5">بعد أسبوع</button><button type="button" data-in="10">بعد أسبوعين</button><button type="button" data-in="22">بعد شهر</button></div><input id="n-day" type="date" required value="${iso(off(S.now,10))}" min="${iso(S.now-30*DAY)}" max="${iso(S.now+365*DAY)}"></div><fieldset><legend>هل يعرف؟</legend><div class="two"><label><input type="radio" name="k" value="0" checked>ليس بعد<small>تعرف الموارد البشرية ومديره فقط</small></label><label><input type="radio" name="k" value="1">نعم، يعرف<small>تصل الخطوات للجميع الآن</small></label></div></fieldset><button class="btn">ابدأ المغادرة</button></form>`;
+function hint(){const p=S.P[0],w=S.who;if(p.stay)return 'المغادرة اتلغت، واللي كان مطلوب منهم خطوات وصلتهم رسالة من غير اسم.';if(p.arch)return w==='emp'?'حساب كريم اتقفل.':'كريم اتأرشف. اللي فاضل بيفضل ظاهر لحد ما يخلص.';
+ if(!p.told)return {hr:'كريم لسه ما اتبلّغش. الدعم الفني والمرتبات ما يعرفوش حاجة لحد ما تدوس «تم إبلاغه».',mgr:'المدير عارف وعليه تسليم الشغل بس.',emp:'كريم مش شايف أي حاجة عن المغادرة.',it:'الدعم الفني لسه ما يعرفش حاجة.',pay:'المرتبات لسه ما تعرفش حاجة.'}[w];
+ return {hr:S.now>=p.last?'زرار الأرشفة مفتوح ليك. التطبيق مش بيأرشف لوحده.':'كريم اتبلّغ، وكل خطوة راحت لصاحبها.',mgr:'المدير شايف الخطوات، من غير السلفة والرصيد.',emp:'دي صفحة كريم بعد ما اتبلّغ.',it:'الدعم الفني شايف خطوته بس.',pay:'المرتبات شايفة خطوتها بس، ومعاها السلفة والرصيد.'}[w]}
+function draw(){const p=S.P[S.sel],f=(k)=>Object.entries(k);
+ $('pick').innerHTML=f(STY).map(([k,x])=>`<button data-sty="${k}" aria-pressed="${sty===k}"><b>${x[0]}</b><span>${x[1]}</span></button>`).join('');
+ $('who').innerHTML=f(WHO).map(([k,x])=>`<option value="${k}"${S.who===k?' selected':''}>${x[0]}</option>`).join('');$('day').innerHTML=DAYS.map(([t,l])=>`<option value="${t}"${S.now===t?' selected':''}>${l}</option>`).join('');
+ $('me').textContent=WHO[S.who][1];$('ttl').textContent=S.who==='emp'&&(!S.P[0].told||S.P[0].arch||S.P[0].stay)?'الرئيسية':'رحلة الموظف';$('hint').textContent=hint();
+ $('v').innerHTML=say()+(S.who==='emp'?self():S.at==='new'&&S.who==='hr'?form():S.at==='one'&&full()&&(S.who==='hr'||!p.stay)?one():road()+(S.who==='pay'?people().map(([p])=>`<div>${money(p)}</div>`).join(''):''));
+ $('msgs').innerHTML=S.msgs.slice(0,6).map(([a,t])=>`<li><b>${esc(a)}</b><span>${esc(t)}</span></li>`).join('');S.say=null}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='who'){S.who=t.value;S.at='road';S.ask=false;draw();$('who').focus()}else if(t.id==='day'){S.now=+t.value;S.ask=false;draw();$('day').focus()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,g=k=>d[k].split(',').map(Number);
+ if('sty'in d){sty=d.sty}else if('in'in d){$('n-day').value=iso(off(S.now,+d.in));return}
+ else if('open'in d){S.sel=+d.open;S.at='one';S.ask=false}else if('road'in d){S.at='road';S.ask=false}else if('new'in d){S.at='new';S.ask=false}
+ else if('join'in d)S.say=['','صفحة الموظف الجديد هتاخد نفس الشكل اللي تختاره.'];else if('team'in d)S.say=['','تُفتح صفحة الموظفين على من مديرهم هذا الشخص.'];
+ else if('told'in d){S.P[+d.told].told=S.now;S.say=['','تم. وصلت الخطوات لأصحابها.'];tell('الدعم الفني','لديك خطوة جديدة في رحلة الموظف.');tell('المرتبات','لديك خطوة جديدة في رحلة الموظف.');tell('الموظف نفسه','لديك خطوات جديدة في التطبيق.')}
+ else if('do'in d){const [i,j]=g('do');S.P[i].steps[j].done={hr:'سارة عمر',mgr:'منى عادل',emp:'كريم فؤاد',it:'الدعم الفني',pay:'المرتبات'}[S.who];S.say=['','تمت الخطوة.']}
+ else if('undo'in d){const [i,j]=g('undo');S.P[i].steps[j].done=''}
+ else if('nud'in d){const [i,j]=g('nud'),s=S.P[i].steps[j];s.nud=S.now;S.say=['','تم إرسال التذكير.'];tell(O[has(S.P[i],s)],'تذكير: لديك خطوة في انتظارك في رحلة الموظف.')}
+ else if('ask'in d)S.ask=+d.ask;else if('no'in d)S.ask=false;
+ else if('arch'in d){const p=S.P[+d.arch];p.arch=true;p.steps[5].done='سارة عمر';S.ask=false;S.say=['','تمت الأرشفة، وانتهى دخوله إلى التطبيق.']}else return;draw()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id,p=S.P[S.sel],v=i=>{const [y,m,d]=$(i).value.split('-').map(Number);return D(y,m,d)},all=(t,q)=>{tell('المدير',t);if(q.told)for(const o of ['it','pay','emp'])tell(O[o],t)};
+ if(f==='mv'){p.last=v('mv-d');S.say=['','تغيّر اليوم، وتحركت معه الخطوات.'];all('تغيّرت مواعيد خطوات في رحلة الموظف.',p)}
+ else if(f==='st'){p.stay=true;S.say=['','أُلغيت المغادرة.'];all('خطوات في رحلة الموظف لم تعد مطلوبة منك.',p)}
+ else if(f==='new'){const n=$('n-emp').value;if(n==='me')S.say=['er','لا يسجّل أحد مغادرته بنفسه. يفعل ذلك زميل آخر في الموارد البشرية أو مدير النظام.'];
+  else{const t=document.querySelector('[name=k]:checked').value==='1',q=person(n,n==='ياسر عادل'?'محاسب':'مندوب مبيعات',v('n-day'),S.now,t?S.now:false);S.P.push(q);S.sel=S.P.length-1;S.at='one';S.say=['','بدأت المغادرة.'];all('لديك خطوة جديدة في رحلة الموظف.',q)}}
+ draw()});
+start();draw();
+}
+</script>

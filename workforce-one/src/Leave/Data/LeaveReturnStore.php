@@ -61,6 +61,9 @@ interface LeaveReturnStore
 
     public function balanceById(int $id): ?object;
 
+    /** The year's balances of the active types: name, entitlement, used, pending (3.31.224). @return object[] */
+    public function balancesOf(int $employeeId, int $year): array;
+
     /** @param mixed $add @return int|false */
     public function addCarried(int $id, $add, string $at);
 

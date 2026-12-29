@@ -146,4 +146,46 @@ final class JourneyTest extends TestCase
         // Told of it a moment ago: not counted as late with someone else either.
         $this->assertSame([2], array_keys(J::digest([['stage' => 2, 'to' => [], 'just' => [1], 'employee' => 0]], [1, 2])));
     }
+
+    /** The leaving (3.31.224): until they were told, only HR and the manager. */
+    public function testLeavingWhoSees(): void
+    {
+        $me = function (int $e, bool $hr = false, array $g = [], int $u = 0) { return ['employee' => $e, 'hr' => $hr, 'groups' => $g, 'user' => $u]; };
+        $road = ['manager' => 4, 'substitute' => 6, 'employee' => 9, 'user' => 90, 'kind' => 'leave', 'told' => false];
+        $told = ['told' => true] + $road;
+        foreach ([[1, true, ['hr'], ['hr'], ['hr']], [4, false, [], ['manager'], ['manager']], [6, false, ['it'], ['manager'], ['manager', 'it']], [2, false, ['it'], [], ['it']], [3, false, ['payroll'], [], ['payroll']], [8, false, [], [], []],
+            [9, false, [], [], ['employee']], [9, true, ['hr', 'it'], [], ['employee']]] as [$e, $hr, $g, $before, $after]) {
+            $this->assertSame([$before, $after], [J::roles($me($e, $hr, $g), $road), J::roles($me($e, $hr, $g), $told)], "employee $e");
+        }
+        // Archived: no employee any more, but the same WordPress user, also an administrator.
+        $this->assertSame([], J::roles($me(0, true, [], 90), $road));
+        $this->assertSame(['employee'], J::roles($me(0, true, [], 90), $told));
+        $this->assertSame(['hr'], J::roles($me(0, true, [], 1), $road));
+        // The first days are as they were: HR about themselves too.
+        $this->assertSame(['hr', 'employee'], J::roles($me(9, true, ['hr']), ['kind' => 'join'] + $road));
+    }
+
+    public function testLeavingWhoOwes(): void
+    {
+        $f = ['groups' => ['hr' => [1, 2], 'it' => [3], 'payroll' => [5]], 'manager' => 4, 'manager_ok' => true, 'substitute' => 0, 'employee' => 9, 'employee_ok' => true, 'left' => false];
+        foreach (['it' => [3], 'payroll' => [5], 'employee' => [9]] as $o => $to) {
+            $this->assertSame(['to' => [1, 2], 'as' => 'hr', 'why' => 'not_told'], J::owes($o, ['held' => true] + $f));
+            $this->assertSame(['to' => $to, 'as' => $o, 'why' => ''], J::owes($o, ['held' => false] + $f));
+        }
+        $this->assertSame([4], J::owes('manager', ['held' => true] + $f)['to']);
+        $this->assertSame(['to' => [1, 2], 'as' => 'hr', 'why' => ''], J::owes('hr', ['held' => true] + $f));
+        $this->assertSame(['to' => [1, 2], 'as' => 'hr', 'why' => 'left'], J::owes('employee', ['left' => true, 'employee_ok' => false] + $f));
+        $this->assertSame([3], J::owes('it', ['left' => true] + $f)['to']);
+    }
+
+    public function testLeavingMessagesAndDays(): void
+    {
+        // Late with IT: HR hears of it, the one leaving does not, though they are in HR; and the text is told that a leaving is in it.
+        $this->assertSame([3 => ['own' => 0, 'due' => 0, 'late' => 1, 'others' => 0, 'leave' => true], 1 => ['own' => 0, 'due' => 0, 'late' => 0, 'others' => 1, 'leave' => true]],
+            J::digest([['stage' => 2, 'to' => [3], 'employee' => 2, 'leave' => true]], [1, 2]));
+        $this->assertSame([3 => ['own' => 0, 'due' => 1, 'late' => 0, 'others' => 0]], J::digest([['stage' => 1, 'to' => [3], 'employee' => 2]], [1]));
+        $this->assertSame([true, true, false, false, false, false], [J::lastDayOk('2026-12-31', '2026-12-28', ''), J::lastDayOk('2026-12-28', '2026-12-28', '2026-12-28'), J::lastDayOk('2026-12-20', '2026-12-28', '2026-12-21'),
+            J::lastDayOk('2026-11-01', '2026-12-28', ''), J::lastDayOk('2028-01-01', '2026-12-28', ''), J::lastDayOk('0000-00-00', '2026-12-28', '')]);
+        $this->assertSame(['last', 'last', 'before'], [J::station('2026-12-31', '2026-12-28', 'leave'), J::station('2026-12-01', '2026-12-28', 'leave'), J::station('2026-12-31', '2026-12-28')]);
+    }
 }

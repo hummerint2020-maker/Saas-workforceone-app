@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.32.3
+Stable tag: 3.32.4
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -39,6 +39,9 @@ In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
 
+= 3.32.4 =
+* The main version's 3.31.224: the employee journey's leaving (a last day, who knows of it, the steps of each, the archiving) and simpler pages. Off by default.
+
 = 3.32.3 =
 * The main version's 3.31.221 to 3.31.223: saved results in the office days report, the employee journey (off by default), and Reject asks first on My approvals.
 
@@ -69,6 +72,10 @@ In CHANGELOG.md, in the plugin folder.
 
 = 3.31.197 (SaaS) =
 * Subscription (SaaS): the site can check in with Workforce One HQ every 12 hours and show its plan on a new Subscription page (Settings). Off unless WFO_HQ_URL is set in wp-config.php; nothing is enforced yet.
+
+= 3.31.224 =
+* Employee journey: the leaving. HR writes a last day; HR, the manager, IT, payroll and the person each see their own steps. Until HR says that the person was told, only HR and the manager know. HR presses the archiving on the last day.
+* Employee journey: simpler pages. The one thing to do now is on top; the rest is folded.
 
 = 3.31.223 =
 * My approvals: rejecting a leave, a correction, a letter or an advance asks first, as overtime and early leave did.

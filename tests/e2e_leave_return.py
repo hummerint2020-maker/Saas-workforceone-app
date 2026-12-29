@@ -182,11 +182,12 @@ def changes(lid):
 # ---------------------------------------------------------------- off (the default): one change, as before
 features(my_requests_leave_enabled=True, leave_page_enabled=True)
 php("$wpdb->insert($p.'ews_leave_balances',['employee_id'=>%d,'leave_type_id'=>%d,'leave_year'=>(int)current_time('Y'),'entitlement'=>40,'used'=>0,'pending'=>0]);" % (E, ids['annual']))
-O, _ = make(2, 4)
+ko = in_year(2, 3)   # on December 28 to 31 the days from the 2nd on would cross into January
+O, _ = make(ko, ko + 2)
 check('off: the leave is approved, 3 days used, 3 leave days kept', row(O)['status'] == 'Approved' and used() == 3.0 and len(snaps(O)) == 3, (row(O), used(), snaps(O)))
-qs = ask(O, d(3))
+qs = ask(O, d(ko + 1))
 decide(O, 'approve')
-check('off: back on day 2 approved: the leave ends on day 1, 2 days back', row(O)['end_date'] == d(2) and row(O)['cancellation_status'] == 'Approved' and used() == 1.0, (qs, row(O), used()))
+check('off: back on day 2 approved: the leave ends on day 1, 2 days back', row(O)['end_date'] == d(ko) and row(O)['cancellation_status'] == 'Approved' and used() == 1.0, (qs, row(O), used()))
 check('off: the last day offers no change (one change only)', 'value="ews_leave_cancel"' not in item(page(), O))
 check('off: no change rows are written', q("SELECT COUNT(*) c FROM {p}ews_leave_changes")[0]['c'] in ('0', 0))
 
@@ -198,10 +199,10 @@ it = item(page(), O)
 check('on: the leave shortened before (the owner\'s case) offers a change again, its single day included', 'value="ews_leave_cancel"' in it and 'name="lr_mode" value="all"' in it, it[:800])
 qs = ask(O)
 check('...asking for all of it is sent', qs.get('leave_cancel_sent') == '1' and row(O)['cancellation_status'] == 'Pending', (qs, row(O)))
-check('...a change row (round 1, employee) waits', changes(O) == [('1', 'Pending', d(2), None, 0.0)], changes(O))
+check('...a change row (round 1, employee) waits', changes(O) == [('1', 'Pending', d(ko), None, 0.0)], changes(O))
 qs = decide(O, 'approve')
-check('...approved: the leave is cancelled, its last day back to the balance, no leave day left', row(O)['status'] == 'Cancelled' and used() == 0.0 and snaps(O) == [] and sched(d(2)) != 'Vacation', (qs, row(O), used(), snaps(O), sched(d(2))))
-check('...the change row says so', changes(O) == [('1', 'Approved', d(2), d(2), 1.0)], changes(O))
+check('...approved: the leave is cancelled, its last day back to the balance, no leave day left', row(O)['status'] == 'Cancelled' and used() == 0.0 and snaps(O) == [] and sched(d(ko)) != 'Vacation', (qs, row(O), used(), snaps(O), sched(d(ko))))
+check('...the change row says so', changes(O) == [('1', 'Approved', d(ko), d(ko), 1.0)], changes(O))
 
 # The owner's scenario from the start: 3 days, back on day 2, then the last day.
 ka = in_year(5, 3)
@@ -344,7 +345,8 @@ def hr_record(lid, back, reason):
 
 
 notes = lambda title: [r['message'] for r in q("SELECT message FROM {p}ews_notifications WHERE title='%s' ORDER BY id" % title)]
-H, _ = make(45, 47, shift=53)   # 8 .. 6 days ago (past days: HR only)
+kh = in_year(45, 3)
+H, _ = make(kh, kh + 2, shift=kh + 8)   # 8 .. 6 days ago (past days: HR only)
 base = used_of(H)
 check('the Leaves page has the "Back at work" and "Changed leave days" tabs', 'tab=return' in hr_page() and 'tab=changed' in hr_page())
 pg, data, qs = hr_record(H, d(-7), '')
@@ -358,30 +360,32 @@ check('...audited with the reason', any('reason: Came in, forgot to ask' in r['d
 qs = adm.post('ews_leave_return_record', **data)[1]
 check('the same form again: nothing is returned twice', qs.get('lr_error') in ('ended', 'changed', 'day') and used_of(H) == base - 2, qs)
 
-M, _ = make(50, 52)
-ask(M, d(51))
-pg, data, qs = hr_record(M, d(52), 'Back on the last day')
+km = in_year(50, 3)
+M, _ = make(km, km + 2)
+ask(M, d(km + 1))
+pg, data, qs = hr_record(M, d(km + 2), 'Back on the last day')
 check('a change still waiting: the preview says it is closed', 'still waiting is closed' in html.unescape(pg))
-check('...HR records: the employee\'s round is Closed, HR\'s Recorded, only the last day back', [c[1] for c in changes(M)] == ['Closed', 'Recorded'] and row(M)['end_date'] == d(51)
+check('...HR records: the employee\'s round is Closed, HR\'s Recorded, only the last day back', [c[1] for c in changes(M)] == ['Closed', 'Recorded'] and row(M)['end_date'] == d(km + 1)
       and row(M)['cancellation_status'] == 'Approved', (changes(M), row(M)))
 check('...the employee is told their change was closed', any('Your change request was closed because HR recorded your return.' in m for m in notes('Back at work recorded')))
 check('...and the decision form is gone', form(M) is None)
-qs = ask(M, d(51))
+qs = ask(M, d(km + 1))
 check('...the employee may still change the leave afterwards', qs.get('leave_cancel_sent') == '1', qs)
 decide(M, 'reject')
 
 uid = q("SELECT wp_user_id FROM {p}ews_employees WHERE id=%d" % E)[0]['wp_user_id']
 php("$wpdb->update($p.'ews_employees',['wp_user_id'=>get_user_by('login','admin')->ID],['id'=>%d]);" % E)
-pg, data, qs = hr_record(M, d(51), 'my own')
+pg, data, qs = hr_record(M, d(km + 1), 'my own')
 check('HR cannot record a return on their own leave', data is None and 'Another HR person must.' in pg)
 php("$wpdb->update($p.'ews_employees',['wp_user_id'=>%s],['id'=>%d]);" % (uid, E))
-php("$wpdb->insert($p.'ews_payroll_runs',['month'=>'%s','employees'=>1,'total_net'=>0,'currency'=>'EGP','closed_by'=>1,'closed_at'=>current_time('mysql')]);" % d(51)[:7])
-pg, data, qs = hr_record(M, d(51), 'closed month')
-check('a closed payroll month: HR cannot return it' if d(51)[:7] == d(50)[:7] else 'a closed payroll month: shown', (data is None and 'payroll of those days is closed' in pg) or d(51)[:7] != d(50)[:7], pg[-800:])
+php("$wpdb->insert($p.'ews_payroll_runs',['month'=>'%s','employees'=>1,'total_net'=>0,'currency'=>'EGP','closed_by'=>1,'closed_at'=>current_time('mysql')]);" % d(km + 1)[:7])
+pg, data, qs = hr_record(M, d(km + 1), 'closed month')
+check('a closed payroll month: HR cannot return it' if d(km + 1)[:7] == d(km)[:7] else 'a closed payroll month: shown', (data is None and 'payroll of those days is closed' in pg) or d(km + 1)[:7] != d(km)[:7], pg[-800:])
 php("$wpdb->query(\"DELETE FROM {$p}ews_payroll_runs\");")
 
 # The report: past leave days a manager changed.
-G, _ = make(55, 57, shift=60)   # 5 .. 3 days ago
+kg = in_year(55, 3)
+G, _ = make(kg, kg + 2, shift=kg + 5)   # 5 .. 3 days ago
 php("$wpdb->update($p.'ews_schedule',['status'=>'Office','updated_by'=>get_user_by('login','admin')->ID],['employee_id'=>%d,'work_date'=>'%s']);" % (E, d(-4)))
 pg = hr_page(tab='changed')
 rows = re.findall(r'<tr data-snap="(\d+)">(.*?)</tr>', pg, re.S)
@@ -413,11 +417,12 @@ r = json.loads(php('''$o=new EWS_Manager_V31_1();$c=function($n,...$a)use($o){$m
 check('pages of the list hold the right leaves; a round read for the list never decides: the older form is refused, the newer accepted', r == {'pages': True, 'shown_old': True, 'stale': False, 'fresh': True}, r)
 
 # Switched off again: a shortened leave keeps the one-change rule.
-S2, _ = make(40, 42)
-ask(S2, d(41))
+ks = in_year(40, 3)
+S2, _ = make(ks, ks + 2)
+ask(S2, d(ks + 1))
 decide(S2, 'approve')
 features(my_requests_leave_enabled=True, leave_page_enabled=True)
-check('switched off again: the shortened leave offers no change', row(S2)['end_date'] == d(40) and 'value="ews_leave_cancel"' not in item(page(), S2), row(S2))
+check('switched off again: the shortened leave offers no change', row(S2)['end_date'] == d(ks) and 'value="ews_leave_cancel"' not in item(page(), S2), row(S2))
 
 n = php('''$o=new EWS_Manager_V31_1();$m=new ReflectionMethod($o,'leave_my_requests');$m->setAccessible(true);$n=0;add_filter('query',function($q)use(&$n){if(strpos($q,'ews_leave_changes')!==false)$n++;return $q;});$m->invoke($o,%d,50);echo $n;''' % E).splitlines()[-1]
 check('...and nothing is read of the changes', n == '0', n)
