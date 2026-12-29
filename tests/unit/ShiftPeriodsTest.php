@@ -75,6 +75,12 @@ final class ShiftPeriodsTest extends TestCase
         $a = ['start' => '09:00', 'end' => '17:00', 'grace' => 10, 'sign_in_cutoff_minutes' => 240, 'overnight' => 0, 'name' => 'Morning'];
         $this->assertFalse(P::timesChanged($a, ['name' => 'Renamed'] + $a), 'a new name is not new times');
         $this->assertTrue(P::timesChanged($a, ['grace' => 15] + $a));
+        // 3.31.225: how long before the start Sign In opens; one that was never saved is 0.
+        $this->assertFalse(P::timesChanged($a, ['sign_in_early_minutes' => 0] + $a));
+        $this->assertFalse(P::timesChanged(['sign_in_early_minutes' => '30'] + $a, ['sign_in_early_minutes' => 30] + $a));
+        $this->assertTrue(P::timesChanged($a, ['sign_in_early_minutes' => 30] + $a));
+        $this->assertTrue(P::timesChanged(['sign_in_early_minutes' => 30] + $a, $a));
+        $this->assertSame(['action' => 'rewrite', 'from' => '2026-09-01', 'early' => 30], P::settle([['from' => '2026-09-01', 'sign_in_early_minutes' => 30] + $a], '2026-10-21', $a));
     }
 
     /** 3.31.116: what is done with the dated times before new ones are saved (docs/tasks/payroll-integrity.md). */

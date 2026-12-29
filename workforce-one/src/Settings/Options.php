@@ -86,6 +86,8 @@ final class Options
 
         // Features
         'ews_feature_overtime' => ['group' => 'features', 'label' => 'Overtime requests', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
+        // 3.31.225 (docs/tasks/early-sign-in.md); autoloaded, so nothing is read while off.
+        'ews_overtime_opens_sign_in' => ['group' => 'features', 'label' => 'Sign In opens at the start of approved overtime before the shift (while Overtime requests is on)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_tasks' => ['group' => 'features', 'label' => 'Tasks', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_my_approvals' => ['group' => 'features', 'label' => 'My approvals and My requests (the approvals inbox in the app)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],
         'ews_feature_hub_reports' => ['group' => 'features', 'label' => 'Requests Hub reports (a Reports tab: every request in every status, view only, CSV and Excel; 3.31.159)', 'kind' => 'bool', 'default' => false, 'page' => 'ews31-features'],

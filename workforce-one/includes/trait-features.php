@@ -89,7 +89,7 @@ trait EWS_Features_Trait {
                 'face'=>$this->face_signin_enabled(),
                 'recognition'=>(bool)(int)$this->option('ews_feature_recognition'),
                 'kudos'=>(bool)(int)$this->option('ews_recognition_allow_kudos'),
-                'overtime'=>$this->overtime_enabled(),
+                'overtime'=>$this->overtime_enabled(),'overtime_opens'=>(bool)(int)$this->option('ews_overtime_opens_sign_in'),
                 'early_leave_office_only'=>(bool)(int)$this->option('ews_early_leave_office_only'),
                 'early_leave_self'=>(bool)(int)$this->option('ews_early_leave_self'),
                 'confirm_global'=>(bool)(int)$this->option('ews_confirm_global'),
@@ -507,6 +507,8 @@ trait EWS_Features_Trait {
             if($this->dw_enabled())$this->ensure_dw_schema();
         }
         if($in('overtime'))update_option('ews_feature_overtime',$flag('overtime_enabled'),false);
+        // 3.31.225; written only when it changes, and loaded with the options.
+        if($in('overtime') && isset($post['overtime_opens_present']) && (bool)(int)$this->option('ews_overtime_opens_sign_in')!==(bool)$flag('overtime_opens_sign_in'))update_option('ews_overtime_opens_sign_in',$flag('overtime_opens_sign_in')?1:0,true);
         if($in('face')){
             update_option('ews_feature_face_signin',$flag('face_signin_enabled'),false);
             update_option('ews_face_signin_settings',FeatureSettings::face($post['face_signin_settings']??[]),false);
@@ -583,7 +585,7 @@ trait EWS_Features_Trait {
 
         $state=function($on){return $on?'enabled':'disabled';};
         $this->audit('feature_update','settings',0,implode(';',[
-            'tasks='.$state($flag('tasks_enabled')),'corrections='.$state($this->corrections_enabled()),'attendance_cards='.$state($this->attendance_cards_enabled()),'daily_workers='.$state($this->dw_enabled()),'overtime_requests='.$state($flag('overtime_enabled')),
+            'tasks='.$state($flag('tasks_enabled')),'corrections='.$state($this->corrections_enabled()),'attendance_cards='.$state($this->attendance_cards_enabled()),'daily_workers='.$state($this->dw_enabled()),'overtime_requests='.$state($flag('overtime_enabled')).($this->overtime_opens_sign_in()?' (opens Sign In)':''),
             'face_signin='.$state($flag('face_signin_enabled')),'breaks='.$state($flag('break_enabled')),
             'breaks_per_day='.$breaks['per_day'],'break_duration='.$breaks['duration'],'break_escalation='.$breaks['escalation'],
             'early_leave='.$early['max'].'/'.$early['monthly'],'presence_qr='.$state($flag('presence_qr_signin')),

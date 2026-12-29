@@ -159,6 +159,47 @@ check('...an import is refused', gate(adm, 'ews_org_import_apply') == 'refused')
 audit = q("SELECT details FROM {p}ews_audit_log WHERE action='license_mode' ORDER BY id DESC LIMIT 1")
 check('...the Audit Log names the change of mode', bool(audit) and 'limited' in audit[0]['details'], audit)
 
+# Signing in before the shift (the main version's 3.31.225, 3.32.6): open in limited as Sign In is, and only that: its settings are paused.
+EID = int(ids0['eid'])
+ER_OPTS = ['ews_working_hours', 'ews_feature_face_signin', 'ews_overtime_opens_sign_in', 'ews_feature_overtime', 'timezone_string', 'gmt_offset']
+er_before = js("$o=[];foreach(json_decode('%s',true) as $k)$o[$k]=get_option($k,null);$o['shift']=(int)$wpdb->get_var(\"SELECT default_shift_id FROM {$p}ews_employees WHERE id=%d\");echo wp_json_encode($o);" % (json.dumps(ER_OPTS), EID))
+er_day = php("echo gmdate('Y-m-d');").splitlines()[-1]
+ER_CLEAR = ("foreach(['ews_employee_shift_periods','ews_shift_versions'] as $t)$wpdb->query(\"DELETE FROM {$p}$t\");"
+            "foreach(['ews_time_logs','ews_schedule'] as $t)$wpdb->query(\"DELETE FROM {$p}$t WHERE employee_id=%d AND work_date='%s'\");" % (EID, er_day))
+
+
+def er_restore():
+    php(ER_CLEAR + "$wpdb->insert($p.'ews_schedule',['employee_id'=>%d,'work_date'=>'%s','status'=>'Office']);" % (EID, er_day) +
+        "$o=json_decode(base64_decode('%s'),true);$wpdb->update($p.'ews_employees',['default_shift_id'=>$o['shift']],['id'=>%d]);unset($o['shift']);"
+        "foreach($o as $k=>$v)$v===null?delete_option($k):update_option($k,$v);" % (base64.b64encode(json.dumps(er_before).encode()).decode(), EID))
+
+
+def er_clock(hm):
+    """The site's own time becomes hm on that day (its time zone is moved; the licence reads the real clock)."""
+    php("$want=strtotime('%s %s UTC')+60;update_option('timezone_string','');update_option('gmt_offset',floor(($want-time())/60)/60);" % (er_day, hm))
+
+
+def er_press():
+    p = emp.req('/app/?ews_view=time')[1]
+    n = re.search(r'name="_wpnonce" value="([^"]+)"[^<]*<input type="hidden" name="_wp_http_referer"[^>]*><input type="hidden" name="action" value="ews31_time_event"><input type="hidden" name="event_type" value="sign_in"', p)
+    qs = emp.post('ews31_time_event', _wpnonce=n.group(1) if n else 'x', event_type='sign_in', face_verified=1, latitude=30.0444, longitude=31.2357, accuracy=10, location_timestamp=int(time.time() * 1000))[1]
+    return p, qs.get('time_error', '') or qs.get('time_success', ''), [r['event_at'][11:16] for r in q("SELECT event_at FROM {p}ews_time_logs WHERE employee_id=%d AND work_date='%s'" % (EID, er_day))]
+
+
+atexit.register(er_restore)
+php(ER_CLEAR + "update_option('ews_working_hours',['start'=>'09:00','normal_until'=>'17:00','end'=>'17:00','sign_in_early_minutes'=>30],false);update_option('ews_feature_face_signin',0,false);"
+    "$wpdb->update($p.'ews_employees',['default_shift_id'=>0],['id'=>%d]);$wpdb->insert($p.'ews_schedule',['employee_id'=>%d,'work_date'=>'%s','status'=>'Office']);"
+    "$o=new EWS_Manager_V31_1();$m=new ReflectionMethod($o,'shift_history_seed');$m->setAccessible(true);$m->invoke($o);" % (EID, EID, er_day))
+er_clock('08:15')
+p, said, at = er_press()
+check('...before the shift, limited: at 8:15 Sign In says when it opens, and is refused', 'It opens at 8:30 AM' in p and 'It opens at 8:30 AM' in said and at == [], (said, at))
+er_clock('08:45')
+p, said, at = er_press()
+check('...at 8:45 it is open for a shift of 9:00, and they sign in', 'your time counts from then' in p and len(at) == 1 and '08:44' <= at[0] <= '08:48', (said, at))
+for a in ('ews31_working_hours_save', 'ews31_shifts_save', 'ews31_features_save'):
+    check('...how early it opens cannot be changed in limited: %s' % a, gate(adm, a) == 'refused')
+er_restore()
+
 # ------------------------------------------------------------------ the stored payload is never trusted
 php("$s=get_option('ews_license_state'); $s['payload']['mode']='full'; update_option('ews_license_state',$s,false);")
 check('tampering: a payload edited to full changes nothing', mode()[0] == 'limited')
@@ -298,6 +339,16 @@ got = js("global $wpdb; echo wp_json_encode($wpdb->get_var(\"SELECT option_value
 check('...saving does not change the stored choice', got == '1', got)
 hq_says(mode='full', status='active', features={'tasks': True})
 check('...allowed again: the choice comes back', js("wp_cache_delete('ews_feature_tasks','options'); echo wp_json_encode(get_option('ews_feature_tasks'));") in ('1', 1))
+
+# Approved overtime that opens Sign In (3.32.6): it needs Overtime Requests, so a plan without them opens nothing; the choice stays.
+php("update_option('ews_feature_overtime',1,false);update_option('ews_overtime_opens_sign_in',1,true);")
+OT_OPENS = "$o=new EWS_Manager_V31_1();$m=new ReflectionMethod($o,'overtime_opens_sign_in');$m->setAccessible(true);echo wp_json_encode([$m->invoke($o),(int)get_option('ews_overtime_opens_sign_in')]);"
+hq_says(mode='full', status='active', features={'tasks': True, 'overtime': True})
+check('approved overtime opens Sign In: with the plan', js(OT_OPENS) == [True, 1], js(OT_OPENS))
+hq_says(mode='full', status='active', features={'tasks': True, 'overtime': False})
+check('...not when the plan has no overtime requests, and the choice stays', js(OT_OPENS) == [False, 1], js(OT_OPENS))
+er_restore()
+hq_says(mode='full', status='active', features={'tasks': True})
 
 # Announcements read the loaded options themselves: the plan's lock counts there too (3.32.0).
 an_before = js("echo wp_json_encode([get_option('ews_feature_announcements',null),get_option('ews_announcements_made',null)]);")

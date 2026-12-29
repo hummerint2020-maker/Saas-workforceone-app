@@ -29,7 +29,8 @@ trait EWS_My_Profile_Trait {
         foreach($days as $date=>$day){
             $in=$day['in'];$sign_out=$day['out'];
             $total='—';
-            if($in && $sign_out){$mins=max(0,(int)round((strtotime($sign_out->event_at)-strtotime($in->event_at))/60));$total=intdiv($mins,60).'h '.($mins%60).'m';}
+            if($in && $sign_out){$early=$this->early_sign_in_counts((int)$employee_id,$date,$in->event_at,$sign_out->event_at);   // 3.31.225
+                $mins=max(0,(int)round(($early?\WorkforceOne\Attendance\EarlySignIn::seconds($early['counted']):strtotime($sign_out->event_at)-strtotime($in->event_at))/60));$total=intdiv($mins,60).'h '.($mins%60).'m';}
             if(!$in)$status='No Sign In';
             elseif(!$sign_out)$status='Incomplete';
             else $status=ProfileSummary::todayResult('Office',$this->sign_in_classification($in->event_at,(int)$employee_id),$in->event_type==='late_sign_in');

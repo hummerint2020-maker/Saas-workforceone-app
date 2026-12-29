@@ -110,7 +110,7 @@ trait EWS_Settings_Overview_Trait {
                     return [is_array($raw)&&$raw&&$raw!=$this->default_schedule_types_config(),implode(', ',array_map(function($t){return (string)($t['name']??'');},$active))];
                 case 'ews_working_hours':
                     $h=array_replace($this->default_working_hours(),is_array($raw)?$raw:[]);
-                    return [Options::differsFrom($raw,$this->default_working_hours()),$h['start'].'–'.$h['end']];
+                    return [Options::differsFrom($raw,$this->default_working_hours()),$h['start'].'–'.$h['end'].(empty($h['sign_in_early_minutes'])?'':' · Sign In opens '.(int)$h['sign_in_early_minutes'].' min before')];
                 case 'ews_confirmation_actions':
                     $state=FeatureSettings::confirmState($raw);
                     $off=count(array_filter($state,function($v){return !$v;}));

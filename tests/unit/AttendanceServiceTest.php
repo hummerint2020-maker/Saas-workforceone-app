@@ -180,6 +180,11 @@ final class AttendanceServiceTest extends TestCase
         $this->w['local'] = 900;
         $r = $this->service()->signIn($this->cmd('sign_in'));
         $this->assertSame([S::TOO_EARLY, ['start' => 1000, 'cutoff' => 2000]], [$r->code, $r->details['bounds']]);
+        // 3.31.225: before the start, when Sign In opened earlier but is closed for another reason: not "too early".
+        $this->w['bounds'] = ['start' => 1000, 'cutoff' => 2000, 'opens' => 800];
+        $this->assertSame(S::TOO_LATE, $this->service()->signIn($this->cmd('sign_in'))->code);
+        $this->w['local'] = 700;
+        $this->assertSame(S::TOO_EARLY, $this->service()->signIn($this->cmd('sign_in'))->code);
         $this->w['local'] = 2500;
         $this->assertSame(S::TOO_LATE, $this->service()->signIn($this->cmd('sign_in'))->code);
         $this->assertSame([], $this->w['logs']);

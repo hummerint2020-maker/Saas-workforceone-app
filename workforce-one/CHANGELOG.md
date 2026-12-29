@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.32.6
+### The main version's 3.31.225: signing in before the shift starts (owner, 2026-12-28: update the SaaS version; docs/tasks/sync-3.32.0.md)
+Off until it is set: every shift starts at 0, and then nothing changes. Its entry is below. (3.32.5 is planning the schedule in limited mode, a release of
+its own.)
+- In limited mode it works as Sign In does: the button opens as many minutes before the start as the shift says, or with approved overtime. Changing
+  the minutes, or the switch on the Overtime card, waits until the subscription is paid, as every setting does.
+- A plan without Overtime Requests: approved overtime opens nothing, and the stored choice stays.
+
 ## 3.32.4
 ### The main version's 3.31.224 (owner, 2026-12-28: update the SaaS version first; docs/tasks/sync-3.32.0.md)
 The employee journey's leaving, and its simpler pages. Off by default, in the same switch as the first days. Its entry is below.
@@ -159,6 +167,23 @@ Off unless `WFO_HQ_URL` is set in wp-config.php. Without it nothing is registere
   site shows the answer as not verified.
 - Tests: `tests/unit/LicensingTokenTest.php` (including a licence made by HQ's own code, `tests/fixtures/licence-v1-vector.json`),
   `tests/unit/LicensingClientTest.php`, `tests/unit/LicensingViewTest.php`, `tests/e2e_licensing.py` (the page and the button too) with a fake HQ (`tests/e2e_licensing_mu.php`).
+
+## 3.31.225
+### Signing in before the shift starts (owner, 2026-12-28; docs/tasks/early-sign-in.md)
+Off until it is set: every shift starts at 0, and then nothing changes.
+- **"Opens Before", on each shift** and on the company Working Hours (Schedule Configuration): how many minutes before the start the Sign In button opens, up
+  to 180, never before midnight. It has a date like the other times of a shift: the days before keep counting as they did.
+- **The time before the start is not counted** as hours worked, in the reports, the exports, Payroll and My profile, whoever recorded the Sign In. The real
+  Sign In time is kept and shown; the Daily Log writes "counted from 09:00" under it. Early is On Time.
+- **The Sign In page** says when it opens, from when the time counts, and opens by itself when it was left open.
+- **Approved overtime before the shift** (new switch in Features → Overtime Requests, off by default): that day Sign In opens at its start, and the time counts
+  as that overtime, in reports and in Payroll. Until now it could only be worked when an administrator recorded the Sign In. Overtime that does not reach the
+  shift opens nothing. With this on, or on a shift that opens early, overtime before the shift ends with the Sign Out.
+- A night shift of yesterday without a Sign Out: the page moves on to tonight's shift when its Sign In opens, no longer at its start.
+
+### Internal
+- `src/Attendance/EarlySignIn.php`; column `ews_shift_versions.sign_in_early_minutes`; option `ews_overtime_opens_sign_in` (autoloaded). The API's `sign_in_window.opens_at`
+  is the moment the button opens.
 
 ## 3.31.224
 ### Employee journey: the leaving (owner, 2026-12-28; docs/tasks/employee-journey-leaving.md)

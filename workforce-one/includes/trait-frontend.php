@@ -716,7 +716,9 @@ trait EWS_Frontend_Trait {
             // The picture at the top of the page (display only): avatar, where the employee is in the day, the ring.
             $clock_state=\WorkforceOne\Ui\ClockFace::state($ev,$break_data && !empty($break_data['open']));
             $signed_in_at=isset($ev['sign_in'])?$ev['sign_in']->event_at:(isset($ev['late_sign_in'])?$ev['late_sign_in']->event_at:null);
-            $clock_progress=\WorkforceOne\Ui\ClockFace::progress($clock_state,current_time('timestamp'),$signin_bounds,$signed_in_at?(int)strtotime($signed_in_at):null);
+            $early=$emp&&$signed_in_at?$this->early_sign_in_counts((int)$emp->id,$today,$signed_in_at):null;   // signed in before the start: from when their time counts (3.31.225)
+            $clock_progress=\WorkforceOne\Ui\ClockFace::progress($clock_state,current_time('timestamp'),$signin_bounds,$signed_in_at?($early?$early['from']:(int)strtotime($signed_in_at)):null);
+            $counts_from=$early&&$early['from']>(int)strtotime($signed_in_at)?date_i18n('g:i A',$early['from']):'';
             $picture=$this->employee_picture_url($emp);
             $initials=$emp?(\WorkforceOne\Employees\ProfileSummary::initials((string)$emp->name)?:'ME'):'';
             wp_enqueue_style('workforce-one'); // already enqueued on the app page; needed when only [employee_attendance] is used
@@ -726,7 +728,7 @@ trait EWS_Frontend_Trait {
             $branch_today=$emp?$this->branch_today((int)$emp->id):null;   // 3.31.72
             return $this->render_template('app/time',compact('emp','sch','ev','working','today','sign_in_open','hours','grace_period','face_signin_enabled','requires_location','break_data','branch_today',
                 'signin_bounds','hours_start_label','hours_end_label','sign_in_status_label','face_enrolled','face_settings','face_vendor_url','qr_enabled','presence_enabled','presence_url',
-                'clock_state','clock_progress','signed_in_at','picture','initials')+['corrections_html'=>$this->cx_time_panel($emp),
+                'clock_state','clock_progress','signed_in_at','counts_from','picture','initials')+['corrections_html'=>$this->cx_time_panel($emp),
                 // The result of the last Sign In / Out, only when this site signed it (3.31.188).
                 'time_success_note'=>$this->flash_text('time_success'),'time_error_note'=>$this->flash_text('time_error'),
                 // A photo is kept with each face check (3.31.92): the camera screen says so.

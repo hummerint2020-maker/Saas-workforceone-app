@@ -6,6 +6,9 @@ if (!defined('ABSPATH')) exit;
 /** What each report figure means; exported as the "Definitions" sheet. Pure. */
 final class Definitions
 {
+    /** Added to Net Hours on a site where a shift opens before its start (3.31.225). */
+    public const EARLY = 'On a shift that opens before its start, the time before the start is not counted, except approved overtime.';
+
     /** @return array<string,string> */
     public static function all(): array
     {

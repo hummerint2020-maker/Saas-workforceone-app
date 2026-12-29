@@ -31,6 +31,7 @@ final class SchemaCheck
         'ews_schedule_swaps' => ['decided_by', 'decided_at'],
         'ews_leave_requests' => ['cancel_from'],
         'ews_employee_achievements' => ['period'],
+        'ews_shift_versions' => ['sign_in_early_minutes'],
     ];
 
     /** A key that replaced another one: table => [the new key, the one that must be gone]. dbDelta drops none, and a failed ALTER is easy to miss. */
