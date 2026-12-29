@@ -35,6 +35,6 @@ interface WholeSave
     /** Whether the last run() ended because the connection was lost. */
     public function lost(): bool;
 
-    /** Whether the last run() could not find out if its COMMIT was done: it answered FAILED, and the files of that save must not be deleted. */
+    /** Whether nobody knows if the COMMIT of the last run() was done: it answered FAILED, or could not answer at all, and the files of that save must not be deleted. */
     public function uncertain(): bool;
 }

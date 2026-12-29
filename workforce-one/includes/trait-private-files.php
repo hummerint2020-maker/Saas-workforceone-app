@@ -289,6 +289,7 @@ trait EWS_Private_Files_Trait {
 
     /** At the end of the request: files moved in but not saved with a committed request are deleted (a refused or failed save). */
     public function private_files_cleanup(){
+        if($this->private_files_staged && $this->services()->wholeSave()->uncertain())return;   // the save they belong to may be there: a file too many is better than one missing (3.31.227)
         foreach($this->private_files_staged as $key=>[$folder,$committed]){
             if(!$committed && UploadRules::validKey((string)$key))$this->private_files_delete($folder,(string)$key);
         }

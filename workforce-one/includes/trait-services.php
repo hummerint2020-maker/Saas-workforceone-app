@@ -174,14 +174,16 @@ trait EWS_Services_Trait {
                 public function isAdmin(int $userId): bool { return (bool)user_can($userId,'manage_options'); }
             },
             $this->approval_ports(),$this->substitute_ports(),$this->attendance_ports(),$this->letter_ports(),$this->leave_holiday_ports(),$this->leave_return_ports(),$this->schedule_change_ports(),$this->leave_limit_ports(),
-            new \WorkforceOne\Platform\Data\WordPressWholeSave($db,function(){$this->connection_lost_audit();}));
+            new \WorkforceOne\Platform\Data\WordPressWholeSave($db,function($uncertain){$this->connection_lost_audit($uncertain);}));
     }
 
     /** After a save that was refused because the connection was lost (3.31.227): once a day, so a site where it always happens can be told why. */
-    private function connection_lost_audit(){
+    private function connection_lost_audit($uncertain=false){
         if(get_transient('ews_connection_lost'))return;
         set_transient('ews_connection_lost',1,DAY_IN_SECONDS);
-        $this->audit('connection_lost','settings',0,'A leave was not saved: the database connection was lost while it was being saved, and nothing of it was kept. If this comes back every day, ask the host about the database');
+        $this->audit('connection_lost','settings',0,($uncertain
+            ?'The database connection was lost while a leave was being saved, at its very end: it may have been saved although the person was told that it was not. Look at the latest leave requests and decisions'
+            :'A leave was not saved: the database connection was lost while it was being saved, and nothing of it was kept').'. If this comes back every day, ask the host about the database');
     }
 
     /** Company holidays charged as leave (3.31.162): what HolidayRefundService reaches in the plugin. */

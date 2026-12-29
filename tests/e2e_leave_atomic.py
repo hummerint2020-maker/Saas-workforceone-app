@@ -36,6 +36,8 @@ check('an error inside the work goes on, and nothing is kept', php(T + "try{$w->
 check('read on one connection, saved on another: refused', php(T + "$on=$w->connection();$kill();$wpdb->get_var('SELECT 1');$r=$w->run(function()use($add){$add(1);return true;},null,$on); echo json_encode([$r,$all(),$w->same($on),$w->lost(),$lost]);") == '["save","",false,true,1]')
 check('a read whose connection was lost is not an answer', php(T + "$on=$w->connection();$a=$w->same($on);$wpdb->query('KILL CONNECTION_ID()'); echo json_encode([$a,$w->same($on)]);") == '[true,false]')
 check('COMMIT done and its answer lost, nobody can be asked: "not saved", and the files are kept', php(T + "add_filter('query',function($s)use($wpdb,$kill){static $x=0;if($s==='COMMIT'&&!$x++){mysqli_query($wpdb->dbh,'COMMIT');$kill();}return $s;}); $r=$w->run(function()use($add){$add(1);return true;},function()use($wpdb){return $wpdb->get_var('SELECT a FROM no_such_table');}); echo json_encode([$r,$w->uncertain(),$all()]);") == '["save",true,"1"]')
+php(T + "register_shutdown_function(function()use($w,$wpdb,$p){update_option('ews_e2e_whole',$w->uncertain()?'kept':'deleted');}); add_filter('query',function($s)use($wpdb,$kill){static $x=0;if($s==='COMMIT'&&!$x++){mysqli_query($wpdb->dbh,'COMMIT');$kill();}if($s==='ROLLBACK')exit;return $s;}); $w->run(function()use($add){$add(1);return true;},function(){return true;});")
+check('the request ends before anyone could look (the database stays down): the files are kept', php("echo get_option('ews_e2e_whole');delete_option('ews_e2e_whole');") == 'kept')
 OWN = "$GLOBALS['old']=$wpdb; class E2E_Own extends wpdb { %s } $wpdb=new E2E_Own(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST);$wpdb->set_prefix($p);"
 log = "$sql=[];add_filter('query',function($s)use(&$sql){$sql[]=substr($s,0,6);return $s;});"
 check("a site's own way of connecting is left alone: the same statements, nothing held", php(OWN % 'public function check_connection($b=true){return parent::check_connection($b);}' + T + log + "$h=0;$r=$w->run(function()use($add,$wpdb,&$h){$h=$wpdb->reconnect_retries;return $add(1)===1;}); echo json_encode([$r,$w->connection(),$h,array_slice($sql,-3)]);") == '[true,null,5,["START ","INSERT","COMMIT"]]')
@@ -80,15 +82,27 @@ try:
         st, qs, body = ask()
         cut('')
         check('a request, the connection lost at %s: back to the page, not saved' % where[:30], st == 302 and qs.get('leave_error') == 'save' and 'DATABASE ERROR' not in body and world() == '[0,0,0,0,0]', (st, qs, body[:200], world()))
-    page = emp.req('/app/?ews_view=requests&leave_error=save')[1]
-    check('the audit log says it once', len(q("SELECT id FROM {p}ews_audit_log WHERE action='connection_lost'")) == 1)
+    n = emp.nonce('ews_vacation_request_create', 'requests')
+    cut('ews_leave_types WHERE id')
+    qs = emp.post('ews_vacation_request_create', _wpnonce=n, ews_return='requests', leave_type_id=TYPE, start_date=d(A), end_date=d(A + 1), reason='')[1]
+    cut('')
+    check('a request, the connection lost while it was being checked: not saved', qs.get('leave_error') == 'save' and world() == '[0,0,0,0,0]', (qs, world()))
+    form = [f for f in re.findall(r'<form.*?</form>', adm.req('/wp-admin/admin.php?page=ews31-leaves&tab=record')[1] + adm.req('/wp-admin/admin.php?page=ews31-leaves')[1], re.S) if 'value="ews_admin_leave_record"' in f][0]
+    hr = dict(_wpnonce=re.search(r'name="_wpnonce" value="([^"]+)"', form).group(1), employee_id=json.load(open(os.path.join(S, 'ids.json')))['eid'], leave_type_id=TYPE, start_date=d(A), end_date=d(A + 1), reason='x')
+    for where in ('ews_leave_types WHERE id', "`status` = 'Approved'"):
+        cut(where.replace("'", "\\'"))
+        qs = adm.post('ews_admin_leave_record', **hr)[1]
+        cut('')
+        check('HR records a leave, the connection lost at %s: said as such, nothing kept' % where, 'Could not commit' in qs.get('leave_record_error', '') and world() == '[0,0,0,0,0]', (qs, world()))
+    log = q("SELECT details FROM {p}ews_audit_log WHERE action='connection_lost'")
+    check('the audit log says it once, and that nothing was kept', len(log) == 1 and 'nothing of it was kept' in log[0]['details'], log)
     st, qs, _ = ask()
     check('sent again, it is saved with its approval and its days', 'leave_sent' in qs and world() == '[1,2,0,1,0]', (qs, world()))
     lid = int(q('SELECT id FROM {p}ews_leave_requests')[0]['id'])
     for where, last in (('SET pending=GREATEST', False), ('', True)):
         form = [f for f in re.findall(r'<form.*?</form>', adm.req('/app/?ews_view=approvals')[1], re.S) if 'name="request_id" value="%d"' % lid in f][0]
         cut(where)
-        st, qs, body = adm.post('ews_vacation_request_respond', _wpnonce=re.search(r'name="_wpnonce" value="([^"]+)"', form).group(1), request_id=lid, approval_step=0, decision='approve', ews_return='approvals')
+        st, qs, body = adm.post('ews_vacation_request_respond', _wpnonce=re.search(r'name="_wpnonce" value="([^"]+)"', form).group(1), request_id=lid, approval_step=re.search(r'name="approval_step" value="(\d+)"', form).group(1), decision='approve', ews_return='approvals')
         cut('')
         if last:
             check('approved again, all of it is there', st == 302 and world() == '[1,0,2,1,2]' and q('SELECT status FROM {p}ews_leave_requests')[0]['status'] == 'Approved', (qs, world()))

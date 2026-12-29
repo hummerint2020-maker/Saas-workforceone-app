@@ -24,7 +24,7 @@ final class WordPressWholeSave implements WholeSave
 
     /** @var \wpdb */
     private $db;
-    /** @var callable|null called after a run() whose connection was lost, once the database can be used again */
+    /** @var callable|null called after a run() that answered "not saved" because the connection was lost; true: nobody knows whether COMMIT was done */
     private $onLost;
     /** @var bool|null */
     private $known;
@@ -106,15 +106,16 @@ final class WordPressWholeSave implements WholeSave
             $result = self::FAILED;
             $this->lost = $e->connection;
         } finally {
+            $this->uncertain = $ask;   // before anything that may end the request: the files are kept until it is known
             $this->release();
             if (!$committed) $this->db->query('ROLLBACK');   // on a lost connection, this is where WordPress connects again
         }
         if ($ask) {
-            $there = $kept !== null ? $this->ask($kept) : false;
+            $there = $kept !== null ? $this->ask($kept) : null;
             $this->uncertain = $there === null;
             if ($there) $result = true;
         }
-        if ($this->lost && $this->onLost) ($this->onLost)();
+        if ($this->lost && $result !== true && $this->onLost) ($this->onLost)($this->uncertain);
         return $result;
     }
 

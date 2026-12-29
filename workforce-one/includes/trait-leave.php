@@ -270,6 +270,7 @@ trait EWS_Leave_Trait {
 
     /** Approve: Pending -> Approved, pending -> used, schedule snapshot + Vacation on each working day. */
     private function leave_apply_final_approval($r,$emp,$bal,$reviewer_id,$now){
+            if(!$r)return new WP_Error('leave_state','Leave request is not pending.');   // it could not be read back
             $this->substitutes_sync_at_shutdown();   // a manager's substitute follows the leave (3.31.107)
             global $wpdb;
             $t=$wpdb->prefix.'ews_leave_requests';
@@ -511,11 +512,13 @@ trait EWS_Leave_Trait {
             if(!$error)$error=$this->leave_limit_refusal($emp,$type,$start,$end);   // a full or closed day (3.31.226)
             // A manager's substitute while away (3.31.107), picked in the same form.
             if(!$error)$error=$this->substitute_leave_check($emp,$start,$end);
+            if(!$this->services()->wholeSave()->same($on))$error='save';   // the connection was lost on the way: what was read may not be true
             if($error)$this->leave_redirect(['leave_error'=>$error]);
             // Leave attachments (3.31.174): the type's rule, then each file checked and put in the private folder. Nothing while off.
             $files=$this->leave_files_for_new($type_id);
             if($files['error']!=='')$this->leave_redirect(['leave_error'=>$files['error']]);
             $staged=$files['rows'];
+            if($staged)$on=null;   // photos may take longer than the server keeps an idle connection: what was read is known to be right, the lock takes the new one
             // One request at a time per employee (3.31.91): two requests sent together could both pass the
             // overlap and balance checks. leave_insert_request() checks both again inside the transaction.
             // The rest always ends in a redirect; the lock goes with the database connection.
@@ -1171,6 +1174,7 @@ trait EWS_Leave_Trait {
             $r=$this->leave_request_row((int)$id,$wpdb->prepare("AND r.status='Pending' AND r.employee_id=%d",(int)$employee_id));
             if(!$r)return $save->same($on)?'done':'save';
             $bal=$this->leave_request_balance($r);$now=current_time('mysql');
+            if((int)$r->deduct_balance && !$bal)return 'save';   // its days would stay reserved
             $done=$this->leave_transaction_result(function()use($wpdb,$r,$bal,$now){
                 $ok=$wpdb->update($wpdb->prefix.'ews_leave_requests',['status'=>'Cancelled','cancelled_by'=>get_current_user_id(),'cancelled_at'=>$now],['id'=>(int)$r->id,'status'=>'Pending'],['%s','%d','%s'],['%d','%s']);
                 if($ok!==1)return 'done';

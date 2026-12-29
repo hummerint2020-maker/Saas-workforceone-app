@@ -112,7 +112,7 @@ trait EWS_Leave_Admin_Trait {
             if(is_wp_error($final))$error=$final->get_error_message();
             return $error==='';
         },function()use(&$id){return $this->leave_is_kept($id);},$on??$save->connection());
-        if($done!==true && $error==='')$error='Could not commit the leave record.';
+        if($done===\WorkforceOne\Platform\WholeSave::FAILED || ($done!==true && $error===''))$error='Could not commit the leave record.';   // also when a step gave its own reason for what it could not read
         return [$error,(int)$id];
     }
 

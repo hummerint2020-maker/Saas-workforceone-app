@@ -11,6 +11,8 @@ Always on: it is not a feature but the way a leave is saved, with leave limits o
 - **Something that could not be read is not taken for an answer:** a request was saved without its approval levels, or a leave was charged to another year's balance,
   when the connection was lost just before saving.
 - The Audit Log says it once a day (`connection_lost`), so a site where it keeps happening can ask its host.
+- Two rare cases stay: when the save was done and only the database's answer to it was lost, a decision reads "not saved" (the Audit Log says to look); and while
+  the database stays down, people see WordPress's own error page.
 - Not covered: a site whose database class connects in its own way (HyperDB, LudicrousDB). There it stays as it was.
 
 ### Internal

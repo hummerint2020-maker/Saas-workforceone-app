@@ -240,3 +240,29 @@ LEFT JOIN {p}ews_leave_requests r ON r.id=f.leave_request_id WHERE r.id IS NULL;
 1. The message: the existing one, "could not be saved, try again" (no new text).
 2. Old damage on real sites: **not looked for**. Only the fix; section 8 stays as notes.
 3. Next after leave: **advances and payroll**, then overtime and corrections, then the rest, one release each.
+
+## 11. As built, and the review (2026-12-29)
+
+**Different from the design**
+- The exception is `SaveBroken` (it also stands for a deadlock). The audit row is `connection_lost`, written by an `onLost` callback of the class, once a day for every path.
+- **Reads before the transaction count too.** The lab showed that a read lost just before the save was taken for an answer: a request saved without its approval levels, a
+  decision charged to another year's balance, "already decided" for a decision that was not made. The connection is now noted at the start of each handler (`$on`), `run()`
+  refuses to save on another one, and `same()` tells a real "not found" from a read that failed. After photos are prepared a new request takes the connection of its lock,
+  as a slow preparation may outlive an idle connection.
+- A refusal given inside a broken transaction is answered `save`: what could not be read is no reason.
+- Error 1317 is in the list (MySQL's answer where MariaDB says 1927).
+- The HTTP tests use `tests/e2e_journey_mu.php`, which can already cut a connection.
+- `tests/unit/WholeSaveUseTest.php` checks that nothing of the leave module opens a transaction by itself.
+
+**The lab:** 49 ways of saving, 2,672 tries. On 3.31.226 (`bee5ee4`) 848 of them were wrong; now none is.
+
+**The review** (read-only, nine findings, no path missed). All fixed:
+1. The Audit Log said "nothing was kept" also when only the answer to COMMIT was lost. It is silent when the leave was found, and says "it may have been saved" when nobody knows.
+2. The files of a leave could be deleted when the database stayed down right after COMMIT. They are kept until it is known.
+3. Withdrawing skipped the release of the days when the balance could not be read. It is refused.
+4. Slow photos on a host with a short idle limit: see above.
+5. to 8. The lab accepted WordPress's own error page and any wrong reason, did not test the reads of the two handlers, and left three users behind. HR now reads "could not commit" also
+   when a step had given its own reason.
+9. This section, and two exceptions in the changelog.
+
+**Accepted:** a decision whose COMMIT was done but whose answer was lost says "not saved", and its message is not sent. While the database stays down people get WordPress's own error page.

@@ -25,6 +25,8 @@ final class Lab
         global $wpdb;
         $this->o = new EWS_Manager_V31_1();
         $this->side = new mysqli(DB_HOST, DB_USER, DB_PASSWORD, DB_NAME);
+        $this->side->set_charset($wpdb->charset ?: 'utf8mb4');
+        $this->side->query("SET SESSION sql_mode=''");
         foreach ($tables as $t) if ($wpdb->get_var("SHOW TABLES LIKE '{$wpdb->prefix}ews_$t'")) $this->tables[] = $wpdb->prefix . 'ews_' . $t;
         add_filter('query', [$this, 'watch'], 10);
         remove_all_filters('wp_redirect');
@@ -126,7 +128,7 @@ final class Lab
         global $wpdb, $wp_current_filter;
         $hooks = [];
         foreach (['query', 'gettext', 'shutdown'] as $h) $hooks[$h] = isset($GLOBALS['wp_filter'][$h]) ? array_sum(array_map('count', $GLOBALS['wp_filter'][$h]->callbacks)) : 0;
-        return json_encode([$wpdb->__get('reconnect_retries'), $wpdb->suppress_errors, $wpdb->show_errors, error_reporting(), $wp_current_filter, $hooks['query'], $hooks['gettext'], $wpdb->get_var('SELECT 7'), $wpdb->get_var('SELECT @@in_transaction')]);
+        return json_encode([$wpdb->__get('reconnect_retries'), $wpdb->suppress_errors, $wpdb->show_errors, error_reporting(), $wp_current_filter, $hooks['query'], $hooks['gettext'], $wpdb->get_var('SELECT 7'), $wpdb->get_var('SELECT @@in_transaction') ?? $wpdb->get_var('SELECT COUNT(*) FROM information_schema.innodb_trx WHERE trx_mysql_thread_id=CONNECTION_ID()')]);
     }
 
     /** Stopping in the filter of the redirect leaves its name, which a real request does not live to see. */
@@ -186,7 +188,8 @@ final class Lab
             $r['tries']++;
             $state = $x['print'] === $printed ? 'before' : ($x['print'] === $good['print'] ? 'after' : 'BETWEEN');
             $said = $x['answer'] === $good['answer'];
-            $fine = $state !== 'BETWEEN' && $x['wp'] === $wp && $x['files'] === ($state === 'after' ? $files : 0) && strpos($x['answer'], 'DB-ERROR') === false;
+            $fine = $state !== 'BETWEEN' && $x['wp'] === $wp && $x['files'] === ($state === 'after' ? $files : 0) && !preg_match('/Error (re|es)/', $x['answer']);   // WordPress's own page about the database
+            if ($n > $begin && !$said) $fine = $fine && preg_match('/_error=save$|^\'(save ?|error|Could not commit the leave record\.)\'$|"failed":1/', $x['answer']);   // nothing else is a true answer
             if ($f === 'answer') $fine = $fine && $state === 'after' && ($said || !$asks);   // a decision whose COMMIT got no answer says "not saved" (accepted, §4)
             else $fine = $fine && $said === ($state === 'after');
             if (!$fine) $r['bad'][] = [$n, $f, $state, substr($x['answer'], -90), $x['files'], $x['wp'] === $wp ? '' : substr($x['wp'], 0, 120), substr(preg_replace('/\s+/', ' ', $this->sql[$n] ?? ''), 0, 90)];
@@ -384,6 +387,8 @@ try {
     $side->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ews\\_%'");
     foreach ($SAVED['o'] as $r) $side->query("INSERT INTO {$wpdb->options} (option_name,option_value,autoload) VALUES ('" . implode("','", array_map([$side, 'real_escape_string'], $r)) . "')");
     wp_cache_flush();
+    require_once ABSPATH . 'wp-admin/includes/user.php';
+    foreach (['atomic0', 'atomic1', 'atomic2'] as $l) if ($u = username_exists($l)) wp_delete_user($u);
 }
 echo "LAB DONE\n";
 flush();
