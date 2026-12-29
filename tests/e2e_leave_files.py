@@ -245,6 +245,20 @@ check('another employee cannot add to it', multipart(other, {'action': 'ews_leav
 third = int(files_of(L1)[-1]['id'])
 key3 = files_of(L1)[-1]['file_key']
 check('the employee removes one before anyone decided', remove(third).get('lf_done') == 'removed' and len(files_of(L1)) == 2)
+# The connection lost while a file is saved or removed (3.31.227, docs/tasks/leave-atomic.md): the rows and the files on disk stay as they were.
+JR = php("echo WPMU_PLUGIN_DIR;") + '/ews-e2e-journey.php'
+shutil.copy(os.path.join(HERE, 'e2e_journey_mu.php'), JR)
+disk = sorted(os.listdir(DIR))
+for where in ('ews_leave_files` (', 'COMMIT'):
+    php("update_option('ews_e2e_jr',['cut'=>'%s']);" % where)
+    lost = add(L1, [('leave_files[]', 'scan.png', 'image/png', PNG)])
+    php("delete_option('ews_e2e_jr');")
+    check('the connection lost at %s: the file is not added, nor left on disk' % where, lost.get('lf_error') == 'save' and len(files_of(L1)) == 2 and sorted(os.listdir(DIR)) == disk, (lost, os.listdir(DIR), disk))
+php("update_option('ews_e2e_jr',['cut'=>'COMMIT']);")
+lost = remove(int(files_of(L1)[-1]['id']))
+php("delete_option('ews_e2e_jr');")
+check('the connection lost while one is removed: it is still there, and its file', lost.get('lf_error') == 'save' and len(files_of(L1)) == 2 and sorted(os.listdir(DIR)) == disk, (lost, os.listdir(DIR), disk))
+os.remove(JR)
 check('...its row stays (deleted by the employee), the file is gone', q("SELECT deleted_why FROM {p}ews_leave_files WHERE id=%d" % third)[0]['deleted_why'] == 'employee' and not os.path.isfile(os.path.join(DIR, key3)))
 check('another employee cannot remove one', other.post('ews_leave_file_remove', file_id=int(files_of(L1)[0]['id']), _wpnonce=nonce_as(other, 'lfother', 'ews_leave_file_remove_%d' % int(files_of(L1)[0]['id'])))[1].get('lf_error') == 'access')
 decide(m1, L1)

@@ -4,7 +4,7 @@ namespace WorkforceOne\Leave;
 use WorkforceOne\Leave\Data\LeaveHolidayStore;
 use WorkforceOne\Platform\AuditLog;
 use WorkforceOne\Platform\Clock;
-use WorkforceOne\Platform\Transaction;
+use WorkforceOne\Platform\WholeSave;
 
 if (!defined('ABSPATH')) exit;
 
@@ -19,18 +19,18 @@ final class HolidayRefundService
     private $store;
     /** @var HolidayRefundPorts */
     private $site;
-    /** @var Transaction */
-    private $tx;
+    /** @var WholeSave */
+    private $save;
     /** @var AuditLog */
     private $audit;
     /** @var Clock */
     private $clock;
 
-    public function __construct(LeaveHolidayStore $store, HolidayRefundPorts $site, Transaction $tx, AuditLog $audit, Clock $clock)
+    public function __construct(LeaveHolidayStore $store, HolidayRefundPorts $site, WholeSave $save, AuditLog $audit, Clock $clock)
     {
         $this->store = $store;
         $this->site = $site;
-        $this->tx = $tx;
+        $this->save = $save;
         $this->audit = $audit;
         $this->clock = $clock;
     }
@@ -75,16 +75,15 @@ final class HolidayRefundService
         $out = ['days' => 0, 'leaves' => 0, 'failed' => 0, 'busy' => 0];
         foreach ($ids as $id) {
             $id = (int) $id;
+            $on = $this->save->connection();
             $r = $this->store->leaves([$id])[0] ?? null;
             $emp = $r ? $this->site->employee((int) $r->employee_id) : null;
             if (!$r || !$emp) { $out['failed']++; continue; }
             $done = [];
-            $res = $this->site->withEmployeeLock((int) $r->employee_id, function () use ($id, $emp, &$done) {
-                if (!$this->tx->begin()) return 'save';
-                $res = $this->restoreLocked($id, $emp, $this->clock->now(), $done);
-                if ($res !== true) { $this->tx->rollback(); return $res; }
-                if (!$this->tx->commit()) { $this->tx->rollback(); return 'save'; }
-                return true;
+            $res = $this->site->withEmployeeLock((int) $r->employee_id, function () use ($id, $emp, $on, &$done) {
+                return $this->save->run(function () use ($id, $emp, &$done) {
+                    return $this->restoreLocked($id, $emp, $this->clock->now(), $done);
+                }, null, $on);
             });
             if ($res === 'busy') $out['busy']++;
             if ($res !== true || !$done) { $out['failed']++; continue; }

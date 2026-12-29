@@ -391,11 +391,11 @@ for title, row, setup, when, taken in (
     rules(*row)
     if taken:
         away(six[0], 0, 0)
-    php("delete_transient('ews_leave_limits_lost'); $wpdb->query(\"DELETE FROM {$p}ews_audit_log WHERE action='leave_limits_connection_lost'\");")
+    php("delete_transient('ews_connection_lost'); $wpdb->query(\"DELETE FROM {$p}ews_audit_log WHERE action='connection_lost'\");")
     out = php(GATE % P[six[0]]['id'] + setup + KILL % when + SAVE % '' + " $f('leave_limit_lost_audit');")
     left = q("SELECT id FROM {p}ews_leave_requests")
     check('the connection lost %s: refused, nothing kept, and logged' % title, out.endswith('save') and len(left) == taken and float(q("SELECT SUM(pending) s FROM {p}ews_leave_balances")[0]['s'] or 0) == 0
-          and len(q("SELECT id FROM {p}ews_audit_log WHERE action='leave_limits_connection_lost'")) == 1, (out, left))
+          and len(q("SELECT id FROM {p}ews_audit_log WHERE action='connection_lost'")) == 1, (out, left))
 clear()
 rules()
 away(six[0], 0, 0)

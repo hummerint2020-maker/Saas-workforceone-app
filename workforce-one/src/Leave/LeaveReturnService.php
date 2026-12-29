@@ -4,7 +4,7 @@ namespace WorkforceOne\Leave;
 use WorkforceOne\Leave\Data\LeaveReturnStore;
 use WorkforceOne\Platform\AuditLog;
 use WorkforceOne\Platform\Clock;
-use WorkforceOne\Platform\Transaction;
+use WorkforceOne\Platform\WholeSave;
 use WorkforceOne\Schedule\ScheduleDayService;
 
 if (!defined('ABSPATH')) exit;
@@ -30,19 +30,19 @@ final class LeaveReturnService
     private $site;
     /** @var ScheduleDayService */
     private $days;
-    /** @var Transaction */
-    private $tx;
+    /** @var WholeSave */
+    private $save;
     /** @var AuditLog */
     private $audit;
     /** @var Clock */
     private $clock;
 
-    public function __construct(LeaveReturnStore $store, LeaveReturnPorts $site, ScheduleDayService $days, Transaction $tx, AuditLog $audit, Clock $clock)
+    public function __construct(LeaveReturnStore $store, LeaveReturnPorts $site, ScheduleDayService $days, WholeSave $save, AuditLog $audit, Clock $clock)
     {
         $this->store = $store;
         $this->site = $site;
         $this->days = $days;
-        $this->tx = $tx;
+        $this->save = $save;
         $this->audit = $audit;
         $this->clock = $clock;
     }
@@ -367,17 +367,18 @@ final class LeaveReturnService
      */
     public function withdrawCancellation(int $id, int $employeeId)
     {
-        if (!$this->tx->begin()) return 'save';
-        $ok = $this->store->withdrawCancellation($id, $employeeId);
-        if ($ok !== 1) { $this->tx->rollback(); return $ok === false ? 'save' : 'done'; }
-        $closed = $this->site->closeWithdrawnApproval($id);
-        if ($closed !== true) {
-            $this->tx->rollback();
-            if ($closed !== false) return 'done';   // 'moved': decided meanwhile
-            return $this->site->approvalDecided($id) ? 'done' : 'save';
-        }
-        if ($this->site->returnOn() && !$this->closeChange($id, 'Withdrawn')) { $this->tx->rollback(); return 'save'; }   // 3.31.161
-        if (!$this->tx->commit()) { $this->tx->rollback(); return 'save'; }
+        $refused = false;
+        $done = $this->save->run(function () use ($id, $employeeId, &$refused) {
+            $ok = $this->store->withdrawCancellation($id, $employeeId);
+            if ($ok !== 1) return $ok === false ? 'save' : 'done';
+            $closed = $this->site->closeWithdrawnApproval($id);
+            if ($closed !== true) {
+                $refused = $closed === false;
+                return $refused ? 'save' : 'done';   // 'moved': decided meanwhile
+            }
+            return $this->site->returnOn() && !$this->closeChange($id, 'Withdrawn') ? 'save' : true;   // 3.31.161
+        });
+        if ($done !== true) return $refused && $this->site->approvalDecided($id) ? 'done' : $done;
         $this->audit->record('leave_cancellation_withdrawn', 'leave_request', $id, 'cancellation withdrawn');
         return true;
     }
@@ -393,13 +394,12 @@ final class LeaveReturnService
         $outcome = null;
         $closedRound = false;
         $result = $this->site->withEmployeeLock((int) $emp->id, function () use ($id, $emp, $back, $reason, $now, $expFrom, $expDays, &$applied, &$outcome, &$closedRound) {
-            if (!$this->tx->begin()) return 'save';
-            $res = $this->recordLocked($id, $emp, $back, $reason, $now, $expFrom, $expDays, $closedRound);
-            $outcome = $res['outcome'];   // both kept even when the commit fails, as before
-            $applied = $res['applied'];
-            if ($res['result'] !== true) { $this->tx->rollback(); return $res['result']; }
-            if (!$this->tx->commit()) { $this->tx->rollback(); return 'save'; }
-            return true;
+            return $this->save->run(function () use ($id, $emp, $back, $reason, $now, $expFrom, $expDays, &$applied, &$outcome, &$closedRound) {
+                $res = $this->recordLocked($id, $emp, $back, $reason, $now, $expFrom, $expDays, $closedRound);
+                $outcome = $res['outcome'];   // both kept even when the commit fails, as before
+                $applied = $res['applied'];
+                return $res['result'];
+            }, null, $this->save->connection());
         });
         return ['result' => $result === true ? true : (string) $result, 'outcome' => $outcome, 'applied' => $applied, 'closed_round' => $closedRound];
     }
@@ -430,21 +430,22 @@ final class LeaveReturnService
      */
     public function putBackDay(int $snapId)
     {
+        $on = $this->save->connection();
         $s = $this->store->snapshot($snapId);
         if (!$s) return 'snapshot';
         if ($this->site->closedMonths((string) $s->work_date, (string) $s->work_date)) return ReturnRules::CLOSED_PAYROLL;
-        $result = $this->site->withEmployeeLock((int) $s->employee_id, function () use ($snapId, $s) {
-            if (!$this->tx->begin()) return 'save';
-            $l = $this->store->lockLeave((int) $s->leave_request_id);
-            $still = $this->store->snapshotId($snapId);
-            $cur = $this->days->day((int) $s->employee_id, (string) $s->work_date);
-            $res = true;
-            if (!$l || (string) $l->status !== 'Approved') $res = 'done';
-            elseif (!$still) $res = 'snapshot';
-            elseif ($cur && (string) $cur->status === 'Vacation') $res = 'kept';
-            elseif (!$this->days->save((int) $s->employee_id, (string) $s->work_date, 'Vacation', 'Approved leave #' . (int) $l->id, $this->site->actorId())) $res = 'save';
-            if ($res !== true) { $this->tx->rollback(); return $res; }
-            if (!$this->tx->commit()) { $this->tx->rollback(); return 'save'; }
+        $result = $this->site->withEmployeeLock((int) $s->employee_id, function () use ($snapId, $s, $on) {
+            $l = $cur = null;
+            $done = $this->save->run(function () use ($snapId, $s, &$l, &$cur) {
+                $l = $this->store->lockLeave((int) $s->leave_request_id);
+                $still = $this->store->snapshotId($snapId);
+                $cur = $this->days->day((int) $s->employee_id, (string) $s->work_date);
+                if (!$l || (string) $l->status !== 'Approved') return 'done';
+                if (!$still) return 'snapshot';
+                if ($cur && (string) $cur->status === 'Vacation') return 'kept';
+                return $this->days->save((int) $s->employee_id, (string) $s->work_date, 'Vacation', 'Approved leave #' . (int) $l->id, $this->site->actorId()) ? true : 'save';
+            }, null, $on);
+            if ($done !== true) return $done;
             $this->site->weekLockRecord((int) $s->employee_id, [(string) $s->work_date], 'leave_restore', 'leave #' . (int) $l->id);
             $this->audit->record('leave_day_restored', 'leave_request', (int) $l->id, (string) $s->work_date . ': ' . ($cur ? (string) $cur->status : 'no schedule') . ' → Vacation');
             return true;

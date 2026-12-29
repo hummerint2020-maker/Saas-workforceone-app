@@ -1,36 +1,7 @@
 {
  "_about": "What this release changes on purpose (tests/golden/run.py; owner decision 2026-10-27): the pages (by their pages.json url and options) that may differ from the base, the exact text it adds to every page (everywhere), the action traces (by key, with the reason) whose SQL, return or rows may differ, and the hook / admin-post / shortcode / REST names it adds. Everything else must stay the same. Empty for a move-only release; emptied again by the next release.",
- "release": "3.31.226",
- "pages": [
-  {
-   "url": "/wp-admin/admin.php?page=ews31-features",
-   "user": "admin",
-   "reason": "Leave limits and closed days (3.31.226, docs/tasks/leave-limit.md): its card on the Features page"
-  },
-  {
-   "url": "/wp-admin/admin.php?page=ews31-features",
-   "user": "admin",
-   "options": {
-    "ews_feature_week_lock": 1
-   },
-   "reason": "Leave limits and closed days (3.31.226, docs/tasks/leave-limit.md): its card on the Features page"
-  },
-  {
-   "url": "/wp-admin/admin.php?page=ews31-features",
-   "user": "admin",
-   "options": {
-    "ews_feature_features_tabs": 1
-   },
-   "reason": "Leave limits and closed days (3.31.226, docs/tasks/leave-limit.md): its card on the Features page"
-  }
- ],
- "actions": {
-  "features:_rows:options": "Leave limits and closed days (3.31.226, docs/tasks/leave-limit.md): its section and option in the list, never written while off"
- },
- "hooks_added": [
-  "admin_post_ews_leave_days",
-  "admin_post_ews_leave_limit_delete",
-  "admin_post_ews_leave_limit_save",
-  "admin_post_ews_leave_limits_rows"
- ]
+ "release": "3.31.227",
+ "pages": [],
+ "actions": {},
+ "hooks_added": []
 }

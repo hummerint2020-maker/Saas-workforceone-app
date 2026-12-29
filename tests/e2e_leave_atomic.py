@@ -1,0 +1,104 @@
+"""A leave is saved whole or not at all (3.31.227, docs/tasks/leave-atomic.md), on a real site.
+
+Pins: tests/leave_atomic_lab.php (every way of saving a leave, a fault at every statement, limits off and on, with files and approvals): the tables are as
+before or as after, never between, and the answer says which; the holder alone (one save inside another, the request ending inside the work, an error in it,
+another connection, a site's own database class, a class that only watches the queries); over HTTP, the person gets the usual "could not be saved" and
+can send it again, an approver too, and the Audit Log says it once a day.
+
+Usage: WP_CLI="wp --path=/path/to/wp" python3 tests/e2e_leave_atomic.py <state-dir>
+Needs tests/e2e_setup.php users (admin/admin, emp1/emp1pass) at http://127.0.0.1:8080. The leave data of the site is put back.
+"""
+import json, os, re, shutil, subprocess, sys, tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from e2e_support import HERE, S, WP, Session, check, d, in_year, php, q, results, wp  # noqa: E402
+
+# ------------------------------------------------------------------ the lab
+with tempfile.TemporaryFile() as out:   # a file, not a pipe: it ends by killing itself
+    subprocess.run(WP + ['eval-file', os.path.join(HERE, 'leave_atomic_lab.php')], stdout=out, stderr=subprocess.DEVNULL, env={**os.environ, 'S': S}, timeout=900)
+    out.seek(0)
+    lines = out.read().decode('utf-8', 'replace').splitlines()
+lab = [json.loads(x) for x in lines if x.startswith('{')]
+check('the lab ran to its end', 'LAB DONE' in lines and len(lab) == 49 and not [x for x in lines if 'LAB ERROR' in x or 'LAB STOPPED' in x], [x[:300] for x in lines if not x.startswith('{')][:4])
+for r in lab:
+    fine = not r['failures'] and r['changed'] and r['starts'] == 1 and not r['ddl'] and r['files'] and r['wp'] is True
+    check('%s: %d tries, all of it or nothing' % (r['name'], r['tries']), fine, {k: r[k] for k in ('failures', 'bad', 'changed', 'starts', 'ddl', 'files', 'wp', 'answer')})
+print('(%d tries)' % sum(r['tries'] for r in lab))
+
+# ------------------------------------------------------------------ the holder alone
+T = "$wpdb->query(\"CREATE TABLE IF NOT EXISTS {$p}ews_e2e_whole (a INT) ENGINE=InnoDB\"); $wpdb->query(\"DELETE FROM {$p}ews_e2e_whole\"); $add=function($n)use($wpdb,$p){return $wpdb->query(\"INSERT INTO {$p}ews_e2e_whole VALUES ($n)\");}; $all=function()use($wpdb,$p){return implode(',',$wpdb->get_col(\"SELECT a FROM {$p}ews_e2e_whole ORDER BY a\"));}; $lost=0; $w=new WorkforceOne\\Platform\\Data\\WordPressWholeSave($wpdb,function()use(&$lost){$lost++;}); $wpdb->suppress_errors(true); $kill=function()use(&$wpdb){$k=new mysqli(DB_HOST,DB_USER,DB_PASSWORD,DB_NAME);$k->query('KILL '.mysqli_thread_id($wpdb->dbh));usleep(300000);};"
+ROWS = "SELECT COUNT(*) n FROM {p}ews_e2e_whole"
+check('one save inside another: refused inside, nothing of either is kept', php(T + "$r=$w->run(function()use($w,$add){$add(1);$w->run(function()use($add){$add(2);return 'no';});$add(3);return true;}); echo json_encode([$r,$all()]);") == '["save",""]')
+check('and kept together', php(T + "$r=$w->run(function()use($w,$add){$add(1);return $w->run(function()use($add){$add(2);return true;});}); echo json_encode([$r,$all()]);") == '[true,"1,2"]')
+php(T + "add_action('shutdown',function()use($add){$add(9);}); $w->run(function()use($add){$add(1);exit;});")
+check('the request ends inside the work: nothing of it is kept, and what runs at the end is', [r['a'] for r in q('SELECT a FROM {p}ews_e2e_whole')] == ['9'], q('SELECT a FROM {p}ews_e2e_whole'))
+check('an error inside the work goes on, and nothing is kept', php(T + "try{$w->run(function()use($add){$add(1);throw new LogicException('x');});}catch(LogicException $e){echo json_encode([$e->getMessage(),$all(),$wpdb->reconnect_retries,has_filter('query',[$w,'beforeStatement']),$lost]);}") == '["x","",5,false,0]')
+check('read on one connection, saved on another: refused', php(T + "$on=$w->connection();$kill();$wpdb->get_var('SELECT 1');$r=$w->run(function()use($add){$add(1);return true;},null,$on); echo json_encode([$r,$all(),$w->same($on),$w->lost(),$lost]);") == '["save","",false,true,1]')
+check('a read whose connection was lost is not an answer', php(T + "$on=$w->connection();$a=$w->same($on);$wpdb->query('KILL CONNECTION_ID()'); echo json_encode([$a,$w->same($on)]);") == '[true,false]')
+check('COMMIT done and its answer lost, nobody can be asked: "not saved", and the files are kept', php(T + "add_filter('query',function($s)use($wpdb,$kill){static $x=0;if($s==='COMMIT'&&!$x++){mysqli_query($wpdb->dbh,'COMMIT');$kill();}return $s;}); $r=$w->run(function()use($add){$add(1);return true;},function()use($wpdb){return $wpdb->get_var('SELECT a FROM no_such_table');}); echo json_encode([$r,$w->uncertain(),$all()]);") == '["save",true,"1"]')
+OWN = "$GLOBALS['old']=$wpdb; class E2E_Own extends wpdb { %s } $wpdb=new E2E_Own(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST);$wpdb->set_prefix($p);"
+log = "$sql=[];add_filter('query',function($s)use(&$sql){$sql[]=substr($s,0,6);return $s;});"
+check("a site's own way of connecting is left alone: the same statements, nothing held", php(OWN % 'public function check_connection($b=true){return parent::check_connection($b);}' + T + log + "$h=0;$r=$w->run(function()use($add,$wpdb,&$h){$h=$wpdb->reconnect_retries;return $add(1)===1;}); echo json_encode([$r,$w->connection(),$h,array_slice($sql,-3)]);") == '[true,null,5,["START ","INSERT","COMMIT"]]')
+check('a class that only watches the queries is held', php(OWN % 'public function query($q){return parent::query($q);}' + T + "$h=0;$r=$w->run(function()use($add,$wpdb,&$h,$kill){$h=$wpdb->reconnect_retries;$add(1);$kill();$add(2);return true;}); echo json_encode([$r,$w->connection()!==null,$h,$all()]);") == '["save",true,0,""]')
+php("$wpdb->query(\"DROP TABLE {$p}ews_e2e_whole\");")
+
+# ------------------------------------------------------------------ over HTTP
+wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
+SAVED = os.path.join(S, 'leave_atomic_saved.ser')
+TABLES = "['ews_leave_requests','ews_leave_balances','ews_leave_schedule_snapshots','ews_approval_requests','ews_approval_steps','ews_schedule','ews_approval_workflows','ews_approval_workflow_steps']"
+php("$x=[];foreach(%s as $t)$x[$t]=$wpdb->get_results(\"SELECT * FROM {$p}$t\",ARRAY_A);file_put_contents('%s',serialize(['t'=>$x,'o'=>$wpdb->get_results(\"SELECT option_name,option_value,autoload FROM {$wpdb->options} WHERE option_name LIKE 'ews\\\\_%%'\",ARRAY_A)]));" % (TABLES, SAVED))
+MU = php("wp_mkdir_p(WPMU_PLUGIN_DIR);echo WPMU_PLUGIN_DIR;") + '/ews-e2e-journey.php'
+shutil.copy(os.path.join(HERE, 'e2e_journey_mu.php'), MU)   # cuts the connection before the query with a text
+ERR = php("echo WP_CONTENT_DIR;") + '/db-error.php'
+open(ERR, 'w').write('<?php echo "THE DATABASE ERROR PAGE";')
+TYPE = int(php("""foreach(['ews_leave_requests','ews_leave_balances','ews_leave_schedule_snapshots','ews_approval_requests','ews_approval_steps','ews_schedule'] as $t)$wpdb->query("DELETE FROM {$p}$t");
+    foreach(['ews_feature_leave_limits','ews_feature_leave_files','ews_feature_leave_return'] as $o)delete_option($o); update_option('ews_feature_my_approvals',1,false);update_option('ews_feature_my_requests_leave',1,false);update_option('ews_working_days',[0,1,2,3,4,5,6],false);
+    delete_transient('ews_connection_lost'); $wpdb->query("DELETE FROM {$p}ews_audit_log WHERE action='connection_lost'");
+    $w=(int)$wpdb->get_var("SELECT id FROM {$p}ews_approval_workflows WHERE workflow_key='vacation'"); $wpdb->query("DELETE FROM {$p}ews_approval_workflow_steps WHERE workflow_id=$w"); $wpdb->update($p.'ews_approval_workflows',['approval_mode'=>'LEVEL_1','active'=>1],['id'=>$w]);
+    $wpdb->insert($p.'ews_approval_workflow_steps',['workflow_id'=>$w,'step_order'=>1,'step_type'=>'APPROVAL','resolver_type'=>'SPECIFIC_USER','resolver_value'=>'1','required'=>1,'active'=>1]);
+    $id=(int)$wpdb->get_var("SELECT id FROM {$p}ews_leave_types WHERE name='Annual Leave'"); $wpdb->update($p.'ews_leave_types',['active'=>1,'deduct_balance'=>1,'annual_entitlement'=>200,'kind'=>'planned','after_days'=>0],['id'=>$id]); echo $id;""").splitlines()[-1])
+emp, adm = Session('emp1', 'emp1pass'), Session('admin', 'admin')
+A = in_year(20, 2)
+
+
+def cut(text):
+    php("update_option('ews_e2e_jr',%s);" % ("['cut'=>'%s']" % text if text else '[]'))
+
+
+def ask():
+    n = emp.nonce('ews_vacation_request_create', 'requests')
+    return emp.post('ews_vacation_request_create', _wpnonce=n, ews_return='requests', leave_type_id=TYPE, start_date=d(A), end_date=d(A + 1), reason='')
+
+
+def world():
+    return php("echo json_encode([(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$p}ews_leave_requests\"),(float)$wpdb->get_var(\"SELECT SUM(pending) FROM {$p}ews_leave_balances\"),(float)$wpdb->get_var(\"SELECT SUM(used) FROM {$p}ews_leave_balances\"),(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$p}ews_approval_requests\"),(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$p}ews_schedule WHERE status='Vacation'\")]);")
+
+
+try:
+    for where in ('INSERT INTO `wp_ews_approval_requests`'.replace('wp_', php('echo $p;')), 'COMMIT', 'SET pending=pending+'):
+        cut(where)
+        st, qs, body = ask()
+        cut('')
+        check('a request, the connection lost at %s: back to the page, not saved' % where[:30], st == 302 and qs.get('leave_error') == 'save' and 'DATABASE ERROR' not in body and world() == '[0,0,0,0,0]', (st, qs, body[:200], world()))
+    page = emp.req('/app/?ews_view=requests&leave_error=save')[1]
+    check('the audit log says it once', len(q("SELECT id FROM {p}ews_audit_log WHERE action='connection_lost'")) == 1)
+    st, qs, _ = ask()
+    check('sent again, it is saved with its approval and its days', 'leave_sent' in qs and world() == '[1,2,0,1,0]', (qs, world()))
+    lid = int(q('SELECT id FROM {p}ews_leave_requests')[0]['id'])
+    for where, last in (('SET pending=GREATEST', False), ('', True)):
+        form = [f for f in re.findall(r'<form.*?</form>', adm.req('/app/?ews_view=approvals')[1], re.S) if 'name="request_id" value="%d"' % lid in f][0]
+        cut(where)
+        st, qs, body = adm.post('ews_vacation_request_respond', _wpnonce=re.search(r'name="_wpnonce" value="([^"]+)"', form).group(1), request_id=lid, approval_step=0, decision='approve', ews_return='approvals')
+        cut('')
+        if last:
+            check('approved again, all of it is there', st == 302 and world() == '[1,0,2,1,2]' and q('SELECT status FROM {p}ews_leave_requests')[0]['status'] == 'Approved', (qs, world()))
+        else:
+            check('an approval, the connection lost: the leave waits as it was', st == 302 and 'save' in qs.values() and world() == '[1,2,0,1,0]' and q('SELECT status FROM {p}ews_leave_requests')[0]['status'] == 'Pending' and q('SELECT status FROM {p}ews_approval_steps')[0]['status'] == 'PENDING', (st, qs, world()))
+finally:
+    for f in (MU, ERR):
+        os.remove(f)
+    php("""$s=unserialize(file_get_contents('%s')); foreach($s['t'] as $t=>$rows){$wpdb->query("DELETE FROM {$p}$t");foreach($rows as $r)$wpdb->insert($p.$t,$r);}
+        $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ews\\\\_%%'");foreach($s['o'] as $o)$wpdb->insert($wpdb->options,$o);wp_cache_flush();delete_transient('ews_connection_lost');""" % SAVED)
+
+print(f"{sum(results)} / {len(results)}")
+sys.exit(0 if all(results) else 1)

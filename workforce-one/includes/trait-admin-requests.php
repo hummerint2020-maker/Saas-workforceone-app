@@ -464,28 +464,31 @@ trait EWS_Admin_Requests_Trait {
      */
     private function legacy_vacation_admin_decide($id,$decision){
         global $wpdb;
+        $on=$this->services()->wholeSave()->connection();
         $table=$wpdb->prefix.'ews_vacation_requests';
         $r=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d AND status='Pending' LIMIT 1",$table,$id));
         if(!$r)return Hub::ERROR;
         $emp=$this->people_employee((int)$r->employee_id);
         $approve=$decision==='approve';
         $now=current_time('mysql');$uid=get_current_user_id();
-        $written=[];
-        if($wpdb->query('START TRANSACTION')===false)return Hub::ERROR;
-        $ok=$wpdb->update($table,['status'=>$approve?'Approved':'Rejected','reviewed_by'=>$uid,'reviewed_at'=>$now],['id'=>$id,'status'=>'Pending'],['%s','%d','%s'],['%d','%s'])===1;
-        if($ok && $approve && $emp){
-            $note='Approved legacy vacation request #'.$id;
-            for($ts=strtotime($r->start_date);$ok && $ts<=strtotime($r->end_date);$ts=strtotime('+1 day',$ts)){
-                $date=gmdate('Y-m-d',$ts);
-                if(!$this->is_working_day($date))continue;
-                $existing=$this->schedule_for_employee_date((int)$emp->id,$date);$written[]=$date;
-                $ok=($existing
-                    ?$wpdb->update($this->schedule,['status'=>'Vacation','note'=>$note,'updated_by'=>$uid,'updated_at'=>$now],['id'=>$existing->id])
-                    :$wpdb->insert($this->schedule,['employee_id'=>(int)$emp->id,'work_date'=>$date,'status'=>'Vacation','note'=>$note,'updated_by'=>$uid,'updated_at'=>$now],['%d','%s','%s','%s','%d','%s']))!==false;
+        $saved=$this->services()->wholeSave()->run(function()use($wpdb,$table,$approve,$uid,$now,$id,$emp,$r){
+            $written=[];
+            $ok=$wpdb->update($table,['status'=>$approve?'Approved':'Rejected','reviewed_by'=>$uid,'reviewed_at'=>$now],['id'=>$id,'status'=>'Pending'],['%s','%d','%s'],['%d','%s'])===1;
+            if($ok && $approve && $emp){
+                $note='Approved legacy vacation request #'.$id;
+                for($ts=strtotime($r->start_date);$ok && $ts<=strtotime($r->end_date);$ts=strtotime('+1 day',$ts)){
+                    $date=gmdate('Y-m-d',$ts);
+                    if(!$this->is_working_day($date))continue;
+                    $existing=$this->schedule_for_employee_date((int)$emp->id,$date);$written[]=$date;
+                    $ok=($existing
+                        ?$wpdb->update($this->schedule,['status'=>'Vacation','note'=>$note,'updated_by'=>$uid,'updated_at'=>$now],['id'=>$existing->id])
+                        :$wpdb->insert($this->schedule,['employee_id'=>(int)$emp->id,'work_date'=>$date,'status'=>'Vacation','note'=>$note,'updated_by'=>$uid,'updated_at'=>$now],['%d','%s','%s','%s','%d','%s']))!==false;
+                }
             }
-        }
-        if($ok && $approve && $emp)$this->week_lock_record_request((int)$emp->id,$written,'leave','legacy vacation #'.(int)$id);   // week lock (3.31.121)
-        if(!$ok || $wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');return Hub::ERROR;}
+            if($ok && $approve && $emp)$this->week_lock_record_request((int)$emp->id,$written,'leave','legacy vacation #'.(int)$id);   // week lock (3.31.121)
+            return $ok;
+        },null,$on);
+        if($saved!==true)return Hub::ERROR;
         if($emp && $emp->wp_user_id)$this->notify((int)$emp->wp_user_id,'vacation',$approve?__('Vacation Approved','workforce-one'):__('Vacation Rejected','workforce-one'),$approve?__('Your vacation request has been approved.','workforce-one'):__('Your vacation request has been rejected.','workforce-one'),['entity_id'=>$id,'push'=>false]);
         return Hub::outcome($decision);
     }

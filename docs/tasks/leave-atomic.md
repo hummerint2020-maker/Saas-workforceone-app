@@ -235,8 +235,8 @@ LEFT JOIN {p}ews_leave_requests r ON r.id=f.leave_request_id WHERE r.id IS NULL;
 5. **A network cut the server has not noticed** can keep the row locked for a while, and the retry says "busy". As today.
 6. **Old `libmysqlclient` with `mysqli.reconnect=On`** could reconnect below WordPress. Very rare, off by default; not covered.
 
-## 10. Questions for the owner
+## 10. The owner's answers (2026-12-29)
 
-1. **What should the person read when the connection is lost?** Suggestion: the message that exists today, "could not be saved, try again". No new text.
-2. **Do we look for old damage on real sites?** Suggestion: yes, as the next small release: a page for HR that only shows. No automatic repair.
-3. **Which part comes next?** Suggestion: advances and payroll first (money), then overtime and corrections, then swaps and the rest, one release each.
+1. The message: the existing one, "could not be saved, try again" (no new text).
+2. Old damage on real sites: **not looked for**. Only the fix; section 8 stays as notes.
+3. Next after leave: **advances and payroll**, then overtime and corrections, then the rest, one release each.

@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.31.227
+### A leave is saved whole or not at all (owner, 2026-12-29; docs/tasks/leave-atomic.md)
+Always on: it is not a feature but the way a leave is saved, with leave limits on or off. Nothing changes on a normal day.
+- **The request, its reserved days, its approval and its files are kept together or not at all**, also when the database connection is lost while they are
+  being saved. Until now WordPress connected again by itself and went on, so days could stay reserved without a request, or an approval without a leave, and the
+  person was told that it was sent. Now they read that it could not be saved, and can send it again.
+- **The same for every change of a leave:** HR's record, each decision (the app, wp-admin, WhatsApp), withdrawing, cancelling, back at work, a day put back, company
+  holidays given back, adding or removing a file.
+- **Something that could not be read is not taken for an answer:** a request was saved without its approval levels, or a leave was charged to another year's balance,
+  when the connection was lost just before saving.
+- The Audit Log says it once a day (`connection_lost`), so a site where it keeps happening can ask its host.
+- Not covered: a site whose database class connects in its own way (HyperDB, LudicrousDB). There it stays as it was.
+
+### Internal
+- `src/Platform/WholeSave.php`, `SaveBroken.php`, `Data/WordPressWholeSave.php`: no reconnecting inside the transaction; no extra SQL. `LeaveReturnService` and
+  `HolidayRefundService` take it instead of `Transaction`. No upgrade.
+
 ## 3.31.226
 ### Leave limits and closed days (owner, 2026-12-29; docs/tasks/leave-limit.md)
 Off by default (Features → Requests & approvals → Leave limits and closed days). Off, nothing changes. On, it does nothing until a limit or closed days are
