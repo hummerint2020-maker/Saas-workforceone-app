@@ -78,7 +78,7 @@ $refused = static function (array $problems) use ($row): void { ?>
 
     <?php if ($preview['problems']): ?>
     <h2><?php esc_html_e('Rows that cannot be added', 'workforce-one'); ?></h2>
-    <p><?php esc_html_e('You can add the others now. Then correct these rows and upload the same file again: who is in the company already is skipped.', 'workforce-one'); ?></p>
+    <p><?php $n && !$over ? esc_html_e('You can add the others now. Then correct these rows and upload the same file again: who is in the company already is skipped.', 'workforce-one') : esc_html_e('Correct these rows, then upload the file again.', 'workforce-one'); ?></p>
     <?php $refused($preview['problems']); ?>
     <?php endif; ?>
 

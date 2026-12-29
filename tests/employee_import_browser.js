@@ -18,7 +18,7 @@ const SHOTS = process.env.S || '';
   const php = code => execFileSync(wp[0], wp.slice(1).concat(['eval', 'global $wpdb;$p=$wpdb->prefix;' + code])).toString().trim();
   let ok = 0, fail = 0;
   const check = (name, cond, extra) => { if (cond) { ok++; console.log('PASS ' + name); } else { fail++; console.log('FAIL ' + name + (extra !== undefined ? '  | ' + JSON.stringify(extra) : '')); } };
-  const shot = async (page, name, full = true) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/emp-import-' + name + '.png', fullPage: full }); };
+  const shot = async (page, name, full = true) => { if (!SHOTS) return; await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(500); await page.screenshot({ path: SHOTS + '/emp-import-' + name + '.png', fullPage: full }); };
   const OPTS = "['ews_feature_employee_import','ews_feature_employee_accounts','ews_e2e_hq','ews_e2e_hq_log','ews_e2e_hq_queue','ews_license_state','ews_e2e_hq_enforce','ews_e2e_hq_start']";
   const clean = () => php(`foreach(${OPTS} as $o)delete_option($o);update_user_meta(get_user_by('login','admin')->ID,'locale','');wp_unschedule_hook('ews_license_tick');
     foreach(['ews-e2e-licensing-mu.php','ews-e2e-import-mail.php','ews-e2e-import-mail.txt','ews-e2e-rtl.php'] as $f)@unlink(WPMU_PLUGIN_DIR.'/'.$f);

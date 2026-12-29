@@ -24995,3 +24995,7 @@ msgstr ""
 #, php-format
 msgid "Leave the %d waiting and upload another file"
 msgstr ""
+
+#: templates/admin/employees-add-import.php:81
+msgid "Correct these rows, then upload the file again."
+msgstr ""

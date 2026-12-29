@@ -49,6 +49,7 @@ jobs:
           # Native API over HTTP for the test server only; a request sending X-E2E-Require-Https gets the production HTTPS rule.
           wp config set --path="$WP" WORKFORCE_ONE_API_ALLOW_HTTP "empty(\$_SERVER['HTTP_X_E2E_REQUIRE_HTTPS'])" --raw
           wp core install --path="$WP" --url=http://127.0.0.1:8080 --title=CI --admin_user=admin --admin_password=admin --admin_email=ci@example.com --skip-email
+          mkdir -p /tmp/wfo-private; wp config set --path="$WP" WFO_PRIVATE_DIR /tmp/wfo-private
           wp rewrite structure '/%postname%/' --path="$WP"
           ln -s "$GITHUB_WORKSPACE/workforce-one" "$WP/wp-content/plugins/workforce-one"
       - name: Activate plugin (schema install on MySQL)

@@ -18041,3 +18041,6 @@ msgstr "الملف اللي فات لسه ماخلصش. كمّله، أو اقف
 #, php-format
 msgid "Leave the %d waiting and upload another file"
 msgstr "سيب الـ %d المستنيين وارفع ملف تاني"
+
+msgid "Correct these rows, then upload the file again."
+msgstr "صحّح الصفوف دي، وبعدها ارفع الملف تاني."

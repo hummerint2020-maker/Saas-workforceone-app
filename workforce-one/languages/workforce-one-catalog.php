@@ -1120,6 +1120,7 @@ return [
 'Correct Sign Out time'=>['m'=>'attendance','r'=>['templates/app/correction-sheet.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Correct attendance directly'=>['m'=>'attendance','r'=>['templates/admin/corrections.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Correct directly'=>['m'=>'attendance','r'=>['templates/admin/corrections.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
+'Correct these rows, then upload the file again.'=>['m'=>'people','r'=>['templates/admin/employees-add-import.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Correct times'=>['m'=>'attendance','r'=>['templates/admin/corrections.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Corrected'=>['m'=>'attendance','r'=>['templates/app/correction-days.php'],'n'=>2,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
 'Correction'=>['m'=>'attendance','r'=>['includes/trait-corrections.php'],'n'=>1,'c'=>'','p'=>0,'j'=>0,'k'=>'ui'],
