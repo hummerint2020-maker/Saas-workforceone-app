@@ -8,6 +8,7 @@ for you", and no manager could plan another.
 - Only planning gets in: a day from today on, and never a leave. A past day, a day set to a leave or "Absent", and a day that is a leave now are left
   as they are, and the page says how many and why.
 - Everything else waits as before: employees, leave, requests, payroll, settings, shifts, the planner's Gemini box. Suspended is unchanged.
+- After midnight in an overnight shift, the shift's day can be planned while it is empty: Sign In still asks for it.
 - The bar and the Subscription page say that planning the schedule keeps working.
 - Off, observing or in full mode: nothing changes.
 

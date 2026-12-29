@@ -34,6 +34,7 @@ final class LimitedPlanTest extends TestCase
         $this->assertSame('leave', self::ask('2026-12-30', 'Office', 'attendance', 'Vacation', 'leave'));
         $this->assertSame('leave', self::ask('2026-12-30', 'Office', 'attendance', ' Leave ', null), 'a status from an old version');
         $this->assertSame('leave', self::ask('2026-12-30', 'Vacation', 'leave', 'Vacation', 'leave'), 'its note neither');
+        $this->assertSame('leave', self::ask('2026-12-30', 'Office', 'attendance', 'Vacation', 'attendance'), 'an approved leave, whatever rule the type was given');
     }
 
     public function testAbsentIsAResultNotAPlan(): void

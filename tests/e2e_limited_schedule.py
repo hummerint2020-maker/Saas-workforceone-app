@@ -22,7 +22,7 @@ TODAY, PAST, NEXT = d(0), d(-1), d(1)
 wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
 OPTS = ['ews_e2e_hq', 'ews_e2e_hq_log', 'ews_e2e_hq_queue', 'ews_license_state', 'ews_e2e_hq_enforce', 'ews_e2e_hq_start']
 KEPT = ['ews_feature_schedule_planner', 'ews_feature_planner_gemini', 'ews_planner_gemini_key', 'ews_schedule_planner', 'ews_feature_week_lock', 'ews_feature_leave_return', 'ews_feature_office_minimum',
-        'ews_presence_qr_signin', 'ews_feature_face_signin', 'ews_working_hours', 'ews_working_days', 'ews_shifts', 'ews_schedule_types_config']
+        'ews_presence_qr_signin', 'ews_feature_face_signin', 'ews_working_hours', 'ews_allow_overnight_shift', 'ews_working_days', 'ews_shifts', 'ews_schedule_types_config']
 WAS = json.loads(php("$o=[]; foreach(%s as $n){$v=get_option($n,null); $o[$n]=$v===null?null:base64_encode(serialize($v));} echo wp_json_encode($o);" % json.dumps(KEPT)).splitlines()[-1])
 
 
@@ -97,7 +97,7 @@ def week(date):
     return json.loads(php("$m=new ReflectionMethod('EWS_Manager_V31_1','week_dates_configured'); $m->setAccessible(true); echo wp_json_encode($m->invoke(new EWS_Manager_V31_1(),'%s')[0]);" % date).splitlines()[-1])
 
 
-DATES = {x: week(x) for x in (PAST, TODAY, NEXT)}
+DATES = {x: week(x) for x in (d(-2), PAST, TODAY, NEXT)}
 
 
 def grid(sess, date, changes, js=True):
@@ -143,7 +143,7 @@ def said(sess, date, qs):
     return sess.req(att(date) + '&' + urllib.parse.urlencode(qs))[1]
 
 
-WHY = 'In limited mode the schedule can be planned from today on. Past days and leave are paused.'
+WHY = 'In limited mode the schedule can be planned from today on. Past days, leave and &quot;Absent&quot; are paused.'
 MINE = "SELECT COUNT(*) AS n FROM {p}ews_time_logs WHERE employee_id=%d AND work_date='%s' AND event_type='sign_in'" % (EMP, TODAY)
 
 # ------------------------------------------------------------------ what broke: no planned day, limited, and the manager plans
@@ -187,6 +187,22 @@ qs = grid(adm, NEXT, [(EMP, 'Vacation', None), (OMAR, 'Office', None)], js=False
 check('...an unchanged leave is not counted, the next day is planned', 'grid_paused' not in qs and day(EMP, NEXT) == 'Vacation' and day(OMAR, NEXT) == 'Office', qs)
 qs = grid(adm, NEXT, [(EMP, 'Office', None), (OMAR, 'Vacation', None)], js=False)
 check('...and a leave is neither taken away nor made', qs.get('grid_paused') == '2' and day(EMP, NEXT) == 'Vacation' and day(OMAR, NEXT) == 'Office', qs)
+
+php("$wpdb->update($p.'ews_schedule',['status'=>'WFH'],['employee_id'=>%d,'work_date'=>'%s']);" % (OMAR, NEXT))
+page = said(adm, NEXT, grid(adm, NEXT, [(OMAR, 'Business Trip', 'Office'), (SAM, 'Vacation', 'Office')]))
+check('a conflict and a refused day in one save: both are told', 'another manager changed the same cell' in page and '1 change was not saved' in page and WHY in page)
+
+# ------------------------------------------------------------------ after midnight in an overnight shift: the shift is still yesterday's
+plan([(OMAR, PAST, 'WFH')])
+php("update_option('ews_allow_overnight_shift',1,false); update_option('ews_working_hours',['start'=>'23:59','end'=>'23:58'],false);")
+qs = grid(adm, PAST, [(EMP, 'WFH', None), (OMAR, 'Office', 'WFH'), (SAM, 'Vacation', None)])
+check('the running shift\'s empty day is planned; a planned one is not changed, and no leave is made', qs.get('grid_saved') == '1' and qs.get('grid_paused') == '2' and [day(x, PAST) for x in (EMP, OMAR, SAM)] == ['WFH', 'WFH', None], qs)
+qs = grid(adm, d(-2), [(EMP, 'WFH', None)])
+check('...nor the day before it', qs.get('grid_paused') == '1' and day(EMP, d(-2)) is None, qs)
+plan([(OMAR, PAST, 'WFH')])
+page, qs = do_import(adm, upload(adm, 'domain_name,work_date,status,note\nemp1,%s,WFH,\nlp.omar,%s,Office,\n' % (PAST, PAST)).get('preview', ''))
+check('...the same from a file', qs.get('imported') == '1' and day(EMP, PAST) == 'WFH' and day(OMAR, PAST) == 'WFH', qs)
+php("delete_option('ews_allow_overnight_shift'); update_option('ews_working_hours',['start'=>'00:00','end'=>'23:59'],false);")
 
 # ------------------------------------------------------------------ who may save
 plan([])
@@ -235,7 +251,7 @@ st, qs, body = sp('ews_sp_edit', rev=dr['rev'], employee=OMAR, date=D1, status='
 check('...a day of it can be changed', st == 200 and draft()['cells'][str(OMAR)][D1]['status'] == 'Business Trip', (st, body[:200]))
 rev = draft()['rev']
 st, qs, body = sp('ews_sp_edit', rev=rev, employee=OMAR, date=D1, status='Vacation')
-check('...not to a leave, and it says why', st == 409 and WHY in json.loads(body)['message']['text'] and draft()['rev'] == rev, (st, body[:200]))
+check('...not to a leave, and it says why', st == 409 and WHY.replace('&quot;', '"') in json.loads(body)['message']['text'] and draft()['rev'] == rev, (st, body[:200]))
 php("$k='ews_sp_draft_'.get_user_by('login','admin')->ID.'_%s'; $x=get_transient($k); $x['cells'][%d]['%s']['status']='Vacation'; set_transient($k,$x,3600);" % (SUN.replace('-', ''), OMAR, D1))
 st, qs, _ = sp('ews_sp_apply', rev=rev)
 check('...a leave put in the draft before the pause is not applied: nothing is', qs.get('sp_msg') == 'paused' and q("SELECT COUNT(*) AS n FROM {p}ews_schedule")[0]['n'] == '0', qs)
@@ -258,6 +274,7 @@ for a in ('ews31_att_single', 'ews31_employee_save', 'ews31_employee_archive', '
     check('still paused: %s' % a, st == 303 and qs.get('wfo_sub') == 'limited', (st, qs))
 page = adm.req('/wp-admin/admin.php?page=ews31-employees')[1]
 check('the bar says that planning keeps working', 'planning the schedule and exports keep working; other changes are paused until payment' in page)
+check('...the manager reads it in the app, an employee does not', 'planning the schedule work as usual' in mgr.req('/app/')[1] and 'Sign In / Out works as usual' in emp.req('/app/')[1])
 check('...and the Subscription page', 'planning the schedule, viewing and exports keep working' in adm.req('/wp-admin/admin.php?page=ews31-subscription')[1])
 
 # ------------------------------------------------------------------ suspended, and full

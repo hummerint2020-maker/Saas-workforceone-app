@@ -423,7 +423,7 @@ trait EWS_Schedule_Planner_Trait {
         $uid=get_current_user_id();$week=$wk['dates'][0];
         $eid=absint($_POST['employee']??0);$date=sanitize_text_field(wp_unslash($_POST['date']??''));$status=sanitize_text_field(wp_unslash($_POST['status']??''));
         if($status!==''&&!in_array($status,$this->schedule_type_names(true),true))wp_send_json(['ok'=>false,'error'=>'status'],400);
-        if($status!==''&&$this->license_plan_refusal($date,$status,null)!=='')$this->sp_done('paused',0,0,true,409);   // limited mode (3.32.5)
+        if($status!==''&&$this->license_plan_refusal($eid,$date,$status,null)!=='')$this->sp_done('paused',0,0,true,409);   // limited mode (3.32.5)
         $result=$this->ews_with_lock('sp_draft_'.$uid,function()use($uid,$week,$wk,$eid,$date,$status){
             $draft=$this->sp_draft_get($uid,$week);
             if(!$draft)return 'expired';
@@ -480,7 +480,7 @@ trait EWS_Schedule_Planner_Trait {
             foreach($cells as $days)foreach($days as $st)if(!in_array($st,$active,true))$bad++;
             if($bad)return ['code'=>'changed','n'=>$bad];
             // Limited mode (3.32.5): a leave put in the draft by hand before the pause does not go in.
-            foreach($cells as $days)foreach($days as $d=>$st)if($this->license_plan_refusal($d,$st,null)!=='')return ['code'=>'paused','n'=>0];
+            foreach($cells as $id=>$days)foreach($days as $d=>$st)if($this->license_plan_refusal((int)$id,$d,$st,null)!=='')return ['code'=>'paused','n'=>0];
             $check=PlanCheck::run($in,$cells,(array)$draft['overs']);
             $src=PlanDraft::sources($draft);
             $n=0;foreach($cells as $days)$n+=count($days);

@@ -312,7 +312,7 @@ trait EWS_Attendance_Trait {
                     $lock=$this->week_lock_refusal($date);
                     if($lock==='locked'){$locked++;continue;}
                     if(isset($held[$eid][$date])){$on_leave[]=$eid.' '.$date;continue;}
-                    if($this->license_plan_refusal($date,$status,$original)!==''){$paused++;continue;}   // limited mode plans from today on, never a leave (3.32.5); a wrong $original is a conflict below
+                    if($this->license_plan_refusal($eid,$date,$status,$original)!==''){$paused++;continue;}   // limited mode plans from today on, never a leave (3.32.5); a wrong $original is a conflict below
                     $result=$this->save_att_if_unchanged($eid,$date,$status,$original);
 
                     if(!empty($result['conflict'])){
@@ -383,7 +383,7 @@ trait EWS_Attendance_Trait {
                         $lock=$this->week_lock_refusal($date);
                         if($lock==='locked'){if($old_status!==$status)$locked++;continue;}
                         if(isset($held[$eid][$date])){if($old_status!==$status)$on_leave[]=$eid.' '.$date;continue;}   // the whole day is left alone
-                        if($this->license_plan_refusal($date,$status,$old_status)!==''){if($old_status!==$status)$paused++;continue;}   // limited mode (3.32.5)
+                        if($this->license_plan_refusal($eid,$date,$status,$old_status)!==''){if($old_status!==$status)$paused++;continue;}   // limited mode (3.32.5)
                         $id=$this->save_att($eid,$date,$status,$note);
                         if($id && $old_status!==$status){
                             $old_value=$old_status!==null?(string)$old_status:'Not Set';
@@ -468,7 +468,7 @@ trait EWS_Attendance_Trait {
                 $held=$this->leave_held_days(array_column($valid,'eid'),min($ds),max($ds));
                 $was=$this->license_plan_saved($ds);   // limited mode (3.32.5); [] otherwise
                 foreach($rows as &$x){
-                    if($x['valid']&&$this->license_plan_refusal($x['normalized_date'],$x['status'],$was[$x['eid']][$x['normalized_date']]??null)!==''){$x['valid']=false;$x['error']=$this->license_plan_text();}
+                    if($x['valid']&&$this->license_plan_refusal((int)$x['eid'],$x['normalized_date'],$x['status'],$was[$x['eid']][$x['normalized_date']]??null)!==''){$x['valid']=false;$x['error']=$this->license_plan_text();}
                     if(!$x['valid']||!isset($held[$x['eid']][$x['normalized_date']]))continue;
                     $x['valid']=false;
                     /* translators: %d: leave request number */
@@ -488,7 +488,7 @@ trait EWS_Attendance_Trait {
             $held=$valid?$this->leave_held_days(array_map('intval',array_column($valid,'eid')),min($ds),max($ds)):[];
             $saved=$this->license_plan_saved($ds);   // limited mode (3.32.5): checked again, the site may have entered it since the preview
             foreach($rows as $r){if(!$r['valid']){$bad++;continue;}if(isset($held[(int)$r['eid']][$r['normalized_date']])){$bad++;$on_leave[]=(int)$r['eid'].' '.$r['normalized_date'];continue;}if(!$this->employee_attendance_enabled((int)$r['eid'])){$bad++;continue;}if(!$this->department_scope_allows_employee((int)$r['eid'])){$bad++;continue;}
-            if($this->license_plan_refusal($r['normalized_date'],$r['status'],$saved[(int)$r['eid']][$r['normalized_date']]??null)!==''){$bad++;$paused++;continue;}
+            if($this->license_plan_refusal((int)$r['eid'],$r['normalized_date'],$r['status'],$saved[(int)$r['eid']][$r['normalized_date']]??null)!==''){$bad++;$paused++;continue;}
             // Week lock (3.31.121): checked again, the cutoff may have passed since the preview.
             $lock=$this->week_lock_refusal($r['normalized_date']);if($lock==='locked'){$bad++;$locked++;continue;}$was=$lock==='override'?$this->schedule_for_employee_date((int)$r['eid'],$r['normalized_date']):null;
             $this->save_att($r['eid'],$r['normalized_date'],$r['status'],$r['note']);$ok++;if($lock==='override'&&(!$was||(string)$was->status!==(string)$r['status']))$this->week_lock_audit_edit((int)$r['eid'],$r['normalized_date'],'import',$was?(string)$was->status:'',(string)$r['status']);}delete_transient('ews31_preview_'.$t.'_'.get_current_user_id());$this->audit('attendance_bulk_import','schedule',0,'Imported '.$ok.'; Rejected '.$bad);$this->week_lock_audit_refused($locked,'import');$this->leave_held_audit('import',$on_leave);$this->redirect(['ews_view'=>'attendance','imported'=>$ok,'rejected'=>$bad]+($on_leave?['grid_leave'=>count($on_leave)]:[])+($paused?['grid_paused'=>$paused]:[]));}

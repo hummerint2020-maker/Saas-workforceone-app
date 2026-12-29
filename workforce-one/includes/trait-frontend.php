@@ -211,7 +211,6 @@ trait EWS_Frontend_Trait {
                 /* translators: %d: number of schedule changes */
                 if($conflicts>0)$message.=' '.sprintf(_n('%d schedule change was not saved because another manager changed the same cell before you saved.','%d schedule changes were not saved because another manager changed the same cell before you saved.',$conflicts,'workforce-one'),$conflicts);
                 $message.=' '.__('To change a day of a final week, ask HR.','workforce-one');
-                if(isset($_GET['grid_paused']))$message.=' '.$this->license_plan_text();
                 return $this->ux_modal($title,$message,'error');
             }
             if(isset($_GET['grid_conflict'])){
@@ -222,7 +221,9 @@ trait EWS_Frontend_Trait {
                 /* translators: %d: number of schedule changes */
                 if($saved>0)$message.=' '.sprintf(_n('%d other change was saved successfully.','%d other changes were saved successfully.',$saved,'workforce-one'),$saved);
                 $message.=' '.__('Please refresh the Attendance page and review the latest schedule.','workforce-one');
-                if(isset($_GET['grid_paused']))$message.=' '.$this->license_plan_text();
+                $paused=absint($_GET['grid_paused']??0);   // limited mode (3.32.5)
+                /* translators: %d: number of schedule changes */
+                if($paused>0)$message.=' '.sprintf(_n('%d change was not saved','%d changes were not saved',$paused,'workforce-one'),$paused).'. '.$this->license_plan_text();
                 return $this->ux_modal(__('Schedule Conflict','workforce-one'),$message,'warning');
             }
             if(isset($_GET['grid_paused'])){

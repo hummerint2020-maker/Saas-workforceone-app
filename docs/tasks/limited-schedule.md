@@ -28,8 +28,8 @@ it is not shown in limited mode.
 The same three saves could also give a leave, correct a past day (which changes absence and pay) or mark someone absent. So in limited mode each day
 goes through `Schedule\LimitedPlan::refuses()`:
 
-- a day before today is refused;
-- a day that would become a leave, or is a leave now, is refused;
+- a day before today is refused, except the empty day of an overnight shift that still runs after midnight: Sign In asks for that day;
+- a day that would become a leave, or is a leave now, is refused ("Vacation" by its name too: it is what an approved leave writes);
 - "Absent" is refused (a result, not a plan).
 
 The other days of the same save go in. The page says how many were not saved and why. The draft of the planner goes in whole or not at all, as before.
@@ -43,6 +43,13 @@ Blocked and setup refuse all of it at the Gate, as before. Off, observing and fu
 - `tests/unit/LimitedPlanTest.php`, `tests/unit/LicensingPolicyTest.php`.
 - `tests/e2e_limited_schedule.py`: limited, no planned day, sign in refused; the manager plans; the employee signs in. Past days, leaves and "Absent"
   in each of the three saves; an employee and a manager of another department still cannot save; the paused actions; suspended.
+
+## Known
+
+- Today stays open to change until midnight: a manager can still turn today's Office into "Business Trip", as before the pause, and then the day is no
+  absence. Limiting it would also stop a real change of today's plan.
+- With the week lock on, a final week is changed only by who may edit a locked week, as before; asking HR for a change is a request, and paused.
+- HQ's email about limited mode says that sign in and out keep working; it does not name the schedule.
 
 ## Open for the owner
 
