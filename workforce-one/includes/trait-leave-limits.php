@@ -214,14 +214,14 @@ trait EWS_Leave_Limits_Trait {
         exit;
     }
 
-    /** @return array{departments:array<int,string>,types:array<int,string>,unplanned:list<string>} */
+    /** @return array{departments:array<int,string>,types:array<int,string>,offer:array<int,string>,unplanned:list<string>} offer: the types in use */
     private function leave_limit_choices(){
-        $types=[];$free=[];
+        $types=[];$free=[];$offer=[];
         foreach($this->services()->leaveLimits()->types() as $t){
             if(TypeRules::config($t)['kind']==='unplanned'){if((int)$t->active)$free[]=(string)$t->name;}
-            else $types[(int)$t->id]=(string)$t->name;
+            else{$types[(int)$t->id]=(string)$t->name;if((int)$t->active)$offer[(int)$t->id]=(string)$t->name;}
         }
-        return ['departments'=>$this->people_department_names(),'types'=>$types,'unplanned'=>$free];
+        return ['departments'=>$this->people_department_names(),'types'=>$types,'offer'=>$offer,'unplanned'=>$free];
     }
 
     /** @return array<string,mixed> */
@@ -245,6 +245,8 @@ trait EWS_Leave_Limits_Trait {
         $typed=$form && $error!==''?get_transient('ews_leave_limit_form_'.get_current_user_id()):null;
         if(is_array($typed) && $typed['kind']===$form['kind'] && (int)$typed['id']===$form['id'])$form=$typed+$form;
         if($form && $form['department']!=='' && (int)$form['department'] && !isset($c['departments'][(int)$form['department']]))$c['departments'][(int)$form['department']]=__('Archived department','workforce-one');
+        // The form offers the types in use, and the ones the row already has.
+        if($form)$c['offer']+=array_intersect_key($c['types'],array_flip($form['types']));
         $page=admin_url('admin.php?page=ews31-leaves');
         return ['ok'=>$l['ok'],'limits'=>$rows['limit'],'closed'=>$rows['closed'],'form'=>$form,'choices'=>$c,'heads'=>$l['heads'],'post_url'=>admin_url('admin-post.php'),'page_url'=>$page,'tab_url'=>add_query_arg('tab','limits',$page),
             'saved'=>isset($_GET['ll_saved'])?sanitize_key($_GET['ll_saved']):'','error'=>$error!==''?$this->leave_limit_error($error):'',

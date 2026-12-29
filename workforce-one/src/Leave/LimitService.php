@@ -294,7 +294,7 @@ final class LimitService
     public function lists(): array
     {
         $rows = $this->store->rows();
-        return ['ok' => $rows !== null, 'rows' => $rows ?? [], 'heads' => $rows ? ($this->away->heads() ?? []) : []];
+        return ['ok' => $rows !== null, 'rows' => $rows ?? [], 'heads' => $rows === null ? [] : ($this->away->heads() ?? [])];
     }
 
     /**

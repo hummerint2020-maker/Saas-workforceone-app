@@ -3,7 +3,7 @@
 
 /* The chosen days in the leave form (templates/app/leave-days.php) */
 .wfo-ll{display:grid;gap:12px}
-.wfo-ll[hidden]{display:none}
+.wfo-ll[hidden],#ews-vac-days[hidden]{display:none}
 .wfo-ll.is-busy{opacity:.6}
 .wfo-ll p{margin:0}
 .wfo-ll-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px;margin:0;padding:0;list-style:none}

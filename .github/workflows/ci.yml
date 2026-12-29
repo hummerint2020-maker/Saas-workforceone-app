@@ -242,6 +242,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_lock.py "$S"
       - name: Company holidays are not leave days
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_holidays.py "$S"
+      - name: Leave limits and closed days (off by default; a full day stops a request and names nobody; HR is asked; the approver's block; six people and one last place; a lost connection; a missing table)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_limit.py "$S"
       - name: App frame, navigation and login (employee app)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_layout.py "$S"
       - name: Appearance (theme) and the app frame's phone bar
@@ -455,6 +457,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" S="$S" node tests/occasions_browser.js
       - name: Change the leave in a browser (the day back at work or all of it, what the leave becomes, a phone)
         run: WP_CLI="wp --path=$WP" node tests/leave_change_browser.js
+      - name: Leave limits in a browser (the chosen days, the suggested days, a late answer, no internet, no JavaScript, the approver's block, Arabic, a small phone)
+        run: WP_CLI="wp --path=$WP" node tests/leave_limit_browser.js
       - name: Login page in a browser (an empty form comes back to the app; the sign-in helpers, off by default)
         run: WP_CLI="wp --path=$WP" node tests/login_assist_browser.js
       - name: Skeleton loading in a browser (off changes nothing; a slow page shows the next screen's outline, a phone, reduced motion)

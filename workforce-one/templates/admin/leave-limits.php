@@ -7,7 +7,7 @@
  * @var list<array<string,mixed>> $limits        the most people away: id, rev, rule (null: makes no sense), who (null: archived department), amount, unit, action, when, places, people, types
  * @var list<array<string,mixed>> $closed        closed days
  * @var array<string,mixed>|null $form           the row being added or changed, as typed
- * @var array{departments:array<int,string>,types:array<int,string>,unplanned:list<string>} $choices
+ * @var array{departments:array<int,string>,types:array<int,string>,offer:array<int,string>,unplanned:list<string>} $choices
  * @var array<int,int> $heads                    active people by department, 0 = the whole company
  * @var string $post_url
  * @var string $page_url
@@ -95,7 +95,7 @@ $messages = ['1' => __('Saved.', 'workforce-one'), 'same' => __('Nothing changed
             <p><input type="date" name="start_on" value="<?php echo esc_attr($form['start_on']); ?>" aria-label="<?php esc_attr_e('First day', 'workforce-one'); ?>"<?php echo $limit ? '' : ' required'; ?>> – <input type="date" name="end_on" value="<?php echo esc_attr($form['end_on']); ?>" aria-label="<?php esc_attr_e('Last day', 'workforce-one'); ?>"<?php echo $limit ? '' : ' required'; ?>> <label><input type="checkbox" name="yearly" value="1" <?php checked($form['yearly'] !== ''); ?>> <?php esc_html_e('Every year', 'workforce-one'); ?></label></p></td></tr>
         <tr><th scope="row"><?php echo esc_html($limit ? __('Leave types', 'workforce-one') : __('Still allowed', 'workforce-one')); ?></th><td>
             <?php if ($limit): ?><label><input type="radio" name="types_which" value="all" <?php checked($form['types_which'] !== 'some'); ?>> <?php esc_html_e('All planned', 'workforce-one'); ?></label><br><label><input type="radio" name="types_which" value="some" <?php checked($form['types_which'], 'some'); ?>> <?php esc_html_e('Only these, and only they are counted:', 'workforce-one'); ?></label><br><?php endif; ?>
-            <?php foreach ($choices['types'] as $id => $name): ?><label style="display:inline-block;margin:6px 14px 0 0"><input type="checkbox" name="types[]" value="<?php echo (int) $id; ?>" <?php checked(in_array((int) $id, $form['types'], true)); ?>> <?php echo esc_html($name); ?></label><?php endforeach; ?>
+            <?php foreach ($choices['offer'] as $id => $name): ?><label style="display:inline-block;margin:6px 14px 0 0"><input type="checkbox" name="types[]" value="<?php echo (int) $id; ?>" <?php checked(in_array((int) $id, $form['types'], true)); ?>> <?php echo esc_html($name); ?></label><?php endforeach; ?>
             <?php if (!$limit && $choices['unplanned']): ?><p class="description"><?php echo esc_html(sprintf(/* translators: %s: leave types */ __('Always allowed: %s.', 'workforce-one'), implode(', ', $choices['unplanned']))); ?></p><?php endif; ?></td></tr>
         <?php if ($limit): ?><tr><th scope="row"><label for="ews-ll-over"><?php esc_html_e('Over the limit', 'workforce-one'); ?></label></th><td><select id="ews-ll-over" name="over"><?php echo $overs($form['over']); // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped above ?></select><p class="description"><?php esc_html_e('HR can still record a leave over the limit from this page, after a warning; the Audit Log keeps it.', 'workforce-one'); ?></p></td></tr><?php endif; ?>
     </table>

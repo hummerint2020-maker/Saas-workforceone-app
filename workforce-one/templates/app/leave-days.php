@@ -11,7 +11,7 @@
 if (!defined('ABSPATH')) exit;
 use WorkforceOne\Ui\Icons;
 // phpcs:disable WordPress.Security.EscapeOutput -- Icons::svg() is static markup.
-$words = ['free' => __('Available', 'workforce-one'), 'full' => __('Full', 'workforce-one'), 'closed' => __('Closed', 'workforce-one')];
+$words = ['free' => __('Free', 'workforce-one'), 'full' => __('Full', 'workforce-one'), 'closed' => __('Not open', 'workforce-one')];
 $total = count($strip['days']);
 // A week is shown whole; of a longer leave only the days that stop it.
 $tiles = $total <= 7 ? $strip['days'] : array_filter($strip['days'], static function ($s) { return $s !== 'free'; });

@@ -17059,3 +17059,307 @@ msgstr "يفتح في %s"
 #, php-format
 msgid "You have approved overtime from %1$s to %2$s, and your time counts from then."
 msgstr "لديك عمل إضافي موافَق عليه من %1$s إلى %2$s، ويُحسب وقتك من بدايته."
+
+#, php-format
+msgid "%s is full: the most people away on that day has been reached. Choose other days."
+msgstr "%s مكتمل: وصل عدد الغائبين في هذا اليوم إلى الحد الأقصى. اختر أيامًا أخرى."
+
+#, php-format
+msgid "%1$s is closed for leave: %2$s, %3$s. Choose other days."
+msgstr "%1$s مقفول للإجازات: %2$s، %3$s. اختر أيامًا أخرى."
+
+#, php-format
+msgid "%s is closed for leave. Choose other days."
+msgstr "%s مقفول للإجازات. اختر أيامًا أخرى."
+
+msgid "Whole company"
+msgstr "الشركة كلها"
+
+msgid "The days changed while you were saving. Please try again."
+msgstr "تغيّرت الأيام أثناء الحفظ. حاول مرة أخرى."
+
+#, php-format
+msgid "%1$s: closed for leave (%2$s)"
+msgstr "%1$s: مقفول للإجازات (%2$s)"
+
+#, php-format
+msgid "%1$s: %2$d away, %3$d allowed (%4$s)"
+msgstr "%1$s: الغائبون %2$d، والمسموح %3$d (%4$s)"
+
+msgid "Archived department"
+msgstr "إدارة مؤرشفة"
+
+msgid "All year"
+msgstr "طوال السنة"
+
+#, php-format
+msgid "%1$s – %2$s, every year"
+msgstr "%1$s – %2$s، كل سنة"
+
+msgid "Choose a department or the whole company."
+msgstr "اختر إدارة أو الشركة كلها."
+
+#, php-format
+msgid "Write how many people may be away: 1 or more, or a share from 1 to 100%."
+msgstr "اكتب عدد من يمكن أن يغيبوا: 1 أو أكثر، أو نسبة من 1 إلى 100%."
+
+msgid "Choose the first and the last day, in that order."
+msgstr "اختر أول يوم وآخر يوم بهذا الترتيب."
+
+msgid "Days that come back every year must be shorter than a year."
+msgstr "الأيام التي تتكرر كل سنة يجب أن تكون أقصر من سنة."
+
+msgid "Write why the days are closed: people see it."
+msgstr "اكتب سبب قفل الأيام، فالموظفون يرونه."
+
+msgid "Choose at least one leave type from the list."
+msgstr "اختر نوع إجازة واحدًا على الأقل من القائمة."
+
+msgid "Someone changed or deleted this meanwhile. The list shows it as it is now; please change it again."
+msgstr "عدّل شخص آخر هذا الصف أو حذفه في هذه الأثناء. القائمة تعرضه كما هو الآن، فعدّله من جديد."
+
+msgid "There are already 100 limits and closed days. Delete one first."
+msgstr "يوجد بالفعل 100 حد وأيام مقفولة. احذف واحدًا أولًا."
+
+msgid "more people on leave than the limit"
+msgstr "عدد الإجازات أكبر من الحد"
+
+msgid "Leave limits and closed days"
+msgstr "حد الغياب والأيام المقفولة"
+
+msgid "The most people who may be away on one day, for a department or the whole company, and days that are closed for leave. A full day stops the request, or only warns the approver, as you choose. Employees see that a day is full, never who is away; approvers see the names. Sick and other unplanned leave is never stopped. Off by default."
+msgstr "أقصى عدد يمكن أن يغيب في يوم واحد، لإدارة أو للشركة كلها، وأيام مقفولة للإجازات. اليوم المكتمل يوقف الطلب، أو ينبّه من يوافق فقط، كما تختار. يرى الموظف أن اليوم مكتمل، ولا يرى من الغائب، أما من يوافق فيرى الأسماء. الإجازة المرضية وغيرها من الإجازات غير المخططة لا تتوقف أبدًا. مقفول افتراضيًا."
+
+msgid "Set the limits"
+msgstr "اضبط الحدود"
+
+msgid "Limits and closed days"
+msgstr "الحدود والأيام المقفولة"
+
+msgid "people"
+msgstr "أشخاص"
+
+#, php-format
+msgid "% of them"
+msgstr "% منهم"
+
+msgid "Stop the request"
+msgstr "إيقاف الطلب"
+
+msgid "Warn the approver only"
+msgstr "تنبيه من يوافق فقط"
+
+msgid "This row makes no sense and is not used. Edit it or delete it."
+msgstr "هذا الصف غير صحيح ولا يُستخدم. عدّله أو احذفه."
+
+msgid "Nothing changed."
+msgstr "لم يتغير شيء."
+
+msgid "The table was made again. It is empty."
+msgstr "أُنشئ الجدول من جديد، وهو فارغ."
+
+msgid "The limits cannot be read: their table is missing or the database did not answer. Until then requests are not checked against them."
+msgstr "تعذّرت قراءة الحدود: جدولها غير موجود أو لم تستجب قاعدة البيانات. إلى أن يُصلَح ذلك لا تُراجَع الطلبات عليها."
+
+msgid "Make the table again"
+msgstr "أنشئ الجدول من جديد"
+
+msgid "Most people away on one day"
+msgstr "أقصى عدد غائبين في يوم واحد"
+
+msgid "Approved and waiting leaves count, sick leave too. Unplanned leave (sick, emergency) is never stopped. When several limits are about the same day, the strictest one decides."
+msgstr "تُحسب الإجازات الموافَق عليها والمنتظرة، والمرضية أيضًا. الإجازة غير المخططة (مرضية أو طارئة) لا تتوقف أبدًا. إذا اجتمع أكثر من حد على اليوم نفسه، يُؤخذ بالأشد."
+
+msgid "Who"
+msgstr "من"
+
+msgid "Most away"
+msgstr "أقصى عدد"
+
+msgid "Over the limit"
+msgstr "عند تجاوز الحد"
+
+msgid "People or a share of them"
+msgstr "عدد أو نسبة"
+
+#, php-format
+msgid "%1$d of %2$d now"
+msgstr "%1$d من %2$d الآن"
+
+#, php-format
+msgid "This never stops anyone: there is %d person."
+msgid_plural "This never stops anyone: there are %d people."
+msgstr[0] "هذا الحد لا يوقف أحدًا: يوجد %d شخص."
+msgstr[1] "هذا الحد لا يوقف أحدًا: يوجد شخص واحد."
+msgstr[2] "هذا الحد لا يوقف أحدًا: يوجد شخصان."
+msgstr[3] "هذا الحد لا يوقف أحدًا: يوجد %d أشخاص."
+msgstr[4] "هذا الحد لا يوقف أحدًا: يوجد %d شخصًا."
+msgstr[5] "هذا الحد لا يوقف أحدًا: يوجد %d شخص."
+
+msgid "All planned"
+msgstr "كل المخططة"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "Add a limit"
+msgstr "إضافة حد"
+
+msgid "No limit yet: any number of people may be away."
+msgstr "لا يوجد حد بعد: يمكن أن يغيب أي عدد."
+
+msgid "Closed days"
+msgstr "الأيام المقفولة"
+
+msgid "No planned leave can be asked for on these days. Leaves already sent or approved stay."
+msgstr "لا يمكن طلب إجازة مخططة في هذه الأيام. الإجازات المرسلة أو الموافَق عليها من قبل تبقى."
+
+msgid "Still allowed"
+msgstr "ما زال مسموحًا"
+
+msgid "No closed days."
+msgstr "لا توجد أيام مقفولة."
+
+msgid "Add closed days"
+msgstr "إضافة أيام مقفولة"
+
+msgid "Delete it? People can ask for these days again."
+msgstr "هل تريد الحذف؟ سيتمكن الموظفون من طلب هذه الأيام من جديد."
+
+msgid "Edit the limit"
+msgstr "تعديل الحد"
+
+msgid "Edit the closed days"
+msgstr "تعديل الأيام المقفولة"
+
+msgid "Why the days are closed, for example New branch opening. Employees see it."
+msgstr "سبب قفل الأيام، مثل: افتتاح الفرع الجديد. الموظفون يرونه."
+
+msgid "A share is rounded down, and always leaves room for one person. With room for one, a full day tells the others who is away."
+msgstr "تُقرَّب النسبة إلى أسفل، وتترك دائمًا مكانًا لشخص واحد. إذا كان المكان لشخص واحد، فاليوم المكتمل يكشف للآخرين من الغائب."
+
+msgid "Between two dates:"
+msgstr "بين تاريخين:"
+
+msgid "Every year"
+msgstr "كل سنة"
+
+msgid "Only these, and only they are counted:"
+msgstr "هذه الأنواع فقط، وهي وحدها التي تُحسب:"
+
+#, php-format
+msgid "Always allowed: %s."
+msgstr "مسموح دائمًا: %s."
+
+msgid "HR can still record a leave over the limit from this page, after a warning; the Audit Log keeps it."
+msgstr "يمكن للموارد البشرية تسجيل إجازة فوق الحد من صفحة الإجازات بعد تنبيه، ويُحفظ ذلك في سجل التدقيق."
+
+#, php-format
+msgid "%1$s, %2$s: not recorded yet."
+msgstr "%1$s، %2$s: لم تُسجَّل بعد."
+
+msgid "Record it anyway"
+msgstr "سجّلها رغم ذلك"
+
+msgid "The Audit Log keeps that you recorded it over the limit."
+msgstr "يحفظ سجل التدقيق أنك سجّلتها فوق الحد."
+
+#, php-format
+msgid "%1$s: %2$d on leave, %3$d allowed"
+msgstr "%1$s: في إجازة %2$d، والمسموح %3$d"
+
+msgid "Away on these days"
+msgstr "الغائبون في هذه الأيام"
+
+#, php-format
+msgid "Limit: %d a day"
+msgstr "الحد: %d في اليوم"
+
+msgid "People away"
+msgstr "العدد"
+
+#, php-format
+msgid "%1$s: %2$d away with this leave. %3$s"
+msgstr "%1$s: الغائبون مع هذه الإجازة %2$d. %3$s"
+
+#, php-format
+msgid "and %d more person"
+msgid_plural "and %d more people"
+msgstr[0] "و%d شخصًا آخر"
+msgstr[1] "وشخص آخر"
+msgstr[2] "وشخصان آخران"
+msgstr[3] "و%d أشخاص آخرين"
+msgstr[4] "و%d شخصًا آخر"
+msgstr[5] "و%d شخص آخر"
+
+#, php-format
+msgid "%1$s is over the limit: %2$d away, %3$d allowed."
+msgstr "%1$s يتجاوز الحد: الغائبون %2$d، والمسموح %3$d."
+
+#, php-format
+msgid "and %d more day"
+msgid_plural "and %d more days"
+msgstr[0] "و%d يومًا آخر"
+msgstr[1] "ويوم آخر"
+msgstr[2] "ويومان آخران"
+msgstr[3] "و%d أيام أخرى"
+msgstr[4] "و%d يومًا آخر"
+msgstr[5] "و%d يوم آخر"
+
+#, php-format
+msgid "%1$s, %2$s: %3$d away, %4$d allowed."
+msgstr "%1$s، %2$s: الغائبون %3$d، والمسموح %4$d."
+
+#, php-format
+msgid "These days are closed for leave now: %s."
+msgstr "هذه الأيام مقفولة للإجازات الآن: %s."
+
+msgid "This request took its place when it was sent, so you can still approve."
+msgstr "أخذ هذا الطلب مكانه وقت إرساله، لذلك يمكنك الموافقة."
+
+#, php-format
+msgid "With this leave, %s is full."
+msgstr "بهذه الإجازة يكتمل العدد يوم %s."
+
+msgid "Free"
+msgstr "متاح"
+
+msgid "Full"
+msgstr "مكتمل"
+
+msgid "Not open"
+msgstr "مقفول"
+
+#, php-format
+msgid "%1$d of %2$d days are available"
+msgstr "%1$d من %2$d يومًا متاحة"
+
+msgid "These days are closed for leave"
+msgstr "هذه الأيام مقفولة للإجازات"
+
+#, php-format
+msgid "You can still ask for: %s."
+msgstr "ما زال يمكنك طلب: %s."
+
+#, php-format
+msgid "%s is full"
+msgstr "%s مكتمل"
+
+msgid "The most people away on that day has been reached. Choose other days."
+msgstr "وصل عدد الغائبين في هذا اليوم إلى الحد الأقصى. اختر أيامًا أخرى."
+
+msgid "Your department has reached the most people away on that day. Choose other days."
+msgstr "وصلت إدارتك في هذا اليوم إلى العدد الأقصى للإجازات. اختر أيامًا أخرى."
+
+msgid "Nearest free day:"
+msgstr "أقرب يوم متاح:"
+
+#, php-format
+msgid "Nearest %d free day:"
+msgid_plural "Nearest %d free days:"
+msgstr[0] "أقرب %d يومًا متاحًا:"
+msgstr[1] "أقرب يوم متاح:"
+msgstr[2] "أقرب يومين متاحين:"
+msgstr[3] "أقرب %d أيام متاحة:"
+msgstr[4] "أقرب %d يومًا متاحًا:"
+msgstr[5] "أقرب %d يوم متاح:"
