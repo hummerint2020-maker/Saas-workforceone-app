@@ -56,6 +56,9 @@ final class ApiDocumentsTest extends TestCase
         $this->assertSame('working', $d['day_type']);
         $this->assertSame('in', $d['clock']);
         $this->assertSame(['opens_at' => '2026-10-19T22:00:00+03:00', 'closes_at' => '2026-10-20T02:00:00+03:00', 'open' => false], $d['sign_in_window']);
+        // 3.31.225: a shift that opens before its start.
+        $early = $this->state(['bounds' => ['start' => (int) gmmktime(22, 0, 0, 10, 19, 2026), 'cutoff' => (int) gmmktime(2, 0, 0, 10, 20, 2026), 'opens' => (int) gmmktime(21, 45, 0, 10, 19, 2026)]]);
+        $this->assertSame('2026-10-19T21:45:00+03:00', AttendanceToday::document($early, '2026-10-20', $this->tz(), $shift, null, $this->breaks())['sign_in_window']['opens_at']);
         $this->assertSame(['at' => '2026-10-19T22:04:00+03:00', 'result' => 'on_time', 'label' => 'في الموعد'], $d['sign_in']);
         $this->assertNull($d['sign_out']);
         $this->assertSame($shift, $d['shift']);

@@ -47,7 +47,7 @@ trait EWS_Attendance_Trait {
                 $y=$this->working_hours($eid,$yesterday);
                 if([$y['start'],$y['end'],(int)$y['overnight']]!==[$h['start'],$h['end'],(int)$h['overnight']]){
                     $y_over=!empty($y['overnight'])&&$y['start']>$y['end'];
-                    $open=$y_over&&$this->services()->attendanceLog()->shiftOpenOn($eid,$yesterday);
+                    $open=$y_over&&$this->services()->attendanceLog()->shiftOpenOn($eid,$yesterday)&&!$this->opened_early($eid,$at);
                     return $cache[$key]=\WorkforceOne\Attendance\ShiftDay::resolveAcross($today,$hm,['start'=>(string)$y['start'],'end'=>(string)$y['end'],'overnight'=>$y_over],['start'=>(string)$h['start'],'end'=>(string)$h['end'],'overnight'=>!empty($h['overnight'])],$open);
                 }
             }
@@ -55,7 +55,7 @@ trait EWS_Attendance_Trait {
             $open=false;
             if($overnight && $eid){
                 $yesterday=gmdate('Y-m-d',strtotime($today.' -1 day'));
-                $open=$this->services()->attendanceLog()->shiftOpenOn($eid,$yesterday);
+                $open=$this->services()->attendanceLog()->shiftOpenOn($eid,$yesterday)&&!$this->opened_early($eid,$at);
             }
             return $cache[$key]=\WorkforceOne\Attendance\ShiftDay::resolve($today,$hm,(string)$h['start'],(string)$h['end'],$overnight,$open);
         }
@@ -117,6 +117,15 @@ trait EWS_Attendance_Trait {
             }
             $emp=!empty($d['employee_id'])?(object)['id'=>(int)$d['employee_id']]:null;
             return $this->sign_in_rule_message($r->code,$emp,$d['bounds']??null);
+        }
+
+    /** Sign In of the coming shift is open already, before its start (3.31.225): a night shift still open from yesterday no longer holds the page. */
+    private function opened_early($eid,$at=null){
+            $b=$this->sign_in_window_bounds((int)$eid,$at);$now=$at===null?current_time('timestamp'):(int)$at;
+            if($b['opens']>=$b['start'] || $now<$b['opens'] || $now>=$b['start'])return false;
+            // Only when they have something to sign in to: on a day off yesterday's Sign Out stays there until the start, as before.
+            $day=gmdate('Y-m-d',$b['start']);$row=$this->services()->scheduleDays()->day((int)$eid,$day);
+            return $row && $this->schedule_type_requires_sign_in($row->status) && !$this->company_leave_dates($day,$day);
         }
 
     /** Attendance decisions for this request (Sign In / Out, breaks); see AttendanceContext for what it may touch. */
@@ -219,7 +228,9 @@ trait EWS_Attendance_Trait {
                 case SignInRules::FACE_REQUIRED: return __('Face verification is required before Sign In. Please complete Face Verification and try again.','workforce-one');
                 case SignInRules::GENERAL_LEAVE: return __('Today is a General Leave day. Sign In is not required.','workforce-one');
                 case SignInRules::NOT_WORKING_DAY: return __('Today is not a working day for you.','workforce-one');
-                case SignInRules::TOO_EARLY: return sprintf(/* translators: %s: start time */__('Sign In is not available yet. Your working hours start at %s.','workforce-one'),date_i18n('g:i A',$bounds['start']));
+                case SignInRules::TOO_EARLY:
+                    if(!empty($bounds['opens']) && $bounds['opens']<$bounds['start'])return sprintf(/* translators: 1: when Sign In opens, 2: start of the working hours */__('Sign In is not available yet. It opens at %1$s, and your working hours start at %2$s.','workforce-one'),date_i18n('g:i A',$bounds['opens']),date_i18n('g:i A',$bounds['start']));
+                    return sprintf(/* translators: %s: start time */__('Sign In is not available yet. Your working hours start at %s.','workforce-one'),date_i18n('g:i A',$bounds['start']));
                 case SignInRules::TOO_LATE:
                     $h=$this->working_hours($emp->id);
                     return sprintf(/* translators: %s: cutoff time */__('Sign In is no longer available. The Sign In cutoff was %s.','workforce-one'),$bounds['cutoff']?date_i18n('g:i A',$bounds['cutoff']):$this->format_time_label($h['end']));

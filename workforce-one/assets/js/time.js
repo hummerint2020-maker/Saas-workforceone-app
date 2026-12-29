@@ -22,6 +22,28 @@
         setInterval(tick, 1000);
     }
 
+    /* ---- Sign In opens before the shift's start (3.31.225): the page left open shows it when it does ---- */
+    var positioned = true;   // no location asked, or it is in hand
+    function held(b) { return b.hasAttribute('data-opens-in'); }
+    function initOpens() {
+        var b = document.querySelector('.ews-time-btn[data-opens-in]');
+        if (!b) return;
+        // A copy kept for offline use: the seconds were counted when it was saved. It holds nothing back, as before.
+        if (window.WFO_OFFLINE_COPY) { b.removeAttribute('data-opens-in'); return; }
+        var key = 'wfoOpens', at = Date.now() + (parseInt(b.getAttribute('data-opens-in'), 10) + 2) * 1000, last = 0;
+        try { last = parseInt(window.sessionStorage.getItem(key), 10) || 0; } catch (e) { last = 0; }
+        var timer = setInterval(function () {
+            if (Date.now() < at) return;
+            // No internet at that moment: the button opens on its own (the server decides), and the page is read again when there is.
+            if (navigator.onLine === false) { if (held(b)) { b.removeAttribute('data-opens-in'); if (positioned) b.disabled = false; } return; }
+            // Not while something is being written, or a window is open on the page; at most once a minute.
+            if (Date.now() - last < 60000 || document.querySelector('dialog[open], .ews-face-modal.is-open, .wfo-om-dialog') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
+            clearInterval(timer);
+            try { window.sessionStorage.setItem(key, String(Date.now())); } catch (e) { return; }
+            window.location.reload();
+        }, 1000);
+    }
+
     /* ---- Location permission gate: Sign In / Out stay disabled until we have a position -- */
     function initLocationGate() {
         var gate = byId('ews-location-gate');
@@ -31,9 +53,10 @@
         var spinner = byId('ews-location-spinner');
         var forms = document.querySelectorAll('.ews-time-actions form');
         var ready = false;
+        positioned = false;
 
         function setForms(enabled) {
-            forms.forEach(function (form) { var b = form.querySelector('button'); if (b) b.disabled = !enabled; });
+            forms.forEach(function (form) { var b = form.querySelector('button'); if (b) b.disabled = !enabled || held(b); });
         }
         function fill(selector, value) {
             document.querySelectorAll(selector).forEach(function (i) { i.value = value; });
@@ -44,14 +67,14 @@
             fill('input.ews-lng', c.longitude);
             fill('input.ews-accuracy', c.accuracy || '');
             fill('input.ews-location-timestamp', pos.timestamp || Date.now());
-            ready = true;
+            ready = positioned = true;
             setForms(true);
             gate.classList.add('is-ready');
             gate.setAttribute('aria-hidden', 'true');
             setTimeout(function () { if (gate.parentNode) gate.parentNode.removeChild(gate); }, 220);
         }
         function fail(text) {
-            ready = false;
+            ready = positioned = false;
             setForms(false);
             spinner.style.display = 'none';
             retry.hidden = false;
@@ -193,6 +216,7 @@
     function init() {
         initClock();
         initBreakTimer();
+        initOpens();
         initLocationGate();
         initQrSignIn();
     }

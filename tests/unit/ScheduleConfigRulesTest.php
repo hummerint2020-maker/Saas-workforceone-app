@@ -31,6 +31,16 @@ final class ScheduleConfigRulesTest extends TestCase
         $this->assertSame(1, $s[1]['overnight']);
     }
 
+    /** 3.31.225: how long before the start Sign In opens; kept only when it is used, so a saved list looks as it did. */
+    public function testShiftsThatOpenEarly(): void
+    {
+        $row = ['id' => 1, 'name' => 'A', 'start' => '09:00', 'end' => '17:00', 'active' => 1];
+        [$c] = C::shifts([$row + ['sign_in_early_minutes' => '30'], ['id' => 2, 'name' => 'B', 'sign_in_early_minutes' => '0'] + $row], ['name' => 'C', 'sign_in_early_minutes' => 999] + $row, 2);
+        $this->assertSame(30, $c[0]['sign_in_early_minutes']);
+        $this->assertArrayNotHasKey('sign_in_early_minutes', $c[1]);
+        $this->assertSame(180, $c[2]['sign_in_early_minutes']);
+    }
+
     public function testShiftErrors(): void
     {
         $day = ['id' => 1, 'name' => 'Day', 'start' => '08:00', 'end' => '16:00'];

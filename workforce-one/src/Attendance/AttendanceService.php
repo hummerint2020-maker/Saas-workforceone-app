@@ -239,7 +239,7 @@ final class AttendanceService
             $facts['window'] = SignInRules::WINDOW_OPEN;
             if (!$c->windowOpen($eid)) {
                 $bounds = $c->windowBounds($eid);
-                $facts['window'] = (!empty($bounds['start']) && $c->localTime() < $bounds['start']) ? SignInRules::WINDOW_NOT_YET : SignInRules::WINDOW_CLOSED;
+                $facts['window'] = (!empty($bounds['start']) && $c->localTime() < ($bounds['opens'] ?? $bounds['start'])) ? SignInRules::WINDOW_NOT_YET : SignInRules::WINDOW_CLOSED;
             }
         }
         if ($emp && $type === AttendanceCommand::SIGN_OUT) $facts['on_break'] = $c->breakEnabled() && $c->openBreak($eid);
