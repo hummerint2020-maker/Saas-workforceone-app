@@ -404,6 +404,8 @@ jobs:
         run: |
           command -v pdftotext >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null; }
           WP_CLI="wp --path=$WP" python3 tests/e2e_payroll_close.py "$S"
+      - name: Payroll closed on complete figures only (each read refused in turn; the page, the export; a bonus, a removal, a correction, a moved instalment while closing)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_payroll_reads.py "$S"
       - name: Time zones (Cairo) and overnight shifts
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_timezone.py "$S"
       - name: Re-seed after behaviour tests

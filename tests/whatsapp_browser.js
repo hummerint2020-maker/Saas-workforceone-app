@@ -31,7 +31,7 @@ const B = 'http://127.0.0.1:8080';
   page.on('pageerror', e => { if (/Transition was aborted because of invalid state/.test(e.message)) return; if (!/\/wp-admin\//.test(page.url())) errors.push(page.url() + ' :: ' + e.message); });   // wp-admin's own scripts after login are not ours
   try {
     await page.goto(B + '/wp-login.php');
-    await page.fill('#user_login', 'emp1'); await page.fill('#user_pass', 'emp1pass'); await page.click('#wp-submit');
+    await page.fill('#user_login', 'emp1'); await page.fill('#user_pass', 'emp1pass'); await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click('#wp-submit')]);
     await page.waitForLoadState('load');
     await page.goto(B + '/app/?ews_view=profile');
     check('My Profile shows the WhatsApp card, not linked', await page.locator('#wfo-wa input[name=number]').count() === 1);

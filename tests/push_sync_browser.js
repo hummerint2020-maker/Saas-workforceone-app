@@ -67,7 +67,7 @@ function stub(opts) {
     page.on('pageerror', e => /Transition was aborted because of invalid state/.test(e.message) || errors.push(e.message));
     await page.goto(B + '/wp-login.php');
     const login = opts.login || 'emp1';
-    await page.fill('#user_login', login); await page.fill('#user_pass', login + 'pass'); await page.click('#wp-submit');
+    await page.fill('#user_login', login); await page.fill('#user_pass', login + 'pass'); await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click('#wp-submit')]);
     await page.addInitScript(stub, Object.assign({ endpoint: EP }, opts));
     await page.goto(B + '/app/');
     await page.waitForTimeout(2500);

@@ -47,7 +47,7 @@ const RTL = `$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); file_put_conten
     page.on('pageerror', e => { if (!/Transition was aborted/.test(e.message) && !/\/wp-admin\//.test(page.url())) errors.push(e.message); });
     page.on('dialog', d => d.accept());
     await page.goto(B + '/wp-login.php');
-    await page.fill('#user_login', 'admin'); await page.fill('#user_pass', 'admin'); await page.click('#wp-submit'); await page.waitForLoadState('load');
+    await page.fill('#user_login', 'admin'); await page.fill('#user_pass', 'admin'); await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click('#wp-submit')]); await page.waitForLoadState('load');
     const open = async () => { await page.goto(B + '/app/?ews_view=attendance&week=' + week, { waitUntil: 'load' }); await page.waitForTimeout(250); };
     const first = () => page.evaluate(() => Math.round(document.querySelector('.ews-att-employee-row').getBoundingClientRect().top + scrollY));
     const state = () => page.evaluate(() => ({ cls: !!document.querySelector('.wfo-att-compact'), css: [...document.styleSheets].some(s => /attendance-compact/.test(s.href || '')) }));

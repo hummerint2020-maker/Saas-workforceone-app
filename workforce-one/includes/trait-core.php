@@ -81,7 +81,10 @@ trait EWS_Core_Trait {
      */
     private function prime_options(){
         if(!function_exists('wp_prime_option_caches'))return; // WordPress 6.4+
+        global $wpdb;$wpdb->last_error='';
         wp_prime_option_caches(array_merge(array_keys(\WorkforceOne\Settings\Options::all()),['timezone_string','site_logo','theme_switched']));
+        // Refused by the database: every setting would be remembered as never saved, and its default used, also by the next requests (3.31.228).
+        if((string)$wpdb->last_error!=='')wp_cache_delete('notoptions','options');
     }
 
     private function option($name){

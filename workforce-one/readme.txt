@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.227
+Stable tag: 3.31.228
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.228 =
+* Payroll: a month is not closed, and an open month is not exported, when some of its records could not be read; until now it could close with wrong payslips and no warning. A bonus added while the month is being closed is no longer lost.
 
 = 3.31.227 =
 * A leave request, its reserved days, its approval and its files are saved together or not at all, also when the database connection is lost on the way; the same for every decision, withdrawal, cancellation and return. Until now days could stay reserved without a request, or an approval without a leave.

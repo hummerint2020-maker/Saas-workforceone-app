@@ -23,7 +23,7 @@ const php = code => execFileSync(wp[0], wp.slice(1).concat(['eval', code])).toSt
   const browser = await chromium.launch();
   try {
     const login = async (o, old) => { const c = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, o)); await c.addInitScript(sheet, !!old); const p = await c.newPage(); p.setDefaultTimeout(10000);
-      await p.goto(B + '/wp-login.php'); await p.fill('#user_login', 'admin'); await p.fill('#user_pass', 'admin'); await p.click('#wp-submit'); await p.waitForLoadState('load'); return p; };
+      await p.goto(B + '/wp-login.php'); await p.fill('#user_login', 'admin'); await p.fill('#user_pass', 'admin'); await Promise.all([p.waitForNavigation({ waitUntil: 'commit' }), p.click('#wp-submit')]); await p.waitForLoadState('load'); return p; };
     const phone = devices['iPhone 13'], REPORT = B + '/app/?ews_view=reports&report=leave';
     const p = await login(phone);
     await p.goto(REPORT, { waitUntil: 'load' });

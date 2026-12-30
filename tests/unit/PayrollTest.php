@@ -181,4 +181,12 @@ final class PayrollTest extends TestCase
         $this->assertSame('day_divisor', array_keys(R::DEFAULTS)[1]);
         $this->assertSame('9,690.26', R::money(9690.26));
     }
+
+    /** 3.31.228: a month that could not be read, and a bonus that was not saved, are said as such. */
+    public function test_the_new_refusals_have_words(): void
+    {
+        $this->assertStringContainsString('could not be read', R::message('unread'));
+        $this->assertStringContainsString('Nothing was closed', R::message('unread'));
+        $this->assertStringContainsString('could not be saved', R::message('not_saved'));
+    }
 }

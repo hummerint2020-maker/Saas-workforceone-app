@@ -30,7 +30,7 @@ const RTL = `$d=WPMU_PLUGIN_DIR; if(!is_dir($d)) wp_mkdir_p($d); file_put_conten
     const page = await ctx.newPage();
     page.on('pageerror', e => { if (!/Transition was aborted/.test(e.message)) errors.push(e.message); });
     await page.goto(B + '/wp-login.php');
-    await page.fill('#user_login', 'emp1'); await page.fill('#user_pass', 'emp1pass'); await page.click('#wp-submit'); await page.waitForLoadState('load');
+    await page.fill('#user_login', 'emp1'); await page.fill('#user_pass', 'emp1pass'); await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click('#wp-submit')]); await page.waitForLoadState('load');
     const open = async (q = '') => { await page.goto(B + '/app/?ews_view=requests' + q, { waitUntil: 'load' }); await page.waitForTimeout(150); };
     const box = s => page.evaluate(s => { const b = document.querySelector(s).getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), b: Math.round(b.bottom), w: Math.round(b.width) }; }, s);
 

@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary (commercial, see LICENSE.txt).
 msgid ""
 msgstr ""
-"Project-Id-Version: Workforce One 3.31.227\n"
+"Project-Id-Version: Workforce One 3.31.228\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/workforce-one\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T05:05:12+00:00\n"
+"POT-Creation-Date: 2026-12-30T05:42:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -614,9 +614,9 @@ msgstr ""
 
 #: includes/trait-admin-requests.php:198
 #: includes/trait-admin-requests.php:346
-#: includes/trait-corrections.php:1097
-#: includes/trait-corrections.php:1127
-#: includes/trait-corrections.php:1131
+#: includes/trait-corrections.php:1156
+#: includes/trait-corrections.php:1186
+#: includes/trait-corrections.php:1190
 #: includes/trait-my-approvals.php:386
 #: includes/trait-my-approvals.php:622
 #: includes/trait-whatsapp.php:215
@@ -646,7 +646,7 @@ msgstr ""
 
 #. translators: %d: employee ID
 #: includes/trait-admin-requests.php:204
-#: includes/trait-corrections.php:593
+#: includes/trait-corrections.php:650
 #: includes/trait-leave-files.php:261
 #: includes/trait-whatsapp-log.php:68
 #: templates/admin/corrections.php:65
@@ -660,10 +660,10 @@ msgstr ""
 #. translators: %d: employee ID
 #. translators: %d: number of requests
 #: includes/trait-admin-requests.php:204
-#: includes/trait-corrections.php:593
-#: includes/trait-corrections.php:699
-#: includes/trait-corrections.php:702
-#: includes/trait-corrections.php:703
+#: includes/trait-corrections.php:650
+#: includes/trait-corrections.php:758
+#: includes/trait-corrections.php:761
+#: includes/trait-corrections.php:762
 #: includes/trait-frontend.php:688
 #: includes/trait-leave-files.php:261
 #: includes/trait-whatsapp-log.php:60
@@ -685,8 +685,8 @@ msgstr ""
 #. translators: %d: employee ID
 #. translators: %d: number of requests
 #: includes/trait-admin-requests.php:204
-#: includes/trait-corrections.php:593
-#: includes/trait-corrections.php:700
+#: includes/trait-corrections.php:650
+#: includes/trait-corrections.php:759
 #: includes/trait-frontend.php:688
 #: includes/trait-leave-files.php:261
 #: includes/trait-whatsapp-log.php:60
@@ -706,7 +706,7 @@ msgstr ""
 
 #. translators: %d: employee ID
 #: includes/trait-admin-requests.php:205
-#: includes/trait-corrections.php:593
+#: includes/trait-corrections.php:650
 #: includes/trait-leave-files.php:261
 #: templates/admin/hr-letters.php:37
 #: templates/app/announcement-reads.php:46
@@ -1205,7 +1205,7 @@ msgid "Write why you reject it, then reject it again."
 msgstr ""
 
 #: includes/trait-advances.php:134
-#: includes/trait-corrections.php:643
+#: includes/trait-corrections.php:700
 #: includes/trait-frontend.php:247
 #: includes/trait-frontend.php:270
 #: includes/trait-hr-letters.php:158
@@ -1318,7 +1318,7 @@ msgstr ""
 
 #. translators: %d: months
 #: includes/trait-advances.php:263
-#: includes/trait-corrections.php:1096
+#: includes/trait-corrections.php:1155
 #: includes/trait-leave.php:1019
 #: includes/trait-overtime.php:353
 #: includes/trait-overtime.php:386
@@ -1445,6 +1445,10 @@ msgstr ""
 
 #: includes/trait-advances.php:386
 msgid "This advance was already moved the most times allowed."
+msgstr ""
+
+#: includes/trait-advances.php:386
+msgid "A payroll month is being closed or reopened. Try again in a moment."
 msgstr ""
 
 #: includes/trait-advances.php:417
@@ -2314,7 +2318,7 @@ msgid "You do not have access to this."
 msgstr ""
 
 #: includes/trait-api-auth.php:98
-#: includes/trait-corrections.php:646
+#: includes/trait-corrections.php:705
 #: templates/app/tasks.php:198
 msgid "Something went wrong. Please try again."
 msgstr ""
@@ -2778,7 +2782,7 @@ msgid "Team manager"
 msgstr ""
 
 #: includes/trait-approvals.php:479
-#: includes/trait-corrections.php:1132
+#: includes/trait-corrections.php:1191
 #: includes/trait-journey.php:256
 #: includes/trait-my-approvals.php:371
 #: templates/admin/corrections.php:85
@@ -2843,7 +2847,7 @@ msgid "Next"
 msgstr ""
 
 #: includes/trait-approvals.php:577
-#: includes/trait-corrections.php:701
+#: includes/trait-corrections.php:760
 #: includes/trait-schedule-change.php:344
 msgid "Closed automatically"
 msgstr ""
@@ -3021,237 +3025,239 @@ msgstr[1] ""
 msgid "Break Ended"
 msgstr ""
 
-#: includes/trait-corrections.php:305
+#: includes/trait-corrections.php:321
 msgid "Attendance correction to review"
 msgstr ""
 
 #. translators: 1: employee, 2: day, 3: the change
-#: includes/trait-corrections.php:307
+#: includes/trait-corrections.php:323
 #, php-format
 msgid "%1$s asks to correct %2$s: %3$s."
 msgstr ""
 
-#: includes/trait-corrections.php:414
+#: includes/trait-corrections.php:441
 #: includes/trait-my-approvals.php:72
 msgid "Closed automatically: the day is now a leave, a holiday or a day off."
 msgstr ""
 
-#: includes/trait-corrections.php:439
+#: includes/trait-corrections.php:466
 #: templates/app/correction-days.php:39
 msgid "Correction rejected"
 msgstr ""
 
 #. translators: 1: day, 2: the manager's note
-#: includes/trait-corrections.php:441
+#: includes/trait-corrections.php:468
 #, php-format
 msgid "Your correction for %1$s was rejected: %2$s"
 msgstr ""
 
-#: includes/trait-corrections.php:528
-#: includes/trait-corrections.php:693
+#: includes/trait-corrections.php:566
+#: includes/trait-corrections.php:752
 msgid "Correction approved"
 msgstr ""
 
 #. translators: 1: day, 2: the change
-#: includes/trait-corrections.php:530
+#: includes/trait-corrections.php:568
 #, php-format
 msgid "Your correction for %1$s was approved: %2$s."
 msgstr ""
 
-#: includes/trait-corrections.php:588
+#: includes/trait-corrections.php:645
 msgid "Forgot Sign Out"
 msgstr ""
 
-#: includes/trait-corrections.php:588
+#: includes/trait-corrections.php:645
 msgid "Forgot Sign In"
 msgstr ""
 
-#: includes/trait-corrections.php:588
+#: includes/trait-corrections.php:645
 msgid "Wrong time"
 msgstr ""
 
-#: includes/trait-corrections.php:588
+#: includes/trait-corrections.php:645
 msgid "Whole day missing"
 msgstr ""
 
-#: includes/trait-corrections.php:593
-#: includes/trait-corrections.php:1128
+#: includes/trait-corrections.php:650
+#: includes/trait-corrections.php:1187
 #: templates/admin/corrections.php:65
 msgid "Waiting for HR"
 msgstr ""
 
-#: includes/trait-corrections.php:613
-#: includes/trait-corrections.php:856
+#: includes/trait-corrections.php:670
+#: includes/trait-corrections.php:915
 #: templates/admin/corrections.php:56
 msgid "Attendance corrections are switched off."
 msgstr ""
 
-#: includes/trait-corrections.php:614
+#: includes/trait-corrections.php:671
 msgid "Your account is not linked to an employee."
 msgstr ""
 
-#: includes/trait-corrections.php:615
+#: includes/trait-corrections.php:672
 msgid "This kind of correction is not available."
 msgstr ""
 
-#: includes/trait-corrections.php:616
+#: includes/trait-corrections.php:673
 msgid "Choose a valid day."
 msgstr ""
 
-#: includes/trait-corrections.php:617
+#: includes/trait-corrections.php:674
 msgid "You cannot correct a day that has not come yet."
 msgstr ""
 
 #. translators: %d: number of days
-#: includes/trait-corrections.php:619
+#: includes/trait-corrections.php:676
 #, php-format
 msgid "This day is more than %d day ago, so it cannot be corrected from the app. Ask HR to correct it."
 msgid_plural "This day is more than %d days ago, so it cannot be corrected from the app. Ask HR to correct it."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-corrections.php:620
+#: includes/trait-corrections.php:677
 msgid "You already asked to correct this day. Wait for the decision."
 msgstr ""
 
-#: includes/trait-corrections.php:621
+#: includes/trait-corrections.php:678
 msgid "Write what happened."
 msgstr ""
 
-#: includes/trait-corrections.php:622
+#: includes/trait-corrections.php:679
 msgid "Attach a photo for this kind of correction."
 msgstr ""
 
-#: includes/trait-corrections.php:623
+#: includes/trait-corrections.php:680
 msgid "The photo could not be saved. Use a JPG, PNG or WebP image."
 msgstr ""
 
-#: includes/trait-corrections.php:624
+#: includes/trait-corrections.php:681
 msgid "The photo is larger than 8 MB."
 msgstr ""
 
-#: includes/trait-corrections.php:625
+#: includes/trait-corrections.php:682
 msgid "Enter the correct time."
 msgstr ""
 
-#: includes/trait-corrections.php:626
+#: includes/trait-corrections.php:683
 msgid "That time has not come yet today."
 msgstr ""
 
-#: includes/trait-corrections.php:627
+#: includes/trait-corrections.php:684
 msgid "A Sign In is already recorded for this day: choose \"Wrong time\" to change it."
 msgstr ""
 
-#: includes/trait-corrections.php:628
+#: includes/trait-corrections.php:685
 msgid "There is no Sign In on this day: choose \"Forgot Sign In\" or \"Whole day missing\"."
 msgstr ""
 
-#: includes/trait-corrections.php:629
+#: includes/trait-corrections.php:686
 msgid "A Sign Out is already recorded for this day: choose \"Wrong time\" to change it."
 msgstr ""
 
-#: includes/trait-corrections.php:630
+#: includes/trait-corrections.php:687
 msgid "This day already has a Sign In or Sign Out: choose another kind of correction."
 msgstr ""
 
-#: includes/trait-corrections.php:631
+#: includes/trait-corrections.php:688
 msgid "That day is before you joined: there is nothing to correct."
 msgstr ""
 
-#: includes/trait-corrections.php:632
+#: includes/trait-corrections.php:689
 msgid "This is a day off, a holiday or a leave day with nothing recorded: there is nothing to correct. Ask HR if you worked that day."
 msgstr ""
 
-#: includes/trait-corrections.php:633
+#: includes/trait-corrections.php:690
 msgid "That time is not recorded on this day."
 msgstr ""
 
-#: includes/trait-corrections.php:634
+#: includes/trait-corrections.php:691
 msgid "Sign Out must be after Sign In."
 msgstr ""
 
-#: includes/trait-corrections.php:635
+#: includes/trait-corrections.php:692
 msgid "That is the time already recorded."
 msgstr ""
 
-#: includes/trait-corrections.php:636
+#: includes/trait-corrections.php:693
 #: templates/app/correction-sheet.php:57
 msgid "You have used all your corrections for this month."
 msgstr ""
 
-#: includes/trait-corrections.php:637
+#: includes/trait-corrections.php:694
 msgid "Write why you reject it: the employee will see it."
 msgstr ""
 
-#: includes/trait-corrections.php:638
+#: includes/trait-corrections.php:695
 msgid "You cannot decide your own request."
 msgstr ""
 
-#: includes/trait-corrections.php:639
+#: includes/trait-corrections.php:696
 msgid "You cannot decide this request."
 msgstr ""
 
-#: includes/trait-corrections.php:640
+#: includes/trait-corrections.php:697
 #: includes/trait-whatsapp-approvals.php:232
 msgid "This request was already decided."
 msgstr ""
 
-#: includes/trait-corrections.php:641
+#: includes/trait-corrections.php:698
 msgid "The day changed since this request was made, so it cannot be applied. Reject it, or ask HR to correct the day."
 msgstr ""
 
-#: includes/trait-corrections.php:642
+#: includes/trait-corrections.php:699
 #: includes/trait-swap.php:166
 msgid "The approval could not be recorded. Please try again."
 msgstr ""
 
-#: includes/trait-corrections.php:644
+#: includes/trait-corrections.php:701
+#: includes/trait-corrections.php:702
+#: includes/trait-corrections.php:703
 msgid "It could not be saved; nothing was changed. Please try again."
 msgstr ""
 
-#: includes/trait-corrections.php:688
+#: includes/trait-corrections.php:747
 #: includes/trait-daily-workers.php:545
 msgid "Not saved"
 msgstr ""
 
-#: includes/trait-corrections.php:693
+#: includes/trait-corrections.php:752
 msgid "No approval was needed: your day is corrected."
 msgstr ""
 
-#: includes/trait-corrections.php:694
-#: includes/trait-corrections.php:695
+#: includes/trait-corrections.php:753
+#: includes/trait-corrections.php:754
 msgid "Request sent"
 msgstr ""
 
-#: includes/trait-corrections.php:694
+#: includes/trait-corrections.php:753
 msgid "Your request went to HR for approval. You will get a notification when it is decided."
 msgstr ""
 
-#: includes/trait-corrections.php:695
+#: includes/trait-corrections.php:754
 msgid "Your manager will review it. You will get a notification when it is decided."
 msgstr ""
 
-#: includes/trait-corrections.php:699
+#: includes/trait-corrections.php:758
 msgid "The day is corrected. The original record is kept, and the correction is in the Audit Log under your name."
 msgstr ""
 
-#: includes/trait-corrections.php:700
+#: includes/trait-corrections.php:759
 msgid "The employee will see your note."
 msgstr ""
 
-#: includes/trait-corrections.php:701
+#: includes/trait-corrections.php:760
 msgid "The day is now a leave, a holiday or a day off, so nothing was applied. The employee was told. HR can still correct the day directly."
 msgstr ""
 
-#: includes/trait-corrections.php:702
+#: includes/trait-corrections.php:761
 msgid "The request moved to the next approval level."
 msgstr ""
 
-#: includes/trait-corrections.php:703
+#: includes/trait-corrections.php:762
 msgid "The request now goes to HR for the second approval."
 msgstr ""
 
-#: includes/trait-corrections.php:1095
+#: includes/trait-corrections.php:1154
 #: includes/trait-overtime.php:352
 #: includes/trait-overtime.php:385
 #: includes/trait-swap.php:535
@@ -3270,12 +3276,12 @@ msgstr ""
 msgid "Day"
 msgstr ""
 
-#: includes/trait-corrections.php:1095
+#: includes/trait-corrections.php:1154
 msgid "Correction"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-corrections.php:1095
+#: includes/trait-corrections.php:1154
 #: includes/trait-leave.php:1016
 #: templates/admin/corrections.php:81
 #: templates/admin/daily-workers.php:233
@@ -3283,13 +3289,13 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
-#: includes/trait-corrections.php:1115
+#: includes/trait-corrections.php:1174
 #: includes/trait-overtime.php:373
 #: includes/trait-overtime.php:392
 msgid "Anyone who can manage Sign In / Out"
 msgstr ""
 
-#: includes/trait-corrections.php:1115
+#: includes/trait-corrections.php:1174
 msgid "The correction approval workflow is not set yet, so it is decided as before"
 msgstr ""
 
@@ -7611,12 +7617,12 @@ msgstr ""
 msgid "Early leave has no approval workflow, so it is decided as before"
 msgstr ""
 
-#: includes/trait-payroll.php:304
+#: includes/trait-payroll.php:313
 msgid "Payslip ready"
 msgstr ""
 
 #. translators: %s: month and year
-#: includes/trait-payroll.php:304
+#: includes/trait-payroll.php:313
 #, php-format
 msgid "Your payslip for %s is ready in My Pay."
 msgstr ""

@@ -35,6 +35,8 @@ final class PayRules
         'not_ended' => 'A month can be closed only after it ends.',
         'already_closed' => 'This month is already closed.',
         'save' => 'The month could not be closed: a payslip was not saved. Nothing was closed; try again.',
+        'unread' => 'Some of this month\'s records could not be read, so its figures cannot be trusted. Nothing was closed or exported; try again. If it keeps happening, the Audit Log has the database\'s answer.',
+        'not_saved' => 'It could not be saved. Try again.',
         'not_closed' => 'This month is not closed.',
         'busy' => 'Payroll is being closed or reopened by someone else. Try again in a moment.',
         'changed' => 'The month changed while it was being closed (an advance instalment was already taken by another month). Nothing was closed; open the month again and check it.',
