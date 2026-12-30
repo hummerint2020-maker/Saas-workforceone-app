@@ -254,6 +254,8 @@ $db->query("ALTER TABLE {$emp} AUTO_INCREMENT = 1");
 $check($S2->insert(['name' => 'Zed', 'domain_name' => 'zed', 'email' => 'zed@x.test', 'wp_user_id' => 301, 'default_shift_id' => 0, 'attendance_enabled' => 1, 'department_id' => 5]) === 1 && ($zed = $S2->insertId()) > 0, 'insert: the fields as given; insertId');
 $check($S2->insert(['name' => 'Amy', 'domain_name' => 'amy', 'email' => 'amy@x.test', 'wp_user_id' => 0, 'default_shift_id' => 0, 'attendance_enabled' => 0, 'department_id' => 0, 'job_title' => 'Lead']) === 1 && ($amy = $S2->insertId()) > $zed, 'insert with a job title');
 $quiet = $db->suppress_errors(true);
+$check($S2->emailOwner('nobody@nowhere.example') === null && array_keys(get_object_vars($S2->addImportRows()[0])) === ['id', 'name', 'name_ar', 'domain_name', 'email', 'active']
+    && count($S2->addImportRows()) === count($S2->pickList()), 'emailOwner and addImportRows (3.32.7): nobody, and every employee with what a new one is compared with');
 $check($S2->domainOwner('zed', $amy) === (string) $zed && $S2->domainOwner('zed', $zed) === null && $S2->domainOwner('nope', 0) === null && $S2->userOwner(301, 0) === (string) $zed && $S2->userOwner(301, $zed) === null, 'domainOwner and userOwner: another employee, not the one being edited');
 $check($S2->lastError() === '' || is_string($S2->lastError()), 'lastError is a string');
 $db->suppress_errors($quiet);

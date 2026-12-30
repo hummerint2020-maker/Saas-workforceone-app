@@ -29,6 +29,7 @@
  * @var string[] $titles       the job titles in use, suggested while typing
  * @var bool $accounts         employee accounts by invitation are on and this person may create users (3.31.200)
  * @var array<int,array{status:string,user:int,sent_at:int,email_ok:int}> $account_status  employee id => the Account column (3.31.200)
+ * @var bool $add_import       adding employees from a file is on (3.32.7)
  */
 if (!defined('ABSPATH')) exit;
 use WorkforceOne\Support\Picker;
@@ -54,7 +55,7 @@ $pager = static function () use ($paged, $pages, $total, $search, $page_url) {
     echo '</span>';
 };
 ?>
-<div class="wrap"><h1 class="wp-heading-inline">Employees</h1> <a href="<?php echo esc_url(add_query_arg('view', 'details-import', $page_url)); ?>" class="page-title-action"><?php esc_html_e('Update details from a file', 'workforce-one'); ?></a><hr class="wp-header-end">
+<div class="wrap"><h1 class="wp-heading-inline">Employees</h1> <a href="<?php echo esc_url(add_query_arg('view', 'details-import', $page_url)); ?>" class="page-title-action"><?php esc_html_e('Update details from a file', 'workforce-one'); ?></a><?php if (!empty($add_import)): ?> <a href="<?php echo esc_url(add_query_arg('view', 'add-import', $page_url)); ?>" class="page-title-action"><?php esc_html_e('Add employees from a file', 'workforce-one'); ?></a><?php endif; ?><hr class="wp-header-end">
 <datalist id="ews-pick-users"><?php foreach ($users as $uid => $label): ?><option value="<?php echo esc_attr(Picker::label($label, (int) $uid)); ?>"></option><?php endforeach; ?></datalist>
 <?php if ($org): ?><datalist id="ews-pick-titles"><?php foreach ($titles as $t): ?><option value="<?php echo esc_attr($t); ?>"></option><?php endforeach; ?></datalist><?php endif; ?>
 <datalist id="ews-pick-employees"><?php foreach ($people as $p): if (!(int) $p->active) continue; ?><option value="<?php echo esc_attr($person((int) $p->id)); ?>"></option><?php endforeach; ?></datalist>

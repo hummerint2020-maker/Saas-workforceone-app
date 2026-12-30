@@ -17661,3 +17661,392 @@ msgstr "يفتح في %s"
 #, php-format
 msgid "You have approved overtime from %1$s to %2$s, and your time counts from then."
 msgstr "لديك عمل إضافي موافَق عليه من %1$s إلى %2$s، ويُحسب وقتك من بدايته."
+
+msgid "The full name."
+msgstr "الاسم بالكامل."
+
+msgid "Their own address: nobody else in the company or in the file has it."
+msgstr "بريد الموظف نفسه: مايكونش عند حد تاني في الشركة أو في الملف."
+
+msgid "A short name that only they have. Empty: the part of the email before @."
+msgstr "اسم قصير خاص بالموظف وحده. لو فاضي: الجزء اللي قبل @ في البريد."
+
+msgid "For the organization chart."
+msgstr "للهيكل التنظيمي."
+
+msgid "A department that is already in Workforce One, as it is written there."
+msgstr "إدارة موجودة بالفعل في Workforce One، بنفس الاسم المكتوب هناك."
+
+msgid "The manager's domain name, email or full name: someone in the company, or another row of this file."
+msgstr "اسم الدومين أو البريد أو الاسم الكامل للمدير: موجود في الشركة، أو في صف تاني من الملف."
+
+msgid "The name of a shift. Empty: the company's working hours."
+msgstr "اسم وردية. لو فاضي: ساعات عمل الشركة."
+
+msgid "Attendance tracking"
+msgstr "متابعة الحضور"
+
+msgid "yes or no. Empty: yes."
+msgstr "yes أو no، أو نعم أو لا. لو فاضي: نعم."
+
+msgid "For letters."
+msgstr "للخطابات."
+
+msgid "male or female."
+msgstr "male أو female، أو ذكر أو أنثى."
+
+msgid "Written as YYYY-MM-DD, not after today."
+msgstr "مكتوب بالشكل YYYY-MM-DD، ومش بعد النهارده."
+
+msgid "New employees"
+msgstr "موظفين جداد"
+
+msgid "How to fill it"
+msgstr "طريقة الملء"
+
+msgid "Column"
+msgstr "العمود"
+
+msgid "Needed"
+msgstr "مطلوب"
+
+msgid "What to write"
+msgstr "تكتب إيه"
+
+msgid "Example"
+msgstr "مثال"
+
+msgid "Shifts"
+msgstr "الورديات"
+
+msgid "Download the template (Excel)"
+msgstr "نزّل القالب (Excel)"
+
+msgid "Download the template (CSV)"
+msgstr "نزّل القالب (CSV)"
+
+msgid "The file has no employees to add."
+msgstr "مفيش موظفين يتضافوا في الملف."
+
+msgid "The file needs a \"Name\" column and an \"Email\" column. Start from the template."
+msgstr "الملف محتاج عمود \"الاسم\" وعمود \"البريد الإلكتروني\". ابدأ من القالب."
+
+#, php-format
+msgid "The column \"%s\" is in the file twice. Keep one of them."
+msgstr "العمود \"%s\" موجود مرتين في الملف. سيب واحد منهم."
+
+#, php-format
+msgid "The file has more than %s employees. Split it into smaller files."
+msgstr "الملف فيه أكتر من %s موظف. قسّمه على ملفات أصغر."
+
+msgid "The plan has no room for everyone left in this file, so no more are added. Archive employees who left, or ask to upgrade the plan."
+msgstr "الباقة مفيهاش مكان لكل اللي باقيين في الملف، فمحدش زيادة هيتضاف. أرشف الموظفين اللي سابوا الشغل، أو اطلب ترقية الباقة."
+
+msgid "Someone else is adding employees right now. Wait a little, then go on."
+msgstr "فيه حد تاني بيضيف موظفين دلوقتي. استنى شوية وبعدين كمّل."
+
+msgid "Adding employees is paused while the subscription is in limited mode."
+msgstr "إضافة الموظفين متوقفة طول ما الاشتراك في الوضع المحدود."
+
+msgid "The name is missing"
+msgstr "الاسم ناقص"
+
+msgid "The name, email or domain name is too long (190 characters at most)"
+msgstr "الاسم أو البريد أو اسم الدومين أطول من اللازم (190 حرف بالكتير)"
+
+msgid "The email is missing"
+msgstr "البريد الإلكتروني ناقص"
+
+#, php-format
+msgid "\"%s\" is not a valid email"
+msgstr "\"%s\" مش بريد إلكتروني صحيح"
+
+#, php-format
+msgid "%s already has this email"
+msgstr "البريد ده عند %s بالفعل"
+
+msgid "Another employee already has this email"
+msgstr "البريد ده عند موظف تاني بالفعل"
+
+#, php-format
+msgid "The same email as row %s"
+msgstr "نفس البريد الموجود في الصف %s"
+
+#, php-format
+msgid "%s already has this domain name"
+msgstr "اسم الدومين ده عند %s بالفعل"
+
+#, php-format
+msgid "This domain name belongs to %s, who is archived"
+msgstr "اسم الدومين ده بتاع %s، وهو مؤرشف"
+
+#, php-format
+msgid "The same domain name as row %s"
+msgstr "نفس اسم الدومين الموجود في الصف %s"
+
+#, php-format
+msgid "Write a Domain name: \"%s\", from the email, is taken"
+msgstr "اكتب اسم دومين: \"%s\" المأخوذ من البريد مستخدم بالفعل"
+
+msgid "Another employee already has this domain name"
+msgstr "اسم الدومين ده عند موظف تاني بالفعل"
+
+#, php-format
+msgid "%s was in the company and is archived. Make them active again on the Employees page."
+msgstr "%s كان في الشركة ومؤرشف. رجّعه نشط من صفحة الموظفين."
+
+msgid "The job title is missing (it is required in Features)"
+msgstr "المسمى الوظيفي ناقص (مطلوب من صفحة المميزات)"
+
+msgid "The job title is too long (120 characters at most)"
+msgstr "المسمى الوظيفي أطول من اللازم (120 حرف بالكتير)"
+
+msgid "The department is no longer active"
+msgstr "الإدارة مابقتش نشطة"
+
+#, php-format
+msgid "No active department is called \"%s\". Add it on the Departments page first, or correct the name."
+msgstr "مفيش إدارة نشطة اسمها \"%s\". ضيفها الأول من صفحة الأقسام، أو صحّح الاسم."
+
+#, php-format
+msgid "More than one department is called \"%s\""
+msgstr "فيه أكتر من إدارة اسمها \"%s\""
+
+#, php-format
+msgid "No active shift is called \"%s\""
+msgstr "مفيش وردية نشطة اسمها \"%s\""
+
+msgid "The shift is no longer active"
+msgstr "الوردية مابقتش نشطة"
+
+#, php-format
+msgid "More than one shift is called \"%s\""
+msgstr "فيه أكتر من وردية اسمها \"%s\""
+
+msgid "Attendance tracking must be yes or no"
+msgstr "متابعة الحضور لازم تكون نعم أو لا"
+
+#, php-format
+msgid "No manager found for \"%s\", in the company or in the file"
+msgstr "مالقيناش مدير بـ \"%s\"، لا في الشركة ولا في الملف"
+
+#, php-format
+msgid "More than one person is called \"%s\". Write the manager's domain name or email."
+msgstr "فيه أكتر من شخص بـ \"%s\". اكتب اسم الدومين أو البريد بتاع المدير."
+
+#, php-format
+msgid "The manager \"%s\" is archived"
+msgstr "المدير \"%s\" مؤرشف"
+
+msgid "The manager is no longer an active employee"
+msgstr "المدير مابقاش موظف نشط"
+
+msgid "The managers go round in a circle: each is under the other"
+msgstr "المديرين ماشيين في دايرة: كل واحد تحت التاني"
+
+#, php-format
+msgid "The manager is in row %s, which cannot be added. Correct that row first."
+msgstr "المدير في الصف %s، والصف ده مش هينفع يتضاف. صحّحه الأول."
+
+msgid "Three invitations in a row could not be sent, so the rest are waiting. Check that the site can send email, then go on."
+msgstr "تلات دعوات ورا بعض ماتبعتوش، فالباقي مستني. اتأكد إن الموقع بيقدر يبعت بريد، وبعدين كمّل."
+
+msgid "Employee accounts by invitation was turned off, so the rest of the invitations are waiting."
+msgstr "حسابات الموظفين بالدعوة اتقفلت، فباقي الدعوات مستنية."
+
+msgid "No longer an active employee"
+msgstr "مابقاش موظف نشط"
+
+msgid "Has an account already"
+msgstr "عنده حساب بالفعل"
+
+msgid "The email belongs to a user of the site: link that user on the Employees page"
+msgstr "البريد ده بتاع مستخدم على الموقع: اربط المستخدم من صفحة الموظفين"
+
+msgid "The email could not be sent: use \"Resend invitation\" on the Employees page"
+msgstr "الدعوة ماتبعتتش: استخدم \"إعادة إرسال الدعوة\" من صفحة الموظفين"
+
+msgid "The email may not have been sent: look at the account on the Employees page"
+msgstr "ممكن تكون الدعوة ماتبعتتش: راجع الحساب في صفحة الموظفين"
+
+msgid "The account could not be made: use \"Send invitation\" on the Employees page"
+msgstr "الحساب ماتعملش: استخدم \"إرسال دعوة\" من صفحة الموظفين"
+
+msgid "The employee could not be saved"
+msgstr "الموظف ماتحفظش"
+
+msgid "Add employees from a file"
+msgstr "إضافة موظفين من ملف"
+
+#, php-format
+msgid "%1$d of %2$d employees added"
+msgstr "اتضاف %1$d من %2$d موظف"
+
+#, php-format
+msgid "%1$d invitation(s) sent, %2$d waiting"
+msgstr "اتبعت %1$d دعوة، وباقي %2$d"
+
+msgid "The invitations go after everyone is added."
+msgstr "الدعوات بتتبعت بعد ما الكل يتضاف."
+
+msgid "No email was sent to anyone."
+msgstr "مفيش أي بريد اتبعت لحد."
+
+msgid "Stopped. Who was added stays added."
+msgstr "اتوقف. اللي اتضافوا فضلوا مضافين."
+
+msgid "Keep this page open until it is finished. If it closes, open it again to go on."
+msgstr "سيب الصفحة دي مفتوحة لحد ما تخلص. لو اتقفلت، افتحها تاني عشان تكمّل."
+
+msgid "Go on"
+msgstr "كمّل"
+
+msgid "Stop"
+msgstr "وقّف"
+
+msgid "Add the rest"
+msgstr "ضيف الباقي"
+
+msgid "Send the rest of the invitations"
+msgstr "ابعت باقي الدعوات"
+
+msgid "Upload another file"
+msgstr "ارفع ملف تاني"
+
+msgid "See the employees"
+msgstr "شوف الموظفين"
+
+#, php-format
+msgid "Not added (%d)"
+msgstr "ماتضافوش (%d)"
+
+msgid "Something changed since the preview. Correct these rows and upload the file again: who is in the company already is skipped."
+msgstr "فيه حاجة اتغيرت من بعد المراجعة. صحّح الصفوف دي وارفع الملف تاني: اللي في الشركة بالفعل بيتخطّى."
+
+msgid "Added, but the manager was not saved"
+msgstr "اتضافوا، بس المدير ماتحفظش"
+
+#, php-format
+msgid "Added without an invitation (%d)"
+msgstr "اتضافوا من غير دعوة (%d)"
+
+msgid "to add"
+msgstr "هيتضافوا"
+
+msgid "cannot be added"
+msgstr "مش هينفع يتضافوا"
+
+msgid "in the company already"
+msgstr "في الشركة بالفعل"
+
+msgid "free in your plan"
+msgstr "مكان فاضي في الباقة"
+
+msgid "Nothing is saved yet."
+msgstr "لسه مفيش حاجة اتحفظت."
+
+#, php-format
+msgid "The file has %1$d new employees and your plan has room for %2$d."
+msgstr "الملف فيه %1$d موظف جديد، وباقتك فيها مكان لـ %2$d."
+
+#, php-format
+msgid "Take %d row(s) out of the file and upload it again, or ask to upgrade the plan. Nobody is added until everyone in the file fits."
+msgstr "شيل %d صف من الملف وارفعه تاني، أو اطلب ترقية الباقة. محدش هيتضاف غير لما كل اللي في الملف يبقى ليهم مكان."
+
+#, php-format
+msgid "These columns are not used: %s"
+msgstr "الأعمدة دي مش مستخدمة: %s"
+
+msgid "Rows that cannot be added"
+msgstr "صفوف مش هينفع تتضاف"
+
+msgid "You can add the others now. Then correct these rows and upload the same file again: who is in the company already is skipped."
+msgstr "تقدر تضيف الباقيين دلوقتي. بعدها صحّح الصفوف دي وارفع نفس الملف تاني: اللي في الشركة بالفعل بيتخطّى."
+
+msgid "Who will be added"
+msgstr "اللي هيتضافوا"
+
+msgid "Details for letters"
+msgstr "بيانات للخطابات"
+
+msgid "A user of the site has this email: no invitation"
+msgstr "البريد ده بتاع مستخدم على الموقع: من غير دعوة"
+
+#, php-format
+msgid "In the company already (%d): skipped, nothing about them changes"
+msgstr "في الشركة بالفعل (%d): بيتخطّوا، ومفيش حاجة عندهم بتتغير"
+
+#, php-format
+msgid "Add %d employee(s)"
+msgstr "ضيف %d موظف"
+
+msgid "Accounts and emails"
+msgstr "الحسابات والبريد"
+
+msgid "Add them only: no accounts, and no email goes to anyone"
+msgstr "ضيفهم بس: من غير حسابات، ومفيش بريد هيروح لحد"
+
+msgid "You can send each invitation later from the Employees list."
+msgstr "تقدر تبعت كل دعوة بعدين من قايمة الموظفين."
+
+#, php-format
+msgid "Make their accounts and email %d invitation(s) now"
+msgstr "اعمل حساباتهم وابعت %d دعوة بالبريد دلوقتي"
+
+msgid "Each person gets a link to set their own password. The link works for 24 hours."
+msgstr "كل واحد هيوصله رابط يحط بيه كلمة السر بتاعته. الرابط شغّال 24 ساعة."
+
+msgid "They are added without accounts, and no email goes to anyone. To send invitations, someone who may create users turns on \"Employee accounts by invitation\" in Features."
+msgstr "بيتضافوا من غير حسابات، ومفيش بريد هيروح لحد. عشان تبعت دعوات، حد ليه صلاحية إنشاء مستخدمين يفتح \"حسابات الموظفين بالدعوة\" من صفحة المميزات."
+
+#, php-format
+msgid "Add %1$d employee(s) and send %2$d email(s)"
+msgstr "ضيف %1$d موظف وابعت %2$d دعوة"
+
+msgid "Adding employees is paused until the subscription is paid."
+msgstr "إضافة الموظفين متوقفة لحد ما الاشتراك يتدفع."
+
+msgid "Add all your new employees at once"
+msgstr "ضيف كل موظفينك الجداد مرة واحدة"
+
+msgid "Download the template and fill one row per person. Only the name and the email are needed."
+msgstr "نزّل القالب واملا صف لكل موظف. المطلوب الاسم والبريد بس."
+
+msgid "If you use departments or shifts, add them in Workforce One first and write their names as they are there."
+msgstr "لو بتستخدم إدارات أو ورديات، ضيفها في Workforce One الأول واكتب أسماءها زي ما هي هناك."
+
+msgid "Upload the file: you see who will be added and which rows need a correction. Nothing is saved before you press Add."
+msgstr "ارفع الملف: هتشوف مين هيتضاف وأنهي صفوف محتاجة تصحيح. مفيش حاجة بتتحفظ قبل ما تضغط ضيف."
+
+#, php-format
+msgid "Your plan has room for %d more employee(s)."
+msgstr "باقتك فيها مكان لـ %d موظف كمان."
+
+msgid "The filled file"
+msgstr "الملف بعد ملئه"
+
+msgid "Upload and check"
+msgstr "ارفع وراجع"
+
+#, php-format
+msgid "Excel or CSV, up to %s employees in a file. To change people who are here already, use \"Update details from a file\"."
+msgstr "Excel أو CSV، لحد %s موظف في الملف. عشان تعدّل موظفين موجودين، استخدم \"تحديث البيانات من ملف\"."
+
+msgid "The Employees page gets \"Add employees from a file\": download a template, fill one row per person, upload it, and see who will be added and which rows cannot be, before anything is saved. Within the plan's employee limit. Invitation emails go only when the person adding asks for them. Off: employees are added one by one."
+msgstr "صفحة الموظفين بيظهر فيها \"إضافة موظفين من ملف\": نزّل قالب، املا صف لكل موظف، ارفعه، وشوف مين هيتضاف وأنهي صفوف مش هينفع، قبل ما أي حاجة تتحفظ. في حدود عدد موظفين الباقة. الدعوات بتتبعت بالبريد بس لما اللي بيضيف يطلب كده. لو مقفولة: الموظفين بيتضافوا واحد واحد."
+
+msgid "The last file is not finished yet. Go on with it, or close it below, then upload this one."
+msgstr "الملف اللي فات لسه ماخلصش. كمّله، أو اقفله من تحت، وبعدين ارفع الملف ده."
+
+#, php-format
+msgid "Leave the %d waiting and upload another file"
+msgstr "سيب الـ %d المستنيين وارفع ملف تاني"
+
+msgid "Correct these rows, then upload the file again."
+msgstr "صحّح الصفوف دي، وبعدها ارفع الملف تاني."
+
+msgid "Another file was added while this one was being read. Its result is below: look at it, then upload this file again."
+msgstr "فيه ملف تاني اتضاف وإحنا بنقرا الملف ده. نتيجته تحت: بص عليها، وبعدها ارفع الملف ده تاني."
+
+msgid "How far the work is could not be kept on this site, so nothing more was added or sent. Wait a little and try again. If it happens again, tell who looks after the site: its database may be full."
+msgstr "الموقع ماقدرش يحفظ وصلنا لفين، فماضفناش ولا بعتنا حاجة زيادة. استنى شوية وجرّب تاني. لو حصل تاني، قول للمسؤول عن الموقع: ممكن قاعدة البيانات تكون مليانة."

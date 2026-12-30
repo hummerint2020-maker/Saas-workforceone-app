@@ -60,6 +60,7 @@ use WorkforceOne\People\Data\WordPressReportingStore;
 use WorkforceOne\People\Data\WordPressTeamStore;
 use WorkforceOne\People\DepartmentService;
 use WorkforceOne\People\EmployeeDetailsService;
+use WorkforceOne\People\EmployeeImportService;
 use WorkforceOne\People\EmployeeService;
 use WorkforceOne\People\OrgDirectory;
 use WorkforceOne\People\OrgImportService;
@@ -284,6 +285,13 @@ final class Services
         if (!isset($this->made[__FUNCTION__])) {
             $this->made[__FUNCTION__] = new EmployeeService($this->peopleStore(), $this->departmentStore(), $this->teamStore(), $this->people(), $this->org(), $this->orgMoves(), $this->teams(), $this->audit, $this->peoplePorts);
         }
+        return $this->made[__FUNCTION__];
+    }
+
+    /** New employees from a previewed file (3.32.7). */
+    public function employeeImport(): EmployeeImportService
+    {
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new EmployeeImportService($this->peopleStore(), $this->employees(), $this->audit, $this->peoplePorts);
         return $this->made[__FUNCTION__];
     }
 

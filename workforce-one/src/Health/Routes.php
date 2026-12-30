@@ -23,7 +23,7 @@ final class Routes
     public const ALWAYS_SAMPLE = [
         'post:ews_payroll_close', 'post:ews_payroll_reopen', 'post:ews_payroll_export', 'post:ews_payroll_pdf', 'post:ews_payroll_payslip',
         'post:ews31_report_xlsx', 'post:ews31_report_download', 'post:ews31_report_email', 'post:ews31_att_import',
-        'post:ews_org_import_apply', 'post:ews_dw_export', 'post:ews_dw_payout_pdf',
+        'post:ews_org_import_apply', 'post:ews31_employees_import_apply', 'post:ews31_employees_import_run', 'post:ews_dw_export', 'post:ews_dw_payout_pdf',
     ];
 
     /** Actions that wait for an AI's answer (3.31.215): seconds are normal there, so they are held to the heavy operations' limit. */

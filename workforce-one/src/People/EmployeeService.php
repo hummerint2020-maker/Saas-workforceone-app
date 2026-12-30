@@ -110,6 +110,39 @@ final class EmployeeService
     }
 
     /**
+     * Adds one employee of a previewed file (3.32.7, docs/tasks/employee-import.md): the checks of the Add form again, as people may have changed since
+     * the preview, and the same insert. The caller holds the plan's seats for the whole file (EmployeeImportService).
+     *
+     * @param array<string,mixed> $in the row as the Add form's cleaned fields
+     * @param int $newId set to the new employee's id once the row is there (then an error means that the manager was not saved)
+     * @return string|null error code, 'email_used' besides those of the form
+     */
+    public function addFromFile(array $in, int &$newId = 0): ?string
+    {
+        if ($this->store->emailOwner((string) $in['email']) !== null) return 'email_used';
+        $error = $this->check($in, true, 0, null);
+        return $error ?? $this->insertNew($in, $newId);
+    }
+
+    /**
+     * The employee a cut-off import had just added: the one with this name, domain name and email. Their manager and their line in the Audit Log, which
+     * come after the row, are put right.
+     *
+     * @param array<string,mixed> $in
+     * @param bool $managerSaved false when the manager could not be saved
+     * @return int the employee's id, 0 when there is none
+     */
+    public function addedFromFile(array $in, bool &$managerSaved = true): int
+    {
+        $id = (int) $this->store->domainOwner((string) $in['domain_name'], 0);
+        $row = $id ? $this->store->byId($id, true) : null;
+        if (!$row || strcasecmp((string) $row->email, (string) $in['email']) !== 0 || (string) $row->name !== (string) $in['name']) return 0;
+        $managerSaved = !$in['supervisor_id'] || $this->org->managerOf($id) || $this->moves->setSupervisorOnly($id, (int) $in['supervisor_id']);
+        $this->audit->record('employee_create', 'employee', $id, $in['name'] . ' / ' . $in['domain_name'] . ' · import, finished after it was cut off');
+        return $id;
+    }
+
+    /**
      * Adds an employee with a new WordPress user (employee accounts, 3.31.200, docs/tasks/employee-accounts.md §2a): inside the plan's seat,
      * the user first, then the row linked to it; a row that cannot be saved takes the new user away again, and a full plan makes no user.
      * The invitation email is the caller's, after this returns.
@@ -160,7 +193,7 @@ final class EmployeeService
         if (!$this->moves->setSupervisorOnly($id, (int) $in['supervisor_id'])) return 'save';
         $details = (array) ($in['details'] ?? []);
         $this->audit->record('employee_create', 'employee', $id, $in['name'] . ' / ' . $in['domain_name']
-            . ($details ? ' · ' . implode(' · ', array_map(static function ($k, $v) { return $k . ': ' . $v; }, array_keys($details), $details)) : ''));
+            . ($details ? ' · ' . implode(' · ', array_map(static function ($k, $v) { return $k . ': ' . $v; }, array_keys($details), $details)) : '') . (!empty($in['from_file']) ? ' · import' : ''));
         return null;
     }
 

@@ -90,6 +90,12 @@ interface PeopleStore
     /** The id of another employee with this domain name, or null. */
     public function domainOwner(string $domain, int $exceptId): ?string;
 
+    /** The id of an employee with this email (any state), or null (3.32.7: a new employee from a file). */
+    public function emailOwner(string $email): ?string;
+
+    /** Every employee, any state, as adding from a file compares them (3.32.7): id, name, name_ar, domain_name, email, active. @return list<object> */
+    public function addImportRows(): array;
+
     /** The id of another employee linked to this WordPress user, or null. */
     public function userOwner(int $userId, int $exceptId): ?string;
 

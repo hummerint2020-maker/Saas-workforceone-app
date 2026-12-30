@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.32.7
+### Adding employees from a file (owner, 2026-12-29; docs/tasks/employee-import.md)
+The third problem of the trial with three companies: a new company added its people one by one. Off by default; `tools/new_company.sh` turns it on for a
+new company. Features, on the Organization Chart card.
+- Employees has "Add employees from a file": a template (text columns, lists of the company's departments, shifts and managers), the upload, and a preview of
+  who will be added, who is in the company already, and each row that cannot be added with its reason. Nothing is saved before Add.
+- Headers in English or Arabic, in any order. A manager may be another row of the file. The same file uploaded again skips who is in the company already.
+- The plan: a file with more new people than the plan has room for adds nobody, and says how many rows to take out. The seats are counted again at every part.
+- Emails: none, unless the person adding picks "Make their accounts and email N invitations now" (with employee accounts on, and the right to create
+  users). They go in parts with a count and a Stop button; after three failures in a row the rest wait.
+- The work goes in parts of some seconds. A part that was cut off goes on where it stopped.
+- Two tabs: a file that is still being read never takes the place of one that began meanwhile. If the site cannot save how far the work is, nobody more is
+  added or emailed.
+- Limited, blocked and setup: paused, as adding one employee is.
+- Fixed in every upload: a CSV file saved by Excel on Arabic Windows stopped the page with an error (PHP's mbstring does not know Windows-1256).
+- An Excel file with a cell far below or far to the right no longer fills the memory.
+- Off: the Employees page and adding one employee are as before.
+
 ## 3.32.6
 ### The main version's 3.31.225: signing in before the shift starts (owner, 2026-12-28: update the SaaS version; docs/tasks/sync-3.32.0.md)
 Off until it is set: every shift starts at 0, and then nothing changes. Its entry is below.

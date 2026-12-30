@@ -283,6 +283,19 @@ final class MemoryPeopleStore implements PeopleStore
         return null;
     }
 
+    public function emailOwner(string $email): ?string
+    {
+        $this->wnote('emailOwner ' . $email);
+        foreach ($this->rows as $id => $r) if (strcasecmp((string) ($r->email ?? ''), $email) === 0) return (string) $id;
+        return null;
+    }
+
+    public function addImportRows(): array
+    {
+        $this->note('addImportRows');
+        return array_map(static function ($r) { return (object) ['id' => $r->id, 'name' => $r->name, 'name_ar' => $r->name_ar ?? null, 'domain_name' => $r->domain_name, 'email' => $r->email ?? null, 'active' => $r->active]; }, array_values($this->rows));
+    }
+
     public function userOwner(int $userId, int $exceptId): ?string
     {
         $this->wnote('userOwner ' . $userId . ' ' . $exceptId);

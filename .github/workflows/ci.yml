@@ -265,6 +265,14 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_break_escalation.py "$S"
       - name: Employee accounts by invitation (3.31.200)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_employee_accounts.py "$S"
+      - name: Adding employees from a file (off by default; the template, each refusal, Arabic, managers in the file, twice at once, cut off, invitations only when asked, the plan's seats, limited mode)
+        run: |
+          PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8081 -t "$WP" tests/router.php > "$S/server8081.log" 2>&1 &
+          RACE_PID=$!
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8081/wp-json/workforce-one/v1/meta && break; sleep 1; done
+          rc=0; WFO_RACE_URL=http://127.0.0.1:8081 WP_CLI="wp --path=$WP" python3 tests/e2e_employee_import.py "$S" || rc=$?
+          kill $RACE_PID 2>/dev/null || true
+          exit $rc
       - name: Hosting scripts inside a company site (company name, admin welcome email)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_hosting_scripts.py "$S"
       - name: Roles & Permissions on a hosted company site (the lockdown installed; the company's change takes effect, nothing else in the roles or the locked settings can be written; a refused change is not "saved"; 3.32.2)
@@ -476,6 +484,14 @@ jobs:
         run: WP_CLI="wp --path=$WP" S="$S" node tests/windows_browser.js
       - name: Feature Configuration's new layout in a browser (tabs, search, a Save per card without a reload, the confirmation inside the page, someone else's save, view-only, no JavaScript, Arabic on a phone)
         run: WP_CLI="wp --path=$WP" FT_SHOTS="$S" node tests/features_tabs_browser.js
+      - name: Adding employees from a file in a browser (over the plan, the preview, emails on the button, goes on by itself, Stop, a phone, Arabic)
+        run: |
+          PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8081 -t "$WP" tests/router.php > "$S/server8081.log" 2>&1 &
+          RACE_PID=$!
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8081/wp-json/workforce-one/v1/meta && break; sleep 1; done
+          rc=0; WFO_RACE_URL=http://127.0.0.1:8081 WP_CLI="wp --path=$WP" S="$S" node tests/employee_import_browser.js || rc=$?
+          kill $RACE_PID 2>/dev/null || true
+          exit $rc
       - name: HR letters in a browser (the request sheet, approve and download, template chips, a phone)
         run: WP_CLI="wp --path=$WP" HL_SHOTS="$S" node tests/hr_letters_browser.js
       - name: Occasions in a browser (Sign In / Out reachable during a moment, never a tap, reduced motion, the kiosk's code uncovered)

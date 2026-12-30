@@ -12,24 +12,34 @@ if (!defined('ABSPATH')) exit;
  */
 final class Xlsx
 {
+    private const MAX_COLUMNS = 256;
+
     public static function available(): bool
     {
         return class_exists('ZipArchive');
     }
 
-    /** @param list<array{0:string,1:list<string>,2:list<list<mixed>>,3?:list<int>}> $sheets */
+    /**
+     * A sheet to be filled in (3.32.7) has a fifth value: 'text' (its columns are text, so 0123 and 2021-03-01 stay as typed), and 'lists' (column
+     * number from 0 => the cells of another sheet offered as a drop-down in its first 'rows' rows). Without it the file is as before.
+     *
+     * @param list<array{0:string,1:list<string>,2:list<list<mixed>>,3?:list<int>,4?:array{text?:bool,lists?:array<int,string>,rows?:int}}> $sheets
+     */
     public static function write(array $sheets): string
     {
         $tmp = (string) tempnam(sys_get_temp_dir(), 'wfo');
         $zip = new \ZipArchive();
         if ($zip->open($tmp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) throw new \RuntimeException('Could not create the workbook.');
-        $entries = ''; $rels = ''; $overrides = '';
+        $entries = ''; $rels = ''; $overrides = ''; $textStyle = '';
         foreach (array_values($sheets) as $i => $sheet) {
             [$name, $headers, $rows] = $sheet;
             $widths = $sheet[3] ?? [];
             $n = $i + 1;
+            $fill = $sheet[4] ?? [];
+            $style = '';
+            if (!empty($fill['text'])) { $style = ' style="2"'; $textStyle = '<xf numFmtId="49" fontId="0" fillId="0" borderId="0" applyNumberFormat="1"/>'; }
             $xml = '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>';
-            foreach ($headers as $c => $h) $xml .= '<col min="' . ($c + 1) . '" max="' . ($c + 1) . '" width="' . (int) ($widths[$c] ?? 16) . '" customWidth="1"/>';
+            foreach ($headers as $c => $h) $xml .= '<col min="' . ($c + 1) . '" max="' . ($c + 1) . '" width="' . (int) ($widths[$c] ?? 16) . '"' . $style . ' customWidth="1"/>';
             $xml .= '</cols><sheetData>';
             foreach (array_merge([$headers], $rows) as $r => $row) {
                 $xml .= '<row r="' . ($r + 1) . '">';
@@ -40,7 +50,13 @@ final class Xlsx
                 }
                 $xml .= '</row>';
             }
-            $xml .= '</sheetData></worksheet>';
+            $xml .= '</sheetData>';
+            $lists = '';
+            foreach ($fill['lists'] ?? [] as $c => $cells) {
+                $lists .= '<dataValidation type="list" allowBlank="1" sqref="' . self::col($c + 1) . '2:' . self::col($c + 1) . (1 + (int) ($fill['rows'] ?? 1000)) . '"><formula1>' . self::esc($cells) . '</formula1></dataValidation>';
+            }
+            if ($lists !== '') $xml .= '<dataValidations count="' . count($fill['lists']) . '">' . $lists . '</dataValidations>';
+            $xml .= '</worksheet>';
             $zip->addFromString('xl/worksheets/sheet' . $n . '.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . $xml);
             $sname = function_exists('mb_substr') ? mb_substr($name, 0, 31) : substr($name, 0, 31);
             $entries .= '<sheet name="' . self::esc($sname) . '" sheetId="' . $n . '" r:id="rId' . $n . '"/>';
@@ -52,7 +68,7 @@ final class Xlsx
         $zip->addFromString('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
         $zip->addFromString('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' . $entries . '</sheets></workbook>');
         $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' . $rels . '</Relationships>');
-        $zip->addFromString('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF2FF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+        $zip->addFromString('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF2FF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="' . ($textStyle !== '' ? 3 : 2) . '"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1"/>' . $textStyle . '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
         $zip->close();
         $data = (string) file_get_contents($tmp);
         wp_delete_file($tmp);
@@ -61,19 +77,24 @@ final class Xlsx
 
     /**
      * The first sheet of an .xlsx file, or a .csv file, as rows of text. Null when the file cannot be read.
+     * @param int $maxPart the most bytes a part of the file may unzip to
      * @return list<list<string>>|null
      */
-    public static function read(string $path, string $name = ''): ?array
+    public static function read(string $path, string $name = '', int $maxPart = 52428800): ?array
     {
         $head = (string) @file_get_contents($path, false, null, 0, 4);
         if (substr($head, 0, 2) !== 'PK') return self::readCsv($path);
         if (!self::available()) return null;
         $zip = new \ZipArchive();
         if ($zip->open($path) !== true) return null;
-        // A small file that unzips to something huge is refused (50 MB per part is far more than 5,000 rows).
+        // A small file that unzips to something huge is refused (50 MB per part is far more than 5,000 rows); the parts read to find the sheet too.
+        foreach (['xl/workbook.xml', 'xl/_rels/workbook.xml.rels'] as $part) {
+            $st = $zip->statName($part);
+            if ($st && (int) $st['size'] > 5 * 1024 * 1024) { $zip->close(); return null; }
+        }
         foreach (['xl/sharedStrings.xml', self::firstSheet($zip)] as $part) {
             $st = $part !== '' ? $zip->statName($part) : false;
-            if ($st && (int) $st['size'] > 50 * 1024 * 1024) { $zip->close(); return null; }
+            if ($st && (int) $st['size'] > $maxPart) { $zip->close(); return null; }
         }
         $strings = [];
         $ss = $zip->getFromName('xl/sharedStrings.xml');
@@ -94,6 +115,7 @@ final class Xlsx
             $next = 0;
             foreach ($row->c as $c) {
                 $idx = isset($c['r']) ? self::colIndex((string) $c['r']) : $next;
+                if ($idx >= self::MAX_COLUMNS) continue;   // a cell far to the right would fill the memory with the empty ones before it
                 $t = (string) ($c['t'] ?? '');
                 if ($t === 's') $v = $strings[(int) $c->v] ?? '';
                 elseif ($t === 'inlineStr') $v = self::text($c->is);
@@ -104,6 +126,8 @@ final class Xlsx
                 $cells[$idx] = $v;
                 $next = $idx + 1;
             }
+            // A row far below (Excel keeps the format of a whole column down to row 1,048,576): empty, it is not there; with a value, the file has too many rows.
+            if ($r > 20001) { if (implode('', $cells) === '') continue; $r = 20001; }
             for ($k = count($rows); $k < $r - 1; $k++) $rows[] = [];
             $rows[] = array_values($cells);
             if (count($rows) > 20000) break;
@@ -130,9 +154,13 @@ final class Xlsx
         }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- reads the uploaded CSV line by line with fgetcsv(); WP_Filesystem has no line reader
         fclose($fh);
-        // A file saved by Excel in Arabic Windows is not UTF-8.
+        // A file saved by Excel in Arabic Windows is not UTF-8. iconv: mbstring does not know Windows-1256, and asking it stopped the page (3.32.7).
         if (function_exists('mb_check_encoding')) {
-            foreach ($rows as $i => $r) if (!mb_check_encoding(implode('', $r), 'UTF-8')) $rows[$i] = array_map(static function ($v) { return (string) mb_convert_encoding($v, 'UTF-8', 'Windows-1256'); }, $r);
+            foreach ($rows as $i => $r) {
+                if (mb_check_encoding(implode('', $r), 'UTF-8')) continue;
+                if (!function_exists('iconv')) return null;
+                $rows[$i] = array_map(static function ($v) { return (string) @iconv('WINDOWS-1256', 'UTF-8//IGNORE', $v); }, $r);
+            }
         }
         return $rows;
     }
