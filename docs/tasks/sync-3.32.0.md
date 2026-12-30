@@ -254,8 +254,8 @@ adding employees from a file. Not in here: 3.31.228 (a month is closed on comple
 - One silent conflict, not marked by git: both versions had the text "Full", in Arabic "كامل" for the subscription's mode here and "مكتمل" for a day there.
   The mode has its own entry now (context `subscription`).
 - No upgrade: `ews_schema_target()` stays 3.31.225. The table of the limits is made when the feature is turned on.
-- Conflicts: version, readme, CHANGELOG, the list of tests, golden `expected.json` (what both releases change), translations. No conflict in the code of
-  either side.
+- Conflicts: version, readme, CHANGELOG, the list of tests, the list of traits, golden `expected.json` (what both releases change), translations. No other
+  conflict in the code of either side.
 - Tests: `tests/e2e_licensing_enforce.py` (the plan's lock, limited mode), `tests/unit/LicensingPolicyTest.php`; the main version's own suites run here too,
   with its job on WordPress 6.2 and PHP 7.4.
 
@@ -264,3 +264,7 @@ adding employees from a file. Not in here: 3.31.228 (a month is closed on comple
 A read-only review compared the merge with both parents and found nothing lost, and no hole in the modes, the plan's lock, money, permissions or in how a
 leave is saved with the licence code around it. Fixed, in a test only: the new licensing check opened a page that does not exist, so it could not see the
 leave form; it also cleans up now when it stops while the plan has the feature locked.
+
+Missed by the merge and by the review, found by the first run of the tests: the third conflict of the main file is the list of traits, and the new one
+(`EWS_Leave_Limits_Trait`) had been left out of it, so every page of leave stopped with an error. It is in, and `tests/unit/TraitListTest.php` fails within
+seconds when a trait file is not loaded or not used.
