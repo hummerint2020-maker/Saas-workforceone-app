@@ -111,11 +111,12 @@ trait EWS_Payroll_Trait {
 
     /**
      * Pay of every active employee for a month, and of those archived with a last working day in or
-     * after it: [employee, pay (null = no salary)] ordered by name.
+     * after it: [employee, pay (null = no salary)] ordered by name. $fresh: nothing remembered earlier in the request is used (payroll_fresh()).
      * @return array<int,array{employee:object,pay:?array<string,mixed>}>
      */
-    private function payroll_month($month,$only_employee=0){
+    private function payroll_month($month,$only_employee=0,$fresh=false){
         global $wpdb;
+        if($fresh)$this->payroll_fresh();
         $this->ensure_payroll_schema();
         $first=$month.'-01';$last=gmdate('Y-m-t',strtotime($first));
         $where=$only_employee?$wpdb->prepare(' AND id=%d',$only_employee):'';
@@ -315,8 +316,16 @@ trait EWS_Payroll_Trait {
         $this->payroll_redirect($back+['payroll_saved'=>'closed']);
     }
 
-    /** Before figures that people are paid by: a setting whose read failed in an earlier request is remembered as never saved, and its default would be used. */
-    private function payroll_fresh_rules(){ wp_cache_delete('notoptions','options'); }
+    /**
+     * Before figures that people are paid by. A setting whose read failed in an earlier request is remembered as never saved, and its default would be used;
+     * the shifts and their history may have been read, and refused, earlier in this one, where nobody was watching.
+     */
+    private function payroll_fresh(){
+        wp_cache_delete('notoptions','options');
+        $this->invalidate_schedule_runtime_cache();
+        $this->invalidate_working_hours_runtime_cache();
+        $this->invalidate_company_leave_runtime_cache();
+    }
 
     /** A month's figures cannot be trusted: said in the Audit Log with the database's own words. @return array{error:string} */
     private function payroll_unread($month,$error){
@@ -344,7 +353,7 @@ trait EWS_Payroll_Trait {
         // Worked out before the transaction: it may create tables, which would end an open transaction on MySQL. A read that failed looks like
         // "nobody signed in", so with one of them the month is not closed (3.31.228).
         $reads=$this->services()->completeRead();
-        $this->payroll_fresh_rules();
+        $this->payroll_fresh();
         [$run,$people,$rules]=$reads->run(function()use($month){
             $run=$this->payroll_run($month);
             return [$run,$run?[]:$this->payroll_month($month),$this->payroll_rules()];
@@ -555,7 +564,7 @@ trait EWS_Payroll_Trait {
         check_admin_referer('ews_payroll_export');
         if(!class_exists('ZipArchive'))wp_die('The PHP ZipArchive extension is required for Excel export.');
         $month=$this->payroll_month_param();
-        $this->payroll_fresh_rules();
+        $this->payroll_fresh();
         $reads=$this->services()->completeRead();
         [$run,$people]=$reads->run(function()use($month){
             $run=$this->payroll_run($month);

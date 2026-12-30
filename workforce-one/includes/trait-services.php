@@ -480,8 +480,8 @@ trait EWS_Services_Trait {
             new class($call) implements CorrectionDecider {
                 private $call;
                 public function __construct(callable $call){ $this->call=$call; }
-                public function afterManager(int $requestId): string { return (string)($this->call)('cx_after_manager',$requestId); }
-                public function finalizeDirect(int $requestId,string $reason,string $date): string { return (string)($this->call)('cx_finalize',$requestId,true,$reason,true,null,$date); }
+                public function afterManager(int $requestId): string { return (string)($this->call)('cx_after_manager',$requestId,true); }
+                public function finalizeDirect(int $requestId,string $reason,string $date): string { return (string)($this->call)('cx_finalize',$requestId,true,$reason,true,'pending',$date); }
             });
     }
 

@@ -71,7 +71,7 @@ out = json.loads(php(CALL + """
     $go=false; echo wp_json_encode(['good'=>$good,'res'=>$res,'again'=>$again,'missing'=>$missing,'audit'=>(array)$wpdb->get_results("SELECT details FROM {$p}ews_audit_log WHERE action='payroll_unread'",ARRAY_A)]);""" % (MONTH, CLEAR)).splitlines()[-1])
 check('the month closes with the right net', out['good'][0] == 'closed' and abs(float(out['good'][1]) - NET) < 0.001, out['good'])
 res = out['res']
-check('there are enough reads for this to prove something (%d)' % len(res), len(res) > 12 and all(any(t in r[2] for r in res) for t in ('ews_time_logs', 'ews_pay_rates', 'ews_pay_adjustments', 'ews_advance_instalments', 'ews_schedule', 'ews_leave_schedule_snapshots', 'ews_early_leave_requests', 'ews_payroll_runs', 'ews_payroll_day_divisor', 'ews_employees')), [r[2] for r in res])
+check('there are enough reads for this to prove something (%d)' % len(res), len(res) > 12 and all(any(t in r[2] for r in res) for t in ('ews_time_logs', 'ews_pay_rates', 'ews_pay_adjustments', 'ews_advance_instalments', 'ews_schedule', 'ews_leave_schedule_snapshots', 'ews_early_leave_requests', 'ews_payroll_runs', 'ews_payroll_day_divisor', 'ews_employees', 'SHOW TABLES')), [r[2] for r in res])
 wrong = [r for r in res if r[0] != 'unread' or r[1] is not None or not r[2].startswith('1 ')]
 check('any one of them refused: the month is not closed', not wrong, wrong)
 check('...each time the Audit Log has the database\'s answer', len(out['audit']) == len(res) and all('no_such_column' in a['details'] and MONTH in a['details'] for a in out['audit']), (len(out['audit']), out['audit'][:1]))
@@ -143,7 +143,7 @@ jobs = {
     'removal': lambda: got.update(removal=adm.post('ews_payroll_adjust_delete', _wpnonce=del_nonce, adjustment_id=aid)[1]),
     'move': lambda: got.update(move=php(MOVE)),
     'same': lambda: got.update(same=php(CALL + "echo $f('cx_finalize',%d,true,'',true,null,'%s');" % (SAME, W[6]))),
-    'carry': lambda: got.update(carry=php(CALL + "$c=$f('cx_get',%d);echo $f('cx_payroll_carry',$c,-100.0);" % fix)),
+    'carry': lambda: got.update(carry=php(CALL + "$c=$f('cx_get',%d);echo $f('cx_month_lock',$c->work_date,function()use($f,$c){return $f('cx_payroll_carry',$c,-100.0);});" % fix)),
 }
 th = [threading.Thread(target=j) for j in jobs.values()]
 for t in th:
@@ -192,7 +192,23 @@ check('...and then it is', said == 'approved' and q(LOGS)[0]['n'] == '2', said)
 php("$wpdb->update($p.'ews_attendance_corrections',['status'=>'pending','needs_hr'=>0],['id'=>%d]); $wpdb->query(\"DELETE FROM {$p}ews_time_logs WHERE employee_id=%d AND work_date='%s' AND event_type='sign_out'\");" % (fix, E, W[4]))
 said = php(CALL + one + "echo $f('cx_after_manager',%d);" % fix)
 row = q("SELECT status,needs_hr FROM {p}ews_attendance_corrections WHERE id=%d" % fix)[0]
+check('a manager approves one that cannot be applied: told so, and it stays theirs', said == 'unread' and row == {'status': 'pending', 'needs_hr': '0'}, (said, row))
+said = php(CALL + one + "echo $f('cx_after_manager',%d,true);" % fix)
+row = q("SELECT status,needs_hr FROM {p}ews_attendance_corrections WHERE id=%d" % fix)[0]
 check('with no approval needed, one that cannot be applied waits for HR, not for nobody', said == 'pending_hr' and row == {'status': 'pending_hr', 'needs_hr': '1'}, (said, row))
+
+# ------------------------------------------------------------------ one piece: what happens while an approval waits, and until its difference is carried
+RESET = "$wpdb->update($p.'ews_attendance_corrections',['status'=>'pending','needs_hr'=>0,'payroll_note'=>null],['id'=>%d]); $wpdb->query(\"DELETE FROM {$p}ews_time_logs WHERE employee_id=%d AND work_date='%s' AND event_type='sign_out'\"); $wpdb->query(\"DELETE FROM {$p}ews_pay_adjustments WHERE reason LIKE 'Attendance correction%%'\");" % (fix, E, W[4])
+STATE = "SELECT status,needs_hr FROM {p}ews_attendance_corrections WHERE id=%d" % fix
+for call, who in (("$f('cx_after_manager',%d)" % fix, 'a manager approves it'), ("$f('cx_after_manager',%d,true)" % fix, 'no approval is needed'), ("$f('cx_finalize',%d,true,'',true,'pending','%s')" % (fix, W[4]), 'HR applies it')):
+    php(RESET)
+    said = php(CALL + "add_filter('query',function($q)use($wpdb,$p){static $n=0;if(strpos($q,'GET_LOCK')!==false&&!$n++)mysqli_query($wpdb->dbh,\"UPDATE {$p}ews_attendance_corrections SET status='cancelled' WHERE id=%d\");return $q;});echo %s;" % (fix, call))
+    row = q(STATE)[0]
+    check('withdrawn while the approval waits for the lock, it stays withdrawn (%s)' % who, said == 'done' and row == {'status': 'cancelled', 'needs_hr': '0'} and q(LOGS)[0]['n'] == '1', (said, row))
+php("$wpdb->update($p.'ews_attendance_corrections',['status'=>'pending'],['id'=>%d]);$wpdb->query(\"DELETE FROM {$p}ews_time_logs WHERE correction_id=%d\");$wpdb->query(\"DELETE FROM {$p}ews_pay_adjustments WHERE reason LIKE 'Attendance correction%%'\");" % (SAME, SAME))
+order = json.loads(php(CALL + "$l=[];add_filter('query',function($q)use(&$l,$p){foreach(['GET_LOCK','RELEASE_LOCK','COMMIT','INSERT INTO `'.$p.'ews_pay_adjustments'] as $k)if(strpos($q,$k)===0||strpos($q,'SELECT '.$k)===0)$l[]=substr($k,0,12);return $q;});$r=$f('cx_after_manager',%d);echo json_encode([$r,$l]);" % SAME))
+check('the approval and what it carries are under one lock', order[0] == 'approved' and order[1] == ['GET_LOCK', 'COMMIT', 'INSERT INTO ', 'RELEASE_LOCK'], order)
+php(RESET + "$wpdb->update($p.'ews_attendance_corrections',['status'=>'pending'],['id'=>%d]);" % old)
 
 # ------------------------------------------------------------------ the lock is not free in time
 LOCK = php(CALL + "$n='';add_filter('query',function($q)use(&$n){if(preg_match(\"/GET_LOCK\\('([^']+)'/\",$q,$m))$n=$m[1];return $q;});$f('ews_with_lock','payroll',function(){return 1;});echo $n;")
@@ -206,7 +222,7 @@ for _ in range(100):
     time.sleep(0.1)
 before = len(q(ADJ))
 late = {}
-th = [threading.Thread(target=j) for j in (lambda: late.update(bonus=adjust('9', 'No lock')), lambda: late.update(move=php(MOVE)), lambda: late.update(carry=php(CALL + "$c=$f('cx_get',%d);echo $f('cx_payroll_carry',$c,-100.0);" % old)))]
+th = [threading.Thread(target=j) for j in (lambda: late.update(bonus=adjust('9', 'No lock')), lambda: late.update(move=php(MOVE)), lambda: late.update(manager=php(CALL + "echo $f('cx_after_manager',%d);" % fix)), lambda: late.update(nobody=php(CALL + "echo $f('cx_after_manager',%d,true);" % old)))]
 for t in th:
     t.start()
 for t in th:
@@ -214,6 +230,8 @@ for t in th:
 holder.wait()
 check('the lock held too long: a bonus says so and is not kept', late['bonus'].get('payroll_error') == 'busy' and len(q(ADJ)) == before, late['bonus'])
 check('...an instalment too', 'adv_error=busy' in late['move'] and q("SELECT moved FROM {p}ews_advance_instalments WHERE id=%d" % INST)[0]['moved'] == '0', late['move'])
-check('...a correction says NOT CARRIED and why, and names no month', late['carry'].startswith('NOT CARRIED: next open month') and 'being closed' in late['carry'], late['carry'])
+row, row2 = q(STATE)[0], q(STATE.replace('=%d' % fix, '=%d' % old))[0]
+check('...a manager who approves a correction tries again: it stays theirs', late['manager'] == 'busy' and row == {'status': 'pending', 'needs_hr': '0'} and q(LOGS)[0]['n'] == '1', (late['manager'], row))
+check('...one that needs no approval waits for HR', late['nobody'] == 'pending_hr' and row2 == {'status': 'pending_hr', 'needs_hr': '1'}, (late['nobody'], row2))
 print(f'{sum(results)} / {len(results)}')
 sys.exit(0 if all(results) else 1)

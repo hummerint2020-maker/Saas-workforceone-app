@@ -10,7 +10,7 @@ Always on. Nothing changes when the database answers.
 - **A bonus or a deduction** added or removed while the month is being closed waits for it, and is told that the month is closed. Until now it said "added" and was on no
   payslip. One that the database refuses is no longer called saved.
 - **An attendance correction** approved while its month is being closed was in no payslip and was not carried. Now it is in one or the other. No wrong difference is carried to
-  the next month when the pay could not be read, and a note that says NOT CARRIED says why.
+  the next month when the pay could not be read, and a note that says NOT CARRIED says why. One that was withdrawn or rejected while its approval waited stays so.
 - **Settings** that could not be read are no longer taken for never saved, with their defaults used, in the whole plugin (WordPress 6.4+).
 - **An advance instalment** that a payslip has just taken can no longer be moved to a later month.
 

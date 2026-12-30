@@ -241,6 +241,10 @@ final class CorrectionRequestsTest extends TestCase
         $this->w['save'] = ['k.png', 'a.png', ''];
         $this->assertSame(['error' => 'stale'], $this->create('default', 'hr'));
         $this->assertSame(['finalize 41 mission', 'delete 41', 'drop k.png'], array_slice($this->j, -3));
+        $this->j = [];
+        $this->w['finalize'] = 'done';
+        $this->assertSame(['error' => 'done'], $this->create('default', 'hr'));
+        $this->assertSame('finalize 41 mission', end($this->j), 'decided by someone else while it waited: the row and its photo stay');
     }
 
     public function testWithdraw(): void

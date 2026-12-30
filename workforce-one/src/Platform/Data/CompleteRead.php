@@ -16,7 +16,8 @@ final class CompleteRead
     private $db;
     /** @var string the database's own words about the first statement that failed */
     private $error = '';
-    /** @var bool the statement just sent reads: only those are looked at (a table being changed on the way is not what the figures come from) */
+    /** @var bool the statement just sent reads: only those are looked at (a table being changed on the way is not what the figures come from). Looking whether a table is there is a read:
+     *           refused, it looks like "no such table" */
     private $reading = false;
 
     public function __construct(\wpdb $db)
@@ -55,7 +56,7 @@ final class CompleteRead
     public function beforeStatement($sql)
     {
         $this->look();
-        $this->reading = is_string($sql) && preg_match('/^\s*\(?\s*SELECT\b/i', $sql) === 1;
+        $this->reading = is_string($sql) && preg_match('/^\s*\(?\s*(?:SELECT|SHOW|DESCRIBE|DESC|WITH)\b/i', $sql) === 1;
         return $sql;
     }
 
