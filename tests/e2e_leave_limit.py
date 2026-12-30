@@ -260,6 +260,8 @@ n = field()
 check('a wrong nonce is refused', strip(0, 0, nonce='bad')[0] == 403)
 check('nonsense dates say nothing', emp.post('ews_leave_days', nonce=n, type=A, start='2027-13-40', end='x')[2] == '{"html":"","stop":false}')
 check('three years ahead says nothing', strip(1100, 1101)[1] == {'html': '', 'stop': False})
+if time.time() % 60 > 35:   # the count starts again with each minute of the clock: all of them in one
+    time.sleep(60.5 - time.time() % 60)
 code = [emp.post('ews_leave_days', nonce=n, type=A, start=day(0), end=day(0))[0] for _ in range(31)]
 check('more than 30 questions a minute are refused', code[-1] == 429 and code[5] == 200, code)
 import urllib.request  # noqa: E402
