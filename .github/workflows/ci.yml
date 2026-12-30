@@ -244,8 +244,6 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_holidays.py "$S"
       - name: Leave limits and closed days (off by default; a full day stops a request and names nobody; HR is asked; the approver's block; six people and one last place; a lost connection; a missing table)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_limit.py "$S"
-      - name: A leave is saved whole or not at all (a fault at every statement of every way of saving one; limits off and on, files, approvals; over HTTP)
-        run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_atomic.py "$S"
       - name: App frame, navigation and login (employee app)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_layout.py "$S"
       - name: Appearance (theme) and the app frame's phone bar
@@ -482,6 +480,9 @@ jobs:
         run: WP_CLI="wp --path=$WP" node tests/profile_photo_browser.js
       - name: WhatsApp card in a browser (number sent in the background, in place; one Leave line; readable buttons)
         run: WP_CLI="wp --path=$WP" node tests/whatsapp_browser.js
+      # Last of the suites on this site: thousands of saves move the ids of every table on.
+      - name: A leave is saved whole or not at all (a fault at every statement of every way of saving one; limits off and on, files, approvals; over HTTP)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_atomic.py "$S"
       - name: Arabic (RTL) pass
         run: |
           wp language core install ar --path="$WP"
