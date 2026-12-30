@@ -71,7 +71,7 @@ final class CorrectionRequestsTest extends TestCase
         $query = new class($t) implements CorrectionQuery {
             private $t;
             public function __construct($t) { $this->t = $t; }
-            public function get(int $id): ?object { $this->t->j[] = 'get ' . $id; return (object) ['id' => $id]; }
+            public function get(int $id): ?object { $this->t->j[] = 'get ' . $id; return (object) ['id' => $id, 'status' => $this->t->w['now'] ?? 'pending']; }
             public function toDecideByApprover(int $userId): array { return []; }
             public function toDecideOpen(): array { return []; }
             public function toDecideHr(): array { return []; }
@@ -244,7 +244,11 @@ final class CorrectionRequestsTest extends TestCase
         $this->j = [];
         $this->w['finalize'] = 'done';
         $this->assertSame(['error' => 'done'], $this->create('default', 'hr'));
-        $this->assertSame('finalize 41 mission', end($this->j), 'decided by someone else while it waited: the row and its photo stay');
+        $this->assertSame(['finalize 41 mission', 'get 41', 'delete 41', 'drop k.png'], array_slice($this->j, -4), 'not applied and still waiting: nobody was told of it, so it goes');
+        $this->j = [];
+        $this->w['now'] = 'approved';
+        $this->assertSame(['error' => 'done'], $this->create('default', 'hr'));
+        $this->assertSame(['finalize 41 mission', 'get 41'], array_slice($this->j, -2), 'decided by someone else while it waited: the row and its photo stay');
     }
 
     public function testWithdraw(): void

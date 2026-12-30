@@ -56,7 +56,7 @@ Fixed:
 1. `SHOW TABLES` is a read too: refused, it looks like "no such table", and the month would close without the shift history, or a correction would be approved with nothing
    carried. It counts again (point 8 above ignored it); a table being changed still does not.
 2. A correction withdrawn or rejected while its approval waited for the lock was approved all the same. It stays as it is now. HR's direct one that somebody else decided
-   meanwhile is not deleted.
+   meanwhile is not deleted (one that is still waiting is, as before: Golden caught the first version of this, which left it behind).
 3. What a correction carries is worked out and saved under the same lock as its approval, straight after it. In two pieces, a reopening or a second correction in between could pay the
    difference twice. So a carry never finds the lock busy any more.
 4. A manager who finds the lock busy (or the pay unreadable) tries again. Only a request that nobody has to decide goes to HR.
