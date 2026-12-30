@@ -62,7 +62,7 @@ trait EWS_Substitutes_Trait {
 
     /** Who may set substitutes for anyone (wp-admin → Substitutes): administrators, settings managers, the HR approver. */
     private function substitutes_can_manage(){
-        if(!is_user_logged_in())return false;
+        if(!is_user_logged_in() || $this->account_ended())return false;
         $uid=(int)get_current_user_id();
         return user_can($uid,'manage_options') || $this->can('ews_manage_settings') || $uid===(int)$this->approval_settings()['hr_user'];
     }

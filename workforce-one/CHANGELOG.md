@@ -7,11 +7,13 @@ Always on.
   Until now only the mobile app was closed; a manager who had left kept the whole of their role in wp-admin and in the app in a browser. The app now says "Your access
   has ended" and offers Log out.
 - **Access given by name** ends too: the Finance user's Advances page, and deciding a request that waits for them. While the HR or Finance user of Approval Workflows
-  is archived, new requests go to the next level, or to the administrators, as when none is chosen.
-- **People archived before this version** are closed too, from the first page opened after the update.
+  is archived, new requests go to the next level or to the administrators, and whoever may pay (or manages HR letters) is told instead, as when none is chosen.
+- **People archived before this version** are closed too, as the first pages are opened after the update.
 - **Made active again**, or linked to a new employee record, the role they had works again. The role itself is never taken from the user.
-- **Unlinking the WordPress user** of someone inactive does not open it again. A WordPress administrator can: WordPress → Users, give them a Workforce One role.
-- **The Audit Log** names the role in the status change: "access ended: EWS Manager", "access back: EWS Manager".
+- **Unlinking the WordPress user** of someone inactive does not open it again.
+- **Someone who left but still works with you** and needs their old login: make them active again. Or, with no employee record: clear the WordPress user on the archived
+  record, then in WordPress → Users give them a role other than the one they have (or "No role", save, and the same role again).
+- **The Audit Log** has a line of its own with the role: "access ended: EWS Manager", "access back: EWS Manager".
 - **Left alone:** a WordPress administrator (the Audit Log says "access kept"), a manager who never had an employee record, and what WordPress itself and other plugins
   let the person do.
 

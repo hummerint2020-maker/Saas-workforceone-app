@@ -85,7 +85,7 @@ trait EWS_Services_Trait {
         $revoke_sessions=function($wp_user,$reason){$this->api_revoke_user_sessions($wp_user,$reason);};
         $site_has_user=function($wp_user){return $this->site_has_user($wp_user);};   // a network: only this site's users (3.31.147)
         $role_names=array_map(static function($r){return (string)$r['name'];},$this->role_defs());   // what archiving says about them (3.31.230)
-        $access_mark=function($wp_user,$ended){$this->access_mark($wp_user,$ended);};
+        $access_mark=function($wp_user,$ended){return $this->access_mark($wp_user,$ended);};
         $advances_on=function(){return $this->advances_enabled();};
         $advance_left=function($employee){return $this->advance_left_for($employee);};
         $org_on=function(){return $this->org_enabled();};
@@ -142,8 +142,8 @@ trait EWS_Services_Trait {
                     public function exists(int $userId): bool { return get_userdata($userId)!==false && (bool)($this->f)($userId); }
                     public function isAdmin(int $userId): bool { return (bool)user_can($userId,'manage_options'); }
                     public function roles(int $userId): array { $u=get_userdata($userId); return $u?array_values(array_intersect_key($this->names,array_flip((array)$u->roles))):[]; }
-                    public function endAccess(int $userId): void { ($this->mark)($userId,true); }
-                    public function restoreAccess(int $userId): void { ($this->mark)($userId,false); }
+                    public function endAccess(int $userId): bool { return ($this->mark)($userId,true); }
+                    public function restoreAccess(int $userId): bool { return ($this->mark)($userId,false); }
                 },
                 new class($org_on,$title_required) implements OrgFeature {
                     private $on; private $title;

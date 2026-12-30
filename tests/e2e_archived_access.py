@@ -68,9 +68,9 @@ def codes(sess):
     return [sess.req(ADMIN + x)[0] for x in PAGES]
 
 
-def last_status(login):
-    r = q("SELECT details FROM {p}ews_audit_log WHERE action='employee_status_change' AND entity_id=%d ORDER BY id DESC LIMIT 1" % P[login]['emp'])
-    return r[0]['details'] if r else ''
+def last_access(login):
+    r = q("SELECT action,details FROM {p}ews_audit_log WHERE action LIKE 'employee_access%%' AND entity='employee' AND entity_id=%d ORDER BY id DESC LIMIT 1" % P[login]['emp'])
+    return (r[0]['action'], r[0]['details'].replace('#%d' % P[login]['user'], '#U')) if r else ()
 
 
 def roles(login):
@@ -94,18 +94,18 @@ st, page, _ = mgr.req('/app/?ews_view=employees')
 check('...the app says that their access has ended, and only that', st == 200 and ENDED in page and 'Log out' in page and 'Emp One' not in page and 'ews_view=' not in page, st)
 again = Session('aamgr', 'aamgrpass')
 check('signed in again: the same', codes(again) == [403] * len(PAGES) and ENDED in again.req('/app/')[1], codes(again))
-check('the Audit Log says which role ended', last_status('aamgr').endswith(' / access ended: EWS Manager'), last_status('aamgr'))
+check('the Audit Log says which role ended', last_access('aamgr') == ('employee_access_ended', 'WordPress user #U / access ended: EWS Manager'), last_access('aamgr'))
 check('...and the role is still on the user', roles('aamgr') == ['ews_manager'], roles('aamgr'))
 
 # ---- Active again
 save('aamgr', active=1)
 check('made active again: the same role opens again', codes(mgr) == [200] * len(PAGES) and ENDED not in mgr.req('/app/')[1], codes(mgr))
-check('...and the Audit Log says so', last_status('aamgr') == 'Status: Inactive -> Active / access back: EWS Manager', last_status('aamgr'))
+check('...and the Audit Log says so', last_access('aamgr') == ('employee_access_restored', 'WordPress user #U / access back: EWS Manager'), last_access('aamgr'))
 
 # ---- Inactive on the employee's form
 save('aamgr', active=0, last_working_day='2026-10-20')
 check('made Inactive with Save: refused as well', codes(mgr) == [403] * len(PAGES), codes(mgr))
-check('...with the role in the Audit Log', last_status('aamgr') == 'Status: Active -> Inactive / last working day 2026-10-20 / access ended: EWS Manager', last_status('aamgr'))
+check('...with the role in the Audit Log', last_access('aamgr') == ('employee_access_ended', 'WordPress user #U / access ended: EWS Manager'), last_access('aamgr'))
 
 # ---- Unlinking an inactive employee's user does not open the door again (WordPress itself refuses the pages then: 403, or 404 since 7.2)
 save('aamgr', wp_user_id=0)
@@ -162,12 +162,33 @@ archive('aafin')
 check('...and not once archived', fin.req(ADMIN + 'ews31-advances')[0] == 403 and 'ews31-advances' not in fin.req('/wp-admin/')[1])
 check('...they decide nothing any more', may_decide() == [False, 'approval_not_authorized'], may_decide())
 check('...and a new request does not wait for them', finance_approver() is None, finance_approver())
+told = json.loads(php("""
+    $f=new ReflectionMethod('EWS_Manager_V31_1','advance_tell_finance');$f->setAccessible(true);$l=new ReflectionMethod('EWS_Manager_V31_1','hr_letter_hr_users');$l->setAccessible(true);
+    $u=username_exists('aapay')?:wp_create_user('aapay','aapaypass','aapay@example.com');$pay=new WP_User($u);$pay->set_role('subscriber');$pay->add_cap('ews_manage_payroll');
+    $wpdb->query("DELETE FROM {$p}ews_notifications");$m=new EWS_Manager_V31_1();$f->invoke($m,1,(object)['name'=>'Someone']);
+    $old=get_option('ews_approval_settings');update_option('ews_approval_settings',['hr_user'=>%d,'finance_user'=>%d]);$hr=$l->invoke($m);update_option('ews_approval_settings',$old);
+    $who=array_map('intval',$wpdb->get_col("SELECT user_id FROM {$p}ews_notifications"));$pay->remove_cap('ews_manage_payroll');
+    echo wp_json_encode(['pay'=>(int)$u,'who'=>$who,'hr'=>array_map('intval',$hr)]);
+""" % (P['aafin']['user'], P['aafin']['user'])).splitlines()[-1])
+check('...whoever may pay is told of an approved advance, and not them; the same for HR letters', told['pay'] in told['who'] and P['aafin']['user'] not in told['who'] + told['hr'], told)
 CLOSED = 'Your employee record is no longer active'
-sent = [fin.req('/wp-admin/admin-post.php?action=' + a) for a in ('ews_notification_read_all', '%3Cb%3Eews_notification_read_all', '%25aaews_notification_read_all', '%20ews_notification_read_all')]
+sent = [fin.req('/wp-admin/admin-post.php?action=' + a) for a in ('ews_notification_read_all', '%3Cb%3Eews_notification_read_all', '%25aaews_notification_read_all', '%20ews_notification_read_all',
+                                                                       '%3C!%22%3Eews_notification_read_all', 'ews%3C%3F%27%3F%3E_notification_read_all')]
 check('...nor any action of ours, however its name is written', all(s == 403 and CLOSED in p for s, p, _ in sent), [(s, re.sub('<[^>]+>', ' ', p)[-120:]) for s, p, _ in sent])
 save('aafin', wp_user_id=0)
 check('...also after they are unlinked', fin.req(ADMIN + 'ews31-advances')[0] == 403 and may_decide() == [False, 'approval_not_authorized'] and finance_approver() is None)
 php("$wpdb->delete($p.'ews_approval_requests',['id'=>%d]);$wpdb->delete($p.'ews_approval_steps',['approval_request_id'=>%d]);" % (req['id'], req['id']))
+
+# ---- Many people archived before the update: some at each request, the one who asks first
+out = php("""
+    $have=[];for($i=1;$i<=250;$i++){$u=username_exists('aaold'.$i);if(!$u){$wpdb->insert($wpdb->users,['user_login'=>'aaold'.$i,'user_email'=>"aaold$i@example.com",'user_pass'=>'x','user_registered'=>'2020-01-01 00:00:00']);$u=(int)$wpdb->insert_id;}
+        update_user_meta($u,$p.'capabilities',['ews_manager'=>true]);$have[]=$u;$wpdb->insert($p.'ews_employees',['name'=>'Old '.$i,'domain_name'=>'aaold'.$i,'email'=>"aaold$i@example.com",'wp_user_id'=>$u,'active'=>0,'attendance_enabled'=>1]);}
+    delete_option('ews_access_marked');$m=new EWS_Manager_V31_1();$n=function()use($have){return count(get_users(['capability'=>'ews_access_ended','include'=>$have,'fields'=>'ID']));};
+    wp_set_current_user(end($have));$m->access_marks_once();$a=[$n(),(string)get_option('ews_access_marked'),current_user_can('ews_view_people')];$m->access_marks_once();$b=[$n(),get_option('ews_access_marked')===EWS_VERSION];
+    $before=$wpdb->num_queries;$m->access_marks_once();$b[]=$wpdb->num_queries-$before;
+    wp_set_current_user(0);foreach($have as $u){$wpdb->delete($wpdb->users,['ID'=>$u]);$wpdb->delete($wpdb->usermeta,['user_id'=>$u]);}$wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name LIKE 'aaold%'");
+    echo wp_json_encode([$a,$b]);""")
+check('250 people archived before: 200 at the first request, the one who asks among them, the rest at the next, then nothing is read', json.loads(out.splitlines()[-1]) == [[200, '', False], [250, True, 0]], out)
 
 # ---- A plain employee, whose role has no page in wp-admin: the app
 emp1 = Session('emp1', 'emp1pass')
@@ -184,7 +205,7 @@ check('active again: the app is back', ENDED not in emp1.req('/app/?ews_view=sch
 boss = Session('aaboss', 'aabosspass')
 archive('aaboss')
 check('a WordPress administrator archived as an employee keeps their access', codes(boss) == [200] * len(PAGES) and ENDED not in boss.req('/app/')[1], codes(boss))
-check('...and the Audit Log says so', last_status('aaboss').endswith(' / access kept: WordPress administrator'), last_status('aaboss'))
+check('...and the Audit Log says so', last_access('aaboss') == ('employee_access_kept', 'WordPress user #U is a WordPress administrator: access kept'), last_access('aaboss'))
 free = Session('aafree', 'aafreepass')
 check('a manager with no employee record keeps their access', codes(free) == [200] * len(PAGES) and ENDED not in free.req('/app/')[1], codes(free))
 archive('aahr')

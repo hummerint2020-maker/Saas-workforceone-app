@@ -84,28 +84,41 @@ trait EWS_Permissions_Trait {
     /** The signed-in person's access ended with their employment. */
     private function account_ended(){ return is_user_logged_in() && !$this->account_open(get_current_user_id()); }
 
-    /** Archived or inactive (true): the mark is set; an active employee's again (false): it goes. Nothing is written when it is so already. */
+    /** Archived or inactive (true): the mark is set; an active employee's again (false): it goes. Nothing is written when it is so already. @return bool it changed */
     private function access_mark($user_id,$ended){
             $user=(int)$user_id>0?$this->access_user($user_id):null;
-            if(!$user || !empty($user->caps[AccountAccess::ENDED])===(bool)$ended)return;
+            if(!$user || !empty($user->caps[AccountAccess::ENDED])===(bool)$ended)return false;
+            if($ended && is_multisite() && !is_user_member_of_blog((int)$user_id))return false;   // no longer in this company: a mark would make them a member again
             if($ended)$user->add_cap(AccountAccess::ENDED);else $user->remove_cap(AccountAccess::ENDED);
             unset(self::$ews_closed_accounts[(int)$user_id]);
+            return true;
         }
 
     /**
-     * Once after the update (init), for the people archived before it; and daily (ews_privacy_cleanup), for a mark that could not be written and for
-     * employees changed outside the plugin.
+     * Everyone who left is marked, and nobody who works here is: after an update (init), for the people archived before, 200 of them a request; and
+     * daily (ews_privacy_cleanup), for a mark that could not be written and for employees changed outside the plugin. One request at a time.
+     * @param int $most how many accounts to change now (2,000 in the daily job)
      */
-    public function access_marks_sync(){
-            global $wpdb;$wpdb->last_error='';
-            $gone=$this->services()->people()->endedUserIds();
-            if($wpdb->last_error!=='')return;   // not read: tried again on the next request or the next day
-            foreach($gone as $uid)$this->access_mark($uid,true);
-            foreach((array)get_users(['capability'=>AccountAccess::ENDED,'fields'=>'ID']) as $uid)if($this->people_employee_by_user((int)$uid))$this->access_mark($uid,false);
-            if($wpdb->last_error==='' && !$this->option('ews_access_marked'))update_option('ews_access_marked',1,true);
+    public function access_marks_sync($most=2000){
+            $this->ews_with_lock('access_marks',function()use($most){
+                global $wpdb;$wpdb->last_error='';
+                $people=$this->services()->people();
+                $gone=$people->endedUserIds();
+                $marked=array_map('intval',(array)get_users(['capability'=>AccountAccess::ENDED,'fields'=>'ID']));
+                $here=array_map('intval',$people->activeUserIds());
+                if($wpdb->last_error!=='')return;   // not read: tried again on the next request or the next day
+                $todo=array_values(array_diff($gone,$marked));$me=(int)get_current_user_id();
+                if(in_array($me,$todo,true))$todo=array_values(array_unique(array_merge([$me],$todo)));   // who asks for this page is not left for a later one
+                $now=array_slice($todo,0,$most);
+                if($now)cache_users($now);
+                foreach($now as $uid)$this->access_mark($uid,true);
+                foreach(array_slice(array_intersect($marked,$here),0,$most) as $uid)$this->access_mark($uid,false);
+                if($wpdb->last_error==='' && count($todo)<=$most && $this->option('ews_access_marked')!==EWS_VERSION)update_option('ews_access_marked',EWS_VERSION,true);
+            },null,0);
         }
 
-    public function access_marks_once(){ if(!$this->option('ews_access_marked'))$this->access_marks_sync(); }
+    /** Once for each version, so also for the people archived while an older one was put back. */
+    public function access_marks_once(){ if($this->option('ews_access_marked')!==EWS_VERSION)$this->access_marks_sync(200); }
 
     /** set_user_role, add_user_role: a role of ours given in WordPress → Users to someone who left and is linked to no employee any more: they may come in with it. */
     public function access_role_given($user_id,$role){
@@ -131,11 +144,12 @@ trait EWS_Permissions_Trait {
 
     /** admin_init, admin_page_access_denied and wp_admin_page_not_found (first): our pages and actions that ask for a signed-in person, or for one user by name (Finance, an approver), and not for a permission. */
     public function closed_account_gate(){
-            // As sent (admin-ajax) and as admin-post cleans it before it looks for the handler: the name that runs is the name that is checked.
-            // phpcs:disable WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only compared with the names of our pages and actions; nothing is saved
-            $action=is_scalar($_REQUEST['action']??'')?(string)wp_unslash($_REQUEST['action']??''):'';$page=is_scalar($_GET['page']??'')?(string)wp_unslash($_GET['page']??''):'';
-            // phpcs:enable WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-            if(!AccountAccess::refuses($action,$page) && !AccountAccess::refuses(sanitize_text_field($action),sanitize_text_field($page)))return;
+            // The name as WordPress will run it: admin-post cleans what was sent, still with its slashes, and admin-ajax takes it as it is.
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput -- only compared with the names of our pages and actions; nothing is saved
+            $action=is_scalar($_REQUEST['action']??'')?(string)($_REQUEST['action']??''):'';
+            $page=isset($GLOBALS['plugin_page'])&&is_string($GLOBALS['plugin_page'])?$GLOBALS['plugin_page']:(is_scalar($_GET['page']??'')?(string)wp_unslash($_GET['page']??''):'');
+            // phpcs:enable WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput
+            if(!AccountAccess::refuses($action,$page) && !AccountAccess::refuses(sanitize_text_field($action),''))return;
             if($this->account_ended())wp_die(esc_html__('Your employee record is no longer active, so this page is closed. If this is a mistake, ask HR.','workforce-one'),'',['response'=>403]);
         }
 

@@ -190,6 +190,7 @@ trait EWS_Advances_Trait {
     /** Approved: Finance is told it waits to be paid. */
     private function advance_tell_finance($id,$emp){
         $uid=(int)$this->approval_settings()['finance_user'];
+        if($uid && !$this->account_open($uid))$uid=0;   // archived (3.31.230): whoever may pay is told, as when none is chosen
         $msg=sprintf(/* translators: %s: employee name */__('The salary advance of %s was approved and waits to be paid (wp-admin → Advances).','workforce-one'),$emp->name);
         if($uid)$this->notify($uid,'system',__('An advance waits to be paid','workforce-one'),$msg,['entity'=>'approval']);
         else foreach(get_users(['capability'=>'ews_manage_payroll','fields'=>['ID']]) as $u)$this->notify((int)$u->ID,'system',__('An advance waits to be paid','workforce-one'),$msg,['entity'=>'approval']);

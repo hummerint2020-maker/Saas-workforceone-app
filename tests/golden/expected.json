@@ -3,10 +3,10 @@
  "release": "3.31.230",
  "pages": [],
  "actions": {
-  "employees:archive_advance": "3.31.230: the person's WordPress user is read for the Audit Log and marked: their access ended",
+  "employees:archive_advance": "3.31.230: the person's WordPress user is marked: their access ended, with its line in the Audit Log when they had a role",
   "employees:archive_advance_again": "3.31.230: is the person's WordPress user marked already (one read of the user)?",
-  "employees:update_deactivate_sessions": "3.31.230: the person's WordPress user is read for the Audit Log and marked: their access ended",
-  "employees:update_deactivate_advance": "3.31.230: the person's WordPress user is read for the Audit Log and marked: their access ended"
+  "employees:update_deactivate_sessions": "3.31.230: the person's WordPress user is marked: their access ended, with its line in the Audit Log when they had a role",
+  "employees:update_deactivate_advance": "3.31.230: the person's WordPress user is marked: their access ended, with its line in the Audit Log when they had a role"
  },
  "hooks_added": [
   "add_user_role",

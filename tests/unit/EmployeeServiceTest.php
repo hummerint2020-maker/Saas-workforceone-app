@@ -259,15 +259,26 @@ final class EmployeeServiceTest extends TestCase
         $this->assertSame([], array_merge($this->s->w->only('changed'), $this->s->w->only('sessions'), $this->s->w->only('audit')));
     }
 
+    /** @return list<array{0:string,1:string}> the Audit Log rows about access: action and text */
+    private function accessRows(): array
+    {
+        return array_values(array_map(function ($r) { return [$r[0], $r[3]]; }, array_filter($this->s->audit->rows, function ($r) { return strpos($r[0], 'employee_access') === 0; })));
+    }
+
     public function testTheAuditSaysWhichRolesEndedAndWhichCameBack(): void
     {
-        $this->s->users->roles = [11 => ['EWS Manager', 'EWS Site Foreman']];
+        $this->s->users->roles = [11 => ['EWS Manager', 'EWS Site Foreman'], 12 => ['EWS Supervisor']];
+        $ended = ['employee_access_ended', 'WordPress user #11 / access ended: EWS Manager, EWS Site Foreman'];
+        $back = ['employee_access_restored', 'WordPress user #11 / access back: EWS Manager, EWS Site Foreman'];
         $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
-        $this->assertSame('Status: Active -> Inactive / last working day 2026-10-28 / access ended: EWS Manager, EWS Site Foreman', $this->s->audit->rows[0][3]);
+        $this->svc->archive(1, (object) ['active' => '0', 'wp_user_id' => '11'], '2026-10-28');
+        $this->assertSame([$ended], $this->accessRows(), 'once');
         $this->svc->update(1, $this->old(['active' => '0']), $this->form(['wp_user_id' => 11]), null);
-        $this->assertSame('Status: Inactive -> Active / access back: EWS Manager, EWS Site Foreman', $this->s->audit->rows[2][3]);
-        $this->svc->update(1, $this->old(), $this->form(['wp_user_id' => 11, 'active' => 0]), '2026-10-20');
-        $this->assertSame('Status: Active -> Inactive / last working day 2026-10-20 / access ended: EWS Manager, EWS Site Foreman', $this->s->audit->rows[4][3]);
+        $this->svc->update(1, $this->old(), $this->form(['wp_user_id' => 0, 'active' => 0]), '2026-10-20');
+        $this->assertSame([$ended, $back, $ended], $this->accessRows(), 'also when they are unlinked in the same save');
+        $this->svc->create($this->form(['wp_user_id' => 11]));
+        $this->svc->update(1, $this->old(['active' => '0', 'wp_user_id' => null]), $this->form(['wp_user_id' => 12, 'active' => 0]), '2026-10-20');
+        $this->assertSame([$ended, $back, $ended, $back, ['employee_access_ended', 'WordPress user #12 / access ended: EWS Supervisor']], $this->accessRows(), 'a new record; someone linked to an inactive employee');
     }
 
     public function testAWordPressAdministratorKeepsTheirAccessAndTheAuditSaysSo(): void
@@ -275,7 +286,9 @@ final class EmployeeServiceTest extends TestCase
         $this->s->users->admins = [11];
         $this->s->users->roles = [11 => ['EWS Manager']];
         $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
-        $this->assertSame('Status: Active -> Inactive / last working day 2026-10-28 / access kept: WordPress administrator', $this->s->audit->rows[0][3]);
+        $this->assertSame([['employee_access_kept', 'WordPress user #11 is a WordPress administrator: access kept']], $this->accessRows());
+        $this->svc->archive(2, (object) ['active' => '1', 'wp_user_id' => '12'], '2026-10-28');
+        $this->assertCount(1, $this->accessRows(), 'someone with no role of ours has nothing to say');
     }
 
     public function testWhoseAccessEndsAndWhoseComesBack(): void

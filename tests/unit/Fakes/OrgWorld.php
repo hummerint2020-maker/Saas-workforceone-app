@@ -268,14 +268,17 @@ final class OrgFakeUsers implements WpUsers
         return $this->roles[$userId] ?? [];
     }
 
-    public function endAccess(int $userId): void
+    public function endAccess(int $userId): bool
     {
-        if ($userId > 0) $this->ended[$userId] = true;
+        if (isset($this->ended[$userId])) return false;
+        return $this->ended[$userId] = true;
     }
 
-    public function restoreAccess(int $userId): void
+    public function restoreAccess(int $userId): bool
     {
+        $was = isset($this->ended[$userId]);
         unset($this->ended[$userId]);
+        return $was;
     }
 }
 

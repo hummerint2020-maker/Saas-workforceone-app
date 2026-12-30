@@ -14,9 +14,9 @@ interface WpUsers
     /** @return list<string> the names of the user's Workforce One roles */
     public function roles(int $userId): array;
 
-    /** Their employment ended: the account opens nothing of the plugin until it belongs to an active employee again. */
-    public function endAccess(int $userId): void;
+    /** Their employment ended: the account opens nothing of the plugin until it belongs to an active employee again. @return bool it was open until now */
+    public function endAccess(int $userId): bool;
 
-    /** The account is an active employee's: what their role allows opens again. */
-    public function restoreAccess(int $userId): void;
+    /** The account is an active employee's: what their role allows opens again. @return bool it was closed until now */
+    public function restoreAccess(int $userId): bool;
 }
