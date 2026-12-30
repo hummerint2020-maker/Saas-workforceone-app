@@ -472,6 +472,7 @@ trait EWS_Admin_Requests_Trait {
         $approve=$decision==='approve';
         $now=current_time('mysql');$uid=get_current_user_id();
         $saved=$this->services()->wholeSave()->run(function()use($wpdb,$table,$approve,$uid,$now,$id,$emp,$r){
+            $this->services()->wholeSave()->about('vacation_request',(int)$id);
             $written=[];
             $ok=$wpdb->update($table,['status'=>$approve?'Approved':'Rejected','reviewed_by'=>$uid,'reviewed_at'=>$now],['id'=>$id,'status'=>'Pending'],['%s','%d','%s'],['%d','%s'])===1;
             if($ok && $approve && $emp){

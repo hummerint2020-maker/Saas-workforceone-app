@@ -369,6 +369,7 @@ final class LeaveReturnService
     {
         $refused = false;
         $done = $this->save->run(function () use ($id, $employeeId, &$refused) {
+            $this->save->about('leave_request', $id);
             $ok = $this->store->withdrawCancellation($id, $employeeId);
             if ($ok !== 1) return $ok === false ? 'save' : 'done';
             $closed = $this->site->closeWithdrawnApproval($id);
@@ -395,6 +396,7 @@ final class LeaveReturnService
         $closedRound = false;
         $result = $this->site->withEmployeeLock((int) $emp->id, function () use ($id, $emp, $back, $reason, $now, $expFrom, $expDays, &$applied, &$outcome, &$closedRound) {
             return $this->save->run(function () use ($id, $emp, $back, $reason, $now, $expFrom, $expDays, &$applied, &$outcome, &$closedRound) {
+                $this->save->about('leave_request', $id);
                 $res = $this->recordLocked($id, $emp, $back, $reason, $now, $expFrom, $expDays, $closedRound);
                 $outcome = $res['outcome'];   // both kept even when the commit fails, as before
                 $applied = $res['applied'];
@@ -437,6 +439,7 @@ final class LeaveReturnService
         $result = $this->site->withEmployeeLock((int) $s->employee_id, function () use ($snapId, $s, $on) {
             $l = $cur = null;
             $done = $this->save->run(function () use ($snapId, $s, &$l, &$cur) {
+                $this->save->about('leave_request', (int) $s->leave_request_id);
                 $l = $this->store->lockLeave((int) $s->leave_request_id);
                 $still = $this->store->snapshotId($snapId);
                 $cur = $this->days->day((int) $s->employee_id, (string) $s->work_date);

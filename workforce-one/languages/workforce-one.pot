@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T22:31:06+00:00\n"
+"POT-Creation-Date: 2026-12-30T05:05:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -53,8 +53,8 @@ msgstr[1] ""
 #. translators: %s: how many days
 #: includes/trait-achievements-progress.php:153
 #: includes/trait-journey-leave.php:110
-#: includes/trait-leave.php:1003
-#: includes/trait-leave.php:1131
+#: includes/trait-leave.php:1012
+#: includes/trait-leave.php:1140
 #: includes/trait-my-approvals.php:393
 #: includes/trait-schedule-change.php:299
 #: includes/trait-schedule-change.php:357
@@ -537,7 +537,7 @@ msgstr ""
 #: includes/trait-admin-requests.php:197
 #: includes/trait-app-layout.php:95
 #: includes/trait-app-layout.php:113
-#: includes/trait-leave.php:1011
+#: includes/trait-leave.php:1020
 #: includes/trait-my-approvals.php:260
 #: includes/trait-my-approvals.php:385
 #: includes/trait-my-approvals.php:613
@@ -561,8 +561,8 @@ msgstr ""
 
 #. translators: %s: number of days
 #: includes/trait-admin-requests.php:197
-#: includes/trait-leave.php:1011
-#: includes/trait-leave.php:1035
+#: includes/trait-leave.php:1020
+#: includes/trait-leave.php:1044
 #: includes/trait-my-approvals.php:385
 #: templates/app/report-ask-table.php:37
 msgid "Leave cancellation"
@@ -1105,20 +1105,20 @@ msgstr ""
 msgid "All statuses"
 msgstr ""
 
-#: includes/trait-admin-requests.php:492
-#: includes/trait-leave.php:555
+#: includes/trait-admin-requests.php:493
+#: includes/trait-leave.php:559
 msgid "Vacation Approved"
 msgstr ""
 
-#: includes/trait-admin-requests.php:492
+#: includes/trait-admin-requests.php:493
 msgid "Vacation Rejected"
 msgstr ""
 
-#: includes/trait-admin-requests.php:492
+#: includes/trait-admin-requests.php:493
 msgid "Your vacation request has been approved."
 msgstr ""
 
-#: includes/trait-admin-requests.php:492
+#: includes/trait-admin-requests.php:493
 msgid "Your vacation request has been rejected."
 msgstr ""
 
@@ -1218,7 +1218,7 @@ msgstr ""
 #: includes/trait-advances.php:134
 #: includes/trait-frontend.php:247
 #: includes/trait-frontend.php:270
-#: includes/trait-leave-files.php:493
+#: includes/trait-leave-files.php:495
 #: includes/trait-swap.php:170
 msgid "Another request of yours is being saved. Try again in a moment."
 msgstr ""
@@ -1319,7 +1319,7 @@ msgstr ""
 #. translators: %d: months
 #: includes/trait-advances.php:263
 #: includes/trait-corrections.php:1096
-#: includes/trait-leave.php:1010
+#: includes/trait-leave.php:1019
 #: includes/trait-overtime.php:353
 #: includes/trait-overtime.php:386
 #: includes/trait-schedule-change.php:289
@@ -1731,7 +1731,7 @@ msgstr ""
 #: includes/trait-hr-letters.php:298
 #: includes/trait-hr-letters.php:304
 #: includes/trait-leave-files.php:237
-#: includes/trait-leave-files.php:364
+#: includes/trait-leave-files.php:366
 #: includes/trait-offline-screen.php:62
 #: includes/trait-org-chart.php:97
 #: includes/trait-org-import.php:28
@@ -2087,7 +2087,7 @@ msgstr ""
 
 #: includes/trait-announcements.php:296
 #: includes/trait-frontend.php:247
-#: includes/trait-leave-files.php:494
+#: includes/trait-leave-files.php:496
 msgid "You do not have permission to perform this action."
 msgstr ""
 
@@ -2124,7 +2124,7 @@ msgid "The photo is too large to open. Use a smaller one."
 msgstr ""
 
 #: includes/trait-announcements.php:301
-#: includes/trait-leave-files.php:488
+#: includes/trait-leave-files.php:490
 msgid "A file could not be uploaded. Try again."
 msgstr ""
 
@@ -2177,7 +2177,7 @@ msgstr ""
 #: includes/trait-daily-workers.php:466
 #: includes/trait-hr-letters.php:227
 #: includes/trait-hr-letters.php:437
-#: includes/trait-leave-files.php:359
+#: includes/trait-leave-files.php:361
 #: includes/trait-signin-evidence.php:232
 #: includes/trait-signin-evidence.php:234
 #: includes/trait-task-extras.php:194
@@ -3276,7 +3276,7 @@ msgstr ""
 
 #. translators: %s: a day
 #: includes/trait-corrections.php:1095
-#: includes/trait-leave.php:1007
+#: includes/trait-leave.php:1016
 #: templates/admin/corrections.php:81
 #: templates/admin/daily-workers.php:233
 #: templates/app/report-ask-table.php:97
@@ -3770,7 +3770,7 @@ msgstr ""
 #: includes/trait-daily-workers.php:1644
 #: includes/trait-daily-workers.php:1645
 #: includes/trait-daily-workers.php:1650
-#: includes/trait-leave.php:1004
+#: includes/trait-leave.php:1013
 #: includes/trait-schedule-change.php:289
 #: templates/admin/daily-workers.php:61
 #: templates/admin/daily-workers.php:122
@@ -4524,7 +4524,7 @@ msgstr ""
 #: includes/trait-frontend.php:247
 #: includes/trait-frontend.php:252
 #: includes/trait-frontend.php:270
-#: includes/trait-leave.php:784
+#: includes/trait-leave.php:791
 #: includes/trait-overtime.php:286
 msgid "You cannot decide your own request. Another approver must."
 msgstr ""
@@ -4677,12 +4677,12 @@ msgid "This leave ends today, so there are no days left to cancel."
 msgstr ""
 
 #: includes/trait-frontend.php:266
-#: includes/trait-leave.php:445
+#: includes/trait-leave.php:447
 msgid "Pick the day you are back at work: from the first day of the leave (or today) up to its last day."
 msgstr ""
 
 #: includes/trait-frontend.php:266
-#: includes/trait-leave.php:445
+#: includes/trait-leave.php:447
 msgid "No leave day is left from that day on."
 msgstr ""
 
@@ -6078,59 +6078,59 @@ msgstr ""
 msgid "Photo"
 msgstr ""
 
-#: includes/trait-leave-files.php:471
+#: includes/trait-leave-files.php:473
 msgid "The file was removed."
 msgstr ""
 
-#: includes/trait-leave-files.php:471
+#: includes/trait-leave-files.php:473
 msgid "The file was added. Your approvers can see it now."
 msgstr ""
 
-#: includes/trait-leave-files.php:481
+#: includes/trait-leave-files.php:483
 msgid "This leave type needs a medical report or another file. Take a photo or choose one, then send it again."
 msgstr ""
 
 #. translators: %d: the most files a request can have
-#: includes/trait-leave-files.php:482
+#: includes/trait-leave-files.php:484
 #, php-format
 msgid "A request can have up to %d files."
 msgstr ""
 
 #. translators: %s: the largest file size, e.g. "10 MB"
-#: includes/trait-leave-files.php:484
+#: includes/trait-leave-files.php:486
 #, php-format
 msgid "A file is larger than %s. Take a photo of it instead, or send a smaller copy."
 msgstr ""
 
-#: includes/trait-leave-files.php:485
+#: includes/trait-leave-files.php:487
 msgid "The files together were too large to send. Send fewer or smaller files."
 msgstr ""
 
-#: includes/trait-leave-files.php:486
+#: includes/trait-leave-files.php:488
 msgid "Only a photo (JPG, PNG, HEIC) or a PDF can be attached."
 msgstr ""
 
-#: includes/trait-leave-files.php:487
+#: includes/trait-leave-files.php:489
 msgid "A photo is too large to open. Take it again at a normal size."
 msgstr ""
 
-#: includes/trait-leave-files.php:489
+#: includes/trait-leave-files.php:491
 msgid "This leave type does not take files."
 msgstr ""
 
-#: includes/trait-leave-files.php:490
+#: includes/trait-leave-files.php:492
 msgid "It was already decided, so its files can no longer change."
 msgstr ""
 
-#: includes/trait-leave-files.php:491
+#: includes/trait-leave-files.php:493
 msgid "A level has already approved it, so its files can no longer be removed. You can still add one."
 msgstr ""
 
-#: includes/trait-leave-files.php:492
+#: includes/trait-leave-files.php:494
 msgid "This leave type needs a file: add the new one first, then remove this one."
 msgstr ""
 
-#: includes/trait-leave-files.php:496
+#: includes/trait-leave-files.php:498
 msgid "The file could not be saved. Try again."
 msgstr ""
 
@@ -6169,8 +6169,8 @@ msgid "%s is closed for leave. Choose other days."
 msgstr ""
 
 #: includes/trait-leave-limits.php:160
-#: includes/trait-leave.php:959
-#: includes/trait-leave.php:1009
+#: includes/trait-leave.php:968
+#: includes/trait-leave.php:1018
 msgid "Others in the department away"
 msgstr ""
 
@@ -6270,42 +6270,42 @@ msgstr ""
 msgid "Available only on Office workdays · Maximum per request: %1$s hours · Monthly allowance: %2$s hours · Remaining this month: %3$s hours."
 msgstr ""
 
-#: includes/trait-leave.php:444
+#: includes/trait-leave.php:446
 msgid "Only an approved leave can be changed."
 msgstr ""
 
-#: includes/trait-leave.php:444
+#: includes/trait-leave.php:446
 msgid "A change of this leave is already waiting."
 msgstr ""
 
-#: includes/trait-leave.php:446
+#: includes/trait-leave.php:448
 msgid "The payroll of those days is closed, so they stay leave."
 msgstr ""
 
-#: includes/trait-leave.php:446
+#: includes/trait-leave.php:448
 msgid "Write the reason."
 msgstr ""
 
-#: includes/trait-leave.php:447
+#: includes/trait-leave.php:449
 msgid "You cannot record a return on your own leave. Another HR person must."
 msgstr ""
 
-#: includes/trait-leave.php:447
+#: includes/trait-leave.php:449
 msgid "No leave day is left to return."
 msgstr ""
 
-#: includes/trait-leave.php:448
+#: includes/trait-leave.php:450
 msgid "The leave could not be changed."
 msgstr ""
 
 #. translators: 1: employee name, 2: number of days, 3: leave type, 4: first day, 5: last day
-#: includes/trait-leave.php:530
+#: includes/trait-leave.php:534
 #, php-format
 msgid "%1$s requested %2$s day(s) of %3$s from %4$s to %5$s. Approval is required."
 msgstr ""
 
 #. translators: %d: number of files
-#: includes/trait-leave.php:534
+#: includes/trait-leave.php:538
 #, php-format
 msgid "%d file attached."
 msgid_plural "%d files attached."
@@ -6313,162 +6313,162 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: leave type, 2: first day, 3: last day
-#: includes/trait-leave.php:557
-#: includes/trait-leave.php:642
-#: includes/trait-leave.php:911
+#: includes/trait-leave.php:561
+#: includes/trait-leave.php:647
+#: includes/trait-leave.php:920
 #, php-format
 msgid "Your %1$s request from %2$s to %3$s has been approved."
 msgstr ""
 
-#: includes/trait-leave.php:559
-#: includes/trait-leave.php:651
-#: includes/trait-leave.php:921
+#: includes/trait-leave.php:563
+#: includes/trait-leave.php:656
+#: includes/trait-leave.php:930
 msgid "Vacation Request"
 msgstr ""
 
-#: includes/trait-leave.php:575
+#: includes/trait-leave.php:579
 msgid "Leave Request"
 msgstr ""
 
 #. translators: 1: leave type, 2: first day, 3: last day
-#: includes/trait-leave.php:644
-#: includes/trait-leave.php:913
+#: includes/trait-leave.php:649
+#: includes/trait-leave.php:922
 #, php-format
 msgid "Your %1$s request from %2$s to %3$s has been rejected."
 msgstr ""
 
-#: includes/trait-leave.php:646
-#: includes/trait-leave.php:909
+#: includes/trait-leave.php:651
+#: includes/trait-leave.php:918
 msgid "Leave Approved"
 msgstr ""
 
-#: includes/trait-leave.php:646
-#: includes/trait-leave.php:909
+#: includes/trait-leave.php:651
+#: includes/trait-leave.php:918
 msgid "Leave Rejected"
 msgstr ""
 
 #. translators: 1: employee name, 2: leave type, 3: first day, 4: last day
-#: includes/trait-leave.php:653
+#: includes/trait-leave.php:658
 #, php-format
 msgid "%1$s %2$s request from %3$s to %4$s is waiting for your approval."
 msgstr ""
 
-#: includes/trait-leave.php:710
-#: includes/trait-leave.php:765
-#: includes/trait-leave.php:855
-#: includes/trait-leave.php:918
+#: includes/trait-leave.php:716
+#: includes/trait-leave.php:772
+#: includes/trait-leave.php:863
+#: includes/trait-leave.php:927
 msgid "Vacation Cancellation Request"
 msgstr ""
 
 #. translators: 1: employee name, 2: the day back at work, 3: last day
-#: includes/trait-leave.php:712
-#: includes/trait-leave.php:726
-#: includes/trait-leave.php:764
+#: includes/trait-leave.php:718
+#: includes/trait-leave.php:732
+#: includes/trait-leave.php:771
 #, php-format
 msgid "%1$s is back at work on %2$s and asks to cancel %2$s to %3$s. Approval is required."
 msgstr ""
 
 #. translators: 1: employee name, 2: first day, 3: last day
-#: includes/trait-leave.php:714
+#: includes/trait-leave.php:720
 #, php-format
 msgid "%1$s requested cancellation of %2$s to %3$s. Approval is required."
 msgstr ""
 
-#: includes/trait-leave.php:724
-#: includes/trait-leave.php:768
+#: includes/trait-leave.php:730
+#: includes/trait-leave.php:775
 msgid "Leave Cancellation Request"
 msgstr ""
 
 #. translators: 1: employee name, 2: first day, 3: last day
-#: includes/trait-leave.php:728
+#: includes/trait-leave.php:734
 #, php-format
 msgid "%1$s asked to cancel %2$s to %3$s. Approval is required."
 msgstr ""
 
 #. translators: 1: employee name, 2: first day, 3: last day
-#: includes/trait-leave.php:762
+#: includes/trait-leave.php:769
 #, php-format
 msgid "%1$s asked to cancel %2$s to %3$s (all of it). Approval is required."
 msgstr ""
 
 #. translators: %s: leave type
-#: includes/trait-leave.php:844
+#: includes/trait-leave.php:852
 #, php-format
 msgid "Your %s leave was cancelled and the previous schedule was restored."
 msgstr ""
 
 #. translators: %s: leave type
-#: includes/trait-leave.php:846
+#: includes/trait-leave.php:854
 #, php-format
 msgid "Your %s leave cancellation request was rejected."
 msgstr ""
 
 #. translators: 1: leave type, 2: new last day, 3: first day given back
-#: includes/trait-leave.php:848
+#: includes/trait-leave.php:856
 #, php-format
 msgid "Your %1$s leave now ends on %2$s; the days from %3$s on went back to your balance and schedule."
 msgstr ""
 
 #. translators: %s: leave type
-#: includes/trait-leave.php:849
+#: includes/trait-leave.php:857
 #, php-format
 msgid "Your %s leave had ended before the cancellation was decided, so nothing changed."
 msgstr ""
 
 #. translators: %s: leave type
-#: includes/trait-leave.php:850
+#: includes/trait-leave.php:858
 #, php-format
 msgid "The days of your %s leave you asked to cancel are in a closed payroll month, so they stay leave."
 msgstr ""
 
 #. translators: %s: leave type
-#: includes/trait-leave.php:851
+#: includes/trait-leave.php:859
 msgid "Days in a closed payroll month stay leave."
 msgstr ""
 
-#: includes/trait-leave.php:852
+#: includes/trait-leave.php:860
 msgid "Leave Cancelled"
 msgstr ""
 
-#: includes/trait-leave.php:852
+#: includes/trait-leave.php:860
 msgid "Leave Cancellation Rejected"
 msgstr ""
 
 #. translators: %s: leave type
-#: includes/trait-leave.php:857
+#: includes/trait-leave.php:865
 #, php-format
 msgid "Your %s leave cancellation is waiting for your approval."
 msgstr ""
 
 #. translators: %s: employee name
-#: includes/trait-leave.php:920
+#: includes/trait-leave.php:929
 #, php-format
 msgid "%s vacation cancellation is waiting for your approval."
 msgstr ""
 
 #. translators: 1: employee name, 2: leave type
-#: includes/trait-leave.php:923
+#: includes/trait-leave.php:932
 #, php-format
 msgid "%1$s %2$s request is waiting for your approval."
 msgstr ""
 
-#: includes/trait-leave.php:1004
+#: includes/trait-leave.php:1013
 #: templates/admin/daily-workers.php:259
 msgid "Dates"
 msgstr ""
 
-#: includes/trait-leave.php:1005
+#: includes/trait-leave.php:1014
 #: templates/admin/leave-return.php:58
 msgid "Back at work on"
 msgstr ""
 
-#: includes/trait-leave.php:1005
+#: includes/trait-leave.php:1014
 msgid "Cancelled from"
 msgstr ""
 
 #. translators: %s: number of days
-#: includes/trait-leave.php:1005
-#: includes/trait-leave.php:1034
+#: includes/trait-leave.php:1014
+#: includes/trait-leave.php:1043
 #, php-format
 msgid "%s day back"
 msgid_plural "%s days back"
@@ -6476,39 +6476,39 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of days
-#: includes/trait-leave.php:1006
+#: includes/trait-leave.php:1015
 msgid "Payroll closed"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-leave.php:1006
+#: includes/trait-leave.php:1015
 #, php-format
 msgid "The days up to %s stay leave: their payroll month is closed."
 msgstr ""
 
 #. translators: %d: how many times the leave was changed
-#: includes/trait-leave.php:1007
-#: includes/trait-leave.php:1029
+#: includes/trait-leave.php:1016
+#: includes/trait-leave.php:1038
 #, php-format
 msgid "Change %d of this leave"
 msgstr ""
 
 #. translators: %d: how many times the leave was changed
-#: includes/trait-leave.php:1008
+#: includes/trait-leave.php:1017
 msgid "Balance after cancelling"
 msgstr ""
 
 #. translators: %d: how many times the leave was changed
-#: includes/trait-leave.php:1008
+#: includes/trait-leave.php:1017
 msgid "Balance after"
 msgstr ""
 
-#: includes/trait-leave.php:1028
+#: includes/trait-leave.php:1037
 msgid "Payroll closed for some of the days"
 msgstr ""
 
 #. translators: %s: number of people
-#: includes/trait-leave.php:1030
+#: includes/trait-leave.php:1039
 #, php-format
 msgid "%s other away"
 msgid_plural "%s others away"
@@ -6516,7 +6516,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of days
-#: includes/trait-leave.php:1031
+#: includes/trait-leave.php:1040
 #, php-format
 msgid "%s day left after"
 msgid_plural "%s days left after"
@@ -6525,114 +6525,114 @@ msgstr[1] ""
 
 #. translators: %s: a day
 #. translators: %s: time
-#: includes/trait-leave.php:1035
+#: includes/trait-leave.php:1044
 #: templates/app/insights-pulse-today.php:83
 #, php-format
 msgid "from %s"
 msgstr ""
 
-#: includes/trait-leave.php:1060
+#: includes/trait-leave.php:1069
 msgid "Anyone who can manage settings"
 msgstr ""
 
-#: includes/trait-leave.php:1061
+#: includes/trait-leave.php:1070
 msgid "Asked while leave approvals were off, so it has no levels: the administrators decide it"
 msgstr ""
 
-#: includes/trait-leave.php:1061
+#: includes/trait-leave.php:1070
 msgid "Leave approvals are off, so the cancellation is decided as before"
 msgstr ""
 
-#: includes/trait-leave.php:1061
+#: includes/trait-leave.php:1070
 msgid "Leave approvals are off, so it is decided as before"
 msgstr ""
 
-#: includes/trait-leave.php:1086
-#: includes/trait-leave.php:1097
+#: includes/trait-leave.php:1095
+#: includes/trait-leave.php:1106
 msgid "Cancellation asked"
 msgstr ""
 
-#: includes/trait-leave.php:1087
-#: includes/trait-leave.php:1121
+#: includes/trait-leave.php:1096
+#: includes/trait-leave.php:1130
 msgid "Cancellation waiting"
 msgstr ""
 
-#: includes/trait-leave.php:1097
+#: includes/trait-leave.php:1106
 msgid "Shortened at your request"
 msgstr ""
 
-#: includes/trait-leave.php:1097
+#: includes/trait-leave.php:1106
 msgid "Cancelled at your request"
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-leave.php:1100
+#: includes/trait-leave.php:1109
 #, php-format
 msgid "Back at work on %s: the days from then on are cancelled once it is approved; until then the leave stands."
 msgstr ""
 
 #. translators: %s: a day
-#: includes/trait-leave.php:1101
+#: includes/trait-leave.php:1110
 msgid "The leave stands until the cancellation is approved."
 msgstr ""
 
-#: includes/trait-leave.php:1102
+#: includes/trait-leave.php:1111
 msgid "Cancelling it was refused, so it cannot be asked again."
 msgstr ""
 
-#: includes/trait-leave.php:1103
+#: includes/trait-leave.php:1112
 msgid "You withdrew the cancellation, so the leave stands."
 msgstr ""
 
-#: includes/trait-leave.php:1104
+#: includes/trait-leave.php:1113
 msgid "It was decided after the leave had ended, so nothing was cancelled."
 msgstr ""
 
-#: includes/trait-leave.php:1105
+#: includes/trait-leave.php:1114
 msgid "The cancellation was approved after the leave started: the days from that day on were cancelled and went back to your balance."
 msgstr ""
 
-#: includes/trait-leave.php:1106
+#: includes/trait-leave.php:1115
 msgid "It has started, so it can no longer be cancelled."
 msgstr ""
 
 #. translators: %s: number of days
-#: includes/trait-leave.php:1107
+#: includes/trait-leave.php:1116
 #, php-format
 msgid "%s day went back to your balance."
 msgid_plural "%s days went back to your balance."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-leave.php:1113
+#: includes/trait-leave.php:1122
 msgid "Back at work, recorded by HR"
 msgstr ""
 
 #. translators: 1: a day, 2: number of days, 3: the reason HR wrote
-#: includes/trait-leave.php:1114
+#: includes/trait-leave.php:1123
 #, php-format
 msgid "HR recorded that you were back at work on %1$s: %2$s day(s) went back to your balance. Reason: %3$s"
 msgstr ""
 
 #. translators: 1: a day, 2: number of days, 3: the reason HR wrote
-#: includes/trait-leave.php:1115
+#: includes/trait-leave.php:1124
 msgid "Cancelling it was refused. You can ask again."
 msgstr ""
 
 #. translators: 1: a day, 2: number of days, 3: the reason HR wrote
-#: includes/trait-leave.php:1115
+#: includes/trait-leave.php:1124
 msgid "Cancelling it was refused."
 msgstr ""
 
-#: includes/trait-leave.php:1116
+#: includes/trait-leave.php:1125
 msgid "You withdrew the change, so the leave stands. You can ask again."
 msgstr ""
 
-#: includes/trait-leave.php:1117
+#: includes/trait-leave.php:1126
 msgid "Shortened at your request: the days from then on went back to your balance. You can change it again."
 msgstr ""
 
-#: includes/trait-leave.php:1118
+#: includes/trait-leave.php:1127
 msgid "Days in a closed payroll month stayed leave."
 msgstr ""
 
@@ -8659,22 +8659,22 @@ msgstr ""
 msgid "Your schedule is ready"
 msgstr ""
 
-#: includes/trait-services.php:202
+#: includes/trait-services.php:211
 msgid "Leave days given back"
 msgstr ""
 
 #. translators: 1: number of days, 2: leave type, 3: first day, 4: last day, 5: the company holidays, 6: days the leave counts now
-#: includes/trait-services.php:204
+#: includes/trait-services.php:213
 #, php-format
 msgid "%1$d day(s) went back to your balance: your %2$s leave (%3$s – %4$s) was charged for company holidays (%5$s). It now counts %6$s day(s)."
 msgstr ""
 
-#: includes/trait-services.php:449
+#: includes/trait-services.php:458
 msgid "You did not sign out today"
 msgstr ""
 
 #. translators: %s: time
-#: includes/trait-services.php:451
+#: includes/trait-services.php:460
 #, php-format
 msgid "You signed in at %s. If you have left, request a correction with the time you left."
 msgstr ""

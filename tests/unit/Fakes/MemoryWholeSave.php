@@ -10,6 +10,8 @@ final class MemoryWholeSave implements WholeSave
     public $log = [];
     /** @var string|null */
     public $answer = null;
+    /** @var array{0:string,1:int}|null what was being saved */
+    public $about = null;
 
     public function run(callable $work, ?callable $kept = null, ?object $on = null)
     {
@@ -20,6 +22,7 @@ final class MemoryWholeSave implements WholeSave
         return $result;
     }
 
+    public function about(string $entity, int $id): void { $this->about = [$entity, $id]; }
     public function connection(): ?object { return null; }
     public function same(?object $on): bool { return true; }
     public function lost(): bool { return $this->answer !== null; }

@@ -26,6 +26,9 @@ interface WholeSave
      */
     public function run(callable $work, ?callable $kept = null, ?object $on = null);
 
+    /** Called inside the work, once it is known: what is being saved, so that a save nobody can be sure of is written down with its number. */
+    public function about(string $entity, int $id): void;
+
     /** The database connection in use, only to compare it (no SQL is sent). Null where it cannot be told. */
     public function connection(): ?object;
 
