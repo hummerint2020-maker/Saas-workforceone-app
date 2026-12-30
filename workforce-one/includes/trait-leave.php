@@ -2,6 +2,8 @@
 if (!defined('ABSPATH')) exit;
 
 use WorkforceOne\Leave\Balance;
+use WorkforceOne\Leave\LimitService;
+use WorkforceOne\Platform\WholeSave;
 use WorkforceOne\Leave\TypeRules;
 use WorkforceOne\Leave\CancellationRules;
 use WorkforceOne\Leave\RequestRules;
@@ -174,6 +176,7 @@ trait EWS_Leave_Trait {
             if(!empty($r->balance_id)){
                 $bal=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}ews_leave_balances WHERE id=%d",(int)$r->balance_id));
                 if($bal)return $bal;
+                if($wpdb->last_error!=='')return null;   // it could not be read: not the balance of another year (3.31.227)
             }
             $year=!empty($r->requested_at)?(int)substr((string)$r->requested_at,0,4):$this->leave_year();
             return $this->ensure_leave_balance((int)$r->employee_id,(int)$r->leave_type_id,$year?:$this->leave_year());
@@ -189,25 +192,32 @@ trait EWS_Leave_Trait {
             $this->notify((int)$user_id,$type,$title,$message,['entity_id'=>$entity_id]);
         }
 
-    /** Run $fn inside a transaction; any non-true result rolls back and redirects with that leave_error code. */
-    /** @param array<string,string>|null $codes From My requests (3.31.158): leave_cancel_error with these codes (others: save) instead of leave_error. */
-    private function leave_transaction(callable $fn,$codes=null){
-            $result=$this->leave_transaction_result($fn);
+    /**
+     * Run $fn inside a transaction; any non-true result rolls back and redirects with that leave_error code.
+     * @param array<string,string>|null $codes From My requests (3.31.158): leave_cancel_error with these codes (others: save) instead of leave_error.
+     * @param callable|null $kept @param object|null $on WholeSave::run() @param list<array<string,mixed>> $staged the files saved with it
+     */
+    private function leave_transaction(callable $fn,$codes=null,?callable $kept=null,?object $on=null,array $staged=[]){
+            $result=$this->leave_transaction_result($fn,$kept,$on);
             if($result===true)return;
+            if($staged && $this->services()->wholeSave()->uncertain())$this->leave_files_keep($staged);   // it may be there after all, and it would need them
+            $this->leave_limit_lost_audit();   // only after a leave was taken back because the connection changed (3.31.226)
             $this->leave_redirect($codes===null?['leave_error'=>$result]:['leave_cancel_error'=>$codes[$result]??'save']);
         }
 
     /**
      * leave_transaction() that returns instead of redirecting (3.31.177, the decision cores): true, or the error code (save when the
-     * transaction itself failed). The same statements in the same order. @return true|string
+     * transaction itself failed). The same statements in the same order. All of it is kept or nothing, also when the connection is lost
+     * (3.31.227, WholeSave). @return true|string
      */
-    private function leave_transaction_result(callable $fn){
-            global $wpdb;
-            if($wpdb->query('START TRANSACTION')===false)return 'save';
-            $result=$fn();
-            if($result!==true){$wpdb->query('ROLLBACK');return is_string($result)?$result:'save';}
-            if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');return 'save';}
-            return true;
+    private function leave_transaction_result(callable $fn,?callable $kept=null,?object $on=null){
+            $result=$this->services()->wholeSave()->run($fn,$kept,$on);
+            return $result===true || is_string($result)?$result:'save';
+        }
+
+    /** For WholeSave::run() when nobody knows whether a new leave was committed: it waits for the row, and one row proves all of them. */
+    private function leave_is_kept($id){
+            return (int)$id>0 && (bool)$this->leave_lock_row((int)$id);
         }
 
     /* ------------------------------------------------------------------ state changes (caller owns the transaction) */
@@ -217,10 +227,18 @@ trait EWS_Leave_Trait {
      * employee's leave lock). Checked again here, after the insert (3.31.91): no other pending or
      * approved leave of this employee overlaps it, and the reservation never takes the balance below
      * zero (a conditional update, so two requests sent together cannot both use the last days).
-     * @return int|string request id, or an error code: save | overlap | balance
+     * The most people away and closed days (3.31.226): the rules are locked first and the days checked after the insert, with this leave in; $confirmed:
+     * null for the employee's own request, else what HR already said yes to (LimitService::checkInserted()). Nothing of it while off.
+     * @param string|null $confirmed
+     * @return int|string request id, or an error code: save | overlap | balance | limit_full_Ymd | limit_closed_Ymd | limit_ask
      */
-    private function leave_insert_request($emp,$type,$start,$end,$days,$reason,$bal){
+    private function leave_insert_request($emp,$type,$start,$end,$days,$reason,$bal,$confirmed=null){
             global $wpdb;
+            $limits=null;
+            if($this->leave_limits_on()){
+                $limits=$this->leave_limit_lock();
+                if($limits===null)return 'save';
+            }
             $row=['employee_id'=>$emp->id,'leave_type_id'=>(int)$type->id,'start_date'=>$start,'end_date'=>$end,'requested_days'=>$days,'reason'=>$reason,'status'=>'Pending','requested_by'=>get_current_user_id(),'balance_id'=>$bal?(int)$bal->id:null];
             $fmt=['%d','%d','%s','%s','%f','%s','%s','%d','%d'];
             // Counted without the company holidays (3.31.162): the leave keeps the holidays it skipped, so its approval skips exactly those
@@ -231,8 +249,19 @@ trait EWS_Leave_Trait {
             $ok=$wpdb->insert($wpdb->prefix.'ews_leave_requests',$row,$fmt);
             if($ok===false)return 'save';
             $id=(int)$wpdb->insert_id;
+            $this->services()->wholeSave()->about('leave_request',(int)$id);
+            $kept=$this->leave_insert_checked($id,$emp,$type,$start,$end,$days,$bal,$limits,$confirmed);
+            return $limits===null?$kept:$this->leave_limit_settled($id,$emp,$kept);
+        }
+
+    /** The leave just inserted: the overlap, the most people away (3.31.226; $limits null while off), and its days reserved. @return int|string as leave_insert_request() */
+    private function leave_insert_checked($id,$emp,$type,$start,$end,$days,$bal,$limits,$confirmed){
+            global $wpdb;
             if($this->leave_overlap((int)$emp->id,$start,$end,$id))return 'overlap';
+            if($limits && ($stop=$this->services()->leaveLimits()->checkInserted($id,LimitService::me($emp,$type),(string)$start,(string)$end,$limits,$this->leave_limit_connection,$confirmed))!=='')return $stop;
             if((int)$type->deduct_balance){
+                // With the limits on, only while the leave is there: a connection lost on the way took it along.
+                if($limits!==null)return $this->services()->leaveLimits()->reserve($id,(int)$emp->id,(int)$bal->id,(float)$days)?:$id;
                 $q=$wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}ews_leave_balances SET pending=pending+%f,updated_at=%s WHERE id=%d AND entitlement-used-pending>=%f",$days,current_time('mysql'),$bal->id,(float)$days-0.0001));
                 if($q===false)return 'save';
                 if($q!==1)return 'balance';
@@ -242,6 +271,7 @@ trait EWS_Leave_Trait {
 
     /** Approve: Pending -> Approved, pending -> used, schedule snapshot + Vacation on each working day. */
     private function leave_apply_final_approval($r,$emp,$bal,$reviewer_id,$now){
+            if(!$r)return new WP_Error('leave_state','Leave request is not pending.');   // it could not be read back
             $this->substitutes_sync_at_shutdown();   // a manager's substitute follows the leave (3.31.107)
             global $wpdb;
             $t=$wpdb->prefix.'ews_leave_requests';
@@ -451,6 +481,7 @@ trait EWS_Leave_Trait {
             // Leave attachments (3.31.174): files larger than the server takes arrive with no fields at all, the nonce included.
             if($this->leave_files_too_big())$this->leave_redirect(['leave_error'=>'files_too_big']);
             check_admin_referer('ews_vacation_request_create');
+            $on=$this->services()->wholeSave()->connection();   // what is read from here on is saved on this connection, or not at all (3.31.227)
             $emp=$this->current_employee();
             if(!$emp)$this->leave_redirect(['leave_error'=>'employee']);
             global $wpdb; $this->ensure_leave_schema();
@@ -479,25 +510,30 @@ trait EWS_Leave_Trait {
                 $facts['remaining']=$bal?Balance::remaining((float)$bal->entitlement,(float)$bal->used,(float)$bal->pending):0.0;
                 $error=RequestRules::check($facts);
             }
+            if(!$error)$error=$this->leave_limit_refusal($emp,$type,$start,$end);   // a full or closed day (3.31.226)
             // A manager's substitute while away (3.31.107), picked in the same form.
             if(!$error)$error=$this->substitute_leave_check($emp,$start,$end);
+            if(!$this->services()->wholeSave()->same($on))$error='save';   // the connection was lost on the way: what was read may not be true
             if($error)$this->leave_redirect(['leave_error'=>$error]);
             // Leave attachments (3.31.174): the type's rule, then each file checked and put in the private folder. Nothing while off.
             $files=$this->leave_files_for_new($type_id);
             if($files['error']!=='')$this->leave_redirect(['leave_error'=>$files['error']]);
             $staged=$files['rows'];
+            if($staged)$on=null;   // photos may take longer than the server keeps an idle connection: what was read is known to be right, the lock takes the new one
             // One request at a time per employee (3.31.91): two requests sent together could both pass the
             // overlap and balance checks. leave_insert_request() checks both again inside the transaction.
             // The rest always ends in a redirect; the lock goes with the database connection.
-            $this->ews_with_lock('leave_emp_'.(int)$emp->id,function()use($emp,$type,$start,$end,$days,$reason,$bal,$staged){$this->leave_request_create_locked($emp,$type,$start,$end,$days,$reason,$bal,$staged);});
+            $this->ews_with_lock('leave_emp_'.(int)$emp->id,function()use($emp,$type,$start,$end,$days,$reason,$bal,$staged,$on){$this->leave_request_create_locked($emp,$type,$start,$end,$days,$reason,$bal,$staged,$on);});
             $this->leave_redirect(['leave_error'=>'busy']);
         }
 
     /** The second half of leave_request_create(), under the employee's leave lock. Always redirects. */
     /** @param list<array<string,mixed>> $staged leave attachments (3.31.174), saved with the request in its transaction */
-    private function leave_request_create_locked($emp,$type,$start,$end,$days,$reason,$bal,$staged=[]){
+    private function leave_request_create_locked($emp,$type,$start,$end,$days,$reason,$bal,$staged=[],?object $on=null){
             /* translators: 1: employee name, 2: number of days, 3: leave type, 4: first day, 5: last day */
             $request_msg=sprintf(__('%1$s requested %2$s day(s) of %3$s from %4$s to %5$s. Approval is required.','workforce-one'),$emp->name,$days,$type->name,$start,$end);
+            $on=$on??$this->services()->wholeSave()->connection();   // the employee's lock was taken on this one too
+            $this->leave_limit_begin();   // the most people away (3.31.226): the connection, before the transactions below
             /* translators: %d: number of files */
             if($staged)$request_msg.=' '.sprintf(_n('%d file attached.','%d files attached.',count($staged),'workforce-one'),count($staged));
             if($this->leave_approval_active()){
@@ -515,7 +551,7 @@ trait EWS_Leave_Trait {
                         if(is_wp_error($final))return 'save';
                     }
                     return true;
-                });
+                },null,function()use(&$id){return $this->leave_is_kept($id);},$on,$staged);
                 $this->leave_files_keep($staged);
                 $this->audit('leave_request','leave_request',$id,$emp->name.' requested '.$days.' day(s) of '.$type->name.($staged?' · '.count($staged).' file(s)':''));
                 $this->substitute_leave_saved($emp,$id,$start,$end);
@@ -534,7 +570,7 @@ trait EWS_Leave_Trait {
                 $id=$this->leave_insert_request($emp,$type,$start,$end,$days,$reason,$bal);
                 if(is_int($id) && $staged && !$this->leave_files_insert($id,(int)$emp->id,$staged))return 'save';
                 return is_int($id)?true:$id;
-            });
+            },null,function()use(&$id){return $this->leave_is_kept($id);},$on,$staged);
             $this->leave_files_keep($staged);
             $this->audit('leave_request','leave_request',$id,$emp->name.' requested '.$days.' day(s) of '.$type->name.($staged?' · '.count($staged).' file(s)':''));
             $this->substitute_leave_saved($emp,$id,$start,$end);
@@ -564,7 +600,8 @@ trait EWS_Leave_Trait {
      *         level, or '' when nothing was decided
      */
     public function leave_decide($id,$decision,$note,$posted){
-            $stop=function($code){return ['code'=>$code,'outcome'=>''];};
+            $on=$this->services()->wholeSave()->connection();   // a read that failed is not "already decided", nor "no levels" (3.31.227)
+            $stop=function($code)use($on){return ['code'=>$this->services()->wholeSave()->same($on)?$code:'save','outcome'=>''];};
             if(!$id||!in_array($decision,['approve','reject'],true))return $stop('invalid');   // the form checks it first (review W0, 1)
             $this->ensure_leave_schema();
             $ar=null;
@@ -588,6 +625,7 @@ trait EWS_Leave_Trait {
             // Outcome: 'APPROVED', 'REJECTED' or (multi-level) still waiting for the next level.
             $outcome=$decision==='approve'?'APPROVED':'REJECTED';
             $tx=$this->leave_transaction_result(function()use(&$outcome,$ar,$decision,$id,$r,$emp,$bal,$now,$posted,$note){
+                $this->services()->wholeSave()->about('leave_request',(int)$id);
                 if($ar){
                     // The reason typed with the decision (3.31.103), needed to reject when the workflow asks for one.
                     $acted=$this->approval_act((int)$ar->id,$decision,(string)$note,false,false,$posted);
@@ -599,7 +637,7 @@ trait EWS_Leave_Trait {
                 if($outcome==='REJECTED'&&is_wp_error($this->leave_reject_approval($r,$bal,get_current_user_id(),$now)))return 'save';
                 if($outcome==='APPROVED'&&is_wp_error($this->leave_apply_final_approval($r,$emp,$bal,get_current_user_id(),$now)))return 'save';
                 return true;
-            });
+            },null,$on);
             if($tx!==true)return $stop($tx);
 
             $workflow=(bool)$ar;
@@ -633,6 +671,7 @@ trait EWS_Leave_Trait {
             if(!is_user_logged_in())wp_die('You must be logged in.');
             check_admin_referer('ews_leave_cancel');
             $this->ensure_leave_schema();
+            $on=$this->services()->wholeSave()->connection();   // what is read from here on is saved on this connection, or not at all (3.31.227)
             $emp=$this->current_employee();
             $id=absint($_POST['request_id']??0);
             if(!$emp)wp_die('Employee not found.');
@@ -648,7 +687,7 @@ trait EWS_Leave_Trait {
                 CancellationRules::DAY=>'Pick the day you are back at work: after the first day of the leave, from today on, up to its last day.',
             ];
             $today=current_time('Y-m-d');
-            if($this->leave_return_ask_on())$this->leave_return_ask($r,$emp,$id,$today);   // Leave return (3.31.161): always redirects
+            if($this->leave_return_ask_on())$this->leave_return_ask($r,$emp,$id,$today,$on);   // Leave return (3.31.161): always redirects
             // "Change the leave" (3.31.158, Leave in My requests): the day back at work, before or during the leave; the days from it on.
             $from=null;
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above
@@ -665,6 +704,7 @@ trait EWS_Leave_Trait {
             if($this->leave_approval_active()){
                 $approval=0;
                 $this->leave_transaction(function()use(&$approval,$id,$emp,$from){
+                    $this->services()->wholeSave()->about('leave_request',(int)$id);
                     $ok=$this->leave_mark_cancellation_pending($id,$from);
                     if($ok!==1)return $ok===false?'save':'done';
                     $approval=$this->approval_start('vacation','leave_cancellation',$id,(int)$emp->id,['leave_request_id'=>$id],false);
@@ -672,7 +712,7 @@ trait EWS_Leave_Trait {
                     $ar=$this->approval_find_request('vacation','leave_cancellation',$id);
                     if(!$ar||!\WorkforceOne\Approvals\StateMachine::isWaitingForLevel((string)$ar->status))return 'approval';
                     return true;
-                },$from_requests?['done'=>CancellationRules::ALREADY_PENDING]:null);
+                },$from_requests?['done'=>CancellationRules::ALREADY_PENDING]:null,null,$on);
                 $this->leave_notify_pending_approvers($approval,__('Vacation Cancellation Request','workforce-one'),$from!==null
                     /* translators: 1: employee name, 2: the day back at work, 3: last day */
                     ?sprintf(__('%1$s is back at work on %2$s and asks to cancel %2$s to %3$s. Approval is required.','workforce-one'),$emp->name,$from,$r->end_date)
@@ -680,7 +720,7 @@ trait EWS_Leave_Trait {
                     :sprintf(__('%1$s requested cancellation of %2$s to %3$s. Approval is required.','workforce-one'),$emp->name,$r->start_date,$r->end_date),$id);
                 $this->leave_redirect(['leave_cancel_sent'=>1]);
             }
-            $ok=$this->leave_mark_cancellation_pending($id,$from);
+            $ok=$this->services()->wholeSave()->same($on)?$this->leave_mark_cancellation_pending($id,$from):false;   // else "no levels" may be a read that failed
             if($ok!==1 && $from_requests)$this->leave_redirect(['leave_cancel_error'=>$ok===false?'save':CancellationRules::ALREADY_PENDING]);
             if($ok!==1)wp_die($ok===false?'Could not submit cancellation request. Database error.':'Cancellation request is no longer pending.');
             // With leave approvals off, the people who decide are told, as for a leave request (3.31.158, with Leave in My requests on).
@@ -702,7 +742,7 @@ trait EWS_Leave_Trait {
      * (all of it) or a single remaining day too, and may change a leave again after an approved change, a refusal or a
      * withdrawal. Each change is approved as a cancellation is. Always redirects.
      */
-    private function leave_return_ask($r,$emp,$id,$today){
+    private function leave_return_ask($r,$emp,$id,$today,?object $on=null){
             // phpcs:disable WordPress.Security.NonceVerification.Missing -- checked by leave_cancel_request()
             $mode=sanitize_key($_POST['lr_mode']??'back');
             $posted=sanitize_text_field(wp_unslash($_POST['back_on']??''));
@@ -718,10 +758,11 @@ trait EWS_Leave_Trait {
             $levels=$this->leave_approval_active();
             $approval=0;
             $this->leave_transaction(function()use(&$approval,$id,$emp,$back,$levels,$returns){
+                $this->services()->wholeSave()->about('leave_request',(int)$id);
                 $o=$returns->askLocked((int)$id,$emp,$back,(bool)$levels);
                 $approval=$o['approval'];
                 return $o['result'];
-            },$from_requests?['done'=>ReturnRules::ALREADY_PENDING]:null);
+            },$from_requests?['done'=>ReturnRules::ALREADY_PENDING]:null,null,$on);
             $whole=$back===(string)$r->start_date;
             $msg=$whole
                 /* translators: 1: employee name, 2: first day, 3: last day */
@@ -762,7 +803,8 @@ trait EWS_Leave_Trait {
      */
     public function leave_cancel_decide($id,$decision,$note,$posted,$round){
             $this->ensure_leave_schema();
-            $stop=function($code){return ['code'=>$code,'outcome'=>''];};
+            $on=$this->services()->wholeSave()->connection();   // as leave_decide()
+            $stop=function($code)use($on){return ['code'=>$this->services()->wholeSave()->same($on)?$code:'save','outcome'=>''];};
             $ar=null;
             if($this->leave_approval_active() && !$this->leave_without_levels('leave_cancellation',$id)){
                 $ar=$this->approval_find_request('vacation','leave_cancellation',$id);
@@ -784,6 +826,7 @@ trait EWS_Leave_Trait {
 
             $outcome=$decision==='approve'?'APPROVED':'REJECTED';$this->leave_cancel_outcome='';
             $tx=$this->leave_transaction_result(function()use(&$outcome,$ar,$decision,$id,$r,$emp,$bal,$now,$posted,$note,$round){
+                $this->services()->wholeSave()->about('leave_request',(int)$id);
                 // Leave return (3.31.161): the leave first, then its levels (the engine's lock order); a round changed meanwhile is "moved".
                 if($this->leave_return_on()){
                     $locked=$this->leave_lock_row($id);
@@ -800,7 +843,7 @@ trait EWS_Leave_Trait {
                 if($outcome==='APPROVED')return $this->leave_apply_cancellation($r,$emp,$bal,$now);
                 if($outcome==='REJECTED')return $this->leave_reject_cancellation($id);
                 return true;
-            });
+            },null,$on);
             if($tx!==true)return $stop($tx);
 
             if($outcome==='APPROVED'||$outcome==='REJECTED'){
@@ -833,7 +876,7 @@ trait EWS_Leave_Trait {
      * Returns a Hub outcome: approved, rejected, advanced or error.
      */
     private function leave_admin_decide($id,$cancel,$decision){
-            global $wpdb;
+            $on=$this->services()->wholeSave()->connection();   // as leave_decide()
             $this->ensure_leave_schema();
             $r=$this->leave_request_row($id,$cancel?"AND r.status='Approved' AND r.cancellation_status='Pending'":"AND r.status='Pending'");
             if(!$r)return Hub::ERROR;
@@ -851,27 +894,26 @@ trait EWS_Leave_Trait {
                 $locked=$this->leave_lock_row($id);
                 return $locked && (string)$locked->status==='Approved' && (string)$locked->cancellation_status==='Pending' && $this->leave_round_matches($id);
             };
-            $commit=function($outcome)use($apply,$wpdb,$lock){
-                if($wpdb->query('START TRANSACTION')===false)return false;
-                if(!$lock()){$wpdb->query('ROLLBACK');return false;}
-                if($apply($outcome)!==true){$wpdb->query('ROLLBACK');return false;}
-                if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');return false;}
-                return true;
+            $commit=function($outcome)use($apply,$lock,$on,$id){
+                return $this->services()->wholeSave()->run(function()use($apply,$lock,$outcome,$id){$this->services()->wholeSave()->about('leave_request',(int)$id);return $lock() && $apply($outcome)===true;},null,$on)===true;
             };
             $entity=$cancel?'leave_cancellation':'leave';
             $ar=$this->approval_find_request('vacation',$entity,$id);
             if($ar && Hub::isOpenApproval((string)$ar->status)){
                 // The decision and, when it is the last one, the leave itself in one transaction (3.31.102):
                 // before, the balance could change while the leave stayed Pending, or the other way round.
-                if($wpdb->query('START TRANSACTION')===false)return Hub::ERROR;
-                if(!$lock()){$wpdb->query('ROLLBACK');return Hub::MOVED;}
-                $acted=$this->approval_act((int)$ar->id,$decision,'',false,true,$this->approval_posted_step());
-                if(is_wp_error($acted)){$wpdb->query('ROLLBACK');return Hub::fromEngineError($acted->get_error_code());}
-                $fresh=$this->approval_find_request('vacation',$entity,$id);
-                if(!$fresh){$wpdb->query('ROLLBACK');return Hub::ERROR;}
-                $outcome=Hub::workflowOutcome((string)$fresh->status);
-                if($outcome!==Hub::ADVANCED && $apply($outcome===Hub::APPROVED?'APPROVED':'REJECTED')!==true){$wpdb->query('ROLLBACK');return Hub::ERROR;}
-                if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');return Hub::ERROR;}
+                $outcome=Hub::ERROR;$fresh=null;
+                $saved=$this->services()->wholeSave()->run(function()use(&$outcome,&$fresh,$apply,$lock,$ar,$decision,$entity,$id){
+                    $this->services()->wholeSave()->about('leave_request',(int)$id);
+                    if(!$lock())return Hub::MOVED;
+                    $acted=$this->approval_act((int)$ar->id,$decision,'',false,true,$this->approval_posted_step());
+                    if(is_wp_error($acted))return Hub::fromEngineError($acted->get_error_code());
+                    $fresh=$this->approval_find_request('vacation',$entity,$id);
+                    if(!$fresh)return Hub::ERROR;
+                    $outcome=Hub::workflowOutcome((string)$fresh->status);
+                    return $outcome===Hub::ADVANCED || $apply($outcome===Hub::APPROVED?'APPROVED':'REJECTED')===true?true:Hub::ERROR;
+                },null,$on);
+                if($saved!==true)return $saved===WholeSave::FAILED?Hub::ERROR:$saved;
                 if($outcome!==Hub::ADVANCED){
                     if(!$cancel)$this->notify((int)$emp->wp_user_id,'leave',$outcome===Hub::APPROVED?__('Leave Approved','workforce-one'):__('Leave Rejected','workforce-one'),$outcome===Hub::APPROVED
                         /* translators: 1: leave type, 2: first day, 3: last day */
@@ -924,9 +966,11 @@ trait EWS_Leave_Trait {
             $card=$this->leave_approval_card('leave',(int)$id,$r);
             $away=0;
             foreach((array)($card['facts']??[]) as $f)if(($f[0]??'')===__('Others in the department away','workforce-one'))$away=(int)preg_replace('/\D/','',(string)$f[1]);
+            $limit=$this->leave_limits_on()?$this->leave_limit_prompt($card):null;   // the same people the card's block counts (3.31.226)
+            if($limit && $limit['away']!==null)$away=$limit['away'];
             return ['employee_id'=>(int)$r->employee_id,'name'=>$emp?(string)$emp->name:'','requester_user_id'=>$emp?(int)($emp->wp_user_id??0):0,'type'=>(string)$r->type_name,
                 'days'=>(float)$r->requested_days,'range'=>$this->leave_day_range($r->start_date,$r->end_date),
-                'files'=>(int)($this->leave_files_counts([(int)$id])[(int)$id]??0),'away'=>$away,'om'=>!empty($card['om'])];
+                'files'=>(int)($this->leave_files_counts([(int)$id])[(int)$id]??0),'away'=>$away,'om'=>!empty($card['om'])]+($limit?['limit'=>$limit['over'],'closed'=>$limit['closed']]:[]);
         }
 
     /**
@@ -980,6 +1024,7 @@ trait EWS_Leave_Trait {
                 'om'=>!$cancel && $this->my_requests_leave_on()?$this->om_leave_impact((int)$r->employee_id,(string)$r->start_date,(string)$r->end_date):null]
                 // Leave attachments (3.31.174): the files, before Approve and Reject; nothing while off.
                 +(!$cancel && $this->leave_files_on()?['files'=>$this->leave_files_for_card($r)]:[])
+                +($cancel?[]:$this->leave_limit_card($r,$who))   // who is away on those days (3.31.226), read once for the whole page
                 +($this->approvals_face?['face'=>$this->leave_approval_face($r,$cancel,$days_txt,$back_days,$back_from,$kept_until,$round?$round['n']:0,$left,$away)]:[]);
         }
 
@@ -1131,15 +1176,19 @@ trait EWS_Leave_Trait {
 
     private function leave_withdraw($id,$employee_id){
             global $wpdb;
+            $save=$this->services()->wholeSave();$on=$save->connection();
             $r=$this->leave_request_row((int)$id,$wpdb->prepare("AND r.status='Pending' AND r.employee_id=%d",(int)$employee_id));
-            if(!$r)return 'done';
+            if(!$r)return $save->same($on)?'done':'save';
             $bal=$this->leave_request_balance($r);$now=current_time('mysql');
-            if($wpdb->query('START TRANSACTION')===false)return 'save';
-            $ok=$wpdb->update($wpdb->prefix.'ews_leave_requests',['status'=>'Cancelled','cancelled_by'=>get_current_user_id(),'cancelled_at'=>$now],['id'=>(int)$r->id,'status'=>'Pending'],['%s','%d','%s'],['%d','%s']);
-            if($ok!==1){$wpdb->query('ROLLBACK');return 'done';}
-            if((int)$r->deduct_balance && $bal && $wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}ews_leave_balances SET pending=GREATEST(0,pending-%f),updated_at=%s WHERE id=%d",$r->requested_days,$now,$bal->id))===false){$wpdb->query('ROLLBACK');return 'save';}
-            if(!$this->approval_close('vacation','leave',(int)$r->id)){$wpdb->query('ROLLBACK');return 'save';}
-            if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');return 'save';}
+            if((int)$r->deduct_balance && !$bal)return 'save';   // its days would stay reserved
+            $done=$this->leave_transaction_result(function()use($wpdb,$r,$bal,$now){
+                $this->services()->wholeSave()->about('leave_request',(int)$r->id);
+                $ok=$wpdb->update($wpdb->prefix.'ews_leave_requests',['status'=>'Cancelled','cancelled_by'=>get_current_user_id(),'cancelled_at'=>$now],['id'=>(int)$r->id,'status'=>'Pending'],['%s','%d','%s'],['%d','%s']);
+                if($ok!==1)return 'done';
+                if((int)$r->deduct_balance && $bal && $wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}ews_leave_balances SET pending=GREATEST(0,pending-%f),updated_at=%s WHERE id=%d",$r->requested_days,$now,$bal->id))===false)return 'save';
+                return $this->approval_close('vacation','leave',(int)$r->id)?true:'save';
+            },null,$on);
+            if($done!==true)return $done;
             $this->audit('leave_withdrawn','leave_request',(int)$r->id,$r->type_name.' '.$r->start_date.' – '.$r->end_date);
             return true;
         }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.32.8
+### The main version's 3.31.226 and 3.31.227 (owner, 2026-12-30: move them to the SaaS version; docs/tasks/sync-3.32.0.md)
+Leave limits and closed days (off by default), and a leave saved whole or not at all (always on). Their entries are below.
+- In limited mode the limits and closed days open to read. Changing them, and every new leave, decision or HR record, wait until the subscription is paid,
+  as before; the leave form does not ask about the chosen days meanwhile.
+- The site obeys a plan that turns leave limits off (`leave_limits`); the stored choice and the rules stay. HQ's plan screen does not list it yet.
+- The Subscription page's "Full" (the mode) has its own Arabic word: the new "Full" of a day means something else.
+
 ## 3.32.7
 ### Adding employees from a file (owner, 2026-12-29; docs/tasks/employee-import.md)
 The third problem of the trial with three companies: a new company added its people one by one. Off by default; `tools/new_company.sh` turns it on for a
@@ -196,6 +204,45 @@ Off unless `WFO_HQ_URL` is set in wp-config.php. Without it nothing is registere
   site shows the answer as not verified.
 - Tests: `tests/unit/LicensingTokenTest.php` (including a licence made by HQ's own code, `tests/fixtures/licence-v1-vector.json`),
   `tests/unit/LicensingClientTest.php`, `tests/unit/LicensingViewTest.php`, `tests/e2e_licensing.py` (the page and the button too) with a fake HQ (`tests/e2e_licensing_mu.php`).
+
+## 3.31.227
+### A leave is saved whole or not at all (owner, 2026-12-29; docs/tasks/leave-atomic.md)
+Always on: it is not a feature but the way a leave is saved, with leave limits on or off. Nothing changes on a normal day.
+- **The request, its reserved days, its approval and its files are kept together or not at all**, also when the database connection is lost while they are
+  being saved. Until now WordPress connected again by itself and went on, so days could stay reserved without a request, or an approval without a leave, and the
+  person was told that it was sent. Now they read that it could not be saved, and can send it again.
+- **The same for every change of a leave:** HR's record, each decision (the app, wp-admin, WhatsApp), withdrawing, cancelling, back at work, a day put back, company
+  holidays given back, adding or removing a file.
+- **Something that could not be read is not taken for an answer:** a request was saved without its approval levels, or a leave was charged to another year's balance,
+  when the connection was lost just before saving.
+- The Audit Log says it once a day (`connection_lost`), so a site where it keeps happening can ask its host. When nobody can know whether a save was done (the
+  answer to it was lost), it is written every time, with the number of the request (`connection_lost_uncertain`).
+- Two rare cases stay: when the save was done and only the database's answer to it was lost, a decision reads "not saved" (the Audit Log says to look); and while
+  the database stays down, people see WordPress's own error page.
+- Not covered: a site whose database class connects in its own way (HyperDB, LudicrousDB). There it stays as it was.
+
+### Internal
+- `src/Platform/WholeSave.php`, `SaveBroken.php`, `Data/WordPressWholeSave.php`: no reconnecting inside the transaction; no extra SQL. `LeaveReturnService` and
+  `HolidayRefundService` take it instead of `Transaction`. No upgrade.
+
+## 3.31.226
+### Leave limits and closed days (owner, 2026-12-29; docs/tasks/leave-limit.md)
+Off by default (Features → Requests & approvals → Leave limits and closed days). Off, nothing changes. On, it does nothing until a limit or closed days are
+added in wp-admin → Leaves → Limits and closed days.
+- **The most people away on one day**, for a department or the whole company: a number, or a share of the people (rounded down, at least one). All year, or
+  between two dates, every year if wanted; for all planned leave, or for some types.
+- **A full day** stops the request, or only warns the approver, as each limit says. A leave takes its place when it is sent, and gives it back when it is
+  refused, withdrawn or cancelled. Sick and other unplanned leave takes a place too, and is never stopped. Two people asking for the last place in the same
+  second: one gets it.
+- **The employee** sees the chosen days, which one is full, and the nearest free days, before sending. Never who is away, nor how many.
+- **The approver** sees who is away on those days and a count for each, with this leave in it. It replaces "Others in the department away" on that card. A
+  leave already sent can always be approved.
+- **Closed days**, with a reason people see and the leave types still allowed.
+- **HR** can record a leave over a limit or on closed days, after a warning; the Audit Log keeps it, and says when it was their own.
+
+### Internal
+- `src/Leave/LimitRules.php`, `LimitBoard.php`, `LimitService.php`; table `ews_leave_limits`, made when the feature is turned on (no upgrade); option
+  `ews_feature_leave_limits` (autoloaded).
 
 ## 3.31.225
 ### Signing in before the shift starts (owner, 2026-12-28; docs/tasks/early-sign-in.md)

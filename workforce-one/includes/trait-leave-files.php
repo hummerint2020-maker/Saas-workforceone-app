@@ -264,7 +264,7 @@ trait EWS_Leave_Files_Trait {
         $this->print_template('admin/leave-files',['rows'=>$rows,'total'=>$found['total'],'page'=>$page,'pages'=>max(1,(int)ceil($found['total']/$per)),
             'emp'=>$emp,'month'=>$month,'months'=>$months,'employees'=>$this->people_active_list(),'page_url'=>admin_url('admin.php?page=ews31-leave-files'),
             // A tab of the Leaves page (owner, 2026-11-30): its tab bar, for whoever may open the Leaves page.
-            'leaves_url'=>$this->can('ews_manage_settings')?admin_url('admin.php?page=ews31-leaves'):'','return_tabs'=>$this->leave_return_on(),'holiday_tab'=>$this->leave_holidays_on()]); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
+            'leaves_url'=>$this->can('ews_manage_settings')?admin_url('admin.php?page=ews31-leaves'):'','return_tabs'=>$this->leave_return_on(),'holiday_tab'=>$this->leave_holidays_on(),'limits_tab'=>$this->leave_limits_tab_url()]); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the template
     }
 
     /* ------------------------------------------------------------------ handlers */
@@ -296,16 +296,19 @@ trait EWS_Leave_Files_Trait {
         $rows=$st['rows'];
         // One change of this employee's leave at a time; the row lock makes a decision and an add wait for each other.
         $res=$this->ews_with_lock('leave_emp_'.(int)$emp->id,function()use($id,$emp,$rows){
-            global $wpdb;
-            if($wpdb->query('START TRANSACTION')===false)return 'save';
-            $this->leave_lock_row($id);
-            $r=$this->leave_request_row($id);
-            $e=LeaveFileRules::checkAdd(['rule'=>$r?$this->leave_file_rule((int)$r->leave_type_id):LeaveFileRules::NONE,'pending'=>$r && (string)$r->status==='Pending','live'=>$this->leave_files_store()->countLive($id),'adding'=>count($rows)]);
-            if($e===null && !$this->leave_files_insert($id,(int)$emp->id,$rows))$e='save';
-            if($e!==null){$wpdb->query('ROLLBACK');return $e;}
-            if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');return 'save';}
-            return true;
+            return $this->leave_transaction_result(function()use($id,$emp,$rows){
+                $this->services()->wholeSave()->about('leave_request',(int)$id);
+                $this->leave_lock_row($id);
+                $r=$this->leave_request_row($id);
+                $e=LeaveFileRules::checkAdd(['rule'=>$r?$this->leave_file_rule((int)$r->leave_type_id):LeaveFileRules::NONE,'pending'=>$r && (string)$r->status==='Pending','live'=>$this->leave_files_store()->countLive($id),'adding'=>count($rows)]);
+                if($e===null && !$this->leave_files_insert($id,(int)$emp->id,$rows))$e='save';
+                return $e===null?true:$e;
+            },function()use($id,$rows){   // nobody knows whether it was committed: wait for the leave's row, then look
+                $this->leave_lock_row($id);
+                return in_array((string)($rows[0]['file_key']??''),array_map(function($f){return (string)$f->file_key;},$this->leave_files_store()->forLeaves([$id])[$id]??[]),true);
+            },$this->services()->wholeSave()->connection());
         },'busy');
+        if($res!==true && $res!=='busy' && $this->services()->wholeSave()->uncertain())$this->leave_files_keep($rows);   // they may be there after all
         if($res!==true)$this->leave_files_back(['lf_error'=>(string)$res]);
         $this->leave_files_keep($rows);
         $this->audit('leave_file_added','leave_request',$id,sprintf('%d file(s): %s',count($rows),implode(', ',array_map(function($x){return $x['kind'].' '.size_format((int)$x['size']);},$rows))));
@@ -323,16 +326,19 @@ trait EWS_Leave_Files_Trait {
         if(!$f || $f->deleted_at!==null || (int)$f->employee_id!==(int)$emp->id)$this->leave_files_back(['lf_error'=>'access']);
         $id=(int)$f->leave_request_id;
         $res=$this->ews_with_lock('leave_emp_'.(int)$emp->id,function()use($id,$fid){
-            global $wpdb;
-            if($wpdb->query('START TRANSACTION')===false)return 'save';
-            $this->leave_lock_row($id);
-            $r=$this->leave_request_row($id);
-            $e=LeaveFileRules::checkRemove(['rule'=>$r?$this->leave_file_rule((int)$r->leave_type_id):LeaveFileRules::NONE,'pending'=>$r && (string)$r->status==='Pending',
-                'acted'=>$r?$this->leave_files_level_acted($id):true,'live'=>$this->leave_files_store()->countLive($id)]);
-            if($e===null && !$this->leave_files_store()->markDeleted($fid,'employee',get_current_user_id(),current_time('mysql')))$e='save';
-            if($e!==null){$wpdb->query('ROLLBACK');return $e;}
-            if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');return 'save';}
-            return true;
+            return $this->leave_transaction_result(function()use($id,$fid){
+                $this->services()->wholeSave()->about('leave_request',(int)$id);
+                $this->leave_lock_row($id);
+                $r=$this->leave_request_row($id);
+                $e=LeaveFileRules::checkRemove(['rule'=>$r?$this->leave_file_rule((int)$r->leave_type_id):LeaveFileRules::NONE,'pending'=>$r && (string)$r->status==='Pending',
+                    'acted'=>$r?$this->leave_files_level_acted($id):true,'live'=>$this->leave_files_store()->countLive($id)]);
+                if($e===null && !$this->leave_files_store()->markDeleted($fid,'employee',get_current_user_id(),current_time('mysql')))$e='save';
+                return $e===null?true:$e;
+            },function()use($id,$fid){
+                $this->leave_lock_row($id);
+                $f=$this->leave_files_store()->get($fid);
+                return $f && $f->deleted_at!==null;
+            },$this->services()->wholeSave()->connection());
         },'busy');
         if($res!==true)$this->leave_files_back(['lf_error'=>(string)$res]);
         $this->leave_files_delete_key((string)$f->file_key);

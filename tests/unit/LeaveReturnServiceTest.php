@@ -5,12 +5,13 @@ use WorkforceOne\Leave\LeaveReturnService;
 use WorkforceOne\Platform\AuditLog;
 use WorkforceOne\Platform\Clock;
 use WorkforceOne\Platform\People;
-use WorkforceOne\Platform\Transaction;
+use WorkforceOne\Tests\Fakes\MemoryWholeSave;
 use WorkforceOne\Schedule\ScheduleDayService;
 use WorkforceOne\Schedule\ScheduleNotifier;
 use WorkforceOne\Tests\Fakes\MemoryLeaveReturnStore;
 use WorkforceOne\Tests\Fakes\MemoryScheduleDayStore;
 
+require_once __DIR__ . '/Fakes/MemoryWholeSave.php';
 require_once __DIR__ . '/Fakes/MemoryScheduleDayStore.php';
 require_once __DIR__ . '/Fakes/MemoryLeaveReturnStore.php';
 
@@ -67,12 +68,7 @@ final class LeaveReturnServiceTest extends TestCase
             public function returnOn(): bool { return true; }
             public function actorName(): string { return 'Hana'; }
         };
-        $this->tx = new class implements Transaction {
-            public $log = [];
-            public function begin(): bool { $this->log[] = 'begin'; return true; }
-            public function commit(): bool { $this->log[] = 'commit'; return true; }
-            public function rollback(): void { $this->log[] = 'rollback'; }
-        };
+        $this->tx = new MemoryWholeSave();
         $this->audit = new class implements AuditLog {
             public $rows = [];
             public function record(string $action, string $entity, int $entityId, string $details): void { $this->rows[] = [$action, $details]; }

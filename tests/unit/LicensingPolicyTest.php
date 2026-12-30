@@ -97,6 +97,15 @@ final class LicensingPolicyTest extends TestCase
         }
     }
 
+    /** The main version's 3.31.226 (3.32.8, docs/tasks/sync-3.32.0.md): limits, closed days and the question the leave form asks wait, as a new leave does. */
+    public function testLeaveLimitsWait(): void
+    {
+        foreach (['ews_leave_days', 'ews_leave_limit_save', 'ews_leave_limits_rows', 'ews_leave_limit_delete', 'ews_vacation_request_create', 'ews_vacation_request_respond', 'ews_admin_leave_record'] as $a) {
+            foreach (['limited', 'blocked', 'setup'] as $m) $this->assertFalse(Policy::allowsAction($m, $a), $a . ' ' . $m);
+        }
+        $this->assertSame(['leave_limits'], \WorkforceOne\Licensing\FeatureLocks::knownFrom(['ews_feature_leave_limits']));
+    }
+
     /** Every admin-post action of the plugin is allowed or refused in limited mode on purpose: a new one that nobody decided on fails here. */
     public function testEveryActionWasDecided(): void
     {

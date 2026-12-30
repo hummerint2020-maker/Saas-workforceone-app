@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Workforce One
  * Description: Workforce management platform for schedules, attendance, reporting and employee operations.
- * Version: 3.32.7
+ * Version: 3.32.8
  * Author: Wfoneapp.com
  * Author URI: https://wfoneapp.com
  * Text Domain: workforce-one
@@ -13,7 +13,7 @@
  * Copyright: (c) 2026 Wfoneapp.com. All rights reserved.
  */
 if (!defined('ABSPATH')) exit;
-if (!defined('EWS_VERSION')) define('EWS_VERSION', '3.32.7');
+if (!defined('EWS_VERSION')) define('EWS_VERSION', '3.32.8');
 // The version of the plugin's files in their addresses (?ver=) and in the app's offline cache (owner's test, 2026-11-30): the version
 // and the date of this file, so a build that keeps the version number (a test zip, a hotfix) still reaches every browser and the
 // installed app, instead of their copies of the old scripts. The version itself (the API, System Health) stays EWS_VERSION.
@@ -56,6 +56,7 @@ require_once __DIR__ . '/includes/trait-face-reset.php';
 require_once __DIR__ . '/includes/trait-admin-requests.php';
 require_once __DIR__ . '/includes/trait-leave-admin.php';
 require_once __DIR__ . '/includes/trait-leave-holidays.php';
+require_once __DIR__ . '/includes/trait-leave-limits.php';
 require_once __DIR__ . '/includes/trait-schedule-config.php';
 require_once __DIR__ . '/includes/trait-features.php';
 require_once __DIR__ . '/includes/trait-employee-admin.php';
