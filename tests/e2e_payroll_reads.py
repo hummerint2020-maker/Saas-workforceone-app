@@ -1,0 +1,164 @@
+"""A month is closed on complete figures only (3.31.228, docs/tasks/payroll-close-reads.md).
+
+Pins: every read of closing a month refused by the database, one after the other: the month is never closed and the Audit Log has the database's answer; then it
+closes with the right net; a table that does not exist does not block it; the page says so and offers no closing, the Excel export refuses; an attendance correction
+in a closed month (its difference is not carried when the pay cannot be read); a bonus, a removal, a correction and a moved instalment while another session is
+closing; a write that the database refuses is not called saved.
+
+Usage: WP_CLI="wp --path=/path/to/wp" python3 tests/e2e_payroll_reads.py <state-dir>
+Needs tests/e2e_setup.php users (admin/admin, emp1/emp1pass) at http://127.0.0.1:8080. Wipes Workforce One test data; never run against a real site.
+"""
+import html, json, os, re, subprocess, sys, threading, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from e2e_support import HERE, S, WP, Session, check, ids, php, q, results, wp  # noqa: E402
+
+PAGE = '/wp-admin/admin.php?page=ews31-payroll'
+wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
+E = ids()['eid']
+MU = php("wp_mkdir_p(WPMU_PLUGIN_DIR);echo WPMU_PLUGIN_DIR;") + '/ews-e2e-payroll-reads.php'
+# bad: the queries that contain a text are refused (an error, not a missing table); wait: closing waits 4 seconds just before its transaction.
+open(MU, 'w').write("""<?php $x = get_option('ews_e2e_pr'); if (is_array($x)) add_filter('query', function ($q) use ($x) {
+    if (!empty($x['bad']) && strpos($q, $x['bad']) !== false) return 'SELECT no_such_column FROM (SELECT 1 a) t';
+    return $q; });""")
+
+
+def bad(text):
+    php("update_option('ews_e2e_pr',%s,true);" % ("['bad'=>%s]" % json.dumps(text).replace('$', '\\$') if text else '[]'))
+
+
+seed = json.loads(php(r"""
+    foreach(['ews_pay_rates','ews_pay_adjustments','ews_payroll_runs','ews_payslips','ews_schedule','ews_time_logs','ews_overtime_requests','ews_early_leave_requests','ews_leave_requests','ews_leave_schedule_snapshots','ews_company_calendar','ews_break_sessions','ews_audit_log','ews_notifications','ews_attendance_corrections'] as $t) $wpdb->query("DELETE FROM {$p}$t");
+    foreach(['ews_payroll_day_divisor','ews_payroll_day_base','ews_payroll_absence_days','ews_payroll_overtime_rate','ews_payroll_overtime_rate_off','ews_payroll_max_deduction_days','ews_payroll_currency','ews_payroll_employee_view','ews_shifts','ews_notification_policy'] as $o) delete_option($o);
+    update_option('ews_working_days',[0,1,2,3,4],false); update_option('ews_working_hours',['start'=>'08:00','normal_until'=>'10:00','end'=>'16:00'],false); update_option('ews_grace_period',10,false); update_option('ews_feature_breaks',0,false);
+    update_option('ews_feature_advances',1,false); $o=new EWS_Manager_V31_1(); $m=new ReflectionMethod($o,'ensure_advances_schema'); $m->setAccessible(true); $m->invoke($o);
+    $wpdb->query("DELETE FROM {$p}ews_salary_advances"); $wpdb->query("DELETE FROM {$p}ews_advance_instalments");
+    $month=date('Y-m',strtotime('first day of last month',current_time('timestamp'))); $work=[];
+    for($t=strtotime($month.'-01');date('Y-m',$t)===$month;$t=strtotime('+1 day',$t)){if((int)date('w',$t)<=4)$work[]=date('Y-m-d',$t);}
+    $e=%d; foreach($work as $i=>$d){ $wpdb->insert($p.'ews_schedule',['employee_id'=>$e,'work_date'=>$d,'status'=>'Office']); if($i===1)continue;
+        foreach(['sign_in'=>$i===2?'08:12':'08:00','sign_out'=>'16:00'] as $k=>$h)$wpdb->insert($p.'ews_time_logs',['employee_id'=>$e,'user_id'=>0,'work_date'=>$d,'event_type'=>$k,'event_at'=>"$d $h:00",'scheduled_status'=>'Office','location_status'=>'office']); }
+    $wpdb->insert($p.'ews_pay_rates',['employee_id'=>$e,'effective_from'=>gmdate('Y-m-01',strtotime($month.'-01 -3 months')),'basic'=>9000,'allowances'=>wp_json_encode([['name'=>'Transport','amount'=>1500]]),'created_by'=>1]);
+    $wpdb->insert($p.'ews_salary_advances',['employee_id'=>$e,'amount'=>300,'instalments'=>1,'status'=>'Paid','requested_at'=>current_time('mysql'),'paid_on'=>$month.'-01']); $a=(int)$wpdb->insert_id;
+    $wpdb->insert($p.'ews_advance_instalments',['advance_id'=>$a,'employee_id'=>$e,'seq'=>1,'month'=>$month,'amount'=>300]);
+    echo wp_json_encode(['month'=>$month,'work'=>$work,'inst'=>(int)$wpdb->insert_id]);""" % E).splitlines()[-1])
+MONTH, W, INST = seed['month'], seed['work'], seed['inst']
+# 10,500 a month: absent −350.00, 12 minutes late −8.75, the instalment −300.
+NET = 9841.25
+CALL = "wp_set_current_user(1);$wpdb->suppress_errors(true);$o=new EWS_Manager_V31_1();$f=function($n,...$a)use($o){$m=new ReflectionMethod('EWS_Manager_V31_1',$n);$m->setAccessible(true);return $m->invokeArgs($o,$a);};"
+CLEAR = "$wpdb->query(\"DELETE FROM {$p}ews_payslips\");$wpdb->query(\"DELETE FROM {$p}ews_payroll_runs\");$wpdb->query(\"UPDATE {$p}ews_advance_instalments SET taken_run_id=0\");"
+
+# ------------------------------------------------------------------ every read, one after the other, in one process
+out = json.loads(php(CALL + """
+    $at='';$list=[];$go=true;$hit=0;$sub='SELECT no_such_column FROM (SELECT 1 a) t';
+    add_filter('query',function($q)use(&$at,&$list,&$go,&$sub,&$hit){ if($q==='START TRANSACTION')$go=false; if(!$go)return $q; if($at==='')$list[$q]=$q; if($q!==$at||$hit)return $q; $hit++; return $sub; });
+    $try=function($k)use(&$at,&$go,&$hit,$f,$wpdb,$p){ wp_cache_flush(); $at=$k;$hit=0;$go=true; $r=$f('payroll_close_locked','%s'); $go=false; $net=$wpdb->get_var("SELECT net FROM {$p}ews_payslips"); %s return [isset($r['run_id'])?'closed':$r['error'],$net,$hit]; };
+    $try('');$list=[];$good=$try(''); $res=[]; foreach($list as $k=>$q){ $r=$try($k); $res[]=[$r[0],$r[1],$r[2].' '.substr(preg_replace('/\\s+/',' ',$q),0,110)]; }
+    $again=$try(''); $sub='SELECT x FROM ews_e2e_no_such_table'; $missing=null; foreach($list as $k=>$q)if(strpos($q,'ews_early_leave_requests')!==false){$missing=$try($k);break;}
+    $go=false; echo wp_json_encode(['good'=>$good,'res'=>$res,'again'=>$again,'missing'=>$missing,'audit'=>(array)$wpdb->get_results("SELECT details FROM {$p}ews_audit_log WHERE action='payroll_unread'",ARRAY_A)]);""" % (MONTH, CLEAR)).splitlines()[-1])
+check('the month closes with the right net', out['good'][0] == 'closed' and abs(float(out['good'][1]) - NET) < 0.001, out['good'])
+res = out['res']
+check('there are enough reads for this to prove something (%d)' % len(res), len(res) > 12 and all(any(t in r[2] for r in res) for t in ('ews_time_logs', 'ews_pay_rates', 'ews_pay_adjustments', 'ews_advance_instalments', 'ews_schedule', 'ews_leave_schedule_snapshots', 'ews_early_leave_requests', 'ews_payroll_runs', 'ews_payroll_day_divisor', 'ews_employees')), [r[2] for r in res])
+wrong = [r for r in res if r[0] != 'unread' or r[1] is not None or not r[2].startswith('1 ')]
+check('any one of them refused: the month is not closed', not wrong, wrong)
+check('...each time the Audit Log has the database\'s answer', len(out['audit']) == len(res) and all('no_such_column' in a['details'] and MONTH in a['details'] for a in out['audit']), (len(out['audit']), out['audit'][:1]))
+check('and after that it closes with the right net', out['again'][0] == 'closed' and abs(float(out['again'][1]) - NET) < 0.001, out['again'])
+check('a table that is not there does not block it', out['missing'] and out['missing'][0] == 'closed' and abs(float(out['missing'][1]) - NET) < 0.001, out['missing'])
+
+# ------------------------------------------------------------------ the page, the export and closing, over HTTP
+adm = Session('admin', 'admin')
+
+
+def nonce(action, page):
+    for form in re.findall(r'<form.*?</form>', page, re.S):
+        if 'value="%s"' % action in form:
+            return re.search(r'name="_wpnonce" value="([^"]+)"', form).group(1)
+    return ''
+
+
+page = adm.req(PAGE + '&month=' + MONTH)[1]
+close_nonce, export = nonce('ews_payroll_close', page), html.unescape(re.search(r'href="([^"]*action=ews_payroll_export[^"]*)"', page).group(1)).split('127.0.0.1:8080')[-1]
+detail = adm.req(PAGE + '&month=%s&employee=%d' % (MONTH, E))[1]
+add_nonce = nonce('ews_payroll_adjust_save', detail)
+UNREAD = 'could not be read'
+check('the page of an open month offers to close it and says nothing', bool(close_nonce) and UNREAD not in page)
+bad("event_type IN ('sign_in','sign_out')")
+hit = php("$x=0;add_filter('query',function($q)use(&$x){if(strpos($q,'no_such_column')!==false)$x++;return $q;},99);" + CALL + "$f('payroll_month','%s');echo $x;" % MONTH)
+if hit == '0':
+    bad('ews_time_logs')
+page = adm.req(PAGE + '&month=' + MONTH)[1]
+check('a read refused: the page says so and does not offer to close', UNREAD in page and not nonce('ews_payroll_close', page))
+st, _, h = adm.req(export)
+check('...the Excel file is refused, with the reason', st == 302 and 'payroll_error=unread' in h.get('Location', ''), (st, h.get('Location'), h.get('Content-Type')))
+st, qs, _ = adm.post('ews_payroll_close', _wpnonce=close_nonce, month=MONTH)
+check('...and closing it says so', qs.get('payroll_error') == 'unread' and not q("SELECT id FROM {p}ews_payroll_runs"), qs)
+bad('')
+st, _, h = adm.req(export)
+check('with every read back, the file is there', st == 200 and 'spreadsheet' in h.get('Content-Type', ''), (st, h.get('Content-Type')))
+
+
+def adjust(amount, reason):
+    return adm.post('ews_payroll_adjust_save', _wpnonce=add_nonce, employee_id=E, month=MONTH, kind='bonus', amount=amount, reason=reason)[1]
+
+
+ADJ = "SELECT id,month,reason,amount FROM {p}ews_pay_adjustments ORDER BY id"
+bad('INSERT INTO `%sews_pay_adjustments`' % php('echo $p;'))
+qs = adjust('70', 'Refused')
+bad('')
+check('a bonus the database refuses is not called saved', qs.get('payroll_error') == 'not_saved' and not q(ADJ) and not q("SELECT id FROM {p}ews_audit_log WHERE action='pay_adjustment_added'"), qs)
+check('...and then it is saved', adjust('70', 'Kept').get('payroll_saved') == 'adjustment' and len(q(ADJ)) == 1)
+aid = int(q(ADJ)[0]['id'])
+del_nonce = nonce('ews_payroll_adjust_delete', adm.req(PAGE + '&month=%s&employee=%d' % (MONTH, E))[1])
+move_nonce = re.search(r'name="_wpnonce" value="([^"]+)"', next((f for f in re.findall(r'<form.*?</form>', adm.req('/wp-admin/admin.php?page=ews31-advances')[1], re.S) if 'name="instalment_id" value="%d"' % INST in f), 'name="_wpnonce" value="none"')).group(1)
+
+# ------------------------------------------------------------------ while another session is closing
+fix = int(php("$wpdb->insert($p.'ews_attendance_corrections',['employee_id'=>%d,'work_date'=>gmdate('Y-m-d',strtotime('%s-10 -1 month')),'type'=>'time','target'=>'sign_out','status'=>'approved','source'=>'employee','reason'=>'x','requested_by'=>1,'requested_at'=>current_time('mysql')]); echo $wpdb->insert_id;" % (E, MONTH)))
+OLD = php("$m=gmdate('Y-m',strtotime('%s-01 -1 month')); $wpdb->insert($p.'ews_payroll_runs',['month'=>$m,'employees'=>0,'closed_by'=>1]); echo $m;" % MONTH)
+closing = subprocess.Popen(WP + ['eval', 'global $wpdb; $p=$wpdb->prefix; ' + CALL + "add_filter('query',function($q){if($q==='START TRANSACTION'){file_put_contents('%s/pr_closing','1');sleep(5);}return $q;}); $r=$f('ews_with_lock','payroll',function()use($f){return $f('payroll_close_locked','%s');},['error'=>'busy'],20); echo isset($r['run_id'])?'closed':$r['error'];" % (S, MONTH)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env={**os.environ, 'S': S})
+for _ in range(100):
+    if os.path.exists(S + '/pr_closing'):
+        break
+    time.sleep(0.1)
+got = {}
+jobs = {
+    'bonus': lambda: got.update(bonus=adjust('500', 'Late bonus')),
+    'removal': lambda: got.update(removal=adm.post('ews_payroll_adjust_delete', _wpnonce=del_nonce, adjustment_id=aid)[1]),
+    'move': lambda: got.update(move=php(CALL + "$_POST=$_REQUEST=['instalment_id'=>%d,'_wpnonce'=>wp_create_nonce('ews_advance_move_%d')];remove_all_filters('wp_redirect');add_filter('wp_redirect',function($u){echo wp_parse_url($u,PHP_URL_QUERY);exit;});$o->advance_move();" % (INST, INST))),
+    'carry': lambda: got.update(carry=php(CALL + "$c=$f('cx_get',%d);echo $f('cx_payroll_carry',$c,-100.0);" % fix)),
+}
+th = [threading.Thread(target=j) for j in jobs.values()]
+for t in th:
+    t.start()
+for t in th:
+    t.join()
+closed = closing.communicate()[0].strip()
+os.remove(S + '/pr_closing')
+slip = q("SELECT net FROM {p}ews_payslips")
+check('the month closes, with the bonus that was there', closed == 'closed' and len(slip) == 1 and abs(float(slip[0]['net']) - (NET + 70)) < 0.001, (closed, slip))
+check('a bonus sent meanwhile is told that the month is closed, and is not kept', got['bonus'].get('payroll_error') == 'closed' and not [a for a in q(ADJ) if a['reason'] == 'Late bonus'], (got['bonus'], q(ADJ)))
+check('...a removal too, and the bonus stays', got['removal'].get('payroll_error') == 'closed' and [a for a in q(ADJ) if int(a['id']) == aid], got['removal'])
+inst = q("SELECT month,moved,taken_run_id FROM {p}ews_advance_instalments WHERE id=%d" % INST)[0]
+check('an instalment just taken by the payslip is not moved', 'adv_error=closed' in got['move'] and inst['month'] == MONTH and inst['moved'] == '0' and int(inst['taken_run_id']) > 0, (got['move'], inst))
+NEXT = php("echo gmdate('Y-m',strtotime('%s-01 +1 month'));" % MONTH)
+carried = [a for a in q(ADJ) if 'Attendance correction' in a['reason']]
+check('a correction of an earlier month waits and goes to the next open month', len(carried) == 1 and carried[0]['month'] == NEXT and got['carry'].startswith(NEXT), (got['carry'], carried))
+
+# ------------------------------------------------------------------ a correction in a closed month, the pay unreadable
+php("$wpdb->query(\"DELETE FROM {$p}ews_pay_adjustments WHERE reason LIKE 'Attendance correction%%'\"); $wpdb->update($p.'ews_attendance_corrections',['work_date'=>'%s','payroll_note'=>null],['id'=>%d]);" % (W[1], fix))
+SPOIL = "add_filter('query',function($q){return strpos($q,'ews_time_logs')!==false&&strpos($q,'BETWEEN')!==false?'SELECT no_such_column FROM (SELECT 1 a) t':$q;});"
+r = json.loads(php(CALL + "$n=$f('cx_payroll_net',%d,'%s');%s echo json_encode([$n,$f('cx_payroll_net',%d,'%s')]);" % (E, MONTH, SPOIL, E, MONTH)))
+check('its net can be worked out, and is "not known" when a read is refused', isinstance(r[0], (int, float)) and r[0] > 1000 and r[1] is False, r)
+note = php(CALL + SPOIL + "$c=$f('cx_get',%d);echo $f('cx_payroll_carry',$c,9000.0);" % fix)
+check('...then nothing is carried, and HR is told', note.startswith('NOT CARRIED') and not [a for a in q(ADJ) if 'Attendance correction' in a['reason']] and q("SELECT payroll_note FROM {p}ews_attendance_corrections WHERE id=%d" % fix)[0]['payroll_note'] == note
+      and len(q("SELECT id FROM {p}ews_audit_log WHERE action='pay_adjustment_failed'")) == 1, note)
+php("$wpdb->update($p.'ews_attendance_corrections',['type'=>'out','target'=>'','work_date'=>'%s','sign_out_at'=>'%s 16:00:00','status'=>'pending'],['id'=>%d]); $wpdb->query(\"DELETE FROM {$p}ews_time_logs WHERE employee_id=%d AND work_date='%s' AND event_type='sign_out'\");" % (W[4], W[4], fix, E, W[4]))
+LOGS = "SELECT COUNT(*) n FROM {p}ews_time_logs WHERE employee_id=%d AND work_date='%s'" % (E, W[4])
+one = "add_filter('query',function($q){static $on=false;if(strpos($q,'ews_payroll_runs')!==false)$on=true;return $on&&strpos($q,'ews_time_logs')!==false&&strpos($q,'SELECT')===0?'SELECT no_such_column FROM (SELECT 1 a) t':$q;});"
+said = php(CALL + one + "echo $f('cx_finalize',%d,true,'',true);" % fix)
+check('the net before it cannot be read: the correction is not approved', said == 'save' and q("SELECT status FROM {p}ews_attendance_corrections WHERE id=%d" % fix)[0]['status'] == 'pending' and q(LOGS)[0]['n'] == '1', said)
+said = php(CALL + "echo $f('cx_finalize',%d,true,'',true);" % fix)
+check('...and then it is', said == 'approved' and q(LOGS)[0]['n'] == '2', said)
+
+os.remove(MU)
+php("delete_option('ews_e2e_pr');delete_option('ews_feature_advances');" + CLEAR + "foreach(['ews_pay_adjustments','ews_pay_rates','ews_salary_advances','ews_advance_instalments','ews_attendance_corrections'] as $t)$wpdb->query(\"DELETE FROM {$p}$t\");")
+print(f'{sum(results)} / {len(results)}')
+sys.exit(0 if all(results) else 1)

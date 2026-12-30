@@ -95,6 +95,7 @@ use WorkforceOne\Leave\Data\WordPressLeaveDayQuery;
 use WorkforceOne\Leave\Data\LeaveHolidayStore;
 use WorkforceOne\Leave\Data\WordPressLeaveHolidayStore;
 use WorkforceOne\Leave\HolidayRefundPorts;
+use WorkforceOne\Platform\Data\CompleteRead;
 use WorkforceOne\Platform\Data\WordPressWholeSave;
 use WorkforceOne\Messages\Data\CatalogFiles;
 use WorkforceOne\Messages\Data\MessageOverrideStore;
@@ -204,6 +205,12 @@ final class Services
     {
         if ($this->wholeSave === null) $this->wholeSave = new WordPressWholeSave($this->db);
         return $this->wholeSave;
+    }
+
+    /** Reads that decide money (3.31.228): whether one of them failed. A new one each time, so one inside another does not lose its answer. */
+    public function completeRead(): CompleteRead
+    {
+        return new CompleteRead($this->db);
     }
 
     public function peopleStore(): PeopleStore

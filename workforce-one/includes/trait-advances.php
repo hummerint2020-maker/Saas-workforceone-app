@@ -433,9 +433,16 @@ trait EWS_Advances_Trait {
         if((int)$i->taken_run_id>0){wp_safe_redirect(add_query_arg('adv_error','closed',$back));exit;}
         $max=$this->advance_settings()['max_moves'];
         if($max>0 && (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE advance_id=%d AND moved=1",$t['instalments'],(int)$i->advance_id))>=$max){wp_safe_redirect(add_query_arg('adv_error','moves',$back));exit;}
-        $months=array_map('strval',(array)$wpdb->get_col($wpdb->prepare("SELECT month FROM %i WHERE advance_id=%d",$t['instalments'],(int)$i->advance_id)));
-        $to=Advances::after($months);
-        $wpdb->update($t['instalments'],['month'=>$to,'moved'=>1],['id'=>$iid]);
+        // Under the lock of closing a month (3.31.228): one that a payslip has just taken stays where it is.
+        [$to,$error]=$this->ews_with_lock('payroll',function()use($wpdb,$t,$i,$iid){
+            $reads=$this->services()->completeRead();
+            $months=$reads->run(function()use($wpdb,$t,$i){return array_map('strval',(array)$wpdb->get_col($wpdb->prepare("SELECT month FROM %i WHERE advance_id=%d",$t['instalments'],(int)$i->advance_id)));});
+            if($reads->failed() || !$months)return ['','save'];
+            $to=Advances::after($months);
+            $n=$wpdb->query($wpdb->prepare("UPDATE %i SET month=%s,moved=1 WHERE id=%d AND taken_run_id=0",$t['instalments'],$to,$iid));
+            return [$to,$n===false?'save':($n?'':'closed')];
+        },['','busy'],20);
+        if($error!==''){wp_safe_redirect(add_query_arg('adv_error',$error,$back));exit;}
         $this->audit('advance_instalment_moved','salary_advance',(int)$i->advance_id,'instalment '.(int)$i->seq.': '.$i->month.' → '.$to);
         wp_safe_redirect(add_query_arg('adv_done','moved',remove_query_arg(['adv_done','adv_error'],$back)));exit;
     }

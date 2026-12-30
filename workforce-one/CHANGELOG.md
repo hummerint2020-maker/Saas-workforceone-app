@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.31.228
+### A month is closed on complete figures only (owner, 2026-12-30; docs/tasks/payroll-close-reads.md)
+Always on. Nothing changes when the database answers.
+- **Closing a month** is refused when some of its records could not be read: sign-ins, schedule, leave, salaries, bonuses, instalments or the payroll rules. Until now such a
+  read looked like "nobody signed in", and the month closed with wrong payslips and no warning. Now nothing is closed, the page says to try again, and the Audit Log has
+  the database's answer (`payroll_unread`).
+- **The page of an open month** says so above its figures and does not offer to close it. **The Excel export** is refused.
+- **A bonus or a deduction** added or removed while the month is being closed waits for it, and is told that the month is closed. Until now it said "added" and was on no
+  payslip. One that the database refuses is no longer called saved.
+- **An attendance correction in a closed month:** no wrong difference is carried to the next month when the pay could not be read.
+- **An advance instalment** that a payslip has just taken can no longer be moved to a later month.
+
+### Internal
+- `src/Platform/Data/CompleteRead.php`. The payroll lock is also taken by adjustments, the carry of a correction and moving an instalment. No upgrade.
+
 ## 3.31.227
 ### A leave is saved whole or not at all (owner, 2026-12-29; docs/tasks/leave-atomic.md)
 Always on: it is not a feature but the way a leave is saved, with leave limits on or off. Nothing changes on a normal day.

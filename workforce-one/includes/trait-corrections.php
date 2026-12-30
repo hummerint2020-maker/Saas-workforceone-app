@@ -469,7 +469,7 @@ trait EWS_Corrections_Trait {
     /**
      * The reads of cx_finalize() (3.31.132), before any transaction: the request, the employee and, for an approval, the day as it is
      * now, the plan and the net pay of a closed month. Payroll may create its tables (an implicit COMMIT), so this runs before BEGIN.
-     * @return array|string the facts, or not_found | done | employee | close (the day is now a leave, a holiday or a day off) | stale
+     * @return array|string the facts, or not_found | done | employee | close (the day is now a leave, a holiday or a day off) | stale | save (the pay could not be read)
      */
     private function cx_finalize_prepare($id,$approve,$from=null){
         $c=$this->cx_get($id);
@@ -490,7 +490,9 @@ trait EWS_Corrections_Trait {
         $plan=CorrectionRules::plan($facts);
         $day=$this->cx_day((int)$emp->id,(string)$c->work_date);
         $month=substr((string)$c->work_date,0,7);
-        return ['c'=>$c,'emp'=>$emp,'plan'=>$plan,'day'=>$day,'before'=>$this->cx_payroll_net((int)$emp->id,$month)];
+        $before=$this->cx_payroll_net((int)$emp->id,$month);
+        if($before===false)return 'save';   // the difference would be wrong (3.31.228)
+        return ['c'=>$c,'emp'=>$emp,'plan'=>$plan,'day'=>$day,'before'=>$before];
     }
 
     /**
@@ -533,9 +535,15 @@ trait EWS_Corrections_Trait {
 
     /* ------------------------------------------------------------------ payroll */
 
-    /** The employee's net pay for a closed month, worked out as it would be now; null when the month is not closed. */
+    /** The employee's net pay for a closed month, worked out as it would be now; null when the month is not closed; false when it could not be read (3.31.228). */
     private function cx_payroll_net($employee_id,$month){
         if(!method_exists($this,'payroll_run'))return null;
+        $reads=$this->services()->completeRead();
+        $net=$reads->run(function()use($employee_id,$month){return $this->cx_payroll_net_read($employee_id,$month);});
+        return $reads->failed()?false:$net;
+    }
+
+    private function cx_payroll_net_read($employee_id,$month){
         global $wpdb;
         if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$wpdb->prefix.'ews_payroll_runs'))!==$wpdb->prefix.'ews_payroll_runs')return null;
         if(!$this->payroll_run($month))return null;
@@ -555,25 +563,32 @@ trait EWS_Corrections_Trait {
         $month=substr((string)$c->work_date,0,7);
         $after=$this->cx_payroll_net((int)$c->employee_id,$month);
         if($after===null)return '';
-        $diff=round($after-$before,2);
-        if(abs($diff)<0.01)return '';
-        $to=$month;
-        for($i=0;$i<36;$i++){$to=gmdate('Y-m',strtotime($to.'-01 +1 month'));if(!$this->payroll_run($to))break;}
         global $wpdb;
         $reason=sprintf('Attendance correction #%d for %s (closed month %s)',(int)$c->id,$c->work_date,$month);
+        $failed=function($note,$to)use($wpdb,$c,$reason){
+            // Not saved: say so on the correction (shown to HR) instead of a note that it was carried.
+            $note='NOT CARRIED: '.$note;
+            $wpdb->update($this->cx_table(),['payroll_note'=>$note],['id'=>(int)$c->id],['%s'],['%d']);
+            $this->audit('pay_adjustment_failed','employee',(int)$c->employee_id,$c->employee_name.' '.$to.': '.$reason.' — add it in Payroll → Adjustments');
+            return $note;
+        };
+        if($after===false)return $failed($month.' could not be worked out',$month);
+        $diff=round($after-$before,2);
+        if(abs($diff)<0.01)return '';
         $t=$this->payroll_tables()['adjustments'];
-        // Once per correction (3.31.90): a retry never adds the difference twice.
-        $done=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE employee_id=%d AND reason=%s",$t,(int)$c->employee_id,$reason));
+        $next=function()use($month){$to=$month;for($i=0;$i<36;$i++){$to=gmdate('Y-m',strtotime($to.'-01 +1 month'));if(!$this->payroll_run($to))break;}return $to;};
+        // Under the lock of closing (3.31.228): the next open month stays open until the difference is in it.
+        [$to,$done,$ok]=$this->ews_with_lock('payroll',function()use($wpdb,$c,$t,$reason,$diff,$next){
+            $reads=$this->services()->completeRead();
+            // Once per correction (3.31.90): a retry never adds the difference twice.
+            [$to,$done]=$reads->run(function()use($wpdb,$c,$t,$reason,$next){return [$next(),(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE employee_id=%d AND reason=%s",$t,(int)$c->employee_id,$reason))];});
+            if($reads->failed())return [$to,0,false];
+            if($done)return [$to,$done,true];
+            return [$to,0,$wpdb->insert($t,['employee_id'=>(int)$c->employee_id,'month'=>$to,'kind'=>$diff>0?'bonus':'deduction','amount'=>abs($diff),'reason'=>$reason,'created_by'=>get_current_user_id(),'created_at'=>current_time('mysql')],['%d','%s','%s','%f','%s','%d','%s'])];
+        },[gmdate('Y-m',strtotime($month.'-01 +1 month')),0,false],20);
         $note=$to.' '.($diff>0?'+':'−').number_format(abs($diff),2);
         if(!$done){
-            $ok=$wpdb->insert($t,['employee_id'=>(int)$c->employee_id,'month'=>$to,'kind'=>$diff>0?'bonus':'deduction','amount'=>abs($diff),'reason'=>$reason,'created_by'=>get_current_user_id(),'created_at'=>current_time('mysql')],['%d','%s','%s','%f','%s','%d','%s']);
-            if(!$ok){
-                // Not saved: say so on the correction (shown to HR) instead of a note that it was carried.
-                $note='NOT CARRIED: '.$note;
-                $wpdb->update($this->cx_table(),['payroll_note'=>$note],['id'=>(int)$c->id],['%s'],['%d']);
-                $this->audit('pay_adjustment_failed','employee',(int)$c->employee_id,$c->employee_name.' '.$to.': '.$reason.' — add it in Payroll → Adjustments');
-                return $note;
-            }
+            if(!$ok)return $failed($note,$to);
             $this->audit('pay_adjustment_added','employee',(int)$c->employee_id,$c->employee_name.' '.$to.': '.($diff>0?'bonus':'deduction').' — '.$reason);
         }
         $wpdb->update($this->cx_table(),['payroll_note'=>$note],['id'=>(int)$c->id],['%s'],['%d']);
