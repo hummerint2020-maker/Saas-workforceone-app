@@ -53,12 +53,11 @@ trait EWS_Leave_Limits_Trait {
     }
     private $leave_limit_lost=false;
 
-    /** After the transaction (an audit row inside it would be rolled back with it). */
+    /** After the transaction (an audit row inside it would be rolled back with it). Only where the save itself cannot be held (WholeSave: a site's own database class). */
     private function leave_limit_lost_audit(){
-        if(!$this->leave_limit_lost || get_transient('ews_leave_limits_lost'))return;
+        if(!$this->leave_limit_lost)return;
         $this->leave_limit_lost=false;
-        set_transient('ews_leave_limits_lost',1,DAY_IN_SECONDS);
-        $this->audit('leave_limits_connection_lost','settings',0,'A leave was not saved: the database connection changed while it was being saved. If this comes back every day, the site uses a database proxy or read replicas');
+        $this->connection_lost_audit();
     }
 
     /** The days that stop an employee's request, before its files are taken: an error code, or null. */

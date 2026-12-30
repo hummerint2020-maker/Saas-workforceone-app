@@ -63,6 +63,7 @@ trait EWS_Leave_Admin_Trait {
     public function admin_admin_leave_record(){
         if(!$this->can('ews_manage_settings'))wp_die('Access denied');
         check_admin_referer('ews_admin_leave_record');
+        $on=$this->services()->wholeSave()->connection();   // what is read from here on is saved on this connection, or not at all (3.31.227)
         global $wpdb;
         $this->ensure_leave_schema();
         $employee_id=absint($_POST['employee_id']??0);
@@ -90,7 +91,7 @@ trait EWS_Leave_Admin_Trait {
         $confirmed=$this->leave_limits_on()?sanitize_key($_POST['limit_yes']??''):null;
         $this->leave_limit_begin();
         // Under the employee's leave lock, as an employee's own request (3.31.91).
-        [$error,$id]=$this->ews_with_lock('leave_emp_'.$employee_id,function()use($wpdb,$emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining,$confirmed){return $this->leave_admin_record_locked($wpdb,$emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining,$confirmed);},['Another leave of this employee is being saved. Try again in a moment.',0]);
+        [$error,$id]=$this->ews_with_lock('leave_emp_'.$employee_id,function()use($emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining,$confirmed,$on){return $this->leave_admin_record_locked($emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining,$confirmed,$on);},['Another leave of this employee is being saved. Try again in a moment.',0]);
         $this->leave_limit_lost_audit();
         if($error==='limit_ask')$this->leave_limit_ask($emp,$type,['employee_id'=>$employee_id,'leave_type_id'=>$leave_type_id,'start'=>$start,'end'=>$end,'reason'=>$reason]);
         if($error)$this->leave_admin_redirect(['leave_record_error'=>rawurlencode($error)]);
@@ -100,20 +101,18 @@ trait EWS_Leave_Admin_Trait {
     }
 
     /** @return array{0:string,1:int} [error message ('' = saved), request id] */
-    private function leave_admin_record_locked($wpdb,$emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining,$confirmed=null){
+    private function leave_admin_record_locked($emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining,$confirmed=null,?object $on=null){
         $error='';$id=0;
-        if($wpdb->query('START TRANSACTION')===false)$error='Could not start the database transaction.';
-        if(!$error){
+        $save=$this->services()->wholeSave();   // all of it or nothing, also when the connection is lost (3.31.227)
+        $done=$save->run(function()use(&$error,&$id,$emp,$type,$start,$end,$days,$reason,$bal,$now,$remaining,$confirmed){
             $id=$this->leave_insert_request($emp,$type,$start,$end,$days,$reason,$bal,$confirmed);
-            if(!is_int($id)){$error=$id==='limit_ask'?'limit_ask':($id==='overlap'||$id==='balance'?AdminRecordRules::message($id,max(0,$remaining)):'Could not create the leave record.');$id=0;}
-        }
-        if(!$error){
+            if(!is_int($id)){$error=$id==='limit_ask'?'limit_ask':($id==='overlap'||$id==='balance'?AdminRecordRules::message($id,max(0,$remaining)):'Could not create the leave record.');$id=0;return false;}
             // Direct Admin recording is an immediate approval through the normal final-approval path.
             $final=$this->leave_apply_final_approval($this->leave_request_row($id),$emp,$bal,get_current_user_id(),$now);
             if(is_wp_error($final))$error=$final->get_error_message();
-        }
-        if(!$error && $wpdb->query('COMMIT')===false)$error='Could not commit the leave record.';
-        if($error)$wpdb->query('ROLLBACK');
+            return $error==='';
+        },function()use(&$id){return $this->leave_is_kept($id);},$on??$save->connection());
+        if($done===\WorkforceOne\Platform\WholeSave::FAILED || ($done!==true && $error===''))$error='Could not commit the leave record.';   // also when a step gave its own reason for what it could not read
         return [$error,(int)$id];
     }
 

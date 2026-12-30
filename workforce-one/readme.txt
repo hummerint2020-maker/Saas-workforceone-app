@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.226
+Stable tag: 3.31.227
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.227 =
+* A leave request, its reserved days, its approval and its files are saved together or not at all, also when the database connection is lost on the way; the same for every decision, withdrawal, cancellation and return. Until now days could stay reserved without a request, or an approval without a leave.
 
 = 3.31.226 =
 * Leave limits: the most people who may be away on one day, for a department or the whole company, as a number or a share of them (Features, Requests & approvals; off by default). A full day stops the request, or only warns the approver. The employee sees that the day is full and the nearest free days, never who is away; the approver sees the names.
