@@ -417,6 +417,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
+          # WordPress's own admin pages show avatars from there: when it answered slowly, a page's load event waited 30 seconds and the suite stopped.
+          echo '127.0.0.1 secure.gravatar.com' | sudo tee -a /etc/hosts
       - name: Browser smoke test (JavaScript errors on every view)
         run: node tests/browser_smoke.js
       - name: Installable app in Chromium (service worker, cache, manifest, splash)
