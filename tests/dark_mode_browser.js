@@ -64,7 +64,7 @@ const ONLY = arg('--views');
   const login = async (ctx, user, pass) => {
     const page = await ctx.newPage();
     await page.goto(B + '/wp-login.php');
-    await page.fill('#user_login', user); await page.fill('#user_pass', pass); await page.click('#wp-submit');
+    await page.fill('#user_login', user); await page.fill('#user_pass', pass); await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click('#wp-submit')]);
     await page.waitForLoadState('load');
     return page;
   };

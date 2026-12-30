@@ -30,7 +30,7 @@ const B = 'http://127.0.0.1:8080';
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const pg = await ctx.newPage(); watch(pg, 'phone');
   await pg.goto(B + '/wp-login.php');
-  await pg.fill('#user_login', 'emp1'); await pg.fill('#user_pass', 'emp1pass'); await pg.click('#wp-submit');
+  await pg.fill('#user_login', 'emp1'); await pg.fill('#user_pass', 'emp1pass'); await Promise.all([pg.waitForNavigation({ waitUntil: 'commit' }), pg.click('#wp-submit')]);
   await pg.goto(B + '/app/');
   await pg.waitForTimeout(1500);
   check('the moment and the falling layer are there', await pg.locator('.wfo-rm').count() === 1 && await pg.locator('.wfo-occ.is-full').count() === 1);

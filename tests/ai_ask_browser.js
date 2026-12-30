@@ -32,7 +32,7 @@ const LATE = { query: 'attendance_people', metric: 'late', op: 'gt', value: 0, p
   const browser = await chromium.launch(), errors = [];
   try {
     const login = async o => { const c = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, o)); const p = await c.newPage(); p.setDefaultTimeout(10000);
-      p.on('pageerror', e => errors.push(e.message)); await p.goto(B + '/wp-login.php'); await p.fill('#user_login', 'admin'); await p.fill('#user_pass', 'admin'); await p.click('#wp-submit'); await p.waitForLoadState('load'); return p; };
+      p.on('pageerror', e => errors.push(e.message)); await p.goto(B + '/wp-login.php'); await p.fill('#user_login', 'admin'); await p.fill('#user_pass', 'admin'); await Promise.all([p.waitForNavigation({ waitUntil: 'commit' }), p.click('#wp-submit')]); await p.waitForLoadState('load'); return p; };
     const PHONE = { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true };
     const d = await login({ viewport: { width: 1366, height: 860 } });
     // The feature on, with a key, as an administrator saves it.

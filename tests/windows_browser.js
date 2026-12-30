@@ -19,7 +19,7 @@ const check = (name, cond, extra) => { if (cond) { ok++; console.log('PASS ' + n
   const browser = await chromium.launch(), errors = [];
   try {
     const login = async o => { const c = await browser.newContext(Object.assign({ serviceWorkers: 'block' }, o)), p = await c.newPage(); p.setDefaultTimeout(10000); p.on('pageerror', e => { if (!/\/wp-admin\//.test(p.url())) errors.push(p.url() + ' :: ' + e.message); });
-      await p.goto(B + '/wp-login.php'); await p.fill('#user_login', 'emp1'); await p.fill('#user_pass', 'emp1pass'); await p.click('#wp-submit'); await p.waitForLoadState('load'); return p; };
+      await p.goto(B + '/wp-login.php'); await p.fill('#user_login', 'emp1'); await p.fill('#user_pass', 'emp1pass'); await Promise.all([p.waitForNavigation({ waitUntil: 'commit' }), p.click('#wp-submit')]); await p.waitForLoadState('load'); return p; };
     const p = await login({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
     const wait = () => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 260)))));
     const seen = async (h, t) => { await p.evaluate(([h, t]) => { const v = window.visualViewport; if (h) { Object.defineProperty(v, 'height', { value: h, configurable: true }); Object.defineProperty(v, 'offsetTop', { value: t, configurable: true }); } else { delete v.height; delete v.offsetTop; } v.dispatchEvent(new Event('resize')); }, [h, t]); await wait(); };
