@@ -249,7 +249,8 @@ adding employees from a file. Not in here: 3.31.228 (a month is closed on comple
 | A leave is kept whole or not at all | wherever a leave can be saved | | no: it is how a leave is saved |
 
 - `leave_limits_on()` reads the options WordPress has loaded, past the filter that forces a locked feature off, so it asks for the plan's lock itself, as
-  announcements, the office days report and the journey do. Saving Features while it is locked keeps the stored choice.
+  announcements, the office days report and the journey do. Saving Features while it is locked keeps the stored choice. HQ's list of plan features does not
+  have it yet, so no plan sends this today.
 - One silent conflict, not marked by git: both versions had the text "Full", in Arabic "كامل" for the subscription's mode here and "مكتمل" for a day there.
   The mode has its own entry now (context `subscription`).
 - No upgrade: `ews_schema_target()` stays 3.31.225. The table of the limits is made when the feature is turned on.
@@ -257,3 +258,9 @@ adding employees from a file. Not in here: 3.31.228 (a month is closed on comple
   either side.
 - Tests: `tests/e2e_licensing_enforce.py` (the plan's lock, limited mode), `tests/unit/LicensingPolicyTest.php`; the main version's own suites run here too,
   with its job on WordPress 6.2 and PHP 7.4.
+
+## Found in the review of 3.32.8
+
+A read-only review compared the merge with both parents and found nothing lost, and no hole in the modes, the plan's lock, money, permissions or in how a
+leave is saved with the licence code around it. Fixed, in a test only: the new licensing check opened a page that does not exist, so it could not see the
+leave form; it also cleans up now when it stops while the plan has the feature locked.
