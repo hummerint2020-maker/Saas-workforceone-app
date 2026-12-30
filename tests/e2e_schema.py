@@ -8,9 +8,9 @@ Simulates an older site first: drops indexes that 3.31.72 and earlier never adde
 Also (3.31.229): a new install starts with Annual Leave, and an upgrade changes no leave type and adds none.
 
 Usage: WP_CLI="wp --path=/path/to/wp" python3 tests/e2e_schema.py <state-dir>
-Needs a site with the plugin active; changes no data. Meant for MySQL / MariaDB.
+Needs a site with the plugin active and seeded (e2e_setup.php); puts its leave types back, empties the awards. Meant for MySQL / MariaDB.
 """
-import json, os, re, sys
+import atexit, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from e2e_support import Session, break_writes, check, php, q, results, wp, HERE  # noqa: E402
@@ -59,11 +59,13 @@ check('...gone from the page too', 'data-schema-failed' not in adm.req('/wp-admi
 
 
 def types_aside():
-    """The site's own leave types put aside, an empty table in their place."""
+    """The site's own leave types put aside, an empty table in their place. Back at the end, also when a step stops the test."""
+    atexit.register(types_back)
     php("$wpdb->query(\"RENAME TABLE {$p}ews_leave_types TO {$p}e2e_kept_leave_types\"); $wpdb->query(\"CREATE TABLE {$p}ews_leave_types LIKE {$p}e2e_kept_leave_types\");")
 
 
 def types_back():
+    atexit.unregister(types_back)
     php("$wpdb->query(\"DROP TABLE IF EXISTS {$p}ews_leave_types\"); $wpdb->query(\"RENAME TABLE {$p}e2e_kept_leave_types TO {$p}ews_leave_types\");")
 
 
@@ -154,6 +156,7 @@ def upgraded():
     return wp('option', 'get', 'ews_schema_version', '--skip-plugins') == first['version']
 
 
+audit = int(q('SELECT COALESCE(MAX(id),0) m FROM {p}ews_audit_log')[0]['m'])
 types_aside()
 php("$wpdb->query(\"DROP TABLE {$p}ews_leave_types\");")   # a new install has no table yet
 r = json.loads(php(RUN).splitlines()[-1])
@@ -177,6 +180,7 @@ check('...nor when the types could not be read: tried again later', r['v'] in (F
 r = json.loads(php(RUN).splitlines()[-1])
 check('...and the next one finishes with the same types', r['v'] == first['version'] and r['f'] is False and leave_types() == before, (r, leave_types()))
 types_back()
+php("$wpdb->query('DELETE FROM '.$p.\"ews_audit_log WHERE id>%d AND action='leave_type_update'\");" % audit)   # what saving these types wrote: their ids are other types' now
 
 print('%d / %d' % (sum(results), len(results)))
 sys.exit(0 if all(results) else 1)

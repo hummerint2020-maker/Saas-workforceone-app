@@ -8,7 +8,9 @@ Always on.
   type and changes none.
 - **A new install** still starts with Annual Leave: active, 21 days, deducted. So does a site with no leave type at all.
 - **What earlier updates changed is not put back,** because the plugin cannot know which of it was meant. Look once at wp-admin → Leaves → Leave Types: an "Annual Leave"
-  beside your own (untick Active; it is not added again), and "Deduct balance" of "General Leave". General Leave approved while it was off was not taken from anybody's balance.
+  beside your own (untick Active; it is not added again), and "Deduct balance" of "General Leave".
+- **After ticking "Deduct balance" again,** check the balances of that type: a leave approved while it was off was not counted as used, days of a request sent before an
+  update and decided after it may still show as pending, and cancelling a leave approved while it was off can give back days that were never taken.
 
 ### Internal
 - `ensure_leave_schema()`: the first type is added only to an empty table, and not when the table could not be read. No upgrade.
