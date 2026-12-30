@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.228
+Stable tag: 3.31.230
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.230 =
+* Archiving an employee, or making them inactive, now closes Workforce One to their WordPress user: their role no longer opens wp-admin pages, and the app says that their access has ended. This includes people archived before the update. Made active again, their role works again. A WordPress administrator keeps their access.
 
 = 3.31.228 =
 * Payroll: a month is not closed, and an open month is not exported, when some of its records could not be read; until now it could close with wrong payslips and no warning. A bonus added while the month is being closed is no longer lost.

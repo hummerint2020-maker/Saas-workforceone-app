@@ -240,6 +240,10 @@ final class OrgFakeUsers implements WpUsers
     private $w;
     /** @var list<int> */
     public $ids = [];
+    /** @var list<int> WordPress administrators */
+    public $admins = [];
+    /** @var array<int,list<string>> role names by user */
+    public $roles = [];
 
     public function __construct(OrgWorld $w)
     {
@@ -250,6 +254,24 @@ final class OrgFakeUsers implements WpUsers
     {
         $this->w->note('users exists ' . $userId);
         return in_array($userId, $this->ids, true);
+    }
+
+    public function isAdmin(int $userId): bool
+    {
+        return in_array($userId, $this->admins, true);
+    }
+
+    public function roles(int $userId): array
+    {
+        return $this->roles[$userId] ?? [];
+    }
+
+    public function dropRoles(int $userId): array
+    {
+        $this->w->note('users dropRoles ' . $userId);
+        $out = $this->roles($userId);
+        unset($this->roles[$userId]);
+        return $out;
     }
 }
 

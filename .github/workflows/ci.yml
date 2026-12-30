@@ -160,6 +160,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ramadan.py "$S"
       - name: Employees page behaviour tests
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_employees.py "$S"
+      - name: Archived access (an archived or inactive employee's role opens nothing in wp-admin or the app, also when archived before; back when active; unlinked users; administrators kept)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_archived_access.py "$S"
       - name: Sign In / Out Report behaviour tests
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_time_report.py "$S"
       - name: Roles and Notification Settings behaviour tests

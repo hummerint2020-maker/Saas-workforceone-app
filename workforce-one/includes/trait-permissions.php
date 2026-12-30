@@ -1,6 +1,8 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
+use WorkforceOne\People\AccountAccess;
+
 /**
  * Permissions: the plugin's capabilities and roles, can() and wp-admin access.
  */
@@ -55,6 +57,48 @@ trait EWS_Permissions_Trait {
                 'ews_employee'=>['name'=>'EWS Employee','caps'=>['ews_view_people']],
                 'ews_foreman'=>['name'=>'EWS Site Foreman','caps'=>['ews_dw_foreman']],
             ];
+        }
+
+    /** @var array<int,bool> account_closed() by user, for one request */
+    private static $ews_closed_accounts=[];
+
+    /**
+     * Did the employment behind this account end (3.31.230, docs/tasks/archived-access.md)? Employees of this site are linked to it, and none is
+     * active. The rule of the mobile app (api_account_gate()). A WordPress user with no employee is not closed.
+     */
+    private function account_closed($user_id){
+            $uid=(int)$user_id;
+            if($uid<=0 || (is_multisite() && ms_is_switched()))return false;   // another company's page: its own employees decide there
+            if(!isset(self::$ews_closed_accounts[$uid])){
+                $active=$uid===(int)get_current_user_id()?$this->current_employee():$this->people_employee_by_user($uid);
+                self::$ews_closed_accounts[$uid]=!$active && $this->people_user_is_linked($uid);
+            }
+            return self::$ews_closed_accounts[$uid];
+        }
+
+    /** The signed-in person's access ended with their employment. A WordPress administrator of the site keeps theirs. */
+    private function account_ended(){
+            return is_user_logged_in() && !current_user_can('manage_options') && $this->account_closed(get_current_user_id());
+        }
+
+    /**
+     * user_has_cap (last): the plugin's permissions of a closed account open nothing, whatever their role. The role itself stays, so someone made
+     * active again has it back. Asked only when the permission would be given, so it costs nothing for anyone without it.
+     */
+    public function closed_account_caps($allcaps,$caps,$args,$user){
+            if(!empty($allcaps['manage_options']))return $allcaps;
+            foreach((array)$caps as $cap){
+                if(AccountAccess::isOurs((string)$cap) && !empty($allcaps[$cap]) && $this->account_closed($user->ID))return AccountAccess::without((array)$allcaps);
+            }
+            return $allcaps;
+        }
+
+    /** admin_init, admin_page_access_denied and wp_admin_page_not_found (first): our pages and actions that ask for a signed-in person, or for one user by name (Finance, an approver), and not for a permission. */
+    public function closed_account_gate(){
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only compared with the names of our pages and actions; nothing is saved
+            $action=sanitize_key(wp_unslash($_REQUEST['action']??''));$page=sanitize_key(wp_unslash($_GET['page']??''));
+            if(!AccountAccess::refuses($action,$page) || !$this->account_ended())return;
+            wp_die(esc_html__('Your employee record is no longer active, so this page is closed. If this is a mistake, ask HR.','workforce-one'),'',['response'=>403]);
         }
 
     private function can($cap){

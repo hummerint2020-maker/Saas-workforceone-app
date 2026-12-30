@@ -141,6 +141,12 @@ final class EmployeeService
         if (!empty($old->wp_user_id) && (((int) $old->active === 1 && !$in['active']) || (int) $old->wp_user_id !== (int) $in['wp_user_id'])) {
             $this->ports->sessions->revoke((int) $old->wp_user_id, $in['active'] ? 'employee_unlinked' : 'employee_archived');
         }
+        // An inactive employee's user is let go: nothing links the account to them any more, so its roles would open everything again (3.31.230).
+        if (!empty($old->wp_user_id) && !$in['active'] && (int) $old->wp_user_id !== (int) $in['wp_user_id'] && !$this->people->userIsLinked((int) $old->wp_user_id)
+            && !$this->ports->users->isAdmin((int) $old->wp_user_id)) {
+            $dropped = $this->ports->users->dropRoles((int) $old->wp_user_id);
+            if ($dropped) $this->audit->record('employee_access_removed', 'employee', $id, 'WordPress user #' . (int) $old->wp_user_id . ' unlinked while inactive / roles removed: ' . implode(', ', $dropped));
+        }
         $oldSupervisor = $this->org->managerOf($id);
         $newSupervisor = (int) $in['supervisor_id'];
         if ($this->ports->org->enabled() && $oldSupervisor !== $newSupervisor) {
@@ -156,7 +162,8 @@ final class EmployeeService
         if ($this->teamService->syncEmployee($id, $in['team_ids']) !== null) return $fail('teams');
         $this->audit->record('employee_update', 'employee', $id, $in['name'] . ' / ' . $in['domain_name'] . ' / ' . $in['email'] . ' / teams=' . count($in['team_ids']));
         if ((int) $old->active !== $in['active']) {
-            $this->audit->record('employee_status_change', 'employee', $id, 'Status: ' . ((int) $old->active ? 'Active' : 'Inactive') . ' -> ' . ($in['active'] ? 'Active' : 'Inactive') . ($lastDay ? ' / last working day ' . $lastDay : ''));
+            $this->audit->record('employee_status_change', 'employee', $id, 'Status: ' . ((int) $old->active ? 'Active' : 'Inactive') . ' -> ' . ($in['active'] ? 'Active' : 'Inactive') . ($lastDay ? ' / last working day ' . $lastDay : '')
+                . $this->accessNote((int) $in['wp_user_id'], (bool) $in['active']));
         }
         // Made inactive with an advance still open: the rest comes off the last month's pay.
         $left = (int) $old->active === 1 && !$in['active'] && $this->ports->advances->enabled() ? $this->ports->advances->leftFor($id) : 0.0;
@@ -176,10 +183,19 @@ final class EmployeeService
         // An archived employee is signed out of the app on every device.
         if (!empty($row->wp_user_id)) $this->ports->sessions->revoke((int) $row->wp_user_id, 'employee_archived');
         $old = $row->active;
-        if ((int) $old !== 0) $this->audit->record('employee_status_change', 'employee', $id, 'Status: Active -> Inactive / last working day ' . $lastDay);
+        if ((int) $old !== 0) $this->audit->record('employee_status_change', 'employee', $id, 'Status: Active -> Inactive / last working day ' . $lastDay . $this->accessNote((int) $row->wp_user_id, false));
         // Still owing a salary advance: the rest comes off the last pay.
         $left = (int) $old !== 0 && $this->ports->advances->enabled() ? $this->ports->advances->leftFor($id) : 0.0;
         return ['error' => null, 'notice' => 'archived', 'advance_left' => $left];
+    }
+
+    /** For the Audit Log: the roles that open nothing from now on, or open again (3.31.230). '' for someone with no user or no role of ours. */
+    private function accessNote(int $userId, bool $active): string
+    {
+        if ($userId <= 0) return '';
+        if ($this->ports->users->isAdmin($userId)) return $active ? '' : ' / access kept: WordPress administrator';
+        $roles = $this->ports->users->roles($userId);
+        return $roles ? ($active ? ' / access back: ' : ' / access ended: ') . implode(', ', $roles) : '';
     }
 
     /** @return int how many employees match the search (any state) */

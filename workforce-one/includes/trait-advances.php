@@ -360,7 +360,7 @@ trait EWS_Advances_Trait {
     /* ------------------------------------------------------------------ wp-admin → Advances */
 
     private function advances_can_pay(){
-        return $this->can('ews_manage_payroll') || (int)get_current_user_id()===(int)$this->approval_settings()['finance_user'];
+        return $this->can('ews_manage_payroll') || ((int)get_current_user_id()===(int)$this->approval_settings()['finance_user'] && !$this->account_ended());
     }
 
     public function admin_advances(){

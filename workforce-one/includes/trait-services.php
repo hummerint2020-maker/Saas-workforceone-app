@@ -84,6 +84,7 @@ trait EWS_Services_Trait {
         $shift_add=function($employee,$shift,$date){return $this->shift_period_add($employee,$shift,$date,'',false);};
         $revoke_sessions=function($wp_user,$reason){$this->api_revoke_user_sessions($wp_user,$reason);};
         $site_has_user=function($wp_user){return $this->site_has_user($wp_user);};   // a network: only this site's users (3.31.147)
+        $role_names=array_map(static function($r){return (string)$r['name'];},$this->role_defs());   // what archiving says about them (3.31.230)
         $advances_on=function(){return $this->advances_enabled();};
         $advance_left=function($employee){return $this->advance_left_for($employee);};
         $org_on=function(){return $this->org_enabled();};
@@ -134,10 +135,17 @@ trait EWS_Services_Trait {
                     public function enabled(): bool { return (bool)($this->on)(); }
                     public function leftFor(int $employeeId): float { return (float)($this->left)($employeeId); }
                 },
-                new class($site_has_user) implements WpUsers {
-                    private $f;
-                    public function __construct(callable $f){ $this->f=$f; }
+                new class($site_has_user,$role_names) implements WpUsers {
+                    private $f; private $names;
+                    public function __construct(callable $f,array $names){ $this->f=$f; $this->names=$names; }
                     public function exists(int $userId): bool { return get_userdata($userId)!==false && (bool)($this->f)($userId); }
+                    public function isAdmin(int $userId): bool { return (bool)user_can($userId,'manage_options'); }
+                    public function roles(int $userId): array { $u=get_userdata($userId); return $u?array_values(array_intersect_key($this->names,array_flip((array)$u->roles))):[]; }
+                    public function dropRoles(int $userId): array {
+                        $out=$this->roles($userId);
+                        if($out){$u=get_userdata($userId);foreach(array_keys($this->names) as $slug)if(in_array($slug,(array)$u->roles,true))$u->remove_role($slug);}
+                        return $out;
+                    }
                 },
                 new class($org_on,$title_required) implements OrgFeature {
                     private $on; private $title;

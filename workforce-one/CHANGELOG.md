@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.31.230
+### An archived employee's account opens nothing (#118; docs/tasks/archived-access.md)
+Always on, with no upgrade.
+- **Archived or made Inactive**, an employee's WordPress user opens nothing of Workforce One any more, on their next click: no wp-admin page, no action, no export.
+  Until now only the mobile app was closed; a manager who had left kept the whole of their role in wp-admin. The app in the browser says "Your access has ended" and
+  offers Log out; until now it still showed them the schedule of the others.
+- **People archived before this version** are closed too, from the moment of the update.
+- **Made active again**, the role they had works again. The role itself is not taken from the user.
+- **The Audit Log** names it in the status change: "access ended: EWS Manager", "access back: EWS Manager".
+- **Unlinking the WordPress user of an inactive employee** (or linking another) takes the Workforce One roles from that user, and the Audit Log says which
+  (`employee_access_removed`). Otherwise the account would belong to nobody who left, and its role would open everything again.
+- **Left alone:** a WordPress administrator (the Audit Log says "access kept"), a manager with no employee record, and what WordPress itself and other plugins let the
+  person do.
+
+### Internal
+- `src/People/AccountAccess.php`; `account_closed()`, `closed_account_caps()` (`user_has_cap`) and `closed_account_gate()` in `includes/trait-permissions.php`.
+
 ## 3.31.228
 ### A month is closed on complete figures only (owner, 2026-12-30; docs/tasks/payroll-close-reads.md)
 Always on. Nothing changes when the database answers.

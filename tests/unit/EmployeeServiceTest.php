@@ -258,4 +258,57 @@ final class EmployeeServiceTest extends TestCase
         $this->assertSame('save', $r['error']);
         $this->assertSame([], array_merge($this->s->w->only('changed'), $this->s->w->only('sessions'), $this->s->w->only('audit')));
     }
+
+    public function testTheAuditSaysWhichRolesEndedAndWhichCameBack(): void
+    {
+        $this->s->users->roles = [11 => ['EWS Manager', 'EWS Site Foreman']];
+        $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
+        $this->assertSame('Status: Active -> Inactive / last working day 2026-10-28 / access ended: EWS Manager, EWS Site Foreman', $this->s->audit->rows[0][3]);
+        $this->svc->update(1, $this->old(['active' => '0']), $this->form(['wp_user_id' => 11]), null);
+        $this->assertSame('Status: Inactive -> Active / access back: EWS Manager, EWS Site Foreman', $this->s->audit->rows[2][3]);
+        $this->svc->update(1, $this->old(), $this->form(['wp_user_id' => 11, 'active' => 0]), '2026-10-20');
+        $this->assertSame('Status: Active -> Inactive / last working day 2026-10-20 / access ended: EWS Manager, EWS Site Foreman', $this->s->audit->rows[4][3]);
+        $this->assertSame([], $this->s->w->only('users dropRoles'), 'the roles stay on the user');
+    }
+
+    public function testAWordPressAdministratorKeepsTheirAccessAndTheAuditSaysSo(): void
+    {
+        $this->s->users->admins = [11];
+        $this->s->users->roles = [11 => ['EWS Manager']];
+        $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
+        $this->assertSame('Status: Active -> Inactive / last working day 2026-10-28 / access kept: WordPress administrator', $this->s->audit->rows[0][3]);
+        $this->svc->update(1, $this->old(['active' => '0']), $this->form(['wp_user_id' => 0, 'active' => 0]), '2026-10-28');
+        $this->assertSame([], $this->s->w->only('users dropRoles'));
+    }
+
+    /** Nothing links the account to the employee any more: its roles would open everything again. */
+    public function testUnlinkingAnInactiveEmployeesUserTakesTheirRoles(): void
+    {
+        $cases = [
+            // [old active, new active, new user, roles taken]
+            ['1', 0, 0, true],     // made inactive and unlinked in one save
+            ['0', 0, 0, true],     // unlinked later
+            ['0', 0, 12, true],    // another user instead
+            ['0', 0, 11, false],   // still linked: the roles stay and open nothing
+            ['1', 1, 0, false],    // an active employee unlinked: as before
+            ['0', 1, 0, false],    // active again, and unlinked
+        ];
+        foreach ($cases as [$oa, $na, $nu, $taken]) {
+            $this->setUp();
+            $this->s->people->rows[1]->active = $oa;
+            $this->s->users->roles = [11 => ['EWS Manager']];
+            $this->svc->update(1, $this->old(['active' => $oa]), $this->form(['active' => $na, 'wp_user_id' => $nu]), $na ? null : '2026-10-20');
+            $rows = array_values(array_filter($this->s->audit->rows, function ($r) { return $r[0] === 'employee_access_removed'; }));
+            $this->assertSame($taken ? [['employee_access_removed', 'employee', 1, 'WordPress user #11 unlinked while inactive / roles removed: EWS Manager']] : [], $rows, json_encode([$oa, $na, $nu]));
+            $this->assertSame($taken ? [] : ['EWS Manager'], $this->s->users->roles(11));
+        }
+    }
+
+    public function testAUserStillLinkedToAnotherEmployeeKeepsTheirRoles(): void
+    {
+        $this->s->people->add(4, 'Mona again', 11, true, ['department_id' => '10']);
+        $this->s->users->roles = [11 => ['EWS Manager']];
+        $this->svc->update(1, $this->old(['active' => '0']), $this->form(['active' => 0, 'wp_user_id' => 0]), '2026-10-20');
+        $this->assertSame(['EWS Manager'], $this->s->users->roles(11));
+    }
 }
