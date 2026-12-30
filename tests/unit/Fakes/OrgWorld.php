@@ -244,6 +244,8 @@ final class OrgFakeUsers implements WpUsers
     public $admins = [];
     /** @var array<int,list<string>> role names by user */
     public $roles = [];
+    /** @var array<int,bool> the users whose access ended */
+    public $ended = [];
 
     public function __construct(OrgWorld $w)
     {
@@ -266,12 +268,14 @@ final class OrgFakeUsers implements WpUsers
         return $this->roles[$userId] ?? [];
     }
 
-    public function dropRoles(int $userId): array
+    public function endAccess(int $userId): void
     {
-        $this->w->note('users dropRoles ' . $userId);
-        $out = $this->roles($userId);
-        unset($this->roles[$userId]);
-        return $out;
+        if ($userId > 0) $this->ended[$userId] = true;
+    }
+
+    public function restoreAccess(int $userId): void
+    {
+        unset($this->ended[$userId]);
     }
 }
 

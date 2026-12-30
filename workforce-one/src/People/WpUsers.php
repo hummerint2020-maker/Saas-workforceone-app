@@ -14,6 +14,9 @@ interface WpUsers
     /** @return list<string> the names of the user's Workforce One roles */
     public function roles(int $userId): array;
 
-    /** Takes the user's Workforce One roles away; their other roles stay. @return list<string> the names of those taken */
-    public function dropRoles(int $userId): array;
+    /** Their employment ended: the account opens nothing of the plugin until it belongs to an active employee again. */
+    public function endAccess(int $userId): void;
+
+    /** The account is an active employee's: what their role allows opens again. */
+    public function restoreAccess(int $userId): void;
 }

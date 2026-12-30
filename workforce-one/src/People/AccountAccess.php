@@ -9,6 +9,9 @@ if (!defined('ABSPATH')) exit;
  */
 final class AccountAccess
 {
+    /** The mark of an ended employment, kept as a capability of the user: it is there whenever their roles are, and per company on a network. */
+    public const ENDED = 'ews_access_ended';
+
     /**
      * Still answered for a closed account: a daily worker's own page (a mobile and a PIN, not this account), turning this phone's notifications off,
      * and presses a phone kept while the person still worked here (both handlers look for an active employee themselves and answer the phone).

@@ -110,6 +110,7 @@ final class EmployeeService
         if ($this->store->insert($row) === false) return 'save';
         $id = $newId = $this->store->insertId();
         $this->ports->changed->changed($id, (int) $in['wp_user_id']);
+        $this->ports->users->restoreAccess((int) $in['wp_user_id']);   // someone who left and is back on a new record (3.31.230)
         $this->ports->shifts->fromBeginning($id, (int) $in['default_shift_id']);
         if (!$this->moves->setSupervisorOnly($id, (int) $in['supervisor_id'])) return 'save';
         $details = (array) ($in['details'] ?? []);
@@ -141,11 +142,11 @@ final class EmployeeService
         if (!empty($old->wp_user_id) && (((int) $old->active === 1 && !$in['active']) || (int) $old->wp_user_id !== (int) $in['wp_user_id'])) {
             $this->ports->sessions->revoke((int) $old->wp_user_id, $in['active'] ? 'employee_unlinked' : 'employee_archived');
         }
-        // An inactive employee's user is let go: nothing links the account to them any more, so its roles would open everything again (3.31.230).
-        if (!empty($old->wp_user_id) && !$in['active'] && (int) $old->wp_user_id !== (int) $in['wp_user_id'] && !$this->people->userIsLinked((int) $old->wp_user_id)
-            && !$this->ports->users->isAdmin((int) $old->wp_user_id)) {
-            $dropped = $this->ports->users->dropRoles((int) $old->wp_user_id);
-            if ($dropped) $this->audit->record('employee_access_removed', 'employee', $id, 'WordPress user #' . (int) $old->wp_user_id . ' unlinked while inactive / roles removed: ' . implode(', ', $dropped));
+        // The accounts (3.31.230): an active employee's opens what its role allows; an inactive one's nothing, also when it is unlinked from them here.
+        if ($in['active']) {
+            $this->ports->users->restoreAccess((int) $in['wp_user_id']);
+        } else {
+            foreach (array_unique([(int) $old->wp_user_id, (int) $in['wp_user_id']]) as $user) $this->ports->users->endAccess($user);
         }
         $oldSupervisor = $this->org->managerOf($id);
         $newSupervisor = (int) $in['supervisor_id'];
@@ -182,6 +183,7 @@ final class EmployeeService
         $this->ports->changed->changed($id, 0);
         // An archived employee is signed out of the app on every device.
         if (!empty($row->wp_user_id)) $this->ports->sessions->revoke((int) $row->wp_user_id, 'employee_archived');
+        $this->ports->users->endAccess((int) $row->wp_user_id);   // and out of wp-admin and the app in a browser (3.31.230)
         $old = $row->active;
         if ((int) $old !== 0) $this->audit->record('employee_status_change', 'employee', $id, 'Status: Active -> Inactive / last working day ' . $lastDay . $this->accessNote((int) $row->wp_user_id, false));
         // Still owing a salary advance: the rest comes off the last pay.

@@ -30,6 +30,7 @@ final class AccountAccessTest extends TestCase
         $this->assertTrue(AccountAccess::refuses('ews_task_save', ''));
         $this->assertTrue(AccountAccess::refuses('ews_push_unsubscribe', 'ews31'), 'our page is refused whatever the action says');
         $this->assertFalse(AccountAccess::refuses('', ''));
+        $this->assertFalse(AccountAccess::refuses('bews_task_save', ''));
         $this->assertFalse(AccountAccess::refuses('', 'woocommerce'));
         $this->assertFalse(AccountAccess::refuses('heartbeat', ''));
         foreach (['ews_dw_worker_login', 'ews_dw_worker_logout', 'ews_dw_self', 'ews_push_unsubscribe', 'ews_offline_press', 'ews_signin_offline'] as $open) $this->assertFalse(AccountAccess::refuses($open, ''), $open);

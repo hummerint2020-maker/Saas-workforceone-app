@@ -50,6 +50,12 @@ final class PeopleDirectory implements People
         return $userId > 0 ? (int) $this->store->userOwner($userId, 0) : 0;
     }
 
+    /** The WordPress users who were employees and are not any more (3.31.230): linked, and to no active employee. @return list<int> */
+    public function endedUserIds(): array
+    {
+        return $this->store->endedUserIds();
+    }
+
     public function activeBrief(int $employeeId): ?object
     {
         return $this->store->activeBrief($employeeId);

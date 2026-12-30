@@ -59,46 +59,84 @@ trait EWS_Permissions_Trait {
             ];
         }
 
-    /** @var array<int,bool> account_closed() by user, for one request */
+    /** @var array<int,bool> account_closed() of the marked users, for one request */
     private static $ews_closed_accounts=[];
 
+    /** A WordPress user; for the signed-in one the object WordPress already holds, so asking about them reads nothing. */
+    private function access_user($user_id){ return (int)$user_id===(int)get_current_user_id()?wp_get_current_user():get_userdata((int)$user_id); }
+
     /**
-     * Did the employment behind this account end (3.31.230, docs/tasks/archived-access.md)? Employees of this site are linked to it, and none is
-     * active. The rule of the mobile app (api_account_gate()). A WordPress user with no employee is not closed.
+     * Did the employment behind this account end (3.31.230, docs/tasks/archived-access.md)? They were archived or made inactive (the mark, kept
+     * beside their roles), and no active employee is linked to them now. A WordPress user who never was an employee is not closed.
      */
-    private function account_closed($user_id){
+    private function account_closed($user_id,$user=null){
             $uid=(int)$user_id;
             if($uid<=0 || (is_multisite() && ms_is_switched()))return false;   // another company's page: its own employees decide there
-            if(!isset(self::$ews_closed_accounts[$uid])){
-                $active=$uid===(int)get_current_user_id()?$this->current_employee():$this->people_employee_by_user($uid);
-                self::$ews_closed_accounts[$uid]=!$active && $this->people_user_is_linked($uid);
-            }
+            $user=$user?:$this->access_user($uid);
+            if(!$user || empty($user->caps[AccountAccess::ENDED]))return false;
+            if(!isset(self::$ews_closed_accounts[$uid]))self::$ews_closed_accounts[$uid]=!($uid===(int)get_current_user_id()?$this->current_employee():$this->people_employee_by_user($uid));
             return self::$ews_closed_accounts[$uid];
         }
 
-    /** The signed-in person's access ended with their employment. A WordPress administrator of the site keeps theirs. */
-    private function account_ended(){
-            return is_user_logged_in() && !current_user_can('manage_options') && $this->account_closed(get_current_user_id());
+    /** May this user still take part (an approver, the Finance user)? A WordPress administrator of the site may, archived or not. */
+    private function account_open($user_id){ return !$this->account_closed($user_id) || user_can((int)$user_id,'manage_options'); }
+
+    /** The signed-in person's access ended with their employment. */
+    private function account_ended(){ return is_user_logged_in() && !$this->account_open(get_current_user_id()); }
+
+    /** Archived or inactive (true): the mark is set; an active employee's again (false): it goes. Nothing is written when it is so already. */
+    private function access_mark($user_id,$ended){
+            $user=(int)$user_id>0?$this->access_user($user_id):null;
+            if(!$user || !empty($user->caps[AccountAccess::ENDED])===(bool)$ended)return;
+            if($ended)$user->add_cap(AccountAccess::ENDED);else $user->remove_cap(AccountAccess::ENDED);
+            unset(self::$ews_closed_accounts[(int)$user_id]);
+        }
+
+    /**
+     * Once after the update (init), for the people archived before it; and daily (ews_privacy_cleanup), for a mark that could not be written and for
+     * employees changed outside the plugin.
+     */
+    public function access_marks_sync(){
+            global $wpdb;$wpdb->last_error='';
+            $gone=$this->services()->people()->endedUserIds();
+            if($wpdb->last_error!=='')return;   // not read: tried again on the next request or the next day
+            foreach($gone as $uid)$this->access_mark($uid,true);
+            foreach((array)get_users(['capability'=>AccountAccess::ENDED,'fields'=>'ID']) as $uid)if($this->people_employee_by_user((int)$uid))$this->access_mark($uid,false);
+            if($wpdb->last_error==='' && !$this->option('ews_access_marked'))update_option('ews_access_marked',1,true);
+        }
+
+    public function access_marks_once(){ if(!$this->option('ews_access_marked'))$this->access_marks_sync(); }
+
+    /** set_user_role, add_user_role: a role of ours given in WordPress → Users to someone who left and is linked to no employee any more: they may come in with it. */
+    public function access_role_given($user_id,$role){
+            $uid=(int)$user_id;
+            if((is_multisite() && ms_is_switched()) || !isset($this->role_defs()[(string)$role]))return;
+            $user=get_userdata($uid);
+            if(!$user || empty($user->caps[AccountAccess::ENDED]) || $this->people_user_is_linked($uid))return;
+            $this->access_mark($uid,false);
+            $this->audit('employee_access_given','user',$uid,'WordPress user #'.$uid.' / access given again with the role '.$this->role_defs()[(string)$role]['name']);
         }
 
     /**
      * user_has_cap (last): the plugin's permissions of a closed account open nothing, whatever their role. The role itself stays, so someone made
-     * active again has it back. Asked only when the permission would be given, so it costs nothing for anyone without it.
+     * active again has it back.
      */
     public function closed_account_caps($allcaps,$caps,$args,$user){
             if(!empty($allcaps['manage_options']))return $allcaps;
             foreach((array)$caps as $cap){
-                if(AccountAccess::isOurs((string)$cap) && !empty($allcaps[$cap]) && $this->account_closed($user->ID))return AccountAccess::without((array)$allcaps);
+                if(AccountAccess::isOurs((string)$cap) && !empty($allcaps[$cap]) && $this->account_closed($user->ID,$user))return AccountAccess::without((array)$allcaps);
             }
             return $allcaps;
         }
 
     /** admin_init, admin_page_access_denied and wp_admin_page_not_found (first): our pages and actions that ask for a signed-in person, or for one user by name (Finance, an approver), and not for a permission. */
     public function closed_account_gate(){
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only compared with the names of our pages and actions; nothing is saved
-            $action=sanitize_key(wp_unslash($_REQUEST['action']??''));$page=sanitize_key(wp_unslash($_GET['page']??''));
-            if(!AccountAccess::refuses($action,$page) || !$this->account_ended())return;
-            wp_die(esc_html__('Your employee record is no longer active, so this page is closed. If this is a mistake, ask HR.','workforce-one'),'',['response'=>403]);
+            // As sent (admin-ajax) and as admin-post cleans it before it looks for the handler: the name that runs is the name that is checked.
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only compared with the names of our pages and actions; nothing is saved
+            $action=is_scalar($_REQUEST['action']??'')?(string)wp_unslash($_REQUEST['action']??''):'';$page=is_scalar($_GET['page']??'')?(string)wp_unslash($_GET['page']??''):'';
+            // phpcs:enable WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+            if(!AccountAccess::refuses($action,$page) && !AccountAccess::refuses(sanitize_text_field($action),sanitize_text_field($page)))return;
+            if($this->account_ended())wp_die(esc_html__('Your employee record is no longer active, so this page is closed. If this is a mistake, ask HR.','workforce-one'),'',['response'=>403]);
         }
 
     private function can($cap){

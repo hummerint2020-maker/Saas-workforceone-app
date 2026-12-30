@@ -91,6 +91,8 @@ function ews_uninstall_site() {
 
     // Custom roles and the ews_* capabilities granted to Administrator.
     \WorkforceOne\Support\Lifecycle::removeRoles();
+    // The mark of people who left (3.31.230, AccountAccess::ENDED), kept beside their roles.
+    foreach ((array) get_users(['capability' => 'ews_access_ended', 'fields' => 'ID']) as $user_id) (new WP_User((int) $user_id))->remove_cap('ews_access_ended');
     $admin = get_role('administrator');
     if ($admin) {
         foreach (array_keys($admin->capabilities) as $cap) {

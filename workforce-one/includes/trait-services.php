@@ -85,6 +85,7 @@ trait EWS_Services_Trait {
         $revoke_sessions=function($wp_user,$reason){$this->api_revoke_user_sessions($wp_user,$reason);};
         $site_has_user=function($wp_user){return $this->site_has_user($wp_user);};   // a network: only this site's users (3.31.147)
         $role_names=array_map(static function($r){return (string)$r['name'];},$this->role_defs());   // what archiving says about them (3.31.230)
+        $access_mark=function($wp_user,$ended){$this->access_mark($wp_user,$ended);};
         $advances_on=function(){return $this->advances_enabled();};
         $advance_left=function($employee){return $this->advance_left_for($employee);};
         $org_on=function(){return $this->org_enabled();};
@@ -135,17 +136,14 @@ trait EWS_Services_Trait {
                     public function enabled(): bool { return (bool)($this->on)(); }
                     public function leftFor(int $employeeId): float { return (float)($this->left)($employeeId); }
                 },
-                new class($site_has_user,$role_names) implements WpUsers {
-                    private $f; private $names;
-                    public function __construct(callable $f,array $names){ $this->f=$f; $this->names=$names; }
+                new class($site_has_user,$role_names,$access_mark) implements WpUsers {
+                    private $f; private $names; private $mark;
+                    public function __construct(callable $f,array $names,callable $mark){ $this->f=$f; $this->names=$names; $this->mark=$mark; }
                     public function exists(int $userId): bool { return get_userdata($userId)!==false && (bool)($this->f)($userId); }
                     public function isAdmin(int $userId): bool { return (bool)user_can($userId,'manage_options'); }
                     public function roles(int $userId): array { $u=get_userdata($userId); return $u?array_values(array_intersect_key($this->names,array_flip((array)$u->roles))):[]; }
-                    public function dropRoles(int $userId): array {
-                        $out=$this->roles($userId);
-                        if($out){$u=get_userdata($userId);foreach(array_keys($this->names) as $slug)if(in_array($slug,(array)$u->roles,true))$u->remove_role($slug);}
-                        return $out;
-                    }
+                    public function endAccess(int $userId): void { ($this->mark)($userId,true); }
+                    public function restoreAccess(int $userId): void { ($this->mark)($userId,false); }
                 },
                 new class($org_on,$title_required) implements OrgFeature {
                     private $on; private $title;
@@ -529,7 +527,7 @@ trait EWS_Services_Trait {
                 public function employee(int $employeeId,bool $activeOnly): ?object { return $this->obj(($this->call)('people_employee',$employeeId,$activeOnly)); }
                 public function employeeByUser(int $userId): ?object { return $this->obj(($this->call)('people_employee_by_user',$userId)); }
                 public function name(int $employeeId): string { return (string)($this->call)('people_name',$employeeId); }
-                public function userExists(int $userId): bool { return (bool)get_user_by('id',$userId); }
+                public function userExists(int $userId): bool { return get_user_by('id',$userId) && ($this->call)('account_open',$userId); }   // an archived HR or Finance user is no approver (3.31.230): the next level, or the administrators
                 public function supervisorOf(int $employeeId): ?object { return $this->obj(($this->call)('approval_related_employee',$employeeId,'supervisor')); }
                 public function teamManager(int $employeeId): ?object { return $this->obj(($this->call)('team_manager_for_employee',$employeeId)); }
                 public function departmentManager(int $employeeId): ?object { return $this->obj(($this->call)('people_department_manager',$employeeId)); }

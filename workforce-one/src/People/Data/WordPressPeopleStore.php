@@ -196,6 +196,11 @@ final class WordPressPeopleStore implements PeopleStore
         return is_object($r) ? $r : null;
     }
 
+    public function endedUserIds(): array
+    {
+        return array_map('intval', (array) $this->db->get_col("SELECT wp_user_id FROM {$this->t} WHERE wp_user_id>0 GROUP BY wp_user_id HAVING MAX(active)=0"));
+    }
+
     public function domainOwner(string $domain, int $exceptId): ?string
     {
         return $this->db->get_var($this->db->prepare("SELECT id FROM {$this->t} WHERE domain_name=%s AND id<>%d LIMIT 1", $domain, $exceptId));
