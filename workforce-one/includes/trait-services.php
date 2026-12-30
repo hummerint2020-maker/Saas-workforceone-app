@@ -481,7 +481,7 @@ trait EWS_Services_Trait {
                 private $call;
                 public function __construct(callable $call){ $this->call=$call; }
                 public function afterManager(int $requestId): string { return (string)($this->call)('cx_after_manager',$requestId); }
-                public function finalizeDirect(int $requestId,string $reason): string { return (string)($this->call)('cx_finalize',$requestId,true,$reason,true); }
+                public function finalizeDirect(int $requestId,string $reason,string $date): string { return (string)($this->call)('cx_finalize',$requestId,true,$reason,true,null,$date); }
             });
     }
 

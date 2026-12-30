@@ -188,11 +188,13 @@ trait EWS_Payroll_Trait {
             'grace'=>(int)$this->global_grace_period(),'notice'=>sanitize_key($_GET['payroll_saved']??''),'error'=>PayRules::message(sanitize_key($_GET['payroll_error']??'')),'detail'=>null,'people'=>[],'salaries'=>[]];
         if($tab==='month'){
             $employee=absint($_GET['employee']??0);
-            $run=$this->payroll_run($month);
+            $reads=$this->services()->completeRead();
+            [$run,$people]=$reads->run(function()use($month,$employee){
+                $run=$this->payroll_run($month);
+                return [$run,$run?$this->payroll_payslips((int)$run->id,$employee):$this->payroll_month($month,$employee)];
+            });
             $vars['run']=$run?['closed_at'=>(string)$run->closed_at,'closed_by'=>(string)(get_userdata((int)$run->closed_by)->display_name??'')]:null;
             $vars['can_close']=!$run&&$month<current_time('Y-m');
-            $reads=$this->services()->completeRead();
-            $people=$run?$this->payroll_payslips((int)$run->id,$employee):$reads->run(function()use($month,$employee){return $this->payroll_month($month,$employee);});
             if($reads->failed()){$vars['error']=PayRules::message('unread');$vars['can_close']=false;}
             if($employee&&$people)$vars['detail']=$people[0];
             else $vars['people']=$people;
@@ -313,7 +315,10 @@ trait EWS_Payroll_Trait {
         $this->payroll_redirect($back+['payroll_saved'=>'closed']);
     }
 
-    /** The figures of an open month cannot be trusted: said in the Audit Log with the database's own words. @return array{error:string} */
+    /** Before figures that people are paid by: a setting whose read failed in an earlier request is remembered as never saved, and its default would be used. */
+    private function payroll_fresh_rules(){ wp_cache_delete('notoptions','options'); }
+
+    /** A month's figures cannot be trusted: said in the Audit Log with the database's own words. @return array{error:string} */
     private function payroll_unread($month,$error){
         $this->audit('payroll_unread','payroll',0,$month.': some records could not be read, so nothing was closed or exported. The database said: '.mb_substr((string)$error,0,300));
         return ['error'=>'unread'];
@@ -339,7 +344,7 @@ trait EWS_Payroll_Trait {
         // Worked out before the transaction: it may create tables, which would end an open transaction on MySQL. A read that failed looks like
         // "nobody signed in", so with one of them the month is not closed (3.31.228).
         $reads=$this->services()->completeRead();
-        wp_cache_delete('notoptions','options');   // the rules are options: a read that failed in an earlier request must not leave the default ones
+        $this->payroll_fresh_rules();
         [$run,$people,$rules]=$reads->run(function()use($month){
             $run=$this->payroll_run($month);
             return [$run,$run?[]:$this->payroll_month($month),$this->payroll_rules()];
@@ -550,9 +555,12 @@ trait EWS_Payroll_Trait {
         check_admin_referer('ews_payroll_export');
         if(!class_exists('ZipArchive'))wp_die('The PHP ZipArchive extension is required for Excel export.');
         $month=$this->payroll_month_param();
-        $run=$this->payroll_run($month);
+        $this->payroll_fresh_rules();
         $reads=$this->services()->completeRead();
-        $people=$run?$this->payroll_payslips((int)$run->id):array_values(array_filter((array)$reads->run(function()use($month){return $this->payroll_month($month);}),function($x){return $x['pay']!==null;}));
+        [$run,$people]=$reads->run(function()use($month){
+            $run=$this->payroll_run($month);
+            return [$run,$run?$this->payroll_payslips((int)$run->id):array_values(array_filter($this->payroll_month($month),function($x){return $x['pay']!==null;}))];
+        });
         if($reads->failed())$this->payroll_redirect(['month'=>$month,'payroll_error'=>$this->payroll_unread($month,$reads->error())['error']]);
         $headers=['Employee','Basic','Allowances','Monthly pay','Paid for','Overtime (h:mm)','Overtime pay','Absent days','Absence','Late (min)','Late','Early leave (min)','Early leave','Unpaid leave days','Unpaid leave','Attendance deductions','Bonuses','Other deductions','Net pay','Days to review'];
         $rows=[];$days=[];

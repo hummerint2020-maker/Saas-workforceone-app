@@ -126,7 +126,7 @@ final class CorrectionRequestsTest extends TestCase
             private $t;
             public function __construct($t) { $this->t = $t; }
             public function afterManager(int $requestId): string { $this->t->j[] = 'afterManager ' . $requestId; return $this->t->w['after']; }
-            public function finalizeDirect(int $requestId, string $reason): string { $this->t->j[] = 'finalize ' . $requestId . ' ' . $reason; return $this->t->w['finalize']; }
+            public function finalizeDirect(int $requestId, string $reason, string $date): string { $this->t->j[] = 'finalize ' . $requestId . ' ' . $reason; return $this->t->w['finalize']; }
         };
         $tx = new class($t) implements Transaction {
             private $t;

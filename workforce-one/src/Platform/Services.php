@@ -207,7 +207,7 @@ final class Services
         return $this->wholeSave;
     }
 
-    /** Reads that decide money (3.31.228): whether one of them failed. A new one each time, so one inside another does not lose its answer. */
+    /** Reads that decide money (3.31.228): whether one of them failed. A new one each time: one inside another each look at their own statements. */
     public function completeRead(): CompleteRead
     {
         return new CompleteRead($this->db);

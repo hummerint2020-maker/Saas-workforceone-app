@@ -67,7 +67,7 @@ final class CorrectionRequests
         if ($source === 'hr') {
             $id = $this->store->insert($row);
             if (!$id) { $drop(); return ['error' => 'save']; }
-            $res = $this->ports->decider->finalizeDirect($id, (string) $facts['reason']);
+            $res = $this->ports->decider->finalizeDirect($id, (string) $facts['reason'], (string) $facts['date']);
             if ($res !== 'approved') { $this->store->delete($id); $drop(); return ['error' => $res]; }
             $this->audit->record('correction_direct', 'employee', (int) $emp->id, $emp->name . ' ' . $facts['date'] . ': ' . $site->changeText($this->query->get($id), 'en') . ' — ' . $facts['reason']);
             return ['id' => $id, 'status' => 'approved'];

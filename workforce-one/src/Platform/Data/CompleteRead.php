@@ -16,6 +16,8 @@ final class CompleteRead
     private $db;
     /** @var string the database's own words about the first statement that failed */
     private $error = '';
+    /** @var bool the statement just sent reads: only those are looked at (a table being changed on the way is not what the figures come from) */
+    private $reading = false;
 
     public function __construct(\wpdb $db)
     {
@@ -26,7 +28,7 @@ final class CompleteRead
     public function run(callable $read)
     {
         $this->error = '';
-        $this->db->last_error = '';
+        $this->reading = false;
         add_filter('query', [$this, 'beforeStatement'], PHP_INT_MIN);
         try {
             return $read();
@@ -53,13 +55,18 @@ final class CompleteRead
     public function beforeStatement($sql)
     {
         $this->look();
+        $this->reading = is_string($sql) && preg_match('/^\s*\(?\s*SELECT\b/i', $sql) === 1;
         return $sql;
     }
 
     private function look(): void
     {
+        if (!$this->reading || $this->error !== '') return;
+        $this->reading = false;
         $error = (string) $this->db->last_error;
-        if ($this->error !== '' || $error === '' || $this->missingTable($error)) return;
+        if ($error !== '' && $this->missingTable($error)) return;
+        // Without a word: the connection is gone and could not be made again.
+        if ($error === '' && ($this->db->__get('result') === false || !$this->db->__get('dbh'))) $error = 'no answer';
         $this->error = $error;
     }
 

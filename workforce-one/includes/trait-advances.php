@@ -383,7 +383,7 @@ trait EWS_Advances_Trait {
         if($done!=='')$notice=['type'=>'success','text'=>['paid'=>__('Recorded as paid. The instalments start next month.','workforce-one'),'moved'=>__('The instalment moved to after the last one.','workforce-one')][$done]??__('Saved.','workforce-one')];
         elseif($err!=='')$notice=['type'=>'error','text'=>['date'=>__('Pick the day it was paid.','workforce-one'),'closed'=>__('That instalment was already taken in a closed month.','workforce-one'),
             'self'=>__('You cannot pay or move your own advance. Someone else must.','workforce-one'),'inactive'=>__('This employee has left, so the advance cannot be paid.','workforce-one'),
-            'moves'=>__('This advance was already moved the most times allowed.','workforce-one')][$err]??$this->advance_error_text($err)];
+            'moves'=>__('This advance was already moved the most times allowed.','workforce-one'),'busy'=>__('A payroll month is being closed or reopened. Try again in a moment.','workforce-one')][$err]??$this->advance_error_text($err)];
         $this->print_template('admin/advances',['on'=>$this->advances_enabled(),'rows'=>$list,'notice'=>$notice,'post_url'=>admin_url('admin-post.php'),'today'=>current_time('Y-m-d'),
             'money'=>function($v){return $this->advance_money($v);},'features_url'=>admin_url('admin.php?page=ews31-features#ews-advances'),'settings'=>$this->advance_settings()]);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
