@@ -252,7 +252,7 @@ trait EWS_Corrections_Trait {
 
     /** Users who receive the second-level requests: Manage Attendance Corrections, else administrators. @return int[] */
     private function cx_hr_users(){
-        $ids=array_map('intval',wp_list_pluck(get_users(['capability'=>'ews_manage_corrections','fields'=>['ID']]),'ID'));
+        $ids=$this->permission_holders('ews_manage_corrections');
         if(!$ids)$ids=array_map('intval',wp_list_pluck(get_users(['role'=>'administrator','fields'=>['ID']]),'ID'));
         return $ids;
     }

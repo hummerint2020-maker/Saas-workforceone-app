@@ -339,7 +339,7 @@ trait EWS_Office_Minimum_Trait {
      * @param int[] $own @return array<int,list<int>>
      */
     private function om_reminder_groups(array $own){
-        $users=array_map(function($u){return (int)$u->ID;},get_users(['capability'=>'ews_manage_attendance','fields'=>['ID']]));
+        $users=$this->permission_holders('ews_manage_attendance');
         if(!$users)$users=array_map(function($u){return (int)$u->ID;},get_users(['role'=>'administrator','fields'=>['ID']]));
         $admins=array_map(function($u){return (int)$u->ID;},get_users(['capability'=>'manage_options','fields'=>['ID']]));
         $byUser=[];
@@ -369,7 +369,7 @@ trait EWS_Office_Minimum_Trait {
             $parts[]=$part;
         }
         if($user_ids===null){
-            $users=get_users(['capability'=>'ews_manage_attendance','fields'=>['ID']]);
+            $users=array_map(function($id){return (object)['ID'=>$id];},$this->permission_holders('ews_manage_attendance'));
             if(!$users)$users=get_users(['role'=>'administrator','fields'=>['ID']]);
         }else $users=array_map(function($id){return (object)['ID'=>$id];},$user_ids);   // by department (3.31.154): this group only
         $url=add_query_arg(['ews_view'=>'attendance','week'=>$dates[0]],$this->app_home_url());

@@ -262,6 +262,19 @@ final class MemoryPeopleStore implements PeopleStore
         return $this->world !== null && $this->world->fails('people.' . $op);
     }
 
+    public function endedUserIds(): array
+    {
+        $active = [];
+        foreach ($this->rows as $r) if ((int) $r->wp_user_id > 0) $active[(int) $r->wp_user_id] = max($active[(int) $r->wp_user_id] ?? 0, (int) $r->active);
+        return array_keys($active, 0, true);
+    }
+
+    public function userActive(int $userId): ?bool
+    {
+        $r = array_filter($this->rows, function ($r) use ($userId) { return (int) $r->wp_user_id === $userId; });
+        return $r ? max(array_map(function ($r) { return (int) $r->active; }, $r)) === 1 : null;
+    }
+
     public function former(int $id): ?object
     {
         $this->wnote('former ' . $id);

@@ -178,6 +178,16 @@ class EWS_Manager_V31_1 {
             add_action('wp_logout',[$this,'after_logout']);
             add_action('wp_login_failed',[$this,'app_login_failed']);
             add_filter('authenticate',[$this,'app_login_empty'],PHP_INT_MAX);
+            // An archived or inactive employee's account (3.31.230): their role opens nothing of ours, in wp-admin, the app or the API.
+            add_filter('user_has_cap',[$this,'closed_account_caps'],PHP_INT_MAX,4);
+            add_action('init',[$this,'access_marks_once'],0);
+            add_action('ews_privacy_cleanup',[$this,'access_marks_sync'],10,0);
+            add_action('set_user_role',[$this,'access_role_given'],10,2);
+            add_action('add_user_role',[$this,'access_role_given'],10,2);
+            add_action('admin_init',[$this,'closed_account_gate'],0);
+            // Our menu is gone for them, so WordPress refuses the page before admin_init (since 7.2 as one that does not exist): say why.
+            add_action('admin_page_access_denied',[$this,'closed_account_gate'],0);
+            add_action('wp_admin_page_not_found',[$this,'closed_account_gate'],0);
             add_action('init',[$this,'prevent_dynamic_page_cache'],0);
             add_action('template_redirect',[$this,'prevent_dynamic_page_cache'],0);
             add_action('send_headers',[$this,'send_dynamic_no_cache_headers'],0);
@@ -408,6 +418,7 @@ class EWS_Manager_V31_1 {
             $lost=self::lost_tables();   // a plugin switched off and on again after a table was lost (3.31.231)
             self::base_tables();
             self::lost_tables_remade($lost);
+            delete_option('ews_access_marked');   // somebody may have been archived while an older version was on (3.31.230)
             self::activate_vapid_keys();
             add_option('ews_vapid_subject','mailto:'.get_option('admin_email','admin@example.com'));
 
