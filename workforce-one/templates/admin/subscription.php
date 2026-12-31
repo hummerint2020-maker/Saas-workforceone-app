@@ -63,7 +63,7 @@ $problems = [
     'bad_trusted_keys'    => __('WFO_HQ_TRUSTED_KEYS is not a list, so the signing keys shipped with the plugin are used.', 'workforce-one'),
 ];
 $modes = [
-    'full' => __('Full', 'workforce-one'), 'limited' => __('Limited', 'workforce-one'),
+    'full' => _x('Full', 'subscription', 'workforce-one'), 'limited' => __('Limited', 'workforce-one'),
     'blocked' => __('Blocked', 'workforce-one'), 'setup' => __('Setup', 'workforce-one'),
 ];
 $statuses = [
@@ -137,7 +137,7 @@ if ($done === 'wait' && (int) $v['retry_until'] > 0) {
 
     <?php
     $enforced = !empty($applied['enforced']);
-    $mode_words = ['full' => __('Full', 'workforce-one'), 'limited' => __('Limited mode', 'workforce-one'), 'blocked' => __('Suspended', 'workforce-one'), 'setup' => __('Being prepared', 'workforce-one')];
+    $mode_words = ['full' => _x('Full', 'subscription', 'workforce-one'), 'limited' => __('Limited mode', 'workforce-one'), 'blocked' => __('Suspended', 'workforce-one'), 'setup' => __('Being prepared', 'workforce-one')];
     $reason_words = [
         'licence' => __('As HQ reports it', 'workforce-one'), 'scheduled' => __('The next step HQ announced has started', 'workforce-one'),
         'unconfirmed' => __('HQ could not confirm the subscription for 7 days; attendance keeps working', 'workforce-one'),

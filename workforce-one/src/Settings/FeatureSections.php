@@ -44,7 +44,7 @@ final class FeatureSections
         'sp_days' => ['schedule_planner', ['sp_office_days']], 'sp_key' => ['schedule_planner', ['sp_gemini_key']], 'sp_sodium' => ['schedule_planner', ['sp_gemini_key']],
         'ai_provider' => ['ai_reports', ['ai_report_provider']], 'ai_groq_key' => ['ai_reports', ['ai_groq_key']], 'ai_groq_storage' => ['ai_reports', ['ai_groq_key']],
         'ai_groq_required' => ['ai_reports', ['ai_groq_key']], 'ai_limits' => ['ai_reports', ['ai_per_user_day', 'ai_site_day']], 'ai_hour' => ['ai_reports', ['ai_summary_hour']],
-        'lf_months' => ['leave_files', ['lf_months']], 'lf_exposed' => ['leave_files', ['leave_files_enabled']], 'lf_table' => ['leave_files', []], 'an_table' => ['announcements', []], 'jr_table' => ['journey', []], 'od_table' => ['office_days', []],
+        'lf_months' => ['leave_files', ['lf_months']], 'lf_exposed' => ['leave_files', ['leave_files_enabled']], 'lf_table' => ['leave_files', []], 'an_table' => ['announcements', []], 'jr_table' => ['journey', []], 'od_table' => ['office_days', []], 'll_table' => ['leave_limits', []], 'll_proxy' => ['leave_limits', []],
         'offline_mode_needs' => ['offline_mode', ['offline_mode_enabled']], 'offline_mode_table' => ['offline_mode', []],
         'offline_mode_numbers' => ['offline_mode', ['offline_mode_delay', 'offline_mode_cap']],
         'wa_key' => ['whatsapp', ['wa_key']], 'wa_storage' => ['whatsapp', ['wa_key']], 'wa_required' => ['whatsapp', ['wa_key']], 'wa_account' => ['whatsapp', ['wa_account']],
@@ -80,6 +80,7 @@ final class FeatureSections
         'announcements' => 'إعلانات الشركة إعلان تعميم announcements news company notice',
         'journey' => 'رحلة الموظف موظف جديد أول يوم قائمة خطوات مغادرة موظف آخر يوم استقالة employee journey onboarding new hire first day checklist offboarding leaving last day',
         'office_days' => 'أيام المكتب تعويض تأخير تقرير ريبورت office days report owed make up',
+        'leave_limits' => 'حد الغياب حد الإجازات أيام مقفولة عدد الغائبين إجازة leave limit most people away closed days blackout',
         'leave_files' => 'مرفقات الإجازات ملفات طبية leave attachments files medical', 'whatsapp' => 'واتساب واتس رسائل whatsapp messages notifications',
         'schedule_planner' => 'مخطط الجدول تخطيط الجدول جيميني schedule planner gemini', 'week_lock' => 'قفل الأسبوع قفل week lock cutoff',
         'schedule_change' => 'طلبات تغيير الجدول تغيير الجدول schedule change requests hr', 'daily_workers' => 'العمالة اليومية يومية daily workers',
@@ -195,6 +196,10 @@ final class FeatureSections
         'leave_files' => ['card' => 'ews-leave-files', 'tab' => 'requests', 'label' => 'Leave attachments', 'cap' => 'admin',
             'fields' => ['leave_files_present', 'leave_files_enabled', 'lf_months'], 'required' => ['leave_files_present', 'lf_months'],
             'options' => ['ews_feature_leave_files', 'ews_leave_files'], 'audited' => ['ews_feature_leave_files', 'ews_leave_files']],
+        // The most people away on one day, and closed days (3.31.226, docs/tasks/leave-limit.md). The lists are on the Leaves page.
+        'leave_limits' => ['card' => 'ews-leave-limits', 'tab' => 'requests', 'label' => 'Leave limits and closed days',
+            'fields' => ['leave_limits_present', 'leave_limits_enabled'], 'required' => ['leave_limits_present'],
+            'options' => ['ews_feature_leave_limits'], 'audited' => ['ews_feature_leave_limits']],
         // Announcements (3.31.205, docs/tasks/announcements.md). Who may write one is on Roles & Permissions.
         'announcements' => ['card' => 'ews-announcements', 'tab' => 'people', 'label' => 'Announcements',
             'fields' => ['announcements_present', 'announcements_enabled'], 'required' => ['announcements_present'],

@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.32.7
+Stable tag: 3.32.8
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -39,8 +39,12 @@ In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
 
+= 3.32.8 =
+* The main version's 3.31.226 and 3.31.227: leave limits and closed days (off by default), and a leave is saved whole or not at all when the database connection is lost.
+
 = 3.32.7 =
 * Add all your new employees at once from an Excel or CSV file: a template to fill, then a preview of who will be added and which rows need a correction, before anything is saved. Within the plan's employee limit; invitation emails go only when you ask for them. Off by default (Features).
+
 = 3.32.6 =
 * The main version's 3.31.225: signing in before the shift starts, as many minutes as each shift says. Off until it is set.
 
@@ -80,6 +84,13 @@ In CHANGELOG.md, in the plugin folder.
 
 = 3.31.197 (SaaS) =
 * Subscription (SaaS): the site can check in with Workforce One HQ every 12 hours and show its plan on a new Subscription page (Settings). Off unless WFO_HQ_URL is set in wp-config.php; nothing is enforced yet.
+
+= 3.31.227 =
+* A leave request, its reserved days, its approval and its files are saved together or not at all, also when the database connection is lost on the way; the same for every decision, withdrawal, cancellation and return. Until now days could stay reserved without a request, or an approval without a leave.
+
+= 3.31.226 =
+* Leave limits: the most people who may be away on one day, for a department or the whole company, as a number or a share of them (Features, Requests & approvals; off by default). A full day stops the request, or only warns the approver. The employee sees that the day is full and the nearest free days, never who is away; the approver sees the names.
+* Closed days: days on which planned leave cannot be asked for, with the reason. Sick leave is never stopped.
 
 = 3.31.225 =
 * Signing in before the shift starts. Each shift, and the company working hours, has a new number: how many minutes before the start Sign In opens. 0, the default, is as before. The time before the start is not counted; the real Sign In time is kept.

@@ -5,7 +5,7 @@ use WorkforceOne\Leave\HolidayRefundPorts;
 use WorkforceOne\Leave\HolidayRefundService;
 use WorkforceOne\Platform\AuditLog;
 use WorkforceOne\Platform\Clock;
-use WorkforceOne\Platform\Transaction;
+use WorkforceOne\Tests\Fakes\MemoryWholeSave;
 
 /** Company holidays charged as leave (3.31.162): the report and giving back, with a fake Store and fake ports. */
 final class HolidayRefundServiceTest extends TestCase
@@ -52,12 +52,7 @@ final class HolidayRefundServiceTest extends TestCase
             public function notifyGivenBack(int $wpUserId, array $facts, int $leaveId): void { $this->notes[] = $facts; }
             public function actorId(): int { return 1; }
         };
-        $this->tx = new class implements Transaction {
-            public $log = [];
-            public function begin(): bool { $this->log[] = 'begin'; return true; }
-            public function commit(): bool { $this->log[] = 'commit'; return true; }
-            public function rollback(): void { $this->log[] = 'rollback'; }
-        };
+        $this->tx = new MemoryWholeSave();
         $this->audit = new class implements AuditLog {
             public $rows = [];
             public function record(string $action, string $entity, int $entityId, string $details): void { $this->rows[] = $action; }

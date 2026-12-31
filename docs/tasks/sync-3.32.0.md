@@ -233,3 +233,38 @@ the switch is turned off by hand.
 
 1. New companies start with 0 minutes, so they meet the trial's problem until somebody sets it. Should a new company site start with some minutes, such as
    15?
+
+# 3.32.8: the main version's 3.31.226 and 3.31.227
+
+Owner, 2026-12-30: move them to the SaaS version. WFplugin at 2a5c2768 (its PRs #115 and #116): leave limits and closed days
+(docs/tasks/leave-limit.md), off by default, and a leave saved whole or not at all (docs/tasks/leave-atomic.md), always on. It comes after 3.32.7,
+adding employees from a file. Not in here: 3.31.228 (a month is closed on complete figures only), merged in WFplugin on the same evening.
+
+| | Limited | Suspended | A plan can turn it off |
+|---|---|---|---|
+| Read the limits and closed days; "Away on these days" on a request that waits | yes, by those who see it otherwise | no | with leave limits (`leave_limits`) |
+| Add, change or delete a limit or closed days, make its table again | no | no | |
+| The chosen days on the leave form | no: a new leave is paused, so the form asks nothing | no | |
+| Ask for, decide, withdraw, cancel or record a leave | no, as before | no | |
+| A leave is kept whole or not at all | wherever a leave can be saved | | no: it is how a leave is saved |
+
+- `leave_limits_on()` reads the options WordPress has loaded, past the filter that forces a locked feature off, so it asks for the plan's lock itself, as
+  announcements, the office days report and the journey do. Saving Features while it is locked keeps the stored choice. HQ's list of plan features does not
+  have it yet, so no plan sends this today.
+- One silent conflict, not marked by git: both versions had the text "Full", in Arabic "كامل" for the subscription's mode here and "مكتمل" for a day there.
+  The mode has its own entry now (context `subscription`).
+- No upgrade: `ews_schema_target()` stays 3.31.225. The table of the limits is made when the feature is turned on.
+- Conflicts: version, readme, CHANGELOG, the list of tests, the list of traits, golden `expected.json` (what both releases change), translations. No other
+  conflict in the code of either side.
+- Tests: `tests/e2e_licensing_enforce.py` (the plan's lock, limited mode), `tests/unit/LicensingPolicyTest.php`; the main version's own suites run here too,
+  with its job on WordPress 6.2 and PHP 7.4.
+
+## Found in the review of 3.32.8
+
+A read-only review compared the merge with both parents and found nothing lost, and no hole in the modes, the plan's lock, money, permissions or in how a
+leave is saved with the licence code around it. Fixed, in a test only: the new licensing check opened a page that does not exist, so it could not see the
+leave form; it also cleans up now when it stops while the plan has the feature locked.
+
+Missed by the merge and by the review, found by the first run of the tests: the third conflict of the main file is the list of traits, and the new one
+(`EWS_Leave_Limits_Trait`) had been left out of it, so every page of leave stopped with an error. It is in, and `tests/unit/TraitListTest.php` fails within
+seconds when a trait file is not loaded or not used.

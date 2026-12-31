@@ -45,7 +45,7 @@ trait EWS_Leave_Holidays_Trait {
             return ['tab'=>'holidays','return_tabs'=>$this->leave_return_on(),'year'=>$year,'rows'=>$this->services()->leaveHolidays()->report($year),
                 'post_url'=>admin_url('admin-post.php'),'page_url'=>admin_url('admin.php?page=ews31-leaves'),
                 'done_days'=>isset($_GET['lh_days'])?absint($_GET['lh_days']):null,'done_leaves'=>absint($_GET['lh_leaves']??0),
-                'error'=>$error!==''?$this->leave_holiday_error($error):'','files_tab'=>$this->leave_files_tab_url()];
+                'error'=>$error!==''?$this->leave_holiday_error($error):'','files_tab'=>$this->leave_files_tab_url(),'limits_tab'=>$this->leave_limits_tab_url()];
             // phpcs:enable
         }
 

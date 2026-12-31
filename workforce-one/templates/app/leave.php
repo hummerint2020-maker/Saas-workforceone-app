@@ -21,6 +21,7 @@
  * @var object[]|null $pending_early   (+ duration) for managers of time
  * @var int[] $working_days
  * @var string $post_url
+ * @var array{url:string,nonce:string}|null $ll_field  the chosen days against the leave limits (3.31.226), or null
  * @var callable $empty                 ews_empty_state(title, text, url, label)
  */
 if (!defined('ABSPATH')) exit;
@@ -78,6 +79,8 @@ $early_messages = [
             </div>
             <?php /* translators: %d: number of working days */ ?>
             <div id="ews-vac-days" class="ews-vac-count" role="status" data-working-days="<?php echo esc_attr(wp_json_encode($working_days)); ?>" data-invalid="<?php esc_attr_e('Select a valid date range.', 'workforce-one'); ?>" data-count="<?php esc_attr_e('%d working day(s) requested.', 'workforce-one'); ?>"><?php esc_html_e('Select dates to calculate working days.', 'workforce-one'); ?></div>
+<?php if (!empty($ll_field)): ?><div class="wfo-ll" data-ll data-url="<?php echo esc_url($ll_field['url']); ?>" data-nonce="<?php echo esc_attr($ll_field['nonce']); ?>" aria-live="polite" hidden></div>
+<?php endif; /* the chosen days: free, full or closed (3.31.226; no indent: nothing printed without it) */ ?>
             <?php $sub_id = 'ews-vac-substitute'; $sub_class = 'ews-vac-field'; include __DIR__ . '/substitute-field.php'; ?>
 <?php if ($lf_on): $lf_id = 'ews-vac-files'; $lf_show = ($types[0]['files'] ?? 'none') !== 'none'; $lf_class = 'ews-vac-field'; $lf_max = (int) min(10485760, wp_max_upload_size()); include __DIR__ . '/leave-files-field.php'; endif; ?>
             <div class="ews-vac-field"><label for="ews-vac-reason"><?php esc_html_e('Reason', 'workforce-one'); ?> <span class="wfo-optional"><?php esc_html_e('(optional)', 'workforce-one'); ?></span></label><textarea id="ews-vac-reason" name="reason" rows="3"></textarea></div>
@@ -118,6 +121,7 @@ $early_messages = [
             <div class="ews-vac-date"><strong><?php echo esc_html($r->employee_name); ?></strong><span><?php echo esc_html($r->type_name . $level($r)); ?></span></div>
             <div class="ews-vac-meta"><?php echo esc_html($range((string) $r->start_date, (string) $r->end_date) . ' · ' . $days_label($r->requested_days) . ($r->reason ? ' · ' . $r->reason : '')); ?></div>
             <?php $om = $r->om ?? null; include __DIR__ . '/om-leave-note.php'; ?>
+<?php if (!empty($r->away)): $ll = $r->away; $ll_warned = !empty($r->om); include __DIR__ . '/leave-away.php'; endif; /* who is away on those days (3.31.226) */ ?>
 <?php if (!empty($r->files)): $lf = $r->files; include __DIR__ . '/leave-files.php'; endif; /* leave attachments (3.31.174) */ ?>
             <?php echo $decision_form('ews_vacation_request_respond', 'ews_vacation_respond', (int) $r->id, __('Approve', 'workforce-one'), (int) ($r->approval_step ?? 0)); ?>
         </div><span class="ews-vac-status ews-vac-pending"><?php echo Icons::svg('overtime', 14, 2.2); ?><?php esc_html_e('Pending', 'workforce-one'); ?></span></div>

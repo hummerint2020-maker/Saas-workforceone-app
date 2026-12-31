@@ -53,7 +53,9 @@ php("""$wpdb->query("DELETE FROM {$p}ews_departments WHERE code='BIGD'");
     $wpdb->insert($p.'ews_departments',['name'=>'Big Dept','code'=>'BIGD','active'=>1,'created_at'=>current_time('mysql'),'updated_at'=>current_time('mysql')]); $d=(int)$wpdb->insert_id;
     $wpdb->query("UPDATE {$p}ews_employees SET department_id=$d WHERE domain_name LIKE 'big%%' OR id=%d");
     $wpdb->insert($p.'ews_teams',['name'=>'Small Team','active'=>1,'department_id'=>$d]); $t=(int)$wpdb->insert_id;
-    foreach($wpdb->get_col("SELECT id FROM {$p}ews_employees WHERE domain_name IN ('big1','big2','big3') OR id=%d") as $e)$wpdb->insert($p.'ews_team_members',['team_id'=>$t,'employee_id'=>$e,'active'=>1]);""" % (EMP1, EMP1))
+    foreach($wpdb->get_col("SELECT id FROM {$p}ews_employees WHERE domain_name IN ('big1','big2','big3') OR id=%d") as $e)$wpdb->insert($p.'ews_team_members',['team_id'=>$t,'employee_id'=>$e,'active'=>1]);
+    // An office day of their own today, for the swap form: the seeded one is yesterday's when the run passes midnight.
+    $wpdb->delete($p.'ews_schedule',['employee_id'=>%d,'work_date'=>current_time('Y-m-d')]); $wpdb->insert($p.'ews_schedule',['employee_id'=>%d,'work_date'=>current_time('Y-m-d'),'status'=>'Office']);""" % (EMP1, EMP1, EMP1, EMP1))
 emp = Session('emp1', 'emp1pass')
 st, page, _ = emp.req('/app/?ews_view=schedule')
 check('an employee sees their own team first', rows(page) == 4 and '4 people' in page and 'aria-current="page">My team' in page and 'wfo-list-pager' not in page, rows(page))

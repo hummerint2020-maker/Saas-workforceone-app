@@ -179,6 +179,7 @@ trait EWS_My_Approvals_Trait {
         }
         foreach($this->my_approvals_legacy_items($s,$days,$now) as $it)$out[]=$it;
         $this->approvals_face=false;
+        if(!$light)$out=$this->leave_limit_cards($out);   // who is away on a leave's days (3.31.226)
         usort($out,function($a,$b){
             if($a['path']['overdue']!==$b['path']['overdue'])return $a['path']['overdue']?-1:1;
             return $b['path']['hours']<=>$a['path']['hours'];
@@ -272,6 +273,7 @@ trait EWS_My_Approvals_Trait {
         $week=$first?0:$this->services()->approvalReads()->decidedSince((int)get_current_user_id(),gmdate('Y-m-d H:i:s',current_time('timestamp')-7*DAY_IN_SECONDS));
         wp_enqueue_script('workforce-one-approvals');
         $this->leave_files_assets();   // leave attachments (3.31.174): the files on leave cards, only while on
+        $this->leave_limits_assets();   // who is away on a leave's days (3.31.226), only while on
         $subs=$this->substitute_app_data($this->current_employee());
         if(!empty($subs['can_set'])){wp_enqueue_style('workforce-one-requests');wp_enqueue_script('workforce-one-sheet');}
         if($first){
@@ -509,6 +511,7 @@ trait EWS_My_Approvals_Trait {
         elseif($this->leave_files_on() && ($lfn=$this->leave_files_notice()))$notice=$lfn;   // leave attachments (3.31.174): a file added or removed
         $new=$this->my_requests_new($emp);
         $this->leave_files_assets();   // leave attachments (3.31.174): the files field and tiles, only while on
+        $this->leave_limits_assets();   // the chosen days (3.31.226), only while on
         $base=$this->my_approvals_clean_url('requests');
         $leave=$lr && $emp?['balances'=>array_values((array)($new['types']??[])),'kind'=>$kind,'page'=>$page,'more'=>$more_pages,
             'all_url'=>$base,'leave_url'=>add_query_arg('req_kind','leave',$base),'shown'=>$this->leave_page_shown()]:null;
@@ -603,6 +606,7 @@ trait EWS_My_Approvals_Trait {
         if(!$emp)return ['kinds'=>[]];
         wp_enqueue_style('workforce-one-requests');wp_enqueue_script('workforce-one-sheet');wp_enqueue_script('workforce-one-leave');wp_enqueue_script('workforce-one-my-requests');
         $kinds=[];$data=['working_days'=>array_values($this->working_days()),'today'=>current_time('Y-m-d'),'tomorrow'=>gmdate('Y-m-d',strtotime(current_time('Y-m-d').' +1 day'))];
+        if($this->leave_limits_on())$data['ll_field']=$this->leave_limits_field();   // the chosen days (3.31.226)
         $types=$this->leave_form_types($emp);
         if($types){
             $line=implode(' · ',array_filter(array_map(function($t){return $t['deducts']&&$t['available']!==''?sprintf(/* translators: 1: days left, 2: leave type */__('%1$s %2$s left','workforce-one'),$t['available'],$t['name']):'';},array_slice($types,0,2))));

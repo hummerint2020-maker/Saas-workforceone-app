@@ -101,6 +101,7 @@ use WorkforceOne\Leave\Data\WordPressLeaveDayQuery;
 use WorkforceOne\Leave\Data\LeaveHolidayStore;
 use WorkforceOne\Leave\Data\WordPressLeaveHolidayStore;
 use WorkforceOne\Leave\HolidayRefundPorts;
+use WorkforceOne\Platform\Data\WordPressWholeSave;
 use WorkforceOne\Messages\Data\CatalogFiles;
 use WorkforceOne\Messages\Data\MessageOverrideStore;
 use WorkforceOne\Messages\Data\WordPressMessageOverrideStore;
@@ -113,6 +114,12 @@ use WorkforceOne\Leave\Data\LeaveReturnStore;
 use WorkforceOne\Leave\Data\WordPressChangedDaysQuery;
 use WorkforceOne\Leave\Data\WordPressLeaveReturnStore;
 use WorkforceOne\Leave\HolidayRefundService;
+use WorkforceOne\Leave\LimitPorts;
+use WorkforceOne\Leave\LimitService;
+use WorkforceOne\Leave\Data\LeaveAwayQuery;
+use WorkforceOne\Leave\Data\LeaveLimitStore;
+use WorkforceOne\Leave\Data\WordPressLeaveAwayQuery;
+use WorkforceOne\Leave\Data\WordPressLeaveLimitStore;
 use WorkforceOne\HrLetters\Data\LetterSchema;
 use WorkforceOne\HrLetters\Data\LetterStore;
 use WorkforceOne\HrLetters\Data\WordPressLetterQuery;
@@ -163,6 +170,10 @@ final class Services
     private $leaveReturnPorts;
     /** @var ScheduleChangePorts|null */
     private $scheduleChangePorts;
+    /** @var LimitPorts|null */
+    private $limitPorts;
+    /** @var WholeSave|null */
+    private $wholeSave;
     /** @var array<string,string> the plugin's table names (by short name), where the old code used them */
     private $tables;
     /** @var array<string,object> */
@@ -171,8 +182,11 @@ final class Services
     /** @param array<string,string> $tables */
     public function __construct(\wpdb $db, array $tables, AuditLog $audit, Clock $clock, PeoplePorts $peoplePorts, OnceClaim $claim, ScheduleNotifier $scheduleNotifier,
         Transaction $tx, Permissions $permissions, ApprovalPorts $approvalPorts, SubstitutePorts $substitutePorts, AttendancePorts $attendancePorts, ?LetterPorts $letterPorts = null,
-        ?HolidayRefundPorts $holidayRefundPorts = null, ?LeaveReturnPorts $leaveReturnPorts = null, ?ScheduleChangePorts $scheduleChangePorts = null)
+        ?HolidayRefundPorts $holidayRefundPorts = null, ?LeaveReturnPorts $leaveReturnPorts = null, ?ScheduleChangePorts $scheduleChangePorts = null, ?LimitPorts $limitPorts = null,
+        ?WholeSave $wholeSave = null)
     {
+        $this->wholeSave = $wholeSave;
+        $this->limitPorts = $limitPorts;
         $this->scheduleChangePorts = $scheduleChangePorts;
         $this->leaveReturnPorts = $leaveReturnPorts;
         $this->holidayRefundPorts = $holidayRefundPorts;
@@ -189,6 +203,13 @@ final class Services
         $this->tx = $tx;
         $this->permissions = $permissions;
         $this->approvalPorts = $approvalPorts;
+    }
+
+    /** Saves that belong together, also when the connection is lost on the way (3.31.227): one for the whole request, as it knows whether one is open. */
+    public function wholeSave(): WholeSave
+    {
+        if ($this->wholeSave === null) $this->wholeSave = new WordPressWholeSave($this->db);
+        return $this->wholeSave;
     }
 
     public function peopleStore(): PeopleStore
@@ -452,7 +473,7 @@ final class Services
     {
         if (!isset($this->made[__FUNCTION__])) {
             if (!$this->holidayRefundPorts) throw new \LogicException('Leave holidays: no ports were given');
-            $this->made[__FUNCTION__] = new HolidayRefundService($this->leaveHolidayStore(), $this->holidayRefundPorts, $this->tx, $this->audit, $this->clock);
+            $this->made[__FUNCTION__] = new HolidayRefundService($this->leaveHolidayStore(), $this->holidayRefundPorts, $this->wholeSave(), $this->audit, $this->clock);
         }
         return $this->made[__FUNCTION__];
     }
@@ -475,7 +496,30 @@ final class Services
     {
         if (!isset($this->made[__FUNCTION__])) {
             if (!$this->leaveReturnPorts) throw new \LogicException('Leave return: no ports were given');
-            $this->made[__FUNCTION__] = new LeaveReturnService($this->leaveReturnStore(), $this->leaveReturnPorts, $this->scheduleDays(), $this->tx, $this->audit, $this->clock);
+            $this->made[__FUNCTION__] = new LeaveReturnService($this->leaveReturnStore(), $this->leaveReturnPorts, $this->scheduleDays(), $this->wholeSave(), $this->audit, $this->clock);
+        }
+        return $this->made[__FUNCTION__];
+    }
+
+    public function leaveLimitStore(): LeaveLimitStore
+    {
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new WordPressLeaveLimitStore($this->db);
+        return $this->made[__FUNCTION__];
+    }
+
+    /** Who is on leave between two days, waiting leaves too (3.31.226). */
+    public function leaveAway(): LeaveAwayQuery
+    {
+        if (!isset($this->made[__FUNCTION__])) $this->made[__FUNCTION__] = new WordPressLeaveAwayQuery($this->db, (string) ($this->tables['employees'] ?? ''));
+        return $this->made[__FUNCTION__];
+    }
+
+    /** The most people away on one day, and closed days (3.31.226). */
+    public function leaveLimits(): LimitService
+    {
+        if (!isset($this->made[__FUNCTION__])) {
+            if (!$this->limitPorts) throw new \LogicException('Leave limits: no ports were given');
+            $this->made[__FUNCTION__] = new LimitService($this->leaveLimitStore(), $this->leaveAway(), $this->limitPorts, $this->audit);
         }
         return $this->made[__FUNCTION__];
     }

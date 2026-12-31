@@ -118,9 +118,13 @@ ews_leave_balance_save
 ews_leave_cancel
 ews_leave_cancel_respond
 ews_leave_day_restore
+ews_leave_days
 ews_leave_file_add
 ews_leave_file_remove
 ews_leave_holiday_restore
+ews_leave_limit_delete
+ews_leave_limit_save
+ews_leave_limits_rows
 ews_leave_return_record
 ews_leave_type_save
 ews_messages_reset

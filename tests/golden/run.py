@@ -16,7 +16,7 @@ import difflib, json, math, os, re, shlex, subprocess, sys, time, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 TESTS = os.path.dirname(HERE)
 sys.path.insert(0, TESTS)
-from e2e_support import Session, check as _check, results  # noqa: E402
+from e2e_support import Session, check as _check, results, site_day  # noqa: E402
 
 FAILED = []
 
@@ -56,6 +56,8 @@ if not re.match(r'^https?://(127\.0\.0\.1|localhost)(:\d+)?/?$', SITE):
 if not os.path.islink(LINK):
     sys.exit('the plugin folder must be a link (%s): the harness points it at each side' % LINK)
 ORIGINAL = os.readlink(LINK)
+# Some actions are "20 minutes ago" and "5 minutes ago": just after midnight both are 00:00, and the two sides differ by the minute they ran in.
+site_day(900, '00:21')
 SNAP = os.path.join(S, 'golden-snapshot.json')
 server = None
 

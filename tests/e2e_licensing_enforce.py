@@ -383,7 +383,36 @@ check('employee journey: on while the plan has it', js(JR_ON) is True)
 hq_says(mode='full', status='active', features={'tasks': True, 'journey': False})
 check('...off when the plan does not', js(JR_ON) is False)
 php(JR_BACK)
+# Leave limits and closed days (3.32.8): the plan's lock counts, the stored choice stays, and the leave form asks nothing while new requests are paused.
+ll_before = js("echo wp_json_encode([get_option('ews_feature_leave_limits',null),(bool)$wpdb->get_var(\"SHOW TABLES LIKE '{$p}ews_leave_limits'\")]);")
+LL_BACK = (("delete_option('ews_feature_leave_limits');" if ll_before[0] is None else "update_option('ews_feature_leave_limits',%s,true);" % json.dumps(ll_before[0]))
+           + ('' if ll_before[1] else "$wpdb->query(\"DROP TABLE IF EXISTS {$p}ews_leave_limits\");"))
+atexit.register(lambda: php("delete_option('ews_e2e_hq_enforce');" + LL_BACK))   # a locked feature keeps its stored value
+php("(new WorkforceOne\\Leave\\Data\\WordPressLeaveLimitStore($wpdb))->ensureSchema(); update_option('ews_feature_leave_limits',1,true);")
+LL_ON = ("$o=new EWS_Manager_V31_1();$f=function($n,...$a)use($o){$m=new ReflectionMethod($o,$n);$m->setAccessible(true);return $m->invoke($o,...$a);};"
+         "echo wp_json_encode([$f('leave_limits_on'),$f('leave_limits_features_validate',['leave_limits_present'=>'1']),(int)$wpdb->get_var(\"SELECT option_value FROM {$wpdb->options} WHERE option_name='ews_feature_leave_limits'\")]);")
+
+
+def ll_form():
+    """[the leave form is there, it asks about the chosen days]"""
+    p = emp.req('/app/?ews_view=vacation')[1]
+    return ['id="ews-vac-type"' in p, 'data-ll ' in p]
+
+
+hq_says(mode='full', status='active', features={'tasks': True, 'leave_limits': True})
+got = [js(LL_ON), ll_form()]
+check('leave limits: on while the plan has them, and the leave form asks about the days', got == [[True, False, 1], [True, True]], got)
+hq_says(mode='full', status='active', features={'tasks': True, 'leave_limits': False})
+got = [js(LL_ON), ll_form()]
+check('...off when the plan does not; saving Features does not touch the stored choice', got == [[False, None, 1], [True, False]], got)
 hq_says(mode='limited', status='past_due')
+got = [js(LL_ON)[0], ll_form()]
+check('...limited: still on, and the form asks nothing', got == [True, [True, False]], got)
+for who, a in ((emp, 'ews_leave_days'), (emp, 'ews_vacation_request_create'), (adm, 'ews_leave_limit_save'), (adm, 'ews_leave_limits_rows'), (adm, 'ews_leave_limit_delete'), (adm, 'ews_admin_leave_record'), (adm, 'ews_vacation_request_respond')):
+    check('...limited: %s is refused' % a, gate(who, a) == 'refused')
+st, page, _ = adm.req('/wp-admin/admin.php?page=ews31-leaves&tab=limits')
+check('...limited: the limits and closed days open to read', st == 200 and 'ews-ll' in page, st)
+php(LL_BACK)
 php("delete_option('ews_announce_drafts_paused'); do_action('ews_privacy_cleanup');")
 check('...limited: no draft is deleted, and the week starts again after it', js("echo (int)get_option('ews_announce_drafts_paused');") > 0 or not js("echo wp_json_encode((bool)$wpdb->get_var(\"SHOW TABLES LIKE '{$wpdb->prefix}ews_announcements'\"));"))
 php("delete_option('ews_announce_drafts_paused');")

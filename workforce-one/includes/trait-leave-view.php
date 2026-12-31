@@ -92,13 +92,14 @@ trait EWS_Leave_View_Trait {
         wp_enqueue_script('workforce-one-leave');
         wp_enqueue_style('workforce-one-leave-page');
         // Leave attachments (3.31.174): the files of the requests this person decides, and the field's assets; nothing while off.
-        $approvals=$this->leave_view_office_minimum($this->leave_view_manager_rows('leave',"r.status='Pending'"));
+        $approvals=$this->leave_limit_rows($this->leave_view_office_minimum($this->leave_view_manager_rows('leave',"r.status='Pending'")));
+        $this->leave_limits_assets();   // the most people away (3.31.226): only while on
         if($this->leave_files_on()){
             $this->leave_files_assets();
             if($approvals)foreach($approvals['rows'] as $r)$r->files=$this->leave_files_for_card($r);
         }
         return $this->render_template('app/leave',[
-            'emp'=>$emp,'today'=>$today,'types'=>$types,'mine'=>$mine,'has_more'=>$has_more,'show_all'=>$show_all,'sub_q'=>$emp?$this->substitute_leave_question($emp):null,
+            'emp'=>$emp,'today'=>$today,'types'=>$types,'ll_field'=>$emp?$this->leave_limits_field():null,'mine'=>$mine,'has_more'=>$has_more,'show_all'=>$show_all,'sub_q'=>$emp?$this->substitute_leave_question($emp):null,
             'all_url'=>add_query_arg('leave_history','all',remove_query_arg('leave_history',$this->app_view_url('vacation'))),
             'recent_url'=>remove_query_arg('leave_history',$this->app_view_url('vacation')),
             'request_url'=>$this->app_view_url('vacation'),

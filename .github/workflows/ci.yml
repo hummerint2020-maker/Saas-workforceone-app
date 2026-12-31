@@ -277,6 +277,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_hosting_scripts.py "$S"
       - name: Roles & Permissions on a hosted company site (the lockdown installed; the company's change takes effect, nothing else in the roles or the locked settings can be written; a refused change is not "saved"; 3.32.2)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_lockdown_roles.py "$S"
+      - name: Leave limits and closed days (off by default; a full day stops a request and names nobody; HR is asked; the approver's block; six people and one last place; a lost connection; a missing table)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_limit.py "$S"
       - name: App frame, navigation and login (employee app)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_layout.py "$S"
       - name: Appearance (theme) and the app frame's phone bar
@@ -450,6 +452,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
+          # WordPress's own admin pages show avatars from there: when it answered slowly, a page's load event waited 30 seconds and the suite stopped.
+          echo '127.0.0.1 secure.gravatar.com' | sudo tee -a /etc/hosts
       - name: Browser smoke test (JavaScript errors on every view)
         run: node tests/browser_smoke.js
       - name: Installable app in Chromium (service worker, cache, manifest, splash)
@@ -498,6 +502,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" S="$S" node tests/occasions_browser.js
       - name: Change the leave in a browser (the day back at work or all of it, what the leave becomes, a phone)
         run: WP_CLI="wp --path=$WP" node tests/leave_change_browser.js
+      - name: Leave limits in a browser (the chosen days, the suggested days, a late answer, no internet, no JavaScript, the approver's block, Arabic, a small phone)
+        run: WP_CLI="wp --path=$WP" node tests/leave_limit_browser.js
       - name: Login page in a browser (an empty form comes back to the app; the sign-in helpers, off by default)
         run: WP_CLI="wp --path=$WP" node tests/login_assist_browser.js
       - name: Skeleton loading in a browser (off changes nothing; a slow page shows the next screen's outline, a phone, reduced motion)
@@ -519,6 +525,9 @@ jobs:
         run: WP_CLI="wp --path=$WP" node tests/profile_photo_browser.js
       - name: WhatsApp card in a browser (number sent in the background, in place; one Leave line; readable buttons)
         run: WP_CLI="wp --path=$WP" node tests/whatsapp_browser.js
+      # Last of the suites on this site: thousands of saves move the ids of every table on.
+      - name: A leave is saved whole or not at all (a fault at every statement of every way of saving one; limits off and on, files, approvals; over HTTP)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_atomic.py "$S"
       - name: Arabic (RTL) pass
         run: |
           wp language core install ar --path="$WP"
@@ -558,6 +567,67 @@ jobs:
         run: |
           grep -i "workforce-one\|PHP Fatal" "$WP/wp-content/debug.log" | tail -100 || echo "no plugin entries"
           tail -50 "$S/server.log" || true
+
+  oldest:
+    # WholeSave stands on how WordPress's database class connects again (3.31.227): the same tests on the oldest versions the plugin supports.
+    name: Oldest WordPress and PHP (a leave is saved whole)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      WP: /tmp/wordpress
+      S: /tmp/wf-e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          extensions: mysqli, gd, openssl
+          coverage: none
+          tools: wp-cli:2.12.0   # pinned: WP-CLI 3.0 (2026-12-01) turned the golden harness's redirects into empty ones
+      # setup-php's wp-cli tool is not always installed (or not the pinned version); fall back to the official 2.12.0 phar.
+      - name: Install WP-CLI
+        run: |
+          if ! wp --version 2>/dev/null | grep -q '^WP-CLI 2\.12\.'; then
+            curl -fsSL --retry 3 -o /tmp/wp-cli.phar https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar
+            sudo install -m 0755 /tmp/wp-cli.phar /usr/local/bin/wp
+          fi
+          wp --version
+          wp --version | grep -q '^WP-CLI 2\.12\.' || { echo 'Expected WP-CLI 2.12 (pinned)'; exit 1; }
+      - name: Install WordPress
+        run: |
+          mkdir -p "$S"
+          wp core download --version=6.2 --path="$WP" --quiet
+          wp config create --path="$WP" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1 --skip-check
+          wp config set --path="$WP" WP_DEBUG true --raw
+          wp config set --path="$WP" WP_DEBUG_LOG true --raw
+          wp config set --path="$WP" WP_DEBUG_DISPLAY false --raw
+          wp config set --path="$WP" DISABLE_WP_CRON true --raw
+          # Native API over HTTP for the test server only; a request sending X-E2E-Require-Https gets the production HTTPS rule.
+          wp config set --path="$WP" WORKFORCE_ONE_API_ALLOW_HTTP "empty(\$_SERVER['HTTP_X_E2E_REQUIRE_HTTPS'])" --raw
+          wp core install --path="$WP" --url=http://127.0.0.1:8080 --title=CI --admin_user=admin --admin_password=admin --admin_email=ci@example.com --skip-email
+          wp rewrite structure '/%postname%/' --path="$WP"
+          ln -s "$GITHUB_WORKSPACE/workforce-one" "$WP/wp-content/plugins/workforce-one"
+      - name: Activate plugin (schema install on MySQL)
+        run: |
+          wp plugin activate workforce-one --path="$WP"
+          test "$(wp option get ews_schema_version --path="$WP")" = "$(grep -oP "ews_schema_target\(\)\{ return '\K[0-9.]+" workforce-one/includes/trait-schema.php)"
+          wp eval 'global $wpdb; $n=count($wpdb->get_col("SHOW TABLES LIKE \"{$wpdb->prefix}ews\\_%\"")); echo "ews tables: $n\n"; if($n<37) exit(1);' --path="$WP"
+      - name: Seed test data
+        run: wp eval-file tests/e2e_setup.php --path="$WP"
+      - name: Start PHP server
+        run: |
+          php -S 127.0.0.1:8080 -t "$WP" tests/router.php > "$S/server.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
+      - name: A leave is saved whole or not at all
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_atomic.py "$S"
 
   golden:
     name: Golden (old and new code, same pages and writes)
