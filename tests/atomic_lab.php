@@ -81,6 +81,7 @@ final class Lab
         wp_set_current_user(0);
         global $wpdb;
         if ($this->settings) $this->side->query("UPDATE {$wpdb->options} SET autoload='no' WHERE option_name LIKE 'ews\\_%' AND autoload<>'no'");
+        $this->side->query("UPDATE {$wpdb->options} SET autoload='no' WHERE option_name IN ('timezone_string','gmt_offset') AND autoload<>'no'");   // the clock too is a read that can be lost; some tests leave it so
         wp_cache_flush();
         wp_load_alloptions();
         if ($this->users) cache_users($this->users);

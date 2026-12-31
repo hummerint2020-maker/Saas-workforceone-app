@@ -154,8 +154,8 @@ try {
             $L->scenario($y . 'withdraw a cancellation', $asked, function ($id) use ($L, $as, $E) { return function () use ($L, $as, $E, $id) { $as('emp'); return $L->call('leave_cancel_withdraw', $id, $E['emp']); }; });
             if ($return) $L->scenario($y . 'HR records back at work', $asked, function ($id) use ($L, $as, $emp, $D) {
                 return function () use ($L, $as, $emp, $D, $id) {
-                    $as('admin'); $s = $L->call('services')->leaveReturns(); [$v, $e] = $L->aside(function () use ($s, $L, $id, $D, $emp) { return [$s->preview($L->call('leave_request_row', $id), $D(2)), $emp()]; });
-                    return $s->recordReturn($id, $e, $D(2), 'back', current_time('mysql'), (string) $v['effective'], (int) $v['days'])['result'];
+                    $as('admin'); $on = $L->call('services')->wholeSave()->connection(); $s = $L->call('services')->leaveReturns(); [$v, $e] = $L->aside(function () use ($s, $L, $id, $D, $emp) { return [$s->preview($L->call('leave_request_row', $id), $D(2)), $emp()]; });
+                    return $s->recordReturn($id, $e, $D(2), 'back', current_time('mysql'), (string) $v['effective'], (int) $v['days'], $on)['result'];
                 };
             });
         }

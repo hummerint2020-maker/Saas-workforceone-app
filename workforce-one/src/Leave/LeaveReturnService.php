@@ -390,19 +390,20 @@ final class LeaveReturnService
      * transaction. A change still waiting is closed first; the days from then on go back.
      * @return array{result:true|string,outcome:?string,applied:?array,closed_round:bool}
      */
-    public function recordReturn(int $id, object $emp, string $back, string $reason, string $now, string $expFrom, int $expDays): array
+    public function recordReturn(int $id, object $emp, string $back, string $reason, string $now, string $expFrom, int $expDays, ?object $on = null): array
     {
+        $on = $on ?? $this->save->connection();   // the employee's lock is taken on this one too
         $applied = null;
         $outcome = null;
         $closedRound = false;
-        $result = $this->site->withEmployeeLock((int) $emp->id, function () use ($id, $emp, $back, $reason, $now, $expFrom, $expDays, &$applied, &$outcome, &$closedRound) {
+        $result = $this->site->withEmployeeLock((int) $emp->id, function () use ($id, $emp, $back, $reason, $now, $expFrom, $expDays, $on, &$applied, &$outcome, &$closedRound) {
             return $this->save->run(function () use ($id, $emp, $back, $reason, $now, $expFrom, $expDays, &$applied, &$outcome, &$closedRound) {
                 $this->save->about('leave_request', $id);
                 $res = $this->recordLocked($id, $emp, $back, $reason, $now, $expFrom, $expDays, $closedRound);
                 $outcome = $res['outcome'];   // both kept even when the commit fails, as before
                 $applied = $res['applied'];
                 return $res['result'];
-            }, null, $this->save->connection());
+            }, null, $on);
         });
         return ['result' => $result === true ? true : (string) $result, 'outcome' => $outcome, 'applied' => $applied, 'closed_round' => $closedRound];
     }

@@ -231,6 +231,7 @@ trait EWS_Leave_Admin_Trait {
         $back=sanitize_text_field(wp_unslash($_POST['back_on']??''));
         $reason=trim(sanitize_textarea_field(wp_unslash($_POST['reason']??'')));
         $exp_from=sanitize_text_field(wp_unslash($_POST['expect_from']??''));$exp_days=absint($_POST['expect_days']??0);
+        $on=$this->services()->wholeSave()->connection();   // what is read from here on is saved on this connection, or not at all (3.31.231)
         $r=$this->leave_request_row($id);
         if(!$r)wp_die('Leave request not found.');
         $again=['tab'=>'return','lr_emp'=>(int)$r->employee_id,'lr_leave'=>$id,'lr_back'=>$back,'lr_reason'=>rawurlencode($reason)];
@@ -241,7 +242,7 @@ trait EWS_Leave_Admin_Trait {
         $emp=$this->people_employee((int)$r->employee_id);
         if(!$emp)wp_die('Employee not found.');
         // The return, under the employee's lock and in its own transaction (LeaveReturnService, 3.31.164).
-        $o=$this->services()->leaveReturns()->recordReturn($id,$emp,$back,$reason,current_time('mysql'),$exp_from,$exp_days);
+        $o=$this->services()->leaveReturns()->recordReturn($id,$emp,$back,$reason,current_time('mysql'),$exp_from,$exp_days,$on);
         if($o['outcome']!==null)$this->leave_cancel_outcome=$o['outcome'];   // kept as before, also when it failed
         if($o['applied']!==null)$this->leave_return_applied=$o['applied'];
         if($o['result']!==true)$this->leave_admin_redirect($again+['lr_error'=>(string)$o['result']]);
