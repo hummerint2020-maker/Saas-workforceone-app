@@ -211,7 +211,9 @@ check('a manager with no employee record keeps their access', codes(free) == [20
 archive('aahr')
 out = php("""$u=new WP_User(%d);$u->add_role('editor');echo wp_json_encode([user_can($u,'edit_others_posts'),user_can($u,'ews_manage_employees'),user_can($u,'ews_view_people')]);""" % P['aahr']['user'])
 check('what other plugins and WordPress let them do is not touched', json.loads(out.splitlines()[-1]) == [True, False, False], out)
-php("""delete_option('ews_approval_settings');update_option('ews_feature_advances',0);""")
+# The people of this test go: a second administrator would be told of things by the tests after this one.
+php("""delete_option('ews_approval_settings');update_option('ews_feature_advances',0);require_once ABSPATH.'wp-admin/includes/user.php';
+    foreach(['aamgr','aahr','aafin','aaboss','aafree','aapay'] as $login){if($u=username_exists($login))wp_delete_user($u);$wpdb->delete($p.'ews_employees',['domain_name'=>$login]);}""")
 
 print(f'{sum(results)} / {len(results)}')
 sys.exit(0 if all(results) else 1)
