@@ -294,6 +294,9 @@ archived-access.md, money-atomic.md, own-records.md. All always on, no switch an
   are kept: a closed subscription's page before "Your access has ended" (`app_forced_view()`); Reset Day asks for one's own record, then for the subscription; two
   new methods beside each other in `ManualRecordService`.
 - No upgrade: `ews_schema_target()` stays 3.31.225.
+- **One more read per notification** once somebody who left is marked (is the person it goes to still here?), as in the main version. Golden compares this release with one
+  from before the marks, so both of its sides start with nobody marked (`tests/golden/snapshot.php`), as in 3.31.230's own comparison; the marks themselves are held by
+  `tests/e2e_archived_access.py`.
 
 ## Open for the owner (3.32.9)
 

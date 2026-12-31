@@ -16,6 +16,9 @@ if ($mode === 'save') {
     // The seeds made people who have left: marked now, so neither side has them to mark on its first request.
     (new EWS_Manager_V31_1())->access_marks_sync();
     $marked = array_map('intval', (array) $wpdb->get_col($wpdb->prepare("SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key=%s AND meta_value LIKE %s", $wpdb->get_blog_prefix() . 'capabilities', '%ews_access_ended%')));
+    // A base from before the marks (the SaaS version's 3.32.8): both sides start with nobody marked, as when 3.31.230 itself was compared. Else the new side alone
+    // asks one more question at each notification, and 58 traces would have to be excused instead of compared.
+    if (!is_file(getenv('GOLDEN_BASE') . '/src/People/AccountAccess.php')) $marked = [];
     $out = ['marked' => $marked, 'tables' => [], 'options' => $wpdb->get_results("SELECT option_name,option_value,autoload FROM {$wpdb->options} WHERE $optWhere ORDER BY option_name", ARRAY_A)];
     foreach ($tables as $t) $out['tables'][substr($t, strlen($wpdb->prefix))] = $wpdb->get_results("SELECT * FROM `$t`", ARRAY_A);
     file_put_contents($file, wp_json_encode($out));
