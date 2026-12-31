@@ -12,7 +12,7 @@
  * @var string $error      message ('' = none)
  * @var array{removed:int,check:int,later:list<string>} $carried  after reopening: adjustments of its corrections taken back, corrections to check by hand, and the later months (names)
  * @var array{type:string,text:string}|null $moved  what "Move to the end" of an advance instalment said
- * @var array{at:string,tables:list<string>}|null $remade  an open month from before tables were lost and made again, empty: its figures may not be complete
+ * @var array{at:string,tables:list<string>}|null $remade  a month from before tables were lost and made again, empty: its figures may not be complete, or not be once it is reopened
  * @var array<int,object> $no_last_day  archived employees with no last working day who signed in this month (not paid)
  * @var array{employee:object,pay:?array<string,mixed>}|null $detail
  * @var array<int,array{employee:object,pay:?array<string,mixed>}> $people
@@ -39,8 +39,8 @@ $month_label = gmdate('F Y', strtotime($month . '-01'));
 $tabs = ['month' => 'Monthly Payroll', 'salaries' => 'Salaries', 'rules' => 'Rules'];
 $num = static function ($v) { return rtrim(rtrim(number_format((float) $v, 4, '.', ''), '0'), '.'); };
 // A salary advance instalment (3.31.109): from the request, not removed here; it can move to after the last one.
-$instalment_move = static function ($id) {
-    echo ' <form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="ews-pay-inline" data-ews-confirm="Move this instalment to after the last one?"><input type="hidden" name="action" value="ews_advance_move"><input type="hidden" name="instalment_id" value="' . (int) $id . '">';
+$instalment_move = static function ($id) use ($month) {
+    echo ' <form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="ews-pay-inline" data-ews-confirm="Move this instalment to after the last one?"><input type="hidden" name="action" value="ews_advance_move"><input type="hidden" name="instalment_id" value="' . (int) $id . '"><input type="hidden" name="instalment_month" value="' . esc_attr($month) . '">';
     wp_nonce_field('ews_advance_move_' . (int) $id, '_wpnonce', true, true);
     echo '<button class="button-link">Move to the end</button></form>';
 };
@@ -67,7 +67,7 @@ $adjust_remove = static function ($id) {
     <?php if ($carried['check']): ?><p data-carried-check><strong>Check <?php echo (int) $carried['check']; ?> attendance correction<?php echo $carried['check'] === 1 ? '' : 's'; ?> of this month:</strong> the difference was not carried by the plugin, or somebody changed it by hand. If it was added to a later month, remove it there. The Audit Log says which.</p><?php endif; ?></div><?php endif; ?>
 <?php if ($moved): ?><div class="notice notice-<?php echo esc_attr($moved['type']); ?> is-dismissible" data-instalment-notice><p><?php echo esc_html($moved['text']); ?></p></div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="notice notice-error"><p><?php echo esc_html($error); ?><?php if ($carried['later']): ?> <strong>Closed: <?php echo esc_html(implode(', ', $carried['later'])); ?>.</strong><?php endif; ?></p></div><?php endif; ?>
-<?php if ($remade): ?><div class="notice notice-error" data-tables-remade-month><p><strong>The figures of <?php echo esc_html($month_label); ?> may not be complete.</strong> Tables of this site's records were missing from the database on <?php echo esc_html($remade['at']); ?> and were made again, empty: <?php echo esc_html(implode(', ', $remade['tables'])); ?>. Restore them from a backup, or check every figure, before you close this month.</p></div><?php endif; ?>
+<?php if ($remade): ?><div class="notice notice-error" data-tables-remade-month><p><strong>The figures of <?php echo esc_html($month_label); ?> <?php echo $run ? 'are kept in its payslips. Do not reopen it.' : 'may not be complete.'; ?></strong> Tables of this site's records were missing from the database on <?php echo esc_html($remade['at']); ?> and were made again, empty: <?php echo esc_html(implode(', ', $remade['tables'])); ?>. <?php echo $run ? 'Until they are restored from a backup, a reopened month would be worked out without them.' : 'Restore them from a backup, or check every figure, before you close this month.'; ?></p></div><?php endif; ?>
 <?php if (!empty($no_last_day)): ?><div class="notice notice-warning" data-no-last-day><p><strong>Archived without a last working day:</strong> <?php echo esc_html(implode(', ', array_map(static function ($e) { return $e->name; }, $no_last_day))); ?>. They signed in this month but are not paid until their last working day is set in <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-employees')); ?>">Employees</a> (Inactive → Last working day).</p></div><?php endif; ?>
 
 <?php if ($tab === 'month' && $run): ?>

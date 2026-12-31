@@ -92,12 +92,18 @@ out = json.loads(php(CALL + """
     add_filter('query',function($q)use(&$asked,$p){if(preg_match_all('/ews_[a-z_]+/',str_replace('\\\\','',$q),$m))foreach($m[0] as $t)$asked[$t]=1;return $q;});
     $try=function()use($f,$wpdb,$p,&$asked){ wp_cache_flush(); $asked=[]; $r=$f('payroll_close_locked','%s'); $a=$asked; $n=(int)$wpdb->get_var("SELECT COUNT(*) FROM {$p}ews_payroll_runs"); $net=$wpdb->get_var("SELECT net FROM {$p}ews_payslips"); %s return [isset($r['run_id'])?'closed':$r['error'],$n,$net,$a]; };
     $good=$try(); $res=[]; foreach(\\WorkforceOne\\Support\\SchemaCheck::MONEY as $t){ $wpdb->query("RENAME TABLE {$p}$t TO {$p}aside_$t"); $r=$try(); $wpdb->query("RENAME TABLE {$p}aside_$t TO {$p}$t"); $res[$t]=[$r[0],$r[1],isset($good[3][$t])]; }
-    $again=$try(); update_option('ews_feature_overtime',0,false); $wpdb->query("RENAME TABLE {$p}ews_overtime_requests TO {$p}aside_ews_overtime_requests"); $off=$try(); $wpdb->query("RENAME TABLE {$p}aside_ews_overtime_requests TO {$p}ews_overtime_requests");
+    $f('payroll_close_locked','%s'); $runs=$wpdb->get_results("SELECT * FROM {$p}ews_payroll_runs",ARRAY_A); $slips=$wpdb->get_results("SELECT * FROM {$p}ews_payslips",ARRAY_A); $open=[];
+    foreach(\\WorkforceOne\\Support\\SchemaCheck::MONEY as $t){ if($t==='ews_payslips')continue; wp_cache_flush(); $wpdb->query("RENAME TABLE {$p}$t TO {$p}aside_$t"); $r=$f('payroll_reopen_locked','%s'); $wpdb->query("RENAME TABLE {$p}aside_$t TO {$p}$t");
+        $open[$t]=[$r['error']??'reopened',$wpdb->get_results("SELECT * FROM {$p}ews_payroll_runs",ARRAY_A)===$runs&&$wpdb->get_results("SELECT * FROM {$p}ews_payslips",ARRAY_A)===$slips]; if(empty($r['error']))$f('payroll_close_locked','%s'); }
+    %s $again=$try(); update_option('ews_feature_overtime',0,false); $wpdb->query("RENAME TABLE {$p}ews_overtime_requests TO {$p}aside_ews_overtime_requests"); $off=$try(); $wpdb->query("RENAME TABLE {$p}aside_ews_overtime_requests TO {$p}ews_overtime_requests");
     $had=$wpdb->get_var("SHOW TABLES LIKE '{$p}ews_journeys'"); if($had)$wpdb->query("RENAME TABLE {$p}ews_journeys TO {$p}aside_ews_journeys"); $made=get_option('ews_journey_made',null); $j=[]; foreach([0,1] as $m){update_option('ews_journey_made',$m,true);$j[]=$try()[0];} if($made===null)delete_option('ews_journey_made');else update_option('ews_journey_made',$made,true); if($had)$wpdb->query("RENAME TABLE {$p}aside_ews_journeys TO {$p}ews_journeys");
-    echo wp_json_encode(['good'=>$good[0],'res'=>$res,'again'=>[$again[0],$again[2]],'off'=>$off[0],'journeys'=>$j,'audit'=>$wpdb->get_col("SELECT details FROM {$p}ews_audit_log WHERE action='table_gone'")]);""" % (MONTH, CLEAR)).splitlines()[-1])
+    echo wp_json_encode(['open'=>$open,'good'=>$good[0],'res'=>$res,'again'=>[$again[0],$again[2]],'off'=>$off[0],'journeys'=>$j,'audit'=>$wpdb->get_col("SELECT details FROM {$p}ews_audit_log WHERE action='table_gone'")]);""" % (MONTH, CLEAR, MONTH, MONTH, MONTH, CLEAR)).splitlines()[-1])
+NOT_READ = ['ews_attendance_corrections']   # an approved one has changed the sign-ins already; closing does not ask for it, reopening does
 read = {t: r for t, r in out['res'].items() if r[2]}
 wrong = {t: r for t, r in read.items() if r[0] != ('save' if t == 'ews_payslips' else 'gone') or r[1]}
-check('any table of the figures that is gone: the month is not closed, and it is not "try again" (%d tables)' % len(read), out['good'] == 'closed' and len(read) >= 14 and not wrong, (wrong, out['res']))
+check('any table of the figures that is gone: the month is not closed, and it is not "try again" (%d tables)' % len(read), out['good'] == 'closed' and sorted(set(out['res']) - set(read)) == NOT_READ and not wrong, (wrong, sorted(set(out['res']) - set(read))))
+kept = {t: r for t, r in out['open'].items() if r != ['gone', True]}
+check('...a closed month is not reopened either: its payslips are the only right figures left', len(out['open']) == 18 and not kept, kept)
 check('...the Audit Log names it, whichever it is', len(out['audit']) >= 13 and all('is missing from the database' in a for a in out['audit']), out['audit'][:2])
 check('...with all of them back, it closes with the right net', out['again'][0] == 'closed' and abs(float(out['again'][1]) - NET) < 0.001, out['again'])
 check('the table of a feature that is off is not needed', out['off'] == 'closed', out['off'])

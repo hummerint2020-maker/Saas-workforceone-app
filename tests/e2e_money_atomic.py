@@ -126,6 +126,13 @@ r = json.loads(php(CALL + "$was=$f('payroll_rules');" + RACE % "mysqli_query($wp
                    + "$x=$f('ews_with_lock','payroll',function()use($f){return $f('payroll_close_locked','%s');});$d=json_decode($wpdb->get_var(\"SELECT data FROM {$p}ews_payslips\"),true);$f('payroll_reopen_locked','%s');echo json_encode([$was['day_divisor'],isset($x['run_id']),$d['rules']['day_divisor'],$d['rules']['day_base']]);" % (MONTH, MONTH)))
 check('a month closed after new rules were saved while it waited is closed on the new ones', r == [26, True, 20, 'basic'], r)
 qs = adm.post('ews_payroll_rules_save', **{**f, **RULES, 'day_divisor': 26})[1]
+# A's save loses its connection; B, who waited for the lock, saves before A is back: B's rules stay
+r = json.loads(php(CALL + "$n=$f('payroll_rules');$mine=['day_divisor'=>21,'currency'=>'USD']+$n;$on=$f('services')->wholeSave()->connection();"
+                   "add_filter('query',function($s)use($wpdb){static $n=0;if(strpos($s,\"'ews_payroll_currency', 'USD'\")!==false||strpos($s,\"'USD'\")!==false){if(!$n++){$b=mysqli_connect(DB_HOST,DB_USER,DB_PASSWORD,DB_NAME);@mysqli_query($wpdb->dbh,'KILL '.mysqli_thread_id($wpdb->dbh));usleep(200000);"
+                   "$b->query(\"UPDATE {$wpdb->options} SET option_value='29' WHERE option_name='ews_payroll_day_divisor'\");$b->query(\"UPDATE {$wpdb->options} SET option_value='basic' WHERE option_name='ews_payroll_day_base'\");}}return $s;});"
+                   "$e=$f('ews_with_lock','payroll',function()use($f,$mine,$on){return $f('payroll_rules_write',$mine,$on);},'busy',20);$f('payroll_rules_forget');$now=$f('payroll_rules');echo json_encode([$e,$now['day_divisor'],$now['day_base'],$now['currency']]);"))
+check('a save of the rules that was lost does not undo what somebody else saved meanwhile', r == ['not_saved', 29, 'basic', 'EGP'], r)
+qs = adm.post('ews_payroll_rules_save', **{**f, **RULES, 'day_divisor': 26})[1]
 engine = php("echo $wpdb->get_var(\"SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='{$wpdb->options}'\");")
 php("$wpdb->query(\"ALTER TABLE {$wpdb->options} ENGINE=MyISAM\");")
 was = world()
@@ -133,6 +140,10 @@ php("update_option('ews_e2e_jr',['error'=>\"= 'ews_payroll_overtime_rate_off'\"]
 qs = adm.post('ews_payroll_rules_save', **{**f, **RULES, 'day_divisor': 21, 'overtime_rate_off': 3})[1]
 cut('')
 check('settings kept in a table without transactions: one refused, and the ones before it are put back', qs.get('payroll_error') == 'not_saved' and world() == was, qs)
+cut("= 'ews_payroll_overtime_rate_off'")
+qs = adm.post('ews_payroll_rules_save', **{**f, **RULES, 'day_divisor': 21, 'overtime_rate_off': 3})[1]
+cut('')
+check('...the same when the connection is lost there', qs.get('payroll_error') == 'not_saved' and world() == was, qs)
 php("$wpdb->query(\"ALTER TABLE {$wpdb->options} ENGINE=%s\");" % engine)
 
 # ------------------------------------------------------------------ two instalments moved at the same moment, with one move allowed
@@ -143,9 +154,13 @@ MOVE = """%s update_option('ews_advance_settings',['max_moves'=>%d]+(array)get_o
     $_POST=$_REQUEST=['instalment_id'=>$ids[0],'_wpnonce'=>wp_create_nonce('ews_advance_move_'.$ids[0])]; $o->advance_move();"""
 
 
-def move(limit, meanwhile):
+def move(limit, meanwhile, then=''):
     race = RACE.replace('use($wpdb)', 'use($wpdb,$p,$ids)') % ("mysqli_query($wpdb->dbh,\"UPDATE {$p}ews_advance_instalments SET %s\");" % meanwhile) if meanwhile else ''
-    r = json.loads(php(MOVE % (CALL, limit, E, E, race)).splitlines()[-1])
+    code = MOVE % (CALL, limit, E, E, race)
+    if then:   # the form as the page had it (its month), sent once more; '' = a page loaded again
+        again = "$wpdb->query(\"UPDATE {$p}ews_advance_instalments SET month='2031-04',moved=1 WHERE id={$ids[0]}\");$_POST['instalment_month']='%s';$o->advance_move();" % then
+        code = code.replace('$o->advance_move();', again)
+    r = json.loads(php(code).splitlines()[-1])
     return r[0].split('page=')[-1].split('&')[-1], r[1], r[2]
 
 
@@ -158,6 +173,15 @@ check('...with two allowed, it goes after that one', r == ('adv_done=moved', [['
 for limit in (1, 0):
     r = move(limit, "month='2031-04',moved=1 WHERE id={$ids[0]}")
     check('the same button pressed twice (limit %d): moved once' % limit, r == ('adv_done=moved', [['2031-04', '1'], ['2031-02', '0'], ['2031-03', '0']], 0), r)
+for limit in (1, 2, 0):
+    r = move(limit, '', then='2031-01')
+    check('...also when the first press had finished (limit %d)' % limit, r == ('adv_done=moved', [['2031-04', '1'], ['2031-02', '0'], ['2031-03', '0']], 0), r)
+r = move(2, '', then='2031-04')
+check('the same instalment moved on purpose a second time, with two allowed: moved, and that is two', r == ('adv_done=moved', [['2031-05', '2'], ['2031-02', '0'], ['2031-03', '0']], 1), r)
+r = move(1, '', then='2031-04')
+check('...with one allowed: refused', r == ('adv_error=moves', [['2031-04', '1'], ['2031-02', '0'], ['2031-03', '0']], 0), r)
+r = move(2, "moved=2 WHERE id={$ids[1]}")
+check('...the limit is of moves in all, whichever instalment', r[0] == 'adv_error=moves' and r[2] == 0, r)
 r = move(1, 'taken_run_id=7 WHERE id={$ids[0]}')
 check('taken by a payslip while it waited: stays', r == ('adv_error=closed', [['2031-01', '0'], ['2031-02', '0'], ['2031-03', '0']], 0), r)
 php("delete_option('ews_advance_settings');")

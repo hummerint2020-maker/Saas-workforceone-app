@@ -10,7 +10,7 @@ Always on.
 - An offline press of an earlier month waits for that month to finish closing; if it closed, the manager gets it.
 - **A table that is gone:** when one of the tables behind pay is missing from the database (a backup restored in part), no month is closed, reopened or exported, no advance is asked for, and the Audit Log names the table. Until now it looked like "nothing recorded". If an update makes such a table again, empty, administrators are told and Payroll says it above the months it concerns.
 - **The payroll rules** are saved together or not at all, and a month that was waiting to close uses the new ones.
-- **The limit of moves of an advance's instalments** holds also when two people press at the same moment; the same button pressed twice moves it once.
+- **The limit of moves of an advance's instalments** counts every move (one instalment moved again and again counted once), and holds also when two people press at the same moment. The same button pressed twice moves it once.
 - "Move to the end" of an instalment, pressed on the Payroll page, says there whether it moved.
 - The Audit Log no longer has the amount that an approved correction carried. Corrections no longer says "carried to NOT CARRIED".
 - Nothing to run after the update, no new table, no switch.

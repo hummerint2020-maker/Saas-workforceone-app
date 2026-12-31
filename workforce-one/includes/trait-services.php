@@ -182,7 +182,7 @@ trait EWS_Services_Trait {
     private function table_gone_audit($table){
         if(get_transient('ews_table_gone')===$table)return;
         set_transient('ews_table_gone',$table,DAY_IN_SECONDS);
-        $this->audit('table_gone','settings',0,'The table '.$table.' is missing from the database, with everything that was in it. Until it is restored from a backup, nothing that needs it is saved: closing or reopening a month, its export, an advance, a correction of a closed month.');
+        $this->audit('table_gone','settings',0,'The table '.$table.' is missing from the database, with everything that was in it. Until it is restored from a backup, nothing that needs it is saved: closing or reopening a month, its export, an advance, a correction of a closed month. With no backup, or on a site that never had it: deleting the option ews_schema_version makes it again, empty.');
     }
 
     /**

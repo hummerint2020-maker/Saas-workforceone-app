@@ -96,7 +96,9 @@ trait EWS_Payroll_Trait {
         if(array_intersect_key((array)wp_load_alloptions(),array_flip($names)))wp_cache_delete('alloptions','options');
         foreach($names as $n)wp_cache_delete($n,'options');
         wp_cache_delete('notoptions','options');
+        global $wpdb;$wpdb->last_error='';
         if(function_exists('wp_prime_option_caches'))wp_prime_option_caches($names);
+        if($wpdb->last_error!=='')wp_cache_delete('notoptions','options');   // refused: WordPress remembers "never saved", with an object cache for every request after this one
     }
 
     /**
@@ -124,8 +126,25 @@ trait EWS_Payroll_Trait {
         },$on);
         $this->payroll_rules_forget();   // update_option() had put the new ones in the cache
         if($saved===true)return '';
-        // Taken back by the database, except where its settings table keeps no transactions (MyISAM): put back here.
         if($this->payroll_rules()==$was)return 'not_saved';
+        // The lock went with a lost connection, so it is taken again: somebody may be saving or closing.
+        return $this->ews_with_lock('payroll',function()use($was,$rules){return $this->payroll_rules_put_back($was,$rules);},'rules_mixed',20);
+    }
+
+    /**
+     * A save of the rules that failed is taken back by the database, except where its settings table keeps no transactions (MyISAM): there it is done here, under the lock.
+     * What is neither from before nor from this save was saved by somebody else meanwhile, and stays. @param array<string,mixed> $was @param array<string,mixed> $rules @return string
+     */
+    private function payroll_rules_put_back(array $was,array $rules){
+        global $wpdb;
+        $this->payroll_rules_forget();
+        $now=$this->payroll_rules();
+        if($wpdb->last_error!=='')return 'rules_mixed';
+        if($now==$was)return 'not_saved';
+        foreach($now as $k=>$v)if($v!=$was[$k] && $v!=$rules[$k])return 'not_saved';
+        $engine=(string)$wpdb->get_var($wpdb->prepare("SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s",$wpdb->options));
+        if($engine==='')return 'rules_mixed';
+        if(!in_array(strtolower($engine),['myisam','aria','memory'],true))return 'not_saved';   // the same reason: this save left nothing here
         foreach($this->payroll_rule_options($was) as $name=>$v)update_option($name,$v,false);
         $this->payroll_rules_forget();
         return $this->payroll_rules()==$was?'not_saved':'rules_mixed';
@@ -247,7 +266,7 @@ trait EWS_Payroll_Trait {
             $vars['run']=$run?['closed_at'=>(string)$run->closed_at,'closed_by'=>(string)(get_userdata((int)$run->closed_by)->display_name??'')]:null;
             $vars['can_close']=!$run&&$month<current_time('Y-m');
             $remade=(array)$this->option('ews_tables_remade');
-            if(!$run && !empty($remade['tables']) && $month<=substr((string)($remade['at']??''),0,7))$vars['remade']=['at'=>(string)$remade['at'],'tables'=>array_map('strval',(array)$remade['tables'])];
+            if(!empty($remade['tables']) && $month<=substr((string)($remade['at']??''),0,7))$vars['remade']=['at'=>(string)$remade['at'],'tables'=>array_map('strval',(array)$remade['tables'])];
             if($reads->failed()){$vars['error']=PayRules::message($reads->gone()!==''?'gone':'unread');$vars['can_close']=false;}
             if($employee&&$people)$vars['detail']=$people[0];
             else $vars['people']=$people;
@@ -501,7 +520,10 @@ trait EWS_Payroll_Trait {
         $reads=$this->services()->completeRead();
         [$run,$carried]=$reads->run(function()use($month){
             $run=$this->payroll_run($month);
-            return [$run,$run?$this->payroll_carried($month):null];
+            if(!$run)return [null,null];
+            // Its payslips are deleted: only when it can be worked out again. With a table of its records gone they are the only right figures left (3.31.231).
+            $this->payroll_month($month,0,true);
+            return [$run,$this->payroll_carried($month)];
         });
         if($reads->failed())return ['error'=>$this->payroll_unread($month,$reads)['error']==='gone'?'gone':'reopen_save'];
         if(!$run)return ['error'=>$this->save_answer($on,'not_closed','reopen_save')];

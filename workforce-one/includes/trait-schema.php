@@ -418,42 +418,66 @@ private function ensure_break_schema(){
         }
 
         /**
-         * Before tables are made: the ones pay is worked out from that this site had and that are gone (3.31.231, docs/tasks/money-atomic.md §13). They are about to be
-         * made again, empty, and nothing would show that a month's figures are not complete any more; so it is written down here first. One query.
-         * @return list<string> without the prefix; [] on a new site
+         * Before tables are made: the ones pay is worked out from that this site had and that are gone (3.31.231, docs/tasks/money-atomic.md §13). Whatever makes them again
+         * makes them empty, and then nothing would show that a month's figures are not complete any more. So they are written down here, and lost_tables_remade()
+         * says afterwards which were made; also when the request that made them never got that far. One query.
+         * @return list<string>|null the ones not there now, without the prefix; null on a new site
          */
-        private static function lost_tables_note(){
+        private static function lost_tables(){
             global $wpdb;
             $had=(string)get_option('ews_schema_version','');
-            if($had==='' || version_compare($had,\WorkforceOne\Support\SchemaCheck::MONEY_SINCE,'<'))return [];
-            $wpdb->last_error='';
-            $there=array_map(function($t)use($wpdb){return strtolower(substr((string)$t,strlen($wpdb->prefix)));},(array)$wpdb->get_col($wpdb->prepare("SHOW TABLES LIKE %s",$wpdb->esc_like($wpdb->prefix.'ews_').'%')));
-            if($wpdb->last_error!=='')return [];   // not read: nobody knows
-            $lost=array_values(array_diff(\WorkforceOne\Support\SchemaCheck::MONEY,$there));
-            if($lost){
-                $before=(array)get_option('ews_tables_remade',[]);
-                update_option('ews_tables_remade',['at'=>current_time('mysql'),'tables'=>array_values(array_unique(array_merge((array)($before['tables']??[]),$lost)))],false);
-            }
-            return $lost;
+            if($had==='' || version_compare($had,\WorkforceOne\Support\SchemaCheck::MONEY_SINCE,'<'))return null;
+            $there=self::tables_there();
+            if($there===null)return null;   // not read: nobody knows
+            $all=\WorkforceOne\Support\SchemaCheck::MONEY;
+            if(get_option('ews_journey_made'))$all=array_merge($all,\WorkforceOne\Support\SchemaCheck::MONEY_MADE);
+            $note=(array)get_option('ews_tables_remade',[]);$before=array_map('strval',(array)($note['lost']??[]));
+            $gone=array_values(array_diff($all,$there));
+            $lost=array_values(array_unique(array_merge($before,$gone)));
+            if($lost!==$before)update_option('ews_tables_remade',array_merge($note,['lost'=>$lost]),false);
+            return $gone;
         }
 
-        /** Once the Audit Log is there for sure. @param list<string> $lost */
-        private static function lost_tables_audit(array $lost){
+        /** @return list<string>|null this site's tables without the prefix; null: not read */
+        private static function tables_there(){
+            global $wpdb;$wpdb->last_error='';
+            $there=array_map(function($t)use($wpdb){return strtolower(substr((string)$t,strlen($wpdb->prefix)));},(array)$wpdb->get_col($wpdb->prepare("SHOW TABLES LIKE %s",$wpdb->esc_like($wpdb->prefix.'ews_').'%')));
+            return $wpdb->last_error===''?$there:null;
+        }
+
+        /**
+         * After it: the ones that are there now were made again, and that is said once. One noted by an earlier request that is there and has rows was restored; one that is
+         * still not there stays noted, as lost. @param list<string>|null $gone lost_tables()
+         */
+        private static function lost_tables_remade(?array $gone){
             global $wpdb;
-            if($lost)$wpdb->insert($wpdb->prefix.'ews_audit_log',['user_id'=>get_current_user_id(),'action'=>'tables_remade','entity'=>'settings','entity_id'=>0,'created_at'=>current_time('mysql'),
-                'details'=>'Tables of this site\'s records were missing from the database and are made again, empty: '.implode(', ',$lost).'. What was in them is not there. Restore them from a backup before a payroll month is closed.']);
+            $note=(array)get_option('ews_tables_remade',[]);$lost=array_map('strval',(array)($note['lost']??[]));
+            $there=$gone!==null&&$lost?self::tables_there():null;
+            if($there===null)return;
+            $made=[];
+            foreach(array_intersect($lost,$there) as $t){
+                if(in_array($t,$gone,true)){$made[]=$t;continue;}
+                $row=$wpdb->get_var($wpdb->prepare("SELECT 1 FROM %i LIMIT 1",$wpdb->prefix.$t));
+                if($wpdb->last_error!=='')return;   // not read: looked at again the next time tables are made
+                if($row===null)$made[]=$t;
+            }
+            $note['lost']=array_values(array_diff($lost,$there));
+            if($made)$note=['at'=>current_time('mysql'),'tables'=>array_values(array_unique(array_merge((array)($note['tables']??[]),$made)))]+$note;
+            if(!$note['lost'])unset($note['lost']);
+            if($note)update_option('ews_tables_remade',$note,false);else delete_option('ews_tables_remade');
+            if($made)$wpdb->insert($wpdb->prefix.'ews_audit_log',['user_id'=>get_current_user_id(),'action'=>'tables_remade','entity'=>'settings','entity_id'=>0,'created_at'=>current_time('mysql'),
+                'details'=>'Tables of this site\'s records were missing from the database and were made again, empty: '.implode(', ',$made).'. What was in them is not there. Restore them from a backup before a payroll month is closed. Once that is done, deleting the option ews_tables_remade ends the warning.']);
         }
 
         /** maybe_upgrade_schema()'s work, run by the request that holds the 'schema' lock. */
         private function upgrade_schema_locked($target){
-            $lost=self::lost_tables_note();
+            $lost=self::lost_tables();
             // The base tables come from activate(). If this runs before activation has
             // created them (e.g. WP-CLI loads the plugin before the activation hook), create
             // them now; otherwise the column upgrades below would be skipped yet marked done.
             global $wpdb;
             if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$this->employees))!==$this->employees)self::activate();
             else self::base_tables();   // indexes added to the base tables reach installed sites (3.31.73)
-            self::lost_tables_audit($lost);
 
             /* Existing schema routines are retained; they now run only once
                when the plugin schema version changes. Each one's database errors are collected
@@ -479,6 +503,7 @@ private function ensure_break_schema(){
             if(get_option('ews_presence_verification',null)===null)update_option('ews_presence_verification',false,false);
             if(method_exists($this,'ensure_presence_schema'))$step('ensure_presence_schema',function(){$this->ensure_presence_schema();});
             $this->repair_stale_location_integrity();
+            self::lost_tables_remade($lost);
             // And what the steps were for is there: the core tables and the columns added to them later.
             foreach(\WorkforceOne\Support\SchemaCheck::missing($this->ews_schema_tables(),$this->ews_schema_columns()) as $m)$failed[]='missing '.$m;
             foreach($this->ews_step_errors as $m)$failed[]=$m;

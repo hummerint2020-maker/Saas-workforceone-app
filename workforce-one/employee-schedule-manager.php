@@ -405,9 +405,9 @@ class EWS_Manager_V31_1 {
 
     static function activate(){
             ob_start();
-            $lost=self::lost_tables_note();   // a plugin switched off and on again after a table was lost (3.31.231)
+            $lost=self::lost_tables();   // a plugin switched off and on again after a table was lost (3.31.231)
             self::base_tables();
-            self::lost_tables_audit($lost);
+            self::lost_tables_remade($lost);
             self::activate_vapid_keys();
             add_option('ews_vapid_subject','mailto:'.get_option('admin_email','admin@example.com'));
 

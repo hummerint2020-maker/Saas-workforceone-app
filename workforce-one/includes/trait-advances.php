@@ -487,19 +487,23 @@ trait EWS_Advances_Trait {
         $stop=function($code)use($back,$on){wp_safe_redirect(add_query_arg('adv_error',$this->save_answer($on,$code),$back));exit;};
         if(!$this->advances_enabled() || !$this->advances_can_pay())$stop('access');
         global $wpdb;$t=$this->advances_tables();
-        [$i,$why,$max]=$this->advance_reads(function()use($wpdb,$t,$iid){
+        // The month the button was pressed on (3.31.231): pressed twice, or on a page from before somebody moved it, it is not moved again. A page from before the update does not send it.
+        $from=sanitize_text_field(wp_unslash($_POST['instalment_month']??''));
+        [$i,$why,$max]=$this->advance_reads(function()use($wpdb,$t,$iid,$from){
             $i=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$t['instalments'],$iid));
             $max=(int)$this->advance_settings()['max_moves'];
             if(!$i)return [null,'access',$max];
             $me=$this->current_employee();
             if($me && (int)$me->id===(int)$i->employee_id)return [$i,'self',$max];
             if((int)$i->taken_run_id>0)return [$i,'closed',$max];
-            return [$i,$max>0 && (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE advance_id=%d AND moved=1",$t['instalments'],(int)$i->advance_id))>=$max?'moves':'',$max];
+            if($from!=='' && $from!==(string)$i->month)return [$i,'moved',$max];
+            return [$i,$max>0 && (int)$wpdb->get_var($wpdb->prepare("SELECT SUM(moved) FROM %i WHERE advance_id=%d",$t['instalments'],(int)$i->advance_id))>=$max?'moves':'',$max];
         },$stop);
-        if($why!=='')$stop($why);
+        if($why!=='' && $why!=='moved')$stop($why);
         // Under the lock of closing a month (3.31.228): one that a payslip has just taken stays where it is. What was looked at above is looked at again here
         // (3.31.231): of two presses at the same moment, the second one counts the move of the first.
-        [$to,$error]=$this->ews_with_lock('payroll',function()use($wpdb,$t,$i,$iid,$save,$on,$max){
+        // The limit is of moves in all: `moved` counts them for each instalment.
+        [$to,$error]=$why==='moved'?['',$this->save_answer($on,'moved')]:$this->ews_with_lock('payroll',function()use($wpdb,$t,$i,$iid,$save,$on,$max){
             $reads=$this->services()->completeRead();
             $all=$reads->run(function()use($wpdb,$t,$i){return (array)$wpdb->get_results($wpdb->prepare("SELECT id,month,moved,taken_run_id FROM %i WHERE advance_id=%d",$t['instalments'],(int)$i->advance_id));});
             $now=null;$moves=0;
@@ -511,9 +515,9 @@ trait EWS_Advances_Trait {
             $to=Advances::after(array_map(function($r){return (string)$r->month;},$all));
             $n=$save->one(function()use($wpdb,$t,$to,$iid,$save,$i){
                 $save->about('salary_advance',(int)$i->advance_id);
-                return $wpdb->query($wpdb->prepare("UPDATE %i SET month=%s,moved=1 WHERE id=%d AND taken_run_id=0",$t['instalments'],$to,$iid));
+                return $wpdb->query($wpdb->prepare("UPDATE %i SET month=%s,moved=LEAST(moved+1,255) WHERE id=%d AND taken_run_id=0",$t['instalments'],$to,$iid));
             },function()use($wpdb,$t,$to,$iid){
-                return $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE id=%d AND month=%s AND moved=1 FOR UPDATE",$t['instalments'],$iid,$to));
+                return $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE id=%d AND month=%s AND moved>0 FOR UPDATE",$t['instalments'],$iid,$to));
             },$on);
             return [$to,$n===$save::FAILED?'save':($n?'':'closed')];
         },['','busy'],20);
