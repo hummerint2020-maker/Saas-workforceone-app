@@ -98,6 +98,15 @@ trait EWS_Permissions_Trait {
     /** Is anyone's account marked on this site? Kept with the version in an option that WordPress has read already, so a site where nobody left asks nothing. */
     private function access_any_marked(){ return $this->option('ews_access_marked')!==EWS_VERSION; }
 
+    /** Somebody's is. It decides who is told of things, never who is let in, so nothing waits for it. */
+    private function access_flag_marked(){
+            if($this->access_any_marked())return;
+            update_option('ews_access_marked',EWS_VERSION.' +',true);
+            if($this->access_any_marked())return;
+            wp_cache_delete('alloptions','options');wp_cache_delete('ews_access_marked','options');   // written by another request already: WordPress then keeps what it had read before
+            if(!$this->access_any_marked())update_option('ews_access_marked',EWS_VERSION.' +',true);
+        }
+
     /** Every account was looked at since the update. */
     private function access_marks_done(){ return in_array($this->option('ews_access_marked'),[EWS_VERSION,EWS_VERSION.' +'],true); }
 
@@ -112,13 +121,17 @@ trait EWS_Permissions_Trait {
             if(!$ids || (is_multisite() && ms_is_switched()) || !$this->access_any_marked())return $ids;
             update_meta_cache('user',$ids);
             $key=$wpdb->get_blog_prefix().'capabilities';
-            return array_values(array_filter($ids,function($id)use($key){$c=get_user_meta($id,$key,true);return !is_array($c) || empty($c[AccountAccess::ENDED]) || $this->account_open($id);}));
+            $known=$this->access_marks_done();   // until everyone who left is marked (or while the database refuses a mark), they are looked up
+            return array_values(array_filter($ids,function($id)use($key,$known){
+                $c=get_user_meta($id,$key,true);
+                if(is_array($c) && !empty($c[AccountAccess::ENDED]))return $this->account_open($id);
+                return $known || $this->services()->people()->userActive($id)!==false || user_can($id,'manage_options');
+            }));
         }
 
     /** Who has this permission and still works here (or never was an employee). @return list<int> */
     private function permission_holders($cap){
-            // WordPress keeps the answer for the request, in the form it was first asked for: ids, or rows with an ID.
-            return $this->still_here(array_map(static function($u){return (int)(is_object($u)?$u->ID:$u);},(array)get_users(['capability'=>(string)$cap,'fields'=>['ID']])));
+            return $this->still_here($this->access_ids(['capability'=>(string)$cap]));
         }
 
     /** Archived or inactive (true): the mark is set; an active employee's again (false): it goes. Nothing is written when it is so already. @return bool|null it changed; null: it could not be written */
@@ -129,12 +142,10 @@ trait EWS_Permissions_Trait {
             if($caps===null)return null;   // written now, the mark would be all that is left of their roles
             $user=$this->access_user($uid);   // the signed-in one: closed for the rest of this request too
             unset(self::$ews_closed_accounts[$uid]);
+            if($ended && !empty($caps[AccountAccess::ENDED]))$this->access_flag_marked();
             if(!$user || !empty($caps[AccountAccess::ENDED])===(bool)$ended)return false;
             if($ended && is_multisite() && !is_user_member_of_blog($uid))return false;   // no longer in this company: a mark would make them a member again
-            if($ended && !$this->access_any_marked()){
-                update_option('ews_access_marked',EWS_VERSION.' +',true);
-                if(!$this->access_any_marked())return null;
-            }
+            if($ended)$this->access_flag_marked();
             $user->caps=$caps;
             if($ended)$user->add_cap(AccountAccess::ENDED);else $user->remove_cap(AccountAccess::ENDED);
             $caps=$this->access_caps($uid);   // add_cap() does not say whether the database took it
@@ -149,6 +160,12 @@ trait EWS_Permissions_Trait {
             return false;
         }
 
+    /** @param array<string,mixed> $args @return list<int> get_users(): WordPress keeps the answer for the request in the form it was first asked for, ids or rows with an ID */
+    private function access_ids(array $args){ return array_values(array_map(static function($u){return (int)(is_object($u)?$u->ID:$u);},(array)get_users($args+['fields'=>['ID']]))); }
+
+    /** @return list<int> */
+    private function access_marked_users(){ return $this->access_ids(['capability'=>AccountAccess::ENDED]); }
+
     /**
      * Everyone who left is marked, and nobody who works here is: after an update (init), for the people archived before, 200 of them a request; and
      * daily (ews_privacy_cleanup), for a mark that could not be written and for employees changed outside the plugin. One request at a time.
@@ -158,11 +175,14 @@ trait EWS_Permissions_Trait {
             $this->ews_with_lock('access_marks',function()use($most){
                 global $wpdb;$wpdb->last_error='';
                 $people=$this->services()->people();
-                $gone=$people->endedUserIds();
-                $marked=array_map('intval',(array)get_users(['capability'=>AccountAccess::ENDED,'fields'=>'ID']));
-                $here=array_map('intval',$people->activeUserIds());
-                if($wpdb->last_error!=='')return;   // not read: tried again on the next request or the next day
-                $todo=array_values(array_diff($gone,$marked));$me=(int)get_current_user_id();
+                // Each read is looked at by itself (the next one forgets its error). Not read: tried again on the next request or the next day.
+                $gone=$people->endedUserIds();if($wpdb->last_error!=='')return;
+                $marked=$this->access_marked_users();if($wpdb->last_error!=='')return;
+                $here=array_map('intval',$people->activeUserIds());if($wpdb->last_error!=='')return;
+                $todo=array_values(array_diff($gone,$marked));
+                // Only the users that are still there (on a network: in this company). The others have nothing to close, and would be looked at for ever.
+                if($todo){$todo=array_values(array_intersect($todo,$this->access_ids(['include'=>$todo])));if($wpdb->last_error!=='')return;}
+                $me=(int)get_current_user_id();
                 if(in_array($me,$todo,true))$todo=array_values(array_unique(array_merge([$me],$todo)));   // who asks for this page is not left for a later one
                 $now=array_slice($todo,0,$most);
                 if($now)cache_users($now);
@@ -172,12 +192,15 @@ trait EWS_Permissions_Trait {
                 foreach(array_slice(array_intersect($marked,$here),0,$most) as $uid)if($this->services()->people()->userActive($uid))$this->access_restore($uid);
                 $done=EWS_VERSION.($marked||$todo?' +':'');
                 if(!$all || $wpdb->last_error!=='')set_transient('ews_access_retry',1,5*MINUTE_IN_SECONDS);   // one that could not be written: not tried again by every request
-                elseif(count($todo)<=$most && $this->option('ews_access_marked')!==$done)update_option('ews_access_marked',$done,true);
+                elseif(count($todo)<=$most && $this->option('ews_access_marked')!==$done){
+                    update_option('ews_access_marked',$done,true);
+                    if($done===EWS_VERSION && $this->access_marked_users())$this->access_flag_marked();   // archived since the list was read
+                }
             },null,0);
         }
 
     /**
-     * Once for each version, so also for the people archived while an older one was put back. Until everyone is marked (another request is doing it, or the database
+     * Once for each version, and again when the plugin is switched off and on; people archived while an older version's files were put back wait for the daily job. Until everyone is marked (another request is doing it, or the database
      * refused a mark), whoever asks for this page is looked up here: a mark that could not be written leaves nobody's account open.
      */
     public function access_marks_once(){

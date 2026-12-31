@@ -163,6 +163,8 @@ check('archived before the update and the mark refused: every page is closed all
 php("delete_transient('ews_access_retry');")
 other = json.loads(php("$m=new EWS_Manager_V31_1();wp_set_current_user(%d);add_filter('query',function($q){return strpos($q,'GET_LOCK')!==false?'SELECT 0':$q;});$m->access_marks_once();echo wp_json_encode([current_user_can('ews_manage_settings')||current_user_can('ews_manage_employees'),get_transient('ews_access_retry')]);" % P['aahr']['user']).splitlines()[-1])
 check('...also while another request is doing the marking', other[0] is False, other)
+told = json.loads(php("$m=new EWS_Manager_V31_1();$f=new ReflectionMethod($m,'still_here');$f->setAccessible(true);echo wp_json_encode($f->invoke($m,[1,%d,%d]));" % (P['aahr']['user'], P['aafree']['user'])).splitlines()[-1])
+check('...and they are told of nothing, while the others are', told == [1, P['aafree']['user']], told)
 codes(hr)
 check('...and it is not tried by every request', php("echo get_transient('ews_access_retry')?1:0;").strip().endswith('1'))
 refuse_mark(False)
@@ -254,6 +256,26 @@ check('archived while the daily job takes a mark away: it is put back', r is Tru
 r = json.loads(php(RACE + """$q0=$wpdb->num_queries;delete_option('ews_access_marked');update_option('ews_access_marked',EWS_VERSION,true);wp_load_alloptions();$q0=$wpdb->num_queries;$a=$f('still_here',[1,$u]);$n=$wpdb->num_queries-$q0;
     $f('access_mark',$u,true);$wpdb->update($p.'ews_employees',['active'=>0],['id'=>$e]);$f('services')->people();$b=(new EWS_Manager_V31_1())&&true?$f('still_here',[1,$u]):0;echo wp_json_encode([$a,$n,$b,get_option('ews_access_marked')===EWS_VERSION.' +']);""").splitlines()[-1])
 check('while nobody ever left, nothing is read to know whom to tell; from the first one on, it is', r == [[1, P['aahr']['user']], 0, [1], True], r)
+
+# Two HR users at the same moment, the first to archive anybody: this request still remembers that nobody is marked
+FLAG = "$wpdb->query(\"UPDATE {$wpdb->options} SET option_value='\".EWS_VERSION.\"%s' WHERE option_name='ews_access_marked'\");"
+r = json.loads(php(RACE + "delete_option('ews_access_marked');update_option('ews_access_marked',EWS_VERSION,true);wp_load_alloptions();" + FLAG % ' +'
+                   + "$s=$f('services')->employees();$r=$s->archive($e,$s->status($e),'2026-10-20');echo wp_json_encode([$r['error'],$has(),$f('still_here',[1,$u])]);").splitlines()[-1])
+check('two people archived by two HR users at the same moment, the first ones ever: both are', r == [None, True, [1]], r)
+r = json.loads(php(RACE + "update_option('ews_access_marked','3.31.1',true);add_filter('query',function($q)use($wpdb,$e,$u,$p){static $n=0;if(strpos($q,'ews_access_marked')!==false&&stripos($q,'UPDATE')===0&&!$n++){mysqli_query($wpdb->dbh,\"UPDATE {$p}ews_employees SET active=0 WHERE id=$e\");"
+                   "mysqli_query($wpdb->dbh,\"UPDATE {$wpdb->usermeta} SET meta_value='\".serialize(['ews_administrator'=>true,'ews_access_ended'=>true]).\"' WHERE user_id=$u AND meta_key='{$p}capabilities'\");wp_cache_flush();}return $q;});"
+                   "$m->access_marks_sync();$f('access_mark',$u,true);echo wp_json_encode([$has(),get_option('ews_access_marked')===EWS_VERSION.' +']);").splitlines()[-1])
+check('archived while the daily job was finding nobody: the site knows that somebody is marked', r == [True, True], r)
+r = json.loads(php(RACE + "$wpdb->update($p.'ews_employees',['active'=>0],['id'=>$e]);delete_option('ews_access_marked');add_filter('query',function($q){return strpos($q,'HAVING MAX(active)=0')!==false?'SELECT no_such_column FROM (SELECT 1 a) t':$q;});$wpdb->suppress_errors(true);$m->access_marks_sync();echo wp_json_encode((string)get_option('ews_access_marked'));").splitlines()[-1])
+check('who left could not be read: not taken for nobody', r == '', r)
+r = json.loads(php(RACE + "$wpdb->update($p.'ews_employees',['active'=>0],['id'=>$e]);for($i=0;$i<230;$i++)$wpdb->insert($p.'ews_employees',['name'=>'No user','domain_name'=>'aanouser'.$i,'email'=>'x@example.com','wp_user_id'=>8000000+$i,'active'=>0,'attendance_enabled'=>1]);"
+                   "delete_option('ews_access_marked');$wpdb->update($p.'ews_employees',['wp_user_id'=>9000000],['domain_name'=>'aanouser0']);$m->access_marks_once();echo wp_json_encode([$has(),get_option('ews_access_marked')===EWS_VERSION.' +']);$wpdb->query(\"DELETE FROM {$p}ews_employees WHERE domain_name LIKE 'aanouser%'\");").splitlines()[-1])
+check('hundreds of leavers whose WordPress user was deleted: done in one request, and the others are marked', r == [True, True], r)
+r = json.loads(php(RACE + "update_option('ews_access_marked',EWS_VERSION,true);$wpdb->update($p.'ews_employees',['active'=>0],['id'=>$e]);EWS_Manager_V31_1::activate();$m->access_marks_once();echo wp_json_encode($has());").splitlines()[-1])
+check('archived while an older version was put back: closed once the plugin is switched on again', r is True, r)
+r = json.loads(php(RACE + "$wpdb->insert($p.'ews_employees',['name'=>'Second record','domain_name'=>'aasecond','email'=>'x@example.com','wp_user_id'=>$u,'active'=>1,'attendance_enabled'=>1]);$id=(int)$wpdb->insert_id;$wpdb->query(\"DELETE FROM {$p}ews_audit_log WHERE action LIKE 'employee_access%'\");"
+                   "$s=$f('services')->employees();$s->archive($id,$s->status($id),'2026-10-20');echo wp_json_encode([(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$p}ews_audit_log WHERE action LIKE 'employee_access%'\"),$f('account_open',$u)]);$wpdb->delete($p.'ews_employees',['id'=>$id]);").splitlines()[-1])
+check('one of two records of the same person archived: their access stays, and the Audit Log does not say that it ended', r == [0, True], r)
 
 # ---- A plain employee, whose role has no page in wp-admin: the app
 emp1 = Session('emp1', 'emp1pass')

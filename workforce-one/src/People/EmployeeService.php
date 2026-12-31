@@ -239,7 +239,8 @@ final class EmployeeService
     private function accessEnded(int $employeeId, array $userIds, array $closed): void
     {
         foreach (array_unique(array_filter($userIds)) as $user) $this->ports->users->endAccess($user);
-        foreach ($closed as $user) $this->auditEnded($employeeId, $user);
+        // Somebody linked to another employee who is active keeps their access.
+        foreach ($closed as $user) if ($this->people->userActive($user) !== true) $this->auditEnded($employeeId, $user);
     }
 
     /** The roles that open nothing from now on (3.31.230). */

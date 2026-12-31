@@ -278,6 +278,10 @@ final class EmployeeServiceTest extends TestCase
         $this->assertSame([$ended, $back, $ended], $this->accessRows(), 'also when they are unlinked in the same save');
         $this->svc->create($this->form(['wp_user_id' => 11]));
         $this->svc->update(1, $this->old(['active' => '0', 'wp_user_id' => null]), $this->form(['wp_user_id' => 12, 'active' => 0]), '2026-10-20');
+        $this->assertSame([$ended, $back, $ended, $back], $this->accessRows(), 'the user of an active employee too: their access stays, and nothing says that it ended');
+        $this->s->users->ended = [];
+        $this->s->people->rows[2]->active = 0;
+        $this->svc->update(1, $this->old(['active' => '0', 'wp_user_id' => null]), $this->form(['wp_user_id' => 12, 'active' => 0]), '2026-10-20');
         $this->assertSame([$ended, $back, $ended, $back, ['employee_access_ended', 'WordPress user #12 / access ended: EWS Supervisor']], $this->accessRows(), 'a new record; someone linked to an inactive employee');
     }
 

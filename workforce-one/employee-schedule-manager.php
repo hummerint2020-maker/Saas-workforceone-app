@@ -416,6 +416,7 @@ class EWS_Manager_V31_1 {
     static function activate(){
             ob_start();
             self::base_tables();
+            delete_option('ews_access_marked');   // somebody may have been archived while an older version was on (3.31.230)
             self::activate_vapid_keys();
             add_option('ews_vapid_subject','mailto:'.get_option('admin_email','admin@example.com'));
 

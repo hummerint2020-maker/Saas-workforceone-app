@@ -53,7 +53,18 @@ marked user: is an active employee linked now? So a mark left behind by a failed
    It is looked at once more after the archiving, and the daily job and "active again" look whether the person still works here after taking one away: two people at
    the same moment leave nobody archived with an open account. For people archived before the update whose mark is refused, whoever asks for a page is looked up in the
    employees instead, and the marking is tried again after 5 minutes, not by every request.
+   People archived while an older version's files were put back are marked by the daily job, or once the plugin is switched off and on.
 2. Notices to everyone with a permission still reached someone who had left. See 4 above.
 
 ## Tests
 `tests/e2e_archived_access.py`, `tests/unit/AccountAccessTest.php`, `tests/unit/EmployeeServiceTest.php`.
+
+## The second review of the follow-up (31 December 2026)
+Seven findings, none that closes somebody who works here. Fixed:
+- Two HR users archiving the first people ever at the same moment, or a stale object cache: one was told "not saved". Who is told of things never decides any more whether somebody is archived.
+- More than 200 leavers whose WordPress user was deleted: the marking never finished. They are left out.
+- A list that could not be read was hidden by the next read, and taken for an empty one. Each read is looked at.
+- Somebody archived while the daily job found nobody could still get notifications until the next day. The flag is put right.
+- While a mark is refused, or not everybody is marked yet, the notifications look the person up instead of the mark.
+- The Audit Log said "access ended" of somebody with a second, active employee record.
+- Put back an older version and then this one again: cleared when the plugin is switched off and on. When only the files are replaced, the daily job marks who was archived meanwhile.
