@@ -231,14 +231,11 @@ trait EWS_Schema_Trait {
                 if(!in_array($col,$snap_cols,true))$wpdb->query("ALTER TABLE {$snap} ADD COLUMN `{$col}` {$def}");
                 // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             }
-            // Legacy compatibility: General Leave is informational/non-deducting by default.
-            // Admin can still change this through Leave Type configuration.
-            $general_id=$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE LOWER(name)='general leave' LIMIT 1",$types));
-            if($general_id){
-                $wpdb->update($types,['deduct_balance'=>0],['id'=>(int)$general_id],['%d'],['%d']);
-            }
-            $default=$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE name='Annual Leave' LIMIT 1",$types));
-            if(!$default)$wpdb->insert($types,['name'=>'Annual Leave','active'=>1,'deduct_balance'=>1,'annual_entitlement'=>21],['%s','%d','%d','%f']);
+            // A new install starts with one leave type. Once there are types they are the administrator's: an upgrade adds none and
+            // changes none, whatever they are called (3.31.229; until then every upgrade added a missing "Annual Leave" and turned off
+            // "Deduct balance" of "General Leave"). A count that could not be read is not taken for "none".
+            $count=$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i",$types));
+            if($count!==null && (int)$count===0)$wpdb->insert($types,['name'=>'Annual Leave','active'=>1,'deduct_balance'=>1,'annual_entitlement'=>21],['%s','%d','%d','%f']);
         }
         private function ensure_vacation_schema(){
         if($this->ews_schema_is_current())return;

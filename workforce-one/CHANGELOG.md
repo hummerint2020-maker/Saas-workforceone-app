@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.31.229
+### An update leaves the leave types alone (owner, 2026-12-30; issue #120)
+Always on.
+- **Leave types are the administrator's.** Each update that touched the database added a new, active "Annual Leave" with 21 days when no type had exactly that name (a
+  company that had renamed it to Arabic got a second one, and everybody 21 days more), and turned "Deduct balance" of "General Leave" off again. Now an update adds no
+  type and changes none.
+- **A new install** still starts with Annual Leave: active, 21 days, deducted. So does a site with no leave type at all.
+- **What earlier updates changed is not put back,** because the plugin cannot know which of it was meant. Look once at wp-admin → Leaves → Leave Types: an "Annual Leave"
+  beside your own (untick Active; it is not added again), and "Deduct balance" of "General Leave".
+- **After ticking "Deduct balance" again,** check the balances of that type: a leave approved while it was off was not counted as used, days of a request sent before an
+  update and decided after it may still show as pending, and cancelling a leave approved while it was off can give back days that were never taken.
+
+### Internal
+- `ensure_leave_schema()`: the first type is added only to an empty table, and not when the table could not be read. No upgrade.
+
 ## 3.31.228
 ### A month is closed on complete figures only (owner, 2026-12-30; docs/tasks/payroll-close-reads.md)
 Always on. Nothing changes when the database answers.

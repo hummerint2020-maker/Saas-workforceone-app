@@ -5,13 +5,15 @@ database errors, and a second upgrade changes nothing.
 Simulates an older site first: drops indexes that 3.31.72 and earlier never added on upgrade
 (notifications.user_read_date, leave_requests.employee_status/type_year, employees.default_shift_id).
 
+Also (3.31.229): a new install starts with Annual Leave, and an upgrade changes no leave type and adds none.
+
 Usage: WP_CLI="wp --path=/path/to/wp" python3 tests/e2e_schema.py <state-dir>
-Needs a site with the plugin active; changes no data. Meant for MySQL / MariaDB.
+Needs a site with the plugin active and seeded (e2e_setup.php); puts its leave types back, empties the awards. Meant for MySQL / MariaDB.
 """
-import json, os, sys
+import atexit, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from e2e_support import Session, break_writes, check, php, results, wp, HERE  # noqa: E402
+from e2e_support import Session, break_writes, check, php, q, results, wp, HERE  # noqa: E402
 
 OLD = {'ews_notifications': 'user_read_date', 'ews_leave_requests': 'employee_status', 'ews_employees': 'default_shift_id'}
 for table, key in list(OLD.items()) + [('ews_leave_requests', 'type_year')]:
@@ -55,6 +57,18 @@ r = json.loads(php(RUN).splitlines()[-1])
 check('once it works, it is marked done and the warning goes', r['v'] == first['version'] and r['f'] is False and php("echo $wpdb->get_var(\"SHOW TABLES LIKE '{$p}ews_signin_attempts'\");").strip().endswith('ews_signin_attempts'), r)
 check('...gone from the page too', 'data-schema-failed' not in adm.req('/wp-admin/admin.php?page=ews31-features')[1])
 
+
+def types_aside():
+    """The site's own leave types put aside, an empty table in their place. Back at the end, also when a step stops the test."""
+    atexit.register(types_back)
+    php("$wpdb->query(\"RENAME TABLE {$p}ews_leave_types TO {$p}e2e_kept_leave_types\"); $wpdb->query(\"CREATE TABLE {$p}ews_leave_types LIKE {$p}e2e_kept_leave_types\");")
+
+
+def types_back():
+    atexit.unregister(types_back)
+    php("$wpdb->query(\"DROP TABLE IF EXISTS {$p}ews_leave_types\"); $wpdb->query(\"RENAME TABLE {$p}e2e_kept_leave_types TO {$p}ews_leave_types\");")
+
+
 # ---------------------------------------------------------------- one request per site runs the upgrade (3.31.151)
 import subprocess, time
 from e2e_support import WP, S
@@ -72,9 +86,8 @@ holder.wait()
 r = json.loads(php(RUN).splitlines()[-1])
 check('...once it is free the next request upgrades', r['v'] == first['version'] and r['f'] is False, r)
 check('...and gives the lock back', php(LOCK + " echo 'FREE'.$wpdb->get_var($wpdb->prepare('SELECT IS_FREE_LOCK(%s)',$n));").strip().endswith('FREE1'))
-# The Annual Leave type missing too (removed before the version: every wp-cli call is a request that upgrades when it loads), which two upgrades at the same moment could add twice
-saved_al = php("$r=$wpdb->get_row(\"SELECT * FROM {$p}ews_leave_types WHERE name='Annual Leave'\",ARRAY_A); echo 'ROW'.wp_json_encode($r);").split('ROW')[-1]
-php("$wpdb->query(\"DELETE FROM {$p}ews_leave_types WHERE name='Annual Leave'\");")
+# No leave type either, as on a new install (put aside before the version: every wp-cli call is a request that upgrades when it loads), so Annual Leave could be added twice
+types_aside()
 # Two requests at once on an old site: one upgrades, the other waits and finds it done; no false failure, the index there once.
 table, key, cols = PERF[1]
 php("$t=$p.'%s'; if($wpdb->get_var(\"SHOW INDEX FROM $t WHERE Key_name='%s'\"))$wpdb->query(\"ALTER TABLE $t DROP INDEX %s\"); delete_option('ews_schema_version'); delete_option('ews_schema_failed'); delete_transient('ews_schema_retry');" % (table, key, key))
@@ -86,8 +99,7 @@ check('...no database error in any of them', not any('Duplicate' in o[0] + o[1] 
 check('...and the index is there', index_cols(table, key) == [','.join(cols)], index_cols(table, key))
 al = php("echo 'N'.(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$p}ews_leave_types WHERE name='Annual Leave'\");").split('N')[-1]
 check('...and the Annual Leave type added once, not once per request', al == '1', al)
-if saved_al and saved_al != 'null':   # the original row back (its id is what the rest of the data points to)
-    php("$wpdb->query(\"DELETE FROM {$p}ews_leave_types WHERE name='Annual Leave'\"); $wpdb->insert($p.'ews_leave_types',json_decode(base64_decode('%s'),true));" % __import__('base64').b64encode(saved_al.encode()).decode())
+types_back()   # the original rows (their ids are what the rest of the data points to)
 # a failed upgrade gives the lock back too
 php("$wpdb->query(\"DROP TABLE IF EXISTS {$p}ews_signin_attempts\");")
 break_writes('ews_signin_attempts')
@@ -121,6 +133,54 @@ check('...a key that could not be made is reported, not marked done', r['v'] in 
 php(AW + "$wpdb->query(\"DELETE FROM $t WHERE employee_id>=990000\");")
 r = json.loads(php(RUN).splitlines()[-1])
 check('...and finished once it can', r['v'] == first['version'] and r['f'] is False, r)
+
+# ---------------------------------------------------------------- 3.31.229: an upgrade leaves the leave types as the administrator set them
+def leave_types():
+    return q('SELECT * FROM {p}ews_leave_types ORDER BY id')
+
+
+def save_type(**f):
+    page = adm.req('/wp-admin/admin.php?page=ews31-leaves')[1]
+    form = next(x for x in re.findall(r'<form.*?</form>', page, re.S) if 'value="ews_leave_type_save"' in x)
+    return adm.post('ews_leave_type_save', _wpnonce=re.search(r'name="_wpnonce" value="([^"]+)"', form).group(1), **f)[1].get('leave_admin_saved')
+
+
+def old_site(version):
+    """The site as it was on an older version: the next request upgrades it."""
+    php("delete_transient('ews_schema_retry'); delete_option('ews_schema_failed'); " + ("update_option('ews_schema_version','%s',false);" % version if version else "delete_option('ews_schema_version');"))
+
+
+def upgraded():
+    """One request to the site, and whether it upgraded it (read without loading the plugin, which would upgrade it too)."""
+    adm.req('/wp-admin/admin.php?page=ews31-leaves')
+    return wp('option', 'get', 'ews_schema_version', '--skip-plugins') == first['version']
+
+
+audit = int(q('SELECT COALESCE(MAX(id),0) m FROM {p}ews_audit_log')[0]['m'])
+types_aside()
+php("$wpdb->query(\"DROP TABLE {$p}ews_leave_types\");")   # a new install has no table yet
+r = json.loads(php(RUN).splitlines()[-1])
+t = leave_types()
+check('a new install starts with Annual Leave: active, 21 days, deducted', r['f'] is False and [(x['name'], x['active'], x['deduct_balance'], float(x['annual_entitlement'])) for x in t] == [('Annual Leave', '1', '1', 21.0)], (r, t))
+ok = [save_type(id=t[0]['id'], name='إجازة سنوية', annual_entitlement='25', deduct_balance='1', active='1'),
+      save_type(name='General Leave', annual_entitlement='5', deduct_balance='1'), save_type(name='Unpaid', annual_entitlement='0')]
+before = leave_types()
+check('the administrator renames Annual Leave and adds a General Leave that deducts (the Leaves page)', ok == ['1'] * 3 and [(x['name'], x['deduct_balance']) for x in before] == [('إجازة سنوية', '1'), ('General Leave', '1'), ('Unpaid', '0')], (ok, before))
+old_site('3.31.216')
+check('an upgrade from 3.31.216 changes no leave type and adds none', upgraded() and leave_types() == before, leave_types())
+old_site('')
+check('...nor does one on a site whose version is not known', upgraded() and leave_types() == before, leave_types())
+ok = save_type(id=before[0]['id'], name='Annual Leave', annual_entitlement='25')   # switched off, under its first name
+before = leave_types()
+old_site('3.31.216')
+check('...nor one where Annual Leave was switched off', ok == '1' and before[0]['active'] == '0' and upgraded() and leave_types() == before, leave_types())
+# The types cannot be counted: that is no new install.
+r = json.loads(php("$wpdb->suppress_errors(true); add_filter('query',function($s){return stripos($s,'SELECT COUNT(*) FROM')===0 && strpos($s,'ews_leave_types')!==false?'SELECT broken':$s;}); " + RUN).splitlines()[-1])
+check('...nor when the types could not be read: tried again later', r['v'] in (False, None, '') and r['f'] and any(e.startswith('ensure_leave_schema') for e in r['f']['errors']), r)
+r = json.loads(php(RUN).splitlines()[-1])
+check('...and the next one finishes with the same types', r['v'] == first['version'] and r['f'] is False and leave_types() == before, (r, leave_types()))
+types_back()
+php("$wpdb->query('DELETE FROM '.$p.\"ews_audit_log WHERE id>%d AND action='leave_type_update'\");" % audit)   # what saving these types wrote: their ids are other types' now
 
 print('%d / %d' % (sum(results), len(results)))
 sys.exit(0 if all(results) else 1)
