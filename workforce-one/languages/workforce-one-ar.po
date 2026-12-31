@@ -17366,3 +17366,6 @@ msgstr[5] "أقرب %d يوم متاح:"
 
 msgid "the days are closed for leave now"
 msgstr "الأيام مقفولة للإجازات الآن"
+
+msgid "A payroll month is being closed or reopened. Try again in a moment."
+msgstr "يجري إغلاق شهر رواتب أو إعادة فتحه. حاول مرة أخرى بعد قليل."

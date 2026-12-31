@@ -266,3 +266,7 @@ LEFT JOIN {p}ews_leave_requests r ON r.id=f.leave_request_id WHERE r.id IS NULL;
 9. This section, and two exceptions in the changelog.
 
 **Accepted:** a decision whose COMMIT was done but whose answer was lost says "not saved", and its message is not sent. While the database stays down people get WordPress's own error page.
+
+**A second review** (from the owner, on PR #116, 2026-12-30): the ordinary loss and the uncertain save shared one once-a-day mark, so a loss in the morning hid a save that
+may have been done later that day. CONFIRMED by a test, in both orders. The uncertain save now has its own row, `connection_lost_uncertain`: every time, as each is another
+request to look at, and with its number (`WholeSave::about()`, called inside each save). The ordinary one stays once a day.

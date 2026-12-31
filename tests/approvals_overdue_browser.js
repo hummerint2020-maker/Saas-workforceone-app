@@ -31,7 +31,7 @@ const TABLES = "['ews_approval_workflows','ews_approval_workflow_steps','ews_lea
     const login = async js => {
       const ctx = await browser.newContext({ viewport: { width: 1366, height: 800 }, serviceWorkers: 'block', javaScriptEnabled: js });
       const p = await ctx.newPage(); p.setDefaultTimeout(8000);
-      await p.goto(B + '/wp-login.php'); await p.fill('#user_login', 'aomona'); await p.fill('#user_pass', 'aomonapass'); await p.click('#wp-submit'); await p.waitForLoadState('load');
+      await p.goto(B + '/wp-login.php'); await p.fill('#user_login', 'aomona'); await p.fill('#user_pass', 'aomonapass'); await Promise.all([p.waitForNavigation({ waitUntil: 'commit' }), p.click('#wp-submit')]); await p.waitForLoadState('load');
       return p;
     };
     const page = await login(true);

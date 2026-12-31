@@ -297,6 +297,7 @@ trait EWS_Leave_Files_Trait {
         // One change of this employee's leave at a time; the row lock makes a decision and an add wait for each other.
         $res=$this->ews_with_lock('leave_emp_'.(int)$emp->id,function()use($id,$emp,$rows){
             return $this->leave_transaction_result(function()use($id,$emp,$rows){
+                $this->services()->wholeSave()->about('leave_request',(int)$id);
                 $this->leave_lock_row($id);
                 $r=$this->leave_request_row($id);
                 $e=LeaveFileRules::checkAdd(['rule'=>$r?$this->leave_file_rule((int)$r->leave_type_id):LeaveFileRules::NONE,'pending'=>$r && (string)$r->status==='Pending','live'=>$this->leave_files_store()->countLive($id),'adding'=>count($rows)]);
@@ -326,6 +327,7 @@ trait EWS_Leave_Files_Trait {
         $id=(int)$f->leave_request_id;
         $res=$this->ews_with_lock('leave_emp_'.(int)$emp->id,function()use($id,$fid){
             return $this->leave_transaction_result(function()use($id,$fid){
+                $this->services()->wholeSave()->about('leave_request',(int)$id);
                 $this->leave_lock_row($id);
                 $r=$this->leave_request_row($id);
                 $e=LeaveFileRules::checkRemove(['rule'=>$r?$this->leave_file_rule((int)$r->leave_type_id):LeaveFileRules::NONE,'pending'=>$r && (string)$r->status==='Pending',

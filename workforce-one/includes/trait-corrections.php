@@ -269,14 +269,30 @@ trait EWS_Corrections_Trait {
         return $this->services()->correctionRequests()->create($emp,$in,(string)$source,$photo,get_current_user_id());   // CorrectionRequests (3.31.143)
     }
 
-    /** After the manager level: to HR when the request needs it, otherwise approved. @return string outcome */
-    private function cx_after_manager($id){
+    /** After the manager level: to HR when the request needs it, otherwise approved. $nobody: no approval was needed, so nobody decides it. @return string outcome */
+    private function cx_after_manager($id,$nobody=false){
         $c=$this->cx_get($id);
         if(!$c)return 'not_found';
         $r=$this->cx_manager_rows($c);
         if($r!==true)return $r;
         if((int)$c->needs_hr){$this->cx_pending_hr_notify($this->cx_get($id));return 'pending_hr';}
-        return $this->cx_finalize($id,true,'');
+        $r=$this->cx_finalize($id,true,'',false,'pending',(string)$c->work_date);   // withdrawn or rejected while this waited for the lock: it stays so
+        // One that could not be applied now waits for HR (3.31.228). A manager who decides it tries again.
+        if($nobody && ($r==='unread' || $r==='busy') && $this->cx_to_hr($id)){$this->cx_pending_hr_notify($this->cx_get($id));return 'pending_hr';}
+        return $r;
+    }
+
+    private function cx_to_hr($id){
+        global $wpdb;
+        return $wpdb->update($this->cx_table(),['status'=>'pending_hr','needs_hr'=>1],['id'=>(int)$id,'status'=>'pending'],['%s','%d'],['%d','%s'])===1;
+    }
+
+    /**
+     * An approval for a day of a past month, under the lock of closing a month (3.31.228): it is saved before the figures are read, and is in the payslip, or after the
+     * month was closed, and its difference is carried. In between it would be in neither. A day of this month cannot be in a month being closed: no lock.
+     */
+    private function cx_month_lock($date,callable $fn){
+        return substr((string)$date,0,7)<current_time('Y-m')?$this->ews_with_lock('payroll',$fn,'busy',20):$fn();
     }
 
     /**
@@ -335,24 +351,32 @@ trait EWS_Corrections_Trait {
         if(!$admin && !$this->cx_can_decide($c))return 'access';
         // The day has since become a leave, a holiday or a day off: the request is closed, its approval request with it (owner decision).
         if($decision==='approve' && $this->cx_should_close($c))return $this->cx_close($c);
-        if($open)return $this->cx_decide_open($c,$ar,$decision,$note,$admin,$step);
+        if($open){
+            if($decision!=='approve')return $this->cx_decide_open($c,$ar,$decision,$note,$admin,$step);
+            $after=null;
+            $decide=function()use($c,$ar,$decision,$note,$admin,$step,&$after){return $this->cx_decide_open($c,$ar,$decision,$note,$admin,$step,$after);};
+            $r=(int)$c->needs_hr?$decide():$this->cx_month_lock($c->work_date,$decide);   // one that needs HR only moves to HR here: no pay changes yet
+            if($after)$after();   // the messages, once the lock is free
+            return $r;
+        }
         if($decision==='reject')return $this->cx_finalize((int)$c->id,false,$note,false,$c->status);
         if($c->status==='pending' && !$admin)return $this->cx_after_manager((int)$c->id);
         if($c->status==='pending' && $admin && (int)$c->needs_hr){
             // HR deciding a request that needs HR anyway: both levels at once.
             global $wpdb;$wpdb->update($this->cx_table(),['manager_by'=>get_current_user_id(),'manager_at'=>current_time('mysql')],['id'=>(int)$c->id],['%d','%s'],['%d']);
         }
-        return $this->cx_finalize((int)$c->id,true,$note,false,$c->status);
+        return $this->cx_finalize((int)$c->id,true,$note,false,$c->status,(string)$c->work_date);
     }
 
     /**
      * A decision on a request whose approval levels are open (3.31.132): the level and what it does to the correction (rejected, the
      * manager stage, the events added) are one transaction, like the Requests Hub's other types. Before, the level was saved as decided
      * first; a day that had changed since (stale) left the approval APPROVED and the correction pending for ever. Now the level stays
-     * open. Audit, notifications and the payroll carry follow the COMMIT.
+     * open. The payroll carry follows the COMMIT, under the same lock (3.31.228); audit and notifications after it.
+     * @param callable|null $after set to what follows the COMMIT of the last approval, for the caller to run (3.31.228)
      * @return string approved | rejected | advanced | pending_hr, or an error code
      */
-    private function cx_decide_open($c,$ar,$decision,$note,$admin,$step){
+    private function cx_decide_open($c,$ar,$decision,$note,$admin,$step,&$after=null){
         global $wpdb;
         $id=(int)$c->id;
         // The reads (the day, the plan, the payroll figure) before BEGIN: payroll may create its tables, an implicit COMMIT. Used only
@@ -384,7 +408,10 @@ trait EWS_Corrections_Trait {
         if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');return 'save';}
         if($out==='rejected')$this->cx_after_rejected($c,$note);
         elseif($out==='pending_hr')$this->cx_pending_hr_notify($this->cx_get($id));
-        elseif($out==='approved')$this->cx_finalize_after($pre,false);
+        elseif($out==='approved'){
+            $pre['carried']=$this->cx_payroll_carry($this->cx_get($id),$pre['before']);
+            $after=function()use($pre){$this->cx_finalize_after($pre,false);};
+        }
         else{
             $next=$this->approval_current_step((int)$fresh->id);
             if($next && $next->approver_wp_user_id)$this->cx_notify_decider((int)$next->approver_wp_user_id,$c);
@@ -445,10 +472,19 @@ trait EWS_Corrections_Trait {
      * Approves (adds the events) or rejects a request. The day is checked again first: if it changed
      * since the request (the employee signed out after all), the request stays open. $from: the stage the decision was taken at
      * (3.31.122); a request that left it meanwhile is not touched ('done'). Its own transaction: the open-approval decision uses the
-     * three parts (prepare, rows, after) inside its own (cx_decide_open()).
+     * three parts (prepare, rows, after) inside its own (cx_decide_open()). $date: the day it is for, for cx_month_lock().
      * @return string approved | rejected, or an error code
      */
-    private function cx_finalize($id,$approve,$note,$direct=false,$from=null){
+    private function cx_finalize($id,$approve,$note,$direct=false,$from=null,$date=''){
+        $p=null;
+        $write=function()use($id,$approve,$note,$from,&$p){return $this->cx_finalize_write($id,$approve,$note,$from,$p);};
+        $r=$approve && $date!==''?$this->cx_month_lock($date,$write):$write();
+        if($r==='approved')$this->cx_finalize_after($p,$direct);
+        return $r;
+    }
+
+    /** cx_finalize() up to its COMMIT and what it carries to the next month: one piece, under the lock of a past month. @param array<string,mixed>|string|null $p set to what cx_finalize_prepare() read @return string */
+    private function cx_finalize_write($id,$approve,$note,$from,&$p){
         global $wpdb;
         $p=$this->cx_finalize_prepare($id,$approve,$from);
         if($p==='close')return $this->cx_close($this->cx_get($id));
@@ -462,14 +498,14 @@ trait EWS_Corrections_Trait {
         $done=$this->cx_finalize_rows($p,$note);
         if($done!==true){$wpdb->query('ROLLBACK');return $done;}
         if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');return 'save';}
-        $this->cx_finalize_after($p,$direct);
+        $p['carried']=$this->cx_payroll_carry($this->cx_get($id),$p['before']);
         return 'approved';
     }
 
     /**
      * The reads of cx_finalize() (3.31.132), before any transaction: the request, the employee and, for an approval, the day as it is
      * now, the plan and the net pay of a closed month. Payroll may create its tables (an implicit COMMIT), so this runs before BEGIN.
-     * @return array|string the facts, or not_found | done | employee | close (the day is now a leave, a holiday or a day off) | stale
+     * @return array|string the facts, or not_found | done | employee | close (the day is now a leave, a holiday or a day off) | stale | unread (the pay)
      */
     private function cx_finalize_prepare($id,$approve,$from=null){
         $c=$this->cx_get($id);
@@ -490,7 +526,9 @@ trait EWS_Corrections_Trait {
         $plan=CorrectionRules::plan($facts);
         $day=$this->cx_day((int)$emp->id,(string)$c->work_date);
         $month=substr((string)$c->work_date,0,7);
-        return ['c'=>$c,'emp'=>$emp,'plan'=>$plan,'day'=>$day,'before'=>$this->cx_payroll_net((int)$emp->id,$month)];
+        $before=$this->cx_payroll_net((int)$emp->id,$month);
+        if($before===false)return 'unread';   // the difference would be wrong (3.31.228)
+        return ['c'=>$c,'emp'=>$emp,'plan'=>$plan,'day'=>$day,'before'=>$before];
     }
 
     /**
@@ -520,10 +558,10 @@ trait EWS_Corrections_Trait {
         return true;
     }
 
-    /** After an approval was saved (3.31.132): the payroll carry, the Audit Log, the employee's note and the badges the day completes. */
+    /** After an approval was saved (3.31.132) and carried: the Audit Log, the employee's note and the badges the day completes. */
     private function cx_finalize_after(array $p,$direct){
         $c=$p['c'];$id=(int)$c->id;
-        $carried=$this->cx_payroll_carry($this->cx_get($id),$p['before']);
+        $carried=(string)$p['carried'];
         if(!$direct)$this->audit('correction_approved','employee',(int)$c->employee_id,$c->employee_name.' '.$c->work_date.': '.$this->cx_change_text($c,'en').($carried!==''?' — payroll: '.$carried:''));
         if((int)$c->employee_user_id)$this->notify((int)$c->employee_user_id,'correction',__('Correction approved','workforce-one'),
             /* translators: 1: day, 2: the change */
@@ -533,13 +571,19 @@ trait EWS_Corrections_Trait {
 
     /* ------------------------------------------------------------------ payroll */
 
-    /** The employee's net pay for a closed month, worked out as it would be now; null when the month is not closed. */
+    /** The employee's net pay for a closed month, worked out as it would be now; null when the month is not closed; false when it could not be read (3.31.228). */
     private function cx_payroll_net($employee_id,$month){
         if(!method_exists($this,'payroll_run'))return null;
+        $reads=$this->services()->completeRead();
+        $net=$reads->run(function()use($employee_id,$month){return $this->cx_payroll_net_read($employee_id,$month);});
+        return $reads->failed()?false:$net;
+    }
+
+    private function cx_payroll_net_read($employee_id,$month){
         global $wpdb;
         if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$wpdb->prefix.'ews_payroll_runs'))!==$wpdb->prefix.'ews_payroll_runs')return null;
         if(!$this->payroll_run($month))return null;
-        foreach($this->payroll_month($month,(int)$employee_id) as $x){
+        foreach($this->payroll_month($month,(int)$employee_id,true) as $x){
             if((int)$x['employee']->id===(int)$employee_id && $x['pay']!==null)return (float)$x['pay']['net'];
         }
         return null;
@@ -547,7 +591,8 @@ trait EWS_Corrections_Trait {
 
     /**
      * A closed month is never reopened by a correction: the difference it makes goes to the next open
-     * month as an adjustment, with the reason, and shows on that payslip.
+     * month as an adjustment, with the reason, and shows on that payslip. Under the lock the approval was saved in (cx_month_lock(), 3.31.228): the month
+     * cannot be reopened, the next one closed or another correction saved between the two figures and the adjustment.
      * @return string what was carried ('' = nothing)
      */
     private function cx_payroll_carry($c,$before){
@@ -555,29 +600,41 @@ trait EWS_Corrections_Trait {
         $month=substr((string)$c->work_date,0,7);
         $after=$this->cx_payroll_net((int)$c->employee_id,$month);
         if($after===null)return '';
-        $diff=round($after-$before,2);
-        if(abs($diff)<0.01)return '';
-        $to=$month;
-        for($i=0;$i<36;$i++){$to=gmdate('Y-m',strtotime($to.'-01 +1 month'));if(!$this->payroll_run($to))break;}
         global $wpdb;
         $reason=sprintf('Attendance correction #%d for %s (closed month %s)',(int)$c->id,$c->work_date,$month);
+        $failed=function($note,$todo)use($c,$reason){
+            // Not saved: say so on the correction (shown to HR) instead of a note that it was carried.
+            $note='NOT CARRIED: '.$note;
+            $this->cx_payroll_note((int)$c->id,$note);
+            $this->audit('pay_adjustment_failed','employee',(int)$c->employee_id,$c->employee_name.' '.$todo[0].': '.$reason.' — '.$todo[1]);
+            return $note;
+        };
+        if($after===false)return $failed('the pay of '.$month.' could not be read',[$month,'the pay of that month could not be read, so the difference is not known: compare the payslip with the corrected day, and add it in Payroll → Adjustments of the next open month']);
+        $diff=round($after-$before,2);
+        if(abs($diff)<0.01)return '';
         $t=$this->payroll_tables()['adjustments'];
-        // Once per correction (3.31.90): a retry never adds the difference twice.
-        $done=(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE employee_id=%d AND reason=%s",$t,(int)$c->employee_id,$reason));
+        $reads=$this->services()->completeRead();
+        [$to,$done]=$reads->run(function()use($wpdb,$c,$t,$reason,$month){
+            $to=$month;
+            for($i=0;$i<36;$i++){$to=gmdate('Y-m',strtotime($to.'-01 +1 month'));if(!$this->payroll_run($to))break;}
+            // Once per correction (3.31.90): a retry never adds the difference twice.
+            return [$to,(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE employee_id=%d AND reason=%s",$t,(int)$c->employee_id,$reason))];
+        });
+        if($reads->failed())$to='next open month';
         $note=$to.' '.($diff>0?'+':'−').number_format(abs($diff),2);
+        if($reads->failed())return $failed($note,[$to,'add it in Payroll → Adjustments']);
         if(!$done){
-            $ok=$wpdb->insert($t,['employee_id'=>(int)$c->employee_id,'month'=>$to,'kind'=>$diff>0?'bonus':'deduction','amount'=>abs($diff),'reason'=>$reason,'created_by'=>get_current_user_id(),'created_at'=>current_time('mysql')],['%d','%s','%s','%f','%s','%d','%s']);
-            if(!$ok){
-                // Not saved: say so on the correction (shown to HR) instead of a note that it was carried.
-                $note='NOT CARRIED: '.$note;
-                $wpdb->update($this->cx_table(),['payroll_note'=>$note],['id'=>(int)$c->id],['%s'],['%d']);
-                $this->audit('pay_adjustment_failed','employee',(int)$c->employee_id,$c->employee_name.' '.$to.': '.$reason.' — add it in Payroll → Adjustments');
-                return $note;
-            }
+            if(!$wpdb->insert($t,['employee_id'=>(int)$c->employee_id,'month'=>$to,'kind'=>$diff>0?'bonus':'deduction','amount'=>abs($diff),'reason'=>$reason,'created_by'=>get_current_user_id(),'created_at'=>current_time('mysql')],['%d','%s','%s','%f','%s','%d','%s']))return $failed($note,[$to,'add it in Payroll → Adjustments']);
             $this->audit('pay_adjustment_added','employee',(int)$c->employee_id,$c->employee_name.' '.$to.': '.($diff>0?'bonus':'deduction').' — '.$reason);
         }
-        $wpdb->update($this->cx_table(),['payroll_note'=>$note],['id'=>(int)$c->id],['%s'],['%d']);
+        $this->cx_payroll_note((int)$c->id,$note);
         return $note;
+    }
+
+    /** What the correction says about pay (shown to HR). */
+    private function cx_payroll_note($id,$note){
+        global $wpdb;
+        $wpdb->update($this->cx_table(),['payroll_note'=>$note],['id'=>$id],['%s'],['%d']);
     }
 
     /* ------------------------------------------------------------------ text */
@@ -642,6 +699,8 @@ trait EWS_Corrections_Trait {
             'approval'=>__('The approval could not be recorded. Please try again.','workforce-one'),
             'moved'=>__('This request moved to another approval level since you opened the page, so nothing was changed. Open it again to see where it is.','workforce-one'),
             'save'=>__('It could not be saved; nothing was changed. Please try again.','workforce-one'),
+            'unread'=>__('It could not be saved; nothing was changed. Please try again.','workforce-one'),   // the pay of a closed month could not be read (3.31.228)
+            'busy'=>__('It could not be saved; nothing was changed. Please try again.','workforce-one'),   // the month is being closed
         ];
         return $m[$code]??__('Something went wrong. Please try again.','workforce-one');
     }

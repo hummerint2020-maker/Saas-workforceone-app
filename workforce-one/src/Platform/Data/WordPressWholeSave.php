@@ -24,7 +24,7 @@ final class WordPressWholeSave implements WholeSave
 
     /** @var \wpdb */
     private $db;
-    /** @var callable|null called after a run() that answered "not saved" because the connection was lost; true: nobody knows whether COMMIT was done */
+    /** @var callable|null called after a run() that answered "not saved" because the connection was lost; (bool $uncertain, string $entity, int $id): true = nobody knows whether COMMIT was done */
     private $onLost;
     /** @var bool|null */
     private $known;
@@ -42,6 +42,8 @@ final class WordPressWholeSave implements WholeSave
     private $lost = false;
     /** @var bool */
     private $uncertain = false;
+    /** @var array{0:string,1:int} about() */
+    private $about = ['', 0];
 
     public function __construct(\wpdb $db, ?callable $onLost = null)
     {
@@ -69,6 +71,11 @@ final class WordPressWholeSave implements WholeSave
         return $this->uncertain;
     }
 
+    public function about(string $entity, int $id): void
+    {
+        $this->about = [$entity, $id];
+    }
+
     public function run(callable $work, ?callable $kept = null, ?object $on = null)
     {
         if ($this->open) {   // inside another one: START TRANSACTION would commit what that one has written
@@ -77,6 +84,7 @@ final class WordPressWholeSave implements WholeSave
             return $result;
         }
         $this->lost = $this->uncertain = $this->refused = false;
+        $this->about = ['', 0];
         if ($this->db->query('START TRANSACTION') === false) return self::FAILED;
         $this->open = true;
         $committed = $ask = false;
@@ -115,7 +123,7 @@ final class WordPressWholeSave implements WholeSave
             $this->uncertain = $there === null;
             if ($there) $result = true;
         }
-        if ($this->lost && $result !== true && $this->onLost) ($this->onLost)($this->uncertain);
+        if ($this->lost && $result !== true && $this->onLost) ($this->onLost)($this->uncertain, $this->about[0], $this->about[1]);
         return $result;
     }
 

@@ -55,7 +55,7 @@ const SHOTS = process.env.OFFLINE_SHOTS || '';
   const offline = async on => { await ctx.setOffline(on); server(on ? 'cut' : ''); };
 
   await page.goto(B + '/wp-login.php');
-  await page.fill('#user_login', 'emp1'); await page.fill('#user_pass', 'emp1pass'); await page.click('#wp-submit');
+  await page.fill('#user_login', 'emp1'); await page.fill('#user_pass', 'emp1pass'); await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click('#wp-submit')]);
   await page.goto(B + '/app/');
   await ready(); await page.reload(); await ready();
 
@@ -209,7 +209,7 @@ const SHOTS = process.env.OFFLINE_SHOTS || '';
   const admin = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   admin.on('pageerror', e => /Transition was aborted because of invalid state/.test(e.message) || errors.push(admin.url() + ': ' + e.message));
   await admin.goto(B + '/wp-login.php');
-  await admin.fill('#user_login', 'admin'); await admin.fill('#user_pass', 'admin'); await admin.click('#wp-submit');
+  await admin.fill('#user_login', 'admin'); await admin.fill('#user_pass', 'admin'); await Promise.all([admin.waitForNavigation({ waitUntil: 'commit' }), admin.click('#wp-submit')]);
   await admin.goto(B + '/wp-admin/admin.php?page=ews31-features#ews-offline-screen');
   const frame = admin.frameLocator('#ews-offline-preview');
   await frame.locator('#o-title').waitFor({ timeout: 10000 }).catch(() => {});

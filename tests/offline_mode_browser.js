@@ -61,7 +61,7 @@ const SHOTS = process.env.OFFLINE_SHOTS || '';
   const gateReady = () => page.waitForSelector('#ews-location-gate', { state: 'detached', timeout: 20000 }).then(() => true).catch(() => false);
 
   await page.goto(B + '/wp-login.php');
-  await page.fill('#user_login', 'emp1'); await page.fill('#user_pass', 'emp1pass'); await page.click('#wp-submit');
+  await page.fill('#user_login', 'emp1'); await page.fill('#user_pass', 'emp1pass'); await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click('#wp-submit')]);
   await page.goto(B + '/app/?ews_view=time');
   await ready(); await page.reload(); await ready();
 

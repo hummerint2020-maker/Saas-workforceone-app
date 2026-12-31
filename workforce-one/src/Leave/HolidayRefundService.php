@@ -82,6 +82,7 @@ final class HolidayRefundService
             $done = [];
             $res = $this->site->withEmployeeLock((int) $r->employee_id, function () use ($id, $emp, $on, &$done) {
                 return $this->save->run(function () use ($id, $emp, &$done) {
+                    $this->save->about('leave_request', $id);
                     return $this->restoreLocked($id, $emp, $this->clock->now(), $done);
                 }, null, $on);
             });

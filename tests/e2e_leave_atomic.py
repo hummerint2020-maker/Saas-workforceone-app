@@ -108,6 +108,29 @@ try:
             check('approved again, all of it is there', st == 302 and world() == '[1,0,2,1,2]' and q('SELECT status FROM {p}ews_leave_requests')[0]['status'] == 'Approved', (qs, world()))
         else:
             check('an approval, the connection lost: the leave waits as it was', st == 302 and 'save' in qs.values() and world() == '[1,2,0,1,0]' and q('SELECT status FROM {p}ews_leave_requests')[0]['status'] == 'Pending' and q('SELECT status FROM {p}ews_approval_steps')[0]['status'] == 'PENDING', (st, qs, world()))
+    # The two alerts on one day: an ordinary loss is written once, and never hides a save nobody can be sure of; each of those is written, with its number.
+    ALERTS = "SELECT action,entity,entity_id,details FROM {p}ews_audit_log WHERE action IN ('connection_lost','connection_lost_uncertain') ORDER BY id"
+    SURE = "add_filter('query',function($s)use($wpdb){static $x=0;if($s==='COMMIT'&&!$x++){mysqli_query($wpdb->dbh,'COMMIT');$k=new mysqli(DB_HOST,DB_USER,DB_PASSWORD,DB_NAME);$k->query('KILL '.mysqli_thread_id($wpdb->dbh));usleep(300000);}return $s;});"
+    LOST = "add_filter('query',function($s)use($wpdb){static $x=0;if(strpos($s,'SET pending=')!==false&&!$x++){$k=new mysqli(DB_HOST,DB_USER,DB_PASSWORD,DB_NAME);$k->query('KILL '.mysqli_thread_id($wpdb->dbh));usleep(300000);}return $s;});"
+    php("$wpdb->query(\"UPDATE {$p}ews_approval_workflows SET active=0 WHERE workflow_key='vacation'\"); update_option('ews_feature_leave_return',0);")
+
+    def waiting(k):
+        return int(php("$b=$wpdb->get_row(\"SELECT * FROM {$p}ews_leave_balances WHERE leave_type_id=%d LIMIT 1\"); $wpdb->insert($p.'ews_leave_requests',['employee_id'=>$b->employee_id,'leave_type_id'=>%d,'start_date'=>'%s','end_date'=>'%s','requested_days'=>1,'status'=>'Pending','requested_by'=>1,'balance_id'=>$b->id]); echo $wpdb->insert_id;" % (TYPE, TYPE, d(A + k), d(A + k))))
+
+    def decide(rid, fault):
+        return json.loads(php("wp_set_current_user(1);$wpdb->suppress_errors(true);$o=new EWS_Manager_V31_1();%s echo json_encode($o->leave_decide(%d,'approve','x',null));" % (fault, rid)))['code']
+
+    for first in ('lost', 'uncertain'):
+        php("$wpdb->query(\"DELETE FROM {$p}ews_audit_log WHERE action LIKE 'connection_lost%'\"); delete_transient('ews_connection_lost');")
+        w = [waiting((4 if first == 'lost' else 9) + k) for k in range(5)]
+        said = [decide(w[0], LOST), decide(w[1], SURE), decide(w[2], SURE), decide(w[3], LOST)] if first == 'lost' else [decide(w[0], SURE), decide(w[1], LOST), decide(w[2], SURE), decide(w[3], LOST)]
+        sure = [w[1], w[2]] if first == 'lost' else [w[0], w[2]]
+        al = q(ALERTS)
+        plain, unsure = [x for x in al if x['action'] == 'connection_lost'], [x for x in al if x['action'] == 'connection_lost_uncertain']
+        kept = {int(x['id']): x['status'] for x in q("SELECT id,status FROM {p}ews_leave_requests WHERE id IN (%s)" % ','.join(map(str, w)))}
+        check('one day, %s first: the ordinary loss once, each uncertain save with its number' % first, said == ['save'] * 4 and len(plain) == 1 and 'nothing of it was kept' in plain[0]['details']
+              and [(x['entity'], int(x['entity_id'])) for x in unsure] == [('leave_request', i) for i in sure] and all('#%d' % i in x['details'] and 'may have been saved' in x['details'] for i, x in zip(sure, unsure)), (said, al))
+        check('...and they were right to say so: those were saved, the others were not', all(kept[i] == ('Approved' if i in sure else 'Pending') for i in w), (kept, sure))
 finally:
     for f in (MU, ERR):
         os.remove(f)

@@ -249,6 +249,7 @@ trait EWS_Leave_Trait {
             $ok=$wpdb->insert($wpdb->prefix.'ews_leave_requests',$row,$fmt);
             if($ok===false)return 'save';
             $id=(int)$wpdb->insert_id;
+            $this->services()->wholeSave()->about('leave_request',(int)$id);
             $kept=$this->leave_insert_checked($id,$emp,$type,$start,$end,$days,$bal,$limits,$confirmed);
             return $limits===null?$kept:$this->leave_limit_settled($id,$emp,$kept);
         }
@@ -624,6 +625,7 @@ trait EWS_Leave_Trait {
             // Outcome: 'APPROVED', 'REJECTED' or (multi-level) still waiting for the next level.
             $outcome=$decision==='approve'?'APPROVED':'REJECTED';
             $tx=$this->leave_transaction_result(function()use(&$outcome,$ar,$decision,$id,$r,$emp,$bal,$now,$posted,$note){
+                $this->services()->wholeSave()->about('leave_request',(int)$id);
                 if($ar){
                     // The reason typed with the decision (3.31.103), needed to reject when the workflow asks for one.
                     $acted=$this->approval_act((int)$ar->id,$decision,(string)$note,false,false,$posted);
@@ -702,6 +704,7 @@ trait EWS_Leave_Trait {
             if($this->leave_approval_active()){
                 $approval=0;
                 $this->leave_transaction(function()use(&$approval,$id,$emp,$from){
+                    $this->services()->wholeSave()->about('leave_request',(int)$id);
                     $ok=$this->leave_mark_cancellation_pending($id,$from);
                     if($ok!==1)return $ok===false?'save':'done';
                     $approval=$this->approval_start('vacation','leave_cancellation',$id,(int)$emp->id,['leave_request_id'=>$id],false);
@@ -755,6 +758,7 @@ trait EWS_Leave_Trait {
             $levels=$this->leave_approval_active();
             $approval=0;
             $this->leave_transaction(function()use(&$approval,$id,$emp,$back,$levels,$returns){
+                $this->services()->wholeSave()->about('leave_request',(int)$id);
                 $o=$returns->askLocked((int)$id,$emp,$back,(bool)$levels);
                 $approval=$o['approval'];
                 return $o['result'];
@@ -822,6 +826,7 @@ trait EWS_Leave_Trait {
 
             $outcome=$decision==='approve'?'APPROVED':'REJECTED';$this->leave_cancel_outcome='';
             $tx=$this->leave_transaction_result(function()use(&$outcome,$ar,$decision,$id,$r,$emp,$bal,$now,$posted,$note,$round){
+                $this->services()->wholeSave()->about('leave_request',(int)$id);
                 // Leave return (3.31.161): the leave first, then its levels (the engine's lock order); a round changed meanwhile is "moved".
                 if($this->leave_return_on()){
                     $locked=$this->leave_lock_row($id);
@@ -889,8 +894,8 @@ trait EWS_Leave_Trait {
                 $locked=$this->leave_lock_row($id);
                 return $locked && (string)$locked->status==='Approved' && (string)$locked->cancellation_status==='Pending' && $this->leave_round_matches($id);
             };
-            $commit=function($outcome)use($apply,$lock,$on){
-                return $this->services()->wholeSave()->run(function()use($apply,$lock,$outcome){return $lock() && $apply($outcome)===true;},null,$on)===true;
+            $commit=function($outcome)use($apply,$lock,$on,$id){
+                return $this->services()->wholeSave()->run(function()use($apply,$lock,$outcome,$id){$this->services()->wholeSave()->about('leave_request',(int)$id);return $lock() && $apply($outcome)===true;},null,$on)===true;
             };
             $entity=$cancel?'leave_cancellation':'leave';
             $ar=$this->approval_find_request('vacation',$entity,$id);
@@ -899,6 +904,7 @@ trait EWS_Leave_Trait {
                 // before, the balance could change while the leave stayed Pending, or the other way round.
                 $outcome=Hub::ERROR;$fresh=null;
                 $saved=$this->services()->wholeSave()->run(function()use(&$outcome,&$fresh,$apply,$lock,$ar,$decision,$entity,$id){
+                    $this->services()->wholeSave()->about('leave_request',(int)$id);
                     if(!$lock())return Hub::MOVED;
                     $acted=$this->approval_act((int)$ar->id,$decision,'',false,true,$this->approval_posted_step());
                     if(is_wp_error($acted))return Hub::fromEngineError($acted->get_error_code());
@@ -1176,6 +1182,7 @@ trait EWS_Leave_Trait {
             $bal=$this->leave_request_balance($r);$now=current_time('mysql');
             if((int)$r->deduct_balance && !$bal)return 'save';   // its days would stay reserved
             $done=$this->leave_transaction_result(function()use($wpdb,$r,$bal,$now){
+                $this->services()->wholeSave()->about('leave_request',(int)$r->id);
                 $ok=$wpdb->update($wpdb->prefix.'ews_leave_requests',['status'=>'Cancelled','cancelled_by'=>get_current_user_id(),'cancelled_at'=>$now],['id'=>(int)$r->id,'status'=>'Pending'],['%s','%d','%s'],['%d','%s']);
                 if($ok!==1)return 'done';
                 if((int)$r->deduct_balance && $bal && $wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}ews_leave_balances SET pending=GREATEST(0,pending-%f),updated_at=%s WHERE id=%d",$r->requested_days,$now,$bal->id))===false)return 'save';

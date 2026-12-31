@@ -20,4 +20,20 @@ final class WholeSaveUseTest extends TestCase
             $this->assertStringNotContainsString("'COMMIT'", $code, (string) $f);
         }
     }
+
+    /** Each save says what it saves, so one nobody can be sure of is written down with its number. */
+    public function test_every_leave_save_says_which_request_it_is(): void
+    {
+        $root = dirname(__DIR__, 2) . '/workforce-one/';
+        $saves = 0;
+        foreach (['includes/trait-leave.php', 'includes/trait-leave-files.php', 'includes/trait-admin-requests.php', 'src/Leave/HolidayRefundService.php', 'src/Leave/LeaveReturnService.php', 'includes/trait-leave-admin.php'] as $f) {
+            $code = (string) file_get_contents($root . $f);
+            foreach (preg_split('/(?:leave_transaction|leave_transaction_result|->run)\(function/', $code) as $i => $part) {
+                if (!$i) continue;
+                $saves++;
+                $this->assertMatchesRegularExpression('/->about\(|leave_insert_request\(/', substr($part, 0, 420), $f . ' save ' . $i);
+            }
+        }
+        $this->assertGreaterThan(12, $saves);
+    }
 }
