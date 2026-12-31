@@ -163,6 +163,7 @@ final class Lab
                 foreach (array_keys($r) as $k) if ($k === 'id' || preg_match('/_(id|at)$/', $k)) if (!isset($this->refs[$k])) $r[$k] = $r[$k] === null || $r[$k] === '0' ? $r[$k] : '#';
                 if (isset($r['note'])) $r['note'] = preg_replace('/#\d+/', '#', $r['note']);
                 if (isset($r['file_key'])) $r['file_key'] = 'key';
+                if (isset($r['data'])) $r['data'] = preg_replace(['/"(id|instalment_id)":\d+/', '/"instalment_ids":\[[^\]]*\]/'], ['"$1":0', '"instalment_ids":[]'], $r['data']);   // a payslip
                 if (isset($r['schedule_data'])) $r['schedule_data'] = $r['schedule_data'] === null ? null : 'json';
                 foreach ($r as $k => $v) if (is_string($v) && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d/', $v)) $r[$k] = '~';
                 $x[] = json_encode($r);
@@ -241,7 +242,7 @@ final class Lab
         if (!$begin) foreach ($this->sql as $n => $q) if (preg_match('/^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/i', $q) && preg_match('/' . implode('\b|', $this->tables) . '\b/', $q)) $end = $n;   // no transaction: the last statement that writes
         $r['statements'] = $end;
         if (getenv('LAB_SQL')) $r['sql'] = array_slice(array_map(function ($q) { return preg_replace(['/\s+/', '/\d+/'], [' ', '9'], $q); }, $this->sql), 0, $end);
-        for ($n = 1; $n <= $end; $n++) foreach ($n > $begin ? ['closed', 'during', 'deadlock'] : ['closed', 'during'] as $f) $list[] = [$n, $f];   // a read outside a transaction is never the victim of a deadlock
+        for ($n = 1; $n <= $end; $n++) foreach (($begin ? $n > $begin : $n === $end) ? ['closed', 'during', 'deadlock'] : ['closed', 'during'] as $f) $list[] = [$n, $f];   // a read outside a transaction is never the victim of a deadlock
         $list[] = [$end, 'answer'];
         if ($this->only_at) $list = array_values(array_filter($list, function ($x) use ($end) { return ($this->only_at)($this->sql[$x[0]], $x[0], $end, $x[1]); }));
         foreach ($list as [$n, $f]) {
