@@ -62,6 +62,8 @@ try {
     $bal($T); $bal($FREE);
     $L->base = $L->rows();
     $L->only = $only;
+    $L->users = array_values($U);
+    $L->refs = ['leave_request_id' => 'leave_requests', 'approval_request_id' => 'approval_requests', 'balance_id' => 'leave_balances'];
     $quiet = function (callable $f) use ($L) { try { return $f(); } catch (LabStop $e) { $L->stopped(); return $e->getMessage(); } };
     $newest = function () use ($wpdb, $p) { return (int) $wpdb->get_var("SELECT MAX(id) FROM {$p}ews_leave_requests"); };
 

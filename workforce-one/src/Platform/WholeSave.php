@@ -26,6 +26,17 @@ interface WholeSave
      */
     public function run(callable $work, ?callable $kept = null, ?object $on = null);
 
+    /**
+     * One statement that is a save by itself (3.31.231): no transaction, and nothing added to it. When the connection is found closed WordPress connects and
+     * sends it again, which is harmless as it was never done. Lost while it ran, nobody knows whether it was done: $kept looks for it.
+     *
+     * @param callable $write the statement; false = the database refused it, anything else (0 rows too) is the answer
+     * @param callable|null $kept as in run(), asked only when the connection was lost during the statement
+     * @param object|null $on as in run()
+     * @return mixed what $write returned; true when $kept found it; FAILED otherwise
+     */
+    public function one(callable $write, ?callable $kept = null, ?object $on = null);
+
     /** Called inside the work, once it is known: what is being saved, so that a save nobody can be sure of is written down with its number. */
     public function about(string $entity, int $id): void;
 
@@ -35,9 +46,9 @@ interface WholeSave
     /** Whether the connection has not been lost since $on: a read that found nothing found nothing. True where it cannot be told. */
     public function same(?object $on): bool;
 
-    /** Whether the last run() ended because the connection was lost. */
+    /** Whether the last run() or one() ended because the connection was lost. */
     public function lost(): bool;
 
-    /** Whether nobody knows if the COMMIT of the last run() was done: it answered FAILED, or could not answer at all, and the files of that save must not be deleted. */
+    /** Whether nobody knows if the COMMIT of the last run(), or the statement of the last one(), was done: it answered FAILED, or could not answer at all, and the files of that save must not be deleted. */
     public function uncertain(): bool;
 }
