@@ -184,6 +184,13 @@ php(FORGET + "$wpdb->query(\"DROP TABLE {$p}ews_leave_requests\");$wpdb->query(\
 r = php("echo wp_json_encode(get_option('ews_tables_remade'));").splitlines()[-1]
 check('...and one that was restored, with its rows, is not', r == 'false', r)
 php("$wpdb->query(\"DELETE FROM {$p}ews_break_sessions WHERE work_date='2026-01-05'\");")
+r = json.loads(php("update_option('ews_tables_remade',['lost'=>['ews_leave_types']],false);EWS_Manager_V31_1::activate();echo wp_json_encode(get_option('ews_tables_remade')['tables']??[]);").splitlines()[-1])
+check('...except one that gets rows as it is made: whoever made it stopped before it was said, and it is said now', r == ['ews_leave_types'], r)
+php(FORGET + "update_option('ews_tables_remade',['lost'=>['ews_salary_advances']],false);")
+old_site('')
+ok = upgraded()
+r = php("echo wp_json_encode(get_option('ews_tables_remade'));").splitlines()[-1]
+check('...and made again on purpose (the version deleted): nothing is said of it, then or later', ok and r == 'false', r)
 
 audit = int(q('SELECT COALESCE(MAX(id),0) m FROM {p}ews_audit_log')[0]['m'])
 types_aside()

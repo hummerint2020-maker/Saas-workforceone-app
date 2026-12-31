@@ -144,7 +144,7 @@ trait EWS_Payroll_Trait {
         foreach($now as $k=>$v)if($v!=$was[$k] && $v!=$rules[$k])return 'not_saved';
         $engine=(string)$wpdb->get_var($wpdb->prepare("SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s",$wpdb->options));
         if($engine==='')return 'rules_mixed';
-        if(!in_array(strtolower($engine),['myisam','aria','memory'],true))return 'not_saved';   // the same reason: this save left nothing here
+        if(!in_array(strtolower($engine),['myisam','aria','memory'],true))return $now==$rules?'':'not_saved';   // all of this save (the answer to COMMIT was lost, and it could not be looked up then), or nothing of it
         foreach($this->payroll_rule_options($was) as $name=>$v)update_option($name,$v,false);
         $this->payroll_rules_forget();
         return $this->payroll_rules()==$was?'not_saved':'rules_mixed';
@@ -254,7 +254,7 @@ trait EWS_Payroll_Trait {
         if(!in_array($tab,['month','salaries','rules'],true))$tab='month';
         $month=$this->payroll_month_param();
         $vars=['tab'=>$tab,'month'=>$month,'rules'=>$this->payroll_rules(),'page_url'=>admin_url('admin.php?page=ews31-payroll'),
-            'grace'=>(int)$this->global_grace_period(),'notice'=>sanitize_key($_GET['payroll_saved']??''),'error'=>PayRules::message(sanitize_key($_GET['payroll_error']??'')),'detail'=>null,'people'=>[],'salaries'=>[],
+            'grace'=>(int)$this->global_grace_period(),'notice'=>sanitize_key($_GET['payroll_saved']??''),'error'=>PayRules::message(sanitize_key($_GET['payroll_error']??'')),'detail'=>null,'instalment_months'=>[],'people'=>[],'salaries'=>[],
             'moved'=>$this->advance_admin_notice(),'carried'=>['removed'=>absint($_GET['removed']??0),'check'=>absint($_GET['check']??0),'later'=>array_map(function($m){return gmdate('F Y',strtotime($m.'-01'));},CarriedDifference::months(sanitize_text_field(wp_unslash($_GET['later']??''))))]];
         if($tab==='month'){
             $employee=absint($_GET['employee']??0);
@@ -268,7 +268,7 @@ trait EWS_Payroll_Trait {
             $remade=(array)$this->option('ews_tables_remade');
             if(!empty($remade['tables']) && $month<=substr((string)($remade['at']??''),0,7))$vars['remade']=['at'=>(string)$remade['at'],'tables'=>array_map('strval',(array)$remade['tables'])];
             if($reads->failed()){$vars['error']=PayRules::message($reads->gone()!==''?'gone':'unread');$vars['can_close']=false;}
-            if($employee&&$people)$vars['detail']=$people[0];
+            if($employee&&$people){$vars['detail']=$people[0];$vars['instalment_months']=$this->advance_line_months;}
             else $vars['people']=$people;
             // Archived before 3.31.90 (no last working day) but signed in this month: not paid until it is set.
             if(!$run){

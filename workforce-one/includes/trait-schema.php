@@ -426,7 +426,12 @@ private function ensure_break_schema(){
         private static function lost_tables(){
             global $wpdb;
             $had=(string)get_option('ews_schema_version','');
-            if($had==='' || version_compare($had,\WorkforceOne\Support\SchemaCheck::MONEY_SINCE,'<'))return null;
+            if($had===''){   // a new site, or somebody who has no backup has them made again on purpose: nothing is said of them
+                $note=(array)get_option('ews_tables_remade',[]);
+                if(isset($note['lost'])){unset($note['lost']);if($note)update_option('ews_tables_remade',$note,false);else delete_option('ews_tables_remade');}
+                return null;
+            }
+            if(version_compare($had,\WorkforceOne\Support\SchemaCheck::MONEY_SINCE,'<'))return null;
             $there=self::tables_there();
             if($there===null)return null;   // not read: nobody knows
             $all=\WorkforceOne\Support\SchemaCheck::MONEY;
@@ -456,7 +461,8 @@ private function ensure_break_schema(){
             if($there===null)return;
             $made=[];
             foreach(array_intersect($lost,$there) as $t){
-                if(in_array($t,$gone,true)){$made[]=$t;continue;}
+                // Those that get rows as they are made cannot be told from restored ones: a warning too many is the safe side.
+                if(in_array($t,$gone,true) || in_array($t,['ews_leave_types','ews_shift_versions','ews_employee_shift_periods'],true)){$made[]=$t;continue;}
                 $row=$wpdb->get_var($wpdb->prepare("SELECT 1 FROM %i LIMIT 1",$wpdb->prefix.$t));
                 if($wpdb->last_error!=='')return;   // not read: looked at again the next time tables are made
                 if($row===null)$made[]=$t;

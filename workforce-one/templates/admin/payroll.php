@@ -11,6 +11,7 @@
  * @var string $notice     rate | deleted | rules | adjustment | adjustment_removed | closed | reopened | ''
  * @var string $error      message ('' = none)
  * @var array{removed:int,check:int,later:list<string>} $carried  after reopening: adjustments of its corrections taken back, corrections to check by hand, and the later months (names)
+ * @var array<int,string> $instalment_months  the month each of the employee's instalments is due in: a late one is on the page of a later month
  * @var array{type:string,text:string}|null $moved  what "Move to the end" of an advance instalment said
  * @var array{at:string,tables:list<string>}|null $remade  a month from before tables were lost and made again, empty: its figures may not be complete, or not be once it is reopened
  * @var array<int,object> $no_last_day  archived employees with no last working day who signed in this month (not paid)
@@ -39,8 +40,8 @@ $month_label = gmdate('F Y', strtotime($month . '-01'));
 $tabs = ['month' => 'Monthly Payroll', 'salaries' => 'Salaries', 'rules' => 'Rules'];
 $num = static function ($v) { return rtrim(rtrim(number_format((float) $v, 4, '.', ''), '0'), '.'); };
 // A salary advance instalment (3.31.109): from the request, not removed here; it can move to after the last one.
-$instalment_move = static function ($id) use ($month) {
-    echo ' <form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="ews-pay-inline" data-ews-confirm="Move this instalment to after the last one?"><input type="hidden" name="action" value="ews_advance_move"><input type="hidden" name="instalment_id" value="' . (int) $id . '"><input type="hidden" name="instalment_month" value="' . esc_attr($month) . '">';
+$instalment_move = static function ($id) use ($instalment_months) {
+    echo ' <form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="ews-pay-inline" data-ews-confirm="Move this instalment to after the last one?"><input type="hidden" name="action" value="ews_advance_move"><input type="hidden" name="instalment_id" value="' . (int) $id . '"><input type="hidden" name="instalment_month" value="' . esc_attr($instalment_months[(int) $id] ?? '') . '">';
     wp_nonce_field('ews_advance_move_' . (int) $id, '_wpnonce', true, true);
     echo '<button class="button-link">Move to the end</button></form>';
 };

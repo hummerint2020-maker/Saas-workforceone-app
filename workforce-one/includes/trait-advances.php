@@ -324,6 +324,9 @@ trait EWS_Advances_Trait {
 
     /* ------------------------------------------------------------------ Payroll */
 
+    /** @var array<int,string> the month each instalment of advance_payroll_lines() is due in, for its button ("Move to the end") */
+    private $advance_line_months=[];
+
     /**
      * The instalments that come off a month's pay, per employee, as Payroll deductions: every instalment
      * of this month or before that no closed month has taken yet (one that fell in a month already
@@ -332,6 +335,7 @@ trait EWS_Advances_Trait {
      * @param object[] $emps @return array<int,list<array<string,mixed>>>
      */
     private function advance_payroll_lines($month,array $emps){
+        $this->advance_line_months=[];
         if(!$this->advances_enabled() || !$emps)return [];
         global $wpdb;$t=$this->advances_tables();
         $ids=array_map(function($e){return (int)$e->id;},$emps);$ph=implode(',',array_fill(0,count($ids),'%d'));
@@ -342,6 +346,7 @@ trait EWS_Advances_Trait {
         $out=[];$rest=[];$rest_ids=[];
         foreach($rows as $r){
             $eid=(int)$r->employee_id;
+            $this->advance_line_months[(int)$r->id]=(string)$r->month;
             if((string)$r->month<=$month){
                 $late=(string)$r->month<$month;
                 $out[$eid][]=['id'=>0,'kind'=>'deduction','amount'=>(float)$r->amount,'instalment_id'=>(int)$r->id,
