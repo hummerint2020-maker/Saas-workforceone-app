@@ -277,7 +277,7 @@ archived-access.md, money-atomic.md, own-records.md. All always on, no switch an
 | | Limited | Suspended and being prepared |
 |---|---|---|
 | Close or reopen a payroll month, an advance, a bonus, the payroll rules | no, as before | no |
-| Download a payroll month | yes; refused when its records cannot be read completely (3.31.228) | suspended: yes, the same |
+| Download a payroll month | yes; refused when its records cannot be read completely (3.31.228) | suspended: only from a page opened before; if refused, the reason is in the Audit Log only, as the payroll page is closed |
 | An update leaves the leave types alone (3.31.229) | yes | yes |
 | Archive, make inactive, make active again | no, as before | no |
 | The account of somebody who left opens nothing (3.31.230); the daily job marks who was missed | yes | yes: the closed page comes first |

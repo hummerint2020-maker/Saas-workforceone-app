@@ -263,7 +263,7 @@ _, page, _ = adm.req(PAGE)
 for f in re.findall(r'<form.*?</form>', page, re.S):
     if 'value="ews31_employee_update"' in f and 'name="id" value="%s"' % g['id'] in f:
         n = re.search(r'name="_wpnonce" value="([^"]+)"', f).group(1)
-qs = adm.post('ews31_employee_update', _wpnonce=n, id=g['id'], name=g['name'], domain_name='gone.link', email=g['email'], wp_user_id=0, default_shift_id=g['default_shift_id'] or 0,
+qs = adm.post('ews31_employee_update', _wpnonce=n, id=g['id'], name='Gone Link', domain_name='gone.link', email='gone.link@nile.example', wp_user_id=0, default_shift_id=0,
               department_id=0, supervisor_employee_id=0, attendance_enabled=1, active=0, last_working_day=php("echo current_time('Y-m-d');"))[1]
 php("reset_password(get_user_by('login','gone.link'),'gone-link-pass-1');")
 left = emp('gone.link')
