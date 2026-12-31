@@ -349,9 +349,10 @@ trait EWS_Offline_Mode_Trait {
         if($rule===SignInRules::ALREADY_SIGNED_IN){if($day['in']&&$at>=(string)$day['in']->event_at)$rule='duplicate';else $fix='time_in';}
         if($rule===SignInRules::ALREADY_SIGNED_OUT){if($day['out']&&$at<=(string)$day['out']->event_at)$rule='duplicate';else $fix='time_out';}
         [$from,$to]=Rules::month($workDate);
+        $closed=function()use($workDate){return in_array(substr($workDate,0,7),$this->payroll_closed_months($workDate,$workDate),true);};
         $f=['rule'=>$rule==='duplicate'?'':$rule,'time_sure'=>$sure,'time_reasons'=>$timeReasons,'location_ok'=>$locOk,'location_reason'=>$locWhy,'face'=>$face,
             'auto_count'=>$store->autoCount((int)$emp->id,$from,$to),'cap'=>(int)$s['monthly_cap'],
-            'month_closed'=>in_array(substr($workDate,0,7),$this->payroll_closed_months($workDate,$workDate),true),
+            'month_closed'=>$closed(),
             'pending_correction'=>(bool)$this->cx_pending_for_day((int)$emp->id,$workDate)];
         $dec=$rule==='duplicate'?['decision'=>Rules::DUPLICATE,'reason'=>'duplicate']:Rules::decide($f);
         if($fix!==''&&$dec['decision']!==Rules::REFUSED)$dec=['decision'=>Rules::MANAGER,'reason'=>$fix];
@@ -360,14 +361,15 @@ trait EWS_Offline_Mode_Trait {
             'checks'=>wp_json_encode(['time_reasons'=>$timeReasons,'location'=>$locWhy,'checks'=>Rules::checks($f)])];
         if($dec['decision']===Rules::AUTO){
             $cmd->source='offline';
-            $r=$svc->record($cmd);
-            if($r->ok){
+            // A day of an earlier month (3.31.231): under the lock of closing it, and looked at again there. In between it would be on no payslip.
+            $r=$this->cx_month_lock($workDate,function()use($svc,$cmd,$closed,$workDate){return substr($workDate,0,7)<current_time('Y-m') && $closed()?'closed':$svc->record($cmd);});
+            if(is_object($r) && $r->ok){
                 $store->finish((int)$press->id,$fields+['decision'=>'auto','reason'=>'','time_log_id'=>(int)($r->details['event_id']??0)]);
                 $this->audit('offline_press_auto','time_log',(int)($r->details['event_id']??0),$emp->name.' / '.$press->event_type.' '.$at.' (offline, arrived '.$press->received_at.', '.(int)$press->delay_s.' s later)');
                 if((int)$f['auto_count']+1===(int)$s['monthly_cap'])$this->audit('offline_cap_reached','employee',(int)$emp->id,$emp->name.' / '.$s['monthly_cap'].' automatic offline presses in '.substr($workDate,0,7));
                 return $this->offline_press_result($emp,$store->press((int)$press->id));
             }
-            $dec=['decision'=>Rules::MANAGER,'reason'=>(string)$r->code];   // a Sign In recorded meanwhile: the manager decides
+            $dec=['decision'=>Rules::MANAGER,'reason'=>is_object($r)?(string)$r->code:'month_closed'];   // a Sign In recorded meanwhile: the manager decides
         }
         if($dec['decision']===Rules::MANAGER){
             $cx=$this->offline_press_correction($emp,$press,$workDate,$at,$dec['reason'],$fix);

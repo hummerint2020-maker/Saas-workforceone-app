@@ -182,15 +182,27 @@ trait EWS_Services_Trait {
      * answer lost): every time and with its number, as somebody must look at that one; the daily row never hides it.
      */
     private function connection_lost_audit($uncertain=false,$entity='',$id=0){
+        // A setting whose read was lost is remembered as "never saved": with a persistent cache the next try would use its default (3.31.231).
+        wp_cache_delete('notoptions','options');
         $ask=' If this comes back every day, ask the host about the database';
         if($uncertain){
-            $what=$id?str_replace('_',' ',(string)$entity).' #'.(int)$id:'a leave';
+            $what=$id?str_replace('_',' ',(string)$entity).' #'.(int)$id:'something';
             $this->audit('connection_lost_uncertain',$entity!==''?(string)$entity:'settings',(int)$id,'The database connection was lost at the very end of saving '.$what.': it may have been saved although the person was told that it was not. Look at it.'.$ask);
             return;
         }
         if(get_transient('ews_connection_lost'))return;
         set_transient('ews_connection_lost',1,DAY_IN_SECONDS);
-        $this->audit('connection_lost','settings',0,'A leave was not saved: the database connection was lost while it was being saved, and nothing of it was kept.'.$ask);
+        $this->audit('connection_lost','settings',0,'Something was not saved (leave, an advance or payroll): the database connection was lost while it was being saved, and nothing of it was kept.'.$ask);
+    }
+
+    /**
+     * An answer worked out from what was read since $on (3.31.231): when the connection was lost on the way, what was read is not an answer, and it is $failed.
+     * @param object|null $on WholeSave::connection() from before the first read @param string $code the answer @return string
+     */
+    private function save_answer($on,$code,$failed='save'){
+        if($code===$failed || $this->services()->wholeSave()->same($on))return $code;
+        $this->connection_lost_audit();
+        return $failed;
     }
 
     /** Company holidays charged as leave (3.31.162): what HolidayRefundService reaches in the plugin. */

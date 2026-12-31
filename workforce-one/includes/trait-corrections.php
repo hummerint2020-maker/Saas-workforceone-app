@@ -562,7 +562,7 @@ trait EWS_Corrections_Trait {
     private function cx_finalize_after(array $p,$direct){
         $c=$p['c'];$id=(int)$c->id;
         $carried=(string)$p['carried'];
-        if(!$direct)$this->audit('correction_approved','employee',(int)$c->employee_id,$c->employee_name.' '.$c->work_date.': '.$this->cx_change_text($c,'en').($carried!==''?' — payroll: '.$carried:''));
+        if(!$direct)$this->audit('correction_approved','employee',(int)$c->employee_id,$c->employee_name.' '.$c->work_date.': '.$this->cx_change_text($c,'en').($carried!==''?' — payroll: '.preg_replace('/ [+−][\d,.]+/u','',$carried):''));
         if((int)$c->employee_user_id)$this->notify((int)$c->employee_user_id,'correction',__('Correction approved','workforce-one'),
             /* translators: 1: day, 2: the change */
             sprintf(__('Your correction for %1$s was approved: %2$s.','workforce-one'),$this->cx_day_label((string)$c->work_date),$this->cx_change_text($c)),['entity_id'=>$id,'url'=>add_query_arg('ews_view','corrections',$this->app_home_url())]);
@@ -601,7 +601,7 @@ trait EWS_Corrections_Trait {
         $after=$this->cx_payroll_net((int)$c->employee_id,$month);
         if($after===null)return '';
         global $wpdb;
-        $reason=sprintf('Attendance correction #%d for %s (closed month %s)',(int)$c->id,$c->work_date,$month);
+        $reason=\WorkforceOne\Payroll\CarriedDifference::reason((int)$c->id,(string)$c->work_date);
         $failed=function($note,$todo)use($c,$reason){
             // Not saved: say so on the correction (shown to HR) instead of a note that it was carried.
             $note='NOT CARRIED: '.$note;
@@ -629,6 +629,19 @@ trait EWS_Corrections_Trait {
         }
         $this->cx_payroll_note((int)$c->id,$note);
         return $note;
+    }
+
+    /** The approved corrections of a month, with the employee's name (Payroll, reopening it). Also when corrections are switched off since. @return object[] */
+    private function cx_payroll_corrections($month){
+        $first=$month.'-01';
+        if(!$this->services()->correctionStore()->tableExists())return [];
+        return array_values(array_filter($this->services()->correctionQuery()->export($first,gmdate('Y-m-t',strtotime($first)),0),function($c){return $c->status==='approved';}));
+    }
+
+    /** The month was reopened: "carried to …" is not true any more of its corrections. Inside the transaction. @return bool */
+    private function cx_payroll_released($month){
+        $store=$this->services()->correctionStore();$first=$month.'-01';
+        return !$store->tableExists() || $store->clearPayrollNotes($first,gmdate('Y-m-t',strtotime($first)))!==false;
     }
 
     /** What the correction says about pay (shown to HR). */

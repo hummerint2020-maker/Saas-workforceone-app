@@ -506,6 +506,8 @@
         "cx_approval_card",
         "cx_my_requests",
         "cx_withdraw",
+        "cx_payroll_corrections",
+        "cx_payroll_released",
         "corrections_enabled",
         "face_reset_approval_card",
         "face_reset_can_ask",

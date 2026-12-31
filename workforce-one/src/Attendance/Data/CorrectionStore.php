@@ -45,4 +45,10 @@ interface CorrectionStore
      * @return int|false the rows changed (1, or 0 when it was no longer waiting), false on a database error
      */
     public function withdraw(int $id, int $employeeId, int $userId, string $now);
+
+    /**
+     * The payroll month was reopened (3.31.231): what its corrections say about pay is not true any more.
+     * @return int|false the rows changed, false on a database error
+     */
+    public function clearPayrollNotes(string $from, string $to);
 }

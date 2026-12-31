@@ -140,10 +140,12 @@ trait EWS_Advances_Trait {
         return add_query_arg($args,$this->app_return_url('requests'));
     }
 
-    /** The default path when the workflow was never saved: the direct manager, then Finance (owner decision). */
-    private function advance_workflow_ready(){
-        $w=$this->approval_workflow('salary_advance');
+    /** The default path when the workflow was never saved: the direct manager, then Finance (owner decision). $on: a path that could not be read is not one that was never saved. */
+    private function advance_workflow_ready($on=null){
+        $reads=$this->services()->completeRead();
+        $w=$reads->run(function(){return $this->approval_workflow('salary_advance');});
         if($w && (int)$w->active)return true;
+        if($reads->failed() || !$this->services()->wholeSave()->same($on))return false;
         return $this->approval_configure_workflow('salary_advance','LEVEL_2',[1=>['resolver_type'=>'SUPERVISOR'],2=>['resolver_type'=>'FINANCE']],Workflows::IN_USE['salary_advance'][1])===true;
     }
 
@@ -151,33 +153,44 @@ trait EWS_Advances_Trait {
     public function advance_request_create(){
         if(!is_user_logged_in())wp_die(esc_html__('You must be logged in.','workforce-one'));
         check_admin_referer('ews_advance_request_create');
+        $on=$this->services()->wholeSave()->connection();   // what is read from here on is saved on this connection, or not at all (3.31.231)
+        $go=function($code)use($on){wp_safe_redirect($this->advance_back($code===''?['adv_sent'=>1]:['adv_error'=>$this->save_answer($on,$code)]));exit;};
         $emp=$this->current_employee();
-        if(!$this->advances_enabled() || !$emp){wp_safe_redirect($this->advance_back(['adv_error'=>'access']));exit;}
+        if(!$this->advances_enabled() || !$emp)$go('access');
         $amount=round((float)str_replace(',','',sanitize_text_field(wp_unslash($_POST['amount']??'0'))),2);
         $n=absint($_POST['instalments']??0);
         $reason=trim(sanitize_textarea_field(wp_unslash($_POST['reason']??'')));
         $s=$this->advance_settings();
         $form=$this->advance_form($emp);
         $error=$form['why']!==''?$form['why']:Advances::check(['amount'=>$amount,'instalments'=>$n,'limit'=>$form['limit'],'open'=>false,'service_months'=>PHP_INT_MAX],$s);
-        if($error){wp_safe_redirect($this->advance_back(['adv_error'=>$error]));exit;}
-        $this->ews_with_lock('advance_emp_'.(int)$emp->id,function()use($emp,$amount,$n,$reason,$s){
-            if($s['one_open'] && $this->advance_has_open((int)$emp->id)){wp_safe_redirect($this->advance_back(['adv_error'=>'open']));exit;}
-            global $wpdb;$t=$this->advances_tables();
-            if(!$this->advance_workflow_ready()){wp_safe_redirect($this->advance_back(['adv_error'=>'approval']));exit;}
-            if($wpdb->query('START TRANSACTION')===false){wp_safe_redirect($this->advance_back(['adv_error'=>'save']));exit;}
-            $ok=$wpdb->insert($t['advances'],['employee_id'=>(int)$emp->id,'amount'=>$amount,'instalments'=>$n,'reason'=>mb_substr($reason,0,255),'status'=>'Pending','requested_at'=>current_time('mysql')],['%d','%f','%d','%s','%s','%s']);
-            $id=(int)$wpdb->insert_id;
-            $ar=$ok?$this->approval_start('salary_advance','salary_advance',$id,(int)$emp->id,['amount'=>$amount],false):false;
-            if(!$ok || is_wp_error($ar)){$wpdb->query('ROLLBACK');wp_safe_redirect($this->advance_back(['adv_error'=>'save']));exit;}
+        if($error)$go($error);
+        // The locked part returns a code; redirecting inside it would skip the lock release.
+        $go($this->ews_with_lock('advance_emp_'.(int)$emp->id,function()use($emp,$amount,$n,$reason,$s,$on){return $this->advance_request_locked($emp,$amount,$n,$reason,$s,$on);},'busy'));
+    }
+
+    /** The advance and its approval, both or neither (3.31.231). Under the employee's lock. @return string '' or an error code */
+    private function advance_request_locked($emp,$amount,$n,$reason,array $s,$on){
+        if($s['one_open'] && $this->advance_has_open((int)$emp->id))return 'open';
+        if(!$this->advance_workflow_ready($on))return 'approval';
+        global $wpdb;$t=$this->advances_tables();$save=$this->services()->wholeSave();
+        $id=0;$approved=false;
+        $saved=$save->run(function()use($wpdb,$t,$save,$emp,$amount,$n,$reason,&$id,&$approved){
+            if(!$wpdb->insert($t['advances'],['employee_id'=>(int)$emp->id,'amount'=>$amount,'instalments'=>$n,'reason'=>mb_substr($reason,0,255),'status'=>'Pending','requested_at'=>current_time('mysql')],['%d','%f','%d','%s','%s','%s']))return 'save';
+            $id=(int)$wpdb->insert_id;$save->about('salary_advance',$id);
+            if(is_wp_error($this->approval_start('salary_advance','salary_advance',$id,(int)$emp->id,['amount'=>$amount],false)))return 'save';
             $req=$this->approval_find_request('salary_advance','salary_advance',$id);
-            if($req && $req->status==='APPROVED')$wpdb->update($t['advances'],['status'=>'Approved','decided_at'=>current_time('mysql')],['id'=>$id]);
-            if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');wp_safe_redirect($this->advance_back(['adv_error'=>'save']));exit;}
-            $this->audit('advance_request','salary_advance',$id,$emp->name.' asked for a salary advance over '.$n.' month(s)');
-            if($req && $req->status==='APPROVED')$this->advance_tell_finance($id,$emp);
-            else $this->advance_notify_approver($id,$emp);
-            wp_safe_redirect($this->advance_back(['adv_sent'=>1]));exit;
-        },'busy');
-        wp_safe_redirect($this->advance_back(['adv_error'=>'busy']));exit;
+            if(!$req)return 'save';
+            $approved=$req->status==='APPROVED';
+            if($approved && $wpdb->update($t['advances'],['status'=>'Approved','decided_at'=>current_time('mysql')],['id'=>$id])===false)return 'save';
+            return true;
+        },function()use($wpdb,$t,$emp,&$id){
+            return $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE id=%d AND employee_id=%d FOR UPDATE",$t['advances'],$id,(int)$emp->id));
+        },$on);
+        if($saved!==true)return (string)$saved;
+        $this->audit('advance_request','salary_advance',$id,$emp->name.' asked for a salary advance over '.$n.' month(s)');
+        if($approved)$this->advance_tell_finance($id,$emp);
+        else $this->advance_notify_approver($id,$emp);
+        return '';
     }
 
     private function advance_notify_approver($id,$emp){
@@ -200,23 +213,32 @@ trait EWS_Advances_Trait {
         if(!is_user_logged_in())wp_die(esc_html__('You must be logged in.','workforce-one'));
         check_admin_referer('ews_advance_respond');
         $id=absint($_POST['advance_id']??0);$decision=sanitize_key($_POST['decision']??'');
+        $save=$this->services()->wholeSave();$on=$save->connection();   // a read that failed is not "already decided", nor "no levels" (3.31.231)
         $back=$this->app_return_url($this->approvals_return_view('approvals'));
-        $go=function($args)use($back){wp_safe_redirect(add_query_arg($args,$back));exit;};
-        if(!$this->advances_enabled() || !$id || !in_array($decision,['approve','reject'],true))$go(['adv_error'=>'access']);
+        $go=function($code)use($back,$on){
+            $code=$this->save_answer($on,$code);
+            wp_safe_redirect(add_query_arg($code==='done'?['adv_done'=>1]:['adv_error'=>$code],$back));exit;
+        };
+        if(!$this->advances_enabled() || !$id || !in_array($decision,['approve','reject'],true))$go('access');
         global $wpdb;$t=$this->advances_tables();
         $a=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$t['advances'],$id));
-        if(!$a || $a->status!=='Pending')$go(['adv_done'=>1]);
+        if(!$a || $a->status!=='Pending')$go('done');
         $ar=$this->approval_find_request('salary_advance','salary_advance',$id);
         $posted=$this->approval_posted_step();   // the level the page showed (3.31.122)
-        if($ar && $this->approval_level_moved(\WorkforceOne\Requests\Hub::isOpenApproval((string)$ar->status)?(int)$ar->id:0,$posted))$go(['adv_error'=>'moved']);
-        if(!$ar || !$this->approval_can_act((int)$ar->id))$go(['adv_error'=>'access']);
-        if($wpdb->query('START TRANSACTION')===false)$go(['adv_error'=>'save']);
-        $acted=$this->approval_act((int)$ar->id,$decision,$this->approval_posted_note(),false,false,$posted);
-        if(is_wp_error($acted)){$wpdb->query('ROLLBACK');$go(['adv_error'=>$this->approval_error_code($acted)]);}
-        $fresh=$this->approval_find_request('salary_advance','salary_advance',$id);
-        $final=$fresh && in_array($fresh->status,['APPROVED','REJECTED'],true);
-        if($final)$wpdb->update($t['advances'],['status'=>$fresh->status==='APPROVED'?'Approved':'Rejected','decided_at'=>current_time('mysql')],['id'=>$id,'status'=>'Pending']);
-        if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');$go(['adv_error'=>'save']);}
+        if($ar && $this->approval_level_moved(\WorkforceOne\Requests\Hub::isOpenApproval((string)$ar->status)?(int)$ar->id:0,$posted))$go('moved');
+        if(!$ar || !$this->approval_can_act((int)$ar->id))$go('access');
+        $fresh=null;$final=false;
+        $saved=$save->run(function()use($wpdb,$t,$save,$ar,$id,$decision,$posted,&$fresh,&$final){
+            $save->about('salary_advance',$id);
+            $acted=$this->approval_act((int)$ar->id,$decision,$this->approval_posted_note(),false,false,$posted);
+            if(is_wp_error($acted))return $this->approval_error_code($acted);
+            $fresh=$this->approval_find_request('salary_advance','salary_advance',$id);
+            if(!$fresh)return 'save';
+            $final=in_array($fresh->status,['APPROVED','REJECTED'],true);
+            if($final && $wpdb->update($t['advances'],['status'=>$fresh->status==='APPROVED'?'Approved':'Rejected','decided_at'=>current_time('mysql')],['id'=>$id,'status'=>'Pending'])===false)return 'save';
+            return true;
+        },null,$on);
+        if($saved!==true){wp_safe_redirect(add_query_arg('adv_error',$saved,$back));exit;}
         $emp=$this->people_employee((int)$a->employee_id);
         $this->audit('advance_'.$decision,'salary_advance',$id,'level decision');
         if($final && $emp){
@@ -226,17 +248,22 @@ trait EWS_Advances_Trait {
                 $this->advance_tell_finance($id,$emp);
             }elseif($uid)$this->notify($uid,'system',__('Your salary advance was rejected','workforce-one'),$fresh?(string)$this->approval_path('salary_advance','salary_advance',$id)['note']:'',['entity'=>'approval','push'=>true]);
         }elseif($emp)$this->advance_notify_approver($id,$emp);
-        $go(['adv_done'=>1]);
+        wp_safe_redirect(add_query_arg('adv_done',1,$back));exit;
     }
 
     /** The employee withdraws an advance still waiting (My requests). @return true|string */
     private function advance_withdraw($id,$employee_id){
-        global $wpdb;$t=$this->advances_tables();
-        if($wpdb->query('START TRANSACTION')===false)return 'save';
-        $ok=$wpdb->update($t['advances'],['status'=>'Cancelled','decided_at'=>current_time('mysql')],['id'=>(int)$id,'employee_id'=>(int)$employee_id,'status'=>'Pending']);
-        if($ok!==1){$wpdb->query('ROLLBACK');return 'done';}
-        if(!$this->approval_close('salary_advance','salary_advance',(int)$id)){$wpdb->query('ROLLBACK');return 'save';}
-        if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');return 'save';}
+        global $wpdb;$t=$this->advances_tables();$save=$this->services()->wholeSave();$on=$save->connection();
+        $saved=$save->run(function()use($wpdb,$t,$save,$id,$employee_id){
+            $save->about('salary_advance',(int)$id);
+            $n=$wpdb->update($t['advances'],['status'=>'Cancelled','decided_at'=>current_time('mysql')],['id'=>(int)$id,'employee_id'=>(int)$employee_id,'status'=>'Pending']);
+            if($n===false)return 'save';
+            if($n!==1)return 'done';
+            return $this->approval_close('salary_advance','salary_advance',(int)$id)?true:'save';
+        },function()use($wpdb,$t,$id,$employee_id){
+            return $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE id=%d AND employee_id=%d AND status='Cancelled' FOR UPDATE",$t['advances'],(int)$id,(int)$employee_id));
+        },$on);
+        if($saved!==true)return (string)$saved;
         $this->audit('advance_withdrawn','salary_advance',(int)$id,'Withdrawn by the employee');
         return true;
     }
@@ -393,25 +420,34 @@ trait EWS_Advances_Trait {
     public function advance_paid(){
         $id=absint($_POST['advance_id']??0);
         check_admin_referer('ews_advance_paid_'.$id);
+        $save=$this->services()->wholeSave();$conn=$save->connection();   // what is read from here on is saved on this connection, or not at all (3.31.231)
         $back=admin_url('admin.php?page=ews31-advances');
-        if(!$this->advances_can_pay() || !$this->advances_enabled()){wp_safe_redirect(add_query_arg('adv_error','access',$back));exit;}
+        $stop=function($code)use($back,$conn){wp_safe_redirect(add_query_arg('adv_error',$this->save_answer($conn,$code),$back));exit;};
+        if(!$this->advances_can_pay() || !$this->advances_enabled())$stop('access');
         $on=sanitize_text_field(wp_unslash($_POST['paid_on']??''));
         $d=\DateTimeImmutable::createFromFormat('!Y-m-d',$on);
-        if(!$d || $d->format('Y-m-d')!==$on || $on>current_time('Y-m-d')){wp_safe_redirect(add_query_arg('adv_error','date',$back));exit;}
+        if(!$d || $d->format('Y-m-d')!==$on || $on>current_time('Y-m-d'))$stop('date');
         global $wpdb;$t=$this->advances_tables();
         $a=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d AND status='Approved'",$t['advances'],$id));
-        if(!$a){wp_safe_redirect(add_query_arg('adv_error','access',$back));exit;}
+        if(!$a)$stop('access');
         // Not for oneself, and not for someone who has left: no payslip would take the instalments.
         $me=$this->current_employee();
-        if($me && (int)$me->id===(int)$a->employee_id){wp_safe_redirect(add_query_arg('adv_error','self',$back));exit;}
+        if($me && (int)$me->id===(int)$a->employee_id)$stop('self');
         $borrower=$this->people_employee((int)$a->employee_id);
-        if(!$borrower || !(int)$borrower->active){wp_safe_redirect(add_query_arg('adv_error','inactive',$back));exit;}
+        if(!$borrower || !(int)$borrower->active)$stop('inactive');
         $method=isset($_POST['paid_method']) && 'transfer'===$_POST['paid_method']?'transfer':'cash';   // exactly as before: anything but "transfer" is cash
-        if($wpdb->query('START TRANSACTION')===false){wp_safe_redirect(add_query_arg('adv_error','save',$back));exit;}
-        $ok=$wpdb->update($t['advances'],['status'=>'Paid','paid_on'=>$on,'paid_method'=>$method,'paid_note'=>mb_substr(sanitize_text_field(wp_unslash($_POST['paid_note']??'')),0,190),'paid_by'=>(int)get_current_user_id()],['id'=>$id,'status'=>'Approved'])===1;
+        $note=mb_substr(sanitize_text_field(wp_unslash($_POST['paid_note']??'')),0,190);
         $parts=Advances::split((float)$a->amount,(int)$a->instalments);$months=Advances::months($on,(int)$a->instalments);
-        foreach($parts as $i=>$amount)$ok=$ok && $wpdb->insert($t['instalments'],['advance_id'=>$id,'employee_id'=>(int)$a->employee_id,'month'=>$months[$i],'seq'=>$i+1,'amount'=>$amount])!==false;
-        if(!$ok || $wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');wp_safe_redirect(add_query_arg('adv_error','save',$back));exit;}
+        // Paid and every instalment, or neither: paid twice, both sets would come off the salary.
+        $saved=$save->run(function()use($wpdb,$t,$save,$id,$a,$on,$method,$note,$parts,$months){
+            $save->about('salary_advance',$id);
+            if($wpdb->update($t['advances'],['status'=>'Paid','paid_on'=>$on,'paid_method'=>$method,'paid_note'=>$note,'paid_by'=>(int)get_current_user_id()],['id'=>$id,'status'=>'Approved'])!==1)return 'save';
+            foreach($parts as $i=>$amount)if($wpdb->insert($t['instalments'],['advance_id'=>$id,'employee_id'=>(int)$a->employee_id,'month'=>$months[$i],'seq'=>$i+1,'amount'=>$amount])===false)return 'save';
+            return true;
+        },function()use($wpdb,$t,$id){
+            return $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE id=%d AND status='Paid' AND paid_by=%d FOR UPDATE",$t['advances'],$id,(int)get_current_user_id()));
+        },$conn);
+        if($saved!==true){wp_safe_redirect(add_query_arg('adv_error',$saved,$back));exit;}
         $this->audit('advance_paid','salary_advance',$id,'Paid ('.$method.') on '.$on.'; instalments from '.$months[0]);
         $uid=(int)$this->people_user_id((int)$a->employee_id);
         if($uid)$this->notify($uid,'system',__('Your salary advance was paid','workforce-one'),
@@ -423,26 +459,33 @@ trait EWS_Advances_Trait {
     public function advance_move(){
         $iid=absint($_POST['instalment_id']??0);
         check_admin_referer('ews_advance_move_'.$iid);
+        $save=$this->services()->wholeSave();$on=$save->connection();
         $back=wp_get_referer()?:admin_url('admin.php?page=ews31-advances');
-        if(!$this->advances_enabled() || !$this->advances_can_pay()){wp_safe_redirect(add_query_arg('adv_error','access',$back));exit;}
+        $stop=function($code)use($back,$on){wp_safe_redirect(add_query_arg('adv_error',$this->save_answer($on,$code),$back));exit;};
+        if(!$this->advances_enabled() || !$this->advances_can_pay())$stop('access');
         global $wpdb;$t=$this->advances_tables();
         $i=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$t['instalments'],$iid));
-        if(!$i){wp_safe_redirect(add_query_arg('adv_error','access',$back));exit;}
+        if(!$i)$stop('access');
         $me=$this->current_employee();
-        if($me && (int)$me->id===(int)$i->employee_id){wp_safe_redirect(add_query_arg('adv_error','self',$back));exit;}
-        if((int)$i->taken_run_id>0){wp_safe_redirect(add_query_arg('adv_error','closed',$back));exit;}
+        if($me && (int)$me->id===(int)$i->employee_id)$stop('self');
+        if((int)$i->taken_run_id>0)$stop('closed');
         $max=$this->advance_settings()['max_moves'];
-        if($max>0 && (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE advance_id=%d AND moved=1",$t['instalments'],(int)$i->advance_id))>=$max){wp_safe_redirect(add_query_arg('adv_error','moves',$back));exit;}
+        if($max>0 && (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE advance_id=%d AND moved=1",$t['instalments'],(int)$i->advance_id))>=$max)$stop('moves');
         // Under the lock of closing a month (3.31.228): one that a payslip has just taken stays where it is.
-        [$to,$error]=$this->ews_with_lock('payroll',function()use($wpdb,$t,$i,$iid){
+        [$to,$error]=$this->ews_with_lock('payroll',function()use($wpdb,$t,$i,$iid,$save,$on){
             $reads=$this->services()->completeRead();
             $months=$reads->run(function()use($wpdb,$t,$i){return array_map('strval',(array)$wpdb->get_col($wpdb->prepare("SELECT month FROM %i WHERE advance_id=%d",$t['instalments'],(int)$i->advance_id)));});
             if($reads->failed() || !$months)return ['','save'];
             $to=Advances::after($months);
-            $n=$wpdb->query($wpdb->prepare("UPDATE %i SET month=%s,moved=1 WHERE id=%d AND taken_run_id=0",$t['instalments'],$to,$iid));
-            return [$to,$n===false?'save':($n?'':'closed')];
+            $n=$save->one(function()use($wpdb,$t,$to,$iid,$save,$i){
+                $save->about('salary_advance',(int)$i->advance_id);
+                return $wpdb->query($wpdb->prepare("UPDATE %i SET month=%s,moved=1 WHERE id=%d AND taken_run_id=0",$t['instalments'],$to,$iid));
+            },function()use($wpdb,$t,$to,$iid){
+                return $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE id=%d AND month=%s AND moved=1 FOR UPDATE",$t['instalments'],$iid,$to));
+            },$on);
+            return [$to,$n===$save::FAILED?'save':($n?'':'closed')];
         },['','busy'],20);
-        if($error!==''){wp_safe_redirect(add_query_arg('adv_error',$error,$back));exit;}
+        if($error!=='')$stop($error);
         $this->audit('advance_instalment_moved','salary_advance',(int)$i->advance_id,'instalment '.(int)$i->seq.': '.$i->month.' → '.$to);
         wp_safe_redirect(add_query_arg('adv_done','moved',remove_query_arg(['adv_done','adv_error'],$back)));exit;
     }
