@@ -168,8 +168,7 @@ trait EWS_Advances_Trait {
         $amount=round((float)str_replace(',','',sanitize_text_field(wp_unslash($_POST['amount']??'0'))),2);
         $n=absint($_POST['instalments']??0);
         $reason=trim(sanitize_textarea_field(wp_unslash($_POST['reason']??'')));
-        $s=$this->advance_settings();
-        $form=$this->advance_reads(function()use($emp){return $this->advance_form($emp);},$go);
+        [$s,$form]=$this->advance_reads(function()use($emp){return [$this->advance_settings(),$this->advance_form($emp)];},$go);
         $error=$form['why']!==''?$form['why']:Advances::check(['amount'=>$amount,'instalments'=>$n,'limit'=>$form['limit'],'open'=>false,'service_months'=>PHP_INT_MAX],$s);
         if($error)$go($error);
         // The locked part returns a code; redirecting inside it would skip the lock release.

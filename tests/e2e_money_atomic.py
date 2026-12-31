@@ -153,6 +153,15 @@ qs = adm.post('ews_advance_respond', **{**f, 'decision': 'approve', 'ews_return'
 refused('')
 check('the advance could not be read: not "decided"', qs.get('adv_error') == 'save' and 'adv_done' not in qs and world() == before, qs)
 
+emp_page = PAY + '&month=%s&employee=%d' % (MONTH, E)
+adm.post('ews_payroll_adjust_save', **{**form(adm, emp_page, 'ews_payroll_adjust_save'), 'kind': 'bonus', 'amount': 5, 'reason': 'x'})
+for name, page, action, text in (('a bonus', emp_page, 'ews_payroll_adjust_delete', 'SELECT a.*,e.name FROM'), ('a salary', PAY + '&tab=salaries', 'ews_payroll_rate_delete', 'SELECT r.employee_id,r.effective_from,e.name FROM')):
+    before, f = world(), form(adm, page, action)
+    refused(text)
+    qs = adm.post(action, **f)[1]
+    refused('')
+    check('%s to remove that could not be read: not "does not exist"' % name, qs.get('payroll_error') == 'not_saved' and world() == before, qs)
+
 # ------------------------------------------------------------------ the closed months cannot be read
 r = json.loads(php("$wpdb->suppress_errors(true);" + CALL + "$a=$f('payroll_closed_months','2026-01-10','2026-03-02');add_filter('query',function($s){return strpos($s,'month BETWEEN')!==false?'SELECT no_such_column FROM (SELECT 1 a) t':$s;});echo json_encode([$a,$f('payroll_closed_months','2026-01-10','2026-03-02')]);"))
 check('closed months that cannot be read are "not known", neither closed nor open', r == [[], None], r)

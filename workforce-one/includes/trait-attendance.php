@@ -222,12 +222,12 @@ trait EWS_Attendance_Trait {
         }
 
     /**
-     * GET_LOCK gave no answer because the server stopped waiting (its own limit for a statement: MariaDB 1969, MySQL 3024; interrupted 1317; a deadlock of locks 3058):
+     * GET_LOCK gave no answer because the server stopped waiting (its own limit for a statement: MariaDB 1969, MySQL 3024; interrupted 1317; a deadlock of locks, MySQL 3058, MariaDB 1213):
      * the lock is someone else's. A server that has no such locks is another thing: there the work goes on without one, as always (3.31.231).
      */
     private function ews_lock_refused(){
             global $wpdb;$dbh=$wpdb->__get('dbh');
-            try{ return $dbh instanceof \mysqli && in_array(mysqli_errno($dbh),[1969,3024,1317,3058],true); }
+            try{ return $dbh instanceof \mysqli && in_array(mysqli_errno($dbh),[1969,3024,1317,3058,1213],true); }
             catch(\Error $e){ return false; }
         }
 

@@ -263,8 +263,9 @@ final class WordPressWholeSave implements WholeSave
     /** The request ended inside the work (a redirect, wp_die, a fatal error): what runs at the end must not write into an open transaction. @internal */
     public function atTheEnd(): void
     {
-        if (!$this->open) return;
+        if (!$this->open && $this->held === null) return;
+        $open = $this->open;   // not in one(): it has no transaction, only WordPress's way of connecting to give back
         $this->release();
-        $this->db->query('ROLLBACK');
+        if ($open) $this->db->query('ROLLBACK');
     }
 }

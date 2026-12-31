@@ -294,7 +294,8 @@ trait EWS_Payroll_Trait {
         check_admin_referer('ews_payroll_adjust_delete');
         $on=$this->services()->wholeSave()->connection();
         global $wpdb;$this->ensure_payroll_schema();$t=$this->payroll_tables();
-        $r=$wpdb->get_row($wpdb->prepare("SELECT a.*,e.name FROM %i a LEFT JOIN %i e ON e.id=a.employee_id WHERE a.id=%d",$t['adjustments'],$this->employees,absint($_POST['adjustment_id']??0)));
+        $stop=function(){$this->payroll_redirect(['payroll_error'=>'not_saved']);};   // the row could not be read: not "does not exist"
+        $r=$this->advance_reads(function()use($wpdb,$t){return $wpdb->get_row($wpdb->prepare("SELECT a.*,e.name FROM %i a LEFT JOIN %i e ON e.id=a.employee_id WHERE a.id=%d",$t['adjustments'],$this->employees,absint($_POST['adjustment_id']??0)));},$stop);
         if(!$r)$this->payroll_redirect(['payroll_error'=>$this->save_answer($on,'not_found','not_saved')]);
         $back=['month'=>(string)$r->month,'employee'=>(int)$r->employee_id];
         if($this->payroll_run((string)$r->month))$this->payroll_redirect($back+['payroll_error'=>$this->save_answer($on,'closed','not_saved')]);
@@ -597,7 +598,8 @@ trait EWS_Payroll_Trait {
         $save=$this->services()->wholeSave();$on=$save->connection();
         global $wpdb;$this->ensure_payroll_schema();
         $id=absint($_POST['rate_id']??0);
-        $r=$id?$wpdb->get_row($wpdb->prepare("SELECT r.employee_id,r.effective_from,e.name FROM %i r LEFT JOIN %i e ON e.id=r.employee_id WHERE r.id=%d",$this->payroll_table(),$this->employees,$id)):null;
+        $stop=function(){$this->payroll_redirect(['tab'=>'salaries','payroll_error'=>'not_saved']);};
+        $r=$this->advance_reads(function()use($wpdb,$id){return $id?$wpdb->get_row($wpdb->prepare("SELECT r.employee_id,r.effective_from,e.name FROM %i r LEFT JOIN %i e ON e.id=r.employee_id WHERE r.id=%d",$this->payroll_table(),$this->employees,$id)):null;},$stop);
         if(!$r)$this->payroll_redirect(['tab'=>'salaries','payroll_error'=>$this->save_answer($on,'not_found','not_saved')]);
         $gone=$save->one(function()use($wpdb,$id,$save,$r){
             $save->about('employee',(int)$r->employee_id);

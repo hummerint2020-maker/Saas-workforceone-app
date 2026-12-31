@@ -88,7 +88,7 @@ final class PayRules
     {
         $currency = strtoupper(trim((string) ($post['currency'] ?? '')));
         if (!preg_match('/^[A-Z]{3}$/', $currency)) return [null, 'currency'];
-        $num = static function ($key) use ($post) { $v = trim((string) ($post[$key] ?? '')); return is_numeric($v) ? (float) $v : null; };
+        $num = static function ($key) use ($post) { $v = trim((string) ($post[$key] ?? '')); return is_numeric($v) ? round((float) $v, 4) : null; };
         $divisor = $num('day_divisor');
         if ($divisor === null || $divisor < 1 || $divisor > 31 || floor($divisor) !== $divisor) return [null, 'divisor'];
         $base = (string) ($post['day_base'] ?? '');

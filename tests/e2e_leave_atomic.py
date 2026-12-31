@@ -32,6 +32,8 @@ check('COMMIT done and its answer lost, nobody can be asked: "not saved", and th
 php(T + "register_shutdown_function(function()use($w,$wpdb,$p){update_option('ews_e2e_whole',$w->uncertain()?'kept':'deleted');}); add_filter('query',function($s)use($wpdb,$kill){static $x=0;if($s==='COMMIT'&&!$x++){mysqli_query($wpdb->dbh,'COMMIT');$kill();}if($s==='ROLLBACK')exit;return $s;}); $w->run(function()use($add){$add(1);return true;},function(){return true;});")
 check('the request ends before anyone could look (the database stays down): the files are kept', php("echo get_option('ews_e2e_whole');delete_option('ews_e2e_whole');") == 'kept')
 # one(): a statement that is a save by itself (3.31.231)
+php(T + "add_action('shutdown',function()use($add,$kill){$kill();$add(9);}); $w->one(function()use($add){$add(1);exit;});")
+check('a request that ends inside a statement by itself: WordPress connects by itself again', php("echo implode(',',$wpdb->get_col(\"SELECT a FROM {$p}ews_e2e_whole ORDER BY a\"));") == '1,9')
 ONE = {
     'its answer as it is, nothing added': ("$sql=[];add_filter('query',function($s)use(&$sql){$sql[]=substr($s,0,6);return $s;}); $r=$w->one(function()use($add){return $add(1);}); $n=count($sql);", '[1,1,"1",false]', 'json_encode([$r,$n,$all(),$w->lost()])'),
     '0 rows is an answer, not a failure': ("$r=$w->one(function()use($wpdb,$p){return $wpdb->query(\"DELETE FROM {$p}ews_e2e_whole\");});", '[0,false]', 'json_encode([$r,$w->lost()])'),

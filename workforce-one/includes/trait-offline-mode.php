@@ -290,6 +290,7 @@ trait EWS_Offline_Mode_Trait {
         $press=$store->press($id);
         $press->checks_extra=['time_reasons'=>$t['reasons'],'face'=>$face];
         $res=$this->offline_press_decide_locked($emp,$press,$t['reasons'],$t['sure'],$face);
+        if($res && $face==='matched')$this->face_remember($uid,array_map('floatval',array_values((array)$pl['face']['d'])));
         return $res?$answer(...$res):$answer('in_progress','');
     }
 
@@ -308,7 +309,7 @@ trait EWS_Offline_Mode_Trait {
         return $this->ews_with_lock('offline_'.(int)$emp->id,function()use($emp,$press,$timeReasons,$sure,$face){return $this->offline_press_decide($emp,$press,$timeReasons,$sure,$face);},null);
     }
 
-    /** not_required | matched | failed | replay | missing */
+    /** not_required | matched | failed | replay | missing. The caller remembers a matched one once the press is decided: a press sent again after a busy lock is not a replay (3.31.231). */
     private function offline_face_state($emp,$face,$type){
         if(!$this->face_signin_enabled()||$type!=='sign_in')return 'not_required';   // as online: the face is asked for a Sign In only
         $tpl=is_array($face)&&is_array($face['d']??null)?array_map('floatval',array_values($face['d'])):[];
@@ -322,7 +323,6 @@ trait EWS_Offline_Mode_Trait {
             $this->audit('face_replay','employee',(int)$emp->id,$emp->name.' / an offline press sent a face descriptor already used (to the manager)');
             return 'replay';
         }
-        $this->face_remember($uid,$tpl);
         return 'matched';
     }
 
