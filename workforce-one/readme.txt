@@ -42,6 +42,9 @@ In CHANGELOG.md, in the plugin folder.
 = 3.31.230 =
 * Archiving an employee, or making them inactive, now closes Workforce One to their WordPress user: their role no longer opens wp-admin pages, and the app says that their access has ended. This includes people archived before the update, and the HR or Finance user of the approval workflows. Made active again, their role works again. A WordPress administrator keeps their access.
 
+= 3.31.229 =
+* Updating the plugin no longer changes the leave types. Until now an update could add a second "Annual Leave" (21 days) on a site that had renamed its own, and turn off "Deduct balance" of "General Leave". What earlier updates changed is not put back: check Leaves, Leave Types once, and the balances of General Leave if it should deduct.
+
 = 3.31.228 =
 * Payroll: a month is not closed, and an open month is not exported, when some of its records could not be read; until now it could close with wrong payslips and no warning. A bonus added while the month is being closed is no longer lost.
 
