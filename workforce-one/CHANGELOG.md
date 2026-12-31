@@ -1,7 +1,9 @@
 # Changelog
 
-## 3.31.231 - Advances and payroll saved whole; a reopened month takes back what it carried
-- **Every save of money is all of it or nothing** (docs/tasks/money-atomic.md), as leave since 3.31.227: asking for an advance, a decision, a withdrawal, recording it as paid, closing a month and reopening one. When the database connection is lost on the way, WordPress connects again and goes on outside the transaction; until now half of it could stay: an advance Approved with no approval, instalments of an advance that was still waiting to be paid (paid again, and both sets taken from the salary), a month open while its instalments were marked as taken.
+## 3.31.231
+### Advances and payroll saved whole; a reopened month takes back what it carried (owner, 2026-12-31; docs/tasks/money-atomic.md)
+Always on.
+- **Every save of money is all of it or nothing**, as leave since 3.31.227: asking for an advance, a decision, a withdrawal, recording it as paid, closing a month and reopening one. When the database connection is lost on the way, WordPress connects again and goes on outside the transaction; until now half of it could stay: an advance Approved with no approval, instalments of an advance that was still waiting to be paid (paid again, and both sets taken from the salary), a month open while its instalments were marked as taken.
 - **A save that is one statement** (a bonus, a salary, a moved instalment, and removing them) is never sent a second time by itself, is looked up when its answer was lost, and is no longer called saved when the database refused it. The payroll rules too.
 - **Reopening a month (owner, 31 December 2026):** what its attendance corrections carried to a later month is removed from there, as the reopened month has the corrected day in its own figures. If one of those months is closed, nothing is reopened and the page names it. What was typed by hand stays, and the page and the Audit Log say what to look at.
 - A read that the database refuses is no longer an answer in Advances ("already decided", "no open advance"), and closed payroll months that could not be read no longer count as open: a schedule change or a return from leave then says "could not be saved" and changes nothing.
