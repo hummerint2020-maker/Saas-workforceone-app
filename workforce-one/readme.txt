@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.229
+Stable tag: 3.31.230
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.230 =
+* Archiving an employee, or making them inactive, now closes Workforce One to their WordPress user: their role no longer opens wp-admin pages, and the app says that their access has ended. This includes people archived before the update, and the HR or Finance user of the approval workflows. Made active again, their role works again. A WordPress administrator keeps their access.
 
 = 3.31.229 =
 * Updating the plugin no longer changes the leave types. Until now an update could add a second "Annual Leave" (21 days) on a site that had renamed its own, and turn off "Deduct balance" of "General Leave". What earlier updates changed is not put back: check Leaves, Leave Types once, and the balances of General Leave if it should deduct.

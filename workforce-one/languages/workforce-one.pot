@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary (commercial, see LICENSE.txt).
 msgid ""
 msgstr ""
-"Project-Id-Version: Workforce One 3.31.228\n"
+"Project-Id-Version: Workforce One 3.31.230\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/workforce-one\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T05:42:29+00:00\n"
+"POT-Creation-Date: 2026-12-31T00:28:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: workforce-one\n"
@@ -758,8 +758,8 @@ msgstr[1] ""
 #. translators: 1: who acted, 2: the approver they acted for
 #. translators: 1: substitute, 2: the manager away
 #: includes/trait-admin-requests.php:284
-#: includes/trait-approvals.php:564
 #: includes/trait-approvals.php:565
+#: includes/trait-approvals.php:566
 #: templates/app/report-ask-table.php:76
 #, php-format
 msgid "%1$s for %2$s"
@@ -807,7 +807,7 @@ msgstr ""
 #: includes/trait-admin-requests.php:340
 #: includes/trait-admin-requests.php:349
 #: includes/trait-admin-requests.php:361
-#: includes/trait-approvals.php:577
+#: includes/trait-approvals.php:578
 #: templates/app/approvals-overdue.php:49
 msgid "Withdrawn by the employee"
 msgstr ""
@@ -1224,7 +1224,7 @@ msgid "Another request of yours is being saved. Try again in a moment."
 msgstr ""
 
 #: includes/trait-advances.php:152
-#: includes/trait-advances.php:200
+#: includes/trait-advances.php:201
 #: includes/trait-face-reset.php:255
 #: includes/trait-hr-letters.php:197
 #: includes/trait-hr-letters.php:211
@@ -1249,44 +1249,44 @@ msgid "%s asked for a salary advance."
 msgstr ""
 
 #. translators: %s: employee name
-#: includes/trait-advances.php:193
+#: includes/trait-advances.php:194
 #, php-format
 msgid "The salary advance of %s was approved and waits to be paid (wp-admin → Advances)."
 msgstr ""
 
 #. translators: %s: employee name
-#: includes/trait-advances.php:194
 #: includes/trait-advances.php:195
+#: includes/trait-advances.php:196
 msgid "An advance waits to be paid"
 msgstr ""
 
-#: includes/trait-advances.php:225
+#: includes/trait-advances.php:226
 msgid "Your salary advance was approved"
 msgstr ""
 
-#: includes/trait-advances.php:225
+#: includes/trait-advances.php:226
 msgid "It waits to be paid. Instalments start the month after it is paid."
 msgstr ""
 
-#: includes/trait-advances.php:227
+#: includes/trait-advances.php:228
 msgid "Your salary advance was rejected"
 msgstr ""
 
-#: includes/trait-advances.php:258
+#: includes/trait-advances.php:259
 msgid "Salary"
 msgstr ""
 
-#: includes/trait-advances.php:259
+#: includes/trait-advances.php:260
 msgid "Of the limit"
 msgstr ""
 
-#: includes/trait-advances.php:260
+#: includes/trait-advances.php:261
 msgid "Open advances"
 msgstr ""
 
 #. translators: %s: amount
 #. translators: %s: days left
-#: includes/trait-advances.php:260
+#: includes/trait-advances.php:261
 #: templates/app/new-request.php:52
 #, php-format
 msgid "%s left"
@@ -1295,7 +1295,7 @@ msgstr ""
 #. translators: %s: amount
 #. translators: 1: count, 2: limit
 #. translators: %d: people
-#: includes/trait-advances.php:260
+#: includes/trait-advances.php:261
 #: templates/admin/daily-workers.php:76
 #: templates/app/corrections.php:107
 #: templates/app/journey-lists.php:51
@@ -1303,21 +1303,21 @@ msgid "None"
 msgstr ""
 
 #. translators: %s: amount
-#: includes/trait-advances.php:261
+#: includes/trait-advances.php:262
 msgid "Last advance"
 msgstr ""
 
 #. translators: %s: amount
-#: includes/trait-advances.php:261
+#: includes/trait-advances.php:262
 msgid "paid back"
 msgstr ""
 
-#: includes/trait-advances.php:262
+#: includes/trait-advances.php:263
 msgid "With the company"
 msgstr ""
 
 #. translators: %d: months
-#: includes/trait-advances.php:263
+#: includes/trait-advances.php:264
 #: includes/trait-corrections.php:1155
 #: includes/trait-leave.php:1019
 #: includes/trait-overtime.php:353
@@ -1345,9 +1345,9 @@ msgstr ""
 
 #. translators: %d: months
 #. translators: 1: amount a month, 2: months
-#: includes/trait-advances.php:264
-#: includes/trait-advances.php:277
-#: includes/trait-advances.php:280
+#: includes/trait-advances.php:265
+#: includes/trait-advances.php:278
+#: includes/trait-advances.php:281
 #: includes/trait-my-approvals.php:386
 #: includes/trait-my-approvals.php:630
 #: templates/app/new-request.php:139
@@ -1355,7 +1355,7 @@ msgid "Salary advance"
 msgstr ""
 
 #. translators: 1: amount, 2: months, 3: each instalment
-#: includes/trait-advances.php:265
+#: includes/trait-advances.php:266
 #, php-format
 msgid "%1$s over %2$d month (%3$s a month)"
 msgid_plural "%1$s over %2$d months (%3$s a month)"
@@ -1363,30 +1363,30 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: months, 2: each instalment
-#: includes/trait-advances.php:267
+#: includes/trait-advances.php:268
 #, php-format
 msgid "over %1$d month · %2$s a month"
 msgid_plural "over %1$d months · %2$s a month"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/trait-advances.php:275
+#: includes/trait-advances.php:276
 msgid "Approved · waits to be paid"
 msgstr ""
 
 #. translators: 1: date, 2: amount left, 3: instalments taken, 4: instalments
-#: includes/trait-advances.php:275
+#: includes/trait-advances.php:276
 #, php-format
 msgid "Paid on %1$s · %2$s left · %3$d of %4$d instalments"
 msgstr ""
 
 #. translators: 1: date, 2: amount left, 3: instalments taken, 4: instalments
-#: includes/trait-advances.php:276
+#: includes/trait-advances.php:277
 msgid "Paid back"
 msgstr ""
 
 #. translators: %d: months
-#: includes/trait-advances.php:276
+#: includes/trait-advances.php:277
 #: includes/trait-my-approvals.php:411
 #, php-format
 msgid "Over %d month"
@@ -1395,30 +1395,30 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: instalment, 2: instalments, 3: the month it was due
-#: includes/trait-advances.php:309
+#: includes/trait-advances.php:310
 #, php-format
 msgid "Advance instalment (%1$d of %2$d), due %3$s"
 msgstr ""
 
 #. translators: 1: instalment, 2: instalments
-#: includes/trait-advances.php:310
+#: includes/trait-advances.php:311
 #, php-format
 msgid "Advance instalment (%1$d of %2$d)"
 msgstr ""
 
-#: includes/trait-advances.php:315
+#: includes/trait-advances.php:316
 msgid "Advance: the rest (last month)"
 msgstr ""
 
-#: includes/trait-advances.php:383
+#: includes/trait-advances.php:384
 msgid "Recorded as paid. The instalments start next month."
 msgstr ""
 
-#: includes/trait-advances.php:383
+#: includes/trait-advances.php:384
 msgid "The instalment moved to after the last one."
 msgstr ""
 
-#: includes/trait-advances.php:383
+#: includes/trait-advances.php:384
 #: includes/trait-hr-letters.php:311
 #: includes/trait-journey.php:292
 #: templates/admin/leave-limits.php:32
@@ -1427,36 +1427,36 @@ msgstr ""
 msgid "Saved."
 msgstr ""
 
-#: includes/trait-advances.php:384
+#: includes/trait-advances.php:385
 msgid "Pick the day it was paid."
 msgstr ""
 
-#: includes/trait-advances.php:384
+#: includes/trait-advances.php:385
 msgid "That instalment was already taken in a closed month."
 msgstr ""
 
-#: includes/trait-advances.php:385
+#: includes/trait-advances.php:386
 msgid "You cannot pay or move your own advance. Someone else must."
 msgstr ""
 
-#: includes/trait-advances.php:385
+#: includes/trait-advances.php:386
 msgid "This employee has left, so the advance cannot be paid."
 msgstr ""
 
-#: includes/trait-advances.php:386
+#: includes/trait-advances.php:387
 msgid "This advance was already moved the most times allowed."
 msgstr ""
 
-#: includes/trait-advances.php:386
+#: includes/trait-advances.php:387
 msgid "A payroll month is being closed or reopened. Try again in a moment."
 msgstr ""
 
-#: includes/trait-advances.php:417
+#: includes/trait-advances.php:418
 msgid "Your salary advance was paid"
 msgstr ""
 
 #. translators: 1: month, 2: instalments
-#: includes/trait-advances.php:418
+#: includes/trait-advances.php:419
 #, php-format
 msgid "The instalment comes off your pay from %1$s, for %2$d month."
 msgid_plural "The instalments come off your pay from %1$s, for %2$d months."
@@ -2764,24 +2764,24 @@ msgstr ""
 msgid "%s reports to you now: their requests waiting for approval now wait for you."
 msgstr ""
 
-#: includes/trait-approvals.php:478
+#: includes/trait-approvals.php:479
 #: templates/admin/org-chart.php:45
 msgid "Direct manager"
 msgstr ""
 
-#: includes/trait-approvals.php:478
+#: includes/trait-approvals.php:479
 msgid "Manager's manager"
 msgstr ""
 
-#: includes/trait-approvals.php:478
+#: includes/trait-approvals.php:479
 msgid "Department manager"
 msgstr ""
 
-#: includes/trait-approvals.php:479
+#: includes/trait-approvals.php:480
 msgid "Team manager"
 msgstr ""
 
-#: includes/trait-approvals.php:479
+#: includes/trait-approvals.php:480
 #: includes/trait-corrections.php:1191
 #: includes/trait-journey.php:256
 #: includes/trait-my-approvals.php:371
@@ -2791,23 +2791,23 @@ msgstr ""
 msgid "HR"
 msgstr ""
 
-#: includes/trait-approvals.php:479
+#: includes/trait-approvals.php:480
 msgid "Finance"
 msgstr ""
 
-#: includes/trait-approvals.php:480
 #: includes/trait-approvals.php:481
+#: includes/trait-approvals.php:482
 #: includes/trait-swap.php:572
 msgid "Approver"
 msgstr ""
 
 #. translators: %s: colleague's name
-#: includes/trait-approvals.php:480
+#: includes/trait-approvals.php:481
 #: includes/trait-swap.php:566
 msgid "Colleague"
 msgstr ""
 
-#: includes/trait-approvals.php:559
+#: includes/trait-approvals.php:560
 #: includes/trait-my-approvals.php:170
 #: templates/app/report-ask-answer.php:109
 #: templates/app/report-ask-table.php:74
@@ -2815,19 +2815,19 @@ msgid "Administrators"
 msgstr ""
 
 #. translators: 1: person, 2: date and time
-#: includes/trait-approvals.php:569
+#: includes/trait-approvals.php:570
 #, php-format
 msgid "%1$s approved · %2$s"
 msgstr ""
 
 #. translators: 1: person, 2: date and time
-#: includes/trait-approvals.php:570
+#: includes/trait-approvals.php:571
 #, php-format
 msgid "%1$s rejected · %2$s"
 msgstr ""
 
 #. translators: %s: working hours
-#: includes/trait-approvals.php:573
+#: includes/trait-approvals.php:574
 #: includes/trait-my-approvals.php:222
 #, php-format
 msgid "Deciding now · waiting %s working hours"
@@ -2835,7 +2835,7 @@ msgstr ""
 
 #. translators: %s: time ago
 #. translators: 1: page, 2: number of pages
-#: includes/trait-approvals.php:576
+#: includes/trait-approvals.php:577
 #: templates/admin/system-health.php:158
 #: templates/app/announcement-form.php:76
 #: templates/app/announcement-preview.php:19
@@ -2846,21 +2846,21 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: includes/trait-approvals.php:577
+#: includes/trait-approvals.php:578
 #: includes/trait-corrections.php:760
 #: includes/trait-schedule-change.php:344
 msgid "Closed automatically"
 msgstr ""
 
-#: includes/trait-approvals.php:580
+#: includes/trait-approvals.php:581
 msgid "Not needed for this request"
 msgstr ""
 
-#: includes/trait-approvals.php:580
+#: includes/trait-approvals.php:581
 msgid "Skipped: the approver made the request"
 msgstr ""
 
-#: includes/trait-approvals.php:580
+#: includes/trait-approvals.php:581
 msgid "Skipped: nobody to decide it"
 msgstr ""
 
@@ -7627,6 +7627,10 @@ msgstr ""
 msgid "Your payslip for %s is ready in My Pay."
 msgstr ""
 
+#: includes/trait-permissions.php:153
+msgid "Your employee record is no longer active, so this page is closed. If this is a mistake, ask HR."
+msgstr ""
+
 #. translators: %s: when the poll closes
 #: includes/trait-polls.php:112
 msgid "Thanks! The results are shared with the admins only."
@@ -8638,11 +8642,11 @@ msgstr ""
 msgid "No employees to show."
 msgstr ""
 
-#: includes/trait-schema.php:510
+#: includes/trait-schema.php:507
 msgid "The Workforce One database update did not finish."
 msgstr ""
 
-#: includes/trait-schema.php:511
+#: includes/trait-schema.php:508
 msgid "It is tried again every 10 minutes. If this stays, send this to your host or developer:"
 msgstr ""
 
@@ -8665,22 +8669,22 @@ msgstr ""
 msgid "Your schedule is ready"
 msgstr ""
 
-#: includes/trait-services.php:211
+#: includes/trait-services.php:217
 msgid "Leave days given back"
 msgstr ""
 
 #. translators: 1: number of days, 2: leave type, 3: first day, 4: last day, 5: the company holidays, 6: days the leave counts now
-#: includes/trait-services.php:213
+#: includes/trait-services.php:219
 #, php-format
 msgid "%1$d day(s) went back to your balance: your %2$s leave (%3$s – %4$s) was charged for company holidays (%5$s). It now counts %6$s day(s)."
 msgstr ""
 
-#: includes/trait-services.php:458
+#: includes/trait-services.php:464
 msgid "You did not sign out today"
 msgstr ""
 
 #. translators: %s: time
-#: includes/trait-services.php:460
+#: includes/trait-services.php:466
 #, php-format
 msgid "You signed in at %s. If you have left, request a correction with the time you left."
 msgstr ""
@@ -18606,7 +18610,8 @@ msgstr ""
 #: templates/app/layout.php:65
 #: templates/app/layout.php:87
 #: templates/app/layout.php:127
-#: templates/app/login.php:47
+#: templates/app/login.php:48
+#: templates/app/login.php:52
 msgid "Log out"
 msgstr ""
 
@@ -20146,49 +20151,57 @@ msgstr ""
 msgid "Page %1$d of %2$d"
 msgstr ""
 
-#: templates/app/login.php:27
+#: templates/app/login.php:28
 msgid "Welcome back"
 msgstr ""
 
-#: templates/app/login.php:28
+#: templates/app/login.php:29
 msgid "Sign in with your work account"
 msgstr ""
 
-#: templates/app/login.php:41
+#: templates/app/login.php:42
 msgid "Show password"
 msgstr ""
 
-#: templates/app/login.php:41
+#: templates/app/login.php:42
 msgid "Hide password"
 msgstr ""
 
-#: templates/app/login.php:43
+#: templates/app/login.php:44
 msgid "Enter your username or email"
 msgstr ""
 
-#: templates/app/login.php:43
+#: templates/app/login.php:44
 msgid "Enter your password"
 msgstr ""
 
-#: templates/app/login.php:43
+#: templates/app/login.php:44
 msgid "Caps Lock is on"
 msgstr ""
 
-#: templates/app/login.php:43
+#: templates/app/login.php:44
 msgid "Signing in..."
 msgstr ""
 
-#: templates/app/login.php:45
+#: templates/app/login.php:46
+msgid "Your access has ended"
+msgstr ""
+
+#: templates/app/login.php:47
+msgid "Your employee record is no longer active. If this is a mistake, ask HR."
+msgstr ""
+
+#: templates/app/login.php:50
 msgid "You are already signed in"
 msgstr ""
 
 #. translators: %s: app name
-#: templates/app/login.php:46
+#: templates/app/login.php:51
 #, php-format
 msgid "Open %s"
 msgstr ""
 
-#: templates/app/login.php:57
+#: templates/app/login.php:62
 msgid "Daily worker? Sign in with your mobile"
 msgstr ""
 

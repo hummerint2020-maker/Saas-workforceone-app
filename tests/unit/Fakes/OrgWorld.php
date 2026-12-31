@@ -240,6 +240,12 @@ final class OrgFakeUsers implements WpUsers
     private $w;
     /** @var list<int> */
     public $ids = [];
+    /** @var list<int> WordPress administrators */
+    public $admins = [];
+    /** @var array<int,list<string>> role names by user */
+    public $roles = [];
+    /** @var array<int,bool> the users whose access ended */
+    public $ended = [];
 
     public function __construct(OrgWorld $w)
     {
@@ -250,6 +256,33 @@ final class OrgFakeUsers implements WpUsers
     {
         $this->w->note('users exists ' . $userId);
         return in_array($userId, $this->ids, true);
+    }
+
+    public function isAdmin(int $userId): bool
+    {
+        return in_array($userId, $this->admins, true);
+    }
+
+    public function roles(int $userId): array
+    {
+        return $this->roles[$userId] ?? [];
+    }
+
+    /** @var list<int> the users whose mark cannot be written */
+    public $refuses = [];
+
+    public function endAccess(int $userId): ?bool
+    {
+        if (in_array($userId, $this->refuses, true)) return null;
+        if (isset($this->ended[$userId])) return false;
+        return $this->ended[$userId] = true;
+    }
+
+    public function restoreAccess(int $userId): bool
+    {
+        $was = isset($this->ended[$userId]);
+        unset($this->ended[$userId]);
+        return $was;
     }
 }
 

@@ -110,6 +110,7 @@ final class EmployeeService
         if ($this->store->insert($row) === false) return 'save';
         $id = $newId = $this->store->insertId();
         $this->ports->changed->changed($id, (int) $in['wp_user_id']);
+        $this->restoreAccess($id, (int) $in['wp_user_id']);   // someone who left and is back on a new record (3.31.230)
         $this->ports->shifts->fromBeginning($id, (int) $in['default_shift_id']);
         if (!$this->moves->setSupervisorOnly($id, (int) $in['supervisor_id'])) return 'save';
         $details = (array) ($in['details'] ?? []);
@@ -129,17 +130,33 @@ final class EmployeeService
     public function update(int $id, object $old, array $in, ?string $lastDay): array
     {
         $fail = function (string $code): array { return ['error' => $code, 'notice' => '', 'advance_left' => 0.0]; };
+        // Inactive: the accounts are closed first (3.31.230). One that could not be closed changes nothing else, so nobody is inactive with an open account.
+        $users = [(int) $old->wp_user_id, (int) $in['wp_user_id']];
+        $closed = $in['active'] ? [] : $this->closeAccounts($id, $users);
+        if ($closed === null) return $fail('save');
         // A new shift here counts from today; the days before keep the old one. Saved first and checked: a shift that could not be saved changes nothing else.
-        if ((int) $old->default_shift_id !== (int) $in['default_shift_id'] && $this->ports->shifts->from($id, (int) $in['default_shift_id'], $this->ports->clock->today()) !== true) return $fail('save');
+        if ((int) $old->default_shift_id !== (int) $in['default_shift_id'] && $this->ports->shifts->from($id, (int) $in['default_shift_id'], $this->ports->clock->today()) !== true) {
+            $this->openAgain($id, $closed);
+            return $fail('save');
+        }
         // default_shift_id is not written here (3.31.119): the shift history sets it under its lock.
         $fields = ['name' => $in['name'], 'domain_name' => $in['domain_name'], 'email' => $in['email'], 'wp_user_id' => $in['wp_user_id'], 'attendance_enabled' => $in['attendance_enabled'],
             'department_id' => $in['department_id'], 'active' => $in['active'], 'last_working_day' => $lastDay, 'updated_at' => $this->ports->clock->now()]
             + ($in['job_title'] !== null ? ['job_title' => $in['job_title'] !== '' ? $in['job_title'] : null] : []);
-        if ($this->store->updateFields($id, $fields) === false) return $fail('save');
+        if ($this->store->updateFields($id, $fields) === false) {
+            $this->openAgain($id, $closed);
+            return $fail('save');
+        }
         $this->ports->changed->changed($id, (int) $in['wp_user_id']);
         // Made inactive, or linked to another WordPress user: the previous user is signed out of the app.
         if (!empty($old->wp_user_id) && (((int) $old->active === 1 && !$in['active']) || (int) $old->wp_user_id !== (int) $in['wp_user_id'])) {
             $this->ports->sessions->revoke((int) $old->wp_user_id, $in['active'] ? 'employee_unlinked' : 'employee_archived');
+        }
+        // The accounts (3.31.230): an active employee's opens what its role allows; an inactive one's nothing, also when it is unlinked from them here.
+        if ($in['active']) {
+            $this->restoreAccess($id, (int) $in['wp_user_id']);
+        } else {
+            $this->accessEnded($id, $users, $closed);
         }
         $oldSupervisor = $this->org->managerOf($id);
         $newSupervisor = (int) $in['supervisor_id'];
@@ -171,15 +188,77 @@ final class EmployeeService
      */
     public function archive(int $id, object $row, string $lastDay): array
     {
-        if ($this->store->archive($id, $lastDay, $this->ports->clock->now()) === false) return ['error' => 'save', 'notice' => '', 'advance_left' => 0.0];
+        // Their account first, out of wp-admin and the app in a browser (3.31.230): when it cannot be closed they are not archived, and HR is told.
+        $closed = $this->closeAccounts($id, [(int) $row->wp_user_id]);
+        if ($closed === null || $this->store->archive($id, $lastDay, $this->ports->clock->now()) === false) {
+            $this->openAgain($id, (array) $closed);
+            return ['error' => 'save', 'notice' => '', 'advance_left' => 0.0];
+        }
         $this->ports->changed->changed($id, 0);
         // An archived employee is signed out of the app on every device.
         if (!empty($row->wp_user_id)) $this->ports->sessions->revoke((int) $row->wp_user_id, 'employee_archived');
+        $this->accessEnded($id, [(int) $row->wp_user_id], $closed);
         $old = $row->active;
         if ((int) $old !== 0) $this->audit->record('employee_status_change', 'employee', $id, 'Status: Active -> Inactive / last working day ' . $lastDay);
         // Still owing a salary advance: the rest comes off the last pay.
         $left = (int) $old !== 0 && $this->ports->advances->enabled() ? $this->ports->advances->leftFor($id) : 0.0;
         return ['error' => null, 'notice' => 'archived', 'advance_left' => $left];
+    }
+
+    /**
+     * Marks the accounts of someone about to be inactive. While their employee is active the mark closes nothing. @param list<int> $userIds
+     * @return list<int>|null the ones that were open until now; null: one could not be marked, and none is
+     */
+    private function closeAccounts(int $employeeId, array $userIds): ?array
+    {
+        $closed = [];
+        foreach (array_unique(array_filter($userIds)) as $user) {
+            $was = $this->ports->users->endAccess($user);
+            if ($was === null) {
+                $this->openAgain($employeeId, $closed);
+                return null;
+            }
+            if ($was) $closed[] = $user;
+        }
+        return $closed;
+    }
+
+    /** They were not made inactive after all; unless they are already (an inactive employee's form, or somebody else archived them meanwhile). @param list<int> $userIds */
+    private function openAgain(int $employeeId, array $userIds): void
+    {
+        if (!$userIds) return;
+        $now = $this->store->status($employeeId);
+        if (!$now || !(int) $now->active) return;
+        foreach ($userIds as $user) $this->ports->users->restoreAccess($user);
+    }
+
+    /**
+     * The employee is inactive now. The marks are looked at once more: while they were still active, the daily job or somebody who made them active may have taken one away.
+     * @param list<int> $userIds @param list<int> $closed the ones that were open until now: the Audit Log says so
+     */
+    private function accessEnded(int $employeeId, array $userIds, array $closed): void
+    {
+        foreach (array_unique(array_filter($userIds)) as $user) $this->ports->users->endAccess($user);
+        // Somebody linked to another employee who is active keeps their access.
+        foreach ($closed as $user) if ($this->people->userActive($user) !== true) $this->auditEnded($employeeId, $user);
+    }
+
+    /** The roles that open nothing from now on (3.31.230). */
+    private function auditEnded(int $employeeId, int $userId): void
+    {
+        if ($this->ports->users->isAdmin($userId)) {
+            $this->audit->record('employee_access_kept', 'employee', $employeeId, 'WordPress user #' . $userId . ' is a WordPress administrator: access kept');
+        } elseif ($roles = $this->ports->users->roles($userId)) {
+            $this->audit->record('employee_access_ended', 'employee', $employeeId, 'WordPress user #' . $userId . ' / access ended: ' . implode(', ', $roles));
+        }
+    }
+
+    /** The account of an active employee: if it was closed it opens again, and HR reads in the Audit Log which roles came back. */
+    private function restoreAccess(int $employeeId, int $userId): void
+    {
+        if ($userId <= 0 || !$this->ports->users->restoreAccess($userId) || $this->ports->users->isAdmin($userId)) return;
+        $roles = $this->ports->users->roles($userId);
+        if ($roles) $this->audit->record('employee_access_restored', 'employee', $employeeId, 'WordPress user #' . $userId . ' / access back: ' . implode(', ', $roles));
     }
 
     /** @return int how many employees match the search (any state) */

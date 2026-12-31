@@ -1,7 +1,26 @@
 {
  "_about": "What this release changes on purpose (tests/golden/run.py; owner decision 2026-10-27): the pages (by their pages.json url and options) that may differ from the base, the exact text it adds to every page (everywhere), the action traces (by key, with the reason) whose SQL, return or rows may differ, and the hook / admin-post / shortcode / REST names it adds. Everything else must stay the same. Empty for a move-only release; emptied again by the next release.",
- "release": "3.31.229",
+ "release": "3.31.230",
  "pages": [],
- "actions": {},
- "hooks_added": []
+ "actions": {
+  "employees:update_relink": "3.31.230: someone on this site left earlier in this trace, so saving an active employee looks whether their user is marked (one read)",
+  "employees:update_supervisor_chart_on": "3.31.230: someone on this site left earlier in this trace, so saving an active employee looks whether their user is marked (one read)",
+  "employees:update_supervisor_chart_on_none": "3.31.230: someone on this site left earlier in this trace, so saving an active employee looks whether their user is marked (one read)",
+  "employees:update_fault_approval_steps": "3.31.230: someone on this site left earlier in this trace, so saving an active employee looks whether their user is marked (one read)",
+  "employees:archive_fault": "3.31.230: the user is marked before the employee is archived, and the mark is taken back when the archiving fails",
+  "employees:archive_advance": "3.31.230: the person's WordPress user is marked: their access ended, with its line in the Audit Log when they had a role",
+  "employees:archive_advance_again": "3.31.230: is the person's WordPress user marked already (one read of the user)?",
+  "employees:update_deactivate_sessions": "3.31.230: the person's WordPress user is marked: their access ended, with its line in the Audit Log when they had a role",
+  "employees:update_deactivate_advance": "3.31.230: the person's WordPress user is marked: their access ended, with its line in the Audit Log when they had a role"
+ },
+ "hooks_added": [
+  "add_user_role",
+  "admin_init",
+  "admin_page_access_denied",
+  "ews_privacy_cleanup",
+  "init",
+  "set_user_role",
+  "user_has_cap",
+  "wp_admin_page_not_found"
+ ]
 }

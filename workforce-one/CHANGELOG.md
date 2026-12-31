@@ -1,5 +1,30 @@
 # Changelog
 
+## 3.31.230
+### An archived employee's account opens nothing (#118; docs/tasks/archived-access.md)
+Always on.
+- **Archived or made Inactive**, an employee's WordPress user opens nothing of Workforce One any more, from their next click: no wp-admin page, no action, no export.
+  Until now only the mobile app was closed; a manager who had left kept the whole of their role in wp-admin and in the app in a browser. The app now says "Your access
+  has ended" and offers Log out.
+- **Access given by name** ends too: the Finance user's Advances page, and deciding a request that waits for them. While the HR or Finance user of Approval Workflows
+  is archived, new requests go to the next level or to the administrators, and whoever may pay (or manages HR letters) is told instead, as when none is chosen.
+- **People archived before this version** are closed too, as the first pages are opened after the update.
+- **Made active again**, or linked to a new employee record, the role they had works again. The role itself is never taken from the user.
+- **Unlinking the WordPress user** of someone inactive does not open it again.
+- **Someone who left but still works with you** and needs their old login: make them active again. Or, with no employee record: clear the WordPress user on the archived
+  record, then in WordPress → Users give them a role other than the one they have (or "No role", save, and the same role again).
+- **Never archived with an open account.** The account is closed first; when the database refuses that, the employee is not archived and HR is told.
+- **Notifications** are no longer sent to someone who left: not in the app, not to their phone, not by WhatsApp, also when they go to everyone with a permission.
+- **The Audit Log** has a line of its own with the role: "access ended: EWS Manager", "access back: EWS Manager".
+- **Left alone:** a WordPress administrator (the Audit Log says "access kept"), a manager who never had an employee record, and what WordPress itself and other plugins
+  let the person do.
+
+### Internal
+- `src/People/AccountAccess.php`; `account_closed()`, `access_mark()`, `closed_account_caps()` (`user_has_cap`) and `closed_account_gate()` in
+  `includes/trait-permissions.php`. A mark beside the user's roles (the capability `ews_access_ended`), read with them. Nothing more is read while nobody on the
+  site is marked. No table changes; the people
+  archived before are marked once (`ews_access_marked`), and checked daily.
+
 ## 3.31.229
 ### An update leaves the leave types alone (owner, 2026-12-30; issue #120)
 Always on.

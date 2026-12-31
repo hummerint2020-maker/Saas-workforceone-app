@@ -91,7 +91,7 @@ trait EWS_Hr_Letters_Trait {
     /** HR: the HR user of Approval Workflows, else whoever has Manage HR letters. @return int[] */
     private function hr_letter_hr_users(){
         $uid=(int)($this->approval_settings()['hr_user']??0);
-        if($uid)return [$uid];
+        if($uid && $this->account_open($uid))return [$uid];   // archived (3.31.230): as when none is chosen
         return array_map(function($u){return (int)$u->ID;},(array)get_users(['capability'=>'ews_manage_hr_letters','fields'=>['ID']]));
     }
 
