@@ -487,22 +487,28 @@ trait EWS_Advances_Trait {
         $stop=function($code)use($back,$on){wp_safe_redirect(add_query_arg('adv_error',$this->save_answer($on,$code),$back));exit;};
         if(!$this->advances_enabled() || !$this->advances_can_pay())$stop('access');
         global $wpdb;$t=$this->advances_tables();
-        [$i,$why]=$this->advance_reads(function()use($wpdb,$t,$iid){
+        [$i,$why,$max]=$this->advance_reads(function()use($wpdb,$t,$iid){
             $i=$wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE id=%d",$t['instalments'],$iid));
-            if(!$i)return [null,'access'];
+            $max=(int)$this->advance_settings()['max_moves'];
+            if(!$i)return [null,'access',$max];
             $me=$this->current_employee();
-            if($me && (int)$me->id===(int)$i->employee_id)return [$i,'self'];
-            if((int)$i->taken_run_id>0)return [$i,'closed'];
-            $max=$this->advance_settings()['max_moves'];
-            return [$i,$max>0 && (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE advance_id=%d AND moved=1",$t['instalments'],(int)$i->advance_id))>=$max?'moves':''];
+            if($me && (int)$me->id===(int)$i->employee_id)return [$i,'self',$max];
+            if((int)$i->taken_run_id>0)return [$i,'closed',$max];
+            return [$i,$max>0 && (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE advance_id=%d AND moved=1",$t['instalments'],(int)$i->advance_id))>=$max?'moves':'',$max];
         },$stop);
         if($why!=='')$stop($why);
-        // Under the lock of closing a month (3.31.228): one that a payslip has just taken stays where it is.
-        [$to,$error]=$this->ews_with_lock('payroll',function()use($wpdb,$t,$i,$iid,$save,$on){
+        // Under the lock of closing a month (3.31.228): one that a payslip has just taken stays where it is. What was looked at above is looked at again here
+        // (3.31.231): of two presses at the same moment, the second one counts the move of the first.
+        [$to,$error]=$this->ews_with_lock('payroll',function()use($wpdb,$t,$i,$iid,$save,$on,$max){
             $reads=$this->services()->completeRead();
-            $months=$reads->run(function()use($wpdb,$t,$i){return array_map('strval',(array)$wpdb->get_col($wpdb->prepare("SELECT month FROM %i WHERE advance_id=%d",$t['instalments'],(int)$i->advance_id)));});
-            if($reads->failed() || !$months)return ['','save'];
-            $to=Advances::after($months);
+            $all=$reads->run(function()use($wpdb,$t,$i){return (array)$wpdb->get_results($wpdb->prepare("SELECT id,month,moved,taken_run_id FROM %i WHERE advance_id=%d",$t['instalments'],(int)$i->advance_id));});
+            $now=null;$moves=0;
+            foreach($all as $r){$moves+=(int)$r->moved;if((int)$r->id===$iid)$now=$r;}
+            if($reads->failed() || !$now)return ['','save'];
+            if((int)$now->taken_run_id>0)return ['','closed'];
+            if((string)$now->month!==(string)$i->month)return ['','moved'];   // the same button pressed twice: the first press moved it
+            if($max>0 && $moves>=$max)return ['','moves'];
+            $to=Advances::after(array_map(function($r){return (string)$r->month;},$all));
             $n=$save->one(function()use($wpdb,$t,$to,$iid,$save,$i){
                 $save->about('salary_advance',(int)$i->advance_id);
                 return $wpdb->query($wpdb->prepare("UPDATE %i SET month=%s,moved=1 WHERE id=%d AND taken_run_id=0",$t['instalments'],$to,$iid));
@@ -511,6 +517,7 @@ trait EWS_Advances_Trait {
             },$on);
             return [$to,$n===$save::FAILED?'save':($n?'':'closed')];
         },['','busy'],20);
+        if($error==='moved'){wp_safe_redirect(add_query_arg('adv_done','moved',$back));exit;}
         if($error!=='')$stop($error);
         $this->audit('advance_instalment_moved','salary_advance',(int)$i->advance_id,'instalment '.(int)$i->seq.': '.$i->month.' → '.$to);
         wp_safe_redirect(add_query_arg('adv_done','moved',$back));exit;

@@ -17,7 +17,7 @@ Asked for by the owner on 2026-12-30 ("ابدأ بخلل القفل"), found whi
 ## The answer
 
 - **`Platform\Data\CompleteRead`** runs a piece of reading and says whether any statement in it failed. It watches `$wpdb->last_error` between statements (a `query` filter),
-  so no read is forgotten and none has to change. A table that does not exist is not a failure: nothing was ever saved there. It sends no SQL.
+  so no read is forgotten and none has to change. A table that does not exist is not a failure where nothing was ever saved there; one that every site has is (3.31.231, money-atomic.md §13). It sends no SQL.
 - **Closing:** everything the month is worked out from is read inside it. A failure answers `unread`: nothing is closed, "try again", and the Audit Log has the database's
   own words, so a site where it always happens can be helped. WordPress may have remembered that an option does not exist; that memory is dropped.
 - **The page of an open month** says so above its figures and does not offer to close. **The export** refuses.
@@ -32,7 +32,7 @@ and `payroll_closed_months()` (leave return, offline presses) reads a failed que
 
 ## Tests
 
-`tests/e2e_payroll_reads.py`: each kind of read refused in turn, none may close the month or export it; the right net afterwards; a missing table does not block; the file of a closed month; settings
+`tests/e2e_payroll_reads.py`: each kind of read refused in turn, none may close the month or export it; the right net afterwards; a table of no site does not block; the file of a closed month; settings
 whose read failed; a bonus, a
 removal, a carry, a correction of the closing month and a moved instalment while another session is closing; the lock held too long; refused writes are said. `tests/unit`: the new messages.
 

@@ -104,6 +104,8 @@ trait EWS_Shift_History_Trait {
         global $wpdb;$t=$this->shift_history_tables();
         $has=function()use($wpdb,$t){return (bool)$wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM %i LIKE 'sign_in_early_minutes'",$t['versions']));};
         if($has())return true;
+        // The history itself is gone (3.31.231): made again here it would say that today's shifts were always the ones, and past months would be paid by them.
+        if($this->ews_schema_is_current() && !$wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$t['versions'])))return false;
         $this->ensure_shift_history_schema();
         return $has();
     }

@@ -29,6 +29,8 @@ final class Lab
     public $settings = false;
     /** @var callable|null for a long save, the places to spoil: fn(string $sql, int $n, int $last, string $fault): bool */
     public $only_at = null;
+    /** @var string[] settings that are saved together: one more table of the lab */
+    public $options = [];
     private $fresh; private $statics = []; private $fired = false; private $commits = 0;
     private $count = 0; private $at = 0; private $fault = ''; public $sql = []; private $committed = false; private $aside = false; public $starts = 0; public $opened = 0;
 
@@ -135,12 +137,19 @@ final class Lab
     {
         $out = [];
         foreach ($this->tables as $t) $out[$t] = $this->side->query("SELECT * FROM $t")->fetch_all(MYSQLI_ASSOC);
+        if ($this->options) $out['settings'] = $this->side->query("SELECT option_name,option_value FROM {$GLOBALS['wpdb']->options} WHERE option_name IN ('" . implode("','", $this->options) . "') ORDER BY option_name")->fetch_all(MYSQLI_ASSOC);
         return $out;
     }
 
     public function restore(array $rows): void
     {
+        global $wpdb;
         $this->side->begin_transaction();
+        if (isset($rows['settings'])) {
+            $this->side->query("DELETE FROM {$wpdb->options} WHERE option_name IN ('" . implode("','", $this->options) . "')");
+            foreach ($rows['settings'] as $r) $this->side->query("INSERT INTO {$wpdb->options} (option_name,option_value,autoload) VALUES ('" . implode("','", array_map([$this->side, 'real_escape_string'], $r)) . "','no')");
+            unset($rows['settings']);
+        }
         foreach ($rows as $t => $list) {
             $this->side->query("DELETE FROM $t");
             foreach ($list as $r) {

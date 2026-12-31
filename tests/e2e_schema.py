@@ -156,6 +156,27 @@ def upgraded():
     return wp('option', 'get', 'ews_schema_version', '--skip-plugins') == first['version']
 
 
+# ---------------------------------------------------------------- a table of records is gone, and the update makes it again, empty (3.31.231)
+REMADE = "echo wp_json_encode([get_option('ews_tables_remade',[])['tables']??[],(int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$p}ews_audit_log WHERE action='tables_remade'\")]);"
+FORGET = "delete_option('ews_tables_remade');$wpdb->query(\"DELETE FROM {$p}ews_audit_log WHERE action='tables_remade'\");"
+OPEN = "echo $wpdb->get_var(\"SHOW TABLES LIKE '{$p}ews_break_sessions'\")?1:0;"
+php(FORGET + "$wpdb->query(\"RENAME TABLE {$p}ews_break_sessions TO {$p}e2e_aside\");")
+old_site('3.31.216')
+ok = upgraded()
+r = json.loads(php(REMADE).splitlines()[-1])
+page = adm.req('/wp-admin/admin.php?page=ews31-payroll')[1]
+check('a table that was gone is made again, and it is written down and shown', ok and r == [['ews_break_sessions'], 1] and php(OPEN) == '1' and 'data-tables-remade>' in page and 'data-tables-remade-month' in page and 'ews_break_sessions' in page, r)
+php(FORGET + "$wpdb->query(\"DROP TABLE {$p}ews_break_sessions\");")
+old_site('')
+ok = upgraded()
+r = json.loads(php(REMADE).splitlines()[-1])
+page = adm.req('/wp-admin/admin.php?page=ews31-payroll')[1]
+check('...on a new site there is nothing to say', ok and r == [[], 0] and php(OPEN) == '1' and 'data-tables-remade' not in page, r)
+php("$wpdb->query(\"DROP TABLE {$p}ews_break_sessions\");$wpdb->query(\"RENAME TABLE {$p}ews_leave_requests TO {$p}e2e_aside2\");EWS_Manager_V31_1::activate();")
+r = json.loads(php(REMADE).splitlines()[-1])
+check('...the plugin switched off and on again: written down as well', r == [['ews_leave_requests', 'ews_break_sessions'], 1] or sorted(r[0]) == ['ews_break_sessions', 'ews_leave_requests'] and r[1] == 1, r)
+php(FORGET + "$wpdb->query(\"DROP TABLE {$p}ews_leave_requests\");$wpdb->query(\"RENAME TABLE {$p}e2e_aside2 TO {$p}ews_leave_requests\");$wpdb->query(\"RENAME TABLE {$p}e2e_aside TO {$p}ews_break_sessions\");")
+
 audit = int(q('SELECT COALESCE(MAX(id),0) m FROM {p}ews_audit_log')[0]['m'])
 types_aside()
 php("$wpdb->query(\"DROP TABLE {$p}ews_leave_types\");")   # a new install has no table yet

@@ -123,6 +123,7 @@ use WorkforceOne\HrLetters\LetterDecisions;
 use WorkforceOne\HrLetters\LetterIssuer;
 use WorkforceOne\HrLetters\LetterPorts;
 use WorkforceOne\HrLetters\LetterRequests;
+use WorkforceOne\Support\SchemaCheck;
 use WorkforceOne\WhatsApp\Data\WhatsAppStore;
 use WorkforceOne\WhatsApp\Data\WordPressWhatsAppStore;
 
@@ -169,6 +170,8 @@ final class Services
     private $limitPorts;
     /** @var WholeSave|null */
     private $wholeSave;
+    /** @var callable|null (string $table) a table that every site has is gone (3.31.231) */
+    private $onTableGone;
     /** @var array<string,string> the plugin's table names (by short name), where the old code used them */
     private $tables;
     /** @var array<string,object> */
@@ -178,9 +181,10 @@ final class Services
     public function __construct(\wpdb $db, array $tables, AuditLog $audit, Clock $clock, PeoplePorts $peoplePorts, OnceClaim $claim, ScheduleNotifier $scheduleNotifier,
         Transaction $tx, Permissions $permissions, ApprovalPorts $approvalPorts, SubstitutePorts $substitutePorts, AttendancePorts $attendancePorts, ?LetterPorts $letterPorts = null,
         ?HolidayRefundPorts $holidayRefundPorts = null, ?LeaveReturnPorts $leaveReturnPorts = null, ?ScheduleChangePorts $scheduleChangePorts = null, ?LimitPorts $limitPorts = null,
-        ?WholeSave $wholeSave = null)
+        ?WholeSave $wholeSave = null, ?callable $onTableGone = null)
     {
         $this->wholeSave = $wholeSave;
+        $this->onTableGone = $onTableGone;
         $this->limitPorts = $limitPorts;
         $this->scheduleChangePorts = $scheduleChangePorts;
         $this->leaveReturnPorts = $leaveReturnPorts;
@@ -210,7 +214,7 @@ final class Services
     /** Reads that decide money (3.31.228): whether one of them failed. A new one each time: one inside another each look at their own statements. */
     public function completeRead(): CompleteRead
     {
-        return new CompleteRead($this->db);
+        return new CompleteRead($this->db, array_merge(SchemaCheck::MONEY, SchemaCheck::MONEY_MADE), $this->onTableGone);
     }
 
     public function peopleStore(): PeopleStore

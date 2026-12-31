@@ -49,7 +49,7 @@ final class WholeSaveUseTest extends TestCase
             // What a write answers is always looked at: none stands by itself on a line, or right after a brace or a semicolon.
             $this->assertDoesNotMatchRegularExpression('/(?:^|[;{}])\s*\$wpdb->(?:insert|update|delete|replace|query)\(/m', $code, (string) $f);
         }
-        foreach (['trait-advances.php' => 4, 'trait-payroll.php' => 2] as $f => $n) {
+        foreach (['trait-advances.php' => 4, 'trait-payroll.php' => 3] as $f => $n) {
             $code = (string) file_get_contents($root . 'includes/' . $f);
             $this->assertSame($n, substr_count($code, '$save->run('), $f);
             foreach (array_slice(explode('$save->run(', $code), 1) as $i => $part) $this->assertStringContainsString('$save->about(', substr($part, 0, 620), $f . ' save ' . $i);

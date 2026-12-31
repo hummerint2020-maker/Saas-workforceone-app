@@ -83,6 +83,54 @@ trait EWS_Payroll_Trait {
             'late_mode'=>(string)$this->option('ews_payroll_late_mode')==='tiers'?'tiers':'minute','late_tiers'=>array_values(array_filter((array)$this->option('ews_payroll_late_tiers'),'is_array'))];
     }
 
+    /** The rules as the ten options they are kept in (payroll_rules() reads them). @param array<string,mixed> $r @return array<string,mixed> */
+    private function payroll_rule_options(array $r){
+        return ['ews_payroll_day_divisor'=>$r['day_divisor'],'ews_payroll_currency'=>$r['currency'],'ews_payroll_day_base'=>$r['day_base'],'ews_payroll_absence_days'=>$r['absence_days'],
+            'ews_payroll_overtime_rate'=>$r['overtime_rate'],'ews_payroll_overtime_rate_off'=>$r['overtime_rate_off'],'ews_payroll_max_deduction_days'=>$r['max_deduction_days'],
+            'ews_payroll_employee_view'=>$r['employee_view']?1:0,'ews_payroll_late_mode'=>$r['late_mode'],'ews_payroll_late_tiers'=>$r['late_tiers']];
+    }
+
+    /** What WordPress remembers of the rules is forgotten, so the next read is of the table; in one statement where WordPress has one (6.4), so it can never be a mix. */
+    private function payroll_rules_forget(){
+        $names=array_keys($this->payroll_rule_options(PayRules::DEFAULTS));
+        if(array_intersect_key((array)wp_load_alloptions(),array_flip($names)))wp_cache_delete('alloptions','options');
+        foreach($names as $n)wp_cache_delete($n,'options');
+        wp_cache_delete('notoptions','options');
+        if(function_exists('wp_prime_option_caches'))wp_prime_option_caches($names);
+    }
+
+    /**
+     * The ten rules are saved together or not at all, under the payroll lock (3.31.231): a month is closed on the old ones or on the new ones, never on some of each.
+     * @param array<string,mixed> $rules @param object|null $on WholeSave::connection() from before the lock @return string '' or an error code
+     */
+    private function payroll_rules_write(array $rules,$on){
+        global $wpdb;$save=$this->services()->wholeSave();
+        $reads=$this->services()->completeRead();
+        $was=$reads->run(function(){
+            $this->payroll_rules_forget();   // update_option() saves nothing when it believes that the value is there already
+            return $this->payroll_rules();
+        });
+        if($reads->failed())return 'not_saved';
+        $new=$this->payroll_rule_options($rules);
+        $saved=$save->run(function()use($save,$new,$rules){
+            $save->about('settings',0);
+            foreach($new as $name=>$v)update_option($name,$v,false);
+            $this->payroll_rules_forget();
+            return $this->payroll_rules()==$rules?true:'not_saved';   // as the table has them: the database may have refused one, and update_option() answers the same when nothing changed
+        },function()use($wpdb,$rules){
+            $wpdb->get_col($wpdb->prepare("SELECT option_name FROM %i WHERE option_name LIKE %s FOR UPDATE",$wpdb->options,$wpdb->esc_like('ews_payroll_').'%'));   // waits until the server has let go of the lost save
+            $this->payroll_rules_forget();
+            return $this->payroll_rules()==$rules;
+        },$on);
+        $this->payroll_rules_forget();   // update_option() had put the new ones in the cache
+        if($saved===true)return '';
+        // Taken back by the database, except where its settings table keeps no transactions (MyISAM): put back here.
+        if($this->payroll_rules()==$was)return 'not_saved';
+        foreach($this->payroll_rule_options($was) as $name=>$v)update_option($name,$v,false);
+        $this->payroll_rules_forget();
+        return $this->payroll_rules()==$was?'not_saved':'rules_mixed';
+    }
+
     /** @return array{basic:float,allowances:array<int,array{name:string,amount:float}>,effective_from:string,note:string,id:int}|null */
     private function payroll_rate_row($r){
         if(!$r)return null;
@@ -198,7 +246,9 @@ trait EWS_Payroll_Trait {
             });
             $vars['run']=$run?['closed_at'=>(string)$run->closed_at,'closed_by'=>(string)(get_userdata((int)$run->closed_by)->display_name??'')]:null;
             $vars['can_close']=!$run&&$month<current_time('Y-m');
-            if($reads->failed()){$vars['error']=PayRules::message('unread');$vars['can_close']=false;}
+            $remade=(array)$this->option('ews_tables_remade');
+            if(!$run && !empty($remade['tables']) && $month<=substr((string)($remade['at']??''),0,7))$vars['remade']=['at'=>(string)$remade['at'],'tables'=>array_map('strval',(array)$remade['tables'])];
+            if($reads->failed()){$vars['error']=PayRules::message($reads->gone()!==''?'gone':'unread');$vars['can_close']=false;}
             if($employee&&$people)$vars['detail']=$people[0];
             else $vars['people']=$people;
             // Archived before 3.31.90 (no last working day) but signed in this month: not paid until it is set.
@@ -223,7 +273,7 @@ trait EWS_Payroll_Trait {
             $vars['default_from']=current_time('Y-m').'-01';
             $vars['selected']=absint($_GET['employee']??0);
         }
-        $this->print_template('admin/payroll',$vars+['run'=>null,'can_close'=>false,'pdf_url'=>'','no_last_day'=>[]]);
+        $this->print_template('admin/payroll',$vars+['run'=>null,'remade'=>null,'can_close'=>false,'pdf_url'=>'','no_last_day'=>[]]);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
 
@@ -333,19 +383,21 @@ trait EWS_Payroll_Trait {
 
     /**
      * Before figures that people are paid by. A setting whose read failed in an earlier request is remembered as never saved, and its default would be used;
-     * the shifts and their history may have been read, and refused, earlier in this one, where nobody was watching.
+     * the shifts and their history may have been read, and refused, earlier in this one, where nobody was watching. The payroll rules are read again too
+     * (3.31.231): this request may have read them before it waited for the lock, while somebody was saving new ones. Inside the complete read: it reads.
      */
     private function payroll_fresh(){
-        wp_cache_delete('notoptions','options');
+        $this->payroll_rules_forget();
         $this->invalidate_schedule_runtime_cache();
         $this->invalidate_working_hours_runtime_cache();
         $this->invalidate_company_leave_runtime_cache();
+        $this->journey_early=null;   // who was not here yet: a read refused earlier looks like nobody
     }
 
     /** A month's figures cannot be trusted: said in the Audit Log with the database's own words. @return array{error:string} */
-    private function payroll_unread($month,$error){
-        $this->audit('payroll_unread','payroll',0,$month.': some records could not be read, so nothing was closed, reopened or exported. The database said: '.mb_substr((string)$error,0,300));
-        return ['error'=>'unread'];
+    private function payroll_unread($month,\WorkforceOne\Platform\Data\CompleteRead $reads){
+        $this->audit('payroll_unread','payroll',0,$month.': some records could not be read, so nothing was closed, reopened or exported. The database said: '.mb_substr($reads->error(),0,300));
+        return ['error'=>$reads->gone()!==''?'gone':'unread'];
     }
 
     /**
@@ -377,12 +429,12 @@ trait EWS_Payroll_Trait {
         // Worked out before the transaction: it may create tables, which would end an open transaction on MySQL. A read that failed looks like
         // "nobody signed in", so with one of them the month is not closed (3.31.228).
         $reads=$this->services()->completeRead();
-        $this->payroll_fresh();
         [$run,$people,$rules]=$reads->run(function()use($month){
+            $this->payroll_fresh();
             $run=$this->payroll_run($month);
             return [$run,$run?[]:$this->payroll_month($month),$this->payroll_rules()];
         });
-        if($reads->failed())return $this->payroll_unread($month,$reads->error());
+        if($reads->failed())return $this->payroll_unread($month,$reads);
         if($run)return $stop('already_closed');
         $people=array_values(array_filter($people,function($x){return $x['pay']!==null;}));
         if(!$people)return $stop('nothing');
@@ -451,7 +503,7 @@ trait EWS_Payroll_Trait {
             $run=$this->payroll_run($month);
             return [$run,$run?$this->payroll_carried($month):null];
         });
-        if($reads->failed()){$this->payroll_unread($month,$reads->error());return ['error'=>'reopen_save'];}
+        if($reads->failed())return ['error'=>$this->payroll_unread($month,$reads)['error']==='gone'?'gone':'reopen_save'];
         if(!$run)return ['error'=>$this->save_answer($on,'not_closed','reopen_save')];
         if($carried['closed'])return ['error'=>$this->save_answer($on,'carried_closed','reopen_save'),'later'=>$carried['closed']];
         $saved=$save->run(function()use($wpdb,$t,$save,$run,$carried,$month){
@@ -616,20 +668,8 @@ trait EWS_Payroll_Trait {
         [$rules,$error]=PayRules::rules(wp_unslash($_POST));
         if($error)$this->payroll_redirect(['tab'=>'rules','payroll_error'=>$error]);
         $on=$this->services()->wholeSave()->connection();
-        update_option('ews_payroll_currency',$rules['currency'],false);
-        update_option('ews_payroll_day_divisor',$rules['day_divisor'],false);
-        update_option('ews_payroll_day_base',$rules['day_base'],false);
-        update_option('ews_payroll_absence_days',$rules['absence_days'],false);
-        update_option('ews_payroll_overtime_rate',$rules['overtime_rate'],false);
-        update_option('ews_payroll_overtime_rate_off',$rules['overtime_rate_off'],false);
-        update_option('ews_payroll_max_deduction_days',$rules['max_deduction_days'],false);
-        update_option('ews_payroll_employee_view',$rules['employee_view']?1:0,false);
-        update_option('ews_payroll_late_mode',$rules['late_mode'],false);
-        update_option('ews_payroll_late_tiers',$rules['late_tiers'],false);
-        // Ten settings, each saved by itself: some of them may be there when the connection was lost, and saving the page again puts all of them right (3.31.231).
-        // What is there now is compared too: the database may have refused one of them, and update_option() answers the same when nothing changed.
-        $there=$this->payroll_rules();
-        if($this->save_answer($on,$there==$rules?'':'not_saved','not_saved')!=='')$this->payroll_redirect(['tab'=>'rules','payroll_error'=>'not_saved']);
+        $error=$this->ews_with_lock('payroll',function()use($rules,$on){return $this->payroll_rules_write($rules,$on);},'busy',20);
+        if($error!=='')$this->payroll_redirect(['tab'=>'rules','payroll_error'=>$error]);
         $this->audit('payroll_rules_saved','settings',0,'Payroll rules');
         $this->payroll_redirect(['tab'=>'rules','payroll_saved'=>'rules']);
     }
@@ -639,13 +679,13 @@ trait EWS_Payroll_Trait {
         check_admin_referer('ews_payroll_export');
         if(!class_exists('ZipArchive'))wp_die('The PHP ZipArchive extension is required for Excel export.');
         $month=$this->payroll_month_param();
-        $this->payroll_fresh();
         $reads=$this->services()->completeRead();
         [$run,$people]=$reads->run(function()use($month){
+            $this->payroll_fresh();
             $run=$this->payroll_run($month);
             return [$run,$run?$this->payroll_payslips((int)$run->id):array_values(array_filter($this->payroll_month($month),function($x){return $x['pay']!==null;}))];
         });
-        if($reads->failed())$this->payroll_redirect(['month'=>$month,'payroll_error'=>$this->payroll_unread($month,$reads->error())['error']]);
+        if($reads->failed())$this->payroll_redirect(['month'=>$month,'payroll_error'=>$this->payroll_unread($month,$reads)['error']]);
         $headers=['Employee','Basic','Allowances','Monthly pay','Paid for','Overtime (h:mm)','Overtime pay','Absent days','Absence','Late (min)','Late','Early leave (min)','Early leave','Unpaid leave days','Unpaid leave','Attendance deductions','Bonuses','Other deductions','Net pay','Days to review'];
         $rows=[];$days=[];
         foreach($people as $x){

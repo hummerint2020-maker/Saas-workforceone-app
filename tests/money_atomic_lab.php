@@ -183,6 +183,17 @@ try {
     $L->scenario('a new salary', null, $do($rate), true);
     $L->scenario('remove a salary', function () use ($rate, $quiet, $max) { $quiet($rate); return $max('pay_rates'); }, function ($id) use ($post) { return $post('payroll_rate_delete', 'ews_payroll_rate_delete', ['rate_id' => $id]); }, true);
 
+    /* ------------------------------------------------------------------ the payroll rules: ten settings, all of them or none */
+    $L->options = ['ews_payroll_absence_days', 'ews_payroll_currency', 'ews_payroll_day_base', 'ews_payroll_day_divisor', 'ews_payroll_employee_view', 'ews_payroll_late_mode', 'ews_payroll_late_tiers', 'ews_payroll_max_deduction_days', 'ews_payroll_overtime_rate', 'ews_payroll_overtime_rate_off'];
+    $rules = function ($n) use ($post) { return $post('payroll_rules_save', 'ews_payroll_rules_save', ['currency' => $n ? 'USD' : 'EGP', 'day_divisor' => 22 + $n, 'day_base' => $n ? 'basic' : 'gross', 'absence_days' => 1 + $n, 'overtime_rate' => 1.5 + $n,
+        'overtime_rate_off' => 2 + $n, 'max_deduction_days' => 3 + $n, 'late_mode' => 'minute'] + ($n ? ['employee_view' => 1] : [])); };
+    $none = function () use ($L) { foreach ($L->options as $x) delete_option($x); };
+    $L->scenario('save the payroll rules, the first time', $none, $do($rules(0)), true);
+    $L->scenario('save the payroll rules', function () use ($rules, $quiet) { $quiet($rules(0)); }, $do($rules(1)), true);
+    $L->options = [];
+    foreach (['ews_payroll_absence_days', 'ews_payroll_currency', 'ews_payroll_day_base', 'ews_payroll_day_divisor', 'ews_payroll_employee_view', 'ews_payroll_late_mode', 'ews_payroll_late_tiers', 'ews_payroll_max_deduction_days', 'ews_payroll_overtime_rate_off'] as $x) delete_option($x);
+    update_option('ews_payroll_overtime_rate', 1.5, false);
+
     /* ------------------------------------------------------------------ a large company */
     $rows = [];
     for ($i = 0; $i < 300; $i++) $rows[] = "('Many $i','many$i','many$i@example.com',1,0,'2020-01-01')";

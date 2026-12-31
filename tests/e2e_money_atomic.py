@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from e2e_support import HERE, Session, break_writes, check, ids, php, q, results, wp  # noqa: E402
 from atomic_front import run_lab  # noqa: E402
 
-run_lab('money_atomic_lab.php', 26, 1150, twice=('ask, the first one ever',))
+run_lab('money_atomic_lab.php', 28, 1250, twice=('ask, the first one ever',))
 
 # ------------------------------------------------------------------ over HTTP
 wp('eval-file', os.path.join(HERE, 'e2e_setup.php'))
@@ -25,7 +25,7 @@ open(ERR, 'w').write('<?php echo "THE DATABASE ERROR PAGE";')
 TABLES = "['ews_payslips','ews_payroll_runs','ews_pay_adjustments','ews_pay_rates','ews_salary_advances','ews_advance_instalments','ews_attendance_corrections','ews_time_logs','ews_schedule','ews_audit_log','ews_approval_requests','ews_approval_steps']"
 OPTIONS = "['ews_payroll_day_divisor','ews_payroll_day_base','ews_payroll_absence_days','ews_payroll_max_deduction_days','ews_payroll_currency','ews_payroll_employee_view','ews_feature_advances','ews_advance_settings','ews_e2e_jr']"
 CALL = "wp_set_current_user(1);$o=new EWS_Manager_V31_1();$f=function($n,...$a)use($o){$m=new ReflectionMethod('EWS_Manager_V31_1',$n);$m->setAccessible(true);return $m->invokeArgs($o,$a);};"
-WIPE = "$wpdb->suppress_errors(true);foreach(%s as $t)$wpdb->query(\"DELETE FROM {$p}$t\");foreach(%s as $x)delete_option($x);delete_transient('ews_connection_lost');" % (TABLES, OPTIONS)
+WIPE = "$wpdb->suppress_errors(true);foreach(%s as $t)$wpdb->query(\"DELETE FROM {$p}$t\");foreach(%s as $x)delete_option($x);delete_transient('ews_connection_lost');delete_transient('ews_table_gone');" % (TABLES, OPTIONS)
 
 
 def clean():
@@ -64,7 +64,7 @@ def form(session, page, action):
 
 
 def world():
-    return php("$x=[];foreach(['salary_advances','advance_instalments','approval_requests','approval_steps','pay_adjustments','payroll_runs','payslips','pay_rates'] as $t)$x[$t]=$wpdb->get_results(\"SELECT * FROM {$p}ews_$t ORDER BY id\",ARRAY_A);echo md5(json_encode($x));")
+    return php("$x=[];foreach(['salary_advances','advance_instalments','approval_requests','approval_steps','pay_adjustments','payroll_runs','payslips','pay_rates'] as $t)$x[$t]=$wpdb->get_results(\"SELECT * FROM {$p}ews_$t ORDER BY id\",ARRAY_A);$x[]=$wpdb->get_results(\"SELECT option_name,option_value FROM {$wpdb->options} WHERE option_name LIKE 'ews\\_payroll\\_%%' ORDER BY option_name\",ARRAY_A);echo md5(json_encode($x));")
 
 
 def try_it(name, session, page, action, fields, places, error, done):
@@ -93,7 +93,7 @@ try_it('reopening it', adm, PAY + '&month=' + MONTH, 'ews_payroll_reopen', {}, (
 SALARY = {'employee_id': E, 'effective_from': MONTH + '-01', 'basic': 12000}
 try_it('a salary', adm, PAY + '&tab=salaries', 'ews_payroll_rate_save', SALARY, ('FROM {p}ews_employees WHERE id=',), ('payroll_error', 'not_saved'), ('payroll_saved', 'rate'))
 RULES = dict(currency='EGP', day_divisor=22, day_base='gross', absence_days=1, overtime_rate='1.35', overtime_rate_off=2, max_deduction_days=0)
-try_it('the payroll rules', adm, PAY + '&tab=rules', 'ews_payroll_rules_save', RULES, ("'ews_payroll_day_divisor', '22'",), ('payroll_error', 'not_saved'), ('payroll_saved', 'rules'))
+try_it('the payroll rules', adm, PAY + '&tab=rules', 'ews_payroll_rules_save', RULES, ("'ews_payroll_day_divisor', '22'", "'1.35'", "'ews_payroll_employee_view', '0'", 'COMMIT'), ('payroll_error', 'not_saved'), ('payroll_saved', 'rules'))
 log = q("SELECT details FROM {p}ews_audit_log WHERE action='connection_lost'")
 check('the audit log says it once a day, and that nothing was kept', len(log) == 1 and 'payroll' in log[0]['details'] and 'nothing of it was kept' in log[0]['details'], log)
 
@@ -113,11 +113,54 @@ for name, table, verb, page, action, fields in (
 before, f = json.loads(php(CALL + "echo json_encode($f('payroll_rules'));")), form(adm, PAY + '&tab=rules', 'ews_payroll_rules_save')
 cut('')
 php("update_option('ews_e2e_jr',['fail'=>\"'ews_payroll_day_divisor', '26'\"],true);$wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name='ews_payroll_day_divisor'\");wp_cache_flush();")
+was = world()
 qs = adm.post('ews_payroll_rules_save', **{**f, **RULES, 'day_divisor': 26})[1]
 cut('')
-check('one of the payroll rules that the database refuses: not called saved', before['day_divisor'] == 22 and qs.get('payroll_error') == 'not_saved', (before, qs))
+check('one of the payroll rules that the database refuses: not called saved, and the other nine are as before', before['day_divisor'] == 22 and qs.get('payroll_error') == 'not_saved' and world() == was, (before, qs))
 qs = adm.post('ews_payroll_rules_save', **{**f, **RULES, 'day_divisor': 26})[1]
 check('...and then they are', qs.get('payroll_saved') == 'rules', qs)
+
+# ------------------------------------------------------------------ the rules saved while a closing waits for the lock (it had read the old ones); the settings in a table without transactions
+RACE = "add_filter('query',function($s)use($wpdb){static $n=0;if(strpos($s,'GET_LOCK')!==false&&strpos($s,'payroll')&&!$n++){%s}return $s;});"
+r = json.loads(php(CALL + "$was=$f('payroll_rules');" + RACE % "mysqli_query($wpdb->dbh,\"UPDATE {$wpdb->options} SET option_value='20' WHERE option_name='ews_payroll_day_divisor'\");mysqli_query($wpdb->dbh,\"UPDATE {$wpdb->options} SET option_value='basic' WHERE option_name='ews_payroll_day_base'\");"
+                   + "$x=$f('ews_with_lock','payroll',function()use($f){return $f('payroll_close_locked','%s');});$d=json_decode($wpdb->get_var(\"SELECT data FROM {$p}ews_payslips\"),true);$f('payroll_reopen_locked','%s');echo json_encode([$was['day_divisor'],isset($x['run_id']),$d['rules']['day_divisor'],$d['rules']['day_base']]);" % (MONTH, MONTH)))
+check('a month closed after new rules were saved while it waited is closed on the new ones', r == [26, True, 20, 'basic'], r)
+qs = adm.post('ews_payroll_rules_save', **{**f, **RULES, 'day_divisor': 26})[1]
+engine = php("echo $wpdb->get_var(\"SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='{$wpdb->options}'\");")
+php("$wpdb->query(\"ALTER TABLE {$wpdb->options} ENGINE=MyISAM\");")
+was = world()
+php("update_option('ews_e2e_jr',['error'=>\"= 'ews_payroll_overtime_rate_off'\"],true);")
+qs = adm.post('ews_payroll_rules_save', **{**f, **RULES, 'day_divisor': 21, 'overtime_rate_off': 3})[1]
+cut('')
+check('settings kept in a table without transactions: one refused, and the ones before it are put back', qs.get('payroll_error') == 'not_saved' and world() == was, qs)
+php("$wpdb->query(\"ALTER TABLE {$wpdb->options} ENGINE=%s\");" % engine)
+
+# ------------------------------------------------------------------ two instalments moved at the same moment, with one move allowed
+MOVE = """%s update_option('ews_advance_settings',['max_moves'=>%d]+(array)get_option('ews_advance_settings',[]),false);
+    $wpdb->insert($p.'ews_salary_advances',['employee_id'=>%d,'amount'=>900,'instalments'=>3,'status'=>'Paid','requested_at'=>current_time('mysql'),'paid_on'=>current_time('Y-m-d')]); $a=(int)$wpdb->insert_id; $ids=[]; $audit=(int)$wpdb->get_var("SELECT COUNT(*) FROM {$p}ews_audit_log WHERE action='advance_instalment_moved'");
+    foreach(['2031-01','2031-02','2031-03'] as $k=>$m){$wpdb->insert($p.'ews_advance_instalments',['advance_id'=>$a,'employee_id'=>%d,'seq'=>$k+1,'month'=>$m,'amount'=>300]);$ids[]=(int)$wpdb->insert_id;}
+    %s remove_all_filters('wp_redirect'); add_filter('wp_redirect',function($u)use($wpdb,$p,$a,$audit){echo json_encode([wp_parse_url($u,PHP_URL_QUERY),$wpdb->get_results("SELECT month,moved FROM {$p}ews_advance_instalments WHERE advance_id=$a ORDER BY seq",ARRAY_N),(int)$wpdb->get_var("SELECT COUNT(*) FROM {$p}ews_audit_log WHERE action='advance_instalment_moved'")-$audit]);$wpdb->query("DELETE FROM {$p}ews_salary_advances WHERE id=$a");$wpdb->query("DELETE FROM {$p}ews_advance_instalments WHERE advance_id=$a");exit;});
+    $_POST=$_REQUEST=['instalment_id'=>$ids[0],'_wpnonce'=>wp_create_nonce('ews_advance_move_'.$ids[0])]; $o->advance_move();"""
+
+
+def move(limit, meanwhile):
+    race = RACE.replace('use($wpdb)', 'use($wpdb,$p,$ids)') % ("mysqli_query($wpdb->dbh,\"UPDATE {$p}ews_advance_instalments SET %s\");" % meanwhile) if meanwhile else ''
+    r = json.loads(php(MOVE % (CALL, limit, E, E, race)).splitlines()[-1])
+    return r[0].split('page=')[-1].split('&')[-1], r[1], r[2]
+
+
+r = move(1, '')
+check('an instalment moves to after the last one', r == ('adv_done=moved', [['2031-04', '1'], ['2031-02', '0'], ['2031-03', '0']], 1), r)
+r = move(1, "month='2031-04',moved=1 WHERE id={$ids[1]}")
+check('another one moved while it waited, and one move is allowed: refused', r == ('adv_error=moves', [['2031-01', '0'], ['2031-04', '1'], ['2031-03', '0']], 0), r)
+r = move(2, "month='2031-04',moved=1 WHERE id={$ids[1]}")
+check('...with two allowed, it goes after that one', r == ('adv_done=moved', [['2031-05', '1'], ['2031-04', '1'], ['2031-03', '0']], 1), r)
+for limit in (1, 0):
+    r = move(limit, "month='2031-04',moved=1 WHERE id={$ids[0]}")
+    check('the same button pressed twice (limit %d): moved once' % limit, r == ('adv_done=moved', [['2031-04', '1'], ['2031-02', '0'], ['2031-03', '0']], 0), r)
+r = move(1, 'taken_run_id=7 WHERE id={$ids[0]}')
+check('taken by a payslip while it waited: stays', r == ('adv_error=closed', [['2031-01', '0'], ['2031-02', '0'], ['2031-03', '0']], 0), r)
+php("delete_option('ews_advance_settings');")
 
 # ------------------------------------------------------------------ a read that the database refuses, the connection alive
 inst = q('SELECT id,month FROM {p}ews_advance_instalments ORDER BY seq')
@@ -145,6 +188,10 @@ refused('ews_salary_advances')
 qs = emp.post('ews_advance_request_create', **{**f, **ASK})[1]
 refused('')
 check('whether there is an open advance could not be read: not asked', qs.get('adv_error') == 'save' and world() == before, qs)
+php("$wpdb->query(\"RENAME TABLE {$p}ews_salary_advances TO {$p}ews_e2e_aside\");")
+qs = emp.post('ews_advance_request_create', **{**f, **ASK})[1]
+php("$wpdb->query(\"RENAME TABLE {$p}ews_e2e_aside TO {$p}ews_salary_advances\");")
+check('the table of the advances is gone: nobody asks for a second one', qs.get('adv_error') == 'save' and world() == before and q("SELECT details FROM {p}ews_audit_log WHERE action='table_gone'")[0]['details'].startswith('The table %sews_salary_advances is missing' % P), qs)
 emp.post('ews_advance_request_create', **{**f, **ASK})
 f = form(adm, '/app/?ews_view=approvals', 'ews_advance_respond')
 before = world()

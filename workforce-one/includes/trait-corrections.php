@@ -847,7 +847,10 @@ trait EWS_Corrections_Trait {
         if($done)return;
         $done=true;
         global $wpdb;
-        if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$this->cx_table()))!==$this->cx_table())$this->ensure_corrections_schema();
+        if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$this->cx_table()))===$this->cx_table())return;
+        $lost=self::lost_tables_note();
+        $this->ensure_corrections_schema();
+        self::lost_tables_audit($lost);
     }
 
     /** Requests the current user may decide, with their evidence. @return object[] */

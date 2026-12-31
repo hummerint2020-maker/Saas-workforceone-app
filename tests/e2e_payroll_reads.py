@@ -78,6 +78,32 @@ check('...each time the Audit Log has the database\'s answer', len(out['audit'])
 check('and after that it closes with the right net', out['again'][0] == 'closed' and abs(float(out['again'][1]) - NET) < 0.001, out['again'])
 check('a table that is not there does not block it', out['missing'] and out['missing'][0] == 'closed' and abs(float(out['missing'][1]) - NET) < 0.001, out['missing'])
 
+# ------------------------------------------------------------------ a table that every site has is gone (3.31.231)
+BACK = "foreach(\\WorkforceOne\\Support\\SchemaCheck::MONEY as $t)if($wpdb->get_var(\"SHOW TABLES LIKE '{$p}aside_$t'\")){$wpdb->query(\"DROP TABLE IF EXISTS {$p}$t\");$wpdb->query(\"RENAME TABLE {$p}aside_$t TO {$p}$t\");}"
+atexit.register(lambda: php(BACK + "update_option('ews_feature_overtime',0,false);delete_option('ews_journey_made');delete_transient('ews_table_gone');"))
+
+
+def aside(table):
+    php("$wpdb->query(\"RENAME TABLE {$p}%s TO {$p}aside_%s\");" % (table, table))
+
+
+out = json.loads(php(CALL + """
+    update_option('ews_feature_overtime',1,false); delete_transient('ews_table_gone'); $wpdb->query("DELETE FROM {$p}ews_audit_log WHERE action='table_gone'"); $asked=[];
+    add_filter('query',function($q)use(&$asked,$p){if(preg_match_all('/ews_[a-z_]+/',str_replace('\\\\','',$q),$m))foreach($m[0] as $t)$asked[$t]=1;return $q;});
+    $try=function()use($f,$wpdb,$p,&$asked){ wp_cache_flush(); $asked=[]; $r=$f('payroll_close_locked','%s'); $a=$asked; $n=(int)$wpdb->get_var("SELECT COUNT(*) FROM {$p}ews_payroll_runs"); $net=$wpdb->get_var("SELECT net FROM {$p}ews_payslips"); %s return [isset($r['run_id'])?'closed':$r['error'],$n,$net,$a]; };
+    $good=$try(); $res=[]; foreach(\\WorkforceOne\\Support\\SchemaCheck::MONEY as $t){ $wpdb->query("RENAME TABLE {$p}$t TO {$p}aside_$t"); $r=$try(); $wpdb->query("RENAME TABLE {$p}aside_$t TO {$p}$t"); $res[$t]=[$r[0],$r[1],isset($good[3][$t])]; }
+    $again=$try(); update_option('ews_feature_overtime',0,false); $wpdb->query("RENAME TABLE {$p}ews_overtime_requests TO {$p}aside_ews_overtime_requests"); $off=$try(); $wpdb->query("RENAME TABLE {$p}aside_ews_overtime_requests TO {$p}ews_overtime_requests");
+    $had=$wpdb->get_var("SHOW TABLES LIKE '{$p}ews_journeys'"); if($had)$wpdb->query("RENAME TABLE {$p}ews_journeys TO {$p}aside_ews_journeys"); $made=get_option('ews_journey_made',null); $j=[]; foreach([0,1] as $m){update_option('ews_journey_made',$m,true);$j[]=$try()[0];} if($made===null)delete_option('ews_journey_made');else update_option('ews_journey_made',$made,true); if($had)$wpdb->query("RENAME TABLE {$p}aside_ews_journeys TO {$p}ews_journeys");
+    echo wp_json_encode(['good'=>$good[0],'res'=>$res,'again'=>[$again[0],$again[2]],'off'=>$off[0],'journeys'=>$j,'audit'=>$wpdb->get_col("SELECT details FROM {$p}ews_audit_log WHERE action='table_gone'")]);""" % (MONTH, CLEAR)).splitlines()[-1])
+read = {t: r for t, r in out['res'].items() if r[2]}
+wrong = {t: r for t, r in read.items() if r[0] != ('save' if t == 'ews_payslips' else 'gone') or r[1]}
+check('any table of the figures that is gone: the month is not closed, and it is not "try again" (%d tables)' % len(read), out['good'] == 'closed' and len(read) >= 14 and not wrong, (wrong, out['res']))
+check('...the Audit Log names it, whichever it is', len(out['audit']) >= 13 and all('is missing from the database' in a for a in out['audit']), out['audit'][:2])
+check('...with all of them back, it closes with the right net', out['again'][0] == 'closed' and abs(float(out['again'][1]) - NET) < 0.001, out['again'])
+check('the table of a feature that is off is not needed', out['off'] == 'closed', out['off'])
+check('journeys that were never made do not block it; made and gone, they do', out['journeys'] == ['closed', 'gone'], out['journeys'])
+php("$wpdb->query(\"DELETE FROM {$p}ews_audit_log WHERE action='payroll_unread'\");")
+
 # ------------------------------------------------------------------ the page, the export and closing, over HTTP
 adm = Session('admin', 'admin')
 
@@ -108,6 +134,23 @@ check('...and closing it says so', qs.get('payroll_error') == 'unread' and not q
 bad('')
 st, _, h = adm.req(export)
 check('with every read back, the file is there', st == 200 and 'spreadsheet' in h.get('Content-Type', ''), (st, h.get('Content-Type')))
+aside('ews_leave_requests')
+page = adm.req(PAGE + '&month=' + MONTH)[1]
+st, _, h = adm.req(export)
+closing = adm.post('ews_payroll_close', _wpnonce=close_nonce, month=MONTH)[1]
+known = json.loads(php(CALL + "echo json_encode($f('payroll_closed_months','2026-01-01','2026-02-01'));"))
+php(BACK)
+check('a table that is gone: the page says that it must be restored, and does not offer to close', 'restore it from a backup' in page and not nonce('ews_payroll_close', page))
+check('...the file and closing too', 'payroll_error=gone' in h.get('Location', '') and closing.get('payroll_error') == 'gone' and not q("SELECT id FROM {p}ews_payroll_runs"), (h.get('Location'), closing))
+aside('ews_payroll_runs')
+r = json.loads(php("$wpdb->suppress_errors(true);" + CALL + "echo json_encode([$f('payroll_closed_months','2026-01-01','2026-02-01'),$f('cx_payroll_net',%d,'%s')]);" % (E, MONTH)))
+php(BACK)
+check('...without the table of the closed months nobody knows which are closed, and a correction is not approved', known == [] and r == [None, False], (known, r))
+php("$wpdb->insert($p.'ews_payroll_runs',['month'=>'2026-01','employees'=>0,'closed_by'=>1]);")
+aside('ews_attendance_corrections')
+r = json.loads(php("$wpdb->suppress_errors(true);" + CALL + "echo json_encode($f('payroll_reopen_locked','2026-01'));"))
+php(BACK + "$wpdb->query(\"DELETE FROM {$p}ews_payroll_runs\");")
+check('...and a month is not reopened without its corrections: what they carried would stay', r == {'error': 'gone'}, r)
 
 
 def adjust(amount, reason):

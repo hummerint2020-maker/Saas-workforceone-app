@@ -317,7 +317,7 @@ Nothing is removed and the reopening is not refused, because nobody can tell whi
 
 - **Employee archived:** same rule; the name comes from a LEFT JOIN. No code deletes an employee, only archives.
 - **Corrections or advances switched off:** same rule. The reads must not ask `corrections_enabled()`.
-- **Corrections table missing:** `tableExists()` first; nothing matches, and reopening works as before.
+- **Corrections table missing:** nothing is reopened (section 13; until then: nothing matched, and reopening worked as before).
 - **Nothing else carries a difference from a closed month** (grep: the only inserts into `ews_pay_adjustments` are `trait-payroll.php:276` and `trait-corrections.php:627`):
   - an offline press for a closed month becomes a correction (`trait-offline-mode.php:354`), so this rule covers it;
   - leave return and schedule change leave a closed month's days as they are;
@@ -397,7 +397,7 @@ Rerun `e2e_corrections`, `e2e_money_safety`, `e2e_payroll_close`, `e2e_payroll_r
 
 **Not done here**
 - `cx_payroll_carry()` still runs after the approval's COMMIT. A connection lost between the two leaves an approved correction whose difference was not carried, with no note. It belongs to the release of the corrections.
-- HyperDB, LudicrousDB and SQLite as in section 8. The payroll rules are ten options: a lost connection is said, not undone.
+- HyperDB, LudicrousDB and SQLite as in section 8. (The payroll rules: section 13.)
 - A switch that is the very first read of a request (Leave files, Leave limits), lost with the connection, still looks like "off" for that request, and with a persistent object cache until the cache forgets it. Every read after it is covered.
 - MySQL 5.6 holds one named lock per connection, so there an offline press does not wait for a month that is being closed. Everything else takes its payroll lock last.
 
@@ -406,3 +406,23 @@ Rerun `e2e_corrections`, `e2e_money_safety`, `e2e_payroll_close`, `e2e_payroll_r
 **The second pass**, on the fixes (`d7d93531`): the nine are fixed, nothing found that makes a payment wrong. Six small ones, all fixed: an offline press sent again after a busy lock had its own face called a replay; a request that ends inside `one()` left WordPress unable to reconnect for what runs at the end; a payroll rule with more than four decimals; removing a bonus or a salary whose read was refused said "does not exist"; the advance settings were read outside the watched read; MariaDB's own number for a deadlock of locks.
 
 **Found by CI after that:** "Employee is back at work" (HR) noted its connection only after it had read the clock. With the time zone read by its own statement (`timezone_string` not autoloaded) and lost, the return was saved with the hour of UTC, and the time zone was taken for never set. The page now notes the connection first, as the others do. The lab reads the clock's settings by their own statements on every site: leave 3,221 tries, money 1,296, none wrong.
+
+## 13. Closed before the merge (the owner's outside review, 31 December 2026)
+
+Three points, found by reading the code; none was seen on a site.
+
+**1. A table that is gone.** `CompleteRead` took "no such table" for "nothing was ever saved there", so a month could be closed on what was left after a table with data was lost (a partly restored database, a crashed table).
+- None of the tables behind a payslip is lazy: the update makes them on every site, whatever is switched on. So one that is not there is gone. `SchemaCheck::MONEY` lists the nineteen, and `MONEY_MADE` the journeys, which are read only once their option says that they were made. Any other missing table is still no failure.
+- Closing, reopening and the export answer `gone` ("ask to restore it", not "try again"), the page of the month says it and offers no closing, `payroll_closed_months()` answers "not known", an advance answers `save`, and a correction of a closed month is not approved. The Audit Log names the table, once a day (`table_gone`). No statement is added.
+- **Made again, empty.** An update, switching the plugin off and on, and opening Corrections make missing tables again; after that nothing looks wrong. Now it is noted before they are made (`lost_tables_note()`, option `ews_tables_remade`): a row in the Audit Log, a notice for administrators for 60 days, and one on Payroll above every open month that is not later than that day. It warns, it does not block. A shift with early minutes no longer makes a lost shift history again (it would have said that today's shifts were always the ones).
+- **Not covered:** the option `ews_schema_version` lost together with the table (it looks like a new site); a table restored with fewer rows. **Way out for a site with no backup:** delete the option `ews_schema_version`; the tables are made again, empty, with nothing noted.
+- Six tables that the update made without looking whether it worked are now in `SchemaCheck::TABLES`. The schema version is not raised for that: raising it would make a table that is gone today again, empty, on every such site.
+
+**2. The ten payroll rules** were ten `update_option()` in a row. They are saved in one `WholeSave::run()` under the payroll lock: all ten or none, also when the database refuses one. In an options table without transactions (MyISAM) the old ones are put back by hand; if that fails too, the page says that they may be saved in part (`rules_mixed`). Closing, the export and the difference of a correction read the rules again, in one statement on WordPress 6.4 and later: until now a closing that had waited for the lock used the ones it had read before it. The ten options stay as they are, for the pages that read them.
+- Not covered: the working hours, shifts and schedule types that pay is worked out from are saved in options of their own, without the payroll lock.
+
+**3. The limit of moves** of an instalment was counted before the lock. It is counted again inside it, with the month and "taken" of the instalment. The same button pressed twice moves it once and says "moved". No other limit of this release is decided before its lock.
+
+**Tests.** The lab: two more ways, 28 in all (the first save of the rules, and changing all of them). `e2e_payroll_reads.py`: every one of the tables renamed away in turn. `e2e_money_atomic.py`: the rules cut at three places and at COMMIT, one refused, on MyISAM, saved while a closing waits; the moves at the same moment. `e2e_schema.py`: a table made again.
+
+**Still for the owner:** months reopened before this version whose carried difference is still in a later month (found and removed at closing, or not); the one-time list of old damage (10.2).

@@ -174,7 +174,15 @@ trait EWS_Services_Trait {
                 public function isAdmin(int $userId): bool { return (bool)user_can($userId,'manage_options'); }
             },
             $this->approval_ports(),$this->substitute_ports(),$this->attendance_ports(),$this->letter_ports(),$this->leave_holiday_ports(),$this->leave_return_ports(),$this->schedule_change_ports(),$this->leave_limit_ports(),
-            new \WorkforceOne\Platform\Data\WordPressWholeSave($db,function($uncertain,$entity,$id){$this->connection_lost_audit($uncertain,$entity,$id);}));
+            new \WorkforceOne\Platform\Data\WordPressWholeSave($db,function($uncertain,$entity,$id){$this->connection_lost_audit($uncertain,$entity,$id);}),
+            function($table){$this->table_gone_audit($table);});
+    }
+
+    /** A table that every site has is not in the database (3.31.231): named once a day, whatever was being done. */
+    private function table_gone_audit($table){
+        if(get_transient('ews_table_gone')===$table)return;
+        set_transient('ews_table_gone',$table,DAY_IN_SECONDS);
+        $this->audit('table_gone','settings',0,'The table '.$table.' is missing from the database, with everything that was in it. Until it is restored from a backup, nothing that needs it is saved: closing or reopening a month, its export, an advance, a correction of a closed month.');
     }
 
     /**

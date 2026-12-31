@@ -417,14 +417,43 @@ private function ensure_break_schema(){
             },'busy',max(0,(int)apply_filters('ews_schema_lock_wait',10)));
         }
 
+        /**
+         * Before tables are made: the ones pay is worked out from that this site had and that are gone (3.31.231, docs/tasks/money-atomic.md §13). They are about to be
+         * made again, empty, and nothing would show that a month's figures are not complete any more; so it is written down here first. One query.
+         * @return list<string> without the prefix; [] on a new site
+         */
+        private static function lost_tables_note(){
+            global $wpdb;
+            $had=(string)get_option('ews_schema_version','');
+            if($had==='' || version_compare($had,\WorkforceOne\Support\SchemaCheck::MONEY_SINCE,'<'))return [];
+            $wpdb->last_error='';
+            $there=array_map(function($t)use($wpdb){return strtolower(substr((string)$t,strlen($wpdb->prefix)));},(array)$wpdb->get_col($wpdb->prepare("SHOW TABLES LIKE %s",$wpdb->esc_like($wpdb->prefix.'ews_').'%')));
+            if($wpdb->last_error!=='')return [];   // not read: nobody knows
+            $lost=array_values(array_diff(\WorkforceOne\Support\SchemaCheck::MONEY,$there));
+            if($lost){
+                $before=(array)get_option('ews_tables_remade',[]);
+                update_option('ews_tables_remade',['at'=>current_time('mysql'),'tables'=>array_values(array_unique(array_merge((array)($before['tables']??[]),$lost)))],false);
+            }
+            return $lost;
+        }
+
+        /** Once the Audit Log is there for sure. @param list<string> $lost */
+        private static function lost_tables_audit(array $lost){
+            global $wpdb;
+            if($lost)$wpdb->insert($wpdb->prefix.'ews_audit_log',['user_id'=>get_current_user_id(),'action'=>'tables_remade','entity'=>'settings','entity_id'=>0,'created_at'=>current_time('mysql'),
+                'details'=>'Tables of this site\'s records were missing from the database and are made again, empty: '.implode(', ',$lost).'. What was in them is not there. Restore them from a backup before a payroll month is closed.']);
+        }
+
         /** maybe_upgrade_schema()'s work, run by the request that holds the 'schema' lock. */
         private function upgrade_schema_locked($target){
+            $lost=self::lost_tables_note();
             // The base tables come from activate(). If this runs before activation has
             // created them (e.g. WP-CLI loads the plugin before the activation hook), create
             // them now; otherwise the column upgrades below would be skipped yet marked done.
             global $wpdb;
             if($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s",$this->employees))!==$this->employees)self::activate();
             else self::base_tables();   // indexes added to the base tables reach installed sites (3.31.73)
+            self::lost_tables_audit($lost);
 
             /* Existing schema routines are retained; they now run only once
                when the plugin schema version changes. Each one's database errors are collected
@@ -502,6 +531,11 @@ private function ensure_break_schema(){
             if(!current_user_can('manage_options'))return;
             $page=sanitize_key($_GET['page']??''); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which page is open
             if(strpos($page,'ews31')!==0)return;
+            $r=get_option('ews_tables_remade');
+            if(is_array($r) && !empty($r['tables']) && strtotime((string)($r['at']??''))>strtotime(current_time('mysql'))-60*DAY_IN_SECONDS){
+                echo '<div class="notice notice-error" data-tables-remade><p><strong>'.esc_html__('Some of this site\'s records are missing.','workforce-one').'</strong> '
+                    .esc_html(sprintf(/* translators: 1: date and time, 2: names of database tables */__('These tables were not in the database on %1$s and were made again, empty: %2$s. Restore them from a backup before you close a payroll month.','workforce-one'),(string)$r['at'],implode(', ',(array)$r['tables']))).'</p></div>';
+            }
             $f=get_option('ews_schema_failed');
             if(!is_array($f) || empty($f['errors']))return;
             echo '<div class="notice notice-error" data-schema-failed><p><strong>'.esc_html__('The Workforce One database update did not finish.','workforce-one').'</strong> '
