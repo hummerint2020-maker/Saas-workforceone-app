@@ -122,9 +122,9 @@ trait EWS_Signin_Evidence_Trait {
     private function evidence_alert_send($emp,$day,$n){
         global $wpdb;
         $users=[];
-        foreach(get_users(['capability'=>'ews_manage_time','fields'=>['ID']]) as $u){
-            $m=$wpdb->get_row($wpdb->prepare("SELECT department_id FROM %i WHERE wp_user_id=%d LIMIT 1",$this->employees,(int)$u->ID));
-            if($m && (int)$m->department_id && (int)$m->department_id===(int)($emp->department_id??0))$users[]=(int)$u->ID;
+        foreach($this->permission_holders('ews_manage_time') as $uid){
+            $m=$wpdb->get_row($wpdb->prepare("SELECT department_id FROM %i WHERE wp_user_id=%d LIMIT 1",$this->employees,$uid));
+            if($m && (int)$m->department_id && (int)$m->department_id===(int)($emp->department_id??0))$users[]=$uid;
         }
         if(!$users)foreach(get_users(['capability'=>'manage_options','fields'=>['ID']]) as $u)$users[]=(int)$u->ID;
         $url=add_query_arg(['page'=>'ews31-time-report','timeline'=>(int)$emp->id,'tdate'=>$day],admin_url('admin.php'));

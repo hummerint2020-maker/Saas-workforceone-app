@@ -41,7 +41,7 @@ const B = 'http://127.0.0.1:8080';
     const page = await ctx.newPage();
     page.on('pageerror', e => /reading 'serialize'/.test(e.message) || errors.push(e.message));   // wp-admin/js/user-profile.min.js on the dashboard, not this page
     await page.goto(B + '/wp-login.php');
-    await page.fill('#user_login', 'admin'); await page.fill('#user_pass', 'admin'); await page.click('#wp-submit');
+    await page.fill('#user_login', 'admin'); await page.fill('#user_pass', 'admin'); await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click('#wp-submit')]);
     await page.waitForLoadState('load');
     return { ctx, page };
   };

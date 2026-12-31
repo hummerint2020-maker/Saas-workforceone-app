@@ -327,5 +327,14 @@ check('...and the choice saved before is in effect', can('ld_sup', 'ews_manage_t
 st, page, _ = boss.req(ROLES)
 check('...the page has nothing to point out', 'not in effect yet' not in page)
 
+# ---------------------------------------------------------------- archived (3.31.230, 3.32.9): the Company Admin has manage_options, so counts as an administrator
+gone = json.loads(php("""$m=new EWS_Manager_V31_1();$r=new ReflectionMethod($m,'services');$r->setAccessible(true);$s=$r->invoke($m)->employees();$out=[];
+    foreach(['ld_boss','ld_sup'] as $l){$u=(int)get_user_by('login',$l)->ID;$wpdb->insert($p.'ews_employees',['name'=>'Left '.$l,'domain_name'=>$l,'email'=>$l.'@example.com','wp_user_id'=>$u,'active'=>1,'attendance_enabled'=>1]);
+        $id=(int)$wpdb->insert_id;$s->archive($id,(object)['active'=>'1','wp_user_id'=>(string)$u],current_time('Y-m-d'));$out[$l]=[(int)$wpdb->get_var("SELECT active FROM {$p}ews_employees WHERE id=$id"),(string)$wpdb->get_var("SELECT action FROM {$p}ews_audit_log WHERE action LIKE 'employee_access%' AND entity_id=$id ORDER BY id DESC LIMIT 1")];}
+    echo wp_json_encode($out);""").splitlines()[-1])
+check('archived, the Company Admin keeps their access, and the Audit Log says so', gone['ld_boss'] == [0, 'employee_access_kept'] and boss.req(ROLES)[0] == 200, gone)
+check('...anyone else of the company is closed out, and keeps the role', gone['ld_sup'] == [0, 'employee_access_ended'] and not can('ld_sup', 'ews_manage_tasks') and 'ews_manage_tasks' in caps('ews_supervisor'), gone)
+php("$wpdb->query(\"DELETE FROM {$p}ews_employees WHERE domain_name IN ('ld_boss','ld_sup')\");")
+
 print(f'{sum(results)} / {len(results)}')
 sys.exit(0 if all(results) else 1)

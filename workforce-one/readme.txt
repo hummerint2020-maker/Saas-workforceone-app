@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.32.8
+Stable tag: 3.32.9
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,9 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.32.9 =
+* The main version's 3.31.228 to 3.31.232: a payroll month closes on complete figures only, updates leave the leave types alone, an archived employee's account opens nothing, advances and payroll are saved whole or not at all, and nobody changes their own attendance or records their own leave (the Company Admin may; the Audit Log says so).
 
 = 3.32.8 =
 * The main version's 3.31.226 and 3.31.227: leave limits and closed days (off by default), and a leave is saved whole or not at all when the database connection is lost.
@@ -84,6 +87,24 @@ In CHANGELOG.md, in the plugin folder.
 
 = 3.31.197 (SaaS) =
 * Subscription (SaaS): the site can check in with Workforce One HQ every 12 hours and show its plan on a new Subscription page (Settings). Off unless WFO_HQ_URL is set in wp-config.php; nothing is enforced yet.
+
+= 3.31.232 =
+* Nobody changes their own attendance any more: a manager, a supervisor or HR can no longer add, edit or reset their own day in the Sign In / Out Report, give themselves an automatic attendance rule, correct their own attendance directly, or record an approved leave for themselves. Somebody else has to do it. A WordPress administrator still can, and the Audit Log marks it as their own.
+* Auto Attendance is limited to the person's department, as the Sign In / Out Report is: its rules, its employees and the bulk Sign Out. Somebody with this permission and no department no longer sees or signs out anyone there; add them to a department, or let a WordPress administrator do it.
+
+= 3.31.231 =
+* Salary advances and payroll are saved whole or not at all, also when the database connection is lost on the way. Until now an advance could be recorded as paid without all of its instalments, or a month be closed without the instalments its payslips had taken.
+* Reopening a closed month takes back the difference that its attendance corrections carried to a later month, so it is not paid or deducted twice. When that later month is closed too, the month is not reopened, and the page says which one to reopen first.
+* A bonus, a salary, a moved instalment or the payroll rules that could not be saved are no longer said to be saved.
+
+= 3.31.230 =
+* Archiving an employee, or making them inactive, now closes Workforce One to their WordPress user: their role no longer opens wp-admin pages, and the app says that their access has ended. This includes people archived before the update, and the HR or Finance user of the approval workflows. Made active again, their role works again. A WordPress administrator keeps their access.
+
+= 3.31.229 =
+* Updating the plugin no longer changes the leave types. Until now an update could add a second "Annual Leave" (21 days) on a site that had renamed its own, and turn off "Deduct balance" of "General Leave". What earlier updates changed is not put back: check Leaves, Leave Types once, and the balances of General Leave if it should deduct.
+
+= 3.31.228 =
+* Payroll: a month is not closed, and an open month is not exported, when some of its records could not be read; until now it could close with wrong payslips and no warning. A bonus added while the month is being closed is no longer lost.
 
 = 3.31.227 =
 * A leave request, its reserved days, its approval and its files are saved together or not at all, also when the database connection is lost on the way; the same for every decision, withdrawal, cancellation and return. Until now days could stay reserved without a request, or an approval without a leave.

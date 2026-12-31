@@ -22,6 +22,13 @@ final class MemoryWholeSave implements WholeSave
         return $result;
     }
 
+    public function one(callable $write, ?callable $kept = null, ?object $on = null)
+    {
+        $result = $write();
+        $this->log[] = 'one';
+        return $result === false || $this->answer !== null ? ($this->answer ?? self::FAILED) : $result;
+    }
+
     public function about(string $entity, int $id): void { $this->about = [$entity, $id]; }
     public function connection(): ?object { return null; }
     public function same(?object $on): bool { return true; }

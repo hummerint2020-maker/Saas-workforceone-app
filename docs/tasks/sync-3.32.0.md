@@ -268,3 +268,34 @@ leave form; it also cleans up now when it stops while the plan has the feature l
 Missed by the merge and by the review, found by the first run of the tests: the third conflict of the main file is the list of traits, and the new one
 (`EWS_Leave_Limits_Trait`) had been left out of it, so every page of leave stopped with an error. It is in, and `tests/unit/TraitListTest.php` fails within
 seconds when a trait file is not loaded or not used.
+
+# 3.32.9: the main version's 3.31.228 to 3.31.232
+
+Owner, 2027-01-01 (Cairo time): move the five to the SaaS version. WFplugin `main` at a9ae0a1f (its PRs #117, #139, #140, #141, #142): docs/tasks/payroll-close-reads.md,
+archived-access.md, money-atomic.md, own-records.md. All always on, no switch and no plan feature.
+
+| | Limited | Suspended and being prepared |
+|---|---|---|
+| Close or reopen a payroll month, an advance, a bonus, the payroll rules | no, as before | no |
+| Download a payroll month | yes; refused when its records cannot be read completely (3.31.228) | suspended: yes, the same |
+| An update leaves the leave types alone (3.31.229) | yes | yes |
+| Archive, make inactive, make active again | no, as before | no |
+| The account of somebody who left opens nothing (3.31.230); the daily job marks who was missed | yes | yes: the closed page comes first |
+| A press kept offline for an earlier month waits for that month to finish closing (3.31.231) | yes | no presses |
+| Own attendance, own automatic rule, own direct leave refused (3.31.232) | nobody's can be changed by hand there | |
+
+- **The Company Admin of a hosted site** has `manage_options` (every permission of Administrator but the denied ones), so all five see them as a WordPress administrator:
+  archived, they keep their access (`employee_access_kept`); their own record may be changed and is marked "(their own record)"; Auto Attendance shows them the whole
+  company. That is what the main version does for the owner of a site. `tests/e2e_lockdown_roles.py` holds the first.
+- **Invitations:** the hole noted in 3.32.4 (made inactive and unlinked in one save, the invitation link still sets a password) opens nothing now, as the user is marked:
+  `tests/e2e_employee_accounts.py`.
+- **Seats:** made active again with a full plan is refused before anything is written, so the account stays closed.
+- Conflicts: version, readme, CHANGELOG, golden `expected.json` (what the five change), translations, `EmployeeServiceTest`, and three places in the code, where both sides
+  are kept: a closed subscription's page before "Your access has ended" (`app_forced_view()`); Reset Day asks for one's own record, then for the subscription; two
+  new methods beside each other in `ManualRecordService`.
+- No upgrade: `ews_schema_target()` stays 3.31.225.
+
+## Open for the owner (3.32.9)
+
+1. A Company Admin who leaves and is archived keeps everything until somebody changes their role in WordPress → Users. Should archiving close them too, as long as another
+   Company Admin is left?

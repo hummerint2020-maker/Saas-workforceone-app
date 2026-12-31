@@ -10,8 +10,13 @@ $file = getenv('GOLDEN_FILE');
 $like = $wpdb->esc_like($wpdb->prefix . 'ews_') . '%';
 $tables = $wpdb->get_col($wpdb->prepare('SHOW TABLES LIKE %s', $like));
 $optWhere = "option_name LIKE 'ews\\_%' OR option_name LIKE '\\_transient\\_ews%' OR option_name LIKE '\\_transient\\_timeout\\_ews%' OR option_name='cron'";
+// The accounts closed because their employee left (3.31.230): a mark beside the user's roles, which is in no ews_* table.
+$marked = array_map('intval', get_users(['capability' => 'ews_access_ended', 'fields' => 'ID']));
 if ($mode === 'save') {
-    $out = ['tables' => [], 'options' => $wpdb->get_results("SELECT option_name,option_value,autoload FROM {$wpdb->options} WHERE $optWhere ORDER BY option_name", ARRAY_A)];
+    // The seeds made people who have left: marked now, so neither side has them to mark on its first request.
+    (new EWS_Manager_V31_1())->access_marks_sync();
+    $marked = array_map('intval', (array) $wpdb->get_col($wpdb->prepare("SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key=%s AND meta_value LIKE %s", $wpdb->get_blog_prefix() . 'capabilities', '%ews_access_ended%')));
+    $out = ['marked' => $marked, 'tables' => [], 'options' => $wpdb->get_results("SELECT option_name,option_value,autoload FROM {$wpdb->options} WHERE $optWhere ORDER BY option_name", ARRAY_A)];
     foreach ($tables as $t) $out['tables'][substr($t, strlen($wpdb->prefix))] = $wpdb->get_results("SELECT * FROM `$t`", ARRAY_A);
     file_put_contents($file, wp_json_encode($out));
     echo 'saved ' . count($out['tables']) . " tables\n";
@@ -30,6 +35,14 @@ if ($mode === 'save') {
     if (preg_match("/function ews_schema_target\\(\\)\\{\\s*return '([^']+)';/", $schema, $m)) {
         $wpdb->update($wpdb->options, ['option_value' => $m[1]], ['option_name' => 'ews_schema_version']);
     }
+    // Which version looked at the accounts is in this option too: the version now linked, or that side alone does it again and asks more at each notification.
+    $main = (string) @file_get_contents(WP_PLUGIN_DIR . '/workforce-one/employee-schedule-manager.php');
+    if (preg_match("/define\('EWS_VERSION', '([^']+)'\)/", $main, $m)) {
+        $wpdb->update($wpdb->options, ['option_value' => $m[1] . ($in['marked'] ? ' +' : '')], ['option_name' => 'ews_access_marked']);
+    }
+    wp_cache_flush();
+    foreach (array_diff($marked, $in['marked']) as $id) (new WP_User($id))->remove_cap('ews_access_ended');   // archived by the other side's actions
+    foreach (array_diff($in['marked'], $marked) as $id) (new WP_User($id))->add_cap('ews_access_ended');
     wp_cache_flush();
     echo "restored\n";
 }

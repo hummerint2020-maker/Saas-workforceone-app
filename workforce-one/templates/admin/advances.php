@@ -51,7 +51,7 @@ $box = 'margin-top:10px;background:#fff;border:1px solid #dcdcde;max-width:1100p
                 <td><?php echo esc_html($money($r['left'])); ?></td>
                 <td><?php echo esc_html(sprintf(/* translators: 1: taken, 2: instalments */ __('%1$d of %2$d taken', 'workforce-one'), $r['taken'], $r['count'])); ?><br>
                 <?php foreach ($r['due'] as $i => $ins): ?><span style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0"><?php echo esc_html($ins->month . ': ' . $money($ins->amount) . ((int) $ins->moved ? ' (' . __('moved', 'workforce-one') . ')' : '')); ?>
-                    <?php if ($i === 0): ?><form method="post" action="<?php echo esc_url($post_url); ?>" style="display:inline"><?php wp_nonce_field('ews_advance_move_' . (int) $ins->id); ?><input type="hidden" name="action" value="ews_advance_move"><input type="hidden" name="instalment_id" value="<?php echo (int) $ins->id; ?>"><button class="button-link" type="submit"><?php esc_html_e('Move to the end', 'workforce-one'); ?></button></form><?php endif; ?></span><?php endforeach; ?></td></tr>
+                    <?php if ($i === 0): ?><form method="post" action="<?php echo esc_url($post_url); ?>" style="display:inline"><?php wp_nonce_field('ews_advance_move_' . (int) $ins->id); ?><input type="hidden" name="action" value="ews_advance_move"><input type="hidden" name="instalment_id" value="<?php echo (int) $ins->id; ?>"><input type="hidden" name="instalment_month" value="<?php echo esc_attr($ins->month); ?>"><button class="button-link" type="submit"><?php esc_html_e('Move to the end', 'workforce-one'); ?></button></form><?php endif; ?></span><?php endforeach; ?></td></tr>
         <?php endforeach; ?>
         </tbody></table></div>
 

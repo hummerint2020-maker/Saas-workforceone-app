@@ -2,6 +2,7 @@
 if (!defined('ABSPATH')) exit;
 
 use WorkforceOne\Attendance\AutoRules;
+use WorkforceOne\Platform\OwnRecord;
 
 /**
  * Auto Attendance: rules that record Sign In / Sign Out for an employee at set times (one day or every
@@ -74,6 +75,16 @@ trait EWS_Auto_Attendance_Trait {
         $this->services()->autoAttendance()->tick($today,$yesterday,$now);
     }
 
+    /**
+     * Every employee a rule belongs to, or would (3.31.232, docs/tasks/own-records.md): in the person's department, and never themselves. Otherwise back to the
+     * page with the reason.
+     */
+    private function auto_attendance_guard(array $employee_ids){
+        foreach(array_unique(array_map('intval',$employee_ids)) as $eid){
+            if(($no=$this->time_report_refusal($eid))!==''){wp_safe_redirect(admin_url('admin.php?page=ews31-auto-attendance&auto_error='.$no));exit;}
+        }
+    }
+
     public function auto_attendance_save(){
         if(!$this->can('ews_manage_auto_attendance'))wp_die('Access denied');
         check_admin_referer('ews_auto_attendance_save');
@@ -97,9 +108,14 @@ trait EWS_Auto_Attendance_Trait {
         $exists=$this->people_active_id($employee_id);
         if(!$exists)wp_die('Invalid active employee.');
         if(!$this->employee_attendance_enabled($employee_id))wp_die('Attendance tracking is disabled for this employee.');
+        $was=$id?$this->services()->autoRuleStore()->find($id):null;
+        if($id && !$was)wp_die('Rule not found.');   // whose it is is not known: nothing is saved
+        $this->auto_attendance_guard($was?[$was->employee_id,$employee_id]:[$employee_id]);
+        $mark=$this->own_record_mark($employee_id);
+        if($was && (int)$was->employee_id!==$employee_id && $this->own_record_mark($was->employee_id)!=='')$mark=' / moved from'.OwnRecord::MARK;
         $data=['employee_id'=>$employee_id,'recurrence'=>$recurrence,'run_date'=>$run_date,'weekdays'=>$weekdays,'sign_in_time'=>$sign_in?:null,'sign_out_time'=>$sign_out?:null,'enabled'=>!empty($_POST['enabled'])?1:0,'updated_at'=>current_time('mysql')];
         $create=$id?null:['created_by'=>get_current_user_id(),'created_at'=>current_time('mysql')];
-        $r=$this->services()->autoAttendance()->saveRule($id,$data,$create,'Employee #'.$employee_id.' / '.$recurrence.' / Sign In '.($sign_in?:'—').' / Sign Out '.($sign_out?:'—'));
+        $r=$this->services()->autoAttendance()->saveRule($id,$data,$create,'Employee #'.$employee_id.' / '.$recurrence.' / Sign In '.($sign_in?:'—').' / Sign Out '.($sign_out?:'—').$mark);
         if(!$r['ok'])wp_die('Unable to save Auto Attendance Rule. '.esc_html($r['error']));
         $this->auto_attendance_schedule();
         wp_safe_redirect(admin_url('admin.php?page=ews31-auto-attendance&saved=1'));exit;
@@ -108,14 +124,21 @@ trait EWS_Auto_Attendance_Trait {
     public function auto_attendance_toggle(){
         if(!$this->can('ews_manage_auto_attendance'))wp_die('Access denied');
         $id=absint($_GET['rule_id']??0);check_admin_referer('ews_auto_attendance_toggle_'.$id);
-        if($this->services()->autoAttendance()->toggleRule($id)===null)wp_die('Rule not found.');
+        $rule=$this->services()->autoRuleStore()->find($id);
+        if(!$rule)wp_die('Rule not found.');
+        $this->auto_attendance_guard([$rule->employee_id]);$mark=$this->own_record_mark($rule->employee_id);
+        if($this->services()->autoAttendance()->toggleRule($id,$mark)===null)wp_die('Rule not found.');
         wp_safe_redirect(admin_url('admin.php?page=ews31-auto-attendance'));exit;
     }
 
     public function auto_attendance_delete(){
         if(!$this->can('ews_manage_auto_attendance'))wp_die('Access denied');
         $id=absint($_GET['rule_id']??0);check_admin_referer('ews_auto_attendance_delete_'.$id);
-        $this->services()->autoAttendance()->deleteRule($id);
+        $rule=$this->services()->autoRuleStore()->find($id);
+        if($rule){   // one that is gone, or could not be read, is not deleted
+            $this->auto_attendance_guard([$rule->employee_id]);
+            $this->services()->autoAttendance()->deleteRule($id,$this->own_record_mark($rule->employee_id));
+        }
         wp_safe_redirect(admin_url('admin.php?page=ews31-auto-attendance'));exit;
     }
 
@@ -124,8 +147,10 @@ trait EWS_Auto_Attendance_Trait {
         check_admin_referer('ews_auto_attendance_bulk_sign_out');
         $date=current_time('Y-m-d');
         $now=current_time('mysql');
-        $r=$this->services()->autoAttendance()->bulkSignOut($date,$now);
-        wp_safe_redirect(admin_url('admin.php?page=ews31-auto-attendance&bulk_sign_out='.$r['signed_out'].'&bulk_skipped='.$r['skipped'].'&bulk_failed='.$r['failed']));
+        $scope=$this->time_report_scope();   // null: a WordPress administrator, everyone; 0: no department, nobody (the page says why)
+        if($scope===0){wp_safe_redirect(admin_url('admin.php?page=ews31-auto-attendance'));exit;}
+        $r=$this->services()->autoAttendance()->bulkSignOut($date,$now,$scope===null?null:$this->people_department_member_ids($scope),(int)get_current_user_id());
+        wp_safe_redirect(admin_url('admin.php?page=ews31-auto-attendance&bulk_sign_out='.$r['signed_out'].'&bulk_skipped='.$r['skipped'].'&bulk_failed='.$r['failed'].($r['own']?'&bulk_own=1':'')));
         exit;
     }
 
@@ -133,10 +158,13 @@ trait EWS_Auto_Attendance_Trait {
     public function admin_auto_attendance(){
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_manage_auto_attendance'))wp_die('Access denied');
+        $scope=$this->time_report_scope();   // the person's department only, as the Sign In / Out Report (3.31.232)
         $edit_id=absint($_GET['edit_rule']??0);
         $edit=$edit_id?$this->services()->autoRuleStore()->find($edit_id):null;
-        $rows=$this->services()->autoRuleQuery()->listWithNames();
+        if($edit && $this->time_report_refusal((int)$edit->employee_id)!=='')$edit=null;
+        $rows=$this->services()->autoRuleQuery()->listWithNames($scope);
         foreach($rows as $r){
+            $r->own=$scope!==null && OwnRecord::is((int)$r->wp_user_id,(int)get_current_user_id());
             $r->when=$r->recurrence==='one_time'?(string)$r->run_date:$this->auto_attendance_days_label(array_filter(array_map('absint',explode(',',(string)$r->weekdays)),function($v){return $v>=0&&$v<=6;}));
             $r->overnight=AutoRules::overnight($r->sign_in_time,$r->sign_out_time);
             $r->toggle_url=wp_nonce_url(admin_url('admin-post.php?action=ews_auto_attendance_toggle&rule_id='.(int)$r->id),'ews_auto_attendance_toggle_'.$r->id);
@@ -145,12 +173,14 @@ trait EWS_Auto_Attendance_Trait {
         $selected=[];
         if($edit&&(string)$edit->weekdays!=='')foreach(explode(',',$edit->weekdays) as $d)$selected[(int)$d]=true;else foreach($this->working_days() as $d)$selected[(int)$d]=true;
         $bulk=null;
-        if(isset($_GET['bulk_sign_out']))$bulk=['done'=>absint($_GET['bulk_sign_out']),'skipped'=>absint($_GET['bulk_skipped']??0),'failed'=>absint($_GET['bulk_failed']??0)];
+        if(isset($_GET['bulk_sign_out']))$bulk=['done'=>absint($_GET['bulk_sign_out']),'skipped'=>absint($_GET['bulk_skipped']??0),'failed'=>absint($_GET['bulk_failed']??0),'own'=>isset($_GET['bulk_own'])];
+        $error=sanitize_key($_GET['auto_error']??'');
         $this->print_template('admin/auto-attendance',[
             'edit'=>$edit,'rows'=>$rows,'selected_days'=>$selected,'saved'=>isset($_GET['saved']),'bulk'=>$bulk,
-            'emps'=>array_values(array_filter($this->emps(),function($e){return !isset($e->attendance_enabled) || (int)$e->attendance_enabled===1;})),
+            'emps'=>array_values(array_filter($this->emps(),function($e)use($scope){return (!isset($e->attendance_enabled) || (int)$e->attendance_enabled===1) && ($scope===null || ($scope>0 && (int)($e->department_id??0)===$scope));})),
             'working_days_label'=>$this->auto_attendance_days_label($this->working_days()),
             'bulk_url'=>wp_nonce_url(admin_url('admin-post.php?action=ews_auto_attendance_bulk_sign_out'),'ews_auto_attendance_bulk_sign_out'),
+            'scoped'=>$scope!==null,'no_department'=>$scope===0,'error'=>$error!==''?$this->time_report_error($error):'',
             'ramadan_on'=>$this->ramadan_on(),   // 3.31.186: the rules' times stay as set (owner Q11): a note says so
         ]);
         // phpcs:enable WordPress.Security.NonceVerification.Recommended

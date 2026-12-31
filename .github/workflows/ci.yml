@@ -173,6 +173,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_ramadan.py "$S"
       - name: Employees page behaviour tests
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_employees.py "$S"
+      - name: Archived access (an archived or inactive employee's role opens nothing in wp-admin or the app, also when archived before; back when active; unlinked users; administrators kept)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_archived_access.py "$S"
       - name: Sign In / Out Report behaviour tests
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_time_report.py "$S"
       - name: Roles and Notification Settings behaviour tests
@@ -375,6 +377,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_organization.py "$S"
       - name: Auto Attendance
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_auto_attendance.py "$S"
+      - name: One's own records (a manager, a supervisor and HR never change their own attendance, rules or leave; Auto Attendance is the department's; an administrator's own is marked)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_own_records.py "$S"
       - name: Deactivate and activate again (every scheduled event cleared, also those with arguments; the recurring ones come back)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_lifecycle.py "$S"
       - name: Employee Polls
@@ -439,6 +443,10 @@ jobs:
         run: |
           command -v pdftotext >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null; }
           WP_CLI="wp --path=$WP" python3 tests/e2e_payroll_close.py "$S"
+      - name: Payroll closed on complete figures only (each read refused in turn; the page, the export; a bonus, a removal, a correction, a moved instalment while closing)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_payroll_reads.py "$S"
+      - name: Reopening a month takes back what its corrections carried to a later one (removed, refused when that month is closed, by hand, refused reads)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_payroll_carry.py "$S"
       - name: Time zones (Cairo) and overnight shifts
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_timezone.py "$S"
       - name: Re-seed after behaviour tests
@@ -528,6 +536,8 @@ jobs:
       # Last of the suites on this site: thousands of saves move the ids of every table on.
       - name: A leave is saved whole or not at all (a fault at every statement of every way of saving one; limits off and on, files, approvals; over HTTP)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_atomic.py "$S"
+      - name: Advances and payroll are saved whole or not at all (a fault at every statement of every way of saving money; over HTTP)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_money_atomic.py "$S"
       - name: Arabic (RTL) pass
         run: |
           wp language core install ar --path="$WP"
@@ -628,6 +638,8 @@ jobs:
           for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
       - name: A leave is saved whole or not at all
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_leave_atomic.py "$S"
+      - name: Advances and payroll are saved whole or not at all
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_money_atomic.py "$S"
 
   golden:
     name: Golden (old and new code, same pages and writes)

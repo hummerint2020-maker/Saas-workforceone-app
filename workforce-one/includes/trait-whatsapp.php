@@ -518,7 +518,7 @@ trait EWS_WhatsApp_Trait {
                     continue;
                 }
                 $contact=$store->contactByUser((int)$row->user_id);
-                $okState=$contact&&($contact->state==='confirmed'||($row->kind==='final'&&$contact->state==='stopped'));
+                $okState=$contact&&($contact->state==='confirmed'||($row->kind==='final'&&$contact->state==='stopped'))&&$this->still_here([(int)$row->user_id]);   // archived since it was queued (3.31.230)
                 $to=$okState?$this->whatsapp_number_open($contact):'';
                 if($to===''){$store->update((int)$row->id,['status'=>'failed','error'=>'no_contact','reason'=>'no_contact','body'=>null]);continue;}
                 $text=(string)$row->body;$merged=[];

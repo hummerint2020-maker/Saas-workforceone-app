@@ -12,6 +12,6 @@ interface CorrectionDecider
     /** @return string approved | pending_hr, or an error code */
     public function afterManager(int $requestId): string;
 
-    /** @return string approved, or an error code */
-    public function finalizeDirect(int $requestId, string $reason): string;
+    /** @param string $date the day it is for @return string approved, or an error code */
+    public function finalizeDirect(int $requestId, string $reason, string $date): string;
 }

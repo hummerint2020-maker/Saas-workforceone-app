@@ -279,6 +279,7 @@ final class Options
         // System (written by the plugin itself)
         'ews_private_files_check' => ['group' => 'system', 'label' => 'Private files: last direct-link check', 'kind' => 'data', 'default' => [], 'internal' => true],
         'ews_schema_failed' => ['group' => 'system', 'label' => 'Database update: what failed (tried again every 10 minutes)', 'kind' => 'data', 'default' => [], 'internal' => true],
+        'ews_tables_remade' => ['group' => 'system', 'label' => 'Tables that were missing and were made again, empty', 'kind' => 'data', 'default' => [], 'internal' => true],
         'ews_schema_version' => ['group' => 'system', 'label' => 'Database version', 'kind' => 'text', 'default' => '', 'internal' => true],
         'ews_week_lock_notified' => ['group' => 'system', 'label' => 'Week lock: last week employees were told about', 'kind' => 'text', 'default' => '', 'internal' => true],
         'ews_office_minimum_reminded' => ['group' => 'system', 'label' => 'Office minimum: last weekly reminder', 'kind' => 'text', 'default' => '', 'internal' => true],
@@ -291,6 +292,7 @@ final class Options
         'ews_notification_policy_updated_at' => ['group' => 'system', 'label' => 'Notification settings last saved', 'kind' => 'text', 'default' => '', 'internal' => true],
         'ews_notification_policy_updated_by' => ['group' => 'system', 'label' => 'Notification settings saved by (user id)', 'kind' => 'int', 'default' => 0, 'internal' => true],
         'ews_privacy_cleanup_last_run' => ['group' => 'system', 'label' => 'Privacy cleanup last run', 'kind' => 'text', 'default' => '', 'internal' => true],
+        'ews_access_marked' => ['group' => 'system', 'label' => 'The version that closed the accounts of people already archived (3.31.230; autoloaded, so reading it costs nothing)', 'kind' => 'text', 'default' => '', 'internal' => true],
         'ews_org_moves_next_check' => ['group' => 'system', 'label' => 'Next check for transfers due (3.31.167; autoloaded, so reading it costs nothing)', 'kind' => 'int', 'default' => 0, 'internal' => true],
         'ews_smart_nudges_last_run' => ['group' => 'system', 'label' => 'Smart Nudges last run', 'kind' => 'int', 'default' => 0, 'internal' => true],
         'ews_smart_nudges_last_result' => ['group' => 'system', 'label' => 'Smart Nudges last result', 'kind' => 'grouped', 'default' => [], 'internal' => true],

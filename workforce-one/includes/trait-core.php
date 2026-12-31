@@ -50,6 +50,7 @@ trait EWS_Core_Trait {
             $employee_id=absint($employee_id); $wp_user_id=absint($wp_user_id);
             if($employee_id){unset(self::$ews_shift_for_employee_cache[$employee_id],self::$ews_shift_periods_cache[$employee_id],self::$ews_employee_location_cache[$employee_id]);self::$ews_working_hours_cache=[];}
             if($wp_user_id)unset(self::$ews_current_employee_cache[$wp_user_id]);
+            self::$ews_closed_accounts=[];   // who is active may have changed (3.31.230)
             self::people_memo()->forget($employee_id);
         }
 
@@ -81,7 +82,10 @@ trait EWS_Core_Trait {
      */
     private function prime_options(){
         if(!function_exists('wp_prime_option_caches'))return; // WordPress 6.4+
+        global $wpdb;$wpdb->last_error='';
         wp_prime_option_caches(array_merge(array_keys(\WorkforceOne\Settings\Options::all()),['timezone_string','site_logo','theme_switched']));
+        // Refused by the database: every setting would be remembered as never saved, and its default used, also by the next requests (3.31.228).
+        if((string)$wpdb->last_error!=='')wp_cache_delete('notoptions','options');
     }
 
     private function option($name){

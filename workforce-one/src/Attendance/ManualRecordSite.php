@@ -6,8 +6,8 @@ if (!defined('ABSPATH')) exit;
 /** What the manual records (the Sign In / Out report's add, edit and Reset Day) need from the rest of the plugin. */
 interface ManualRecordSite
 {
-    /** May the current user change this employee's records? (The department scope; administrators may all.) */
-    public function mayManage(int $employeeId): bool;
+    /** Why the current user may not change this employee's records: '' (they may), own (their own record, 3.31.232) or scope (another department). Administrators may all. */
+    public function refusal(int $employeeId): string;
 
     /** @return array<string,mixed> the employee's working hours on a day ('' = today): start, end, overnight... */
     public function workingHours(int $employeeId, string $date): array;

@@ -58,7 +58,9 @@ final class WordPressWholeSave implements WholeSave
 
     public function same(?object $on): bool
     {
-        return !$on instanceof \mysqli || ($this->handle() === $on && !self::gone($on));
+        $same = !$on instanceof \mysqli || ($this->handle() === $on && !self::gone($on));
+        if (!$same) wp_cache_delete('notoptions', 'options');   // as in run(): a setting read while it was lost is remembered as never saved
+        return $same;
     }
 
     public function lost(): bool
@@ -85,6 +87,7 @@ final class WordPressWholeSave implements WholeSave
         }
         $this->lost = $this->uncertain = $this->refused = false;
         $this->about = ['', 0];
+        $unread = false;
         if ($this->db->query('START TRANSACTION') === false) return self::FAILED;
         $this->open = true;
         $committed = $ask = false;
@@ -95,6 +98,7 @@ final class WordPressWholeSave implements WholeSave
             if ($result === true && $this->refused) $result = self::FAILED;
             if ($result !== true && $this->broken() !== null) {   // what it could not read is not an answer
                 $this->lost = $this->broken() === true;
+                $unread = true;
                 $result = self::FAILED;
             }
             if ($result === true) {
@@ -108,11 +112,13 @@ final class WordPressWholeSave implements WholeSave
                     $result = self::FAILED;
                     $this->lost = $e->connection;
                     $ask = $e->sending;
+                    $unread = true;
                 }
             }
         } catch (SaveBroken $e) {
             $result = self::FAILED;
             $this->lost = $e->connection;
+            $unread = true;
         } finally {
             $this->uncertain = $ask;   // before anything that may end the request: the files are kept until it is known
             $this->release();
@@ -122,6 +128,42 @@ final class WordPressWholeSave implements WholeSave
             $there = $kept !== null ? $this->ask($kept) : null;
             $this->uncertain = $there === null;
             if ($there) $result = true;
+        }
+        if ($unread) wp_cache_delete('notoptions', 'options');   // a setting whose read was lost is remembered as never saved, with a persistent cache for every request after this one
+        if ($this->lost && $result !== true && $this->onLost) ($this->onLost)($this->uncertain, $this->about[0], $this->about[1]);
+        return $result;
+    }
+
+    public function one(callable $write, ?callable $kept = null, ?object $on = null)
+    {
+        if ($this->open) return $write();
+        $this->lost = $this->uncertain = false;
+        $this->about = ['', 0];
+        $result = self::FAILED;
+        if (!$this->same($on)) {
+            $this->lost = true;
+        } else {
+            // Held as in run(): "server gone" is also what a statement leaves that was done and whose answer never came. WordPress would send it a second time.
+            try {
+                $this->hold();
+                $result = $write();
+                if ($result === false) {
+                    $this->lost = $this->broken() === true;
+                    $result = self::FAILED;
+                } else {
+                    return $result;
+                }
+            } catch (SaveBroken $e) {
+                $this->lost = $e->connection;
+            } finally {
+                $this->uncertain = $this->lost;   // before anything that may end the request
+                $this->release();
+            }
+            if ($this->lost) {
+                $there = $kept !== null ? $this->ask($kept) : null;   // this is where WordPress connects again
+                $this->uncertain = $there === null;
+                if ($there) $result = true;
+            }
         }
         if ($this->lost && $result !== true && $this->onLost) ($this->onLost)($this->uncertain, $this->about[0], $this->about[1]);
         return $result;
@@ -221,8 +263,9 @@ final class WordPressWholeSave implements WholeSave
     /** The request ended inside the work (a redirect, wp_die, a fatal error): what runs at the end must not write into an open transaction. @internal */
     public function atTheEnd(): void
     {
-        if (!$this->open) return;
+        if (!$this->open && $this->held === null) return;
+        $open = $this->open;   // not in one(): it has no transaction, only WordPress's way of connecting to give back
         $this->release();
-        $this->db->query('ROLLBACK');
+        if ($open) $this->db->query('ROLLBACK');
     }
 }

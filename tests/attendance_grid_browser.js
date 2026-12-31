@@ -30,7 +30,7 @@ const CLEAN = `foreach(['ews_schedule','ews_team_members'] as $t)$wpdb->query("D
     page.on('pageerror', e => { if (!/Transition was aborted/.test(e.message) && !/\/wp-admin\//.test(page.url())) errors.push(e.message); });
     page.on('dialog', d => d.accept());   // the unsaved changes warning
     await page.goto(B + '/wp-login.php');
-    await page.fill('#user_login', 'admin'); await page.fill('#user_pass', 'admin'); await page.click('#wp-submit'); await page.waitForLoadState('load');
+    await page.fill('#user_login', 'admin'); await page.fill('#user_pass', 'admin'); await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click('#wp-submit')]); await page.waitForLoadState('load');
     const open = (q = '') => page.goto(B + '/app/?ews_view=attendance' + q, { waitUntil: 'load' });
     const changed = () => page.evaluate(() => { const o = { shown: 0, hidden: 0, rows: 0 }; document.querySelectorAll('.ews-att-employee-row').forEach(r => { const s = r.style.display !== 'none'; if (s) o.rows++; if (r.querySelector('.is-changed')) o[s ? 'shown' : 'hidden']++; }); return o; });
     const box = s => page.evaluate(s => { const b = document.querySelector(s).getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), vh: innerHeight }; }, s);

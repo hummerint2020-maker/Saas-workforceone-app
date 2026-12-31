@@ -112,7 +112,7 @@ The form posts to the existing `ews31_employee_archive`, with `journey_id` and `
 
 - **No transaction across the two.** If step 5 fails, the tick repairs it. `archived()` may still fill in who did it when the tick was first.
 - **The form says:** it ends their app access, so press it after they sign out; payroll pays up to that day.
-- **What archiving leaves alone:** the supervisor link, team managership, substitutes and leave requests. It ends app device sessions, not a WordPress login (trait-api-auth.php:638).
+- **What archiving leaves alone:** the supervisor link, team managership, substitutes and leave requests. It ends app device sessions, not a WordPress login (trait-api-auth.php:638). Since 3.31.230 that login opens nothing of Workforce One (archived-access.md).
 
 ## 5. Advance and leave balance
 - **Who:** HR, payroll, and the person once told. Never the manager, the substitute or IT. This matches the mockup's table.

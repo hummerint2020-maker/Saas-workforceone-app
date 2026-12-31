@@ -16,7 +16,7 @@ const check = (name, cond, extra) => { if (cond) { ok++; console.log('PASS ' + n
   const browser = await chromium.launch();
   try {
     const open = async o => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', permissions: ['geolocation'], geolocation: { latitude: 30.0445, longitude: 31.2358, accuracy: 20 }, ...o }); const p = await c.newPage(); p.setDefaultTimeout(8000);
-      await p.goto(B + '/wp-login.php'); await p.fill('#user_login', 'emp1'); await p.fill('#user_pass', 'emp1pass'); await p.click('#wp-submit'); await p.waitForLoadState('load'); return p; };
+      await p.goto(B + '/wp-login.php'); await p.fill('#user_login', 'emp1'); await p.fill('#user_pass', 'emp1pass'); await Promise.all([p.waitForNavigation({ waitUntil: 'commit' }), p.click('#wp-submit')]); await p.waitForLoadState('load'); return p; };
     const p = await open({});
     for (const v of ['', 'schedule', 'time', 'vacation', 'notifications', 'profile']) {
       await p.goto(B + '/app/?ews_view=' + (v || 'dashboard'), { waitUntil: 'load' }); await p.waitForTimeout(700);

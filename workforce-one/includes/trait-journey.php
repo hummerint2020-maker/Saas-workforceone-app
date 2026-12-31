@@ -52,7 +52,11 @@ trait EWS_Journey_Trait {
     private function journey_features_validate(array $post){
         if(!isset($post['journey_present']) || $this->license_feature_locked('journey'))return null;   // locked by the plan: the stored choice stays
         $on=!empty($post['journey_enabled']);
-        if($on && !$this->journey_on() && !$this->journey_store()->ensureSchema())$this->features_redirect(['features_error'=>'jr_table']);
+        if($on && !$this->journey_on()){
+            $lost=self::lost_tables();   // turned on again after they were lost: days before a first working day would count as absences (3.31.231)
+            if(!$this->journey_store()->ensureSchema())$this->features_redirect(['features_error'=>'jr_table']);
+            self::lost_tables_remade($lost);
+        }
         return $on;
     }
 

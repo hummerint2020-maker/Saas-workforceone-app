@@ -94,7 +94,7 @@ final class WordPressTimeReportQuery implements TimeReportQuery
     {
         $in = implode(',', array_map('intval', $ids));
         $rows = [];
-        foreach ((array) $this->db->get_results("SELECT l.*,e.name,e.domain_name,(SELECT MIN(c.correction_id) FROM {$this->logs} c WHERE c.corrects_id=l.id) replaced_by FROM {$this->logs} l LEFT JOIN {$this->emps} e ON e.id=l.employee_id WHERE l.id IN ($in)") as $r) $rows[(int) $r->id] = $r;
+        foreach ((array) $this->db->get_results("SELECT l.*,e.name,e.domain_name,e.wp_user_id,(SELECT MIN(c.correction_id) FROM {$this->logs} c WHERE c.corrects_id=l.id) replaced_by FROM {$this->logs} l LEFT JOIN {$this->emps} e ON e.id=l.employee_id WHERE l.id IN ($in)") as $r) $rows[(int) $r->id] = $r;
         return $rows;
     }
 
@@ -102,7 +102,7 @@ final class WordPressTimeReportQuery implements TimeReportQuery
     {
         $in = implode(',', array_map('intval', $ids));
         $rows = [];
-        foreach ((array) $this->db->get_results("SELECT a.*,e.name,e.domain_name FROM {$this->attempts} a LEFT JOIN {$this->emps} e ON e.id=a.employee_id WHERE a.id IN ($in)") as $r) $rows[(int) $r->id] = $r;
+        foreach ((array) $this->db->get_results("SELECT a.*,e.name,e.domain_name,e.wp_user_id FROM {$this->attempts} a LEFT JOIN {$this->emps} e ON e.id=a.employee_id WHERE a.id IN ($in)") as $r) $rows[(int) $r->id] = $r;
         return $rows;
     }
 

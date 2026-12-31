@@ -73,4 +73,9 @@ final class WordPressCorrectionStore implements CorrectionStore
     {
         return $this->db->query($this->db->prepare("UPDATE {$this->t} SET status='cancelled',decided_by=%d,decided_at=%s WHERE id=%d AND employee_id=%d AND status IN ('pending','pending_hr')", $userId, $now, $id, $employeeId));
     }
+
+    public function clearPayrollNotes(string $from, string $to)
+    {
+        return $this->db->query($this->db->prepare("UPDATE {$this->t} SET payroll_note=NULL WHERE work_date BETWEEN %s AND %s AND payroll_note IS NOT NULL", $from, $to));
+    }
 }

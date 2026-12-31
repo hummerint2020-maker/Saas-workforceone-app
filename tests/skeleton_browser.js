@@ -40,7 +40,7 @@ const SHOTS = process.env.SKEL_SHOTS || '';
     const page = await ctx.newPage();
     page.on('pageerror', e => /Transition was aborted because of invalid state/.test(e.message) || errors.push(e.message));
     await page.goto(B + '/wp-login.php');
-    await page.fill('#user_login', 'emp1'); await page.fill('#user_pass', 'emp1pass'); await page.click('#wp-submit');
+    await page.fill('#user_login', 'emp1'); await page.fill('#user_pass', 'emp1pass'); await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click('#wp-submit')]);
     return { ctx, page };
   };
 

@@ -330,4 +330,101 @@ final class EmployeeServiceTest extends TestCase
         $this->assertSame(['error' => 'login_taken', 'user' => 0], $this->svc->createWithAccount($this->form(['wp_user_id' => 0, 'domain_name' => 'third']), function () { return 'login_taken'; }, $undo));
         $this->assertSame([], $undone);
     }
+
+    /** @return list<array{0:string,1:string}> the Audit Log rows about access: action and text */
+    private function accessRows(): array
+    {
+        return array_values(array_map(function ($r) { return [$r[0], $r[3]]; }, array_filter($this->s->audit->rows, function ($r) { return strpos($r[0], 'employee_access') === 0; })));
+    }
+
+    public function testTheAuditSaysWhichRolesEndedAndWhichCameBack(): void
+    {
+        $this->s->users->roles = [11 => ['EWS Manager', 'EWS Site Foreman'], 12 => ['EWS Supervisor']];
+        $ended = ['employee_access_ended', 'WordPress user #11 / access ended: EWS Manager, EWS Site Foreman'];
+        $back = ['employee_access_restored', 'WordPress user #11 / access back: EWS Manager, EWS Site Foreman'];
+        $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
+        $this->svc->archive(1, (object) ['active' => '0', 'wp_user_id' => '11'], '2026-10-28');
+        $this->assertSame([$ended], $this->accessRows(), 'once');
+        $this->svc->update(1, $this->old(['active' => '0']), $this->form(['wp_user_id' => 11]), null);
+        $this->svc->update(1, $this->old(), $this->form(['wp_user_id' => 0, 'active' => 0]), '2026-10-20');
+        $this->assertSame([$ended, $back, $ended], $this->accessRows(), 'also when they are unlinked in the same save');
+        $this->svc->create($this->form(['wp_user_id' => 11]));
+        $this->svc->update(1, $this->old(['active' => '0', 'wp_user_id' => null]), $this->form(['wp_user_id' => 12, 'active' => 0]), '2026-10-20');
+        $this->assertSame([$ended, $back, $ended, $back], $this->accessRows(), 'the user of an active employee too: their access stays, and nothing says that it ended');
+        $this->s->users->ended = [];
+        $this->s->people->rows[2]->active = 0;
+        $this->svc->update(1, $this->old(['active' => '0', 'wp_user_id' => null]), $this->form(['wp_user_id' => 12, 'active' => 0]), '2026-10-20');
+        $this->assertSame([$ended, $back, $ended, $back, ['employee_access_ended', 'WordPress user #12 / access ended: EWS Supervisor']], $this->accessRows(), 'a new record; someone linked to an inactive employee');
+    }
+
+    public function testAWordPressAdministratorKeepsTheirAccessAndTheAuditSaysSo(): void
+    {
+        $this->s->users->admins = [11];
+        $this->s->users->roles = [11 => ['EWS Manager']];
+        $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
+        $this->assertSame([['employee_access_kept', 'WordPress user #11 is a WordPress administrator: access kept']], $this->accessRows());
+        $this->svc->archive(2, (object) ['active' => '1', 'wp_user_id' => '12'], '2026-10-28');
+        $this->assertCount(1, $this->accessRows(), 'someone with no role of ours has nothing to say');
+    }
+
+    public function testWhoseAccessEndsAndWhoseComesBack(): void
+    {
+        $cases = [
+            // [old active, new active, new user, access ended before, access ended after]
+            ['1', 1, 11, [], []],          // nothing changed
+            ['1', 0, 11, [], [11]],        // made inactive
+            ['1', 0, 0, [], [11]],         // made inactive and unlinked in one save
+            ['1', 0, 12, [], [11, 12]],    // and linked to another: both are an inactive employee's
+            ['0', 0, 0, [], [11]],         // unlinked later, also when nothing had marked them
+            ['0', 1, 11, [11], []],        // active again
+            ['0', 1, 0, [11], [11]],       // active again and unlinked in one save: they belong to nobody who works here
+            ['1', 1, 0, [], []],           // an active employee unlinked: as before
+            ['1', 1, 12, [12], []],        // someone who left, linked to an active employee
+        ];
+        foreach ($cases as [$oa, $na, $nu, $before, $after]) {
+            $this->setUp();
+            $this->s->users->ended = array_fill_keys($before, true);
+            $this->svc->update(1, $this->old(['active' => $oa]), $this->form(['active' => $na, 'wp_user_id' => $nu]), $na ? null : '2026-10-20');
+            $this->assertSame($after, array_keys($this->s->users->ended), json_encode([$oa, $na, $nu]));
+        }
+    }
+
+    public function testAnAccountThatCannotBeClosedKeepsTheEmployeeActive(): void
+    {
+        $this->s->users->roles = [11 => ['EWS Manager'], 12 => ['EWS Supervisor']];
+        $this->s->users->refuses = [11];
+        $r = $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
+        $this->assertSame('save', $r['error']);
+        $r = $this->svc->update(1, $this->old(), $this->form(['wp_user_id' => 11, 'active' => 0]), '2026-10-20');
+        $this->assertSame('save', $r['error']);
+        // Two accounts, the second cannot be closed: the first is as it was.
+        $this->s->users->refuses = [12];
+        $r = $this->svc->update(1, $this->old(), $this->form(['wp_user_id' => 12, 'active' => 0]), '2026-10-20');
+        $this->assertSame('save', $r['error']);
+        $this->assertSame([], $this->s->users->ended);
+        $this->assertSame([], array_merge(array_diff($this->s->w->only('people'), ['people status 1']), $this->s->w->only('sessions'), $this->s->w->only('audit')), 'nothing was written');
+        // The employee cannot be saved: the account is open again.
+        $this->s->users->refuses = [];
+        $this->s->w->fail['people.updateFields'] = true;
+        $this->assertSame('save', $this->svc->update(1, $this->old(), $this->form(['wp_user_id' => 11, 'active' => 0]), '2026-10-20')['error']);
+        $this->assertSame([], $this->s->users->ended);
+        $this->assertSame([], $this->accessRows());
+    }
+
+    public function testArchivingEndsTheAccessAndANewRecordGivesItBack(): void
+    {
+        $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
+        $this->svc->archive(2, (object) ['active' => '1', 'wp_user_id' => null], '2026-10-28');
+        $this->assertSame([11 => true], $this->s->users->ended);
+        $this->svc->create($this->form(['wp_user_id' => 11]));
+        $this->assertSame([], $this->s->users->ended, 'someone who left is back on a new employee record');
+        $this->setUp();
+        $this->s->w->fail['people.archive'] = true;
+        $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
+        $this->assertSame([], $this->s->users->ended, 'not archived: nothing ends');
+        // Somebody else archived them meanwhile, and this one failed: their account stays closed.
+        $this->s->people->rows[1]->active = 0;
+        $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
+        $this->assertSame([11 => true], $this->s->users->ended, 'inactive already');
+    }
 }
