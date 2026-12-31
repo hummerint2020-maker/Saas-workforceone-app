@@ -328,7 +328,7 @@ trait EWS_Offline_Mode_Trait {
 
     /**
      * Decides a press (and again a waiting one): the rules as of its time, then automatic, the manager, waiting or refused (§5.5).
-     * @param list<string> $timeReasons @return array{0:string,1:string} outcome, message
+     * @param list<string> $timeReasons @return array{0:string,1:string}|null outcome, message; null: as offline_press_decide_locked()
      */
     private function offline_press_decide($emp,$press,array $timeReasons,$sure,$face){
         $store=$this->offline_store();$s=$this->offline_mode_settings();
@@ -349,7 +349,7 @@ trait EWS_Offline_Mode_Trait {
         if($rule===SignInRules::ALREADY_SIGNED_IN){if($day['in']&&$at>=(string)$day['in']->event_at)$rule='duplicate';else $fix='time_in';}
         if($rule===SignInRules::ALREADY_SIGNED_OUT){if($day['out']&&$at<=(string)$day['out']->event_at)$rule='duplicate';else $fix='time_out';}
         [$from,$to]=Rules::month($workDate);
-        $closed=function()use($workDate){return in_array(substr($workDate,0,7),$this->payroll_closed_months($workDate,$workDate),true);};
+        $closed=function()use($workDate){$m=$this->payroll_closed_months($workDate,$workDate);return $m===null||(bool)$m;};   // not known: taken for closed, so the manager gets it
         $f=['rule'=>$rule==='duplicate'?'':$rule,'time_sure'=>$sure,'time_reasons'=>$timeReasons,'location_ok'=>$locOk,'location_reason'=>$locWhy,'face'=>$face,
             'auto_count'=>$store->autoCount((int)$emp->id,$from,$to),'cap'=>(int)$s['monthly_cap'],
             'month_closed'=>$closed(),
@@ -363,6 +363,7 @@ trait EWS_Offline_Mode_Trait {
             $cmd->source='offline';
             // A day of an earlier month (3.31.231): under the lock of closing it, and looked at again there. In between it would be on no payslip.
             $r=$this->cx_month_lock($workDate,function()use($svc,$cmd,$closed,$workDate){return substr($workDate,0,7)<current_time('Y-m') && $closed()?'closed':$svc->record($cmd);});
+            if($r==='busy')return null;   // the payroll lock is taken for long: the phone sends it again
             if(is_object($r) && $r->ok){
                 $store->finish((int)$press->id,$fields+['decision'=>'auto','reason'=>'','time_log_id'=>(int)($r->details['event_id']??0)]);
                 $this->audit('offline_press_auto','time_log',(int)($r->details['event_id']??0),$emp->name.' / '.$press->event_type.' '.$at.' (offline, arrived '.$press->received_at.', '.(int)$press->delay_s.' s later)');

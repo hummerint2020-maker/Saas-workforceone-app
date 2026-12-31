@@ -27,8 +27,8 @@ interface WholeSave
     public function run(callable $work, ?callable $kept = null, ?object $on = null);
 
     /**
-     * One statement that is a save by itself (3.31.231): no transaction, and nothing added to it. When the connection is found closed WordPress connects and
-     * sends it again, which is harmless as it was never done. Lost while it ran, nobody knows whether it was done: $kept looks for it.
+     * One statement that is a save by itself (3.31.231): no transaction, and nothing added to it. WordPress may not send it a second time: when the connection is
+     * lost nobody knows whether it was done, and $kept looks for it. Not there: FAILED, and the person sends it again.
      *
      * @param callable $write the statement; false = the database refused it, anything else (0 rows too) is the answer
      * @param callable|null $kept as in run(), asked only when the connection was lost during the statement

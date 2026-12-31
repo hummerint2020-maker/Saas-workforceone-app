@@ -45,11 +45,18 @@ final class CarriedDifferenceTest extends TestCase
             'the month in brackets is another' => [$this->row('Attendance correction #12 for 2026-10-05 (closed month 2026-09)'), $this->correction()],
             'in the month itself' => [$this->row($r, '2026-10'), $this->correction()],
         ] as $what => [$row, $correction]) {
+            $correction->payroll_note = null;
             $m = C::match([$row], [$correction], '2026-10');
             $this->assertSame([], $m['remove'], $what);
             $this->assertSame([], $m['months'], $what);
+            // Worded like one of this month and none of the plugin's: somebody looks at it.
+            $like = strpos($row->reason, C::BEGINS) === 0 && strpos($row->reason, ' for 2026-10') !== false && $row->month > '2026-10';
+            $this->assertSame($like ? [$row] : [], $m['left'], $what);
         }
-        $this->assertSame([], C::match([$this->row($r)], [], '2026-10')['remove'], 'its correction is not an approved one');
+        $m = C::match([$this->row($r)], [], '2026-10');
+        $this->assertSame([[], 1], [$m['remove'], count($m['left'])], 'its correction is not an approved one');
+        $m = C::match([$this->row($r . ' by hand')], [$this->correction(12, '2026-10-05', 'NOT CARRIED: x')], '2026-10');
+        $this->assertSame([1, 0], [count($m['check']), count($m['left'])], 'said once');
     }
 
     public function test_a_difference_said_and_not_found_is_to_be_looked_at(): void

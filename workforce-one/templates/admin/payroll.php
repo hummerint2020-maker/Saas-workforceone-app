@@ -11,6 +11,7 @@
  * @var string $notice     rate | deleted | rules | adjustment | adjustment_removed | closed | reopened | ''
  * @var string $error      message ('' = none)
  * @var array{removed:int,check:int,later:list<string>} $carried  after reopening: adjustments of its corrections taken back, corrections to check by hand, and the later months (names)
+ * @var array{type:string,text:string}|null $moved  what "Move to the end" of an advance instalment said
  * @var array<int,object> $no_last_day  archived employees with no last working day who signed in this month (not paid)
  * @var array{employee:object,pay:?array<string,mixed>}|null $detail
  * @var array<int,array{employee:object,pay:?array<string,mixed>}> $people
@@ -62,7 +63,8 @@ $adjust_remove = static function ($id) {
 <?php if ($notice === 'closed'): ?><div class="notice notice-success is-dismissible"><p>Month closed. Its payslips are kept as they are now<?php echo !empty($rules['employee_view']) ? ' and employees can see them in My Pay' : ''; ?>.</p></div><?php endif; ?>
 <?php if ($notice === 'reopened'): ?><div class="notice notice-warning is-dismissible"><p>Month reopened: its figures follow attendance again until it is closed.</p>
     <?php if ($carried['removed']): ?><p data-carried-removed>The difference of <?php echo (int) $carried['removed']; ?> attendance correction<?php echo $carried['removed'] === 1 ? '' : 's'; ?> was removed from <?php echo esc_html(implode(', ', $carried['later'])); ?>: this month has it in its figures again.</p><?php endif; ?>
-    <?php if ($carried['check']): ?><p data-carried-check><strong>Check <?php echo (int) $carried['check']; ?> attendance correction<?php echo $carried['check'] === 1 ? '' : 's'; ?> of this month:</strong> the difference was not carried by the plugin, or somebody changed it by hand. If you added it to a later month yourself, remove it there. The Audit Log says which.</p><?php endif; ?></div><?php endif; ?>
+    <?php if ($carried['check']): ?><p data-carried-check><strong>Check <?php echo (int) $carried['check']; ?> attendance correction<?php echo $carried['check'] === 1 ? '' : 's'; ?> of this month:</strong> the difference was not carried by the plugin, or somebody changed it by hand. If it was added to a later month, remove it there. The Audit Log says which.</p><?php endif; ?></div><?php endif; ?>
+<?php if ($moved): ?><div class="notice notice-<?php echo esc_attr($moved['type']); ?> is-dismissible" data-instalment-notice><p><?php echo esc_html($moved['text']); ?></p></div><?php endif; ?>
 <?php if ($error !== ''): ?><div class="notice notice-error"><p><?php echo esc_html($error); ?><?php if ($carried['later']): ?> <strong>Closed: <?php echo esc_html(implode(', ', $carried['later'])); ?>.</strong><?php endif; ?></p></div><?php endif; ?>
 <?php if (!empty($no_last_day)): ?><div class="notice notice-warning" data-no-last-day><p><strong>Archived without a last working day:</strong> <?php echo esc_html(implode(', ', array_map(static function ($e) { return $e->name; }, $no_last_day))); ?>. They signed in this month but are not paid until their last working day is set in <a href="<?php echo esc_url(admin_url('admin.php?page=ews31-employees')); ?>">Employees</a> (Inactive → Last working day).</p></div><?php endif; ?>
 

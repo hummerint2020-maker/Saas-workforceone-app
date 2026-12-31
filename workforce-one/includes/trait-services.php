@@ -252,7 +252,7 @@ trait EWS_Services_Trait {
             public function __construct(callable $call){ $this->call=$call; }
             public function cancelFromDay(object $leave): ?string { $d=($this->call)('leave_cancel_from_day',$leave); return $d===null?null:(string)$d; }
             public function today(): string { return (string)current_time('Y-m-d'); }
-            public function closedMonths(string $from,string $to): array { return (array)($this->call)('payroll_closed_months',$from,$to); }
+            public function closedMonths(string $from,string $to): ?array { return ($this->call)('payroll_closed_months',$from,$to); }
             public function workingDaysCount(string $start,string $end) { return ($this->call)('vacation_working_days_count',$start,$end); }
             public function balance(object $leave): ?object { $b=($this->call)('leave_request_balance',$leave); return is_object($b)?$b:null; }
             public function substitutesSyncAtShutdown(): void { ($this->call)('substitutes_sync_at_shutdown'); }
@@ -302,7 +302,7 @@ trait EWS_Services_Trait {
             }
             public function leaveOn(int $employeeId,string $date): bool { return (bool)($this->call)('leave_overlap',$employeeId,$date,$date); }
             public function hasAttendance(int $employeeId,string $date): bool { return (bool)($this->call)('services')->timeLogStore()->typesOn($employeeId,$date); }
-            public function closedMonths(string $from,string $to): array { return array_values(array_map('strval',(array)($this->call)('payroll_closed_months',$from,$to))); }
+            public function closedMonths(string $from,string $to): ?array { return ($this->call)('payroll_closed_months',$from,$to); }
             public function branchMode(): bool { return (($this->call)('branch_settings')['mode']??'')==='schedule'; }
             public function branchAllowed(int $employeeId,int $locationId,string $status,bool $requester): bool {
                 if(!$locationId)return true;

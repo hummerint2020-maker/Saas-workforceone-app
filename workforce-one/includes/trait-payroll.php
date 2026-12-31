@@ -188,7 +188,7 @@ trait EWS_Payroll_Trait {
         $month=$this->payroll_month_param();
         $vars=['tab'=>$tab,'month'=>$month,'rules'=>$this->payroll_rules(),'page_url'=>admin_url('admin.php?page=ews31-payroll'),
             'grace'=>(int)$this->global_grace_period(),'notice'=>sanitize_key($_GET['payroll_saved']??''),'error'=>PayRules::message(sanitize_key($_GET['payroll_error']??'')),'detail'=>null,'people'=>[],'salaries'=>[],
-            'carried'=>['removed'=>absint($_GET['removed']??0),'check'=>absint($_GET['check']??0),'later'=>array_map(function($m){return gmdate('F Y',strtotime($m.'-01'));},CarriedDifference::months(sanitize_text_field(wp_unslash($_GET['later']??''))))]];
+            'moved'=>$this->advance_admin_notice(),'carried'=>['removed'=>absint($_GET['removed']??0),'check'=>absint($_GET['check']??0),'later'=>array_map(function($m){return gmdate('F Y',strtotime($m.'-01'));},CarriedDifference::months(sanitize_text_field(wp_unslash($_GET['later']??''))))]];
         if($tab==='month'){
             $employee=absint($_GET['employee']??0);
             $reads=$this->services()->completeRead();
@@ -233,15 +233,13 @@ trait EWS_Payroll_Trait {
         return $wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE month=%s",$this->payroll_tables()['runs'],$month));
     }
 
-    /** The closed payroll months ('Y-m') between two days (3.31.161, Leave return: their leave days stay leave). @return string[] */
+    /** The closed payroll months ('Y-m') between two days (3.31.161, Leave return: their leave days stay leave). @return list<string>|null null: could not be read, so nobody knows (3.31.231) */
     private function payroll_closed_months($from,$to){
         global $wpdb;$this->ensure_payroll_schema();
         if((string)$to<(string)$from)return [];
-        $months=array_map('strval',(array)$wpdb->get_col($wpdb->prepare("SELECT month FROM %i WHERE month BETWEEN %s AND %s",$this->payroll_tables()['runs'],substr((string)$from,0,7),substr((string)$to,0,7))));
-        if((string)$wpdb->last_error==='')return $months;
-        // Not known: taken for closed, so nobody's pay is touched because the question had no answer (3.31.231).
-        for($m=substr((string)$from,0,7);$m<=substr((string)$to,0,7) && count($months)<240;$m=gmdate('Y-m',strtotime($m.'-01 +1 month')))$months[]=$m;
-        return array_values(array_unique($months));
+        $reads=$this->services()->completeRead();
+        $months=$reads->run(function()use($wpdb,$from,$to){return (array)$wpdb->get_col($wpdb->prepare("SELECT month FROM %i WHERE month BETWEEN %s AND %s",$this->payroll_tables()['runs'],substr((string)$from,0,7),substr((string)$to,0,7)));});
+        return $reads->failed()?null:array_values(array_map('strval',$months));
     }
 
     /** A closed month's payslips, as payroll_month() rows (employee name and id as they were). @return array<int,array{employee:object,pay:array<string,mixed>}> */
@@ -280,7 +278,8 @@ trait EWS_Payroll_Trait {
         [$adj,$error]=PayRules::adjustment(['kind'=>(string)wp_unslash($_POST['kind']??''),'amount'=>(string)wp_unslash($_POST['amount']??''),'reason'=>sanitize_text_field(wp_unslash((string)($_POST['reason']??'')))]);   // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- PayRules::adjustment() checks the kind against its list and parses the amount, exactly as before
         if($error)$this->payroll_redirect($back+['payroll_error'=>$error]);
         $t=$this->payroll_tables();$row=['employee_id'=>$eid,'month'=>$month,'kind'=>$adj['kind'],'amount'=>$adj['amount'],'reason'=>$adj['reason'],'created_by'=>get_current_user_id(),'created_at'=>current_time('mysql')];
-        $error=$this->payroll_adjust_locked($month,function()use($wpdb,$t,$row){
+        $error=$this->payroll_adjust_locked($month,function()use($wpdb,$t,$row,$eid){
+            $this->services()->wholeSave()->about('employee',$eid);
             return $wpdb->insert($t['adjustments'],$row,['%d','%s','%s','%f','%s','%d','%s']);
         },function()use($wpdb,$t,$row){
             return $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE employee_id=%d AND month=%s AND kind=%s AND amount=%f AND reason=%s AND created_by=%d AND created_at=%s ORDER BY id DESC LIMIT 1 FOR UPDATE",array_merge([$t['adjustments']],array_values($row))));
@@ -299,7 +298,10 @@ trait EWS_Payroll_Trait {
         if(!$r)$this->payroll_redirect(['payroll_error'=>$this->save_answer($on,'not_found','not_saved')]);
         $back=['month'=>(string)$r->month,'employee'=>(int)$r->employee_id];
         if($this->payroll_run((string)$r->month))$this->payroll_redirect($back+['payroll_error'=>$this->save_answer($on,'closed','not_saved')]);
-        $error=$this->payroll_adjust_locked((string)$r->month,function()use($wpdb,$t,$r){return $wpdb->delete($t['adjustments'],['id'=>(int)$r->id],['%d']);},function()use($t,$r){return $this->payroll_row_gone($t['adjustments'],(int)$r->id);},$on);
+        $error=$this->payroll_adjust_locked((string)$r->month,function()use($wpdb,$t,$r){
+            $this->services()->wholeSave()->about('employee',(int)$r->employee_id);
+            return $wpdb->delete($t['adjustments'],['id'=>(int)$r->id],['%d']);
+        },function()use($t,$r){return $this->payroll_row_gone($t['adjustments'],(int)$r->id);},$on);
         if($error!=='')$this->payroll_redirect($back+['payroll_error'=>$error]);
         $this->audit('pay_adjustment_removed','employee',(int)$r->employee_id,(string)$r->name.' '.$r->month.': '.$r->kind.' — '.$r->reason);
         $this->payroll_redirect($back+['payroll_saved'=>'adjustment_removed']);
@@ -422,14 +424,16 @@ trait EWS_Payroll_Trait {
 
     /**
      * What the corrections of a month carried to later ones (docs/tasks/money-atomic.md §11), inside a complete read.
-     * @return array{remove:list<object>,check:list<object>,months:list<string>,closed:list<string>} CarriedDifference::match(), and which of those months are closed
+     * @return array{remove:list<object>,check:list<object>,left:list<object>,months:list<string>,closed:list<string>,notes:bool} CarriedDifference::match(), which of
+     *         those months are closed, and whether a correction has a note to clear
      */
     private function payroll_carried($month){
         global $wpdb;
         $rows=(array)$wpdb->get_results($wpdb->prepare("SELECT id,employee_id,month,kind,reason FROM %i WHERE month>%s AND reason LIKE %s ORDER BY id",$this->payroll_tables()['adjustments'],$month,$wpdb->esc_like(CarriedDifference::BEGINS).'%'));
-        $m=CarriedDifference::match($rows,$this->cx_payroll_corrections($month),$month);
-        $closed=$m['months']?array_values(array_intersect($m['months'],$this->payroll_closed_months($m['months'][0].'-01',end($m['months']).'-01'))):[];
-        return $m+['closed'=>$closed];
+        $corrections=$this->cx_payroll_corrections($month);
+        $m=CarriedDifference::match($rows,$corrections,$month);
+        $closed=$m['months']?array_values(array_intersect($m['months'],(array)$this->payroll_closed_months($m['months'][0].'-01',end($m['months']).'-01'))):[];
+        return $m+['closed'=>$closed,'notes'=>(bool)array_filter($corrections,function($c){return (string)$c->payroll_note!=='';})];
     }
 
     /**
@@ -458,13 +462,14 @@ trait EWS_Payroll_Trait {
             // Its advance instalments are due again (3.31.109), also when advances are switched off since.
             if($this->advance_release_run((int)$run->id)===false)return 'reopen_save';
             foreach($carried['remove'] as $a)if($wpdb->delete($t['adjustments'],['id'=>(int)$a->id],['%d'])===false)return 'reopen_save';
-            return $this->cx_payroll_released($month)?true:'reopen_save';
+            return !$carried['notes'] || $this->cx_payroll_released($month)?true:'reopen_save';
         },function()use($t,$run){return $this->payroll_row_gone($t['runs'],(int)$run->id);},$on);
         if($saved!==true)return ['error'=>$saved===$save::FAILED?'reopen_save':(string)$saved];
         $this->audit('payroll_reopened','payroll',(int)$run->id,$month);
         foreach($carried['remove'] as $a)$this->audit('pay_adjustment_removed','employee',(int)$a->employee_id,$this->people_name((int)$a->employee_id).' '.$a->month.': '.$a->kind.' — '.$a->reason.' — '.$month.' was reopened');
         foreach($carried['check'] as $c)$this->audit('pay_adjustment_check','employee',(int)$c->employee_id,$c->employee_name.': correction #'.(int)$c->id.' for '.$c->work_date.'. '.$month.' has it in its figures again. If its difference was added by hand to a later month, remove it there.');
-        return ['run_id'=>(int)$run->id,'removed'=>count($carried['remove']),'check'=>count($carried['check']),'later'=>$carried['months']];
+        foreach($carried['left'] as $a)$this->audit('pay_adjustment_check','employee',(int)$a->employee_id,$this->people_name((int)$a->employee_id).' '.$a->month.': '.$a->kind.' — '.$a->reason.' — was not taken back, as it is not what the plugin itself had carried. '.$month.' has the corrected day in its figures again: if this is the same difference, remove it.');
+        return ['run_id'=>(int)$run->id,'removed'=>count($carried['remove']),'check'=>count($carried['check'])+count($carried['left']),'later'=>$carried['months']];
     }
 
     /** My Pay: switched on by an administrator, for an employee with a salary or a payslip. */
@@ -574,7 +579,10 @@ trait EWS_Payroll_Trait {
         [$rate,$error]=PayRules::rate($post);
         if($error)$this->payroll_redirect(['tab'=>'salaries','employee'=>$eid,'payroll_error'=>$error]);
         $row=['employee_id'=>$eid,'effective_from'=>$rate['effective_from'],'basic'=>$rate['basic'],'allowances'=>wp_json_encode($rate['allowances']),'note'=>$rate['note'],'created_by'=>get_current_user_id(),'created_at'=>current_time('mysql')];
-        $saved=$save->one(function()use($wpdb,$row){return $wpdb->insert($this->payroll_table(),$row,['%d','%s','%f','%s','%s','%d','%s']);},function()use($wpdb,$row){
+        $saved=$save->one(function()use($wpdb,$row,$save,$eid){
+            $save->about('employee',$eid);
+            return $wpdb->insert($this->payroll_table(),$row,['%d','%s','%f','%s','%s','%d','%s']);
+        },function()use($wpdb,$row){
             return $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE employee_id=%d AND effective_from=%s AND basic=%f AND allowances=%s AND note=%s AND created_by=%d AND created_at=%s ORDER BY id DESC LIMIT 1 FOR UPDATE",array_merge([$this->payroll_table()],array_values($row))));
         },$on);
         if($saved===$save::FAILED)$this->payroll_redirect(['tab'=>'salaries','employee'=>$eid,'payroll_error'=>'not_saved']);
@@ -591,7 +599,10 @@ trait EWS_Payroll_Trait {
         $id=absint($_POST['rate_id']??0);
         $r=$id?$wpdb->get_row($wpdb->prepare("SELECT r.employee_id,r.effective_from,e.name FROM %i r LEFT JOIN %i e ON e.id=r.employee_id WHERE r.id=%d",$this->payroll_table(),$this->employees,$id)):null;
         if(!$r)$this->payroll_redirect(['tab'=>'salaries','payroll_error'=>$this->save_answer($on,'not_found','not_saved')]);
-        $gone=$save->one(function()use($wpdb,$id){return $wpdb->delete($this->payroll_table(),['id'=>$id],['%d']);},function()use($id){return $this->payroll_row_gone($this->payroll_table(),$id);},$on);
+        $gone=$save->one(function()use($wpdb,$id,$save,$r){
+            $save->about('employee',(int)$r->employee_id);
+            return $wpdb->delete($this->payroll_table(),['id'=>$id],['%d']);
+        },function()use($id){return $this->payroll_row_gone($this->payroll_table(),$id);},$on);
         if($gone===$save::FAILED)$this->payroll_redirect(['tab'=>'salaries','payroll_error'=>'not_saved']);
         $this->audit('pay_rate_deleted','employee',(int)$r->employee_id,(string)$r->name.': salary from '.$r->effective_from.' removed');
         $this->payroll_redirect(['tab'=>'salaries','payroll_saved'=>'deleted']);
@@ -614,7 +625,9 @@ trait EWS_Payroll_Trait {
         update_option('ews_payroll_late_mode',$rules['late_mode'],false);
         update_option('ews_payroll_late_tiers',$rules['late_tiers'],false);
         // Ten settings, each saved by itself: some of them may be there when the connection was lost, and saving the page again puts all of them right (3.31.231).
-        if($this->save_answer($on,'','not_saved')!=='')$this->payroll_redirect(['tab'=>'rules','payroll_error'=>'not_saved']);
+        // What is there now is compared too: the database may have refused one of them, and update_option() answers the same when nothing changed.
+        $there=$this->payroll_rules();
+        if($this->save_answer($on,$there==$rules?'':'not_saved','not_saved')!=='')$this->payroll_redirect(['tab'=>'rules','payroll_error'=>'not_saved']);
         $this->audit('payroll_rules_saved','settings',0,'Payroll rules');
         $this->payroll_redirect(['tab'=>'rules','payroll_saved'=>'rules']);
     }

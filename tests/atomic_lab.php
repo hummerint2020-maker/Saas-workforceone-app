@@ -25,6 +25,8 @@ final class Lab
     public $users = [];
     /** @var int how many COMMITs the next scenarios have */
     public $ends = 1;
+    /** @var bool every setting of the plugin is read by a statement of its own, so that each of these reads can fail too */
+    public $settings = false;
     /** @var callable|null for a long save, the places to spoil: fn(string $sql, int $n, int $last, string $fault): bool */
     public $only_at = null;
     private $fresh; private $statics = []; private $fired = false; private $commits = 0;
@@ -77,6 +79,8 @@ final class Lab
         }
         $this->o = clone $this->fresh;
         wp_set_current_user(0);
+        global $wpdb;
+        if ($this->settings) $this->side->query("UPDATE {$wpdb->options} SET autoload='no' WHERE option_name LIKE 'ews\\_%' AND autoload<>'no'");
         wp_cache_flush();
         wp_load_alloptions();
         if ($this->users) cache_users($this->users);
@@ -121,7 +125,7 @@ final class Lab
         if ($this->fault === 'during') return 'KILL CONNECTION_ID()';
         if ($this->fault === 'deadlock') { mysqli_query($wpdb->__get('dbh'), 'ROLLBACK'); return "SIGNAL SQLSTATE '40001' SET MYSQL_ERRNO=1213"; }
         if ($this->fault === 'answer' && $last) { mysqli_query($wpdb->__get('dbh'), 'COMMIT'); $this->kill(); }
-        elseif ($this->fault === 'answer') { mysqli_query($wpdb->__get('dbh'), $sql); return 'KILL CONNECTION_ID()'; }   // one statement by itself: done, and its answer lost
+        elseif ($this->fault === 'answer') { mysqli_query($wpdb->__get('dbh'), $sql); $this->kill(); }   // one statement by itself: done, its answer lost, and WordPress would send it again
         return $sql;
     }
 

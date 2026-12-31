@@ -110,9 +110,52 @@ for name, table, verb, page, action, fields in (
     break_writes()
     check('%s that the database refuses is not called saved' % name, (qs.get('payroll_error') == 'not_saved' or qs.get('adv_error') == 'save') and world() == before, qs)
 
+before, f = json.loads(php(CALL + "echo json_encode($f('payroll_rules'));")), form(adm, PAY + '&tab=rules', 'ews_payroll_rules_save')
+cut('')
+php("update_option('ews_e2e_jr',['fail'=>\"'ews_payroll_day_divisor', '26'\"],true);$wpdb->query(\"DELETE FROM {$wpdb->options} WHERE option_name='ews_payroll_day_divisor'\");wp_cache_flush();")
+qs = adm.post('ews_payroll_rules_save', **{**f, **RULES, 'day_divisor': 26})[1]
+cut('')
+check('one of the payroll rules that the database refuses: not called saved', before['day_divisor'] == 22 and qs.get('payroll_error') == 'not_saved', (before, qs))
+qs = adm.post('ews_payroll_rules_save', **{**f, **RULES, 'day_divisor': 26})[1]
+check('...and then they are', qs.get('payroll_saved') == 'rules', qs)
+
+# ------------------------------------------------------------------ a read that the database refuses, the connection alive
+inst = q('SELECT id,month FROM {p}ews_advance_instalments ORDER BY seq')
+page = PAY + '&month=%s&employee=%d' % (inst[0]['month'], E)
+f = form(adm, page, 'ews_advance_move')
+qs = adm.post('ews_advance_move', **{**f, '_wp_http_referer': page + '&adv_done=moved'})[1]
+said = adm.req('/wp-admin/admin.php?' + adm.last_location.split('?', 1)[1])[1]
+check('an instalment moved from Payroll: its page says so', qs.get('adv_done') == 'moved' and 'data-instalment-notice' in said and 'The instalment moved' in said, qs)
+php("$wpdb->update($p.'ews_advance_instalments',['taken_run_id'=>999],['id'=>%s]);" % f['instalment_id'])
+qs = adm.post('ews_advance_move', **{**f, '_wp_http_referer': page + '&adv_done=moved'})[1]
+said = adm.req('/wp-admin/admin.php?' + adm.last_location.split('?', 1)[1])[1]
+check('...one that cannot move says why, not what the last one said', qs.get('adv_error') == 'closed' and 'adv_done' not in qs and 'already taken in a closed month' in said and 'The instalment moved' not in said, qs)
+php("$wpdb->update($p.'ews_advance_instalments',['taken_run_id'=>0],['id'=>%s]);" % f['instalment_id'])
+
+
+def refused(text):
+    php("update_option('ews_e2e_jr',%s,true);" % ("['error'=>%s]" % json.dumps(text).replace('$', '\\$') if text else '[]'))
+
+
+php("$wpdb->query(\"UPDATE {$p}ews_salary_advances SET status='Cancelled'\");")
+f = form(emp, '/app/?ews_view=requests', 'ews_advance_request_create')
+ASK = dict(amount=600, instalments=2, reason='car')
+before = world()
+refused('ews_salary_advances')
+qs = emp.post('ews_advance_request_create', **{**f, **ASK})[1]
+refused('')
+check('whether there is an open advance could not be read: not asked', qs.get('adv_error') == 'save' and world() == before, qs)
+emp.post('ews_advance_request_create', **{**f, **ASK})
+f = form(adm, '/app/?ews_view=approvals', 'ews_advance_respond')
+before = world()
+refused('SELECT * FROM `%sews_salary_advances` WHERE id=' % P)
+qs = adm.post('ews_advance_respond', **{**f, 'decision': 'approve', 'ews_return': 'approvals'})[1]
+refused('')
+check('the advance could not be read: not "decided"', qs.get('adv_error') == 'save' and 'adv_done' not in qs and world() == before, qs)
+
 # ------------------------------------------------------------------ the closed months cannot be read
 r = json.loads(php("$wpdb->suppress_errors(true);" + CALL + "$a=$f('payroll_closed_months','2026-01-10','2026-03-02');add_filter('query',function($s){return strpos($s,'month BETWEEN')!==false?'SELECT no_such_column FROM (SELECT 1 a) t':$s;});echo json_encode([$a,$f('payroll_closed_months','2026-01-10','2026-03-02')]);"))
-check('closed months that cannot be read are taken for closed, not for open', r == [[], ['2026-01', '2026-02', '2026-03']], r)
+check('closed months that cannot be read are "not known", neither closed nor open', r == [[], None], r)
 
 # ------------------------------------------------------------------ an offline press of an earlier month, while that month is being closed
 r = json.loads(php("""%s $wpdb->suppress_errors(true); update_option('ews_working_days',[0,1,2,3,4,5,6],false); update_option('ews_working_hours',['start'=>'08:00','normal_until'=>'10:00','end'=>'16:00'],false);

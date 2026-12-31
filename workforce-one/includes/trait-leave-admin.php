@@ -183,7 +183,7 @@ trait EWS_Leave_Admin_Trait {
             $ids=array_values(array_unique(array_map(function($x){return (int)$x->employee_id;},$res['rows'])));
             $events=[];
             if($res['rows']){$ds=array_map(function($x){return (string)$x->work_date;},$res['rows']);[,$events]=$this->insights_load($ids,min($ds),max($ds));}
-            $closed=$res['rows']?$this->payroll_closed_months(min(array_map(function($x){return (string)$x->work_date;},$res['rows'])),$today):[];
+            $closed=$res['rows']?(array)$this->payroll_closed_months(min(array_map(function($x){return (string)$x->work_date;},$res['rows'])),$today):[];
             $rows=[];
             foreach($res['rows'] as $x){
                 $ev=$events[(int)$x->employee_id][(string)$x->work_date]??[];

@@ -80,7 +80,9 @@ final class ScheduleChangeService
         foreach ($this->store->openOn($eids, $from, $to) as $o) $open[(int) $o->employee_id][(string) $o->work_date] = true;
         $holidays = [];
         foreach ($this->days->companyHolidays($from, $to) as $e) $holidays[(string) $e->event_date] = true;
-        $closed = array_flip($this->site->closedMonths($from, $to));
+        $months = $this->site->closedMonths($from, $to);
+        if ($months === null) return ['error' => 'save'] + $out;
+        $closed = array_flip($months);
         $today = $this->site->today();
         $branchMode = $this->site->branchMode();
         $scope = [];
@@ -215,7 +217,9 @@ final class ScheduleChangeService
         $rows = $this->store->lockDays((int) $r->id);
         if ($rows === null) return 'save';
         // A payroll month closed since the request is never changed (the tick closes such a request; this covers the minutes between).
-        $closed = array_flip($this->site->closedMonths((string) $r->first_date, (string) $r->last_date));
+        $months = $this->site->closedMonths((string) $r->first_date, (string) $r->last_date);
+        if ($months === null) return 'save';   // not known: neither written nor skipped for good
+        $closed = array_flip($months);
         // The days-back limit holds at the decision too (owner, 2026-11-26): a day that is now further back is not applied.
         $oldest = ScheduleChangeRules::addDays($this->site->today(), -(int) ($cfg['past_days'] ?? 14));
         $applied = [];
@@ -373,7 +377,7 @@ final class ScheduleChangeService
             $days[] = ['employee' => (int) $d->employee_id, 'date' => (string) $d->work_date, 'old' => $was, 'new' => $asked, 'now' => $now,
                 'changed' => $leave || ($now !== $was && $now !== $asked), 'leave' => $leave];
         }
-        return ['request' => $r, 'days' => $days, 'closed' => $this->site->closedMonths((string) $r->first_date, (string) $r->last_date)];
+        return ['request' => $r, 'days' => $days, 'closed' => (array) $this->site->closedMonths((string) $r->first_date, (string) $r->last_date)];
     }
 
     /** @param object[] $rows @return list<array{request:object,days:object[]}> */

@@ -100,7 +100,7 @@ final class ScheduleChangeServiceTest extends TestCase
             public function activeEmployee(int $e): ?object { return !empty($this->t->active[$e]) ? (object) ['id' => $e, 'wp_user_id' => $e * 10] : null; }
             public function leaveOn(int $e, string $d): bool { return isset($this->t->leave[$e . '|' . $d]); }
             public function hasAttendance(int $e, string $d): bool { return false; }
-            public function closedMonths(string $f, string $to): array { return array_values(array_filter($this->t->closed, function ($m) use ($f, $to) { return $m >= substr($f, 0, 7) && $m <= substr($to, 0, 7); })); }
+            public function closedMonths(string $f, string $to): ?array { return $this->t->closed === null ? null : array_values(array_filter($this->t->closed, function ($m) use ($f, $to) { return $m >= substr($f, 0, 7) && $m <= substr($to, 0, 7); })); }
             public function branchMode(): bool { return false; }
             public function branchAllowed(int $e, int $l, string $s, bool $r): bool { return true; }
             public function workflowReady(): bool { $this->t->log[] = ['workflowReady']; return true; }
@@ -282,9 +282,14 @@ final class ScheduleChangeServiceTest extends TestCase
         $this->assertSame(['closed', 'closed_month'], [$this->store->requests[$b]->status, $this->store->requests[$b]->decision_note]);
         $c = $this->ask([['employee' => 7, 'date' => '2026-10-14', 'status' => 'Office']]);
         $this->assertSame('closed_month', $c['refused'][0]['code'], 'a closed month cannot be asked for');
-        $this->closed = [];
+        $this->closed = null;   // could not be read (3.31.231)
         $this->now = '2026-10-10 09:00:00';
+        $this->assertSame('save', $this->ask([['employee' => 7, 'date' => '2026-10-14', 'status' => 'Office']])['error']);
+        $this->closed = [];
         $d = $this->ask([['employee' => 7, 'date' => '2026-10-14', 'status' => 'Office']])['id'];
+        $this->closed = null;
+        $this->assertSame([0, 'pending'], [$this->service()->expireDue(), $this->store->requests[$d]->status], 'not closed for good because a read failed');
+        $this->assertSame(['save', 'pending', ''], [$this->service()->decide($d, 'approve', '', null, false)['result'], $this->store->requests[$d]->status, (string) (array_values(array_filter($this->store->days, function ($x) use ($d) { return (int) $x->request_id === $d; }))[0]->result ?? '')]);
         $this->on = false;
         $this->assertSame(0, $this->service()->expireDue(), 'nothing while off');
         $this->assertSame(1, $this->service()->closeAll('off'));

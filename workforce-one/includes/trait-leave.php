@@ -992,7 +992,7 @@ trait EWS_Leave_Trait {
             $kept_until='';$round=null;
             if($cancel && $this->leave_return_on()){
                 $asked=$this->leave_return_asked_day($r);
-                $eff=ReturnRules::effectiveFrom($asked,(string)$r->end_date,$this->payroll_closed_months($asked,(string)$r->end_date));
+                $eff=ReturnRules::effectiveFrom($asked,(string)$r->end_date,(array)$this->payroll_closed_months($asked,(string)$r->end_date));
                 $all=$this->leave_days_from((int)$r->id,'0000-00-00');$n=$eff===null?0:$this->leave_days_from((int)$r->id,$eff);
                 $back_from=$eff===null?$asked:$eff;
                 $back_days=$eff===null?0.0:($all>0&&$n>=$all?$days:min($days,(float)($all>0?$n:$this->vacation_working_days_count($eff,(string)$r->end_date))));

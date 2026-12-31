@@ -21,18 +21,22 @@ final class CarriedDifference
     /**
      * @param object[] $adjustments id, employee_id, month, kind, reason: of any month
      * @param object[] $corrections id, employee_id, work_date, payroll_note: the approved corrections of $month
-     * @return array{remove:list<object>,check:list<object>,months:list<string>} the adjustments carried from $month, the corrections whose difference is said to be
-     *         carried, or could not be, and is in none of them (somebody has to look), and the months those adjustments are in
+     * @return array{remove:list<object>,check:list<object>,left:list<object>,months:list<string>} the adjustments carried from $month; for somebody to look at, the
+     *         corrections whose difference is said to be carried, or could not be, and is in none of them, and the adjustments that are worded like one of $month
+     *         and are none; and the months the first ones are in
      */
     public static function match(array $adjustments, array $corrections, string $month): array
     {
         $by = [];
         foreach ($corrections as $c) $by[(int) $c->id] = $c;
-        $remove = $months = $found = [];
+        $remove = $months = $found = $left = [];
         foreach ($adjustments as $a) {
-            if ((string) $a->month <= $month || !preg_match('/^' . preg_quote(self::BEGINS, '/') . '(\d+) for (\d{4}-\d{2}-\d{2}) /', (string) $a->reason, $m)) continue;
+            if ((string) $a->month <= $month || !preg_match('/^' . preg_quote(self::BEGINS, '/') . '(\d+) for (\d{4}-\d{2}-\d{2})(?!\d)/', (string) $a->reason, $m) || substr($m[2], 0, 7) !== $month) continue;
             $c = $by[(int) $m[1]] ?? null;
-            if (!$c || (string) $c->work_date !== $m[2] || substr($m[2], 0, 7) !== $month || (int) $c->employee_id !== (int) $a->employee_id || (string) $a->reason !== self::reason((int) $m[1], $m[2])) continue;
+            if (!$c || (string) $c->work_date !== $m[2] || (int) $c->employee_id !== (int) $a->employee_id || (string) $a->reason !== self::reason((int) $m[1], $m[2])) {
+                $left[] = [(int) $m[1] . ' ' . (int) $a->employee_id, $a];
+                continue;
+            }
             $remove[] = $a;
             $found[(int) $c->id] = true;
             $months[(string) $a->month] = (string) $a->month;
@@ -40,7 +44,9 @@ final class CarriedDifference
         ksort($months);
         $check = [];
         foreach ($corrections as $c) if (trim((string) ($c->payroll_note ?? '')) !== '' && !isset($found[(int) $c->id])) $check[] = $c;
-        return ['remove' => $remove, 'check' => $check, 'months' => array_values($months)];
+        $said = array_map(static function ($c) { return (int) $c->id . ' ' . (int) $c->employee_id; }, $check);   // each once
+        $left = array_column(array_filter($left, static function ($x) use ($said) { return !in_array($x[0], $said, true); }), 1);
+        return ['remove' => $remove, 'check' => $check, 'left' => $left, 'months' => array_values($months)];
     }
 
     /** The months in a link, as "2026-11,2026-12"; anything else in it is left out. @return list<string> */

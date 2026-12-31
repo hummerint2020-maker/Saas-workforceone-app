@@ -31,7 +31,7 @@ $fatal = true;
 register_shutdown_function(function () use (&$fatal) { if ($fatal) echo "LAB STOPPED\n"; });
 try {
     foreach (['ews_feature_leave_return', 'ews_feature_leave_limits', 'ews_feature_leave_files', 'ews_feature_leave_holidays', 'ews_feature_office_minimum', 'ews_feature_week_lock', 'ews_feature_substitutes'] as $x) delete_option($x);
-    update_option('ews_feature_my_approvals', 1); update_option('ews_feature_my_requests_leave', 1); update_option('ews_working_days', [0, 1, 2, 3, 4], false);
+    delete_option('ews_feature_my_approvals'); add_option('ews_feature_my_approvals', 1, '', false); update_option('ews_feature_my_requests_leave', 1); update_option('ews_working_days', [0, 1, 2, 3, 4], false);
     foreach ($TABLES as $t) $wpdb->query("DELETE FROM {$p}ews_$t");
     foreach (['notifications', 'leave_limits'] as $t) $wpdb->query("DELETE FROM {$p}ews_$t");
     $user = function ($l) { $u = username_exists($l) ?: wp_create_user($l, $l . 'pass', "$l@example.com"); return (int) $u; };
@@ -132,7 +132,7 @@ try {
     }, function ($id) use ($post) { return $post('leave_file_remove', 'ews_leave_file_remove_' . $id, ['file_id' => $id], 'emp'); }, true);
 
     foreach ([0, 1] as $return) {
-        $return ? update_option('ews_feature_leave_return', 1) : delete_option('ews_feature_leave_return');
+        $return ? add_option('ews_feature_leave_return', 1, '', false) : delete_option('ews_feature_leave_return');
         $x = $return ? 'Leave return on: ' : 'Leave return off: ';
         foreach ([0, 1] as $n) {
             $levels($n);

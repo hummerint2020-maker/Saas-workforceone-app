@@ -14,7 +14,7 @@ $EXTRA = ['employees', 'time_logs', 'schedule', 'notifications', 'audit_log', 'e
 
 /* ------------------------------------------------------------------ the world */
 $SAVED = $wpdb->get_results("SELECT option_name,option_value,autoload FROM {$wpdb->options} WHERE option_name LIKE 'ews\\_%'", ARRAY_A);
-$LAB = ['', '/(?:adv|payroll)_error=(?:save|not_saved|reopen_save|unread|approval)$|^\'(?:save|not_saved|reopen_save|unread)\'$/'];
+$LAB = ['', '/(?:adv|payroll)_error=(?:save|not_saved|reopen_save|unread|approval|busy)$|^\'(?:save|not_saved|reopen_save|unread)\'$/'];
 update_option('ews_feature_advances', 1);
 $first = new Lab($TABLES, ...$LAB);
 foreach (['ensure_advances_schema', 'ensure_payroll_schema'] as $f) $first->call($f);
@@ -110,6 +110,7 @@ try {
     $L->users = array_values($U);
     $L->strict = true;
     $L->rules = $RULES;
+    $L->settings = true;
     $L->refs = ['advance_id' => 'salary_advances', 'run_id' => 'payroll_runs', 'taken_run_id' => 'payroll_runs', 'approval_request_id' => 'approval_requests', 'workflow_id' => 'approval_workflows'];
     $path = function ($n, $min = null) use ($L, $levels) { $L->restore($L->base); $levels($n, $min); $L->base = $L->rows(); };
 

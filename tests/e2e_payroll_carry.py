@@ -129,12 +129,12 @@ page = adm.req('/wp-admin/admin.php?page=ews31-corrections&month=' + M)[1]
 check('Corrections says "NOT CARRIED", not "carried to NOT CARRIED"', 'NOT CARRIED: ' + N in page and 'carried to NOT CARRIED' not in page)
 qs = reopen(M)
 said = after()
-check('what was typed by hand stays, and the one it may stand for is said', qs.get('removed') == '2' and qs.get('check') == '1' and [r['reason'] for r in q(ADJ)] == kept and 'Check 1 attendance correction of this month' in said, (qs, q(ADJ), said[-900:]))
-log = q("SELECT entity_id,details FROM {p}ews_audit_log WHERE action='pay_adjustment_check'")
-check('...the Audit Log says which', len(log) == 1 and 'correction #%d for %s' % (b, W[1]) in log[0]['details'] and int(log[0]['entity_id']) == E, log)
+check('what was typed by hand stays, and the one it may stand for is said', qs.get('removed') == '2' and qs.get('check') == '3' and [r['reason'] for r in q(ADJ)] == kept and 'Check 3 attendance corrections of this month' in said, (qs, q(ADJ), said[-900:]))
+log = q("SELECT entity_id,details FROM {p}ews_audit_log WHERE action='pay_adjustment_check' ORDER BY id")
+check('...the Audit Log says which: the correction, and the two that are worded like one', len(log) == 3 and all(k in log[i]['details'] and 'was not taken back' in log[i]['details'] for i, k in ((1, kept[1]), (2, kept[2]))) and '300' not in str(log) and 'correction #%d for %s' % (b, W[1]) in log[0]['details'] and int(log[0]['entity_id']) == E, log)
 close(M)
 qs = reopen(M)
-check('reopened once more, it is not said again', qs.get('payroll_saved') == 'reopened' and 'check' not in qs and 'removed' not in qs, qs)
+check('reopened once more, the correction is not said again; what is still there is', qs.get('payroll_saved') == 'reopened' and qs.get('check') == '2' and 'removed' not in qs, qs)
 
 # ------------------------------------------------------------------ the employee left; the features switched off since
 (M, N, O), W = seed()

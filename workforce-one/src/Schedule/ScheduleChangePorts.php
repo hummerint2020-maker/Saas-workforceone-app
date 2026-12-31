@@ -38,7 +38,7 @@ interface ScheduleChangePorts
     public function hasAttendance(int $employeeId, string $date): bool;
 
     /** @return string[] the payroll months (Y-m) closed between the two days */
-    public function closedMonths(string $from, string $to): array;
+    public function closedMonths(string $from, string $to): ?array;
 
     /** Branches are planned "By the schedule". */
     public function branchMode(): bool;

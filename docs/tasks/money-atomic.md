@@ -383,17 +383,22 @@ Rerun `e2e_corrections`, `e2e_money_safety`, `e2e_payroll_close`, `e2e_payroll_r
 **Differences**
 - The refused read and the lost connection are two things and both are looked at: `CompleteRead` sees a read that the database refused, `$on` one that was repeated on a new connection. Closing says `unread` for the first and `save` for the second; reopening says `reopen_save` for both.
 - `payroll_close_locked()` says `already_closed` only for a duplicate month; any other refused insert is `save`.
-- `payroll_closed_months()` that cannot read answers "all closed", so that nothing is written into a month nobody could check.
+- `payroll_closed_months()` that cannot read answers `null`, "not known". A schedule change and a return from leave then answer `save`: neither written nor closed for good. An offline press takes it for closed, so the manager gets it.
+- `one()` does not let WordPress send the statement again (section 2 called that harmless). "Server gone" is also what a statement leaves that was done and whose answer never came. It is looked up; not there, the person is told that it was not saved.
+- Reopening also says which later adjustments are worded like one of the month and are not the plugin's own. They stay.
 - An automatic offline press of an earlier month is recorded under the lock of closing, and the month is looked at again there: closed meanwhile, the manager gets it.
 - Section 11.6: `cx_payroll_released($month)` and `clearPayrollNotes($from, $to)` go by the month, not by ids: one statement, and it also clears a note whose row HR had removed.
 - The amount no longer goes to the Audit Log with an approved correction, and Corrections does not say "carried to NOT CARRIED".
 - Asking for an advance releases its lock before the redirect. Until now the connection's end released it.
 
-**The lab** (`tests/money_atomic_lab.php`, on the engine `tests/atomic_lab.php`, which leave uses too): 26 ways of saving, 1,246 tries, none wrong. The same lab on 3.31.229: 272 of 1,180 tries wrong, in all 26. The engine found the same 1,138 wrong tries in the leave code of 3.31.226 before and after it was moved.
+**The lab** (`tests/money_atomic_lab.php`, on the engine `tests/atomic_lab.php`, which leave uses too): 26 ways of saving, 1,255 tries, none wrong (every setting is read by its own statement there, so losing each of those reads is tried too). The same lab on 3.31.229: 272 of 1,180 tries wrong, in all 26. Leave: 49 ways, 3,116 tries, none wrong. The engine found the same 1,138 wrong tries in the leave code of 3.31.226 before and after it was moved.
 
-**SQL of a normal save** (compared with `LAB_SQL=1`): the same statements in the same order for every save of an advance, a bonus and a salary, and for closing a month. Reopening looks for what was carried (one read; with a corrections table, two more, and one for the closed months when something was found), clears the notes with one update, and sends one `DELETE` for each difference taken back.
+**SQL of a normal save** (compared with `LAB_SQL=1`): the same statements in the same order for every save of an advance, a bonus and a salary, and for closing a month. Reopening looks for what was carried (one read; with a corrections table, two more, and one for the closed months when something was found), clears the notes with one update when there is one, and sends one `DELETE` for each difference taken back.
 
 **Not done here**
 - `cx_payroll_carry()` still runs after the approval's COMMIT. A connection lost between the two leaves an approved correction whose difference was not carried, with no note. It belongs to the release of the corrections.
 - HyperDB, LudicrousDB and SQLite as in section 8. The payroll rules are ten options: a lost connection is said, not undone.
+- A switch that is the very first read of a request (Leave files, Leave limits), lost with the connection, still looks like "off" for that request, and with a persistent object cache until the cache forgets it. Every read after it is covered.
+- MySQL 5.6 holds one named lock per connection, so there an offline press does not wait for a month that is being closed. Everything else takes its payroll lock last.
 
+**The review** (read-only, on `b7a084da`): no way to half of a save, no permission check lost. Nine findings, all fixed: closed months that could not be read counted as closed and would have closed waiting schedule changes for good (brought in by this release, before it went out); a bonus could be sent twice when the connection closed after it was done; "The instalment moved" said of one that did not, and nothing said on the Payroll page; refused payroll rules called saved; a refused read said "decided"; a row by hand left behind without a word; a table asked for twice; an uncertain bonus written down without saying whose; a busy payroll lock given to the manager as "the month is closed", and a lock wait that the server cut short taken for "no locks here". The one on MySQL 5.6 is only noted above.

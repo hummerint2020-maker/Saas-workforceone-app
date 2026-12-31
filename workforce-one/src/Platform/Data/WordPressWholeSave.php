@@ -58,7 +58,9 @@ final class WordPressWholeSave implements WholeSave
 
     public function same(?object $on): bool
     {
-        return !$on instanceof \mysqli || ($this->handle() === $on && !self::gone($on));
+        $same = !$on instanceof \mysqli || ($this->handle() === $on && !self::gone($on));
+        if (!$same) wp_cache_delete('notoptions', 'options');   // as in run(): a setting read while it was lost is remembered as never saved
+        return $same;
     }
 
     public function lost(): bool
@@ -110,6 +112,7 @@ final class WordPressWholeSave implements WholeSave
                     $result = self::FAILED;
                     $this->lost = $e->connection;
                     $ask = $e->sending;
+                    $unread = true;
                 }
             }
         } catch (SaveBroken $e) {
@@ -136,19 +139,28 @@ final class WordPressWholeSave implements WholeSave
         if ($this->open) return $write();
         $this->lost = $this->uncertain = false;
         $this->about = ['', 0];
-        $known = $this->known();
+        $result = self::FAILED;
         if (!$this->same($on)) {
             $this->lost = true;
-            $result = self::FAILED;
         } else {
-            $result = $write();
-            if ($result !== false) return $result;
-            $result = self::FAILED;
-            $dbh = $this->handle();
-            $this->lost = $known && ($dbh === null || self::gone($dbh));
+            // Held as in run(): "server gone" is also what a statement leaves that was done and whose answer never came. WordPress would send it a second time.
+            try {
+                $this->hold();
+                $result = $write();
+                if ($result === false) {
+                    $this->lost = $this->broken() === true;
+                    $result = self::FAILED;
+                } else {
+                    return $result;
+                }
+            } catch (SaveBroken $e) {
+                $this->lost = $e->connection;
+            } finally {
+                $this->uncertain = $this->lost;   // before anything that may end the request
+                $this->release();
+            }
             if ($this->lost) {
-                $this->uncertain = true;   // until it is known
-                $there = $kept !== null ? $this->ask($kept) : null;
+                $there = $kept !== null ? $this->ask($kept) : null;   // this is where WordPress connects again
                 $this->uncertain = $there === null;
                 if ($there) $result = true;
             }

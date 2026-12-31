@@ -640,8 +640,8 @@ trait EWS_Corrections_Trait {
 
     /** The month was reopened: "carried to …" is not true any more of its corrections. Inside the transaction. @return bool */
     private function cx_payroll_released($month){
-        $store=$this->services()->correctionStore();$first=$month.'-01';
-        return !$store->tableExists() || $store->clearPayrollNotes($first,gmdate('Y-m-t',strtotime($first)))!==false;
+        $first=$month.'-01';
+        return $this->services()->correctionStore()->clearPayrollNotes($first,gmdate('Y-m-t',strtotime($first)))!==false;
     }
 
     /** What the correction says about pay (shown to HR). */
