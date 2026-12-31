@@ -3,6 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 use WorkforceOne\Leave\AdminRecordRules;
 use WorkforceOne\Leave\Balance;
+use WorkforceOne\Platform\OwnRecord;
 
 /**
  * wp-admin "Leaves" page: leave types, recording an approved leave for an employee, and annual
@@ -76,6 +77,8 @@ trait EWS_Leave_Admin_Trait {
         $facts=['start_valid'=>$employee_id&&$this->valid_date($start),'end_valid'=>$this->valid_date($end),'start'=>$start,'end'=>$end];
         if($error=AdminRecordRules::check($facts))$fail($error);
         $emp=$this->leave_active_employee($employee_id);
+        // Approved as it is recorded, so never for oneself (3.31.232, docs/tasks/own-records.md); a WordPress administrator's own is marked in the Audit Log.
+        if($emp && !current_user_can('manage_options') && OwnRecord::is((int)$emp->wp_user_id,(int)get_current_user_id()))$this->leave_admin_redirect(['leave_record_error'=>rawurlencode(__('You cannot record a leave for yourself. Ask for it from the app, or ask someone else in HR to record it.','workforce-one'))]);
         $type=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}ews_leave_types WHERE id=%d AND active=1 LIMIT 1",$leave_type_id));
         $facts+=['employee_found'=>(bool)$emp,'type_found'=>(bool)$type];
         if($error=AdminRecordRules::check($facts))$fail($error);
@@ -96,7 +99,7 @@ trait EWS_Leave_Admin_Trait {
         if($error==='limit_ask')$this->leave_limit_ask($emp,$type,['employee_id'=>$employee_id,'leave_type_id'=>$leave_type_id,'start'=>$start,'end'=>$end,'reason'=>$reason]);
         if($error)$this->leave_admin_redirect(['leave_record_error'=>rawurlencode($error)]);
         if($confirmed!==null && $confirmed!=='')$this->leave_limit_recorded($id,$emp);
-        $this->audit('admin_leave_record','leave_request',$id,$emp->name.' / '.$type->name.' / '.$start.' to '.$end.' / '.$days.' working day(s) / direct Admin approval');
+        $this->audit('admin_leave_record','leave_request',$id,$emp->name.OwnRecord::mark((int)$emp->wp_user_id,(int)get_current_user_id()).' / '.$type->name.' / '.$start.' to '.$end.' / '.$days.' working day(s) / direct Admin approval');
         $this->leave_admin_redirect(['leave_recorded'=>1]);
     }
 

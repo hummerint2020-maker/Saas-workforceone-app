@@ -92,8 +92,39 @@ final class ManualRecordServiceTest extends TestCase
         $this->w->logs->add(5, 8, self::DAY, 'sign_in', self::DAY . ' 09:00:00');
         $this->assertSame('scope', $this->add(7, 'sign_in', self::DAY . ' 09:10:00', null, 5)['error']);
         $this->assertSame('scope', $this->add(8, 'sign_in', self::DAY . ' 09:10:00')['error']);
-        $this->assertSame(['mayManage 8', 'mayManage 8'], $this->w->log);
+        $this->assertSame(['refusal 8', 'refusal 8'], $this->w->log);
         $this->assertSame(0, count($this->w->audits));
+    }
+
+    /** Nobody changes their own (3.31.232, docs/tasks/own-records.md): asked for the record's employee and for the chosen one. */
+    public function testOnesOwnIsRefusedFromBothEnds(): void
+    {
+        $this->w->own = [8 => true];
+        $this->w->logs->add(5, 8, self::DAY, 'sign_in', self::DAY . ' 09:00:00');
+        $this->w->logs->add(6, 7, self::DAY, 'sign_in', self::DAY . ' 09:00:00');
+        $this->assertSame('own', $this->add(8, 'sign_out', self::DAY . ' 17:00:00')['error']);          // add
+        $this->assertSame('own', $this->add(8, 'sign_in', self::DAY . ' 08:00:00', null, 5)['error']);   // edit
+        $this->assertSame('own', $this->add(7, 'sign_in', self::DAY . ' 08:00:00', null, 5)['error']);   // one's own, given to a colleague
+        $this->assertSame('own', $this->add(8, 'sign_in', self::DAY . ' 08:00:00', null, 6)['error']);   // a colleague's, taken
+        $this->assertSame([self::DAY . ' 09:00:00', self::DAY . ' 09:00:00'], array_map(function ($r) { return $r->event_at; }, $this->w->logs->rows));
+        $this->assertSame([], $this->w->audits);
+    }
+
+    /** Only a WordPress administrator gets past refusal() with their own: the Audit Log says so. */
+    public function testAnAdministratorsOwnIsMarked(): void
+    {
+        $this->w->employee(8, 'Boss', 1);   // add() acts as user 1
+        $this->add(8, 'sign_in', self::DAY . ' 09:00:00');
+        $id = $this->w->audits[0][2];
+        $this->add(8, 'sign_in', self::DAY . ' 09:10:00', null, $id);
+        $this->add(7, 'sign_in', self::DAY . ' 09:20:00', null, $id);
+        $this->svc()->reset(8, self::DAY, ' (their own record)');
+        $texts = array_map(function ($a) { return $a[3]; }, $this->w->audits);
+        $this->assertSame('Admin added Sign In for Boss (their own record) on ' . self::DAY, $texts[0]);
+        $this->assertSame('Admin edited Sign In for Boss (their own record) on ' . self::DAY, $texts[1]);
+        $this->assertStringEndsWith(' on ' . self::DAY . ' / moved from (their own record)', $texts[2]);
+        $this->assertStringNotContainsString('(their own record) on', $texts[2]);
+        $this->assertStringEndsWith('breaks=0) (their own record)', $texts[3]);
     }
 
     public function testAFailedInsertAuditsTheIdOfThePreviousInsert(): void

@@ -5,6 +5,7 @@ use WorkforceOne\Attendance\Data\CorrectionQuery;
 use WorkforceOne\Attendance\Data\CorrectionStore;
 use WorkforceOne\Platform\AuditLog;
 use WorkforceOne\Platform\Clock;
+use WorkforceOne\Platform\OwnRecord;
 use WorkforceOne\Platform\Transaction;
 
 if (!defined('ABSPATH')) exit;
@@ -72,7 +73,7 @@ final class CorrectionRequests
             $now = $res === 'done' ? $this->query->get($id) : null;
             if ($now && $now->status !== 'pending') return ['error' => $res];
             if ($res !== 'approved') { $this->store->delete($id); $drop(); return ['error' => $res]; }
-            $this->audit->record('correction_direct', 'employee', (int) $emp->id, $emp->name . ' ' . $facts['date'] . ': ' . $site->changeText($this->query->get($id), 'en') . ' — ' . $facts['reason']);
+            $this->audit->record('correction_direct', 'employee', (int) $emp->id, $emp->name . OwnRecord::mark((int) ($emp->wp_user_id ?? 0), $userId) . ' ' . $facts['date'] . ': ' . $site->changeText($this->query->get($id), 'en') . ' — ' . $facts['reason']);
             return ['id' => $id, 'status' => 'approved'];
         }
         // An offline press that failed a check is always seen by a person (owner, 3.31.183 review): with "No approval" it waits for HR.
