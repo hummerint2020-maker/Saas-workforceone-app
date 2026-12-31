@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Workforce One
  * Description: Workforce management platform for schedules, attendance, reporting and employee operations.
- * Version: 3.31.230
+ * Version: 3.31.231
  * Author: Wfoneapp.com
  * Author URI: https://wfoneapp.com
  * Text Domain: workforce-one
@@ -13,7 +13,7 @@
  * Copyright: (c) 2026 Wfoneapp.com. All rights reserved.
  */
 if (!defined('ABSPATH')) exit;
-if (!defined('EWS_VERSION')) define('EWS_VERSION', '3.31.230');
+if (!defined('EWS_VERSION')) define('EWS_VERSION', '3.31.231');
 // The version of the plugin's files in their addresses (?ver=) and in the app's offline cache (owner's test, 2026-11-30): the version
 // and the date of this file, so a build that keeps the version number (a test zip, a hotfix) still reaches every browser and the
 // installed app, instead of their copies of the old scripts. The version itself (the API, System Health) stays EWS_VERSION.
@@ -415,7 +415,9 @@ class EWS_Manager_V31_1 {
 
     static function activate(){
             ob_start();
+            $lost=self::lost_tables();   // a plugin switched off and on again after a table was lost (3.31.231)
             self::base_tables();
+            self::lost_tables_remade($lost);
             delete_option('ews_access_marked');   // somebody may have been archived while an older version was on (3.31.230)
             self::activate_vapid_keys();
             add_option('ews_vapid_subject','mailto:'.get_option('admin_email','admin@example.com'));

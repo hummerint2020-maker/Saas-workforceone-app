@@ -36,11 +36,14 @@ final class PayRules
         'already_closed' => 'This month is already closed.',
         'save' => 'The month could not be closed: a payslip was not saved. Nothing was closed; try again.',
         'unread' => 'Some of this month\'s records could not be read, so its figures cannot be trusted. Nothing was closed or exported; try again. If it keeps happening, the Audit Log has the database\'s answer.',
+        'gone' => 'A table of this site\'s records is missing from the database, so the figures would not be complete. Nothing was closed, reopened or exported. Trying again does not help: ask whoever looks after the site to restore it from a backup. The Audit Log has its name.',
         'not_saved' => 'It could not be saved. Try again.',
+        'rules_mixed' => 'The rules may have been saved only in part. Check them below and save them again before you close a month.',
         'not_closed' => 'This month is not closed.',
         'busy' => 'Payroll is being closed or reopened by someone else. Try again in a moment.',
         'changed' => 'The month changed while it was being closed (an advance instalment was already taken by another month). Nothing was closed; open the month again and check it.',
         'reopen_save' => 'The month could not be reopened. Nothing was changed; try again.',
+        'carried_closed' => 'An attendance correction of this month was carried to a later month that is closed. Nothing was changed: reopen the later month first, or the difference is paid or deducted twice.',
         'nothing' => 'No employee has a salary for this month.',
         'month' => 'Choose a month.',
         'tiers' => 'Late arrival tiers: give at least one row, each with minutes (0-600, each once) and a share of a day (0-2).',
@@ -87,7 +90,7 @@ final class PayRules
     {
         $currency = strtoupper(trim((string) ($post['currency'] ?? '')));
         if (!preg_match('/^[A-Z]{3}$/', $currency)) return [null, 'currency'];
-        $num = static function ($key) use ($post) { $v = trim((string) ($post[$key] ?? '')); return is_numeric($v) ? (float) $v : null; };
+        $num = static function ($key) use ($post) { $v = trim((string) ($post[$key] ?? '')); return is_numeric($v) ? round((float) $v, 4) : null; };
         $divisor = $num('day_divisor');
         if ($divisor === null || $divisor < 1 || $divisor > 31 || floor($divisor) !== $divisor) return [null, 'divisor'];
         $base = (string) ($post['day_base'] ?? '');

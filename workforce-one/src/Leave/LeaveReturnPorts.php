@@ -16,7 +16,7 @@ interface LeaveReturnPorts
     public function today(): string;
 
     /** The payroll months closed between two days. @return string[] Y-m */
-    public function closedMonths(string $from, string $to): array;
+    public function closedMonths(string $from, string $to): ?array;
 
     /** Working days between two days (a leave kept without snapshots). @return int|float */
     public function workingDaysCount(string $start, string $end);

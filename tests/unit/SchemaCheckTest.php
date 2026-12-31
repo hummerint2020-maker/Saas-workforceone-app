@@ -9,6 +9,13 @@ final class SchemaCheckTest extends TestCase
         $this->assertSame([], SchemaCheck::missing(SchemaCheck::TABLES, SchemaCheck::COLUMNS));
     }
 
+    /** No month closes without them (3.31.231), so the update must have made each of them and looked whether it did. */
+    public function testEveryTableOfMoneyIsOneTheUpdateLooksFor(): void
+    {
+        $this->assertSame([], array_values(array_diff(SchemaCheck::MONEY, SchemaCheck::TABLES)));
+        $this->assertSame([], array_values(array_intersect(SchemaCheck::MONEY_MADE, SchemaCheck::TABLES)), 'made with its feature only');
+    }
+
     public function testAMissingTableAndAColumnAnAlterDidNotAdd(): void
     {
         $tables = array_values(array_diff(SchemaCheck::TABLES, ['ews_signin_attempts']));

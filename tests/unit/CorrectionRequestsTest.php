@@ -67,6 +67,7 @@ final class CorrectionRequestsTest extends TestCase
             public function delete(int $id): void { $this->t->j[] = 'delete ' . $id; }
             public function ownOpen(int $id, int $employeeId): bool { $this->t->j[] = 'ownOpen ' . $id . ' ' . $employeeId; return $this->t->w['own']; }
             public function withdraw(int $id, int $employeeId, int $userId, string $now) { $this->t->j[] = 'withdraw ' . $id . ' ' . $employeeId . ' ' . $userId . ' ' . $now; return $this->t->w['withdraw']; }
+            public function clearPayrollNotes(string $from, string $to) { return 0; }
         };
         $query = new class($t) implements CorrectionQuery {
             private $t;

@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.31.231
+### Advances and payroll saved whole; a reopened month takes back what it carried (owner, 2026-12-31; docs/tasks/money-atomic.md)
+Always on.
+- **Every save of money is all of it or nothing**, as leave since 3.31.227: asking for an advance, a decision, a withdrawal, recording it as paid, closing a month and reopening one. When the database connection is lost on the way, WordPress connects again and goes on outside the transaction; until now half of it could stay: an advance Approved with no approval, instalments of an advance that was still waiting to be paid (paid again, and both sets taken from the salary), a month open while its instalments were marked as taken.
+- **A save that is one statement** (a bonus, a salary, a moved instalment, and removing them) is never sent a second time by itself, is looked up when its answer was lost, and is no longer called saved when the database refused it.
+- **Reopening a month (owner, 31 December 2026):** what its attendance corrections carried to a later month is removed from there, as the reopened month has the corrected day in its own figures. If one of those months is closed, nothing is reopened and the page names it. What was typed by hand stays, and the page and the Audit Log say what to look at.
+- A read that the database refuses is no longer an answer in Advances ("already decided", "no open advance"), and closed payroll months that could not be read no longer count as open: a schedule change or a return from leave then says "could not be saved" and changes nothing.
+- An offline press of an earlier month waits for that month to finish closing; if it closed, the manager gets it.
+- **A table that is gone:** when one of the tables behind pay is missing from the database (a backup restored in part), no month is closed, reopened or exported, no advance is asked for, and the Audit Log names the table. Until now it looked like "nothing recorded". If an update makes such a table again, empty, administrators are told and Payroll says it above the months it concerns.
+- **The payroll rules** are saved together or not at all, and a month that was waiting to close uses the new ones.
+- **The limit of moves of an advance's instalments** counts every move (one instalment moved again and again counted once), and holds also when two people press at the same moment. The same button pressed twice moves it once.
+- "Move to the end" of an instalment, pressed on the Payroll page, says there whether it moved.
+- The Audit Log no longer has the amount that an approved correction carried. Corrections no longer says "carried to NOT CARRIED".
+- Nothing to run after the update, no new table, no switch.
+
 ## 3.31.230
 ### An archived employee's account opens nothing (#118; docs/tasks/archived-access.md)
 Always on.

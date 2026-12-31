@@ -181,7 +181,15 @@ trait EWS_Services_Trait {
                 public function isAdmin(int $userId): bool { return (bool)user_can($userId,'manage_options'); }
             },
             $this->approval_ports(),$this->substitute_ports(),$this->attendance_ports(),$this->letter_ports(),$this->leave_holiday_ports(),$this->leave_return_ports(),$this->schedule_change_ports(),$this->leave_limit_ports(),
-            new \WorkforceOne\Platform\Data\WordPressWholeSave($db,function($uncertain,$entity,$id){$this->connection_lost_audit($uncertain,$entity,$id);}));
+            new \WorkforceOne\Platform\Data\WordPressWholeSave($db,function($uncertain,$entity,$id){$this->connection_lost_audit($uncertain,$entity,$id);}),
+            function($table){$this->table_gone_audit($table);});
+    }
+
+    /** A table that every site has is not in the database (3.31.231): named once a day, whatever was being done. */
+    private function table_gone_audit($table){
+        if(get_transient('ews_table_gone')===$table)return;
+        set_transient('ews_table_gone',$table,DAY_IN_SECONDS);
+        $this->audit('table_gone','settings',0,'The table '.$table.' is missing from the database, with everything that was in it. Until it is restored from a backup, nothing that needs it is saved: closing or reopening a month, its export, an advance, a correction of a closed month. With no backup, or on a site that never had it: deleting the option ews_schema_version makes it again, empty.');
     }
 
     /**
@@ -189,15 +197,27 @@ trait EWS_Services_Trait {
      * answer lost): every time and with its number, as somebody must look at that one; the daily row never hides it.
      */
     private function connection_lost_audit($uncertain=false,$entity='',$id=0){
+        // A setting whose read was lost is remembered as "never saved": with a persistent cache the next try would use its default (3.31.231).
+        wp_cache_delete('notoptions','options');
         $ask=' If this comes back every day, ask the host about the database';
         if($uncertain){
-            $what=$id?str_replace('_',' ',(string)$entity).' #'.(int)$id:'a leave';
+            $what=$id?str_replace('_',' ',(string)$entity).' #'.(int)$id:'something';
             $this->audit('connection_lost_uncertain',$entity!==''?(string)$entity:'settings',(int)$id,'The database connection was lost at the very end of saving '.$what.': it may have been saved although the person was told that it was not. Look at it.'.$ask);
             return;
         }
         if(get_transient('ews_connection_lost'))return;
         set_transient('ews_connection_lost',1,DAY_IN_SECONDS);
-        $this->audit('connection_lost','settings',0,'A leave was not saved: the database connection was lost while it was being saved, and nothing of it was kept.'.$ask);
+        $this->audit('connection_lost','settings',0,'Something was not saved (leave, an advance or payroll): the database connection was lost while it was being saved, and nothing of it was kept.'.$ask);
+    }
+
+    /**
+     * An answer worked out from what was read since $on (3.31.231): when the connection was lost on the way, what was read is not an answer, and it is $failed.
+     * @param object|null $on WholeSave::connection() from before the first read @param string $code the answer @return string
+     */
+    private function save_answer($on,$code,$failed='save'){
+        if($code===$failed || $this->services()->wholeSave()->same($on))return $code;
+        $this->connection_lost_audit();
+        return $failed;
     }
 
     /** Company holidays charged as leave (3.31.162): what HolidayRefundService reaches in the plugin. */
@@ -247,7 +267,7 @@ trait EWS_Services_Trait {
             public function __construct(callable $call){ $this->call=$call; }
             public function cancelFromDay(object $leave): ?string { $d=($this->call)('leave_cancel_from_day',$leave); return $d===null?null:(string)$d; }
             public function today(): string { return (string)current_time('Y-m-d'); }
-            public function closedMonths(string $from,string $to): array { return (array)($this->call)('payroll_closed_months',$from,$to); }
+            public function closedMonths(string $from,string $to): ?array { return ($this->call)('payroll_closed_months',$from,$to); }
             public function workingDaysCount(string $start,string $end) { return ($this->call)('vacation_working_days_count',$start,$end); }
             public function balance(object $leave): ?object { $b=($this->call)('leave_request_balance',$leave); return is_object($b)?$b:null; }
             public function substitutesSyncAtShutdown(): void { ($this->call)('substitutes_sync_at_shutdown'); }
@@ -297,7 +317,7 @@ trait EWS_Services_Trait {
             }
             public function leaveOn(int $employeeId,string $date): bool { return (bool)($this->call)('leave_overlap',$employeeId,$date,$date); }
             public function hasAttendance(int $employeeId,string $date): bool { return (bool)($this->call)('services')->timeLogStore()->typesOn($employeeId,$date); }
-            public function closedMonths(string $from,string $to): array { return array_values(array_map('strval',(array)($this->call)('payroll_closed_months',$from,$to))); }
+            public function closedMonths(string $from,string $to): ?array { return ($this->call)('payroll_closed_months',$from,$to); }
             public function branchMode(): bool { return (($this->call)('branch_settings')['mode']??'')==='schedule'; }
             public function branchAllowed(int $employeeId,int $locationId,string $status,bool $requester): bool {
                 if(!$locationId)return true;

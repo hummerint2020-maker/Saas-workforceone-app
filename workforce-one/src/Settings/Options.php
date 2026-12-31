@@ -274,6 +274,7 @@ final class Options
         // System (written by the plugin itself)
         'ews_private_files_check' => ['group' => 'system', 'label' => 'Private files: last direct-link check', 'kind' => 'data', 'default' => [], 'internal' => true],
         'ews_schema_failed' => ['group' => 'system', 'label' => 'Database update: what failed (tried again every 10 minutes)', 'kind' => 'data', 'default' => [], 'internal' => true],
+        'ews_tables_remade' => ['group' => 'system', 'label' => 'Tables that were missing and were made again, empty', 'kind' => 'data', 'default' => [], 'internal' => true],
         'ews_schema_version' => ['group' => 'system', 'label' => 'Database version', 'kind' => 'text', 'default' => '', 'internal' => true],
         'ews_week_lock_notified' => ['group' => 'system', 'label' => 'Week lock: last week employees were told about', 'kind' => 'text', 'default' => '', 'internal' => true],
         'ews_office_minimum_reminded' => ['group' => 'system', 'label' => 'Office minimum: last weekly reminder', 'kind' => 'text', 'default' => '', 'internal' => true],

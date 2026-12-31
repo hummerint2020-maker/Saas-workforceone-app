@@ -364,6 +364,15 @@ check('turning Corrections off turns offline mode off too, audited', not (opt() 
 save(adm, corrections_enabled='1')
 check('...and turning Corrections back on does not turn it on again', not (opt() or {}).get('enabled'), opt())
 
+# A press sent again (the payroll lock was busy, 3.31.231) is not a replay of its own face; one sent after it was decided is.
+face = php("""$o=new EWS_Manager_V31_1();$f=function($n,...$a)use($o){$m=new ReflectionMethod('EWS_Manager_V31_1',$n);$m->setAccessible(true);return $m->invokeArgs($o,$a);};
+    update_option('ews_feature_face_signin',1,false); $e=$f('people_employee',%d); wp_set_current_user((int)$e->wp_user_id); $d=array_map(function($i){return $i/1000;},range(1,128));
+    $wpdb->query("DELETE FROM {$p}ews_face_profiles WHERE employee_id={$e->id}"); $wpdb->insert($p.'ews_face_profiles',['employee_id'=>$e->id,'face_template'=>$f('face_encrypt_template',$d),'status'=>'active']);
+    $live=$d;$live[3]+=0.05; $look=function()use($f,$e,&$live){return $f('offline_face_state',$e,['d'=>$live],'sign_in');};
+    $r=[$look(),$look()]; $f('face_remember',(int)$e->wp_user_id,$live); $r[]=$look(); echo implode(' ',$r);
+    $wpdb->query("DELETE FROM {$p}ews_face_profiles WHERE employee_id={$e->id}"); delete_user_meta((int)$e->wp_user_id,$f('site_user_key','ews_face_recent')); update_option('ews_feature_face_signin',0,false);""" % E).splitlines()[-1]
+check('the face of a press sent again is not called a replay before the press was decided', face == 'matched matched replay', face)
+
 # Leave the site as the next tests expect it (the Offline screen, Corrections and offline mode off, their tables gone).
 php("""delete_option('ews_offline_mode'); delete_option('ews_offline_screen'); update_option('ews_feature_corrections',0,false);
     foreach(['ews_offline_devices','ews_offline_presses'] as $t)$wpdb->query("DROP TABLE IF EXISTS {$p}$t");""")

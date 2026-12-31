@@ -258,6 +258,17 @@ check('the feature switched off in the middle: nothing is taken', lines(ids['thi
 php("update_option('ews_feature_advances',1,false);")
 check('...switched on again: the same instalments are still due', [v for _, v in lines(ids['this'], ids['emp'])] == [300.0, 300.0])
 
+# Its "Move to the end" on Payroll: the page is of this month, the instalment of the month before
+page = adm.req('/wp-admin/admin.php?page=ews31-payroll&month=%s&employee=%d' % (ids['this'], ids['emp']))[1]
+buttons = [dict(re.findall(r'<input[^>]*name="([^"]+)" value="([^"]*)"', x)) for x in re.findall(r'<form[^>]*>(?:(?!</form>).)*?value="ews_advance_move".*?</form>', page, re.S)]
+check('the page has the button of each instalment, with the month it is due in', [b.get('instalment_month') for b in buttons] == [ids['last'], ids['this']], buttons)
+if buttons:
+    qs = [adm.post('ews_advance_move', **{k: v for k, v in buttons[0].items() if k in ('_wpnonce', 'instalment_id', 'instalment_month')})[1].get('adv_done') for _ in (1, 2)]
+    r = q("SELECT month,moved FROM {p}ews_advance_instalments WHERE id=%d" % int(buttons[0]['instalment_id']))[0]
+    want = php("echo date('Y-m',strtotime('%s-01 +1 month'));" % nxt_month).strip().splitlines()[-1]
+    check('...pressed for the late one, twice: it moves, once', qs == ['moved', 'moved'] and r == {'month': want, 'moved': '1'}, (qs, r, want))
+    php("$wpdb->update($p.'ews_advance_instalments',['month'=>'%s','moved'=>0],['id'=>%d]);" % (ids['last'], int(buttons[0]['instalment_id'])))
+
 # ---------------------------------------------------------------- the Archive button warns, and the Advances page marks who left
 qs = adm.post('ews31_employee_archive', _wpnonce=session_nonce(adm, ids['admin_uid'], 'ews31_employee_archive'), id=ids['emp'], last_working_day=ids['this'] + '-20')[1]
 check('the Archive button warns about the advance still owed', qs.get('employee_notice') == 'archived' and float(qs.get('advance_left', 0)) == 900.0, qs)

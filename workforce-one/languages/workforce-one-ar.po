@@ -17378,3 +17378,10 @@ msgstr "ملفك الوظيفي لم يعد نشطًا. إذا كان هذا خ�
 
 msgid "Your employee record is no longer active, so this page is closed. If this is a mistake, ask HR."
 msgstr "ملفك الوظيفي لم يعد نشطًا، لذلك أُغلقت هذه الصفحة. إذا كان هذا خطأً، فتواصل مع الموارد البشرية."
+
+msgid "Some of this site's records are missing."
+msgstr "بعض سجلات هذا الموقع مفقودة."
+
+#. translators: 1: date and time, 2: names of database tables
+msgid "These tables were not in the database on %1$s and were made again, empty: %2$s. Restore them from a backup before you close a payroll month."
+msgstr "هذه الجداول لم تكن موجودة في قاعدة البيانات بتاريخ %1$s، وأُنشئت من جديد فارغة: %2$s. استعِدها من نسخة احتياطية قبل إغلاق أي شهر رواتب."

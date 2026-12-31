@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.230
+Stable tag: 3.31.231
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,11 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.231 =
+* Salary advances and payroll are saved whole or not at all, also when the database connection is lost on the way. Until now an advance could be recorded as paid without all of its instalments, or a month be closed without the instalments its payslips had taken.
+* Reopening a closed month takes back the difference that its attendance corrections carried to a later month, so it is not paid or deducted twice. When that later month is closed too, the month is not reopened, and the page says which one to reopen first.
+* A bonus, a salary, a moved instalment or the payroll rules that could not be saved are no longer said to be saved.
 
 = 3.31.230 =
 * Archiving an employee, or making them inactive, now closes Workforce One to their WordPress user: their role no longer opens wp-admin pages, and the app says that their access has ended. This includes people archived before the update, and the HR or Finance user of the approval workflows. Made active again, their role works again. A WordPress administrator keeps their access.
