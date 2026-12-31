@@ -313,6 +313,28 @@ final class EmployeeServiceTest extends TestCase
         }
     }
 
+    public function testAnAccountThatCannotBeClosedKeepsTheEmployeeActive(): void
+    {
+        $this->s->users->roles = [11 => ['EWS Manager'], 12 => ['EWS Supervisor']];
+        $this->s->users->refuses = [11];
+        $r = $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
+        $this->assertSame('save', $r['error']);
+        $r = $this->svc->update(1, $this->old(), $this->form(['wp_user_id' => 11, 'active' => 0]), '2026-10-20');
+        $this->assertSame('save', $r['error']);
+        // Two accounts, the second cannot be closed: the first is as it was.
+        $this->s->users->refuses = [12];
+        $r = $this->svc->update(1, $this->old(), $this->form(['wp_user_id' => 12, 'active' => 0]), '2026-10-20');
+        $this->assertSame('save', $r['error']);
+        $this->assertSame([], $this->s->users->ended);
+        $this->assertSame([], array_merge(array_diff($this->s->w->only('people'), ['people status 1']), $this->s->w->only('sessions'), $this->s->w->only('audit')), 'nothing was written');
+        // The employee cannot be saved: the account is open again.
+        $this->s->users->refuses = [];
+        $this->s->w->fail['people.updateFields'] = true;
+        $this->assertSame('save', $this->svc->update(1, $this->old(), $this->form(['wp_user_id' => 11, 'active' => 0]), '2026-10-20')['error']);
+        $this->assertSame([], $this->s->users->ended);
+        $this->assertSame([], $this->accessRows());
+    }
+
     public function testArchivingEndsTheAccessAndANewRecordGivesItBack(): void
     {
         $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
@@ -320,8 +342,13 @@ final class EmployeeServiceTest extends TestCase
         $this->assertSame([11 => true], $this->s->users->ended);
         $this->svc->create($this->form(['wp_user_id' => 11]));
         $this->assertSame([], $this->s->users->ended, 'someone who left is back on a new employee record');
+        $this->setUp();
         $this->s->w->fail['people.archive'] = true;
         $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
         $this->assertSame([], $this->s->users->ended, 'not archived: nothing ends');
+        // Somebody else archived them meanwhile, and this one failed: their account stays closed.
+        $this->s->people->rows[1]->active = 0;
+        $this->svc->archive(1, (object) ['active' => '1', 'wp_user_id' => '11'], '2026-10-28');
+        $this->assertSame([11 => true], $this->s->users->ended, 'inactive already');
     }
 }

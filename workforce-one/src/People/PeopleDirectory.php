@@ -56,6 +56,12 @@ final class PeopleDirectory implements People
         return $this->store->endedUserIds();
     }
 
+    /** Does this WordPress user work here now: true, false (they left), null (no employee, or not read). Not remembered. */
+    public function userActive(int $userId): ?bool
+    {
+        return $this->store->userActive($userId);
+    }
+
     public function activeBrief(int $employeeId): ?object
     {
         return $this->store->activeBrief($employeeId);

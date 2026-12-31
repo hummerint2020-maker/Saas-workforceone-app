@@ -269,6 +269,12 @@ final class MemoryPeopleStore implements PeopleStore
         return array_keys($active, 0, true);
     }
 
+    public function userActive(int $userId): ?bool
+    {
+        $r = array_filter($this->rows, function ($r) use ($userId) { return (int) $r->wp_user_id === $userId; });
+        return $r ? max(array_map(function ($r) { return (int) $r->active; }, $r)) === 1 : null;
+    }
+
     public function former(int $id): ?object
     {
         $this->wnote('former ' . $id);

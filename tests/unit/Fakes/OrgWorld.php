@@ -268,8 +268,12 @@ final class OrgFakeUsers implements WpUsers
         return $this->roles[$userId] ?? [];
     }
 
-    public function endAccess(int $userId): bool
+    /** @var list<int> the users whose mark cannot be written */
+    public $refuses = [];
+
+    public function endAccess(int $userId): ?bool
     {
+        if (in_array($userId, $this->refuses, true)) return null;
         if (isset($this->ended[$userId])) return false;
         return $this->ended[$userId] = true;
     }

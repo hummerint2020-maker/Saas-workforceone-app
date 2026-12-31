@@ -10,6 +10,7 @@ An account is **closed** when its employment ended (a mark on the WordPress user
 | Who | What happens |
 |---|---|
 | Archived, or made Inactive with Save | Marked. Closed on their next request; no need to sign them out. |
+| Archived, and the database refuses the mark | Not archived, and HR is told that it was not saved. The mark is written first and read again, so nobody is archived with an open account until the daily job. |
 | Archived before this version | Marked after the update (`access_marks_once()`), 200 at each request, whoever asks for the page first. Again after every new version, and in the daily job, for a mark that could not be written and for employees changed outside the plugin. |
 | Made active again | The mark goes. The role they had works again; it was never taken. The Audit Log names it (`employee_access_restored`), so HR sees what came back. |
 | Unlinked from an inactive employee, or an inactive employee given another user | Stays closed, so clearing the field does not open the door. |
@@ -29,19 +30,30 @@ mistake, and needs a WordPress administrator to give it again.
    own page, turning a phone's notifications off, and what a phone kept while the person worked here (those handlers look for an active employee themselves).
 3. `approval_can_act()` and `approval_act()`: a closed approver decides nothing. `resolveApprover()`: a closed HR, Finance or chosen user counts as none, so a new request
    goes on to the next level or to the administrators. The notices meant for them (an advance to pay, an HR letter) go to everyone with the permission.
-4. `app()` and the forced views: "Your access has ended" and Log out, on the login card.
+4. `notify()` and `push_deliver()`: nothing is saved, pushed or sent by WhatsApp to a closed account, whether it was told by name or as one of everyone with a
+   permission (`still_here()`). While nobody on the site ever left it reads nothing (`ews_access_marked` says so, and WordPress has it already); after that, the
+   permissions of the people about to be told. A push or a WhatsApp message that was queued before the archiving is left out when it is sent. Where an empty list means "tell the
+   administrators instead", the list is made without closed accounts (`permission_holders()`).
+5. `app()` and the forced views: "Your access has ended" and Log out, on the login card.
 
 The mark is a capability of the user itself, `ews_access_ended`, kept beside their roles: WordPress has read it by the time any permission is asked, it is per company on
-a network, and changing the role leaves it. So nobody else costs a query. A marked user costs one: is an active employee
-linked now? So a mark left behind by a failed write never keeps an active employee out.
+a network, and changing the role leaves it. So asking about somebody's permissions costs a query only for a
+marked user: is an active employee linked now? So a mark left behind by a failed write never keeps an active employee out.
 
 ## Not covered
-- A request that already waited for the person when they were archived keeps waiting for them, as before; an administrator decides it, or the deadline moves it up.
-- Notifications and pushes that go to everyone with a permission (`get_users(['capability'=>…])`) still count a closed account. Its owner cannot open them here, but a
-  phone that allowed notifications can still show the text.
+- A request that already waited for the person when they were archived keeps waiting for them, as before, and nobody is told when it reaches their level: an
+  administrator decides it in the Requests Hub, or its deadline moves it up where deadlines are set (they are off at first).
 - A manager unlinked from their WordPress user while still active, and archived later: nothing says that the user was theirs.
 - Someone with Manage Employees can close the account of anyone but a WordPress administrator, by linking it to an inactive employee. The Audit Log has it
   (`employee_access_ended`), and the two steps above open it.
+
+## Closed before the merge (owner's review, 2026-12-31)
+1. A mark that could not be written left an archived manager their role until the daily job. The mark is now written before the archiving, which is refused without it.
+   While the employee is active a mark closes nothing, so a failure between the two keeps nobody out, and it is taken back when the employee could not be saved.
+   It is looked at once more after the archiving, and the daily job and "active again" look whether the person still works here after taking one away: two people at
+   the same moment leave nobody archived with an open account. For people archived before the update whose mark is refused, whoever asks for a page is looked up in the
+   employees instead, and the marking is tried again after 5 minutes, not by every request.
+2. Notices to everyone with a permission still reached someone who had left. See 4 above.
 
 ## Tests
 `tests/e2e_archived_access.py`, `tests/unit/AccountAccessTest.php`, `tests/unit/EmployeeServiceTest.php`.

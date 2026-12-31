@@ -86,6 +86,7 @@ trait EWS_Services_Trait {
         $site_has_user=function($wp_user){return $this->site_has_user($wp_user);};   // a network: only this site's users (3.31.147)
         $role_names=array_map(static function($r){return (string)$r['name'];},$this->role_defs());   // what archiving says about them (3.31.230)
         $access_mark=function($wp_user,$ended){return $this->access_mark($wp_user,$ended);};
+        $access_back=function($wp_user){return $this->access_restore($wp_user);};
         $advances_on=function(){return $this->advances_enabled();};
         $advance_left=function($employee){return $this->advance_left_for($employee);};
         $org_on=function(){return $this->org_enabled();};
@@ -136,14 +137,14 @@ trait EWS_Services_Trait {
                     public function enabled(): bool { return (bool)($this->on)(); }
                     public function leftFor(int $employeeId): float { return (float)($this->left)($employeeId); }
                 },
-                new class($site_has_user,$role_names,$access_mark) implements WpUsers {
-                    private $f; private $names; private $mark;
-                    public function __construct(callable $f,array $names,callable $mark){ $this->f=$f; $this->names=$names; $this->mark=$mark; }
+                new class($site_has_user,$role_names,$access_mark,$access_back) implements WpUsers {
+                    private $f; private $names; private $mark; private $back;
+                    public function __construct(callable $f,array $names,callable $mark,callable $back){ $this->f=$f; $this->names=$names; $this->mark=$mark; $this->back=$back; }
                     public function exists(int $userId): bool { return get_userdata($userId)!==false && (bool)($this->f)($userId); }
                     public function isAdmin(int $userId): bool { return (bool)user_can($userId,'manage_options'); }
                     public function roles(int $userId): array { $u=get_userdata($userId); return $u?array_values(array_intersect_key($this->names,array_flip((array)$u->roles))):[]; }
-                    public function endAccess(int $userId): bool { return ($this->mark)($userId,true); }
-                    public function restoreAccess(int $userId): bool { return ($this->mark)($userId,false); }
+                    public function endAccess(int $userId): ?bool { return ($this->mark)($userId,true); }
+                    public function restoreAccess(int $userId): bool { return ($this->back)($userId); }
                 },
                 new class($org_on,$title_required) implements OrgFeature {
                     private $on; private $title;

@@ -3,6 +3,11 @@
  "release": "3.31.230",
  "pages": [],
  "actions": {
+  "employees:update_relink": "3.31.230: someone on this site left earlier in this trace, so saving an active employee looks whether their user is marked (one read)",
+  "employees:update_supervisor_chart_on": "3.31.230: someone on this site left earlier in this trace, so saving an active employee looks whether their user is marked (one read)",
+  "employees:update_supervisor_chart_on_none": "3.31.230: someone on this site left earlier in this trace, so saving an active employee looks whether their user is marked (one read)",
+  "employees:update_fault_approval_steps": "3.31.230: someone on this site left earlier in this trace, so saving an active employee looks whether their user is marked (one read)",
+  "employees:archive_fault": "3.31.230: the user is marked before the employee is archived, and the mark is taken back when the archiving fails",
   "employees:archive_advance": "3.31.230: the person's WordPress user is marked: their access ended, with its line in the Audit Log when they had a role",
   "employees:archive_advance_again": "3.31.230: is the person's WordPress user marked already (one read of the user)?",
   "employees:update_deactivate_sessions": "3.31.230: the person's WordPress user is marked: their access ended, with its line in the Audit Log when they had a role",

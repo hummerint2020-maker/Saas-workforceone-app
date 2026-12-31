@@ -90,6 +90,9 @@ interface PeopleStore
     /** The WordPress users linked to employees of whom none is active. @return list<int> */
     public function endedUserIds(): array;
 
+    /** Is an active employee linked to this WordPress user, asked now: true, false (they left), null (no employee, or not read). */
+    public function userActive(int $userId): ?bool;
+
     /** The id of another employee with this domain name, or null. */
     public function domainOwner(string $domain, int $exceptId): ?string;
 

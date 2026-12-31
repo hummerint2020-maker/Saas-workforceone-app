@@ -97,6 +97,25 @@ check('signed in again: the same', codes(again) == [403] * len(PAGES) and ENDED 
 check('the Audit Log says which role ended', last_access('aamgr') == ('employee_access_ended', 'WordPress user #U / access ended: EWS Manager'), last_access('aamgr'))
 check('...and the role is still on the user', roles('aamgr') == ['ews_manager'], roles('aamgr'))
 
+# ---- What is sent to everyone with a permission is not sent to them, and nothing else is: not to them by name, not by a push already queued
+TOLD = """$m=new EWS_Manager_V31_1();$f=function($n,...$a)use($m){$r=new ReflectionMethod($m,$n);$r->setAccessible(true);return $r->invokeArgs($m,$a);};
+    $wpdb->query("DELETE FROM {$p}ews_notifications");"""
+left, free = P['aamgr']['user'], P['aafree']['user']
+who = json.loads(php(TOLD + """
+    foreach(get_users(['capability'=>'ews_manage_time','fields'=>['ID']]) as $u)$f('notify',(int)$u->ID,'system','To all','x');
+    $ids=array_map('intval',$wpdb->get_col("SELECT user_id FROM {$p}ews_notifications"));
+    $hr=$f('permission_holders','ews_manage_time');$one=$f('notify',%d,'system','By name','x');
+    $f('ensure_push_schema');$t=$f('push_table');$wpdb->query("DELETE FROM $t WHERE user_id IN (%d,%d)");
+    foreach([%d,%d] as $u)$wpdb->insert($t,['user_id'=>$u,'endpoint'=>'https://push.invalid/'.$u,'endpoint_hash'=>md5('x'.$u),'p256dh'=>'x','auth'=>'x','created_at'=>'2026-01-01 00:00:00','updated_at'=>'2026-01-01 00:00:00']);
+    $asked=[];add_filter('query',function($s)use(&$asked,$t){if(strpos($s,"SELECT * FROM $t")===0)$asked[]=$s;return $s;});
+    $f('push_deliver',[['user_id'=>%d,'title'=>'x','message'=>'x','category'=>'system'],['user_id'=>%d,'title'=>'x','message'=>'x','category'=>'system']]);
+    $wpdb->query("DELETE FROM $t WHERE user_id IN (%d,%d)");
+    echo wp_json_encode(['ids'=>$ids,'hr'=>$hr,'one'=>$one,'asked'=>$asked]);
+""" % ((left, left, free) * 1 + (left, free) * 3)).splitlines()[-1])
+check('a notice to everyone with a permission does not go to them, and goes to the others', left not in who['ids'] + who['hr'] and free in who['ids'] and free in who['hr'], who)
+check('...nor one to them by name', who['one'] == 0, who['one'])
+check('...nor a push queued before they were archived', len(who['asked']) == 1 and str(left) not in re.findall(r'\d+', who['asked'][0]) and str(free) in re.findall(r'\d+', who['asked'][0]), who['asked'])
+
 # ---- Active again
 save('aamgr', active=1)
 check('made active again: the same role opens again', codes(mgr) == [200] * len(PAGES) and ENDED not in mgr.req('/app/')[1], codes(mgr))
@@ -120,9 +139,42 @@ php("$u=new WP_User(%d);$u->set_role('ews_supervisor');" % P['aamgr']['user'])
 r = q("SELECT details FROM {p}ews_audit_log WHERE action='employee_access_given' AND entity_id=%d" % P['aamgr']['user'])
 check('a role given again in WordPress opens it, and is in the Audit Log', mgr.req(ADMIN + 'ews31')[0] == 200 and [x['details'] for x in r] == ['WordPress user #%d / access given again with the role EWS Supervisor' % P['aamgr']['user']], r)
 
-# ---- Archived before this version: the first page after the update closes them
+# ---- The database refuses the mark: nobody is archived with an account still open
 hr = Session('aahr', 'aahrpass')
 check('an EWS Administrator opens the pages', codes(hr) == [200] * len(PAGES), codes(hr))
+
+
+def refuse_mark(on):
+    php("$wpdb->query('DROP TRIGGER IF EXISTS aa_refuse');" + ("$wpdb->query(\"CREATE TRIGGER aa_refuse BEFORE UPDATE ON {$wpdb->usermeta} FOR EACH ROW BEGIN IF NEW.meta_value LIKE '%ews_access_ended%' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='refused'; END IF; END\");echo $wpdb->last_error;" if on else ''))
+
+
+def marked(login):
+    return php("echo empty((new WP_User(%d))->caps['ews_access_ended'])?'no':'yes';" % P[login]['user']).splitlines()[-1]
+
+
+refuse_mark(True)
+r1, a1 = archive('aahr'), row('aahr')['active']
+r2, a2 = save('aahr', active=0, last_working_day='2026-10-20'), row('aahr')['active']
+check('the mark cannot be written: not archived, not made inactive, and HR is told', (r1.get('employee_error'), a1, r2.get('employee_error'), a2, marked('aahr')) == ('save', '1', 'save', '1', 'no'), (r1, a1, r2, a2))
+check('...and nothing in the Audit Log says that their access ended', last_access('aahr') == (), last_access('aahr'))
+# Archived before the update, and the mark is refused on every page: closed all the same, and tried again.
+php("$wpdb->update($p.'ews_employees',['active'=>0],['id'=>%d]); delete_option('ews_access_marked');" % P['aahr']['emp'])
+check('archived before the update and the mark refused: every page is closed all the same', codes(hr) == [403] * len(PAGES) and marked('aahr') == 'no' and php("echo (string)get_option('ews_access_marked');") == '', codes(hr))
+php("delete_transient('ews_access_retry');")
+other = json.loads(php("$m=new EWS_Manager_V31_1();wp_set_current_user(%d);add_filter('query',function($q){return strpos($q,'GET_LOCK')!==false?'SELECT 0':$q;});$m->access_marks_once();echo wp_json_encode([current_user_can('ews_manage_settings')||current_user_can('ews_manage_employees'),get_transient('ews_access_retry')]);" % P['aahr']['user']).splitlines()[-1])
+check('...also while another request is doing the marking', other[0] is False, other)
+codes(hr)
+check('...and it is not tried by every request', php("echo get_transient('ews_access_retry')?1:0;").strip().endswith('1'))
+refuse_mark(False)
+php("delete_transient('ews_access_retry');")
+check('...and marked once the database takes it', codes(hr) == [403] * len(PAGES) and marked('aahr') == 'yes')
+php("$wpdb->update($p.'ews_employees',['active'=>1],['id'=>%d]);(new WP_User(%d))->remove_cap('ews_access_ended');" % (P['aahr']['emp'], P['aahr']['user']))
+r3 = archive('aahr')
+check('...archiving works again, and closes', r3.get('employee_notice') == 'archived' and codes(hr) == [403] * len(PAGES), r3)
+save('aahr', active=1)
+
+# ---- Archived before this version: the first page after the update closes them
+check('an EWS Administrator opens the pages again', codes(hr) == [200] * len(PAGES), codes(hr))
 php("$wpdb->update($p.'ews_employees',['active'=>0],['id'=>%d]); delete_option('ews_access_marked');" % P['aahr']['emp'])
 check('archived before the update: refused, on the first page asked after it', codes(hr) == [403] * len(PAGES), codes(hr))
 st, _, _ = hr.req(ADMIN + 'ews31-substitutes')
@@ -184,11 +236,24 @@ out = php("""
     $have=[];for($i=1;$i<=250;$i++){$u=username_exists('aaold'.$i);if(!$u){$wpdb->insert($wpdb->users,['user_login'=>'aaold'.$i,'user_email'=>"aaold$i@example.com",'user_pass'=>'x','user_registered'=>'2020-01-01 00:00:00']);$u=(int)$wpdb->insert_id;}
         update_user_meta($u,$p.'capabilities',['ews_manager'=>true]);$have[]=$u;$wpdb->insert($p.'ews_employees',['name'=>'Old '.$i,'domain_name'=>'aaold'.$i,'email'=>"aaold$i@example.com",'wp_user_id'=>$u,'active'=>0,'attendance_enabled'=>1]);}
     delete_option('ews_access_marked');$m=new EWS_Manager_V31_1();$n=function()use($have){return count(get_users(['capability'=>'ews_access_ended','include'=>$have,'fields'=>'ID']));};
-    wp_set_current_user(end($have));$m->access_marks_once();$a=[$n(),(string)get_option('ews_access_marked'),current_user_can('ews_view_people')];$m->access_marks_once();$b=[$n(),get_option('ews_access_marked')===EWS_VERSION];
+    wp_set_current_user(end($have));$m->access_marks_once();$a=[$n(),(string)get_option('ews_access_marked'),current_user_can('ews_view_people')];$m->access_marks_once();$b=[$n(),get_option('ews_access_marked')===EWS_VERSION.' +'];
     $before=$wpdb->num_queries;$m->access_marks_once();$b[]=$wpdb->num_queries-$before;
     wp_set_current_user(0);foreach($have as $u){$wpdb->delete($wpdb->users,['ID'=>$u]);$wpdb->delete($wpdb->usermeta,['user_id'=>$u]);}$wpdb->query("DELETE FROM {$p}ews_employees WHERE domain_name LIKE 'aaold%'");
     echo wp_json_encode([$a,$b]);""")
 check('250 people archived before: 200 at the first request, the one who asks among them, the rest at the next, then nothing is read', json.loads(out.splitlines()[-1]) == [[200, '', False], [250, True, 0]], out)
+
+# ---- Two people at the same moment: archived while the daily job, or somebody making them active, takes the mark away
+RACE = """wp_set_current_user(1);$m=new EWS_Manager_V31_1();$f=function($n,...$a)use($m){$r=new ReflectionMethod($m,$n);$r->setAccessible(true);return $r->invokeArgs($m,$a);};$e=%d;$u=%d;
+    $wpdb->update($p.'ews_employees',['active'=>1],['id'=>$e]);$f('access_mark',$u,false);$has=function()use($u){wp_cache_delete($u,'user_meta');return !empty((new WP_User($u))->caps['ews_access_ended']);};""" % (P['aahr']['emp'], P['aahr']['user'])
+r = json.loads(php(RACE + """add_filter('query',function($q)use($wpdb,$u,$p){static $n=0;if(strpos($q,"UPDATE `{$p}ews_employees` SET `active`")===0&&!$n++)mysqli_query($wpdb->dbh,"UPDATE {$wpdb->usermeta} SET meta_value='".serialize(['ews_administrator'=>true])."' WHERE user_id=$u AND meta_key='{$p}capabilities'");return $q;});
+    $s=$f('services')->employees();$r=$s->archive($e,$s->status($e),'2026-10-20');echo wp_json_encode([$r['error'],$has()]);""").splitlines()[-1])
+check('the mark taken away while they are being archived: it is there afterwards', r == [None, True], r)
+r = json.loads(php(RACE + """$f('access_mark',$u,true);add_filter('query',function($q)use($wpdb,$e,$p){static $n=0;if(strpos($q,'SELECT MAX(active)')===0&&++$n===2)mysqli_query($wpdb->dbh,"UPDATE {$p}ews_employees SET active=0 WHERE id=$e");return $q;});
+    $m->access_marks_sync();echo wp_json_encode($has());""").splitlines()[-1])
+check('archived while the daily job takes a mark away: it is put back', r is True, r)
+r = json.loads(php(RACE + """$q0=$wpdb->num_queries;delete_option('ews_access_marked');update_option('ews_access_marked',EWS_VERSION,true);wp_load_alloptions();$q0=$wpdb->num_queries;$a=$f('still_here',[1,$u]);$n=$wpdb->num_queries-$q0;
+    $f('access_mark',$u,true);$wpdb->update($p.'ews_employees',['active'=>0],['id'=>$e]);$f('services')->people();$b=(new EWS_Manager_V31_1())&&true?$f('still_here',[1,$u]):0;echo wp_json_encode([$a,$n,$b,get_option('ews_access_marked')===EWS_VERSION.' +']);""").splitlines()[-1])
+check('while nobody ever left, nothing is read to know whom to tell; from the first one on, it is', r == [[1, P['aahr']['user']], 0, [1], True], r)
 
 # ---- A plain employee, whose role has no page in wp-admin: the app
 emp1 = Session('emp1', 'emp1pass')

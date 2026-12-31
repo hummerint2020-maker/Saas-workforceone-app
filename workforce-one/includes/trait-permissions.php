@@ -84,14 +84,69 @@ trait EWS_Permissions_Trait {
     /** The signed-in person's access ended with their employment. */
     private function account_ended(){ return is_user_logged_in() && !$this->account_open(get_current_user_id()); }
 
-    /** Archived or inactive (true): the mark is set; an active employee's again (false): it goes. Nothing is written when it is so already. @return bool it changed */
+    /** The user's own permissions as the database has them, not as this request remembers them. @return array<string,mixed>|null null: could not be read */
+    private function access_caps($uid){
+            global $wpdb;$wpdb->last_error='';
+            wp_cache_delete((int)$uid,'user_meta');
+            $caps=get_user_meta((int)$uid,$wpdb->get_blog_prefix().'capabilities',true);
+            if(is_array($caps))return $caps;
+            if($wpdb->last_error==='')return [];
+            wp_cache_delete((int)$uid,'user_meta');   // WordPress would remember "no roles at all"
+            return null;
+        }
+
+    /** Is anyone's account marked on this site? Kept with the version in an option that WordPress has read already, so a site where nobody left asks nothing. */
+    private function access_any_marked(){ return $this->option('ews_access_marked')!==EWS_VERSION; }
+
+    /** Every account was looked at since the update. */
+    private function access_marks_done(){ return in_array($this->option('ews_access_marked'),[EWS_VERSION,EWS_VERSION.' +'],true); }
+
+    /**
+     * The users to tell of something, without those whose employment ended (3.31.230): what is sent to everyone with a permission, or to one person, does not
+     * follow someone who left to their phone. Reads nothing while nobody is marked; else the permissions of the people asked about, unless they were read already.
+     * @param int[] $ids @return list<int>
+     */
+    private function still_here(array $ids){
+            global $wpdb;
+            $ids=array_values(array_unique(array_filter(array_map('intval',$ids))));
+            if(!$ids || (is_multisite() && ms_is_switched()) || !$this->access_any_marked())return $ids;
+            update_meta_cache('user',$ids);
+            $key=$wpdb->get_blog_prefix().'capabilities';
+            return array_values(array_filter($ids,function($id)use($key){$c=get_user_meta($id,$key,true);return !is_array($c) || empty($c[AccountAccess::ENDED]) || $this->account_open($id);}));
+        }
+
+    /** Who has this permission and still works here (or never was an employee). @return list<int> */
+    private function permission_holders($cap){
+            // WordPress keeps the answer for the request, in the form it was first asked for: ids, or rows with an ID.
+            return $this->still_here(array_map(static function($u){return (int)(is_object($u)?$u->ID:$u);},(array)get_users(['capability'=>(string)$cap,'fields'=>['ID']])));
+        }
+
+    /** Archived or inactive (true): the mark is set; an active employee's again (false): it goes. Nothing is written when it is so already. @return bool|null it changed; null: it could not be written */
     private function access_mark($user_id,$ended){
-            $user=(int)$user_id>0?$this->access_user($user_id):null;
-            if(!$user || !empty($user->caps[AccountAccess::ENDED])===(bool)$ended)return false;
-            if($ended && is_multisite() && !is_user_member_of_blog((int)$user_id))return false;   // no longer in this company: a mark would make them a member again
+            $uid=(int)$user_id;
+            if($uid<=0)return false;
+            $caps=$this->access_caps($uid);
+            if($caps===null)return null;   // written now, the mark would be all that is left of their roles
+            $user=$this->access_user($uid);   // the signed-in one: closed for the rest of this request too
+            unset(self::$ews_closed_accounts[$uid]);
+            if(!$user || !empty($caps[AccountAccess::ENDED])===(bool)$ended)return false;
+            if($ended && is_multisite() && !is_user_member_of_blog($uid))return false;   // no longer in this company: a mark would make them a member again
+            if($ended && !$this->access_any_marked()){
+                update_option('ews_access_marked',EWS_VERSION.' +',true);
+                if(!$this->access_any_marked())return null;
+            }
+            $user->caps=$caps;
             if($ended)$user->add_cap(AccountAccess::ENDED);else $user->remove_cap(AccountAccess::ENDED);
-            unset(self::$ews_closed_accounts[(int)$user_id]);
-            return true;
+            $caps=$this->access_caps($uid);   // add_cap() does not say whether the database took it
+            return $caps!==null && !empty($caps[AccountAccess::ENDED])===(bool)$ended?true:null;
+        }
+
+    /** They are active again. Somebody else may have archived them in the same moment: then the mark stays. @return bool it was closed until now */
+    private function access_restore($uid){
+            if(!$this->access_any_marked() || $this->access_mark($uid,false)!==true)return false;
+            if($this->services()->people()->userActive($uid)!==false)return true;
+            $this->access_mark($uid,true);
+            return false;
         }
 
     /**
@@ -111,14 +166,27 @@ trait EWS_Permissions_Trait {
                 if(in_array($me,$todo,true))$todo=array_values(array_unique(array_merge([$me],$todo)));   // who asks for this page is not left for a later one
                 $now=array_slice($todo,0,$most);
                 if($now)cache_users($now);
-                foreach($now as $uid)$this->access_mark($uid,true);
-                foreach(array_slice(array_intersect($marked,$here),0,$most) as $uid)$this->access_mark($uid,false);
-                if($wpdb->last_error==='' && count($todo)<=$most && $this->option('ews_access_marked')!==EWS_VERSION)update_option('ews_access_marked',EWS_VERSION,true);
+                $all=true;
+                foreach($now as $uid)if($this->access_mark($uid,true)===null)$all=false;
+                // The list of who works here is from before: whoever is being archived right now is marked and still on it.
+                foreach(array_slice(array_intersect($marked,$here),0,$most) as $uid)if($this->services()->people()->userActive($uid))$this->access_restore($uid);
+                $done=EWS_VERSION.($marked||$todo?' +':'');
+                if(!$all || $wpdb->last_error!=='')set_transient('ews_access_retry',1,5*MINUTE_IN_SECONDS);   // one that could not be written: not tried again by every request
+                elseif(count($todo)<=$most && $this->option('ews_access_marked')!==$done)update_option('ews_access_marked',$done,true);
             },null,0);
         }
 
-    /** Once for each version, so also for the people archived while an older one was put back. */
-    public function access_marks_once(){ if($this->option('ews_access_marked')!==EWS_VERSION)$this->access_marks_sync(200); }
+    /**
+     * Once for each version, so also for the people archived while an older one was put back. Until everyone is marked (another request is doing it, or the database
+     * refused a mark), whoever asks for this page is looked up here: a mark that could not be written leaves nobody's account open.
+     */
+    public function access_marks_once(){
+            if($this->access_marks_done())return;
+            if(!get_transient('ews_access_retry'))$this->access_marks_sync(200);
+            if($this->access_marks_done() || !is_user_logged_in() || (is_multisite() && ms_is_switched()))return;
+            $me=wp_get_current_user();
+            if(empty($me->caps[AccountAccess::ENDED]) && $this->services()->people()->userActive((int)$me->ID)===false){$me->caps[AccountAccess::ENDED]=true;unset(self::$ews_closed_accounts[(int)$me->ID]);}
+        }
 
     /** set_user_role, add_user_role: a role of ours given in WordPress → Users to someone who left and is linked to no employee any more: they may come in with it. */
     public function access_role_given($user_id,$role){
@@ -126,7 +194,7 @@ trait EWS_Permissions_Trait {
             if((is_multisite() && ms_is_switched()) || !isset($this->role_defs()[(string)$role]))return;
             $user=get_userdata($uid);
             if(!$user || empty($user->caps[AccountAccess::ENDED]) || $this->people_user_is_linked($uid))return;
-            $this->access_mark($uid,false);
+            if($this->access_mark($uid,false)!==true)return;
             $this->audit('employee_access_given','user',$uid,'WordPress user #'.$uid.' / access given again with the role '.$this->role_defs()[(string)$role]['name']);
         }
 

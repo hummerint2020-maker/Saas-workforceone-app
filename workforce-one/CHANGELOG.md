@@ -13,13 +13,16 @@ Always on.
 - **Unlinking the WordPress user** of someone inactive does not open it again.
 - **Someone who left but still works with you** and needs their old login: make them active again. Or, with no employee record: clear the WordPress user on the archived
   record, then in WordPress → Users give them a role other than the one they have (or "No role", save, and the same role again).
+- **Never archived with an open account.** The account is closed first; when the database refuses that, the employee is not archived and HR is told.
+- **Notifications** are no longer sent to someone who left: not in the app, not to their phone, not by WhatsApp, also when they go to everyone with a permission.
 - **The Audit Log** has a line of its own with the role: "access ended: EWS Manager", "access back: EWS Manager".
 - **Left alone:** a WordPress administrator (the Audit Log says "access kept"), a manager who never had an employee record, and what WordPress itself and other plugins
   let the person do.
 
 ### Internal
 - `src/People/AccountAccess.php`; `account_closed()`, `access_mark()`, `closed_account_caps()` (`user_has_cap`) and `closed_account_gate()` in
-  `includes/trait-permissions.php`. A mark beside the user's roles (the capability `ews_access_ended`), read with them: no extra query. No table changes; the people
+  `includes/trait-permissions.php`. A mark beside the user's roles (the capability `ews_access_ended`), read with them. Nothing more is read while nobody on the
+  site is marked. No table changes; the people
   archived before are marked once (`ews_access_marked`), and checked daily.
 
 ## 3.31.229
