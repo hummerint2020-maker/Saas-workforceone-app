@@ -97,12 +97,12 @@ trait EWS_Time_Report_Trait {
         $page_eids=array_map(function($r){return (int)$r->employee_id;},array_values($rows));
         $this->shift_prime_people($page_eids);   // the shift history too (3.31.126)
         $this->ews_v321_employee_locations_prime($page_eids);   // each record's Work Location radius (3.31.126)
-        $me=current_user_can('manage_options')?null:$this->current_employee();$own_id=$me?(int)$me->id:0;   // no buttons on one's own rows (3.31.232)
+        $own=function($r)use($scope){return $scope!==null && OwnRecord::is((int)$r->wp_user_id,(int)get_current_user_id());};   // no buttons on one's own rows (3.31.232)
         foreach($page_ids as $x){
             if($x->kind==='attempt'){
                 $a=$attempt_rows[(int)$x->id]??null;
                 if(!$a)continue;
-                $records[]=$this->evidence_row($a)+['record_url'=>in_array($a->result,['refused','not_reached'],true)&&$a->event_type!=='face'&&!($own_id&&(int)$a->employee_id===$own_id)?$this->evidence_record_url($a,$range_url):''];
+                $records[]=$this->evidence_row($a)+['record_url'=>in_array($a->result,['refused','not_reached'],true)&&$a->event_type!=='face'&&!$own($a)?$this->evidence_record_url($a,$range_url):''];
                 continue;
             }
             $r=$rows[(int)$x->id]??null;
@@ -112,7 +112,7 @@ trait EWS_Time_Report_Trait {
             $integrity=$r->integrity_status?:'not_evaluated';
             $records[]=[
                 'kind'=>'log',
-                'id'=>(int)$r->id,'employee_id'=>$eid,'own'=>$own_id&&$eid===$own_id,'work_date'=>$r->work_date,'name'=>(string)$r->name,'domain'=>(string)$r->domain_name,
+                'id'=>(int)$r->id,'employee_id'=>$eid,'own'=>$own($r),'work_date'=>$r->work_date,'name'=>(string)$r->name,'domain'=>(string)$r->domain_name,
                 'scheduled'=>(string)$r->scheduled_status,'event'=>$this->time_event_label($r->event_type),
                 'status'=>$r->event_type==='sign_in'?$this->sign_in_classification($r->event_at,(int)$r->employee_id):($r->event_type==='late_sign_in'?'Late Arrival':'—'),
                 'time'=>date_i18n('Y-m-d h:i A',strtotime($r->event_at)),

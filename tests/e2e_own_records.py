@@ -107,7 +107,9 @@ for who, label in PEOPLE.items():
 
 wipe()
 old = put('orold', 'sign_in', '08:00')
-check('an archived second record of the same person is theirs too', save(S['ormgr'], 'orold', '07:00', time_id=old).get('time_error') == 'own' and logs('orold')[0][2] == '08:00')
+page = report(S['ormgr'])
+check('an archived second record of the same person shows no buttons', 'Mona Old' in page and 'Your own record' in page and '>Reset Day</button>' not in page)
+check('...and is refused too', save(S['ormgr'], 'orold', '07:00', time_id=old).get('time_error') == 'own' and logs('orold')[0][2] == '08:00')
 check('...and the report still shows them their own records', 'Mona Manager' in S['ormgr'].req(REPORT + '&start=%s&end=%s&add_time=1' % (DAY, DAY))[1])
 
 r = [save(adm, 'oradm').get('time_notice')]
@@ -190,6 +192,14 @@ r = [rule(adm, 'oradm', rid), go(adm, link(page, 'toggle', rid)), go(adm, link(p
 got = [audit('auto_attendance_rule_' + x) for x in ('create', 'update', 'toggle', 'delete')]
 check('...changes, switches off and deletes it, each marked in the Audit Log', r == ['saved', 'done', 'done', 'saved'] and [len(x) for x in got] == [2, 1, 1, 1] and all(x[0].endswith(MARK) for x in got) and MARK not in got[0][1], (r, got))
 
+rule(adm, 'oradm')
+rid = max(rules())
+rule(adm, 'orcol', rid)
+check('...one given to a colleague says where it came from', audit('auto_attendance_rule_update')[-1].endswith('/ moved from ' + MARK) and rules()[rid][0] == E['orcol'], audit('auto_attendance_rule_update'))
+n = len(rules())
+r = rule(S['ormgr'], 'orcol', 999999)
+check('a rule that is gone is not saved', r == 500 and len(rules()) == n and len(audit('auto_attendance_rule_update')) == 2, (r, audit('auto_attendance_rule_update')))
+
 
 # ------------------------------------------------------------------ the bulk Sign Out
 def bulk(s):
@@ -253,7 +263,9 @@ def left(key):
 for who in ('ormgr', 'orhr'):
     r = leave(S[who], who)
     check('%s cannot record a leave for themselves; nothing is written' % PEOPLE[who], 'You cannot record a leave for yourself' in r.get('leave_record_error', '').replace('%20', ' ') and left(who) == (0, 0), (r, left(who)))
+php("update_option('ews_feature_leave_limits',1,true);")
 r = leave(S['orhr'], 'orhr', limit_yes='x')
+php("update_option('ews_feature_leave_limits',0,true);")
 check('...also with the answer to "over the limit, record it?"', 'leave_record_error' in r and left('orhr') == (0, 0), r)
 r = leave(S['ormgr'], 'orcol')
 check('...for a colleague it is recorded, with no mark', r.get('leave_recorded') == '1' and left('orcol')[0] == 1 and MARK not in audit('admin_leave_record')[-1], r)

@@ -77,15 +77,12 @@ trait EWS_Auto_Attendance_Trait {
 
     /**
      * Every employee a rule belongs to, or would (3.31.232, docs/tasks/own-records.md): in the person's department, and never themselves. Otherwise back to the
-     * page with the reason. @return string what the Audit Log adds when it is an administrator's own
+     * page with the reason.
      */
     private function auto_attendance_guard(array $employee_ids){
-        $mark='';
-        foreach(array_unique(array_filter(array_map('intval',$employee_ids))) as $eid){
+        foreach(array_unique(array_map('intval',$employee_ids)) as $eid){
             if(($no=$this->time_report_refusal($eid))!==''){wp_safe_redirect(admin_url('admin.php?page=ews31-auto-attendance&auto_error='.$no));exit;}
-            if($mark==='')$mark=$this->own_record_mark($eid);
         }
-        return $mark;
     }
 
     public function auto_attendance_save(){
@@ -112,7 +109,10 @@ trait EWS_Auto_Attendance_Trait {
         if(!$exists)wp_die('Invalid active employee.');
         if(!$this->employee_attendance_enabled($employee_id))wp_die('Attendance tracking is disabled for this employee.');
         $was=$id?$this->services()->autoRuleStore()->find($id):null;
-        $mark=$this->auto_attendance_guard([$was?$was->employee_id:0,$employee_id]);
+        if($id && !$was)wp_die('Rule not found.');   // whose it is is not known: nothing is saved
+        $this->auto_attendance_guard($was?[$was->employee_id,$employee_id]:[$employee_id]);
+        $mark=$this->own_record_mark($employee_id);
+        if($was && (int)$was->employee_id!==$employee_id && $this->own_record_mark($was->employee_id)!=='')$mark=' / moved from'.OwnRecord::MARK;
         $data=['employee_id'=>$employee_id,'recurrence'=>$recurrence,'run_date'=>$run_date,'weekdays'=>$weekdays,'sign_in_time'=>$sign_in?:null,'sign_out_time'=>$sign_out?:null,'enabled'=>!empty($_POST['enabled'])?1:0,'updated_at'=>current_time('mysql')];
         $create=$id?null:['created_by'=>get_current_user_id(),'created_at'=>current_time('mysql')];
         $r=$this->services()->autoAttendance()->saveRule($id,$data,$create,'Employee #'.$employee_id.' / '.$recurrence.' / Sign In '.($sign_in?:'—').' / Sign Out '.($sign_out?:'—').$mark);
@@ -126,7 +126,7 @@ trait EWS_Auto_Attendance_Trait {
         $id=absint($_GET['rule_id']??0);check_admin_referer('ews_auto_attendance_toggle_'.$id);
         $rule=$this->services()->autoRuleStore()->find($id);
         if(!$rule)wp_die('Rule not found.');
-        $mark=$this->auto_attendance_guard([$rule->employee_id]);
+        $this->auto_attendance_guard([$rule->employee_id]);$mark=$this->own_record_mark($rule->employee_id);
         if($this->services()->autoAttendance()->toggleRule($id,$mark)===null)wp_die('Rule not found.');
         wp_safe_redirect(admin_url('admin.php?page=ews31-auto-attendance'));exit;
     }
@@ -135,8 +135,10 @@ trait EWS_Auto_Attendance_Trait {
         if(!$this->can('ews_manage_auto_attendance'))wp_die('Access denied');
         $id=absint($_GET['rule_id']??0);check_admin_referer('ews_auto_attendance_delete_'.$id);
         $rule=$this->services()->autoRuleStore()->find($id);
-        $mark=$rule?$this->auto_attendance_guard([$rule->employee_id]):'';
-        $this->services()->autoAttendance()->deleteRule($id,$mark);
+        if($rule){   // one that is gone, or could not be read, is not deleted
+            $this->auto_attendance_guard([$rule->employee_id]);
+            $this->services()->autoAttendance()->deleteRule($id,$this->own_record_mark($rule->employee_id));
+        }
         wp_safe_redirect(admin_url('admin.php?page=ews31-auto-attendance'));exit;
     }
 

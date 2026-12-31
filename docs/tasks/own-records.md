@@ -47,12 +47,16 @@ Only a WordPress administrator can produce the mark; refusals are not logged, as
 - `auto_sign_out_bulk` by a manager ends with `/ the manager's department only`, and `/ own Sign In left open`.
 
 ## Edge cases
-- **Unlinking oneself.** Without a linked record there is no department, so nothing can be managed. Linking oneself to a *different* record is R5 (#131).
+- **Unlinking oneself.** On the report and in Auto Attendance nothing can be managed then: without a linked record there is no department. The direct correction and the
+  direct leave ask for no department: see "Not covered".
+- **A rule that is gone, or could not be read:** not saved and not deleted, as nobody knows whose it is.
 - **Archived employees.** Their records and rules stay manageable by their department. The bulk Sign Out of a manager takes active people only.
 - **The only manager of a department.** Nobody else there can fix their attendance: a correction request, HR, or an administrator.
 - **Rules people made for themselves before this version** keep running; a colleague or an administrator can stop them. Question 2.
 
 ## Not covered
+- **Changing whose record it is first.** Somebody with Manage Employees can clear or change the WordPress user on their own file, correct it or record a leave on it, and link
+  themselves again. That is R5 (#131): the account link is not theirs to change. The release for R5 closes this.
 - Two managers who change each other's attendance: allowed, and in the Audit Log.
 - A second employee record that is not linked to the person's user.
 - What was changed before this version is not looked for.
