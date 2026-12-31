@@ -36,4 +36,23 @@ final class WholeSaveUseTest extends TestCase
         }
         $this->assertGreaterThan(12, $saves);
     }
+
+    /** Advances and payroll too (3.31.231, docs/tasks/money-atomic.md); behaviour: tests/e2e_money_atomic.py. */
+    public function test_every_save_of_money_goes_through_whole_save(): void
+    {
+        $root = dirname(__DIR__, 2) . '/workforce-one/';
+        $files = array_merge([$root . 'includes/trait-advances.php', $root . 'includes/trait-payroll.php'], (array) glob($root . 'src/Payroll/*.php'));
+        $this->assertGreaterThan(5, count($files));
+        foreach ($files as $f) {
+            $code = (string) file_get_contents((string) $f);
+            foreach (['START TRANSACTION', "'COMMIT'", "'ROLLBACK'"] as $sql) $this->assertStringNotContainsString($sql, $code, (string) $f);
+            // What a write answers is always looked at: none stands by itself on a line, or right after a brace or a semicolon.
+            $this->assertDoesNotMatchRegularExpression('/(?:^|[;{}])\s*\$wpdb->(?:insert|update|delete|replace|query)\(/m', $code, (string) $f);
+        }
+        foreach (['trait-advances.php' => 4, 'trait-payroll.php' => 2] as $f => $n) {
+            $code = (string) file_get_contents($root . 'includes/' . $f);
+            $this->assertSame($n, substr_count($code, '$save->run('), $f);
+            foreach (array_slice(explode('$save->run(', $code), 1) as $i => $part) $this->assertStringContainsString('$save->about(', substr($part, 0, 620), $f . ' save ' . $i);
+        }
+    }
 }

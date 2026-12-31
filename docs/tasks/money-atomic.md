@@ -1,4 +1,6 @@
-# Money is saved whole or not at all (design; advances + payroll = 3.31.228, daily workers = 3.31.229)
+# Money is saved whole or not at all (design; advances + payroll = 3.31.231, daily workers = the release after it)
+
+**Numbers:** this was written before 3.31.228 to 3.31.230 were used for other work. Where the text below says 3.31.228, read **3.31.231**; where it says 3.31.229, read the release of the daily workers. The owner's decisions, what was built and where it differs are in sections 11 and 12.
 
 Architect, read-only, on `claude/leave-atomic` (`37bfbea`, 3.31.227). It comes from reading the code, the leave lab and the CI timings; nothing was run. Paths are under `/home/user/WFplugin/workforce-one/`. ADV = `includes/trait-advances.php`, PAY = `includes/trait-payroll.php`, DW = `includes/trait-daily-workers.php`.
 
@@ -234,3 +236,164 @@ sign-ins was refused, with no warning; a bonus of 500 written while the month wa
 1. **Advances and payroll now, daily workers in the next release right after?** Suggested: yes. Each can then be reviewed properly.
 2. **Damage already on real sites.** For leave you said not to look. Here it can be money never collected or deducted twice. Do we look once, read-only, changing nothing? Suggested: yes, only for money. Three checks: instalments taken by a month that does not exist; an advance not paid that already has instalments; a closed month without all its payslips.
 3. **A month whose data could not be fully read (bug 1): refuse to close it and say "try again"?** Suggested: yes, as a small fix right after 3.31.228, together with bug 2.
+
+## 11. Reopening a month takes back what its corrections carried (owner, 2026-12-31; issue #126)
+
+> When a closed month is reopened, the difference that an attendance correction carried from it to a later month is removed automatically if that later month is still open. If that later month is closed, the reopening is refused, with the reason.
+
+**Why:** a reopened month M is worked out from the corrected attendance again. The adjustment in the later month N would pay or deduct the same difference a second time. Always on, no switch, no schema change, nothing to upgrade.
+
+### 11.1 Finding them: by the reason text, checked against the correction
+
+A row of `ews_pay_adjustments` belongs to M when **all** of these hold:
+1. `reason` is exactly `Attendance correction #<id> for <date> (closed month <M>)`. The SQL `LIKE` only narrows; an anchored regex in PHP decides.
+2. `month` is later than M, and `<date>` is in M.
+3. An **approved** correction with that id has the same `employee_id` and `work_date`.
+
+**No new column.**
+- The present code writes the reason in one place, always in English, and an adjustment can only be added or removed, never edited. So the text is as good as a key.
+- A column would be empty on every old row, so the text match would be needed anyway.
+- `payroll_note` is not the key: its write is not checked and can be missing.
+
+**Look-alikes**
+- HR copied the exact text by hand (after NOT CARRIED): it matches and is removed. That is right, because it is the same difference.
+- Other wording, or an exact text with no matching correction: never removed. It goes on the "check" list (11.4).
+
+**One owner of the text:** new pure class `src/Payroll/CarriedDifference.php`, with no WordPress calls.
+- `reason(int $id, string $date): string`. `cx_payroll_carry()` uses it instead of its own `sprintf`.
+- `match(array $adjustments, array $corrections, string $month): array{remove: list, check: list, months: string[]}`.
+- `months(string $csv): string[]` checks what came back in the redirect.
+
+### 11.2 The order inside `payroll_reopen_locked()` (under the payroll lock)
+
+1. `$save = wholeSave(); $on = $save->connection();`
+2. Inside one `completeRead()->run()`:
+   - the run of M. If there is none, stop here: `not_closed`, through `save_answer()`;
+   - the adjustments: `month > M AND reason LIKE 'Attendance correction #%'`;
+   - the corrections of M, with names (11.6), then `match()`;
+   - the closed months among `months`, with `payroll_closed_months(min, max)`. Inside `completeRead()` a refused read there counts as failed.
+3. **A read failed:** `reopen_save` ("Nothing was changed; try again"), and a `payroll_unread` audit row with the database's words. Its text now says "closed or exported"; it must also fit a reopening.
+4. **Any matched row is in a closed month:** `carried_closed`, through `save_answer()`, with `later=2026-11,2027-01` in the redirect. All or nothing: rows in open months stay too, because a half-done reopening would pay the closed one twice.
+5. `$save->run($work, $kept, $on)`, with `about('payroll', $run_id)`:
+   1. delete the run (must be 1 row, else `not_closed`);
+   2. delete the payslips;
+   3. `advance_release_run()`;
+   4. `DELETE` the matched adjustments by id. `false` is `reopen_save`; fewer rows is fine, they are gone;
+   5. set `payroll_note` to NULL on the corrections of M that have one. `false` is `reopen_save`.
+   
+   `$kept` stays "the run is gone": one row proves all.
+6. After the save, the audit rows, **never an amount**:
+   - `payroll_reopened`, as now;
+   - per removed row, `pay_adjustment_removed` on the employee, in the form of a removal by hand: `<name> 2026-11: bonus — <reason> — 2026-10 was reopened`;
+   - per "check" correction, `pay_adjustment_check` (11.4).
+
+Steps 4 and 5 send no SQL when there is nothing to remove. Every writer of adjustments already takes this lock, so N cannot close and no row can appear between the reads and the save.
+
+**Why the note is cleared:** "carried to 2026-11 +300.00" is no longer true, and a second reopening would warn again.
+
+**Words, `PayRules::ERRORS['carried_closed']`:** "An attendance correction of this month was carried to a later month that is closed. Nothing was changed: reopen the later month first, or the difference is paid or deducted twice." `admin_payroll()` adds "Closed: November 2026." from the checked `later` months.
+
+### 11.3 Afterwards, traced in the code
+
+| Case | Result |
+|---|---|
+| A correction is approved while M is open | Carries nothing: `cx_payroll_net_read()` gives null without a run. The next closing has it. |
+| M is closed again | Closing does not carry. A correction is approved once, so the "once per correction" check has nothing to stop. |
+| The same day is corrected again after that | New id. Only its own difference is carried. |
+| A day corrected twice while M was closed | Two rows, each with its own difference. Both are removed. If either is in a closed month: refused. |
+| N is reopened, M stays closed | M's row says "closed month M", so it stays in N. Only what N carried further is removed. |
+| M→N, N closed | Refused, naming N. Reopen N, then M. If N carried to a closed O, N is refused, naming O: work back from the latest. |
+| Closing again | In any order: M's row is gone, so N is right with or without M closed. |
+
+### 11.4 What the plugin cannot undo: say so
+
+"Check" = a correction of M whose `payroll_note` is not empty but for which no row was removed:
+- **NOT CARRIED:** never saved, or HR added it by hand with other words;
+- **removed by hand:** HR took it out, or replaced it with an amount of their own.
+
+Nothing is removed and the reopening is not refused, because nobody can tell which row it is. The page warns, and the audit row says: `<name>: correction #12 for 2026-10-05. 2026-10 has it in its figures again. If its difference was added by hand to a later month, remove it there.`
+
+### 11.5 Other cases
+
+- **Employee archived:** same rule; the name comes from a LEFT JOIN. No code deletes an employee, only archives.
+- **Corrections or advances switched off:** same rule. The reads must not ask `corrections_enabled()`.
+- **Corrections table missing:** `tableExists()` first; nothing matches, and reopening works as before.
+- **Nothing else carries a difference from a closed month** (grep: the only inserts into `ews_pay_adjustments` are `trait-payroll.php:276` and `trait-corrections.php:627`):
+  - an offline press for a closed month becomes a correction (`trait-offline-mode.php:354`), so this rule covers it;
+  - leave return and schedule change leave a closed month's days as they are;
+  - advance instalments have their own way back (`advance_release_run()`);
+  - HR's manual edit or reset of a day carries nothing.
+
+### 11.6 Where the code lives
+
+`attendance_corrections` belongs to Attendance and is a layered table, so `trait-payroll.php` must not name it.
+
+| File | Change |
+|---|---|
+| `src/Attendance/Data/CorrectionStore.php`, `WordPressCorrectionStore.php` | `clearPayrollNotes(array $ids)`: rows or false. Also in the fake in `tests/unit/CorrectionRequestsTest.php`. |
+| `includes/trait-corrections.php` | Two thin functions without SQL: `cx_payroll_corrections($month)` (the existing `correctionQuery()->export()`, approved only) and `cx_payroll_released(array $ids)`. |
+| `docs/architecture/modules.json` | Both names in attendance `"api"`. Without this, `payroll->attendance` goes from 2 to 4 and `check_modules` fails. |
+| `includes/trait-payroll.php` | `payroll_carried($month)` (the reads and `match()`), the reopening, the page's variables. |
+
+Both baselines stay as they are: corrections 21 references and payroll 8, no new pair. This replaces "`modules.json` does not change" in section 6.
+
+### 11.7 What the page says (`templates/admin/payroll.php`, plain English)
+
+- **After reopening** (the notice at line 62), from `removed`, `check` (numbers) and `later` (checked months) in the redirect:
+  - "The difference of 2 attendance corrections was removed from November 2026: this month has them in its figures again."
+  - "Check 1 more: its difference was not carried automatically, or was changed by hand. If you added it to a later month yourself, remove it there. The Audit Log says which."
+- **Before** (the confirmation, line 138), add: "What its attendance corrections carried to a later open month is taken back."
+
+### 11.8 Tests
+
+**Unit** (`CarriedDifferenceTest`)
+- The literal reason text is pinned, because old rows depend on it.
+- Not removed: another month, employee or date; a pending correction; extra words; no correction; the row in M itself.
+- `months()` refuses anything but `Y-m`. `PayRules` has `carried_closed`.
+
+**E2E** (new `tests/e2e_payroll_carry.py`, next to `e2e_payroll_reads.py` in `ci.yml`). Salary 9,000, divisor 30, so a day is 300; three past months M, N, O, all worked, one absence in M.
+1. M closes at 8,700.00. HR corrects the whole day: N gets a bonus of 300.00 and shows 9,300.00.
+2. Reopen M: the row and the note are gone, N shows 9,000.00, M shows 9,000.00. Close both: **18,000.00 together; before this change 18,300.00**. The Audit Log has the removal and no "300".
+3. The same with a deduction (HR moves a Sign In later).
+4. N closed with the row: M is refused, naming N; run, payslips, row and note are unchanged. Reopen N: M's row is still there. Reopen M: done.
+5. One correction in closed N, another in open O: refused, and O's row is still there.
+6. The day corrected twice: two rows that add up to 300.00, both removed.
+7. A correction approved while M is open: no row. After closing, a new correction of that day carries only its own difference.
+8. HR's bonus "Correction of 5 Oct" stays. The exact text copied by hand is removed. NOT CARRIED and removed-by-hand: the warning, the audit row, nothing deleted.
+9. Employee archived; corrections and advances switched off; no corrections table.
+10. Each of the reads refused in turn: `reopen_save`, nothing changed.
+
+**Fault lab** (`money_atomic_lab.php`)
+- Scenarios: reopen with two carried rows; reopen refused; reopen with only a "check".
+- New rule of money after every try: **a row carried from M exists only while M is closed.**
+
+Rerun `e2e_corrections`, `e2e_money_safety`, `e2e_payroll_close`, `e2e_payroll_reads`, `e2e_advances`, `e2e_attendance_store`.
+
+### 11.9 Questions for the owner
+
+1. **Months that are already open at the update, with a carried row still in a later month.** The rule acts at reopening, which has already happened, so closing them would still pay twice. Do the same step when a month is closed (remove if the later month is open, refuse if it is closed)? Suggested: yes. In normal use it finds nothing.
+2. **Months already closed twice.** Add a fourth check to the read-only look in question 10.2: a carried row whose month was closed **after** the row was made (`closed_at > created_at`) was probably paid or deducted twice. Suggested: yes, a list only, changing nothing.
+
+## 12. What 3.31.231 built, and where it differs from the design
+
+**The owner:** start advances and payroll (31 December 2026), with the rule of section 11. The questions of 10.2 and 11.9 are asked with the delivery; nothing was built for them.
+
+**Already done by 3.31.228** (`payroll-close-reads.md`): the three bugs of section 9; a bonus, a removal and a moved instalment are checked and under the payroll lock; closing reads inside `CompleteRead`.
+
+**Differences**
+- The refused read and the lost connection are two things and both are looked at: `CompleteRead` sees a read that the database refused, `$on` one that was repeated on a new connection. Closing says `unread` for the first and `save` for the second; reopening says `reopen_save` for both.
+- `payroll_close_locked()` says `already_closed` only for a duplicate month; any other refused insert is `save`.
+- `payroll_closed_months()` that cannot read answers "all closed", so that nothing is written into a month nobody could check.
+- An automatic offline press of an earlier month is recorded under the lock of closing, and the month is looked at again there: closed meanwhile, the manager gets it.
+- Section 11.6: `cx_payroll_released($month)` and `clearPayrollNotes($from, $to)` go by the month, not by ids: one statement, and it also clears a note whose row HR had removed.
+- The amount no longer goes to the Audit Log with an approved correction, and Corrections does not say "carried to NOT CARRIED".
+- Asking for an advance releases its lock before the redirect. Until now the connection's end released it.
+
+**The lab** (`tests/money_atomic_lab.php`, on the engine `tests/atomic_lab.php`, which leave uses too): 26 ways of saving, 1,246 tries, none wrong. The same lab on 3.31.229: 272 of 1,180 tries wrong, in all 26. The engine found the same 1,138 wrong tries in the leave code of 3.31.226 before and after it was moved.
+
+**SQL of a normal save** (compared with `LAB_SQL=1`): the same statements in the same order for every save of an advance, a bonus and a salary, and for closing a month. Reopening looks for what was carried (one read; with a corrections table, two more, and one for the closed months when something was found), clears the notes with one update, and sends one `DELETE` for each difference taken back.
+
+**Not done here**
+- `cx_payroll_carry()` still runs after the approval's COMMIT. A connection lost between the two leaves an approved correction whose difference was not carried, with no note. It belongs to the release of the corrections.
+- HyperDB, LudicrousDB and SQLite as in section 8. The payroll rules are ten options: a lost connection is said, not undone.
+

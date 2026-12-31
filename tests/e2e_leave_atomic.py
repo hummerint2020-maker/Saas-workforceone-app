@@ -8,22 +8,15 @@ can send it again, an approver too, and the Audit Log says it once a day.
 Usage: WP_CLI="wp --path=/path/to/wp" python3 tests/e2e_leave_atomic.py <state-dir>
 Needs tests/e2e_setup.php users (admin/admin, emp1/emp1pass) at http://127.0.0.1:8080. The leave data of the site is put back.
 """
-import json, os, re, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from e2e_support import HERE, S, WP, Session, check, d, in_year, php, q, results, wp  # noqa: E402
+from e2e_support import HERE, S, Session, check, d, in_year, php, q, results, wp  # noqa: E402
+from atomic_front import run_lab  # noqa: E402
 
 # ------------------------------------------------------------------ the lab
-with tempfile.TemporaryFile() as out:   # a file, not a pipe: it ends by killing itself
-    subprocess.run(WP + ['eval-file', os.path.join(HERE, 'leave_atomic_lab.php')], stdout=out, stderr=subprocess.DEVNULL, env={**os.environ, 'S': S}, timeout=900)
-    out.seek(0)
-    lines = out.read().decode('utf-8', 'replace').splitlines()
-lab = [json.loads(x) for x in lines if x.startswith('{')]
-check('the lab ran to its end', 'LAB DONE' in lines and len(lab) == 49 and not [x for x in lines if 'LAB ERROR' in x or 'LAB STOPPED' in x], [x[:300] for x in lines if not x.startswith('{')][:4])
-for r in lab:
-    fine = not r['failures'] and r['changed'] and r['starts'] == 1 and not r['ddl'] and r['files'] and r['wp'] is True
-    check('%s: %d tries, all of it or nothing' % (r['name'], r['tries']), fine, {k: r[k] for k in ('failures', 'bad', 'changed', 'starts', 'ddl', 'files', 'wp', 'answer')})
-print('(%d tries)' % sum(r['tries'] for r in lab))
+lab = run_lab('leave_atomic_lab.php', 49, 2900)
+check('every one of them is one transaction', all(r['starts'] == 1 for r in lab), [r['name'] for r in lab if r['starts'] != 1])
 
 # ------------------------------------------------------------------ the holder alone
 T = "$wpdb->query(\"CREATE TABLE IF NOT EXISTS {$p}ews_e2e_whole (a INT) ENGINE=InnoDB\"); $wpdb->query(\"DELETE FROM {$p}ews_e2e_whole\"); $add=function($n)use($wpdb,$p){return $wpdb->query(\"INSERT INTO {$p}ews_e2e_whole VALUES ($n)\");}; $all=function()use($wpdb,$p){return implode(',',$wpdb->get_col(\"SELECT a FROM {$p}ews_e2e_whole ORDER BY a\"));}; $lost=0; $w=new WorkforceOne\\Platform\\Data\\WordPressWholeSave($wpdb,function()use(&$lost){$lost++;}); $wpdb->suppress_errors(true); $kill=function()use(&$wpdb){$k=new mysqli(DB_HOST,DB_USER,DB_PASSWORD,DB_NAME);$k->query('KILL '.mysqli_thread_id($wpdb->dbh));usleep(300000);};"
@@ -38,6 +31,21 @@ check('a read whose connection was lost is not an answer', php(T + "$on=$w->conn
 check('COMMIT done and its answer lost, nobody can be asked: "not saved", and the files are kept', php(T + "add_filter('query',function($s)use($wpdb,$kill){static $x=0;if($s==='COMMIT'&&!$x++){mysqli_query($wpdb->dbh,'COMMIT');$kill();}return $s;}); $r=$w->run(function()use($add){$add(1);return true;},function()use($wpdb){return $wpdb->get_var('SELECT a FROM no_such_table');}); echo json_encode([$r,$w->uncertain(),$all()]);") == '["save",true,"1"]')
 php(T + "register_shutdown_function(function()use($w,$wpdb,$p){update_option('ews_e2e_whole',$w->uncertain()?'kept':'deleted');}); add_filter('query',function($s)use($wpdb,$kill){static $x=0;if($s==='COMMIT'&&!$x++){mysqli_query($wpdb->dbh,'COMMIT');$kill();}if($s==='ROLLBACK')exit;return $s;}); $w->run(function()use($add){$add(1);return true;},function(){return true;});")
 check('the request ends before anyone could look (the database stays down): the files are kept', php("echo get_option('ews_e2e_whole');delete_option('ews_e2e_whole');") == 'kept')
+# one(): a statement that is a save by itself (3.31.231)
+ONE = {
+    'its answer as it is, nothing added': ("$sql=[];add_filter('query',function($s)use(&$sql){$sql[]=substr($s,0,6);return $s;}); $r=$w->one(function()use($add){return $add(1);}); $n=count($sql);", '[1,1,"1",false]', 'json_encode([$r,$n,$all(),$w->lost()])'),
+    '0 rows is an answer, not a failure': ("$r=$w->one(function()use($wpdb,$p){return $wpdb->query(\"DELETE FROM {$p}ews_e2e_whole\");});", '[0,false]', 'json_encode([$r,$w->lost()])'),
+    'refused by the database': ("$r=$w->one(function()use($wpdb){return $wpdb->query('INSERT INTO no_such_table VALUES (1)');},function(){return true;});", '["save","",false,0]', 'json_encode([$r,$all(),$w->lost(),$lost])'),
+    'the connection closed before it: sent again by WordPress': ("$r=$w->one(function()use($add,$kill){$kill();return $add(1);});", '[1,"1"]', 'json_encode([$r,$all()])'),
+    'read on another connection: not sent': ("$on=$w->connection();$kill();$wpdb->get_var('SELECT 1');$r=$w->one(function()use($add){return $add(1);},null,$on);", '["save","",true,1]', 'json_encode([$r,$all(),$w->lost(),$lost])'),
+    'done and its answer lost: looked up': ("$r=$w->one(function()use($add,$wpdb){$add(1);return $wpdb->query('KILL CONNECTION_ID()');},function()use($all){return $all()==='1';});", '[true,"1",false,0]', 'json_encode([$r,$all(),$w->uncertain(),$lost])'),
+    'not done and its answer lost': ("$r=$w->one(function()use($wpdb){return $wpdb->query('KILL CONNECTION_ID()');},function()use($all){return $all()==='1';});", '["save",false,1]', 'json_encode([$r,$w->uncertain(),$lost])'),
+    'nobody can say': ("$r=$w->one(function()use($add,$wpdb){$add(1);return $wpdb->query('KILL CONNECTION_ID()');},function()use($wpdb){return $wpdb->get_var('SELECT a FROM no_such_table');});", '["save",true,1]', 'json_encode([$r,$w->uncertain(),$lost])'),
+    'inside a save: only the statement': ("$r=$w->run(function()use($w,$add){return $w->one(function()use($add){return $add(1);})===1&&$add(2)===1;});", '[true,"1,2"]', 'json_encode([$r,$all()])'),
+}
+for what, (code, want, show) in ONE.items():
+    said = php(T + code + ' echo %s;' % show)
+    check('one statement: ' + what, said == want, said)
 OWN = "$GLOBALS['old']=$wpdb; class E2E_Own extends wpdb { %s } $wpdb=new E2E_Own(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST);$wpdb->set_prefix($p);"
 log = "$sql=[];add_filter('query',function($s)use(&$sql){$sql[]=substr($s,0,6);return $s;});"
 check("a site's own way of connecting is left alone: the same statements, nothing held", php(OWN % 'public function check_connection($b=true){return parent::check_connection($b);}' + T + log + "$h=0;$r=$w->run(function()use($add,$wpdb,&$h){$h=$wpdb->reconnect_retries;return $add(1)===1;}); echo json_encode([$r,$w->connection(),$h,array_slice($sql,-3)]);") == '[true,null,5,["START ","INSERT","COMMIT"]]')
