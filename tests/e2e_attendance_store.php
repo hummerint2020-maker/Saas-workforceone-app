@@ -344,6 +344,8 @@ $rc = $R->insert(['employee_id' => 999, 'recurrence' => 'weekly', 'run_date' => 
 $list = $rq->listWithNames();
 $mine = array_values(array_filter($list, function ($r) use ($ra, $rb, $rc) { return in_array((int) $r->id, [$ra, $rb, $rc], true); }));
 $check(count($mine) === 2 && (int) $mine[0]->id === $rb && (int) $mine[1]->id === $ra && $mine[0]->name === 'Lina Two' && $mine[1]->domain_name === 'omar1', 'rules list: switched-on first, then newest; a rule of an employee that is gone is not listed');
+$own = function (?int $d) use ($rq, $ra, $rb) { return array_map(function ($r) { return (int) $r->id; }, array_values(array_filter($rq->listWithNames($d), function ($r) use ($ra, $rb) { return in_array((int) $r->id, [$ra, $rb], true); }))); };
+$check($own(5) === [$ra] && $own(6) === [$rb] && $rq->listWithNames(0) === [] && property_exists($mine[0], 'wp_user_id'), 'rules list: by department, nobody, and whose they are (3.31.232)');
 $check($R->find($ra)->employee_id === '21' && $R->find(999999) === null, 'AutoRuleStore::find');
 // ---- L5e1 (3.31.140): the correction requests, the correction pages' read model and the day reads of the time logs
 $ct = $prefix . 'ews_attendance_corrections';

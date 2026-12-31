@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.31.232
+### Nobody changes their own attendance or records their own leave (#119; R91, R65, R49; docs/tasks/own-records.md)
+Always on.
+- **Sign In / Out Report:** a manager, a supervisor or an EWS Administrator can no longer add, edit or reset their own day, take a colleague's record, or give theirs to a
+  colleague. Until now they could, and payroll counted it. Their own rows say "Your own record". The rest of their department is as before.
+- **Automatic attendance rules:** nobody gives themselves one, or edits, stops or deletes their own. A rule that somebody made for themselves before this version keeps
+  running: look once at wp-admin → Auto Attendance.
+- **Auto Attendance is the department's:** its rules, its employees and "Auto Sign Out All Signed-In", which signed out the whole company until now. The person's own Sign In
+  is left open: they sign out from the app.
+- **Look at this before updating:** somebody with Manage Auto Attendance and no department (HR with the role EWS Administrator, for example) no longer sees anyone on that
+  page. It says so. Add them to a department, or let a WordPress administrator do it. The Sign In / Out Report has worked this way since 3.31.90.
+- **HR's direct correction and "Record an approved leave"** are refused for oneself. Ask from the app, or somebody else in HR.
+- **A WordPress administrator** may still do all of this for themselves. The Audit Log marks it: "(their own record)".
+
+### Internal
+- `src/Platform/OwnRecord.php`; `time_report_refusal()`; `ManualRecordSite::mayManage()` is now `refusal()`; `AutoAttendanceService::bulkSignOut()` takes the employees it
+  is for; `AutoRuleQuery::listWithNames()` takes a department. No table changes.
+
 ## 3.31.231
 ### Advances and payroll saved whole; a reopened month takes back what it carried (owner, 2026-12-31; docs/tasks/money-atomic.md)
 Always on.

@@ -3,7 +3,7 @@ Tags: attendance, schedule, employees, hr, payroll
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.31.231
+Stable tag: 3.31.232
 License: Proprietary (commercial, see LICENSE.txt)
 
 Workforce management for schedules, attendance, leave, requests, reports and payroll, with an employee app.
@@ -38,6 +38,10 @@ PHP 7.4 or newer. Push notifications need HTTPS and the PHP cURL and OpenSSL ext
 In CHANGELOG.md, in the plugin folder.
 
 == Changelog ==
+
+= 3.31.232 =
+* Nobody changes their own attendance any more: a manager, a supervisor or HR can no longer add, edit or reset their own day in the Sign In / Out Report, give themselves an automatic attendance rule, correct their own attendance directly, or record an approved leave for themselves. Somebody else has to do it. A WordPress administrator still can, and the Audit Log marks it as their own.
+* Auto Attendance is limited to the person's department, as the Sign In / Out Report is: its rules, its employees and the bulk Sign Out. Somebody with this permission and no department no longer sees or signs out anyone there; add them to a department, or let a WordPress administrator do it.
 
 = 3.31.231 =
 * Salary advances and payroll are saved whole or not at all, also when the database connection is lost on the way. Until now an advance could be recorded as paid without all of its instalments, or a month be closed without the instalments its payslips had taken.

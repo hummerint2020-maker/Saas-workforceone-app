@@ -126,10 +126,11 @@ $reset_nonce = wp_create_nonce('ews31_time_reset');
         <td><span style="<?php echo esc_attr($integrity_style[$r['integrity_key']] ?? ''); ?>"><?php echo esc_html($r['integrity']); ?></span><?php if ($r['integrity_reason']): ?><br><small><?php echo esc_html($r['integrity_reason']); ?></small><?php endif; ?></td>
         <td data-ip><?php echo esc_html($r['ip']); ?></td>
         <td><?php echo esc_html($r['source']); ?><?php if ($r['correction_id']): ?><br><small>#<?php echo (int) $r['correction_id']; ?></small><?php endif; ?><?php if ($r['replaced_by']): ?><br><small style="color:#b32d2e"><?php echo esc_html('Replaced by correction #' . $r['replaced_by'] . ' (kept)'); ?></small><?php endif; ?></td>
-        <td>
+        <td><?php if (!empty($r['own'])): ?><small><?php esc_html_e('Your own record', 'workforce-one'); ?></small><?php else: ?>
+
             <a class="button button-small" href="<?php echo esc_url(add_query_arg('edit_time_id', $r['id'], $range_url)); ?>">Edit</a>
             <form method="post" action="<?php echo esc_url($post_url); ?>" data-ews-confirm-key="attendance_reset" style="display:inline"><input type="hidden" name="_wpnonce" value="<?php echo esc_attr($reset_nonce); ?>"><input type="hidden" name="action" value="ews31_time_reset"><input type="hidden" name="employee_id" value="<?php echo (int) $r['employee_id']; ?>"><input type="hidden" name="work_date" value="<?php echo esc_attr($r['work_date']); ?>"><button class="button button-small">Reset Day</button></form>
-        </td>
+        <?php endif; ?></td>
     </tr>
 <?php endif; endforeach; ?>
 <?php if (!$records): ?><tr><td colspan="<?php echo (int) $cols; ?>"><?php echo $search !== '' ? 'No record matches this search.' : 'No records in this period.'; ?></td></tr><?php endif; ?>

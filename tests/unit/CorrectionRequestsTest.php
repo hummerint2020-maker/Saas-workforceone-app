@@ -230,6 +230,16 @@ final class CorrectionRequestsTest extends TestCase
         $this->assertSame(['audit correction_request employee 7 Omar 2026-11-05: change/en', 'mode', 'start 41 7', 'delete 41', 'drop k.png'], array_slice($this->j, -5), 'CX-r kept: audited before the start');
     }
 
+    /** Only a WordPress administrator gets here with their own (3.31.232, docs/tasks/own-records.md): the Audit Log marks it. */
+    public function testAnAdministratorsOwnDirectCorrectionIsMarked(): void
+    {
+        $this->w['facts'] = $this->facts(['source' => 'hr', 'reason' => 'mission']);
+        $emp = $this->emp();
+        $emp->wp_user_id = '5';   // create() acts as user 5
+        $this->create($emp, 'hr');
+        $this->assertSame('audit correction_direct employee 7 Omar (their own record) 2026-11-05: change/en — mission', end($this->j));
+    }
+
     public function testHrIsAppliedAtOnceOrTheRowGoes(): void
     {
         $this->w['facts'] = $this->facts(['source' => 'hr', 'reason' => 'mission']);

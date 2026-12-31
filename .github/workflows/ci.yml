@@ -342,6 +342,8 @@ jobs:
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_organization.py "$S"
       - name: Auto Attendance
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_auto_attendance.py "$S"
+      - name: One's own records (a manager, a supervisor and HR never change their own attendance, rules or leave; Auto Attendance is the department's; an administrator's own is marked)
+        run: WP_CLI="wp --path=$WP" python3 tests/e2e_own_records.py "$S"
       - name: Deactivate and activate again (every scheduled event cleared, also those with arguments; the recurring ones come back)
         run: WP_CLI="wp --path=$WP" python3 tests/e2e_lifecycle.py "$S"
       - name: Employee Polls

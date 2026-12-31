@@ -706,6 +706,7 @@ trait EWS_Corrections_Trait {
             'limit'=>__('You have used all your corrections for this month.','workforce-one'),
             'note'=>__('Write why you reject it: the employee will see it.','workforce-one'),
             'own'=>__('You cannot decide your own request.','workforce-one'),
+            'own_direct'=>__('You cannot correct your own attendance here. Ask for the correction from the app, or ask someone else in HR.','workforce-one'),
             'access'=>__('You cannot decide this request.','workforce-one'),
             'done'=>__('This request was already decided.','workforce-one'),
             'stale'=>__('The day changed since this request was made, so it cannot be applied. Reject it, or ask HR to correct the day.','workforce-one'),
@@ -1076,6 +1077,8 @@ trait EWS_Corrections_Trait {
         $emp=$eid>0?$this->people_employee($eid):null;
         set_transient('ews_cx_direct_'.get_current_user_id(),$in+['employee_ref'=>$ref],300);
         if(!$emp){wp_safe_redirect($this->cx_admin_url(['tab'=>'direct','cx_error'=>'employee']));exit;}
+        // Applied at once, so never on oneself (3.31.232, docs/tasks/own-records.md): a request from the app is decided by somebody else.
+        if(!current_user_can('manage_options') && \WorkforceOne\Platform\OwnRecord::is((int)$emp->wp_user_id,(int)get_current_user_id())){wp_safe_redirect($this->cx_admin_url(['tab'=>'direct','cx_error'=>'own_direct']));exit;}
         $r=$this->cx_create($emp,$in,'hr');
         if(isset($r['error'])){wp_safe_redirect($this->cx_admin_url(['tab'=>'direct','cx_error'=>$r['error']]));exit;}
         delete_transient('ews_cx_direct_'.get_current_user_id());

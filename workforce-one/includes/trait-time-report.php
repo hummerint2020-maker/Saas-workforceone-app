@@ -3,6 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 use WorkforceOne\Attendance\Data\TimeReportFilter;
 use WorkforceOne\Attendance\ManualRecordRules;
+use WorkforceOne\Platform\OwnRecord;
 use WorkforceOne\Support\Csv;
 
 /**
@@ -43,6 +44,26 @@ trait EWS_Time_Report_Trait {
         return (bool)$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE id=%d AND department_id=%d",$this->employees,(int)$employee_id,$dept));
     }
 
+    /**
+     * Why the current user may not change this employee's attendance (3.31.232, docs/tasks/own-records.md): '' (they may), own (their own record) or scope (not in
+     * their department). Only a WordPress administrator changes their own. Whether they may see it is time_report_may_manage()'s.
+     */
+    private function time_report_refusal($employee_id){
+        if(current_user_can('manage_options'))return $employee_id?'':'scope';
+        $e=$employee_id?$this->people_employee((int)$employee_id):null;   // archived ones too; one that could not be read is refused
+        if($e && OwnRecord::is((int)$e->wp_user_id,(int)get_current_user_id()))return 'own';
+        return $e && $this->time_report_may_manage((int)$employee_id)?'':'scope';
+    }
+
+    /** What the Audit Log adds when a WordPress administrator works on their own record (nobody else can). */
+    private function own_record_mark($employee_id){
+        return current_user_can('manage_options')?OwnRecord::mark((int)$this->people_user_id((int)$employee_id),(int)get_current_user_id()):'';
+    }
+
+    private function time_report_error($code){
+        return $code==='own'?__('You cannot change your own attendance, or give yourself an automatic rule. Someone else who manages attendance has to do it.','workforce-one'):ManualRecordRules::errorMessage($code);
+    }
+
     public function admin_time_report(){
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         if(!$this->can('ews_manage_time'))wp_die('Access denied');
@@ -68,7 +89,7 @@ trait EWS_Time_Report_Trait {
         $attempt_rows=$ids['attempt']?$report->attemptRows($ids['attempt']):[];
         $edit_id=absint($_GET['edit_time_id']??0);
         $edit=$edit_id?$this->services()->timeLogStore()->find($edit_id):null;
-        if($edit && !$this->time_report_may_manage((int)$edit->employee_id))$edit=null;
+        if($edit && $this->time_report_refusal((int)$edit->employee_id)!=='')$edit=null;
         $integrity_labels=['verified'=>'Verified','unreliable'=>'Unreliable','suspicious'=>'Suspicious','not_evaluated'=>'Not evaluated'];
         $radius_by_employee=[];
         $records=[];
@@ -76,11 +97,12 @@ trait EWS_Time_Report_Trait {
         $page_eids=array_map(function($r){return (int)$r->employee_id;},array_values($rows));
         $this->shift_prime_people($page_eids);   // the shift history too (3.31.126)
         $this->ews_v321_employee_locations_prime($page_eids);   // each record's Work Location radius (3.31.126)
+        $own=function($r)use($scope){return $scope!==null && OwnRecord::is((int)$r->wp_user_id,(int)get_current_user_id());};   // no buttons on one's own rows (3.31.232)
         foreach($page_ids as $x){
             if($x->kind==='attempt'){
                 $a=$attempt_rows[(int)$x->id]??null;
                 if(!$a)continue;
-                $records[]=$this->evidence_row($a)+['record_url'=>in_array($a->result,['refused','not_reached'],true)&&$a->event_type!=='face'?$this->evidence_record_url($a,$range_url):''];
+                $records[]=$this->evidence_row($a)+['record_url'=>in_array($a->result,['refused','not_reached'],true)&&$a->event_type!=='face'&&!$own($a)?$this->evidence_record_url($a,$range_url):''];
                 continue;
             }
             $r=$rows[(int)$x->id]??null;
@@ -90,7 +112,7 @@ trait EWS_Time_Report_Trait {
             $integrity=$r->integrity_status?:'not_evaluated';
             $records[]=[
                 'kind'=>'log',
-                'id'=>(int)$r->id,'employee_id'=>$eid,'work_date'=>$r->work_date,'name'=>(string)$r->name,'domain'=>(string)$r->domain_name,
+                'id'=>(int)$r->id,'employee_id'=>$eid,'own'=>$own($r),'work_date'=>$r->work_date,'name'=>(string)$r->name,'domain'=>(string)$r->domain_name,
                 'scheduled'=>(string)$r->scheduled_status,'event'=>$this->time_event_label($r->event_type),
                 'status'=>$r->event_type==='sign_in'?$this->sign_in_classification($r->event_at,(int)$r->employee_id):($r->event_type==='late_sign_in'?'Late Arrival':'—'),
                 'time'=>date_i18n('Y-m-d h:i A',strtotime($r->event_at)),
@@ -123,7 +145,7 @@ trait EWS_Time_Report_Trait {
             $pre_type=in_array($_GET['prefill_type']??'',['sign_in','sign_out'],true)?sanitize_key($_GET['prefill_type']):'sign_in';
             $pre_date=$this->valid_date(sanitize_text_field(wp_unslash($_GET['prefill_date']??'')))?sanitize_text_field(wp_unslash($_GET['prefill_date'])):$start;
             $pre_at=sanitize_text_field(wp_unslash($_GET['prefill_at']??''));$pre_at=preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/',$pre_at)?str_replace('T',' ',$pre_at):$pre_date.' 09:00';
-            if($pre_emp && !$this->time_report_may_manage($pre_emp))$pre_emp=0;
+            if($pre_emp && $this->time_report_refusal($pre_emp)!=='')$pre_emp=0;
             $form=[
                 'id'=>$edit?(int)$edit->id:0,'employee_id'=>$edit?(int)$edit->employee_id:$pre_emp,
                 'work_date'=>$edit?$edit->work_date:$pre_date,'event_type'=>$edit?$edit->event_type:$pre_type,
@@ -138,7 +160,7 @@ trait EWS_Time_Report_Trait {
             'event_types'=>ManualRecordRules::EVENT_TYPES,
             'saved'=>'saved'===sanitize_key(wp_unslash($_GET['time_notice']??'')),
             'reset'=>isset($_GET['time_reset'])?[absint($_GET['time_reset']),absint($_GET['break_reset']??0)]:null,
-            'error'=>$error!==''?ManualRecordRules::errorMessage($error):null,
+            'error'=>$error!==''?$this->time_report_error($error):null,
             'page_url'=>admin_url('admin.php?page=ews31-time-report'),
             'post_url'=>admin_url('admin-post.php'),
             'csv_url'=>wp_nonce_url(add_query_arg(['action'=>'ews31_time_csv','start'=>$start,'end'=>$end],admin_url('admin-post.php')),'ews31_time_csv'),
@@ -174,8 +196,8 @@ trait EWS_Time_Report_Trait {
         $employee_id=absint($_POST['employee_id']??0);
         $date=sanitize_text_field(wp_unslash($_POST['work_date']??''));
         if(!$employee_id||!$this->valid_date($date))$this->time_report_redirect(['time_error'=>'invalid']);
-        if(!$this->time_report_may_manage($employee_id))$this->time_report_redirect(['start'=>$date,'end'=>$date,'time_error'=>'scope']);
-        [$deleted,$break_deleted]=$this->services()->manualRecords()->reset($employee_id,$date);
+        if(($no=$this->time_report_refusal($employee_id))!=='')$this->time_report_redirect(['start'=>$date,'end'=>$date,'time_error'=>$no]);
+        [$deleted,$break_deleted]=$this->services()->manualRecords()->reset($employee_id,$date,$this->own_record_mark($employee_id));
         $this->achievement_best_forget($employee_id,$date);
         $this->time_report_redirect(['start'=>$date,'end'=>$date,'time_reset'=>$deleted,'break_reset'=>$break_deleted]);
     }

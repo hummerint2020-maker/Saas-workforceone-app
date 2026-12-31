@@ -4,6 +4,7 @@ namespace WorkforceOne\Attendance;
 use WorkforceOne\Attendance\Data\BreakStore;
 use WorkforceOne\Attendance\Data\TimeLogStore;
 use WorkforceOne\Platform\AuditLog;
+use WorkforceOne\Platform\OwnRecord;
 use WorkforceOne\Platform\People;
 use WorkforceOne\Schedule\ScheduleDayService;
 
@@ -51,8 +52,10 @@ final class ManualRecordService
     {
         $existing = $id ? $this->logs->idEmployee($id) : null;
         if ($id && !$existing) return ['error' => 'not_found', 'id' => $id];
-        // Both the record's employee and the chosen one must be in the manager's department (3.31.90).
-        if (($existing && !$this->manual->mayManage((int) $existing->employee_id)) || ($employeeId && !$this->manual->mayManage($employeeId))) return ['error' => 'scope', 'id' => $id];
+        // Both the record's employee and the chosen one must be in the manager's department (3.31.90), and neither themselves (3.31.232).
+        $no = $existing ? $this->manual->refusal((int) $existing->employee_id) : '';
+        if ($no === '' && $employeeId) $no = $this->manual->refusal($employeeId);
+        if ($no !== '') return ['error' => $no, 'id' => $id];
         // A new record needs an active employee; an existing record may belong to an archived one.
         $emp = $employeeId ? ($id ? $this->site->employee($employeeId) : $this->people->activeEmployee($employeeId)) : null;
         $facts = ['type' => $type, 'date_valid' => $dateValid, 'work_date' => $workDate, 'event_at' => $eventAt, 'employee_found' => (bool) $emp];
@@ -70,18 +73,19 @@ final class ManualRecordService
         [$siteLat, $siteLng, $radius] = $this->manual->workSite($employeeId);
         [$locationStatus, $distance] = LocationAssessment::geofence($lat, $lng, $siteLat, $siteLng, $radius);
         $sch = $this->days->day($employeeId, $workDate);
+        $name = $emp->name . OwnRecord::mark((int) $emp->wp_user_id, $actorId);   // only a WordPress administrator gets here with their own
         $data = ['employee_id' => $employeeId, 'work_date' => $workDate, 'event_type' => $type, 'event_at' => $eventAt, 'scheduled_status' => $sch ? $sch->status : 'Not Scheduled', 'latitude' => $lat, 'longitude' => $lng, 'accuracy' => $acc, 'location_status' => $locationStatus, 'distance_meters' => $distance];
         if ($id) {
             $ok = $this->logs->update($id, $data);
             $action = 'time_manual_edit';
-            $detail = 'Admin edited ' . $label . ' for ' . $emp->name . ' on ' . $workDate;
+            $detail = 'Admin edited ' . $label . ' for ' . $name . ' on ' . $workDate . $this->movedFromOwn((int) $existing->employee_id, $employeeId, $actorId);
         } else {
             $data['user_id'] = $emp->wp_user_id ? (int) $emp->wp_user_id : $actorId;
             $data['source'] = 'admin';
             $ok = $this->logs->insert($data) > 0;
             $id = $this->logs->lastInsertId();   // after a failed insert this is the previous insert's id (AT-h)
             $action = 'time_manual_add';
-            $detail = 'Admin added ' . $label . ' for ' . $emp->name . ' on ' . $workDate;
+            $detail = 'Admin added ' . $label . ' for ' . $name . ' on ' . $workDate;
         }
         if (!$ok) {
             $this->audit->record($action . '_failed', 'time_log', $id, $this->logs->lastError() ?: 'Database error');
@@ -91,18 +95,26 @@ final class ManualRecordService
         return ['error' => null, 'id' => $id];
     }
 
+    /** An administrator gave a record of their own to somebody else. */
+    private function movedFromOwn(int $from, int $to, int $actorId): string
+    {
+        $was = $from !== $to ? $this->site->employee($from) : null;
+        return $was && OwnRecord::is((int) $was->wp_user_id, $actorId) ? ' / moved from' . OwnRecord::MARK : '';
+    }
+
     /**
      * Reset Day: deletes the employee's rows and breaks on a day, and the cron events of those breaks.
+     * @param string $mark what the Audit Log adds when it is an administrator's own day (OwnRecord)
      * @return array{0:int,1:int} the time-log rows and the break rows deleted
      */
-    public function reset(int $employeeId, string $date): array
+    public function reset(int $employeeId, string $date, string $mark = ''): array
     {
         $deleted = $this->logs->deleteDay($employeeId, $date);
         // Breaks belong to the attendance day too: clear them (and their pending reminders).
         $this->site->ensureBreakTable();
         foreach ($this->breaks->idsOn($employeeId, $date) as $breakId) $this->site->clearBreakEvents((int) $breakId);
         $breakDeleted = $this->breaks->deleteDay($employeeId, $date);
-        $this->audit->record('time_reset', 'time_log', $employeeId, 'Reset attendance and break records for ' . $date . ' (time_logs=' . $deleted . ', breaks=' . $breakDeleted . ')');
+        $this->audit->record('time_reset', 'time_log', $employeeId, 'Reset attendance and break records for ' . $date . ' (time_logs=' . $deleted . ', breaks=' . $breakDeleted . ')' . $mark);
         return [$deleted, $breakDeleted];
     }
 }

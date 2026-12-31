@@ -440,7 +440,7 @@ trait EWS_Services_Trait {
             new class($call) implements ManualRecordSite {
                 private $call;
                 public function __construct(callable $call){ $this->call=$call; }
-                public function mayManage(int $employeeId): bool { return (bool)($this->call)('time_report_may_manage',$employeeId); }
+                public function refusal(int $employeeId): string { return (string)($this->call)('time_report_refusal',$employeeId); }
                 public function workingHours(int $employeeId,string $date): array { return (array)($this->call)('working_hours',$employeeId,$date); }
                 public function workSite(int $employeeId): array { return (array)($this->call)('time_report_site',$employeeId); }
             },

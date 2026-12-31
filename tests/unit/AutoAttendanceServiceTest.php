@@ -136,7 +136,7 @@ final class AutoAttendanceServiceTest extends TestCase
         $this->w->attendanceOff[8] = true;
         $this->w->logs->add(2, 8, self::DAY, 'sign_in', self::DAY . ' 08:00:00', ['user_id' => '0', 'scheduled_status' => 'Office']);
         $r = $this->svc()->bulkSignOut(self::DAY, self::DAY . ' 17:00:00');
-        $this->assertSame(['signed_out' => 1, 'skipped' => 1, 'failed' => 0], $r);
+        $this->assertSame(['signed_out' => 1, 'skipped' => 1, 'failed' => 0, 'own' => 0], $r);
         $this->assertContains('clearBreakEvents 1', $this->w->log);
         $this->assertContains('lock 7 2', $this->w->log);
         $this->assertSame('Completed', $this->w->breaks->rows[0]->status);
@@ -162,8 +162,45 @@ final class AutoAttendanceServiceTest extends TestCase
         $this->w->logs->add(1, 7, self::DAY, 'sign_in', self::DAY . ' 08:00:00', ['user_id' => '70', 'scheduled_status' => 'Office']);
         $this->w->logs->failAuto = true;
         $r = $this->svc()->bulkSignOut(self::DAY, self::DAY . ' 17:00:00');
-        $this->assertSame(['signed_out' => 0, 'skipped' => 0, 'failed' => 1], $r);
+        $this->assertSame(['signed_out' => 0, 'skipped' => 0, 'failed' => 1, 'own' => 0], $r);
         $this->assertSame(['lock 7 2', 'unlock 7'], array_values(array_filter($this->w->log, function ($l) { return strpos($l, 'lock') !== false; })));
+    }
+
+    /** A manager signs out their department, never themselves (3.31.232, docs/tasks/own-records.md). */
+    public function testBulkSignOutOfAManagerIsTheirDepartmentWithoutThemselves(): void
+    {
+        $this->w->employee(7, 'Omar', 70);
+        $this->w->employee(8, 'Manager', 80);
+        $this->w->employee(9, 'Elsewhere', 90);
+        foreach ([7, 8, 9] as $e) $this->w->logs->add($e, $e, self::DAY, 'sign_in', self::DAY . ' 08:00:00', ['user_id' => '80', 'scheduled_status' => 'Office']);
+        $r = $this->svc()->bulkSignOut(self::DAY, self::DAY . ' 17:00:00', [7, 8], 80);
+        $this->assertSame(['signed_out' => 1, 'skipped' => 0, 'failed' => 0, 'own' => 1], $r);
+        $out = array_values(array_filter($this->w->logs->rows, function ($x) { return $x->event_type === 'sign_out'; }));
+        $this->assertSame([7], array_map(function ($x) { return (int) $x->employee_id; }, $out));
+        $last = end($this->w->audits);
+        $this->assertSame("Date=2026-10-30 / signed_out=1 / skipped=0 / failed=0 / the manager's department only / own Sign In left open", $last[3]);
+    }
+
+    public function testBulkSignOutDoesNotSignOutSomebodyWhoCouldNotBeRead(): void
+    {
+        $this->w->logs->add(1, 55, self::DAY, 'sign_in', self::DAY . ' 08:00:00', ['user_id' => '0', 'scheduled_status' => 'Office']);
+        $this->assertSame(['signed_out' => 0, 'skipped' => 0, 'failed' => 1, 'own' => 0], $this->svc()->bulkSignOut(self::DAY, self::DAY . ' 17:00:00', [55], 80));
+    }
+
+    public function testAnAdministratorsOwnIsSignedOutAndMarked(): void
+    {
+        $this->w->employee(7, 'Omar', 70);
+        $this->w->logs->add(1, 7, self::DAY, 'sign_in', self::DAY . ' 08:00:00', ['user_id' => '70', 'scheduled_status' => 'Office']);
+        $this->assertSame(1, $this->svc()->bulkSignOut(self::DAY, self::DAY . ' 17:00:00', null, 70)['signed_out']);
+        $this->assertStringEndsWith('/ bulk=1 (their own record)', $this->w->audits[0][3]);
+    }
+
+    public function testToggleAndDeleteCarryTheMark(): void
+    {
+        $id = $this->w->rules->add(7, 'weekly', null, '09:00', null);
+        $this->svc()->toggleRule($id, ' (their own record)');
+        $this->svc()->deleteRule($id, ' (their own record)');
+        $this->assertSame(['Enabled=no (their own record)', 'Rule deleted (their own record)'], array_map(function ($a) { return $a[3]; }, $this->w->audits));
     }
 
     public function testSavingARuleInsertsOrUpdatesAndAuditsOnlyAfterAGoodWrite(): void

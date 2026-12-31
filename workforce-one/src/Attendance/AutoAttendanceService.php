@@ -6,6 +6,7 @@ use WorkforceOne\Attendance\Data\BreakStore;
 use WorkforceOne\Attendance\Data\TimeLogStore;
 use WorkforceOne\Platform\AuditLog;
 use WorkforceOne\Platform\Clock;
+use WorkforceOne\Platform\OwnRecord;
 use WorkforceOne\Platform\People;
 use WorkforceOne\Schedule\ScheduleDayService;
 
@@ -179,15 +180,24 @@ final class AutoAttendanceService
 
     /**
      * Signs out everyone still signed in on $date, one employee at a time under their lock, and closes an open break.
-     * @return array{signed_out:int,skipped:int,failed:int}
+     * @param list<int>|null $only the employees the person manages (3.31.232); null = everyone (a WordPress administrator)
+     * @return array{signed_out:int,skipped:int,failed:int,own:int} own = the person's own Sign In, left open (never with null)
      */
-    public function bulkSignOut(string $date, string $now): array
+    public function bulkSignOut(string $date, string $now, ?array $only = null, int $actorId = 0): array
     {
+        $mine = $only === null ? null : array_flip($only);
+        $own = 0;
         $signedOut = 0;
         $skipped = 0;
         $failed = 0;
         $closed = [];
         foreach ($this->logs->openSignInsOn($date) as $row) {
+            if ($mine !== null) {
+                if (!isset($mine[(int) $row->employee_id])) continue;
+                $who = $this->site->employee((int) $row->employee_id);
+                if (!$who) { $failed++; continue; }   // whose it is could not be read
+                if (OwnRecord::is((int) $who->wp_user_id, $actorId)) { $own++; continue; }
+            }
             $signIn = $this->logs->byId((int) $row->sign_in_id);
             if (!$signIn) { $failed++; continue; }
             if (!$this->site->attendanceEnabled((int) $signIn->employee_id)) { $skipped++; continue; }
@@ -219,7 +229,7 @@ final class AutoAttendanceService
                 $closed[] = $eid;
                 $emp = $this->site->employee((int) $signIn->employee_id);
                 $name = $emp ? $emp->name : ('Employee #' . (int) $signIn->employee_id);
-                $this->audit->record('auto_sign_out', 'time_log', $newId, $name . ' / ' . $signIn->scheduled_status . ' / ' . $now . ' / source=Auto / bulk=1');
+                $this->audit->record('auto_sign_out', 'time_log', $newId, $name . ' / ' . $signIn->scheduled_status . ' / ' . $now . ' / source=Auto / bulk=1' . OwnRecord::mark((int) ($emp->wp_user_id ?? 0), $actorId));
                 // If an employee is still on an open break, close it at the bulk sign-out time so the break state cannot remain open after attendance is closed.
                 if ($this->site->breakEnabled()) {
                     $open = $this->breaks->openOn((int) $signIn->employee_id, $date);
@@ -236,9 +246,9 @@ final class AutoAttendanceService
                 if ($locked) $this->lock->unlock($eid);
             }
         }
-        $this->audit->record('auto_sign_out_bulk', 'time_log', 0, 'Date=' . $date . ' / signed_out=' . $signedOut . ' / skipped=' . $skipped . ' / failed=' . $failed);
+        $this->audit->record('auto_sign_out_bulk', 'time_log', 0, 'Date=' . $date . ' / signed_out=' . $signedOut . ' / skipped=' . $skipped . ' / failed=' . $failed . ($mine !== null ? " / the manager's department only" : '') . ($own ? ' / own Sign In left open' : ''));
         if ($closed) $this->site->dayClosed($closed, $date);
-        return ['signed_out' => $signedOut, 'skipped' => $skipped, 'failed' => $failed];
+        return ['signed_out' => $signedOut, 'skipped' => $skipped, 'failed' => $failed, 'own' => $own];
     }
 
     /**
@@ -264,18 +274,18 @@ final class AutoAttendanceService
     }
 
     /** Flips a rule on or off. Null when there is no such rule. The audit row does not look at whether the write worked (AT-y). */
-    public function toggleRule(int $id): ?int
+    public function toggleRule(int $id, string $mark = ''): ?int
     {
         $row = $this->rules->enabledOf($id);
         if (!$row) return null;
         $new = empty($row->enabled) ? 1 : 0;
         $this->rules->setEnabled($id, $new, $this->clock->now());
-        $this->audit->record('auto_attendance_rule_toggle', 'auto_attendance_rule', $id, 'Enabled=' . ($new ? 'yes' : 'no'));
+        $this->audit->record('auto_attendance_rule_toggle', 'auto_attendance_rule', $id, 'Enabled=' . ($new ? 'yes' : 'no') . $mark);
         return $new;
     }
 
-    public function deleteRule(int $id): void
+    public function deleteRule(int $id, string $mark = ''): void
     {
-        if ($this->rules->remove($id)) $this->audit->record('auto_attendance_rule_delete', 'auto_attendance_rule', $id, 'Rule deleted');
+        if ($this->rules->remove($id)) $this->audit->record('auto_attendance_rule_delete', 'auto_attendance_rule', $id, 'Rule deleted' . $mark);
     }
 }
