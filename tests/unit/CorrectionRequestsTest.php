@@ -67,11 +67,12 @@ final class CorrectionRequestsTest extends TestCase
             public function delete(int $id): void { $this->t->j[] = 'delete ' . $id; }
             public function ownOpen(int $id, int $employeeId): bool { $this->t->j[] = 'ownOpen ' . $id . ' ' . $employeeId; return $this->t->w['own']; }
             public function withdraw(int $id, int $employeeId, int $userId, string $now) { $this->t->j[] = 'withdraw ' . $id . ' ' . $employeeId . ' ' . $userId . ' ' . $now; return $this->t->w['withdraw']; }
+            public function clearPayrollNotes(string $from, string $to) { return 0; }
         };
         $query = new class($t) implements CorrectionQuery {
             private $t;
             public function __construct($t) { $this->t = $t; }
-            public function get(int $id): ?object { $this->t->j[] = 'get ' . $id; return (object) ['id' => $id]; }
+            public function get(int $id): ?object { $this->t->j[] = 'get ' . $id; return (object) ['id' => $id, 'status' => $this->t->w['now'] ?? 'pending']; }
             public function toDecideByApprover(int $userId): array { return []; }
             public function toDecideOpen(): array { return []; }
             public function toDecideHr(): array { return []; }
@@ -126,7 +127,7 @@ final class CorrectionRequestsTest extends TestCase
             private $t;
             public function __construct($t) { $this->t = $t; }
             public function afterManager(int $requestId): string { $this->t->j[] = 'afterManager ' . $requestId; return $this->t->w['after']; }
-            public function finalizeDirect(int $requestId, string $reason): string { $this->t->j[] = 'finalize ' . $requestId . ' ' . $reason; return $this->t->w['finalize']; }
+            public function finalizeDirect(int $requestId, string $reason, string $date): string { $this->t->j[] = 'finalize ' . $requestId . ' ' . $reason; return $this->t->w['finalize']; }
         };
         $tx = new class($t) implements Transaction {
             private $t;
@@ -242,6 +243,16 @@ final class CorrectionRequestsTest extends TestCase
         $this->assertSame(['audit correction_request employee 7 Omar 2026-11-05: change/en', 'mode', 'start 41 7', 'delete 41', 'drop k.png'], array_slice($this->j, -5), 'CX-r kept: audited before the start');
     }
 
+    /** Only a WordPress administrator gets here with their own (3.31.232, docs/tasks/own-records.md): the Audit Log marks it. */
+    public function testAnAdministratorsOwnDirectCorrectionIsMarked(): void
+    {
+        $this->w['facts'] = $this->facts(['source' => 'hr', 'reason' => 'mission']);
+        $emp = $this->emp();
+        $emp->wp_user_id = '5';   // create() acts as user 5
+        $this->create($emp, 'hr');
+        $this->assertSame('audit correction_direct employee 7 Omar (their own record) 2026-11-05: change/en — mission', end($this->j));
+    }
+
     public function testHrIsAppliedAtOnceOrTheRowGoes(): void
     {
         $this->w['facts'] = $this->facts(['source' => 'hr', 'reason' => 'mission']);
@@ -254,6 +265,14 @@ final class CorrectionRequestsTest extends TestCase
         $this->w['save'] = ['k.png', 'a.png', ''];
         $this->assertSame(['error' => 'stale'], $this->create('default', 'hr'));
         $this->assertSame(['finalize 41 mission', 'delete 41', 'drop k.png'], array_slice($this->j, -3));
+        $this->j = [];
+        $this->w['finalize'] = 'done';
+        $this->assertSame(['error' => 'done'], $this->create('default', 'hr'));
+        $this->assertSame(['finalize 41 mission', 'get 41', 'delete 41', 'drop k.png'], array_slice($this->j, -4), 'not applied and still waiting: nobody was told of it, so it goes');
+        $this->j = [];
+        $this->w['now'] = 'approved';
+        $this->assertSame(['error' => 'done'], $this->create('default', 'hr'));
+        $this->assertSame(['finalize 41 mission', 'get 41'], array_slice($this->j, -2), 'decided by someone else while it waited: the row and its photo stay');
     }
 
     public function testWithdraw(): void

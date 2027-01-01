@@ -36,6 +36,8 @@ final class RecordsWorld
     public $breaksOn = true;
     /** @var array<int,bool> the employees the current user may manage (empty = all) */
     public $scope = [];
+    /** @var array<int,bool> the employees that are the current user themselves */
+    public $own = [];
     /** @var list<string> everything the lock, the site and the audit were asked, in order */
     public $log = [];
     /** @var list<array{0:string,1:string,2:int,3:string}> */
@@ -141,7 +143,12 @@ final class RecordsWorld
         return new class($w) implements ManualRecordSite {
             private $w;
             public function __construct($w) { $this->w = $w; }
-            public function mayManage(int $employeeId): bool { $this->w->log[] = "mayManage $employeeId"; return !$this->w->scope || !empty($this->w->scope[$employeeId]); }
+            public function refusal(int $employeeId): string
+            {
+                $this->w->log[] = "refusal $employeeId";
+                if (!empty($this->w->own[$employeeId])) return 'own';
+                return !$this->w->scope || !empty($this->w->scope[$employeeId]) ? '' : 'scope';
+            }
             public function workingHours(int $employeeId, string $date): array { return ['start' => '09:00', 'end' => '17:00']; }
             public function workSite(int $employeeId): array { return [30.0444, 31.2357, 200.0]; }
         };

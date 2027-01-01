@@ -251,7 +251,7 @@ $run('man_edit_correction_row', function () use ($man, $c, $D0, $t) { return $ma
 $faulty('man_fault_insert', '/^INSERT INTO\s+`?' . preg_quote($p, '/') . 'ews_time_logs/i', function () use ($man, $mf, $E, $t) { return $man($mf(['employee_id' => $E('r2'), 'event_at' => $t('09:05')])); });
 $faulty('man_fault_update', '/^UPDATE\s+`?' . preg_quote($p, '/') . 'ews_time_logs/i', function () use ($man, $mf, $inId, $t) { return $man($mf(['time_id' => $inId, 'event_at' => $t('08:40')])); });
 $as((int) $c['atru_mgr']);
-$run('man_mgr_in_scope', function () use ($man, $mf, $E, $t) { return $man($mf(['employee_id' => $E('mgr'), 'event_at' => $t('09:10')])); });
+$run('man_mgr_in_scope', function () use ($man, $mf, $E, $t) { return $man($mf(['employee_id' => $E('r2'), 'event_at' => $t('09:10')])); });   // a colleague: their own is refused since 3.31.232
 $run('man_mgr_other_department', function () use ($man, $mf, $E) { return $man($mf(['employee_id' => $E('other')])); });
 $otherRow = $log($E('other'), 'sign_in', $D0, $D0 . ' 09:20:00');
 $run('man_mgr_edit_other_departments_row', function () use ($man, $mf, $otherRow, $E) { return $man($mf(['time_id' => $otherRow, 'employee_id' => $E('mgr')])); });

@@ -17365,6 +17365,46 @@ msgstr[5] "أقرب %d يوم متاح:"
 msgid "the days are closed for leave now"
 msgstr "الأيام مقفولة للإجازات الآن"
 
+msgid "A payroll month is being closed or reopened. Try again in a moment."
+msgstr "يجري إغلاق شهر رواتب أو إعادة فتحه. حاول مرة أخرى بعد قليل."
+
+msgid "Your access has ended"
+msgstr "انتهت صلاحية دخولك"
+
+msgid "Your employee record is no longer active. If this is a mistake, ask HR."
+msgstr "ملفك الوظيفي لم يعد نشطًا. إذا كان هذا خطأً، فتواصل مع الموارد البشرية."
+
+msgid "Your employee record is no longer active, so this page is closed. If this is a mistake, ask HR."
+msgstr "ملفك الوظيفي لم يعد نشطًا، لذلك أُغلقت هذه الصفحة. إذا كان هذا خطأً، فتواصل مع الموارد البشرية."
+
+msgid "Some of this site's records are missing."
+msgstr "بعض سجلات هذا الموقع مفقودة."
+
+#. translators: 1: date and time, 2: names of database tables
+msgid "These tables were not in the database on %1$s and were made again, empty: %2$s. Restore them from a backup before you close a payroll month."
+msgstr "هذه الجداول لم تكن موجودة في قاعدة البيانات بتاريخ %1$s، وأُنشئت من جديد فارغة: %2$s. استعِدها من نسخة احتياطية قبل إغلاق أي شهر رواتب."
+
+msgid "You cannot change your own attendance, or give yourself an automatic rule. Someone else who manages attendance has to do it."
+msgstr "لا يمكنك تغيير حضورك بنفسك أو إضافة قاعدة حضور تلقائي لنفسك. يجب أن يقوم بذلك شخص آخر مسؤول عن الحضور."
+
+msgid "You cannot correct your own attendance here. Ask for the correction from the app, or ask someone else in HR."
+msgstr "لا يمكنك تصحيح حضورك بنفسك من هنا. اطلب التصحيح من التطبيق، أو اطلبه من شخص آخر في الموارد البشرية."
+
+msgid "You cannot record a leave for yourself. Ask for it from the app, or ask someone else in HR to record it."
+msgstr "لا يمكنك تسجيل إجازة لنفسك. اطلبها من التطبيق، أو اطلب من شخص آخر في الموارد البشرية تسجيلها."
+
+msgid "You are not in a department, so there is nobody here for you to manage. Ask an administrator to add you to one."
+msgstr "أنت غير مضاف إلى قسم، لذلك لا يوجد هنا موظفون تديرهم. اطلب من مسؤول النظام إضافتك إلى قسم."
+
+msgid "Your own record"
+msgstr "سجلك أنت"
+
+msgid "Your own Sign In was left open: sign out from the app."
+msgstr "تسجيل حضورك أنت ما زال مفتوحًا: سجّل انصرافك من التطبيق."
+
+msgid "Auto Sign Out everyone in your department who has signed in today and has not signed out yet?"
+msgstr "هل تريد تسجيل الانصراف تلقائيًا لكل من سجّل حضوره اليوم في قسمك ولم يسجّل انصرافه بعد؟"
+
 msgid "This site did not accept these changes, so they were not saved: %s. Anything else you changed was saved. The table shows what each role has now. Ask the person who runs your site to make them."
 msgstr "لم يقبل الموقع هذه التغييرات، فلم تُحفظ: %s. أي شيء آخر غيّرته حُفظ. يعرض الجدول ما يملكه كل دور الآن. اطلب من المسؤول عن موقعك أن يجريها."
 

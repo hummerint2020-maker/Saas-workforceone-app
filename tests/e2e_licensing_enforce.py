@@ -413,6 +413,16 @@ for who, a in ((emp, 'ews_leave_days'), (emp, 'ews_vacation_request_create'), (a
 st, page, _ = adm.req('/wp-admin/admin.php?page=ews31-leaves&tab=limits')
 check('...limited: the limits and closed days open to read', st == 200 and 'ews-ll' in page, st)
 php(LL_BACK)
+# Someone who left before the update to 3.32.9: their account closes in limited mode too, with the daily job.
+GONE = "require_once ABSPATH.'wp-admin/includes/user.php';$u=get_user_by('login','lic_gone');if($u)wp_delete_user($u->ID);$wpdb->query(\"DELETE FROM {$p}ews_employees WHERE domain_name='lic.gone'\");"
+atexit.register(lambda: php(GONE))
+php(GONE + "$id=wp_create_user('lic_gone','lic-gone-pass-1','lic.gone@example.com');(new WP_User($id))->set_role('ews_manager');"
+    "$wpdb->insert($p.'ews_employees',['name'=>'Lic Gone','domain_name'=>'lic.gone','email'=>'lic.gone@example.com','wp_user_id'=>$id,'active'=>0,'attendance_enabled'=>1]);")
+php("do_action('ews_privacy_cleanup');")
+got = js("$u=get_user_by('login','lic_gone');echo wp_json_encode([user_can($u,'ews_manage_employees'),array_values($u->roles)]);")
+gone = Session('lic_gone', 'lic-gone-pass-1')
+check('...limited: an archived manager opens nothing', got == [False, ['ews_manager']] and gone.req('/wp-admin/admin.php?page=ews31-employees')[0] == 403 and 'Your access has ended' in gone.req('/app/')[1], got)
+php(GONE)
 php("delete_option('ews_announce_drafts_paused'); do_action('ews_privacy_cleanup');")
 check('...limited: no draft is deleted, and the week starts again after it', js("echo (int)get_option('ews_announce_drafts_paused');") > 0 or not js("echo wp_json_encode((bool)$wpdb->get_var(\"SHOW TABLES LIKE '{$wpdb->prefix}ews_announcements'\"));"))
 php("delete_option('ews_announce_drafts_paused');")

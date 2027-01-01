@@ -40,7 +40,7 @@ let loads = 0;   // a new query string each time: a link that changes only the #
   const browser = await chromium.launch();
   const errors = [];
   const watch = p => { p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/gravatar|ERR_TUNNEL|ERR_PROXY|Failed to load resource/.test(m.text())) errors.push(m.text()); }); };
-  const login = async (ctx, user, pass) => { const p = await ctx.newPage(); watch(p); await p.goto(B + '/wp-login.php'); await p.fill('#user_login', user); await p.fill('#user_pass', pass); await p.click('#wp-submit'); await p.waitForLoadState(); return p; };
+  const login = async (ctx, user, pass) => { const p = await ctx.newPage(); watch(p); await p.goto(B + '/wp-login.php'); await p.fill('#user_login', user); await p.fill('#user_pass', pass); await Promise.all([p.waitForNavigation({ waitUntil: 'commit' }), p.click('#wp-submit')]); await p.waitForLoadState(); return p; };
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const p = await login(ctx, 'admin', 'admin');

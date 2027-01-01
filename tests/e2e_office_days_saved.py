@@ -81,6 +81,8 @@ def main():
             out[re.search(r'<b>(.*?)</b>', m.group(0)).group(1)] = t
         return out
 
+    # On a period's last day the page says "Last day today"; a kept copy says "Last day", since it is read on other days.
+    kept = lambda people: {name: t.replace('Last day today', 'Last day') for name, t in people.items()}
     kpis = lambda p: re.findall(r'<dd>(.*?)</dd>', p)
     note = lambda p: ' | '.join(re.sub(r'<[^>]+>', '', x) for x in re.findall(r'<p class="wfo-od-note[^"]*" role="(?:status|alert)">.*?</p>', p))
     count = lambda t='results': int(q("SELECT COUNT(*) n FROM {p}ews_office_day_%s" % t)[0]['n'])
@@ -145,7 +147,7 @@ def main():
     check('saved: it opens the copy', r.get('od_saved') and r.get('od_done') == 'saved' and count() == 1 and count('result_people') == len(rows(p)), r)
     a = int(r['od_saved'])
     c = page(adm, od_saved=a, od_show='all', od_done='saved')
-    shown, summary = rows(p), kpis(p)
+    shown, summary = kept(rows(p)), kpis(p)
     check('the copy is what was on the screen', rows(c) == shown and kpis(c) == summary, [rows(c).get('Od Ann'), shown.get('Od Ann')])
     check('...with its name as typed, who and when, the rule, and no form to run', 'December &quot;review&quot; &amp; Co' in c and 'Saved by you on' in c and '2 days a week' in c and 'A fixed copy' in c and 'wfo-od-form' not in c and 'The result is saved' in note(c))
     check('...in the audit log', any(str(a) in map(str, x.values()) and 'December' in x['details'] for x in q("SELECT * FROM {p}ews_audit_log WHERE action='office_days_saved'")))
@@ -154,7 +156,7 @@ def main():
     check('...under the same name: saved', post(adm, {**f, 'od_name': 'December "review" & Co'}).get('od_done') == 'saved' and count() == 1)
     php("""$wpdb->query("DELETE FROM {$p}ews_time_logs WHERE employee_id=%d");$wpdb->update($p.'ews_employees',['name'=>'Od Changed'],['id'=>%d]);$wpdb->query("DELETE FROM {$p}ews_schedule WHERE employee_id=%d");$wpdb->query("UPDATE {$p}ews_teams SET name='Od Renamed' WHERE name='Od One'");""" % (ids['ann'], ids['ann'], ids['cat']))
     c = page(adm, od_saved=a, od_show='all')
-    check('the attendance, a name, a plan and a team changed: the copy is the same, a new run is not', rows(c) == shown and kpis(c) == summary and rows(page(adm, **RUN)) != shown)
+    check('the attendance, a name, a plan and a team changed: the copy is the same, a new run is not', rows(c) == shown and kpis(c) == summary and kept(rows(page(adm, **RUN))) != shown)
     check('its Excel has the numbers of that day and its name', 'Od Ann' in (x := excel(adm, xurl(c))) and 'December' in x and 'Od Changed' not in x, x[:300])
     check('the filters keep the copy', 'od_saved=%d' % a in c and rows(page(adm, od_saved=a, od_show='over')).keys() <= shown.keys() and 'wfo-od-copy' in page(adm, od_saved=a, od_show='over'))
 

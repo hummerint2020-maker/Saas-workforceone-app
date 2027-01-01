@@ -21,7 +21,8 @@ trait EWS_Journey_Leave_Trait {
         $this->ews_with_lock('journey_tables',function(){
             wp_cache_delete('alloptions','options');
             if((int)$this->option('ews_journey_made')>=self::$journey_tables)return;
-            if($this->journey_store()->ensureSchema())update_option('ews_journey_made',self::$journey_tables,true);
+            $lost=self::lost_tables();
+            if($this->journey_store()->ensureSchema()){update_option('ews_journey_made',self::$journey_tables,true);self::lost_tables_remade($lost);}
             else set_transient('ews_journey_tables_wait',1,10*MINUTE_IN_SECONDS);
         },null,0);
     }

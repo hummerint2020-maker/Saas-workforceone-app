@@ -19,7 +19,22 @@ final class SchemaCheck
         'ews_early_leave_requests', 'ews_face_profiles', 'ews_push_subscriptions', 'ews_pay_rates', 'ews_payroll_runs',
         'ews_payslips', 'ews_pay_adjustments', 'ews_attendance_corrections', 'ews_employee_branches', 'ews_signin_attempts',
         'ews_hr_letters', 'ews_schedule_change_requests', 'ews_schedule_change_days',
+        'ews_company_calendar', 'ews_leave_schedule_snapshots', 'ews_employee_shift_periods', 'ews_shift_versions', 'ews_salary_advances', 'ews_advance_instalments',
     ];
+
+    /**
+     * What pay is worked out from (3.31.231, docs/tasks/money-atomic.md §13). The update makes these on every site, whatever is switched on, so one that is not there is
+     * gone, with what was in it: no month is closed without it.
+     */
+    public const MONEY = [
+        'ews_employees', 'ews_schedule', 'ews_time_logs', 'ews_break_sessions', 'ews_overtime_requests', 'ews_company_calendar', 'ews_early_leave_requests',
+        'ews_leave_requests', 'ews_leave_schedule_snapshots', 'ews_leave_types', 'ews_pay_rates', 'ews_pay_adjustments', 'ews_payroll_runs', 'ews_payslips',
+        'ews_attendance_corrections', 'ews_employee_shift_periods', 'ews_shift_versions', 'ews_salary_advances', 'ews_advance_instalments',
+    ];
+    /** The version whose update made the last of them: a site whose database is at least that had them all. */
+    public const MONEY_SINCE = '3.31.109';
+    /** Made with their feature, and read for pay only once its option says that they were. */
+    public const MONEY_MADE = ['ews_journeys'];
 
     /** Columns added to a table after it was first created. */
     public const COLUMNS = [

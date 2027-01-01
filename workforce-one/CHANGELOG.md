@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.32.9
+### The main version's 3.31.228 to 3.31.232 (owner, 2027-01-01: move the five to the SaaS version; docs/tasks/sync-3.32.0.md)
+Always on, all five. Their entries are below.
+- **Look at this after the update:** an employee archived earlier, or made inactive, no longer opens anything with their old login. Someone who left on paper and still
+  works with the company needs to be made active again.
+- **On a site we host, the Company Admin counts as the administrator.** They keep their access when they are archived, and may correct their own attendance or record
+  their own leave; the Audit Log says so. Everybody else in the company: neither.
+- **In limited mode** archiving, advances, payroll, corrections and leave wait, as before, and a payroll month's Excel file still downloads. Accounts of people who
+  left are closed in every mode.
+- An invitation link that outlived its employee (made inactive and unlinked in one save) opens nothing any more: known since 3.31.200 (SaaS).
+
 ## 3.32.8
 ### The main version's 3.31.226 and 3.31.227 (owner, 2026-12-30: move them to the SaaS version; docs/tasks/sync-3.32.0.md)
 Leave limits and closed days (off by default), and a leave saved whole or not at all (always on). Their entries are below.
@@ -204,6 +215,96 @@ Off unless `WFO_HQ_URL` is set in wp-config.php. Without it nothing is registere
   site shows the answer as not verified.
 - Tests: `tests/unit/LicensingTokenTest.php` (including a licence made by HQ's own code, `tests/fixtures/licence-v1-vector.json`),
   `tests/unit/LicensingClientTest.php`, `tests/unit/LicensingViewTest.php`, `tests/e2e_licensing.py` (the page and the button too) with a fake HQ (`tests/e2e_licensing_mu.php`).
+
+## 3.31.232
+### Nobody changes their own attendance or records their own leave (#119; R91, R65, R49; docs/tasks/own-records.md)
+Always on.
+- **Sign In / Out Report:** a manager, a supervisor or an EWS Administrator can no longer add, edit or reset their own day, take a colleague's record, or give theirs to a
+  colleague. Until now they could, and payroll counted it. Their own rows say "Your own record". The rest of their department is as before.
+- **Automatic attendance rules:** nobody gives themselves one, or edits, stops or deletes their own. A rule that somebody made for themselves before this version keeps
+  running: look once at wp-admin → Auto Attendance.
+- **Auto Attendance is the department's:** its rules, its employees and "Auto Sign Out All Signed-In", which signed out the whole company until now. The person's own Sign In
+  is left open: they sign out from the app.
+- **Look at this before updating:** somebody with Manage Auto Attendance and no department (HR with the role EWS Administrator, for example) no longer sees anyone on that
+  page. It says so. Add them to a department, or let a WordPress administrator do it. The Sign In / Out Report has worked this way since 3.31.90.
+- **HR's direct correction and "Record an approved leave"** are refused for oneself. Ask from the app, or somebody else in HR.
+- **A WordPress administrator** may still do all of this for themselves. The Audit Log marks it: "(their own record)".
+
+### Internal
+- `src/Platform/OwnRecord.php`; `time_report_refusal()`; `ManualRecordSite::mayManage()` is now `refusal()`; `AutoAttendanceService::bulkSignOut()` takes the employees it
+  is for; `AutoRuleQuery::listWithNames()` takes a department. No table changes.
+
+## 3.31.231
+### Advances and payroll saved whole; a reopened month takes back what it carried (owner, 2026-12-31; docs/tasks/money-atomic.md)
+Always on.
+- **Every save of money is all of it or nothing**, as leave since 3.31.227: asking for an advance, a decision, a withdrawal, recording it as paid, closing a month and reopening one. When the database connection is lost on the way, WordPress connects again and goes on outside the transaction; until now half of it could stay: an advance Approved with no approval, instalments of an advance that was still waiting to be paid (paid again, and both sets taken from the salary), a month open while its instalments were marked as taken.
+- **A save that is one statement** (a bonus, a salary, a moved instalment, and removing them) is never sent a second time by itself, is looked up when its answer was lost, and is no longer called saved when the database refused it.
+- **Reopening a month (owner, 31 December 2026):** what its attendance corrections carried to a later month is removed from there, as the reopened month has the corrected day in its own figures. If one of those months is closed, nothing is reopened and the page names it. What was typed by hand stays, and the page and the Audit Log say what to look at.
+- A read that the database refuses is no longer an answer in Advances ("already decided", "no open advance"), and closed payroll months that could not be read no longer count as open: a schedule change or a return from leave then says "could not be saved" and changes nothing.
+- An offline press of an earlier month waits for that month to finish closing; if it closed, the manager gets it.
+- **A table that is gone:** when one of the tables behind pay is missing from the database (a backup restored in part), no month is closed, reopened or exported, no advance is asked for, and the Audit Log names the table. Until now it looked like "nothing recorded". If an update makes such a table again, empty, administrators are told and Payroll says it above the months it concerns.
+- **The payroll rules** are saved together or not at all, and a month that was waiting to close uses the new ones.
+- **The limit of moves of an advance's instalments** counts every move (one instalment moved again and again counted once), and holds also when two people press at the same moment. The same button pressed twice moves it once.
+- "Move to the end" of an instalment, pressed on the Payroll page, says there whether it moved.
+- The Audit Log no longer has the amount that an approved correction carried. Corrections no longer says "carried to NOT CARRIED".
+- Nothing to run after the update, no new table, no switch.
+
+## 3.31.230
+### An archived employee's account opens nothing (#118; docs/tasks/archived-access.md)
+Always on.
+- **Archived or made Inactive**, an employee's WordPress user opens nothing of Workforce One any more, from their next click: no wp-admin page, no action, no export.
+  Until now only the mobile app was closed; a manager who had left kept the whole of their role in wp-admin and in the app in a browser. The app now says "Your access
+  has ended" and offers Log out.
+- **Access given by name** ends too: the Finance user's Advances page, and deciding a request that waits for them. While the HR or Finance user of Approval Workflows
+  is archived, new requests go to the next level or to the administrators, and whoever may pay (or manages HR letters) is told instead, as when none is chosen.
+- **People archived before this version** are closed too, as the first pages are opened after the update.
+- **Made active again**, or linked to a new employee record, the role they had works again. The role itself is never taken from the user.
+- **Unlinking the WordPress user** of someone inactive does not open it again.
+- **Someone who left but still works with you** and needs their old login: make them active again. Or, with no employee record: clear the WordPress user on the archived
+  record, then in WordPress → Users give them a role other than the one they have (or "No role", save, and the same role again).
+- **Never archived with an open account.** The account is closed first; when the database refuses that, the employee is not archived and HR is told.
+- **Notifications** are no longer sent to someone who left: not in the app, not to their phone, not by WhatsApp, also when they go to everyone with a permission.
+- **The Audit Log** has a line of its own with the role: "access ended: EWS Manager", "access back: EWS Manager".
+- **Left alone:** a WordPress administrator (the Audit Log says "access kept"), a manager who never had an employee record, and what WordPress itself and other plugins
+  let the person do.
+
+### Internal
+- `src/People/AccountAccess.php`; `account_closed()`, `access_mark()`, `closed_account_caps()` (`user_has_cap`) and `closed_account_gate()` in
+  `includes/trait-permissions.php`. A mark beside the user's roles (the capability `ews_access_ended`), read with them. Nothing more is read while nobody on the
+  site is marked. No table changes; the people
+  archived before are marked once (`ews_access_marked`), and checked daily.
+
+## 3.31.229
+### An update leaves the leave types alone (owner, 2026-12-30; issue #120)
+Always on.
+- **Leave types are the administrator's.** Each update that touched the database added a new, active "Annual Leave" with 21 days when no type had exactly that name (a
+  company that had renamed it to Arabic got a second one, and everybody 21 days more), and turned "Deduct balance" of "General Leave" off again. Now an update adds no
+  type and changes none.
+- **A new install** still starts with Annual Leave: active, 21 days, deducted. So does a site with no leave type at all.
+- **What earlier updates changed is not put back,** because the plugin cannot know which of it was meant. Look once at wp-admin → Leaves → Leave Types: an "Annual Leave"
+  beside your own (untick Active; it is not added again), and "Deduct balance" of "General Leave".
+- **After ticking "Deduct balance" again,** check the balances of that type: a leave approved while it was off was not counted as used, days of a request sent before an
+  update and decided after it may still show as pending, and cancelling a leave approved while it was off can give back days that were never taken.
+
+### Internal
+- `ensure_leave_schema()`: the first type is added only to an empty table, and not when the table could not be read. No upgrade.
+
+## 3.31.228
+### A month is closed on complete figures only (owner, 2026-12-30; docs/tasks/payroll-close-reads.md)
+Always on. Nothing changes when the database answers.
+- **Closing a month** is refused when some of its records could not be read: sign-ins, schedule, leave, salaries, bonuses, instalments or the payroll rules. Until now such a
+  read looked like "nobody signed in", and the month closed with wrong payslips and no warning. Now nothing is closed, the page says to try again, and the Audit Log has
+  the database's answer (`payroll_unread`).
+- **The page of a month** says so above its figures and does not offer to close it. **The Excel export** is refused.
+- **A bonus or a deduction** added or removed while the month is being closed waits for it, and is told that the month is closed. Until now it said "added" and was on no
+  payslip. One that the database refuses is no longer called saved.
+- **An attendance correction** approved while its month is being closed was in no payslip and was not carried. Now it is in one or the other. No wrong difference is carried to
+  the next month when the pay could not be read, and a note that says NOT CARRIED says why. One that was withdrawn or rejected while its approval waited stays so.
+- **Settings** that could not be read are no longer taken for never saved, with their defaults used, in the whole plugin (WordPress 6.4+).
+- **An advance instalment** that a payslip has just taken can no longer be moved to a later month.
+
+### Internal
+- `src/Platform/Data/CompleteRead.php`. The payroll lock is also taken by adjustments, the carry of a correction and moving an instalment. No upgrade.
 
 ## 3.31.227
 ### A leave is saved whole or not at all (owner, 2026-12-29; docs/tasks/leave-atomic.md)

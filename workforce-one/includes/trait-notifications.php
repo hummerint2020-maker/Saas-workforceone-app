@@ -138,7 +138,7 @@ trait EWS_Notifications_Trait {
      */
     private function notify($user_id,$category,$title,$message,array $opt=[]){
         $user_id=absint($user_id);
-        if(!$user_id)return 0;
+        if(!$user_id || !$this->still_here([$user_id]))return 0;   // nobody, or someone who left (3.31.230)
         $category=sanitize_key($category);
         $entity=sanitize_key($opt['entity']??$category);
         $type=sanitize_key($opt['type']??$category);
@@ -227,10 +227,11 @@ trait EWS_Notifications_Trait {
     public function push_deliver($batch,$key=''){
         // Every device of every person in the batch goes out together (push_send_many, 3.31.71).
         $jobs=[];
+        $here=$this->still_here(array_map(function($p){return is_array($p)?(int)($p['user_id']??0):0;},is_array($batch)?$batch:[]));   // archived since it was queued (3.31.230)
         // Everyone's devices in one query (3.31.126: it was one query per person).
-        $devices=$this->push_devices_by_user(array_map(function($p){return is_array($p)?(int)($p['user_id']??0):0;},is_array($batch)?$batch:[]));
+        $devices=$this->push_devices_by_user($here);
         foreach(is_array($batch)?$batch:[] as $i=>$p){
-            if(!is_array($p)||empty($p['user_id']))continue;
+            if(!is_array($p)||empty($p['user_id'])||!in_array((int)$p['user_id'],$here,true))continue;
             foreach($this->push_jobs_for_user((int)$p['user_id'],(string)($p['title']??''),(string)($p['message']??''),(string)($p['category']??''),(int)($p['entity_id']??0),(string)($p['url']??''),$devices) as $device_id=>$job)$jobs[$i.':'.$device_id]=$job;
         }
         $results=[];

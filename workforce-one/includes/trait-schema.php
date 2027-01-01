@@ -231,14 +231,11 @@ trait EWS_Schema_Trait {
                 if(!in_array($col,$snap_cols,true))$wpdb->query("ALTER TABLE {$snap} ADD COLUMN `{$col}` {$def}");
                 // phpcs:enable PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             }
-            // Legacy compatibility: General Leave is informational/non-deducting by default.
-            // Admin can still change this through Leave Type configuration.
-            $general_id=$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE LOWER(name)='general leave' LIMIT 1",$types));
-            if($general_id){
-                $wpdb->update($types,['deduct_balance'=>0],['id'=>(int)$general_id],['%d'],['%d']);
-            }
-            $default=$wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE name='Annual Leave' LIMIT 1",$types));
-            if(!$default)$wpdb->insert($types,['name'=>'Annual Leave','active'=>1,'deduct_balance'=>1,'annual_entitlement'=>21],['%s','%d','%d','%f']);
+            // A new install starts with one leave type. Once there are types they are the administrator's: an upgrade adds none and
+            // changes none, whatever they are called (3.31.229; until then every upgrade added a missing "Annual Leave" and turned off
+            // "Deduct balance" of "General Leave"). A count that could not be read is not taken for "none".
+            $count=$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i",$types));
+            if($count!==null && (int)$count===0)$wpdb->insert($types,['name'=>'Annual Leave','active'=>1,'deduct_balance'=>1,'annual_entitlement'=>21],['%s','%d','%d','%f']);
         }
         private function ensure_vacation_schema(){
         if($this->ews_schema_is_current())return;
@@ -420,8 +417,67 @@ private function ensure_break_schema(){
             },'busy',max(0,(int)apply_filters('ews_schema_lock_wait',10)));
         }
 
+        /**
+         * Before tables are made: the ones pay is worked out from that this site had and that are gone (3.31.231, docs/tasks/money-atomic.md §13). Whatever makes them again
+         * makes them empty, and then nothing would show that a month's figures are not complete any more. So they are written down here, and lost_tables_remade()
+         * says afterwards which were made; also when the request that made them never got that far. One query.
+         * @return list<string>|null the ones not there now, without the prefix; null on a new site
+         */
+        private static function lost_tables(){
+            global $wpdb;
+            $had=(string)get_option('ews_schema_version','');
+            if($had===''){   // a new site, or somebody who has no backup has them made again on purpose: nothing is said of them
+                $note=(array)get_option('ews_tables_remade',[]);
+                if(isset($note['lost'])){unset($note['lost']);if($note)update_option('ews_tables_remade',$note,false);else delete_option('ews_tables_remade');}
+                return null;
+            }
+            if(version_compare($had,\WorkforceOne\Support\SchemaCheck::MONEY_SINCE,'<'))return null;
+            $there=self::tables_there();
+            if($there===null)return null;   // not read: nobody knows
+            $all=\WorkforceOne\Support\SchemaCheck::MONEY;
+            if(get_option('ews_journey_made'))$all=array_merge($all,\WorkforceOne\Support\SchemaCheck::MONEY_MADE);
+            $note=(array)get_option('ews_tables_remade',[]);$before=array_map('strval',(array)($note['lost']??[]));
+            $gone=array_values(array_diff($all,$there));
+            $lost=array_values(array_unique(array_merge($before,$gone)));
+            if($lost!==$before)update_option('ews_tables_remade',array_merge($note,['lost'=>$lost]),false);
+            return $gone;
+        }
+
+        /** @return list<string>|null this site's tables without the prefix; null: not read */
+        private static function tables_there(){
+            global $wpdb;$wpdb->last_error='';
+            $there=array_map(function($t)use($wpdb){return strtolower(substr((string)$t,strlen($wpdb->prefix)));},(array)$wpdb->get_col($wpdb->prepare("SHOW TABLES LIKE %s",$wpdb->esc_like($wpdb->prefix.'ews_').'%')));
+            return $wpdb->last_error===''?$there:null;
+        }
+
+        /**
+         * After it: the ones that are there now were made again, and that is said once. One noted by an earlier request that is there and has rows was restored; one that is
+         * still not there stays noted, as lost. @param list<string>|null $gone lost_tables()
+         */
+        private static function lost_tables_remade(?array $gone){
+            global $wpdb;
+            $note=(array)get_option('ews_tables_remade',[]);$lost=array_map('strval',(array)($note['lost']??[]));
+            $there=$gone!==null&&$lost?self::tables_there():null;
+            if($there===null)return;
+            $made=[];
+            foreach(array_intersect($lost,$there) as $t){
+                // Those that get rows as they are made cannot be told from restored ones: a warning too many is the safe side.
+                if(in_array($t,$gone,true) || in_array($t,['ews_leave_types','ews_shift_versions','ews_employee_shift_periods'],true)){$made[]=$t;continue;}
+                $row=$wpdb->get_var($wpdb->prepare("SELECT 1 FROM %i LIMIT 1",$wpdb->prefix.$t));
+                if($wpdb->last_error!=='')return;   // not read: looked at again the next time tables are made
+                if($row===null)$made[]=$t;
+            }
+            $note['lost']=array_values(array_diff($lost,$there));
+            if($made)$note=['at'=>current_time('mysql'),'tables'=>array_values(array_unique(array_merge((array)($note['tables']??[]),$made)))]+$note;
+            if(!$note['lost'])unset($note['lost']);
+            if($note)update_option('ews_tables_remade',$note,false);else delete_option('ews_tables_remade');
+            if($made)$wpdb->insert($wpdb->prefix.'ews_audit_log',['user_id'=>get_current_user_id(),'action'=>'tables_remade','entity'=>'settings','entity_id'=>0,'created_at'=>current_time('mysql'),
+                'details'=>'Tables of this site\'s records were missing from the database and were made again, empty: '.implode(', ',$made).'. What was in them is not there. Restore them from a backup before a payroll month is closed. Once that is done, deleting the option ews_tables_remade ends the warning.']);
+        }
+
         /** maybe_upgrade_schema()'s work, run by the request that holds the 'schema' lock. */
         private function upgrade_schema_locked($target){
+            $lost=self::lost_tables();
             // The base tables come from activate(). If this runs before activation has
             // created them (e.g. WP-CLI loads the plugin before the activation hook), create
             // them now; otherwise the column upgrades below would be skipped yet marked done.
@@ -453,6 +509,7 @@ private function ensure_break_schema(){
             if(get_option('ews_presence_verification',null)===null)update_option('ews_presence_verification',false,false);
             if(method_exists($this,'ensure_presence_schema'))$step('ensure_presence_schema',function(){$this->ensure_presence_schema();});
             $this->repair_stale_location_integrity();
+            self::lost_tables_remade($lost);
             // And what the steps were for is there: the core tables and the columns added to them later.
             foreach(\WorkforceOne\Support\SchemaCheck::missing($this->ews_schema_tables(),$this->ews_schema_columns()) as $m)$failed[]='missing '.$m;
             foreach($this->ews_step_errors as $m)$failed[]=$m;
@@ -505,6 +562,11 @@ private function ensure_break_schema(){
             if(!current_user_can('manage_options'))return;
             $page=sanitize_key($_GET['page']??''); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which page is open
             if(strpos($page,'ews31')!==0)return;
+            $r=get_option('ews_tables_remade');
+            if(is_array($r) && !empty($r['tables']) && strtotime((string)($r['at']??''))>strtotime(current_time('mysql'))-60*DAY_IN_SECONDS){
+                echo '<div class="notice notice-error" data-tables-remade><p><strong>'.esc_html__('Some of this site\'s records are missing.','workforce-one').'</strong> '
+                    .esc_html(sprintf(/* translators: 1: date and time, 2: names of database tables */__('These tables were not in the database on %1$s and were made again, empty: %2$s. Restore them from a backup before you close a payroll month.','workforce-one'),(string)$r['at'],implode(', ',(array)$r['tables']))).'</p></div>';
+            }
             $f=get_option('ews_schema_failed');
             if(!is_array($f) || empty($f['errors']))return;
             echo '<div class="notice notice-error" data-schema-failed><p><strong>'.esc_html__('The Workforce One database update did not finish.','workforce-one').'</strong> '

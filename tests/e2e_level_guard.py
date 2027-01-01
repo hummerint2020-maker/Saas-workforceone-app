@@ -282,7 +282,8 @@ check('Corrections page: the form sends its level and its stage', f is not None 
 send(mona, f, 'approve')
 qs = send(mona, f, 'approve')
 check('...sent twice: "moved", level 2 still waits', qs.get('cx_error') == 'moved' and engine('attendance_correction', C1) == AT2 and cx_status(C1) == 'pending', (qs, engine('attendance_correction', C1)))
-f = form(adm, '/wp-admin/admin.php?page=ews31-corrections&status=pending', action='ews_correction_decide', correction_id=C1)
+f = form(adm, '/wp-admin/admin.php?page=ews31-corrections&status=pending&month=' + D1[:7], action='ews_correction_decide', correction_id=C1)
+# (the list shows one month, this one unless asked: on the 1st, yesterday's request is in last month's)
 check('...the wp-admin Corrections form sends the level too', f is not None and f.get('approval_step') == hub('correction', C1).get('approval_step'), f)
 
 # The HR stage: a manager-level page sent again after the last level must not become HR's approval.

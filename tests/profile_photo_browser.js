@@ -21,7 +21,7 @@ const B = 'http://127.0.0.1:8080';
   const errors = [];
   page.on('pageerror', e => { if (/Transition was aborted because of invalid state/.test(e.message)) return; if (!/\/wp-admin\//.test(page.url())) errors.push(page.url() + ' :: ' + e.message); });
   await page.goto(B + '/wp-login.php');
-  await page.fill('#user_login', 'emp1'); await page.fill('#user_pass', 'emp1pass'); await page.click('#wp-submit');
+  await page.fill('#user_login', 'emp1'); await page.fill('#user_pass', 'emp1pass'); await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click('#wp-submit')]);
   await page.waitForLoadState('load');
 
   // A picture drawn in the page, as a phone camera would give it.

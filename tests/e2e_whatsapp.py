@@ -304,6 +304,18 @@ check('a refused key: sending stops for the whole site; both notifications wait,
       and any(w['reason'] == 'gw_paused' for w in waiting), (health, waiting))
 php("$wpdb->query(\"UPDATE {$p}ews_wa_outbox SET status='expired' WHERE status='queued'\"); $h=get_option('ews_whatsapp_health'); $h['stop_until']=0; update_option('ews_whatsapp_health',$h,false);")
 
+# Archived while a message waits (quiet hours, tomorrow): it is not sent to them, and a new one is not queued (3.31.230).
+notify('correction')
+n = len(posts())
+waits = outbox("status='queued'")
+php("$wpdb->update($p.'ews_employees',['active'=>0],['wp_user_id'=>%d]);$r=new ReflectionMethod('EWS_Manager_V31_1','access_mark');$r->setAccessible(true);$r->invoke(new EWS_Manager_V31_1(),%d,true);" % (UID, UID))
+notify('correction')
+more = outbox("status='queued'")
+tick()
+check('archived while a message waits: it is not sent, and no new one is queued', len(waits) == 1 and more == waits and len(posts()) == n and outbox("status='queued'") == []
+      and outbox('id=%d' % int(waits[0]['id']))[0]['status'] == 'failed', (waits, more, outbox("id>=%d" % int(waits[0]['id'] if waits else 0))))
+php("$wpdb->update($p.'ews_employees',['active'=>1],['wp_user_id'=>%d]);(new WP_User(%d))->remove_cap('ews_access_ended');" % (UID, UID))
+
 # ------------------------------------------------------------------ the WhatsApp log
 features(whatsapp_enabled=1, wa_alert_failed_daily='1')
 setopt('ews_e2e_wa_send_queue', [{'status': 422, 'body': '{"message":"bad"}'}])

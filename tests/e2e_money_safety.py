@@ -126,6 +126,7 @@ check('...and the Audit Log tells HR to add it by hand', len(q("SELECT id FROM {
 
 # ---------------------------------------------------------------- Sign In / Out Report: the manager's department only
 DAY = d(-1)
+php("$wpdb->query(\"DELETE FROM {$p}ews_time_logs WHERE work_date='%s'\");" % DAY)   # on the 1st, yesterday is in last month, whose every day was seeded above with both events
 for k in ('stay', 'other'):
     php("$wpdb->insert($p.'ews_time_logs',['employee_id'=>%d,'user_id'=>0,'work_date'=>'%s','event_type'=>'sign_in','event_at'=>'%s 09:00:00','scheduled_status'=>'Office','source'=>'app']);" % (I[k], DAY, DAY))
 mine = int(q("SELECT id FROM {p}ews_time_logs WHERE employee_id=%d AND work_date='%s'" % (I['stay'], DAY))[0]['id'])

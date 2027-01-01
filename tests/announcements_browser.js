@@ -28,7 +28,7 @@ const O = "['ews_feature_announcements','ews_announcements_made','ews_announce_g
     const login = async (u, js = true) => {
       const ctx = await browser.newContext({ viewport: { width: 1366, height: 860 }, serviceWorkers: 'block', javaScriptEnabled: js });
       const p = await ctx.newPage(); p.setDefaultTimeout(8000);
-      await p.goto(B + '/wp-login.php'); await p.fill('#user_login', u); await p.fill('#user_pass', u + 'pass'); await p.click('#wp-submit'); await p.waitForLoadState('load');
+      await p.goto(B + '/wp-login.php'); await p.fill('#user_login', u); await p.fill('#user_pass', u + 'pass'); await Promise.all([p.waitForNavigation({ waitUntil: 'commit' }), p.click('#wp-submit')]); await p.waitForLoadState('load');
       p.on('pageerror', e => { if (!/Transition was aborted/.test(e.message)) errors.push(e.message); });
       return p;
     };

@@ -3,6 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 use WorkforceOne\Leave\AdminRecordRules;
 use WorkforceOne\Leave\Balance;
+use WorkforceOne\Platform\OwnRecord;
 
 /**
  * wp-admin "Leaves" page: leave types, recording an approved leave for an employee, and annual
@@ -76,6 +77,8 @@ trait EWS_Leave_Admin_Trait {
         $facts=['start_valid'=>$employee_id&&$this->valid_date($start),'end_valid'=>$this->valid_date($end),'start'=>$start,'end'=>$end];
         if($error=AdminRecordRules::check($facts))$fail($error);
         $emp=$this->leave_active_employee($employee_id);
+        // Approved as it is recorded, so never for oneself (3.31.232, docs/tasks/own-records.md); a WordPress administrator's own is marked in the Audit Log.
+        if($emp && !current_user_can('manage_options') && OwnRecord::is((int)$emp->wp_user_id,(int)get_current_user_id()))$this->leave_admin_redirect(['leave_record_error'=>rawurlencode(__('You cannot record a leave for yourself. Ask for it from the app, or ask someone else in HR to record it.','workforce-one'))]);
         $type=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}ews_leave_types WHERE id=%d AND active=1 LIMIT 1",$leave_type_id));
         $facts+=['employee_found'=>(bool)$emp,'type_found'=>(bool)$type];
         if($error=AdminRecordRules::check($facts))$fail($error);
@@ -96,7 +99,7 @@ trait EWS_Leave_Admin_Trait {
         if($error==='limit_ask')$this->leave_limit_ask($emp,$type,['employee_id'=>$employee_id,'leave_type_id'=>$leave_type_id,'start'=>$start,'end'=>$end,'reason'=>$reason]);
         if($error)$this->leave_admin_redirect(['leave_record_error'=>rawurlencode($error)]);
         if($confirmed!==null && $confirmed!=='')$this->leave_limit_recorded($id,$emp);
-        $this->audit('admin_leave_record','leave_request',$id,$emp->name.' / '.$type->name.' / '.$start.' to '.$end.' / '.$days.' working day(s) / direct Admin approval');
+        $this->audit('admin_leave_record','leave_request',$id,$emp->name.OwnRecord::mark((int)$emp->wp_user_id,(int)get_current_user_id()).' / '.$type->name.' / '.$start.' to '.$end.' / '.$days.' working day(s) / direct Admin approval');
         $this->leave_admin_redirect(['leave_recorded'=>1]);
     }
 
@@ -183,7 +186,7 @@ trait EWS_Leave_Admin_Trait {
             $ids=array_values(array_unique(array_map(function($x){return (int)$x->employee_id;},$res['rows'])));
             $events=[];
             if($res['rows']){$ds=array_map(function($x){return (string)$x->work_date;},$res['rows']);[,$events]=$this->insights_load($ids,min($ds),max($ds));}
-            $closed=$res['rows']?$this->payroll_closed_months(min(array_map(function($x){return (string)$x->work_date;},$res['rows'])),$today):[];
+            $closed=$res['rows']?(array)$this->payroll_closed_months(min(array_map(function($x){return (string)$x->work_date;},$res['rows'])),$today):[];
             $rows=[];
             foreach($res['rows'] as $x){
                 $ev=$events[(int)$x->employee_id][(string)$x->work_date]??[];
@@ -231,6 +234,7 @@ trait EWS_Leave_Admin_Trait {
         $back=sanitize_text_field(wp_unslash($_POST['back_on']??''));
         $reason=trim(sanitize_textarea_field(wp_unslash($_POST['reason']??'')));
         $exp_from=sanitize_text_field(wp_unslash($_POST['expect_from']??''));$exp_days=absint($_POST['expect_days']??0);
+        $on=$this->services()->wholeSave()->connection();   // what is read from here on is saved on this connection, or not at all (3.31.231)
         $r=$this->leave_request_row($id);
         if(!$r)wp_die('Leave request not found.');
         $again=['tab'=>'return','lr_emp'=>(int)$r->employee_id,'lr_leave'=>$id,'lr_back'=>$back,'lr_reason'=>rawurlencode($reason)];
@@ -241,7 +245,7 @@ trait EWS_Leave_Admin_Trait {
         $emp=$this->people_employee((int)$r->employee_id);
         if(!$emp)wp_die('Employee not found.');
         // The return, under the employee's lock and in its own transaction (LeaveReturnService, 3.31.164).
-        $o=$this->services()->leaveReturns()->recordReturn($id,$emp,$back,$reason,current_time('mysql'),$exp_from,$exp_days);
+        $o=$this->services()->leaveReturns()->recordReturn($id,$emp,$back,$reason,current_time('mysql'),$exp_from,$exp_days,$on);
         if($o['outcome']!==null)$this->leave_cancel_outcome=$o['outcome'];   // kept as before, also when it failed
         if($o['applied']!==null)$this->leave_return_applied=$o['applied'];
         if($o['result']!==true)$this->leave_admin_redirect($again+['lr_error'=>(string)$o['result']]);

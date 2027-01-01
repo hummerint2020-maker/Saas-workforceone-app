@@ -53,7 +53,7 @@ final class LeaveReturnServiceTest extends TestCase
             public function __construct($store) { $this->store = $store; }
             public function cancelFromDay(object $leave): ?string { $a = (string) ($leave->cancel_from ?? ''); return $a !== '' && $a > (string) $leave->start_date ? $a : null; }
             public function today(): string { return '2026-10-05'; }
-            public function closedMonths(string $from, string $to): array { return $this->closed; }
+            public function closedMonths(string $from, string $to): ?array { return $this->closed; }
             public function workingDaysCount(string $start, string $end) { return (int) ((strtotime($end) - strtotime($start)) / 86400) + 1; }
             public function balance(object $leave): ?object { return $this->store->balanceById((int) ($leave->balance_id ?? 0)); }
             public function substitutesSyncAtShutdown(): void { $this->calls[] = 'substitutes'; }
@@ -144,6 +144,18 @@ final class LeaveReturnServiceTest extends TestCase
         $this->assertSame(['Ended', 'Ended'], [$this->store->leaves[7]->cancellation_status, $this->store->changes[1]->status]);
         $this->assertSame('leave_return_kept_closed', $this->audit->rows[0][0]);
         $this->assertCount(5, $this->store->snaps);
+    }
+
+    /** Whether the month is closed could not be read (3.31.231): the change is neither returned nor ended, it is not saved. */
+    public function testClosedMonthsThatCannotBeRead(): void
+    {
+        $this->site->closed = null;
+        $o = $this->service()->applyCancellation($this->store->leaves[7], $this->emp, null, 'now', true);
+        $this->assertSame(['save', 'Pending'], [$o['result'], $this->store->leaves[7]->cancellation_status]);
+        $this->assertSame('save', $this->service()->recordReturn(7, $this->emp, '2026-10-06', 'x', 'now', '2026-10-06', 3)['result']);
+        $this->assertSame('save', $this->service()->putBackDay(100));
+        $this->assertSame([5, []], [count($this->store->snaps), $this->audit->rows]);
+        $this->assertSame([], $this->service()->preview($this->store->leaves[7], '2026-10-06')['closed']);
     }
 
     public function testAMovedLeaveIsDoneAndAFailedWriteIsSave(): void

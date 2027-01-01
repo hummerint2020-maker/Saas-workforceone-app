@@ -238,7 +238,7 @@ try:
     # The query count of a page, printed at its end (web requests only).
     os.makedirs(MU, exist_ok=True)   # a fresh WordPress has no mu-plugins folder
     open(os.path.join(MU, 'ews-golden-q.php'), 'w').write('<?php if(defined("WP_CLI")&&WP_CLI) return; add_action("shutdown",function(){ global $wpdb; if(!wp_doing_ajax() && !(defined("REST_REQUEST")&&REST_REQUEST)) echo "<!--EWSQ=".(int)$wpdb->num_queries."-->"; },PHP_INT_MAX);')
-    wp('eval-file', os.path.join(HERE, 'snapshot.php'), env={'GOLDEN_MODE': 'save', 'GOLDEN_FILE': SNAP})
+    wp('eval-file', os.path.join(HERE, 'snapshot.php'), env={'GOLDEN_MODE': 'save', 'GOLDEN_FILE': SNAP, 'GOLDEN_BASE': os.path.abspath(BASE)})
 
     pages = {}
     sessions = None
@@ -339,6 +339,14 @@ try:
             return 'page differs: ' + ' || '.join(d[:8])
         return (json.dumps(a)[:300], json.dumps(b)[:300])
     intended = EXPECTED.get('actions', {})
+    def compared(k, side):
+        """A trace without the statements expected.json "may_ask" allows in it: what a release asks on some days of the month only, so it cannot be listed as a change that is always there."""
+        t = side.get(k)
+        for m in EXPECTED.get('may_ask', []):
+            if k.startswith(m['actions']) and isinstance(t, dict) and isinstance(t.get('sql'), list):
+                kept = [x for x in t['sql'] if not re.fullmatch(m['sql'], str(x))]
+                t = {**t, 'sql': kept, 'queries': len(kept)}
+        return t
     for k in tb:
         if k in intended:
             want = intended[k]
@@ -347,7 +355,8 @@ try:
             if isinstance(want, dict) and 'return' in want:
                 check('...and the new code returns what expected.json says', isinstance(th.get(k), dict) and th[k].get('return') == want['return'], (th.get(k) or {}).get('return') if isinstance(th.get(k), dict) else th.get(k))
             continue
-        check('the same action trace: ' + k, tb[k] == th.get(k), first_difference(tb[k], th.get(k)))
+        old, new = compared(k, tb), compared(k, th)
+        check('the same action trace: ' + k, old == new, first_difference(old, new))
     check('...no action the old code had is missing', set(tb) == set(th), sorted(set(tb) ^ set(th)))
     check('...the actions really saved, notified and claimed the week (else they prove nothing)', tb.get('week_lock_notified') and tb.get('notifications') and tb.get('grid_insert', {}).get('ok'),
           (tb.get('week_lock_notified'), len(tb.get('notifications') or [])))

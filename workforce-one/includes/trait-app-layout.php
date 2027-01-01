@@ -21,7 +21,7 @@ trait EWS_App_Layout_Trait {
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only view: the query values only choose what to show (filters, paging, notices); nothing is saved
         // A daily worker's own page (mobile + PIN, no WordPress account): open without logging in.
         if(sanitize_key($_GET['ews_view']??'')==='worker')return $this->dw_worker_page();
-        if(!is_user_logged_in())return $this->login_page();
+        if(!is_user_logged_in() || $this->account_ended())return $this->login_page();
         return $this->render_app_view(sanitize_key($_GET['ews_view']??'dashboard'));
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
@@ -29,7 +29,7 @@ trait EWS_App_Layout_Trait {
     public function app_forced_view($view){
         $closed=$this->license_closed_box();
         if($closed!=='')return $closed;
-        if(!is_user_logged_in())return $this->login_page();
+        if(!is_user_logged_in() || $this->account_ended())return $this->login_page();
         return $this->render_app_view(sanitize_key($view));
     }
 
@@ -207,7 +207,7 @@ trait EWS_App_Layout_Trait {
         $occ=$this->occasion_login();   // Occasions (3.31.145): all '' while off
         if(is_user_logged_in()){
             $url=remove_query_arg(['login','loggedout','login_error'])?:home_url('/');
-            return $this->render_template('app/login',['theme'=>$this->dark_mode_enabled()?'system':'','occasion'=>$occ,'signed_in'=>true,'brand'=>$brand,'cfg'=>$cfg,'open_url'=>$url,'logout_url'=>wp_logout_url(add_query_arg('loggedout','1',$url)),'form'=>'','lost_password_url'=>'','error'=>'','message'=>'','worker_url'=>'']);
+            return $this->render_template('app/login',['theme'=>$this->dark_mode_enabled()?'system':'','occasion'=>$occ,'signed_in'=>true,'ended'=>$this->account_ended(),'brand'=>$brand,'cfg'=>$cfg,'open_url'=>$url,'logout_url'=>wp_logout_url(add_query_arg('loggedout','1',$url)),'form'=>'','lost_password_url'=>'','error'=>'','message'=>'','worker_url'=>'']);
         }
         $redirect=esc_url_raw(remove_query_arg(['login_error','loggedout'],isset($_GET['redirect_to'])?sanitize_url(wp_unslash($_GET['redirect_to'])):(get_permalink()?:home_url('/'))));
         // Mark this form so a failed login comes back here (app_login_failed) instead of wp-login.php.
@@ -232,7 +232,7 @@ trait EWS_App_Layout_Trait {
         // this login page may have none).
         $clear=isset($_GET['loggedout'])?"<script>try{localStorage.removeItem('ewsPendingAttempt');localStorage.removeItem('ewsOfflineSchedule');}catch(e){}</script>":'';
         return $clear.$this->render_template('app/login',['theme'=>$this->dark_mode_enabled()?'system':'','occasion'=>$occ,
-            'signed_in'=>false,'brand'=>$brand,'cfg'=>$cfg,'open_url'=>'','logout_url'=>'',
+            'signed_in'=>false,'ended'=>false,'brand'=>$brand,'cfg'=>$cfg,'open_url'=>'','logout_url'=>'',
             'form'=>$form,'lost_password_url'=>$lost,'worker_url'=>$this->dw_self_anywhere()?$this->dw_worker_url():'',
             'error'=>!isset($_GET['login_error'])?'':($_GET['login_error']==='empty'?__('Please enter your username and password.','workforce-one'):__('The username or password is incorrect. Please try again.','workforce-one')),
             'message'=>isset($_GET['loggedout'])?__('You have been logged out successfully.','workforce-one'):'',

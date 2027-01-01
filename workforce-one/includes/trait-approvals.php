@@ -439,7 +439,7 @@ trait EWS_Approvals_Trait {
     }
 
     private function approval_can_act($approval_request_id,$step_order=null){
-        if(!is_user_logged_in())return false;
+        if(!is_user_logged_in() || $this->account_ended())return false;
         return $this->services()->approvals()->canAct((int)$approval_request_id,$step_order===null?null:(int)$step_order,(int)get_current_user_id());
     }
 
@@ -459,6 +459,7 @@ trait EWS_Approvals_Trait {
      * update touches only that step. null = the form did not say: the current level, as before.
      */
     private function approval_act($approval_request_id,$decision,$comment='',$manage_transaction=true,$allow_admin_override=false,$expected_step=null){
+        if($this->account_ended())return new WP_Error('approval_not_authorized','You are not the assigned approver.');   // archived (3.31.230)
         $r=$this->services()->approvals()->act(absint($approval_request_id),sanitize_key($decision),sanitize_textarea_field($comment),(bool)$manage_transaction,(bool)$allow_admin_override,$expected_step===null?null:(int)$expected_step,(int)get_current_user_id(),is_user_logged_in());
         return $r->ok?true:new WP_Error($r->code,$r->message);
     }

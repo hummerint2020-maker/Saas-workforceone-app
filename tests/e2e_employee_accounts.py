@@ -14,7 +14,7 @@ POST = '/wp-admin/admin-post.php'
 MU = php("echo WPMU_PLUGIN_DIR;")
 MAIL = MU + '/ews-e2e-accounts-mail.txt'
 FAIL = MU + '/ews-e2e-accounts-mail-fail.txt'
-LOGINS = ['acc_mgr', 'exist1', 'ahmed.samir', 'pw.user', 'linked.other', 'karim.f', 'karim.f2', 'sara.h', 'race.one', 'typo.user', 'road.leave']
+LOGINS = ['acc_mgr', 'exist1', 'ahmed.samir', 'pw.user', 'linked.other', 'karim.f', 'karim.f2', 'sara.h', 'race.one', 'typo.user', 'road.leave', 'gone.link']
 JOURNEY_GONE = ("foreach(['ews_feature_journey','ews_journey_made'] as $o)delete_option($o);wp_clear_scheduled_hook('ews_journey_tick');"
                 "foreach(['ews_journey_list','ews_journeys','ews_journey_steps'] as $t)$wpdb->query(\"DROP TABLE IF EXISTS {$p}$t\");")
 
@@ -42,7 +42,7 @@ def restore():
     php(JOURNEY_GONE)
     php("delete_option('ews_feature_employee_accounts'); require_once ABSPATH.'wp-admin/includes/user.php';"
         "foreach(%s as $l){$u=get_user_by('login',$l);if($u)wp_delete_user($u->ID);}"
-        "foreach(['ahmed.s@nile.example','pw@nile.example','karim.f@nile.example','sara.h@nile.example','typo@nile.exmaple','fixed@nile.example','road.leave@nile.example'] as $e){$u=get_user_by('email',$e);if($u)wp_delete_user($u->ID);}"
+        "foreach(['ahmed.s@nile.example','pw@nile.example','karim.f@nile.example','sara.h@nile.example','typo@nile.exmaple','fixed@nile.example','road.leave@nile.example','gone.link@nile.example'] as $e){$u=get_user_by('email',$e);if($u)wp_delete_user($u->ID);}"
         % json.dumps(LOGINS).replace('[', 'array(').replace(']', ')'))
 
 
@@ -254,6 +254,22 @@ rev = int(q("SELECT rev FROM {p}ews_journeys WHERE id=%d" % road)[0]['rev'])
 new = leave(rev)
 check('archiving from the leaving makes the pending link useless too', 'j_done=archived' in new and int(emp('road.leave')['active']) == 0 and not key_ok(link), new)
 php(JOURNEY_GONE)   # also in restore(), should something above stop it
+
+# Made inactive and unlinked from their user in one save: the link may still set a password, and the account opens nothing (3.31.230, 3.32.9).
+r = add(adm, account_mode='invite', account_login='gone.link', domain_name='gone.link', email='gone.link@nile.example', name='Gone Link')
+g = emp('gone.link')
+n, _ = form_nonce(adm, 'ews31_employee_update')
+_, page, _ = adm.req(PAGE)
+for f in re.findall(r'<form.*?</form>', page, re.S):
+    if 'value="ews31_employee_update"' in f and 'name="id" value="%s"' % g['id'] in f:
+        n = re.search(r'name="_wpnonce" value="([^"]+)"', f).group(1)
+qs = adm.post('ews31_employee_update', _wpnonce=n, id=g['id'], name='Gone Link', domain_name='gone.link', email='gone.link@nile.example', wp_user_id=0, default_shift_id=0,
+              department_id=0, supervisor_employee_id=0, attendance_enabled=1, active=0, last_working_day=php("echo current_time('Y-m-d');"))[1]
+php("reset_password(get_user_by('login','gone.link'),'gone-link-pass-1');")
+left = emp('gone.link')
+page = Session('gone.link', 'gone-link-pass-1').req('/app/')[1]
+check('made inactive and unlinked in one save: the account their invitation made opens nothing', r == ('notice', 'invite_sent') and qs.get('employee_notice') == 'updated' and int(left['active']) == 0
+      and not int(left['wp_user_id'] or 0) and 'Your access has ended' in page and 'ews_view=' not in page, (r, qs, left['active'], left['wp_user_id']))
 
 # An EWS Manager (no right to create users): as before.
 php("if(!username_exists('acc_mgr'))wp_create_user('acc_mgr','acc-mgr-pass-1','acc_mgr@nile.example'); (new WP_User(get_user_by('login','acc_mgr')->ID))->set_role('ews_manager');")

@@ -100,7 +100,7 @@ final class LeaveReturnService
      */
     public function preview(object $r, string $back): array
     {
-        $closed = $this->site->closedMonths($back, (string) $r->end_date);
+        $closed = (array) $this->site->closedMonths($back, (string) $r->end_date);   // not known: recordLocked() asks again, and does not record
         $eff = ReturnRules::effectiveFrom($back, (string) $r->end_date, $closed);
         $days = $eff === null ? 0 : $this->returnDaysFrom($r, $eff);
         $all = $this->returnDaysFrom($r, (string) $r->start_date);
@@ -273,6 +273,7 @@ final class LeaveReturnService
         }
         $end = (string) $r->end_date;
         $closed = $this->site->closedMonths($asked, $end);
+        if ($closed === null) return self::out('save');   // not known: neither returned nor ended for good
         $eff = ReturnRules::effectiveFrom($asked, $end, $closed);
         if ($eff === null) {
             if ($source === 'hr') return self::out('closed_payroll');
@@ -389,19 +390,20 @@ final class LeaveReturnService
      * transaction. A change still waiting is closed first; the days from then on go back.
      * @return array{result:true|string,outcome:?string,applied:?array,closed_round:bool}
      */
-    public function recordReturn(int $id, object $emp, string $back, string $reason, string $now, string $expFrom, int $expDays): array
+    public function recordReturn(int $id, object $emp, string $back, string $reason, string $now, string $expFrom, int $expDays, ?object $on = null): array
     {
+        $on = $on ?? $this->save->connection();   // the employee's lock is taken on this one too
         $applied = null;
         $outcome = null;
         $closedRound = false;
-        $result = $this->site->withEmployeeLock((int) $emp->id, function () use ($id, $emp, $back, $reason, $now, $expFrom, $expDays, &$applied, &$outcome, &$closedRound) {
+        $result = $this->site->withEmployeeLock((int) $emp->id, function () use ($id, $emp, $back, $reason, $now, $expFrom, $expDays, $on, &$applied, &$outcome, &$closedRound) {
             return $this->save->run(function () use ($id, $emp, $back, $reason, $now, $expFrom, $expDays, &$applied, &$outcome, &$closedRound) {
                 $this->save->about('leave_request', $id);
                 $res = $this->recordLocked($id, $emp, $back, $reason, $now, $expFrom, $expDays, $closedRound);
                 $outcome = $res['outcome'];   // both kept even when the commit fails, as before
                 $applied = $res['applied'];
                 return $res['result'];
-            }, null, $this->save->connection());
+            }, null, $on);
         });
         return ['result' => $result === true ? true : (string) $result, 'outcome' => $outcome, 'applied' => $applied, 'closed_round' => $closedRound];
     }
@@ -411,7 +413,9 @@ final class LeaveReturnService
     {
         $l = $this->store->lockLeave($id);
         if (!$l || (string) $l->status !== 'Approved') return self::out('done');
-        $eff = ReturnRules::effectiveFrom($back, (string) $l->end_date, $this->site->closedMonths($back, (string) $l->end_date));
+        $closed = $this->site->closedMonths($back, (string) $l->end_date);
+        if ($closed === null) return self::out('save');
+        $eff = ReturnRules::effectiveFrom($back, (string) $l->end_date, $closed);
         if ($eff === null) return self::out(ReturnRules::CLOSED_PAYROLL);
         if ($eff !== $expFrom || $this->returnDaysFrom($l, $eff) !== $expDays) return self::out('changed');
         $was = (string) ($l->cancellation_status ?? '');
@@ -435,7 +439,9 @@ final class LeaveReturnService
         $on = $this->save->connection();
         $s = $this->store->snapshot($snapId);
         if (!$s) return 'snapshot';
-        if ($this->site->closedMonths((string) $s->work_date, (string) $s->work_date)) return ReturnRules::CLOSED_PAYROLL;
+        $closed = $this->site->closedMonths((string) $s->work_date, (string) $s->work_date);
+        if ($closed === null) return 'save';
+        if ($closed) return ReturnRules::CLOSED_PAYROLL;
         $result = $this->site->withEmployeeLock((int) $s->employee_id, function () use ($snapId, $s, $on) {
             $l = $cur = null;
             $done = $this->save->run(function () use ($snapId, $s, &$l, &$cur) {
