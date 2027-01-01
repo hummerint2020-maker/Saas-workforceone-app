@@ -62,6 +62,13 @@
   "records:reset_fault_delete": "3.31.232: whose day it is is read, for the mark of an administrator's own in the Audit Log",
   "records:_rows:audit": "3.31.232: no line for the save of a rule that is gone"
  },
+ "may_ask": [
+  {
+   "actions": "corrections_requests:",
+   "sql": "SELECT (GET|RELEASE)_LOCK\\('wfo_[0-9a-zH]+_payroll'(,20)?\\)",
+   "reason": "3.31.228: an approval for a day of a past month waits for a month that is being closed. Which of these days are in a past month follows the day of the month the run is on; everything else in these traces is compared"
+  }
+ ],
  "hooks_added": [
   "add_user_role",
   "admin_init",
